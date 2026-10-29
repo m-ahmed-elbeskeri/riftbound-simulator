@@ -1,0 +1,44 @@
+{
+  "name": "hartford speedMO (piltoverarchive, ceemaacc)",
+  "legend": "swift-scout",
+  "champion": "teemo-scout",
+  "main": {
+    "teemo-scout": 1,
+    "consult-the-past": 3,
+    "sprite-call": 3,
+    "stupefy": 3,
+    "wages-of-pain": 3,
+    "switcheroo": 2,
+    "sprite-burst": 3,
+    "gust": 2,
+    "invert-timelines": 1,
+    "downwell": 1,
+    "unchecked-power": 1,
+    "star-crossed": 2,
+    "guerilla-warfare": 2,
+    "sprite-fountain": 3,
+    "sprite-mother": 2,
+    "vex-apathetic": 2,
+    "leblanc-everywhere": 2,
+    "chakram-dancer": 2,
+    "sprite-queen": 2
+  },
+  "battlefields": [
+    "bandle-tree",
+    "dusk-rose-lab",
+    "black-flame-altar"
+  ],
+  "runes": {
+    "mind": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "unchecked-power": 1,
+    "acceptable-losses": 2,
+    "mindsplitter": 2,
+    "invert-timelines": 1,
+    "downwell": 1,
+    "singularity": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/d3b64d7c-ef50-44a8-a581-9e5eb839f2df"
+}

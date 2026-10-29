@@ -1,0 +1,42 @@
+{
+  "name": "Red Buff Combo Lucian (piltoverarchive, MikX)",
+  "legend": "purifier",
+  "champion": "lucian-merciless",
+  "main": {
+    "lucian-merciless": 1,
+    "punch-first": 2,
+    "long-sword": 3,
+    "relentless-pursuit": 3,
+    "first-mate": 2,
+    "skyfall-of-areion": 3,
+    "trinity-force": 3,
+    "dorans-blade": 3,
+    "sabotage": 2,
+    "red-brambleback": 2,
+    "irresistible-faefolk": 3,
+    "repulse": 1,
+    "perfect-execution": 1,
+    "kinkou-initiate": 3,
+    "poppy-paragon": 2,
+    "kaisa": 3,
+    "legion-rearguard": 3
+  },
+  "battlefields": [
+    "windswept-hillock",
+    "forge-of-the-fluft",
+    "sunken-temple"
+  ],
+  "runes": {
+    "fury": 6,
+    "body": 6
+  },
+  "sideboard": {
+    "akshan-mischievous": 2,
+    "brynhir-thundersong": 2,
+    "ruin-runner": 1,
+    "sabotage": 1,
+    "disposal-order": 2,
+    "hexdrinker": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/5339f255-8993-41b7-9d26-cc5c18c1a04f"
+}

@@ -1,0 +1,43 @@
+{
+  "name": "RENEKTON DRAGONS WE COOKING (piltoverarchive, ratchetash)",
+  "legend": "butcher-of-the-sands",
+  "champion": "renekton-rage-fueled",
+  "main": {
+    "renekton-rage-fueled": 1,
+    "blazing-scorcher": 3,
+    "herald-of-scales": 3,
+    "eager-drakehound": 2,
+    "direwing": 3,
+    "gentle-gemdragon": 3,
+    "raging-firebrand": 2,
+    "kadregrin-the-infernal": 3,
+    "show-of-strength": 3,
+    "elder-dragon": 1,
+    "seal-of-rage": 2,
+    "seal-of-strength": 2,
+    "mobilize": 2,
+    "dominus": 1,
+    "eclipse-dragon": 1,
+    "rampage": 3,
+    "falling-star": 2,
+    "endless-riches": 2,
+    "void-seeker": 1
+  },
+  "battlefields": [
+    "hall-of-legends",
+    "vilemaws-lair",
+    "forgotten-monument"
+  ],
+  "runes": {
+    "fury": 6,
+    "body": 6
+  },
+  "sideboard": {
+    "unyielding-spirit": 1,
+    "against-the-odds": 2,
+    "sabotage": 2,
+    "dominus": 1,
+    "brittle-steel": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/94d21e5d-8df3-4b9b-8003-c4a8cb885040"
+}

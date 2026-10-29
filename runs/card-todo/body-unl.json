@@ -1,0 +1,418 @@
+[
+ {
+  "name": "Arachnoid Horror",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-117/219",
+  "domain": [
+   "body"
+  ],
+  "text": "[Hunt 2] (When I conquer or hold, gain 2 XP.)\nI can be played to an occupied battlefield if an enemy unit is alone there.\nFriendly units can be played to an occupied battlefield if an enemy unit is alone there.",
+  "energy": 6,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shadow Isles",
+    "Spider"
+   ]
+  }
+ },
+ {
+  "name": "Blood Rose",
+  "set": "UNL",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "UNL-109/219",
+  "domain": [
+   "body"
+  ],
+  "text": "When you play a unit, you may pay :rb_energy_1: to gain 1 XP.\nSpend 3 XP, :rb_exhaust:: Ready a unit.",
+  "energy": 1
+ },
+ {
+  "name": "Call to Battle",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-101/219",
+  "domain": [
+   "body"
+  ],
+  "text": "Move a unit you control to a battlefield you control. Then, choose an opponent. They move a unit they control to the same battlefield.",
+  "energy": 3
+ },
+ {
+  "name": "Clash of Giants",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-110/219",
+  "domain": [
+   "body"
+  ],
+  "text": "Choose two units. They deal damage equal to their Mights to each other.",
+  "energy": 6,
+  "power": 2
+ },
+ {
+  "name": "Concentrate",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-091/219",
+  "domain": [
+   "body"
+  ],
+  "text": "Draw 2.\n[Level 6][&gt;] This costs :rb_energy_2: less. (While you have 6+ XP, get the effect.)\n[Level 11][&gt;] This costs :rb_energy_4: less instead.",
+  "energy": 5
+ },
+ {
+  "name": "Crowd Favorite",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-102/219",
+  "domain": [
+   "body"
+  ],
+  "text": "[Hunt] (When I conquer or hold, gain 1 XP.)\nSpend 2 XP: [Buff] me. (Give me a +1 :rb_might: buff if I don't have one.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Demacian Diplomat",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-092/219",
+  "domain": [
+   "body"
+  ],
+  "text": "When you play me, gain 1 XP.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Determined Sentry",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-111/219",
+  "domain": [
+   "body"
+  ],
+  "text": "I can't move to base.",
+  "energy": 1,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yordle",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Disposal Order",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-103/219",
+  "domain": [
+   "body"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose one —Choose up to 3 cards from opponents' trashes. Their owners recycle them.Draw 1.",
+  "energy": 2
+ },
+ {
+  "name": "Dragonsoul Sage",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-093/219",
+  "domain": [
+   "body"
+  ],
+  "text": "[Reaction][&gt;] :rb_exhaust:: [Add] :rb_energy_1:. (Abilities that add resources can't be reacted to.)",
+  "energy": 2,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Elder Dragon",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-118a/219",
+  "domain": [
+   "body"
+  ],
+  "text": "Any amount of your damage is enough to kill enemy units.\nWhen you play me, choose up to one enemy unit at each location. Deal 1 to them.",
+  "energy": 12,
+  "might": 10,
+  "power": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon"
+   ]
+  }
+ },
+ {
+  "name": "Gemhand Hunter",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-094/219",
+  "domain": [
+   "body"
+  ],
+  "text": "[Hunt] (When I conquer or hold, gain 1 XP.)\n[Level 6][&gt;] I have +1 :rb_might:. (While you have 6+ XP, get the effect.)ambush",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yordle",
+    "Mount Targon"
+   ]
+  }
+ },
+ {
+  "name": "Gentle Gemdragon",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-104/219",
+  "domain": [
+   "body"
+  ],
+  "text": "When you play me or another Dragon, ready up to 2 runes.",
+  "energy": 8,
+  "might": 8,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon",
+    "Mount Targon"
+   ]
+  }
+ },
+ {
+  "name": "Grim Resolve",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-095/219",
+  "domain": [
+   "body"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nGive a friendly unit +3 :rb_might: this turn. When it wins a combat this turn, gain 2 XP.",
+  "energy": 2
+ },
+ {
+  "name": "Hunter's Machete",
+  "set": "UNL",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "UNL-096/219",
+  "domain": [
+   "body"
+  ],
+  "effect": "[Hunt] (When I conquer or hold, gain 1 XP.)",
+  "mightBonus": 2,
+  "text": "[Equip] :rb_rune_body: (:rb_rune_body:: Attach this to a unit you control.)",
+  "energy": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Imposing Challenger",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-105/219",
+  "domain": [
+   "body"
+  ],
+  "text": "When I move, you may move an enemy unit here with less Might than me to a different battlefield.",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Nilah, Joyful Ascetic",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-115/219",
+  "domain": [
+   "body"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Ganking] (I can move from battlefield to battlefield.)\nWhen I move, gain 1 XP.",
+  "energy": 3,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Nilah",
+    "Kathkan",
+    "Demon"
+   ]
+  }
+ },
+ {
+  "name": "Repulse",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-106/219",
+  "domain": [
+   "body"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose a friendly unit at a battlefield. Counter an enemy spell or ability that chooses it and no other friendly unit.",
+  "energy": 1,
+  "power": 1
+ },
+ {
+  "name": "Stare Down",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-107/219",
+  "domain": [
+   "body"
+  ],
+  "text": "Choose a friendly unit and a battlefield. Move all enemy units at that battlefield with less Might than the chosen unit to their base. Gain 1 XP.",
+  "energy": 2
+ },
+ {
+  "name": "Targonian Visionary",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-098/219",
+  "domain": [
+   "body"
+  ],
+  "text": "[Level 11][&gt;] I have +4 :rb_might:. (While you have 11+ XP, get the effect.)",
+  "energy": 6,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mount Targon"
+   ]
+  }
+ },
+ {
+  "name": "Towering Combatant",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-099/219",
+  "domain": [
+   "body"
+  ],
+  "text": "[Shield 2] (+2 :rb_might: while I'm a defender.)\n[Tank] (I must be assigned combat damage first.)",
+  "energy": 4,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Voracious Gromp",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-100/219",
+  "domain": [
+   "body"
+  ],
+  "text": "[Hunt 3] (When I conquer or hold, gain 3 XP.)",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Wily Newtfish",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-108/219",
+  "domain": [
+   "body"
+  ],
+  "text": "If you've gained XP this turn, I have +1 :rb_might: and [Ganking]. (I can move from battlefield to battlefield.)",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  }
+ }
+]

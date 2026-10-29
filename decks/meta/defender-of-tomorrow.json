@@ -1,0 +1,43 @@
+{
+  "name": "Gearslop jayce (piltoverarchive, Senntis)",
+  "legend": "defender-of-tomorrow",
+  "champion": "jayce-man-of-progress",
+  "main": {
+    "jayce-man-of-progress": 1,
+    "stupefy": 3,
+    "sabotage": 2,
+    "punch-first": 3,
+    "rengar-trophy-hunter": 2,
+    "smoke-screen": 2,
+    "patched-porobot": 3,
+    "orb-of-regret": 3,
+    "tools-of-empire": 2,
+    "plundering-poro": 3,
+    "hextech-formula": 1,
+    "irresistible-faefolk": 2,
+    "acceleration-gate": 2,
+    "platewyrm-egg": 2,
+    "pit-crew": 3,
+    "sprite-fountain": 3,
+    "rampage": 2,
+    "thousand-tailed-watcher": 1
+  },
+  "battlefields": [
+    "ornns-forge",
+    "veiled-temple",
+    "mystic-vortex"
+  ],
+  "runes": {
+    "mind": 5,
+    "body": 7
+  },
+  "sideboard": {
+    "sabotage": 1,
+    "repulse": 2,
+    "turn-to-dust": 2,
+    "ruin-runner": 2,
+    "decree-of-strength": 2,
+    "unchecked-power": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/92944a1e-44ac-496f-ac29-22de09cbd95b"
+}

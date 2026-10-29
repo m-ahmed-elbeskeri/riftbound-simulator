@@ -1,0 +1,42 @@
+{
+  "name": "Exam deck 1 (Battle Mistress)",
+  "legend": "battle-mistress",
+  "champion": "sivir-ambitious",
+  "main": {
+    "sivir-ambitious": 3,
+    "zed-without-a-sound": 2,
+    "temptation": 2,
+    "staunch-survivor": 1,
+    "fading-memories": 1,
+    "irresistible-faefolk": 1,
+    "momentary-companion": 1,
+    "jarvan-iv-martial-paragon": 1,
+    "crackshot-corsair": 1,
+    "riven-deserter": 3,
+    "ziggs-explosive": 1,
+    "twisted-fate-gambler": 1,
+    "warmogs-armor": 2,
+    "illaoi-prophet-of-the-great-kraken": 2,
+    "dazzling-aurora": 1,
+    "cursed-sarcophagus": 3,
+    "bedeviling-stranger": 2,
+    "stormclaw-ursine": 2,
+    "downwell": 2,
+    "harpoon-squad": 1,
+    "raving-witness": 1,
+    "invert-timelines": 1,
+    "tools-of-empire": 2,
+    "gemhand-hunter": 1,
+    "maduli-the-gatekeeper": 1,
+    "armored-tusker": 1
+  },
+  "battlefields": [
+    "durand-memorial",
+    "vilemaws-lair",
+    "altar-to-unity"
+  ],
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  }
+}

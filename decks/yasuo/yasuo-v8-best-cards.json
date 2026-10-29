@@ -1,0 +1,26 @@
+{
+  "name": "Yasuo v8 Best Cards",
+  "legend": "unforgiven",
+  "champion": "yasuo-remorseful",
+  "main": {
+    "yasuo-remorseful": 2,
+    "fizz-trickster": 3,
+    "vex-apathetic": 2,
+    "akali-silent": 2,
+    "windsinger": 3,
+    "tideturner": 2,
+    "kog-maw-caustic": 2,
+    "vilemaw": 2,
+    "abandon": 3,
+    "defy": 3,
+    "not-so-fast": 2,
+    "star-crossed": 3,
+    "charm": 2,
+    "discipline": 3,
+    "en-garde": 2,
+    "gust": 2,
+    "zhonyas-hourglass": 2
+  },
+  "battlefields": ["targons-peak", "grove-of-the-god-willow", "altar-to-unity"],
+  "runes": { "calm": 7, "chaos": 5 }
+}

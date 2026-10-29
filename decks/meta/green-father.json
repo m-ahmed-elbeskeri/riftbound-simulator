@@ -1,0 +1,41 @@
+{
+  "name": "Ivern Zoo + Guide/Matchups (piltoverarchive, io1375 || Vick)",
+  "legend": "green-father",
+  "champion": "ivern-nurturer",
+  "main": {
+    "ivern-nurturer": 1,
+    "discipline": 3,
+    "emperors-divide": 3,
+    "trusty-ramhound": 3,
+    "frisky-hunter": 3,
+    "mutated-mouser": 3,
+    "defy": 3,
+    "stalwart-poro": 3,
+    "hidden-blade": 3,
+    "back-off": 3,
+    "azir-sovereign": 3,
+    "vi-peacekeeper": 2,
+    "not-so-fast": 1,
+    "crimson-pigeons": 3,
+    "meditation": 2,
+    "charm": 1
+  },
+  "battlefields": [
+    "vilemaws-lair",
+    "rockfall-path",
+    "vaults-of-helia"
+  ],
+  "runes": {
+    "calm": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "disarming-rake": 2,
+    "flurry-of-feathers": 2,
+    "ivern-friend-to-all": 1,
+    "not-so-fast": 1,
+    "charm": 1,
+    "vilemaw": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/f6dc963f-a611-4cc6-916a-847dc9bce426"
+}

@@ -1,0 +1,501 @@
+[
+ {
+  "name": "Akshan, Mischievous",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-109/221",
+  "domain": [
+   "body"
+  ],
+  "text": "[Weaponmaster]\nYou may pay :rb_rune_body::rb_rune_body: as an additional cost to play me.\nWhen you play me, if you paid the additional cost, move an enemy gear to your base. You control it until I leave the board. If it's an Equipment, attach it to me.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Akshan",
+    "Shurima",
+    "Sentinel"
+   ]
+  }
+ },
+ {
+  "name": "Ancient Henge",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-117/221",
+  "domain": [
+   "body"
+  ],
+  "text": ":rb_exhaust:: [Reaction] — Pay any amount of Energy to [Add] that much :rb_rune_rainbow:. (Abilities that add resources can't be reacted to.)",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Boneshiver",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-118/221",
+  "domain": [
+   "body"
+  ],
+  "effect": "When I conquer, channel 1 rune exhausted.",
+  "mightBonus": 2,
+  "text": "[Equip] :rb_energy_1::rb_rune_body: (:rb_energy_1::rb_rune_body:: Attach this to a unit you control.)",
+  "energy": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Buhru Captain",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-091/221",
+  "domain": [
+   "body"
+  ],
+  "text": "When you play me, you may draw 1 or buff me. (To buff a unit, give it a +1 :rb_might: buff if it doesn't already have one.)",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Combat Chef",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-092/221",
+  "domain": [
+   "body"
+  ],
+  "text": "[Weaponmaster] (When you play me, you may [Equip] one of your Equipment to me for :rb_rune_rainbow: less, even if it's already attached.)",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Dauntless Vanguard",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-093/221",
+  "domain": [
+   "body"
+  ],
+  "text": "You may play me to an occupied enemy battlefield.",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Elite",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Direwing",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-094/221",
+  "domain": [
+   "body"
+  ],
+  "text": "I enter ready if you control another Dragon.",
+  "energy": 7,
+  "might": 7,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Doran's Blade",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-095/221",
+  "domain": [
+   "body"
+  ],
+  "mightBonus": 2,
+  "text": "[Equip] :rb_rune_body: (:rb_rune_body:: Attach this to a unit you control.)",
+  "energy": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Fae Dragon",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-101/221",
+  "domain": [
+   "body"
+  ],
+  "text": "When you play me, buff up to four friendly units. (Give each a +1 :rb_might: buff if it doesn't have one.)\nWhen you spend a buff, play a Gold gear token exhausted.",
+  "energy": 7,
+  "might": 7,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Fae",
+    "Dragon",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Here to Help",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-111/221",
+  "domain": [
+   "body"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\n[Action] (Play on your turn or in showdowns.)\nYou may play a unit from hand to a battlefield you control, reducing its cost by :rb_energy_3:.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Hexdrinker",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-102/221",
+  "domain": [
+   "body"
+  ],
+  "effect": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)",
+  "mightBonus": 1,
+  "text": "[Equip] :rb_rune_body: (:rb_rune_body:: Attach this to a unit you control.)",
+  "energy": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Jaull-Fish",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-103/221",
+  "domain": [
+   "body"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\nI cost :rb_energy_2: less for each of your [Mighty] units. (A unit is Mighty while it has 5+ :rb_might:.)",
+  "energy": 7,
+  "might": 6,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Jax, Unrelenting",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-119a/221",
+  "domain": [
+   "body"
+  ],
+  "text": "[Weaponmaster] (When you play me, you may [Equip] one of your Equipment to me for :rb_rune_rainbow: less, even if it's already attached.)\nWhen you attach an Equipment to me, you may pay :rb_energy_1: to draw 1.",
+  "energy": 4,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Jax",
+    "Icathia"
+   ]
+  }
+ },
+ {
+  "name": "Kato the Arm",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-112/221",
+  "domain": [
+   "body"
+  ],
+  "text": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)\nWhen I move to a battlefield, give a friendly unit my keywords and +:rb_might: equal to my Might this turn.",
+  "energy": 4,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Laurent Bladekeeper",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-096/221",
+  "domain": [
+   "body"
+  ],
+  "text": "Ganking (I can move from battlefield to battlefield.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Marching Orders",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-114/221",
+  "domain": [
+   "body"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\n[Repeat] :rb_energy_3: (You may pay the additional cost to repeat this spell's effect.)\nChoose a friendly unit anywhere and an enemy unit at a battlefield. They deal damage equal to their Mights to each other.",
+  "energy": 3
+ },
+ {
+  "name": "Petricite Monument",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-104/221",
+  "domain": [
+   "body"
+  ],
+  "text": "[Temporary] (Kill this at the start of its controller's Beginning Phase, before scoring.)\nFriendly units have [Deflect]. (Opponents must pay :rb_rune_rainbow: to choose them with a spell or ability.)",
+  "energy": 2
+ },
+ {
+  "name": "Sea Monkey",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-098/221",
+  "domain": [
+   "body"
+  ],
+  "text": "You may pay :rb_energy_1: as an additional cost to play me.\nWhen you play me, if you paid the additional cost, buff me. (Give me a +1 :rb_might: buff if I don't already have one.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Pirate",
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Seal of Strength",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-231/221",
+  "domain": [
+   "body"
+  ],
+  "text": ":rb_exhaust:: [Reaction] — [Add] :rb_rune_body:. (Abilities that add resources can't be reacted to.)",
+  "energy": 0,
+  "power": 1
+ },
+ {
+  "name": "Show of Strength",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-106/221",
+  "domain": [
+   "body"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nDraw 1 for each of your [Mighty] units. (A unit is Mighty while it has 5+ :rb_might:.)",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Strike Down",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-107/221",
+  "domain": [
+   "body"
+  ],
+  "text": "Choose an equipped friendly unit. It deals damage equal to its Might to an enemy unit. Then detach an Equipment from it.",
+  "energy": 3,
+  "power": 1
+ },
+ {
+  "name": "Trinity Force",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-115/221",
+  "domain": [
+   "body"
+  ],
+  "effect": "When I hold, score 1 point.",
+  "mightBonus": 2,
+  "text": "[Equip] :rb_rune_body: (:rb_rune_body:: Attach this to a unit you control.)",
+  "energy": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Veteran Poro",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-099/221",
+  "domain": [
+   "body"
+  ],
+  "text": "[Weaponmaster] (When you play me, you may [Equip] one of your Equipment to me for :rb_rune_rainbow: less, even if it's already attached.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Poro",
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Warmog's Armor",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-108/221",
+  "domain": [
+   "body"
+  ],
+  "effect": "When I conquer, buff me. (If I don't have a buff, I get a +1 :rb_might: buff.)",
+  "mightBonus": 1,
+  "text": "[Equip] :rb_rune_body: (:rb_rune_body:: Attach this to a unit you control.)",
+  "energy": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Yone, Blademaster",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-116/221",
+  "domain": [
+   "body"
+  ],
+  "text": "[Weaponmaster] (When you play me, you may [Equip] one of your Equipment to me for :rb_rune_rainbow: less, even if it's already attached.)\nWhen I conquer an open battlefield, deal damage equal to my Might to an enemy unit in a base.",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yone",
+    "Ionia",
+    "Demon"
+   ]
+  }
+ },
+ {
+  "name": "Yordle Explorer",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-100/221",
+  "domain": [
+   "body"
+  ],
+  "text": "When you play a card with Power cost :rb_rune_rainbow::rb_rune_rainbow: or more, draw 1.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yordle",
+    "Bandle City"
+   ]
+  }
+ }
+]

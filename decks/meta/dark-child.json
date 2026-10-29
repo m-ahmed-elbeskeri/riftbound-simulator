@@ -1,0 +1,46 @@
+{
+  "name": "S4: *POST BAN* Annie tempo (piltoverarchive, Tropickyle)",
+  "legend": "dark-child",
+  "champion": "annie-stubborn",
+  "main": {
+    "annie-stubborn": 1,
+    "flash": 3,
+    "kaisa": 3,
+    "star-crossed": 3,
+    "gust": 1,
+    "traveling-merchant": 3,
+    "grim-apothecary": 3,
+    "falling-star": 1,
+    "bewitching-spirit": 2,
+    "hard-bargain": 1,
+    "ezreal-prodigy": 3,
+    "piercing-light": 2,
+    "tideturner": 2,
+    "switcheroo": 2,
+    "ride-the-wind": 2,
+    "rengar-pouncing": 3,
+    "overzealous-fan": 3,
+    "mindsplitter": 1,
+    "perfect-execution": 1
+  },
+  "battlefields": [
+    "zaun-warrens",
+    "forbidding-waste",
+    "sandswept-tomb"
+  ],
+  "runes": {
+    "chaos": 6,
+    "fury": 6
+  },
+  "sideboard": {
+    "decree-of-rage": 3,
+    "falling-star": 1,
+    "ravenbloom-prefect": 1,
+    "rebuke": 1,
+    "hard-bargain": 1,
+    "brynhir-thundersong": 1,
+    "thermo-beam": 1,
+    "downwell": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/09714955-4450-428d-a6a5-649b8cf9d477"
+}

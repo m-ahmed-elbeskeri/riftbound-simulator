@@ -1,0 +1,49 @@
+{
+  "name": "RIP STACKED DECK (piltoverarchive, Daremx)",
+  "legend": "glorious-executioner",
+  "champion": "draven-showboat",
+  "main": {
+    "draven-showboat": 1,
+    "noxus-hopeful": 3,
+    "spinning-axe": 3,
+    "falling-star": 2,
+    "rebuke": 1,
+    "tideturner": 3,
+    "up-from-the-deep": 2,
+    "ferrous-forerunner": 1,
+    "switcheroo": 2,
+    "existential-dread": 1,
+    "evelynn": 3,
+    "vex-apathetic": 3,
+    "jhin-murderous-artist": 3,
+    "teemo-scout": 1,
+    "rek-sai-breacher": 1,
+    "ravenbloom-prefect": 1,
+    "star-crossed": 2,
+    "ride-the-wind": 1,
+    "pyke": 1,
+    "brynhir-thundersong": 1,
+    "blood-rush": 1,
+    "traveling-merchant": 2,
+    "gust": 1
+  },
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "startipped-peak",
+    "star-spring"
+  ],
+  "runes": {
+    "fury": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "ferrous-forerunner": 2,
+    "draven-audacious": 1,
+    "brittle-steel": 2,
+    "ravenbloom-prefect": 2,
+    "boots": 1,
+    "star-crossed": 1,
+    "rebuke": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/f35329ce-d207-42bd-88aa-3fc2fde3a8aa"
+}

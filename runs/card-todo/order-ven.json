@@ -1,0 +1,439 @@
+[
+ {
+  "name": "Ambessa, Respected and Feared",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-187/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Empower] :rb_energy_1::rb_rune_order::rb_rune_order:\n[Empowered][&gt;] I have [Assault 2].\n[Empowered][&gt;] When I attack, kill an enemy unit here with less Might than me.",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ambessa"
+   ]
+  }
+ },
+ {
+  "name": "Aurok General",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-130/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Empower] :rb_energy_3::rb_rune_order: (:rb_energy_3::rb_rune_order:: Empower me. Use only if not Empowered.)\n[Empowered][&gt;] Your units that are [Empowered] have +2 :rb_might: (including me).",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Trifarian",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Disciple of Shen",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-117/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\nI have [Shield 3] while I'm at a battlefield with exactly one other unit you control. (+3 :rb_might: while I'm a defender.)",
+  "energy": 2,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Dragon Form",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-116/166",
+  "domain": [
+   "order"
+  ],
+  "text": "Choose a unit. Its base Might becomes 5 this turn.\n[Flow] :rb_energy_3: (You may play this from your trash for its Flow cost. Then banish it.)",
+  "energy": 3
+ },
+ {
+  "name": "Escaped Grayback",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-124/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Empower] — Kill a friendly unit (Pay the cost: Empower me. Use only if not Empowered.)\n[Empowered][&gt;] I have +2 :rb_might:.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Fallen Feline",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-132/166",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, name a spell.\nWhile I'm at a battlefield, opponents can't play spells with that name.",
+  "energy": 2,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Cat",
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Glowstone",
+  "set": "VEN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "VEN-133/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Empower] :rb_rune_rainbow::rb_rune_rainbow: (:rb_rune_rainbow::rb_rune_rainbow:: Empower me. Use only if not Empowered.)\nDisempower this, :rb_exhaust:: Choose a player. They gain control of this and recall it. (Send it to their base.)\nAt the end of your turn, kill this and deal 5 to all units you control.",
+  "energy": 2
+ },
+ {
+  "name": "Horns of the Dragon",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-118/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Tank] (I must be assigned combat damage first.)",
+  "energy": 6,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Hungry Wolf",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-125/166",
+  "domain": [
+   "order"
+  ],
+  "text": ":rb_rune_order:: Ready me and give me +1 :rb_might: this turn. Use only if you've chosen an enemy unit this turn and only once each turn.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dog",
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Kayle, Justified",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-134/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Empower] :rb_energy_3: (:rb_energy_3:: Empower me.)\nI can be [Empowered] up to three times.\nI have +2 :rb_might: for each time I'm [Empowered].\nWhile I'm [Empowered] three times, I have [Deflect 3] and [Ganking].",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mount Targon",
+    "Kayle"
+   ]
+  }
+ },
+ {
+  "name": "Keeper of Law",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-119/166",
+  "domain": [
+   "order"
+  ],
+  "text": "I cost :rb_energy_2::rb_rune_order: less if you control a battlefield with exactly two units there.",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Kennen, Keeper of Balance",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-135/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\nWhen you play me or I attack, you may pay :rb_energy_2: to [Stun] a unit. (It doesn't deal combat damage this turn.)\nWhile there's a stunned enemy unit here, I have +2 :rb_might:.",
+  "energy": 3,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yordle",
+    "Ionia",
+    "Kennen"
+   ]
+  }
+ },
+ {
+  "name": "Ki Barrier",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-126/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose a unit. Prevent the next 7 damage that would be dealt to it this turn. (Opponents can assign it extra combat damage to kill it.)",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Leona, Determined",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-184/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Shield]\nWhen I attack, stun an enemy unit here.",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Leona"
+   ]
+  }
+ },
+ {
+  "name": "Lux, Crownguard",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-SP6/006",
+  "domain": [
+   "order"
+  ],
+  "text": ":rb_exhaust:: [Reaction] — [Add] :rb_energy_2:. Spend this Energy only to play spells.",
+  "energy": 4,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Lux"
+   ]
+  }
+ },
+ {
+  "name": "Masa, Crashing Thunder",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-120/166",
+  "domain": [
+   "order"
+  ],
+  "text": "You may pay :rb_rune_order: as an additional cost to play me.\nWhen you play me, if you paid the additional cost, [Stun] an enemy unit at a battlefield. (It doesn't deal combat damage this turn.)",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yordle",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Noxian Emissary",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-128/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Empower] :rb_energy_1::rb_rune_order: (:rb_energy_1::rb_rune_order:: Empower me. Use only if not Empowered.)\n[Empowered][&gt;][&gt;&gt;][Deathknell][&gt;] Play two 1 :rb_might: Recruit unit tokens to your base. (When I die while Empowered, get the effect.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Reluctant Leader",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-121/166",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play another unit, give me +2 :rb_might: this turn.",
+  "energy": 4,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Sacred Protector",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-129/166",
+  "domain": [
+   "order"
+  ],
+  "text": "I don't deal combat damage unless I'm at a battlefield with exactly one other unit you control.",
+  "energy": 4,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Fae",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Shady Spectacles",
+  "set": "VEN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "VEN-137/166",
+  "domain": [
+   "order"
+  ],
+  "effect": "(I am a copy of the chosen unit.)",
+  "mightBonus": 0,
+  "text": "[Equip] :rb_energy_1::rb_rune_order: (:rb_energy_1::rb_rune_order:: Attach this to a unit you control.)\nAs this is attached to a unit, choose another friendly unit. The equipped unit becomes a copy of that unit for as long as this is attached to it.",
+  "energy": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Shen, Leader of the Kinkou Order",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-138/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Shield] (+1 :rb_might: while I'm a defender.)\nWhen I hold, if there is exactly one other unit you control here, you score 1 point.",
+  "energy": 6,
+  "might": 7,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shen",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Soulspinner",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-123/166",
+  "domain": [
+   "order"
+  ],
+  "text": "[Ambush] (You may play me as a [Reaction] to a battlefield where you have units.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shadow Isles",
+    "Spider"
+   ]
+  }
+ }
+]

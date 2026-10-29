@@ -1,0 +1,48 @@
+{
+  "name": "Koko pre q LA Kennen (piltoverarchive, Koko_Lopez)",
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "traveling-merchant": 3,
+    "rhasa-the-sunderer": 3,
+    "seal-of-discord": 3,
+    "treasure-hunter": 1,
+    "lightning-rush": 3,
+    "switcheroo": 2,
+    "last-rites": 2,
+    "the-harrowing": 1,
+    "tideturner": 1,
+    "flash": 1,
+    "baron-nashor": 1,
+    "shadow-order-disciple": 3,
+    "fizz-trickster": 2,
+    "gust": 1,
+    "tornado-warrior": 2,
+    "tail-cloaked-matriarch": 3,
+    "ezreal-prodigy": 2,
+    "star-crossed": 2,
+    "shadows-of-the-past": 1,
+    "ride-the-wind": 1,
+    "salvage": 1
+  },
+  "battlefields": [
+    "minefield",
+    "shadow-temple",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "chaos": 9,
+    "order": 3
+  },
+  "sideboard": {
+    "ravenbloom-prefect": 3,
+    "decree-of-unity": 2,
+    "salvage": 1,
+    "hard-bargain": 1,
+    "gust": 1,
+    "rebuke": 1,
+    "existential-dread": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/1dd0ec85-491d-478e-868f-b45be83cdbfa"
+}

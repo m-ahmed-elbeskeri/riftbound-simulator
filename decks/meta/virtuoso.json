@@ -1,0 +1,44 @@
+{
+  "name": "Jhin Infinite Cycle Mind Control (piltoverarchive, Poulet)",
+  "legend": "virtuoso",
+  "champion": "jhin-meticulous-killer",
+  "main": {
+    "jhin-meticulous-killer": 1,
+    "hextech-anomaly": 2,
+    "downstage-dramatics": 3,
+    "consult-the-past": 3,
+    "frigid-touch": 2,
+    "piercing-light": 3,
+    "rocket-barrage": 1,
+    "curtain-call": 3,
+    "deadly-flourish": 2,
+    "thousand-tailed-watcher": 2,
+    "plundering-poro": 3,
+    "sprite-burst": 3,
+    "time-warp": 2,
+    "ferrous-forerunner": 2,
+    "orb-of-regret": 2,
+    "noxus-hopeful": 3,
+    "unchecked-power": 1,
+    "watchful-sentry": 2
+  },
+  "battlefields": [
+    "rockfall-path",
+    "vilemaws-lair",
+    "frozen-fortress"
+  ],
+  "runes": {
+    "fury": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "brynhir-thundersong": 2,
+    "singularity": 1,
+    "thermo-beam": 1,
+    "brittle-steel": 2,
+    "ferrous-forerunner": 1,
+    "decree-of-insight": 2,
+    "mel-newly-awakened": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/bcd421e4-da16-494f-86fe-d93f7d9c22e9"
+}

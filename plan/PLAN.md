@@ -1,0 +1,772 @@
+# Riftbound AI: Best-in-Class Plan (v2: Rust first, with deck building)
+
+*How to take `riftbound-simulator` to the level of the #1 Pokémon Showdown bots (mikumiku37 and Jaxcalibur), and beyond them into deck building. Version 2, 29 October 2026.*
+
+> Saved as given on 2026-10-29. Progress, measured numbers and corrections to
+> this document are in `plan/STATUS.md`, which wins where the two disagree.
+
+**What changed from v1:**
+- The **Rust engine comes first**, ported with AI agents and checked move by move against your TypeScript engine.
+- **Deck building is a full pillar** of the plan, not an add-on.
+- The play network is now **deck-conditioned**, so it can pilot any deck the deck builder invents.
+
+---
+
+## Contents
+
+1. [Summary](#1-summary)
+2. [Background: the bots that reached #1](#2-background-the-bots-that-reached-1)
+3. [Where your simulator stands today](#3-where-your-simulator-stands-today)
+4. [The gap, side by side](#4-the-gap-side-by-side)
+5. [How the pieces fit together](#5-how-the-pieces-fit-together)
+6. [Phase A: The Rust engine (AI-assisted port)](#6-phase-a-the-rust-engine-ai-assisted-port)
+7. [Phase B: The play AI](#7-phase-b-the-play-ai)
+8. [Phase C: The deck-building AI](#8-phase-c-the-deck-building-ai)
+9. [Reusing what you already have](#9-reusing-what-you-already-have)
+10. [Milestones and go/no-go gates](#10-milestones-and-gono-go-gates)
+11. [Compute budget](#11-compute-budget)
+12. [Risks and how to handle them](#12-risks-and-how-to-handle-them)
+13. [Glossary](#13-glossary)
+14. [Sources](#14-sources)
+
+---
+
+## 1. Summary
+
+The strongest Pokémon bots of 2026 share one recipe: a **very fast, exact simulator**, a **small transformer network**, **self-play PPO over hundreds of millions of games without search**, and **search added only at play time**.
+
+Your project has the hard part most people lack: a rules engine covering all six Riftbound sets with 3,981 passing tests. Its weakness is speed (about 4 random games per second per core) and a training loop that has stalled at a 50% win rate against its own champion.
+
+The plan has three phases:
+
+| Phase | Goal | Key idea |
+|---|---|---|
+| **A. Rust engine** | 250×+ faster games with identical rules | AI agents port the engine module by module. Every move is checked against the TypeScript engine (differential testing). Card abilities are already data, so the **cards export as JSON** and only the interpreter needs porting. |
+| **B. Play AI** | A bot that plays any deck at expert level | Deck-conditioned transformer → warm start from your champion → PPO self-play with a league → play-time search. |
+| **C. Deck AI** | Find the best decks, explain the metagame, prepare for tournaments | Use the play AI as pilot for quality-diversity search (MAP-Elites) with a learned surrogate model, plus metagame analysis (matchup matrix, equilibrium, best response). It co-evolves with the play AI. |
+
+**Order:** A → B → C, with C's simpler tools (your existing `evolve` and `coach`) switched onto the new engine and pilot as soon as each is ready.
+
+---
+
+## 2. Background: the bots that reached #1
+
+### 2.1 mikumiku37 (VGC doubles, October 2026)
+
+- **Result:** #1 on the *[Gen 9] Champions VGC 2026 Reg M-C* ladder on 1 October 2026, at 1857 Elo, 81.2% GXE, 1775 ± 25 Glicko. Built by Shao.
+- **Network:** a transformer of about 8.7M parameters, trained from scratch.
+  - It sees only its own side's game state plus static data. No damage calculator, usage stats or speed resolver.
+  - Doubles actions are chosen in sequence (slot 2 conditioned on slot 1), with legality masks and targets.
+- **Training:**
+  - PPO self-play, **no human replays**, **reward only at game end**.
+  - About half of games are against the current policy. The rest are against past snapshots, weighted toward those it still loses to (PFSP).
+  - About 1,260 public tournament teams.
+  - **Rust simulator**: about 7,000 random battles/s per core, roughly 650× faster than Showdown.
+  - 8,192 battles in parallel, 32 steps per update.
+  - **48.3 hours on one RTX 5090**, about **330 million games**. The PPO update took ~70% of wall time.
+- **Search (play time only):**
+  - One turn of look-ahead in 16 sampled worlds.
+  - A top-8 × top-8 payoff table per world, solved with **regret matching**.
+  - Chance handled by several RNG seeds per cell. 4 seeds caused odd plays; 16 is used now; 64–128 is thought better.
+  - Deeper endgame search gave no significant gain.
+- **Results:** network alone peaked at 1747. With search it went 248–110 (69.3%) and reached #1 in game 358. The author says the network is not saturated.
+- **Does not build teams.** It plays a rotation of tournament teams.
+
+### 2.2 Jaxcalibur (Random Battles, August 2026)
+
+- **Result:** peak 2557 Elo, 95.3 GXE (6–27 August 2026). Top of the ladder about 20% of the time; 68% wins against top players. The previous best bot (Foul Play) peaked around 2341. One human did slightly better over the same period.
+- **Network:** an 8.5M-parameter non-causal transformer with pre-RMSNorm and mixture-of-experts layers.
+  - **Inputs:** battlefield, active Pokémon, candidate moves, both teams (opponent masked until revealed), the **last 16 events**, matchup tokens.
+  - **Outputs:** actions, win probability, the opponent's next action, and the opponent's hidden items, abilities, moves and Tera types.
+- **Training:**
+  - PPO + GAE, reward 1/0, undiscounted.
+  - Entropy regularisation plus a pull toward uniform.
+  - Auxiliary losses; **no search in training**.
+  - ~1 week on one H100, ~100M games, with the engine rewritten in JAX for the GPU.
+- **Search:**
+  - A pUCT tree for simultaneous moves.
+  - Re-simulated rollouts with different seeds; a hash table with HP grouped into 10 buckets.
+  - Depth 4, 20,480 rollouts over **32 worlds**.
+  - **Opponent search cut off after a "surprising" action** (under 65% predicted), to avoid leaking hidden information.
+  - Search adds **~100–150 Elo**. Most strength is the network.
+- **Does not build teams.** Random Battles only.
+
+### 2.3 Deck building research in other card games
+
+Neither Pokémon bot builds teams, but deck building has been studied in Hearthstone:
+
+- **MAP-Elites with Sliding Boundaries (Fontaine et al., GECCO 2019):** a **quality-diversity** algorithm that evolves a whole *map* of strong decks across play-style dimensions, rather than a single "best" deck. It was used both to find good decks and to help rebalance the game.
+- **Deep Surrogate Assisted MAP-Elites, DSA-ME (Zhang et al., 2022):** adds a **neural network that predicts how a deck will perform**, trained online. MAP-Elites searches the cheap predictor; only promising decks are verified in the real simulator; the predictor retrains on the results. It needed far fewer expensive simulations, and the code is public (EvoStone2).
+
+Phase C builds on both.
+
+### 2.4 Earlier Pokémon approaches (for comparison)
+
+| Approach | Example | Level reached |
+|---|---|---|
+| Hand-written rules + search | Foul Play | ~2341 Elo, Random Battles |
+| LLM + minimax | PokéChamp (2025) | projected 1300–1500 Elo |
+| Offline RL on human replays | Metamon | 83rd percentile |
+| **Massive PPO self-play + play-time search** | **Jaxcalibur, mikumiku37** | **#1 on the ladder** |
+
+---
+
+## 3. Where your simulator stands today
+
+*From the project files in `riftbound-simulator`, read 29 October 2026.*
+
+### 3.1 Strengths
+
+- **Rules engine:** vendored from nwc232/RiftboundPlayer (MIT). It models priority, the chain, showdowns, combat, triggers, layers and replacements, and cites rule numbers in code.
+- **Card abilities are data, not code.** Card files (e.g. `engine/src/decks/body-rad.ts`) build abilities from helpers in `builders.ts` (`activated`, `passive`, `dealDamage`, `seq`, `ifThen`…). One interpreter executes them, and game state is JSON-serialisable by design. **This is what makes a Rust port practical:** cards can be exported to JSON and loaded by Rust.
+- **Card pool:** `runs/card-todo/STATUS.md` reports every card from all six sets implemented and reviewed clause by clause, including Radiance's 166 cards. The exception is **RAD-044**, which was missing from both public sources. Latest checks: engine 3,981/3,981 tests, simulator 101/101, soak games clean. *(The main README still says "94 cards". Update it.)*
+- **Size of the engine:**
+  - ~1.5 MB of core TypeScript in `engine/src/*.ts` (`abilities.ts` alone ~556 KB);
+  - ~0.75 MB of card definitions in `engine/src/decks/`;
+  - several MB of tests.
+- **AI:**
+  - entity-transformer networks;
+  - Gumbel/tree search that re-deals hidden cards;
+  - expert iteration with a statistical promotion gate (`gate.ts`);
+  - expert games in training;
+  - an Elo ladder with paired deals.
+- **Deck tools:** `evolve` (genetic algorithm over legal lists, same-seed fair comparison, re-test of top decks), `coach` (tries every single swap, rune split and battlefield), and `insights` (per-card impact like 17lands' GIH WR).
+- **Extras:** viewer and replays, play-vs-bot, playtest and mirror-match setup, LLM-vs-LLM matches with a playbook, GitHub Actions training.
+
+### 3.2 Current results
+
+**Difficulty ladder (29 Sept 2026, random = 1000):**
+
+| Agent | Elo |
+|---|---:|
+| Gumbel, 96 simulations | 1610 |
+| Gumbel, 96 sims, **cheating** (sees hidden cards) | 1596 |
+| Gumbel, 40 simulations | 1592 |
+| Greedy | 1455 |
+| Greedy, temperature 0.08 | 1170 |
+| Random | 1000 |
+
+**Recent training:**
+- `exit-v9` gen 1: promoted at 177/306 (57.8%).
+- `loop-5`: **300 games in 3h 21m on 6 workers**. Value net 91.9%, policy net 74.1%. Expert-move match fell from 59.4% to 54.5%. Then it **exited with an error (`exit -1`) in the arena step**.
+- `cand5` arena: **163/324 (50.3%, 95% CI 45–56%)**, no improvement.
+
+### 3.3 What this means
+
+1. **Training has plateaued**, and more search or even cheating doesn't help. **The network is the ceiling.**
+2. **The network is starved of data** at ~1.5 games a minute.
+3. **Only three decks** are trained on.
+4. **Deck tools are limited by the pilot.** `evolve` and `coach` use greedy or slow search pilots, so their deck rankings are only as good as those pilots.
+
+### 3.4 Open rules question
+
+The README lists **"Units skip the chain"** (R354: played units and gear should go on the chain so opponents can respond). **Confirm whether it's fixed before porting.** If not, fix it in TypeScript first, so the Rust port copies the correct behaviour.
+
+---
+
+## 4. The gap, side by side
+
+| | mikumiku37 | Jaxcalibur | Your simulator now |
+|---|---|---|---|
+| Simulator | Rust, ~7,000 games/s/core | JAX on GPU | TypeScript, ~4 random games/s/core |
+| Games trained | ~330M | ~100M | a few thousand |
+| Training method | PPO, no search | PPO, no search | expert iteration, search every move |
+| Opponents | 50% self / 50% past (PFSP) | self-play | self + 1–2 older |
+| Decks/teams | ~1,260 tournament teams | random teams | 3 decks |
+| Network | 8.7M transformer | 8.5M transformer | similar ✓ |
+| Hidden-info predictions | — | yes | no |
+| Play-time search | 1-turn, 16 worlds, regret matching | depth-4 pUCT, 32 worlds | Gumbel / tree ✓ |
+| Rule accuracy | high | high | high ✓ |
+| **Deck building** | none | none | GA + coach, weak pilots |
+
+---
+
+## 5. How the pieces fit together
+
+```
+                 ┌───────────────────────────────────────────┐
+                 │  TypeScript engine  (source of truth)     │
+                 │  rules + 3,981 tests + card data           │
+                 └───────────────┬───────────────────────────┘
+                                 │ differential tests (every move)
+                                 ▼
+┌───────────────────────────────────────────────────────────────────┐
+│ PHASE A   Rust engine  rb-*                                        │
+│   card JSON loader · rules · effect interpreter · legal moves      │
+│   bindings:  Python (PyO3)   Node (napi-rs)   browser (WASM, later)│
+└───────┬───────────────────────────────┬───────────────────────────┘
+        │ thousands of games at once    │ same engine for your
+        ▼                               ▼ existing tools/viewer
+┌────────────────────────────┐   ┌──────────────────────────────────┐
+│ PHASE B  Play AI           │   │ PHASE C  Deck AI                 │
+│  deck-conditioned net      │◄─►│  pilot = play AI                 │
+│  warm start → PPO + league │   │  coach / evolve → MAP-Elites     │
+│  → play-time search        │   │  + surrogate model (DSA-ME)      │
+│                            │   │  metagame: matchups, equilibrium,│
+│                            │   │  best response, tournament sims  │
+└────────────────────────────┘   └──────────────────────────────────┘
+        ▲                                  │
+        └──── new strong decks join the training pool (co-evolution)
+```
+
+---
+
+## 6. Phase A: The Rust engine (AI-assisted port)
+
+**Goal:** a Rust engine that produces **exactly the same game** as the TypeScript engine for every seed and action, at **≥1,000 random games per second per core**.
+
+**Why AI agents make this realistic:** you already ran a multi-agent workflow for cards (`runs/card-todo/BRIEF.md`, `ENGINE-LOG.md`, review briefs). Porting is a well-specified task with an automatic referee: the TypeScript engine. Agents are good at "make this match exactly"; the differential harness catches what they get wrong.
+
+**The rule that makes it safe:** the TypeScript engine and its tests are the **oracle**. Agents may never edit the oracle to make Rust pass. A mismatch means Rust is wrong, unless a human confirms a TypeScript bug, which is then fixed in **both** engines with a test.
+
+### A0. Prepare (1–3 days)
+
+1. **Fix the `loop-5` crash** (arena step, `exit -1`) and add a test.
+2. **Benchmark the TypeScript engine:** random vs random, 1,000 games, logging off. Record games/s/core and decisions/s/core. This is the baseline Rust must beat.
+3. **Freeze a benchmark bot:** copy `models/current` (Gumbel, 96 sims) to `models/benchmark-v9`.
+4. **Resolve R354** (section 3.4) in TypeScript first.
+5. **Update the README** card count.
+6. **Commit everything.** `STATUS.md` notes "Nothing committed". The port needs a fixed, versioned oracle. Tag it, e.g. `oracle-v1`.
+
+### A1. Build the referee first (1 week)
+
+Before any Rust code, make the TypeScript engine produce **traces** Rust can be checked against.
+
+**1. Canonical state summary.** A function that turns `GameState` into a stable form: every zone in order, each card's id, owner, controller, location, might (printed and current), damage, exhausted, buffs, keywords, temporary effects, facedown status; scores, rune pools, chain items, showdown state, phase, priority, turn, RNG state. Hash it (e.g. 64-bit) for quick comparison, and keep the full form for showing differences.
+
+**2. Legal-move summary.** The sorted list of legal actions at each decision, in a canonical form.
+
+**3. Trace recorder.** For a seed and two decks, play a game (random or agent moves) and record:
+`seed, decks, [ (action, state-hash-after, legal-moves-hash-after) … ]`, plus the full state every N moves.
+
+**4. Scenario export from the tests.** Wrap the test fixtures (`engine/tests/fixtures.ts`) so every test that builds a state and applies actions also writes a **golden scenario** file: initial state (JSON) + actions + expected final state. This turns your 3,981 tests into Rust tests **without porting them by hand**.
+
+**5. Exact RNG.** `sim/rng.ts` uses mulberry32 (`Math.imul`, unsigned shifts, divide by 2³²) plus `shuffle`, `pick` and `mix`. Port these **bit for bit** (`wrapping_mul`, `u32` arithmetic, the same float division), and make sure the engine itself uses the same RNG stream in the same order. Shuffles must match exactly or every trace diverges at turn 1.
+
+**6. Determinism audit.** List everywhere the TypeScript engine's result depends on iteration order: object key order, `Map`/`Set` insertion order, sort comparators. Rust must reproduce the same order (use `Vec` or `IndexMap`, and stable sorts with the same comparator).
+
+### A2. Cards and types as data (1–2 weeks)
+
+1. **Export the card pool.** A script that loads `COLLECTION` and the built-in decks and writes `cards.json`. Abilities are already plain objects, and the existing round-trip test already checks they survive JSON.
+2. **Audit for special cases.** Search the engine for card names or ids mentioned in engine code (hard-coded behaviour outside the data). Each one is either moved into data or listed in `PORT-SPECIAL-CASES.md` for hand-porting.
+3. **Rust types for the vocabulary.** The `Ability`, `Effect`, `Cost`, `TargetFilter`, `Condition` and related TypeScript types become Rust `enum`s/`struct`s with `serde`, using tagged unions to match the JSON shapes (`"kind": "activated"` → `Ability::Activated {…}`). Options:
+   - generate a JSON Schema from the TypeScript types and generate Rust from it (e.g. with `typify`), then tidy by hand; or
+   - have an agent write the types, with a test that **every card in `cards.json` deserialises and re-serialises identically**.
+4. **Compile at load time.** Convert the JSON into a fast internal form: card names → integer ids; strings interned; filters pre-resolved.
+
+**Done when:** all ~1,400 printings load in Rust and round-trip exactly.
+
+### A3. Rust architecture
+
+Suggested workspace (`riftbound-rs/`):
+
+| Crate | Contents |
+|---|---|
+| `rb-data` | card JSON types, loading, compiling to internal ids |
+| `rb-core` | `GameState`, zones, cards, players, RNG, events (as enums) |
+| `rb-rules` | turn structure, channel/draw, costs and rune payment, play, chain and priority, showdowns, combat, scoring, concede, match (Bo3) |
+| `rb-effects` | the ability interpreter (`execute`), conditions, triggers, replacements, layers, restrictions, tokens, hidden/facedown |
+| `rb-legal` | legal-move generation (generated directly, not "try everything"), automatic rune payment from `moves.ts` |
+| `rb-diff` | differential harness: replays TypeScript traces and golden scenarios, reports the first mismatch with a readable diff |
+| `rb-bench` | speed benchmarks |
+| `rb-py` | Python module (PyO3): vectorised games, observations as numpy arrays |
+| `rb-node` | Node module (napi-rs), so your existing `arena`, `evolve`, `coach` and viewer can run on Rust |
+| `rb-wasm` | *(later)* browser build, if you want the UI on the Rust engine |
+
+**Design for speed from day one:**
+- Cards as small structs in `Vec`s, indexed by `u16`/`u32`; no `HashMap` lookups in hot paths.
+- **Cheap copying:** state should be a few KB and copy quickly (important for search).
+- **No strings in hot paths.** Events are enums; text is generated only on request (viewer/debug).
+- `smallvec` for short lists (targets, keywords).
+- Legal moves generated directly by rules, with `applyAction`-style full checking only in debug builds or the diff harness.
+- One `Rng` per game inside the state, exactly as in TypeScript.
+
+**Correctness first, speed second:** the first version can be straightforward. Optimise only after it matches (A6).
+
+### A4. Port order
+
+Port in dependency order so each layer can be tested before the next:
+
+| Order | TypeScript files (`engine/src/`) | Rust | Parallelisable? |
+|---|---|---|---|
+| 1 | `state.ts`, `zones.ts`, `tokens.ts`, RNG | `rb-core` | no |
+| 2 | `turn.ts`, `channel.ts`, `draw.ts`, `trash.ts`, `scoring.ts`, `concede.ts`, `match.ts`, `modes-of-play.ts` | `rb-rules` (turn flow) | partly |
+| 3 | `cost.ts`, `costing.ts`, `pay-now.ts` + `sim/moves.ts` payment | `rb-rules` (costs) | yes, with step 2 |
+| 4 | `play.ts`, `enter.ts`, `leave.ts`, `chain.ts`, `tasks.ts`, `decisions.ts` | `rb-rules` (playing and the chain) | no |
+| 5 | `combat.ts`, `showdown.ts`, `mighty.ts` | `rb-rules` (combat) | yes |
+| 6 | `abilities.ts` (`execute`), `builders.ts` semantics, `conditions.ts` | `rb-effects` | **yes, split by effect kind** |
+| 7 | `triggers.ts`, `events.ts` | `rb-effects` | partly |
+| 8 | `layers.ts`, `restrictions.ts` | `rb-effects` | no (subtle) |
+| 9 | `replacements.ts` | `rb-effects` | no (subtle) |
+| 10 | `hidden.ts`, `show-off.ts` | `rb-effects` | yes |
+| 11 | `legal.ts`, `actions.ts` | `rb-legal` | no |
+| 12 | special cases from A2 | wherever they belong | yes |
+
+**Test at each step:** golden scenarios that only touch ported parts must pass before moving on. Mark each scenario with the mechanics it uses, so you can run "everything that only needs steps 1–5".
+
+### A5. The agent workflow
+
+Reuse the shape of your card workflow.
+
+**Files:**
+- `port/BRIEF.md`: conventions for all porting agents (below).
+- `port/modules/<n>-<name>.md`: one brief per module: TypeScript files, Rust target, the golden scenarios it must pass, and its dependencies.
+- `port/PORT-LOG.md`: agents **claim** a module or shared type before editing, and record decisions.
+- `port/MISMATCHES.md`: open differences found by the harness, each with the seed, the action and the first differing field.
+
+**Rules for porting agents:**
+1. **Port behaviour, not intent.** Copy what the TypeScript code *does*, including odd orderings. Don't "fix" anything while porting.
+2. **Never edit the oracle** (`engine/`, its tests, the traces or the golden scenarios). A suspected TypeScript bug goes in `MISMATCHES.md` for a human.
+3. **Never weaken a test** or add tolerances to the diff harness.
+4. **Cite the rule number** in comments, as the TypeScript engine does.
+5. **Keep shared files small and additive.** Re-read before editing; never revert another agent's work.
+6. **Finish with:** `cargo test`, the module's golden scenarios, and the full diff suite for everything ported so far.
+
+**Review agents:** after a module passes, a separate agent reads the Rust and TypeScript side by side (like your clause-by-clause card reviews), looking for untested paths: branches no scenario reaches. Each one gets a new scenario, exported from TypeScript.
+
+**Human checkpoints:** after steps 4 (the chain), 8 (layers) and 11 (legal moves), play a few games through `rb-node` in your viewer and check them yourself.
+
+### A6. Parity burn-down (2+ weeks, overlapping)
+
+Once everything is ported:
+
+1. **Fuzz with random games.** Random legal decks for every legend, random moves, millions of games, comparing the state hash and legal-move hash after **every** action.
+2. **Fuzz with agent games.** Greedy and the current champion produce more realistic positions than random play.
+3. **Triage each mismatch:** shrink it to the shortest action sequence that reproduces it, export it as a golden scenario, fix Rust (or both engines if TypeScript was wrong), and re-run.
+4. **Track the mismatch rate** per million games. The target is **zero** across 10M+ games before Phase B uses the engine for real training.
+5. **Keep the diff suite in CI forever.** Every rules change goes into TypeScript first (with tests), then Rust, and CI proves they still agree.
+
+### A7. Speed (after parity)
+
+1. Profile Rust with random play.
+2. The usual wins: avoid allocation per action, compute layers incrementally rather than from scratch, cache legal moves until something changes, and make copying cheap.
+3. **Target ≥1,000 random games/s per core**, and re-measure with the network in the loop (Phase B).
+4. Re-run the full diff suite after every optimisation.
+
+### A8. Switch-over
+
+1. **`rb-node`:** add an `--engine rust` flag to `arena`, `ladder`, `evolve`, `coach`, `play` and the viewer. Your existing tools get faster immediately, before any new AI exists.
+2. **`rb-py`:** the vectorised environment for Phase B.
+3. **Keep TypeScript as the oracle** and as the UI engine until the WASM build exists (optional).
+4. **New cards from now on:** implement in TypeScript with tests (your current workflow), export to JSON, and add any new effect kinds to Rust with golden scenarios.
+
+**Rough time for Phase A with AI agents:** 4–10 weeks. Most of it is the parity burn-down, not the initial port. The hard modules are layers, replacements and the chain.
+
+---
+
+## 7. Phase B: The play AI
+
+### B1. Fix the deck pool for training
+
+- Collect **20–40 real tournament decklists** across all legends (Piltover Archive tournament decks, `decks/meta`, `decks/proper`).
+- Split into a **training pool** (grows over time, including Phase C's decks) and a fixed **exam set** for the promotion gate (`decks/exam`).
+- Record each deck's legend. Legends are public, so the bot can use them to guess the opponent's list.
+
+### B2. Thousands of games at once
+
+- A vectorised environment in `rb-py` holding **4,096–8,192 games**, stepped together on CPU threads.
+- Each step: collect all games awaiting a decision, **batch the observations**, run **one GPU forward pass**, return actions.
+- Finished games restart with fresh decks and seeds. Each game knows which opponent (current network or snapshot) controls each seat.
+
+### B3. The network: deck-conditioned
+
+Start from `python/entity_net.py`.
+
+**Inputs: one token per thing, from the player's own seat only:**
+
+| Token | Contents |
+|---|---|
+| **Your decklist** *(new)* | One token per distinct card in your deck, with copies in total and **copies still in the deck**. This is what lets one network play *any* deck, which Phase C needs. |
+| **Card tokens** | Every card you can see: your hand, both boards, battlefields, trashes, revealed opponent cards, the chain. Each has a learned card-name embedding plus card stats (cost, might, domain, type, keywords, tags) plus state (owner, zone, location, current might, damage, exhausted, buffs, temporary effects, facedown). |
+| **Hidden-card tokens** | Opponent hand and facedown cards: a "hidden" marker and only public facts (location, turns held). |
+| **Battlefield tokens** | Identity, controller, contesting players, showdown state. |
+| **Player tokens** | Score, rune pool by domain, ready/exhausted runes, rune deck, deck and hand sizes, legend, champion, counters. |
+| **Opponent legend token** | Their legend, plus a learned "archetype guess" from what they've shown. |
+| **Game token** | Turn, phase, priority, chain depth, showdown in progress. |
+| **Event tokens** | The last 16 events (type, source, target). |
+
+Using **both** a learned name embedding **and** the card's stats helps the network play cards it has rarely seen, which matters once the deck builder starts inventing lists.
+
+**Outputs: score every legal action.** Each legal action is a token (verb, source card, destination/target, payment summary). The network scores it by attending to the board, and the policy is a softmax over legal actions. Keep **automatic rune payment**. Multi-step choices (targets, mulligans, yes/no) are separate decisions scored the same way.
+
+**Heads:**
+1. Policy (score per legal action).
+2. Value (win probability).
+3. Opponent's next action.
+4. Hidden cards: for each hidden opponent card, a distribution over which card it is.
+5. *(new)* **Opponent decklist guess:** a distribution over card counts in their deck, conditioned on legend and everything seen. Used by search and by Phase C's scouting tools.
+
+**Size:** ~5–10M parameters (4–8 layers, width 256–384).
+
+### B4. Warm start from your champion
+
+1. Run the current champion (Gumbel + `exit9` networks) for a few thousand games on the **Rust engine**, logging positions, chosen moves and winners.
+2. Add your expert games (`models/expert/sources.json`).
+3. Train the new network to copy those moves and predict winners (behaviour cloning).
+4. **Check:** the new network alone ≈ the old network alone.
+
+### B5. PPO self-play with a league
+
+**Algorithm:**
+- PPO + GAE. Reward +1 win / 0 loss at game end only, **no shaping**.
+- Move-limit games count as a draw (0.5) or a loss for both, so stalling never pays.
+- **No search during training.**
+
+**League:**
+- ~50% of games against the current network.
+- ~50% against snapshots (one every ~50 updates), picked more often the more the current network loses to them (**PFSP**).
+- Old champions and greedy stay in at low weight as sanity checks.
+
+**Decks:**
+- Each game draws both decks at random from the training pool, mirrors included.
+- Later, Phase C adds decks to the pool (section 8.7).
+
+**Starting hyperparameters** *(standard PPO defaults, not from mikumiku or Jaxcalibur; tune them):*
+
+| Setting | Start |
+|---|---|
+| Parallel games | 4,096–8,192 |
+| Steps per game per update | 32–64 |
+| γ | 1.0 |
+| GAE λ | 0.95 |
+| Clip | 0.2 |
+| Epochs / minibatches | 2–4 / 4–8 |
+| Learning rate | 3e-4, warm-up then slow decay |
+| Entropy bonus | 0.01, decaying |
+| Value / auxiliary loss weights | 0.5 / 0.1–0.5 each |
+| Gradient clip | 1.0 |
+| Snapshot every | 50 updates |
+
+**Watch:** win rate against benchmark-v9 (network only), against the league and on held-out decks; entropy; value accuracy; hidden-card accuracy; game length.
+
+**Promotion:** keep `gate.ts` (better overall with confidence, not clearly worse in any exam matchup).
+
+**Gate:** the **network alone (no search) beats benchmark-v9**.
+
+### B6. Play-time search
+
+Riftbound mostly alternates decisions, so Jaxcalibur's tree search is the main method, with mikumiku's payoff-table trick for simultaneous moments.
+
+1. **Worlds:** sample 16–32 fillings of the opponent's hidden hand, facedown cards and deck, from the hidden-card and decklist heads, consistent with what's been seen (≤3 copies, minus revealed ones). Shuffle your own deck per world, never using its real order.
+2. **Tree search per world:** pUCT with network priors and value at the leaves; depth to the end of the opponent's next turn; ≥16 RNG seeds for draws; a hash table of positions; a time cap per decision.
+3. **Simultaneous moments** (chain responses, showdowns): top 6–8 options per side → payoff table → regret matching.
+4. **No information leaks:** cut off the opponent's side of the search after a surprising action (e.g. a card the network gave under ~65%).
+5. **Combine:** average over worlds, play the best action.
+
+**Expected gain:** roughly +100–150 Elo over the network alone.
+
+### B7. Evaluate and widen
+
+1. Elo ladder: network alone; network + search; benchmark-v9; greedy; random. Paired deals, confidence intervals.
+2. Held-out exam decks.
+3. Humans: playtest and mirror-match setup; best-of-three against strong players; review odd plays in the viewer.
+4. Keep training from the current network as cards and decks are added. No restart needed.
+
+---
+
+## 8. Phase C: The deck-building AI
+
+### C0. What "best deck" means
+
+There is no single best deck. A deck's strength depends on:
+- **the field:** which decks it will face, and how often;
+- **the pilot:** a deck only looks as good as whoever plays it;
+- **the format:** best-of-one or best-of-three, battlefield choices, tournament structure.
+
+So the deck AI produces **a set of strong decks and a picture of the metagame**, not one answer. All of it rests on a strong, **deck-general** pilot from Phase B.
+
+### C1. Deck representation and legality
+
+A deck is a `DeckSpec` (your existing JSON): legend, chosen champion, main deck, 12 runes (domain split), 3 battlefields. Legality is already enforced in `sim/deck.ts`: domain identity, champion tag, signature cap, max 3 copies per name, Unique, 12 runes, 3 battlefields. **Port these checks to Rust** (`rb-data`) so deck search runs entirely in Rust/Python at full speed, with a differential test against `deck.ts` on random decks.
+
+### C2. Measuring a deck
+
+**Expected win rate against a field:**
+`score(deck) = Σ over field decks d of share(d) × winrate(deck vs d)`
+
+Measure it carefully:
+- **Paired seeds:** every candidate plays the same seeds against the same field (`evolve` already does this). This cancels much of the luck when comparing candidates.
+- **Both seats** for every pairing.
+- **Enough games.** The 95% margin of error on a win rate near 50%:
+
+| Games | ± margin |
+|---:|---:|
+| 100 | ±9.8 pp |
+| 400 | ±4.9 pp |
+| 1,600 | ±2.5 pp |
+| 6,400 | ±1.2 pp |
+
+- **Spend games adaptively:** screen many candidates cheaply, give more games only to the promising ones, and re-test the top few on fresh seeds (`coach` and `evolve` already do versions of this).
+- **Two pilots:**
+  - **Network only** for search: fast, thousands of games.
+  - **Network + search** to confirm finalists.
+
+### C3. The pilot problem (and fixing it)
+
+A deck can look bad because the pilot has never seen it, or look good because it exploits the pilot's blind spots.
+
+1. **Deck-general pilot:** Phase B trains on many decks and takes the decklist as input (B3), so it can play new lists sensibly.
+2. **Fine-tune on candidates:** before final judgement, give promising new decks a short burst of self-play so the pilot learns them. Compare before and after; a big jump means the first number was pilot-limited.
+3. **Robustness check:** test finalists with **several pilot snapshots** and against **older opponents**. A deck that only wins against the latest snapshot is exploiting it.
+4. **Humans** for the final word on anything you'd take to a tournament.
+
+### C4. Search methods, from simplest to strongest
+
+**1. Local search (`coach`), available now.** Try every legal single-card swap, rune split and battlefield change; keep improvements; climb. Good for tuning one list. Switch it to the Rust engine and network pilot as soon as both exist.
+
+**2. Genetic algorithm (`evolve`), available now.** A population of legal lists, mutation and crossover, same-seed fairness, champions carried forward, final re-test. Good for finding the best list under one legend. Same switch-over.
+
+**3. Quality diversity: MAP-Elites (new).** Instead of one winner, keep an **archive**: a grid where each cell holds the best deck with a given *style*.
+- **Style dimensions** (pick 2–3), for example:
+  - average energy cost (curve);
+  - share of units vs spells vs gear;
+  - aggression, measured from play: average turn of first point scored, or share of points from conquering;
+  - interaction: number of reactions and removal spells.
+- **Use sliding boundaries** (Fontaine et al.): cell boundaries follow the actual spread of decks found, so cells aren't wasted on empty regions.
+- **Why:** you get the best aggro deck, the best control deck, the best midrange deck… in one run. That's a map of the metagame, and much more robust than chasing a single number that may reflect a pilot quirk.
+
+**4. Surrogate-assisted MAP-Elites: DSA-ME (new, the main engine of Phase C).** Simulating every candidate is expensive even with Rust. So:
+1. Train a **deck surrogate network**: input a deck (and optionally the opponent deck); output predicted win rate and predicted style values.
+2. Run MAP-Elites **on the surrogate** (thousands of candidates per second).
+3. Verify only the archive's best candidates in the **real simulator** with the real pilot.
+4. Add the results to the surrogate's training data and retrain.
+5. Repeat.
+
+Zhang et al. (2022) showed this cuts the number of real simulations sharply. In your setup, the surrogate can reuse the play network's card embeddings, so it starts out knowing what cards do.
+
+**5. A learned deck builder (later, research).** A policy that builds a deck card by card, rewarded by the surrogate's or simulator's verdict. Treat it as an experiment once 1–4 work. Nobody has shown it beating search-based deck building at this level yet.
+
+### C5. Metagame analysis
+
+With a set of strong decks, compute:
+
+1. **Matchup matrix:** win rate of every deck against every other, with confidence intervals, network+search pilot, paired seeds, both seats.
+2. **Metagame equilibrium:** treat "which deck to bring" as a game and solve for the **Nash equilibrium** mix of decks (e.g. by linear programming or regret matching on the matrix). Decks with weight in the equilibrium are the true "tier 1". Decks with zero weight are dominated.
+3. **Best response to a field:** given an expected field (from tournament results or your own guess), find the deck with the highest expected win rate against it, including decks found by searching specifically against that field.
+4. **Tech cards:** for a chosen deck and field, which single-card changes help most against the decks you expect (`coach` aimed at a specific field).
+5. **Tournament simulation:** simulate Swiss rounds plus a top cut in **best-of-three** (`engine/src/match.ts` models Bo3 battlefield rules) against a field, many times, and report each deck's chance of making the cut and winning. Bo3 behaves differently from single games: consistency and the ability to win a decider matter.
+
+### C6. Deck-related decisions inside a game
+
+Some "deck" choices are made during play, and they belong to the play network:
+- **Mulligan** (already a decision in your engine).
+- **Battlefield choice** in each game of a match.
+- **Opponent scouting:** the decklist-guess head (B3) tells the pilot and the deck tools what the opponent is likely playing. That feeds search (B6) and Bo3 strategy.
+
+Train these with PPO like any other decision, and include **full Bo3 matches** in a share of training games so match-level choices are learned too.
+
+### C7. The co-evolution loop
+
+```
+ ┌──► Phase B: train the play network on the deck pool
+ │          │
+ │          ▼
+ │    Phase C: MAP-Elites + surrogate, pilot = current network
+ │          │   (verify finalists: several pilot snapshots, fine-tune check)
+ │          ▼
+ │    New decks that are strong AND robust
+ │          │
+ └── add to the training pool (keep a "hall of fame" of past bests)
+```
+
+- **Schedule:** e.g. every few days of training, run a deck-search round; add the top new decks from each archive cell (not just the overall top) to the pool.
+- **Hall of fame:** keep past top decks in the pool so neither the pilot nor the deck search forgets how to beat them. This is the deck-level version of the PFSP league.
+- **Stopping cycles:** if the top deck keeps flipping between a few lists (rock-paper-scissors), that's the metagame. The equilibrium in C5 describes it properly.
+
+### C8. Tools this gives you
+
+| Tool | What it answers |
+|---|---|
+| **Deck doctor** (`coach` + network pilot) | "What should I change in my list?" with confidence intervals |
+| **Meta map** (MAP-Elites archive) | "What are the strongest decks in each style?" |
+| **Tier list with evidence** (equilibrium) | "Which decks are really tier 1, and why?" |
+| **Field prep** (best response + tech cards) | "What should I bring to this tournament, and what should I tech?" |
+| **Matchup guide** | "How does my deck do against each opponent, and how should I play it?" (replays of the bot playing the matchup) |
+| **Card impact** (`insights`) | "Which cards are pulling their weight?" |
+| **New-set preview** | When new cards are revealed, implement them, rerun the deck search, and see which cards are strong **before release**. |
+
+### C9. Pitfalls
+
+- **Exploit decks:** strong only against the current pilot. Use the robustness checks (C3).
+- **Engine-gap decks:** strong only because of a rules deviation. Check the play-by-plays; fix the engine.
+- **Noise:** promote only with confidence intervals; use paired seeds.
+- **Overfitting to the field:** a best response to one guessed field can be weak against another. Report results against several plausible fields.
+- **Too narrow a search:** pure win-rate search collapses onto one archetype. Quality diversity (MAP-Elites) prevents that.
+
+---
+
+## 9. Reusing what you already have
+
+| What you have | Use in v2 |
+|---|---|
+| **TypeScript engine + 3,981 tests** | The oracle. Traces and golden scenarios for the Rust port; CI parity forever. |
+| **Cards as data (`builders.ts`, `COLLECTION`)** | Exported to `cards.json` and loaded by Rust. No hand-porting of 1,400 printings. |
+| **Card agent workflow (`BRIEF.md`, `ENGINE-LOG.md`, reviews)** | Template for the porting agents (A5). |
+| **`sim/rng.ts`** | Ported bit for bit (A1). |
+| **`sim/moves.ts` rune payment** | Ported into `rb-legal`. |
+| **`sim/deck.ts` legality, mutation, crossover** | Ported to Rust for deck search (C1). |
+| **`python/entity_net.py`, `exit9` networks, expert games** | Starting network design; behaviour-cloning teacher; benchmark. |
+| **`gate.ts`, arena, ladder, paired deals, intervals** | Evaluation and promotion for both play and decks. |
+| **`evolve`, `coach`, `insights`** | Phase C methods 1–2 and card impact. Switched to Rust + network pilot (A8). |
+| **`decks/meta`, `exam`, `proper`, `evolved`** | Starting deck pool, exam set and first hall of fame. |
+| **Viewer, replays, play-vs-bot** | Checking Rust games (via `rb-node`), bot behaviour and matchup guides. |
+| **Playtest, mirror-match, LLM matches, playbook** | Human and LLM evaluation. |
+| **GitHub Actions** | Parity suite on every change; evaluations. Heavy training stays on your GPU. |
+| **`engine/reference/`** (rules, errata, card data, deviations) | What both engines are written against. |
+
+---
+
+## 10. Milestones and go/no-go gates
+
+### Phase A: Rust engine
+
+| # | Milestone | Done when | Rough time |
+|---|---|---|---|
+| A0 | Prepared | `loop-5` crash fixed; TS speed measured; benchmark-v9 frozen; R354 settled; oracle tagged and committed | 1–3 days |
+| A1 | Referee | Trace recorder, state/legal-move hashes, golden scenarios from all tests, exact RNG, determinism audit | ~1 week |
+| A2 | Cards as data | All printings load in Rust and round-trip; special cases listed | 1–2 weeks |
+| A3–A5 | Port | All modules ported; all golden scenarios pass | 2–6 weeks |
+| A6 | Parity | **Zero mismatches in 10M+ fuzzed games** (random + agent play) | 2+ weeks, overlapping |
+| A7 | Speed | ≥1,000 random games/s/core; parity still zero | 1–2 weeks |
+| A8 | Switch-over | `--engine rust` in arena/evolve/coach/viewer; `rb-py` ready | ~1 week |
+
+### Phase B: Play AI
+
+| # | Milestone | Done when | Rough time |
+|---|---|---|---|
+| B1–B2 | Pool + vectorised env | 20–40 decks; 4,096+ parallel games, stable 24h | ~1 week |
+| B3–B4 | Network + warm start | Deck-conditioned network alone ≈ old network alone | 1–2 weeks |
+| B5 | **PPO beats old approach** | Network alone beats benchmark-v9 on exam decks; gate passed | 1–4 weeks training |
+| B6 | Search | Network + search clearly beats network alone | 1–3 weeks |
+| B7 | Humans | Wins Bo3 series against strong players; no unexplained odd plays | ongoing |
+
+### Phase C: Deck AI
+
+| # | Milestone | Done when | Rough time |
+|---|---|---|---|
+| C-early | Old tools on new engine | `coach`/`evolve` on Rust with current pilot (after A8) | days |
+| C1–C2 | Measurement | Rust legality; field scoring with paired seeds and intervals | ~1 week |
+| C3 | Pilot checks | Fine-tune check and multi-snapshot robustness in the pipeline | ~1 week |
+| C4a | MAP-Elites | Archive of strong decks across chosen styles for each legend | 1–2 weeks |
+| C4b | DSA-ME | Surrogate cuts real simulations needed for the same archive quality | 2–3 weeks |
+| C5 | Metagame | Matchup matrix, equilibrium, best response, Bo3 tournament simulation | 1–2 weeks |
+| C7 | Co-evolution | Several loops of B ↔ C; pool and pilot both improving on held-out tests | ongoing |
+| C-human | Validation | A bot-found deck or tech choice holds up in human play | ongoing |
+
+**If Phase A slips:** move `coach`/`evolve`/arena onto whatever is ported (via `rb-node`) as soon as golden scenarios for the needed cards pass. Speed-ups arrive early even if full parity takes longer.
+
+---
+
+## 11. Compute budget
+
+*Rough estimates for planning, not promises. Riftbound games are longer and branchier than a Pokémon battle, so expect more games for the same strength.*
+
+### 11.1 Training time vs simulator speed
+
+| Total speed (all cores) | 10M games | 100M games | 330M games (mikumiku) |
+|---|---|---|---|
+| 25 games/s (optimised TS) | ~4.6 days | ~46 days | ~153 days |
+| 250 games/s | ~11 hours | ~4.6 days | ~15 days |
+| 2,500 games/s | ~1.1 hours | ~11 hours | ~37 hours |
+| 10,000 games/s | ~17 minutes | ~2.8 hours | ~9 hours |
+
+Once the simulator is fast, the **GPU becomes the limit** (inference + PPO updates). mikumiku's update took ~70% of wall time. Budget **days** for a strong network.
+
+### 11.2 Deck search cost
+
+Real cost of evaluating one candidate ≈ *(field size) × (games per pairing) × (cost per game with the network pilot)*.
+
+Example: a field of 20 decks × 200 games each = **4,000 games per candidate**. Screening 1,000 candidates this way is 4 million games. That's very manageable with a fast engine and batched inference, and the surrogate (C4b) cuts the number of candidates that need real games by a large factor. Spend the most games on finalists (network + search pilot, fresh seeds).
+
+### 11.3 Hardware
+
+- **GPU:** one modern NVIDIA card (RTX 4080/4090/5090 class) for a 5–10M-parameter network.
+- **CPU:** 12–16+ cores.
+- **RAM:** 32 GB+.
+- **Disk:** keep summaries of training games and full records of evaluation games.
+- **Keep the PC awake** (`keep-awake.ps1`).
+
+---
+
+## 12. Risks and how to handle them
+
+| Risk | What happens | How to handle it |
+|---|---|---|
+| **AI-ported code subtly wrong** | Rust differs in rare situations; the bot learns a different game | Differential testing on every action; zero-mismatch gate; golden scenarios from all tests; review agents for untested paths |
+| **Agents "fix" the oracle or tests** | Mismatches hidden, not solved | Oracle and harness are read-only for porting agents; humans approve every TypeScript change |
+| **Determinism differences** (RNG, ordering) | Every trace diverges early | Bit-exact RNG port; determinism audit (A1) |
+| **Remaining rules deviations** (e.g. R354) | Bot and decks exploit an engine gap | Fix important ones in TypeScript before porting; keep `mechanic-survey.md` current |
+| **Port takes longer than planned** | Phases B and C wait | Use `rb-node` early for whatever is ported; keep training the old way meanwhile |
+| **Overfitting to the deck pool** | Pilot weak on new decks; deck search misled | Deck-conditioned network; many decks; held-out exam set; fine-tune check (C3) |
+| **Exploit decks** | "Best" decks only beat the current bot | Multi-snapshot robustness; hall of fame; humans |
+| **Strategy cycles** | Win rates look fine while strength stalls | PFSP league; frozen benchmark; metagame equilibrium |
+| **Stalling** | Bot drags games out | Move-limit games scored as draw/loss; watch game length |
+| **Policy collapse** | Bot stops exploring | Entropy bonus; monitor entropy |
+| **Search leaks hidden information** | Strong in tests, weak in real play | Proper world sampling; cut off after surprising actions; compare with cheating search |
+| **Evaluation noise** | Promoting lucky candidates (bots or decks) | Paired seeds, intervals, adaptive game budgets, fresh-seed re-tests |
+| **New sets** | Engine and bot fall behind | Same pipeline: TypeScript + tests → JSON → Rust effect kinds → continue training; new-set preview tool |
+
+---
+
+## 13. Glossary
+
+- **Oracle:** the trusted reference implementation, here the TypeScript engine.
+- **Differential testing:** running the same inputs through two implementations and checking they agree after every step.
+- **Golden scenario:** a saved test case (start state + actions + expected result) exported from an existing test.
+- **PyO3 / napi-rs / WASM:** ways to call Rust from Python, from Node.js, and in a web browser.
+- **PPO:** a standard reinforcement learning algorithm that nudges the network toward moves that led to wins, in small safe steps.
+- **GAE:** a way of estimating how much better a move was than expected, used inside PPO.
+- **League / PFSP:** training against a pool of past versions, favouring the ones the current version struggles with.
+- **Behaviour cloning:** training a network to copy another player's moves.
+- **Deck-conditioned network:** a play network that takes its own decklist as input, so one network can play any deck.
+- **Auxiliary head:** an extra network output (e.g. guessing hidden cards) that improves training and helps search.
+- **pUCT:** AlphaZero's tree-search rule, balancing the network's favourite moves against exploration.
+- **World / determinization:** one full guess at hidden information; search runs many and averages.
+- **Regret matching:** a simple algorithm for good mixed strategies when both players choose at once.
+- **Quality diversity / MAP-Elites:** search that keeps the best solution for each *style* rather than one overall best.
+- **Surrogate model:** a fast network that predicts what an expensive simulation would say.
+- **Matchup matrix:** every deck's win rate against every other deck.
+- **Nash equilibrium (metagame):** a mix of decks that no single deck choice can exploit.
+- **Best response:** the best deck against a specific expected field.
+- **Elo / GXE / Glicko:** ratings; GXE is roughly the chance of beating a random ladder opponent.
+
+---
+
+## 14. Sources
+
+**Bots and write-ups**
+- mikumiku37 Smogon thread: https://www.smogon.com/forums/threads/3789199/
+- Shao's announcement: https://x.com/shaokthx/status/2106149313466564815
+- mikumiku37 profile: https://pokemonshowdown.com/users/mikumiku37
+- Jaxcalibur Smogon thread: https://www.smogon.com/forums/threads/jaxcalibur-a-gen-9-randbats-bot-that-reached-1-on-the-ladder.3787537/
+- Jaxcalibur technical write-up: https://jaxcalibur.github.io/
+- pkmn.ai project list: https://pkmn.ai/projects/
+
+**Deck building research**
+- Fontaine et al., *Mapping Hearthstone Deck Spaces through MAP-Elites with Sliding Boundaries* (GECCO 2019): https://arxiv.org/abs/1904.10656
+- Zhang et al., *Deep Surrogate Assisted MAP-Elites for Automated Hearthstone Deckbuilding* (2022): https://arxiv.org/abs/2112.03534. Code: https://github.com/icaros-usc/EvoStone2
+
+**Earlier Pokémon AI work**
+- PokéChamp: https://arxiv.org/html/2503.04094v1
+- Metamon summary: https://www.aimodels.fyi/papers/arxiv/human-level-competitive-pokemon-via-scalable-offline
+- VGC-Bench: https://arxiv.org/html/2506.10326v2
+- PokéAgent Challenge: https://arxiv.org/html/2603.15563v1
+- Foul Play: https://github.com/pmariglia/foul-play
+- MIT thesis (PPO, Random Battles): https://dspace.mit.edu/bitstream/handle/1721.1/153888/wang-jett-meng-eecs-2024-thesis.pdf
+
+**Card games**
+- Pokémon TCG AI Battle Challenge: https://www.kaggle.com/competitions/pokemon-tcg-ai-battle
+- PokeBeach coverage: https://www.pokebeach.com/2026/06/the-pokemon-company-launches-ai-competition-to-build-the-strongest-pokemon-tcg-player-featuring-300000-in-prizes
+
+**Riftbound engines**
+- nwc232/RiftboundPlayer (your vendored engine): https://github.com/nwc232/RiftboundPlayer
+- chorlick/alpharune: https://github.com/chorlick/alpharune
+
+**Your project files referenced**
+- `README.md`, `CLAUDE.md`, `train.cmd`, `package.json`, `sim/rng.ts`
+- `engine/README.md`, `engine/VENDORED.md`, `engine/CLAUDE.md`
+- `engine/src/decks/collection.ts`, `engine/src/decks/body-rad.ts`
+- `engine/reference/CARD-DATA-SOURCE.md`, `engine/reference/mechanic-survey.md`
+- `runs/card-todo/STATUS.md`, `runs/card-todo/REVIEW.md`, `runs/tier-ladder/report.md`
+- `runs/exit-v9-loop1.log`, `runs/loop-5.log`, `runs/cand5-arena.log`
+- `models/exit9/cand-train/train-report.json`

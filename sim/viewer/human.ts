@@ -1,0 +1,489 @@
+import { makeAgent, settle } from "../agents/index.js";
+import type { Agent } from "../agents/index.js";
+import { applyAction, everyFacedown, mightOf, startGame } from "../engine.js";
+import type { Action, GameState, PlayerId } from "../engine.js";
+import type { DeckSpec } from "../deck.js";
+import { SEAT } from "../game.js";
+import type { GameRecord, MoveRecord } from "../game.js";
+import { RunDir } from "../logs.js";
+import { legalMoves, runeMoves, whoActs } from "../moves.js";
+import type { Move } from "../moves.js";
+import { mix, rng } from "../rng.js";
+import type { Rng } from "../rng.js";
+import { duelSetup } from "../setup.js";
+import { loadModel, value } from "../value.js";
+import { autoPassNote, onlyPassing } from "./autopass.js";
+import { boardView, eventLinesOf } from "./frames.js";
+import { chooseBattlefield } from "../battlefields.js";
+import { eventsFor } from "../../engine/src/view.js";
+
+/**
+ * A game between a person in the browser and a bot. The bot's turns, and any
+ * moment where the only thing the person could do is pass, play themselves;
+ * the person is asked only when they have a real choice. The bot's hand is
+ * hidden from the view the browser gets.
+ */
+/** A log line as the player reads it: who, what (in words), and what came of it. */
+interface LogEntry {
+  who: PlayerId | "game";
+  /** Raw move label (dev use). */
+  label: string;
+  /** Plain-language sentence, safe for the viewer (no hidden-card names). */
+  text: string;
+  kind: string;
+  turn: number;
+  /** Outcomes worth reading, already phrased for the viewer. */
+  events: { text: string; tag: string }[];
+}
+
+/** Engine event lines that are pure bookkeeping for a reader. */
+const NOISE = /added \d+ (energy|\w+ power)|rune pool emptied|readied|paid |channeled|passes( priority| focus)?$|phase|thisTurn effects expire|must decide|turn \d+:|to the bottom of the rune/i;
+
+function tagOf(line: string): string {
+  if (/scores|conquers|holds/i.test(line)) return "score";
+  if (/dies|killed|destroy/i.test(line)) return "death";
+  if (/combat|deals \d|takes \d|damage/i.test(line)) return "combat";
+  if (/showdown/i.test(line)) return "showdown";
+  if (/draws?\b|drew/i.test(line)) return "draw";
+  return "info";
+}
+
+/** What a move did, in words, and nothing the viewer isn't allowed to know. */
+function friendlyText(move: Move, mine: boolean): string {
+  const l = move.label.replace(/\s*\{[^}]*\}\s*$/, "").replace(/\s*\+extra/, "").replace(/\s*mode \d+(\/\d+)*/, "");
+  let m: RegExpMatchArray | null;
+  if ((m = l.match(/^mulligan \[(.*)\]$/))) {
+    const n = m[1] ? m[1].split(", ").length : 0;
+    if (n === 0) return "kept their opening hand";
+    return mine ? `sent back ${m[1]}` : `mulliganed ${n} card${n > 1 ? "s" : ""}`;
+  }
+  if ((m = l.match(/^play (.+) at base$/))) return `played **${m[1]}** to base`;
+  if ((m = l.match(/^play (.+) at (.+)$/))) return `played **${m[1]}** at ${m[2]}`;
+  if ((m = l.match(/^cast (.+?) -> (.+)$/))) return `cast **${m[1]}** on ${m[2]}`;
+  if ((m = l.match(/^cast (.+)$/))) return `cast **${m[1]}**`;
+  if ((m = l.match(/^hide (.+) at (.+)$/))) return mine ? `hid **${m[1]}** face-down at ${m[2]}` : `hid a card face-down at ${m[2]}`;
+  if ((m = l.match(/^move (.+) to base$/))) return `pulled ${m[1]!.split(" + ").map((x) => `**${x}**`).join(", ")} back to base`;
+  if ((m = l.match(/^move (.+) to (.+)$/))) return `moved ${m[1]!.split(" + ").map((x) => `**${x}**`).join(", ")} to ${m[2]}`;
+  if ((m = l.match(/^use (.+?)#\d+ -> (.+)$/))) return `used **${m[1]}** on ${m[2]}`;
+  if ((m = l.match(/^use (.+?)#\d+/))) return `used **${m[1]}**`;
+  if ((m = l.match(/^tap (.+?) \(/))) return `tapped a ${m[1]}`;
+  if ((m = l.match(/^recycle (.+?) \(/))) return `recycled a ${m[1]}`;
+  if (l === "end turn") return "ended the turn";
+  if ((m = l.match(/^confirmOptional(?: \((.+?)\))? (yes|no)/))) return m[2] === "yes" ? `used ${m[1] ? `**${m[1]}**` : "an optional ability"}` : `declined ${m[1] ? `**${m[1]}**` : "an optional ability"}`;
+  // What a trigger's cost was paid with (Deceiver's discard): public once paid.
+  if ((m = l.match(/^chooseCost(?: \((.+?)\))? (.+) \[(.*)\]/))) return `paid for ${m[1] ? `**${m[1]}**` : "an ability"}: ${m[2]} ${m[3] || "nothing"}`;
+  // A pick among cards only the bot was shown (Stacked Deck, Lightning Rush)
+  // is private: the events still say anything public, like a discard.
+  if (!mine && l.startsWith("chooseFromRevealed")) return "chose a card";
+  // So is what they kept or recycled off the top of their own deck (Predict,
+  // The Candlelit Sanctum's look) and what they sent back in a mulligan: the
+  // other player's log printed the card names.
+  if (!mine && /^(predict|mulligan|look)/.test(l)) return "looked at cards and chose";
+  if ((m = l.match(/^\w+ \[(.*)\]$/))) return `chose ${m[1]}`;
+  return l;
+}
+
+interface Session {
+  id: string;
+  state: GameState;
+  human: PlayerId;
+  /** Null when both seats are people (bot spec "human"): two LLMs, or two players. */
+  bot: Agent | null;
+  /** Seats a person plays. One normally; both when `bot` is null. */
+  humans: PlayerId[];
+  /** The second person's own log, filtered to what that seat may see. */
+  logs: Partial<Record<PlayerId, LogEntry[]>>;
+  /** Whose decision `moves` belongs to. */
+  waiting: PlayerId | null;
+  decks: [DeckSpec, DeckSpec];
+  seed: number;
+  r: Rng;
+  log: LogEntry[];
+  moves: Move[];
+  record: GameRecord;
+  autoPass: boolean;
+  /** Bot cards the person has seen through reveals (kept while they stay in hand). */
+  known: Set<string>;
+  /** End the turn automatically when ending it (or passing) is all that's left. */
+  autoEnd: boolean;
+  saved: boolean;
+}
+
+const sessions = new Map<string, Session>();
+const model = loadModel();
+let counter = 0;
+
+export function newSession(opts: {
+  deck: DeckSpec;
+  botDeck: DeckSpec;
+  bot: string;
+  seat: 0 | 1;
+  seed?: number;
+  autoPass?: boolean;
+  autoEnd?: boolean;
+  /** The person's battlefield (a card id), or absent for the R485.5 random pick. When they choose, the bot chooses too. */
+  battlefield?: string;
+  /** Two people (a Match): the other seat's own pick, in place of the bot's. */
+  otherBattlefield?: string;
+}): string {
+  const seed = opts.seed ?? Math.floor(Math.random() * 1e9);
+  const decks: [DeckSpec, DeckSpec] = opts.seat === 0 ? [opts.deck, opts.botDeck] : [opts.botDeck, opts.deck];
+  const chosen = opts.battlefield !== undefined && opts.deck.battlefields.includes(opts.battlefield) ? opts.battlefield : undefined;
+  // Both choose at once: the bot knows the person's legend, not their pick.
+  const botPick = opts.otherBattlefield !== undefined && opts.botDeck.battlefields.includes(opts.otherBattlefield) ? opts.otherBattlefield : chosen !== undefined ? chooseBattlefield(opts.botDeck, opts.deck.legend, rng(mix(seed, 0xbf))) : undefined;
+  const picks: [string | undefined, string | undefined] = opts.seat === 0 ? [chosen, botPick] : [botPick, chosen];
+  const started = startGame(duelSetup(decks[0], decks[1], seed, picks));
+  if (!started.ok) throw new Error(`setup failed: ${JSON.stringify(started.errors)}`);
+  const id = `g${Date.now().toString(36)}${counter++}`;
+  const human = SEAT[opts.seat]!;
+  const twoHumans = opts.bot === "human";
+  const other: PlayerId = human === "p1" ? "p2" : "p1";
+  const s: Session = {
+    id,
+    state: started.state,
+    human,
+    bot: twoHumans ? null : makeAgent(opts.bot, model),
+    humans: twoHumans ? [human, other] : [human],
+    logs: twoHumans
+      ? { [other]: [{ who: "game", label: "", text: `You go ${opts.seat === 0 ? "second" : "first"}. Good luck.`, kind: "info", turn: 0, events: [] }] }
+      : {},
+    waiting: null,
+    decks,
+    seed,
+    r: rng(mix(seed, 0xb07)),
+    log: [{ who: "game", label: "", text: `You go ${opts.seat === 0 ? "first" : "second"}. Good luck.`, kind: "info", turn: 0, events: [] }],
+    moves: [],
+    autoPass: opts.autoPass ?? true,
+    known: new Set<string>(),
+    autoEnd: opts.autoEnd ?? true,
+    saved: false,
+    record: {
+      seed,
+      decks,
+      agents: opts.seat === 0 ? ["human", opts.bot] : [opts.bot, "human"],
+      ...(chosen !== undefined ? { battlefields: picks } : {}),
+      winner: null,
+      turns: 0,
+      steps: 0,
+      points: [0, 0],
+      timeline: [],
+      actions: [],
+      moves: [],
+      played: [{}, {}],
+      highlights: [],
+      maxChain: 0,
+      ms: 0,
+    },
+  };
+  sessions.set(id, s);
+  advance(s);
+  return id;
+}
+
+function apply(s: Session, move: Move, who: PlayerId, options: number): void {
+  const turnBefore = s.state.turn.number;
+  const seat = who === "p1" ? 0 : 1;
+  const rec: MoveRecord = { t: s.state.turn.number, p: seat, kind: move.kind, label: move.label, options, n: move.actions.length };
+  if (move.card !== undefined) rec.card = move.card;
+  if (options > 1 && move.kind !== "decide") {
+    rec.v0 = round(value(model, s.state, who));
+    rec.v1 = round(value(model, settle(move.next), who));
+  }
+  s.record.moves.push(rec);
+  s.record.actions.push(...move.actions);
+  if (move.card !== undefined && move.kind !== "move" && move.kind !== "decide") {
+    const played = s.record.played[seat];
+    played[move.card] = (played[move.card] ?? 0) + 1;
+  }
+  s.state = move.next;
+  s.record.steps += 1;
+  // Anything revealed is now known to everyone; remember it (R424's reveal is
+  // temporary on the board, but a player doesn't forget what they saw).
+  for (const e of move.events) if (e.type === "cardRevealed") s.known.add(e.cardId);
+  for (const id of s.state.revealed) s.known.add(id);
+  const quiet = move.kind === "pass" || move.kind === "focus";
+  // Each viewer's own log: the other side's draws and hidden cards stay hidden.
+  // Always the viewer's view: the opponent's draws often happen inside *your*
+  // moves (ending your turn runs its draw step), so filter every move.
+  for (const viewer of s.humans) {
+    const seen = eventsFor(move.events, viewer);
+    const otherId = viewer === "p1" ? "p2" : "p1";
+    const events = eventLinesOf(seen, s.state)
+      .filter((line) => !NOISE.test(line))
+      .map((line) => line.replace(/\s*\u2014\s*/g, ": "))
+      .map((line) => line.replace(new RegExp(`\\b${viewer}\\b`, "g"), "You").replace(new RegExp(`\\b${otherId}\\b`, "g"), s.bot === null ? "Opponent" : "Bot"))
+      .map((line) => ({ text: line, tag: tagOf(line) }));
+    const text = quiet ? "" : friendlyText(move, who === viewer);
+    // The raw label can name a private pick, so only its own player sees it.
+    if (!quiet || events.length > 0) logOf(s, viewer).push({ who, label: quiet || who !== viewer ? "" : move.label, text, kind: move.kind, turn: turnBefore, events });
+  }
+}
+
+/** The log a seat reads: the creator's is `s.log`, a second person's its own. */
+function logOf(s: Session, seat: PlayerId): LogEntry[] {
+  if (seat === s.human) return s.log;
+  return (s.logs[seat] ??= []);
+}
+
+const round = (x: number) => Math.round(x * 1000) / 1000;
+const PASSIVE = new Set(["pass", "focus"]);
+
+/** Let the bot (and forced passes) play until the person has a real decision. */
+/**
+ * R426.1.b/c: a unit holds at most one buff, and choosing one that already
+ * has it is legal but does nothing. When the question is "which unit gets
+ * the buff" (Pit Rookie), leave those out of the person's list, unless they
+ * are all that is left (the buff isn't optional, so something must be named).
+ */
+function withoutWastedBuffs(state: GameState, moves: Move[]): Move[] {
+  const prompt = state.pending?.prompt;
+  if (prompt?.kind !== "chooseTargets") return moves;
+  const item = state.chain[prompt.chainIndex] as { ability?: { effect?: unknown } } | undefined;
+  const buffsThisTarget = JSON.stringify(item?.ability?.effect ?? null).includes(`"op":"buff","targetIndex":${prompt.index}`);
+  if (!buffsThisTarget) return moves;
+  const wasted = (m: Move): boolean => {
+    const a = m.actions[m.actions.length - 1] as { type: string; targets?: string[] } | undefined;
+    const id = a?.type === "decide" ? a.targets?.[0] : undefined;
+    return id !== undefined && state.permanents[id]?.buffed === true;
+  };
+  const useful = moves.filter((m) => !wasted(m));
+  return useful.some((m) => m.kind === "decide") ? useful : moves;
+}
+
+function advance(s: Session): void {
+  for (let guard = 0; guard < 3000 && s.state.winner === null; guard += 1) {
+    const actor = whoActs(s.state);
+    const all = legalMoves(s.state, actor);
+    if (all.length === 0) break;
+    const isHuman = s.humans.includes(actor);
+    const moves = isHuman ? withoutWastedBuffs(s.state, all) : all;
+    if (isHuman) {
+      // A decision with exactly one legal answer isn't a choice: answer it.
+      if (moves.length === 1 && moves[0]!.kind === "decide") {
+        apply(s, moves[0]!, actor, 1);
+        continue;
+      }
+      // Passes for the person only when passing is the single thing the rules
+      // allow (`onlyPassing`): any play, ability or answer in the list stops here.
+      if (s.autoPass && onlyPassing(moves)) {
+        // An opponent's spell or ability going by unanswered looks like the
+        // game skipping you: say what was on the chain, and which Reactions in
+        // hand could not be used, so it is still seen.
+        const note = autoPassNote(s.state, actor, s.bot === null ? "Opponent" : "Bot");
+        if (note !== null) logOf(s, actor).push({ who: "game", label: "", text: note, kind: "info", turn: s.state.turn.number, events: [] });
+        apply(s, moves[0]!, actor, moves.length);
+        continue;
+      }
+      // Nothing to do but end the turn: do it, and say so in the log.
+      const onlyEnding = moves.every((m) => PASSIVE.has(m.kind) || m.kind === "endTurn");
+      if (s.autoEnd && onlyEnding) {
+        const end = moves.find((m) => m.kind === "endTurn") ?? moves[0]!;
+        logOf(s, actor).push({ who: "game", label: "", text: "Nothing left to do, so your turn was ended for you.", kind: "info", turn: s.state.turn.number, events: [] });
+        apply(s, end, actor, moves.length);
+        continue;
+      }
+      // People may also tap or recycle a specific rune themselves.
+      s.moves = [...moves, ...runeMoves(s.state, actor)];
+      s.waiting = actor;
+      return;
+    }
+    apply(s, moves[s.bot!.choose(s.state, actor, moves, s.r)] ?? moves[0]!, actor, moves.length);
+  }
+  s.moves = [];
+  s.waiting = null;
+  finish(s);
+}
+
+function finish(s: Session): void {
+  if (s.saved || s.state.winner === null) return;
+  s.saved = true;
+  s.record.winner = s.state.winner === "p1" ? 0 : 1;
+  s.record.points = [s.state.players.p1!.points, s.state.players.p2!.points];
+  s.record.turns = s.state.turn.number;
+  for (const seat of s.humans) {
+    logOf(s, seat).push({ who: "game", label: "", text: s.state.winner === seat ? "Victory!" : "Defeat.", kind: "end", turn: s.state.turn.number, events: [] });
+  }
+  new RunDir("human", s.bot === null ? "llm-vs-llm" : "human").append("games.jsonl", s.record);
+}
+
+export function act(id: string, i: number, as?: PlayerId): void {
+  const s = sessions.get(id);
+  if (s === undefined) throw new Error("no such game");
+  const seat = as ?? s.human;
+  if (s.waiting !== seat) throw new Error("not your decision; wait for the opponent");
+  const move = s.moves[i];
+  if (move === undefined) throw new Error(`no move ${i}`);
+  apply(s, move, seat, s.moves.length);
+  s.moves = [];
+  advance(s);
+}
+
+/**
+ * Move several of the person's units to one destination as one action
+ * (R144.3). The engine judges it; nothing is offered here that it refuses.
+ */
+export function groupMove(id: string, uids: string[], where: string): void {
+  const s = sessions.get(id);
+  if (s === undefined) throw new Error("no such game");
+  if (uids.length === 0) throw new Error("no units");
+  const destination =
+    where === "base"
+      ? ({ kind: "base", player: s.human } as const)
+      : (() => {
+          const bid = s.state.battlefieldOrder.find((b) => b === where) ?? s.state.battlefieldOrder.find((b) => s.state.cards[b]?.name === where);
+          if (bid === undefined) throw new Error(`no battlefield ${where}`);
+          return { kind: "battlefield", id: bid } as const;
+        })();
+  const action: Action = { type: "standardMove", playerId: s.human, cardId: uids[0]!, destination, alsoMove: uids.slice(1) };
+  const res = applyAction(s.state, action);
+  if (!res.ok) throw new Error(`can't move those together: ${res.reason}`);
+  const label = `move ${uids.map((u) => s.state.cards[u]?.name ?? u).join(" + ")} to ${where === "base" ? "base" : (s.state.cards[destination.kind === "battlefield" ? destination.id : ""]?.name ?? where)}`;
+  apply(s, { actions: [action], next: res.state, events: res.events, kind: "move", label, card: uids[0]! }, s.human, s.moves.length);
+  s.moves = [];
+  advance(s);
+}
+
+export function endSession(id: string): void {
+  sessions.delete(id);
+}
+
+/**
+ * Where a move's card is: the exact instance and the zone it's played or used
+ * from. Two Pit Rookies — one in hand, one on the board — share a name, so the
+ * name alone can't say which one a move belongs to.
+ */
+function sourceOf(state: GameState, me: PlayerId, m: Move): { uid: string | null; zone: string | null } {
+  const a = m.actions[m.actions.length - 1]!;
+  const id =
+    a.type === "playSpell" || a.type === "playUnitFromHand" || a.type === "hide" || a.type === "standardMove"
+      ? a.cardId
+      : a.type === "activateAbility"
+        ? a.sourceId
+        : null;
+  if (id === null) return { uid: null, zone: null };
+  const p = state.players[me]!;
+  if (state.runes[id] !== undefined) return { uid: id, zone: "rune" };
+  const zone = state.permanents[id] !== undefined
+    ? "board"
+    : p.hand.includes(id)
+      ? "hand"
+      : p.legend === id || (p.addedLegends ?? []).some((l) => l.cardId === id)
+        ? "legend"
+        : p.champion === id
+          ? "champion"
+          : everyFacedown(state).some((f) => f.cardId === id)
+            ? "facedown"
+            : p.trash.includes(id)
+              ? "trash"
+              : null;
+  return { uid: id, zone };
+}
+
+/**
+ * What a move points at, as instance ids the board can highlight: the units
+ * or cards it targets (or moves, or picks in a decision), and the battlefield
+ * it goes to.
+ */
+function targetsOf(state: GameState, m: Move): { targets: string[]; dest: string | null } {
+  const a = m.actions[m.actions.length - 1]!;
+  const bfName = (loc: { kind: string; id?: string } | undefined) =>
+    loc === undefined ? null : loc.kind === "base" ? "base" : (loc.id ?? null);
+  switch (a.type) {
+    case "playSpell":
+    case "activateAbility":
+      return { targets: a.targets ?? [], dest: null };
+    case "decide":
+      return { targets: (a.targets ?? []).filter((t) => state.cards[t] !== undefined), dest: null };
+    case "standardMove":
+      return { targets: [a.cardId, ...(a.alsoMove ?? [])], dest: bfName(a.destination) };
+    case "playUnitFromHand":
+      return { targets: [], dest: bfName(a.destination) };
+    case "hide":
+      return { targets: [], dest: a.battlefieldId };
+    default:
+      return { targets: [], dest: null };
+  }
+}
+
+/**
+ * "Deal damage split among…" (Alpha Strike) is asked one point at a time by
+ * the engine. Find the split in progress so the browser can show one dialog:
+ * how many points in total, how many are left, and where the rest went.
+ */
+function splitInProgress(state: GameState): { source: string; remaining: number; assigned: Record<string, number>; enemies: { id: string; name: string; might: number; damage: number }[] } | null {
+  const task = state.tasks.find(
+    (t) => (t as { kind: string }).kind === "resumeEffect" && (t as { effect?: { op?: string } }).effect?.op === "splitDamageRest",
+  ) as { effect: { remaining: number; assigned: string[] }; context: { sourceId: string } } | undefined;
+  if (task === undefined || state.pending?.prompt.kind !== "chooseFromRevealed") return null;
+  const assigned: Record<string, number> = {};
+  for (const id of task.effect.assigned) assigned[id] = (assigned[id] ?? 0) + 1;
+  const legal = (state.pending.prompt as { legal: string[] }).legal;
+  return {
+    source: state.cards[task.context.sourceId]?.name ?? "",
+    remaining: task.effect.remaining,
+    assigned,
+    enemies: legal.map((id) => ({ id, name: state.cards[id]?.name ?? id, might: mightOf(state, id), damage: state.permanents[id]?.damage ?? 0 })),
+  };
+}
+
+export function view(id: string, withHints: boolean, as?: PlayerId) {
+  const s = sessions.get(id);
+  if (s === undefined) throw new Error("no such game");
+  const me = as !== undefined && s.humans.includes(as) ? as : s.human;
+  const bot = me === "p1" ? "p2" : "p1";
+  const names = [s.decks[0].name, s.decks[1].name];
+  // Only the seat being asked sees the moves; the other is waiting.
+  const mine = s.waiting === me ? s.moves : [];
+  const hints = withHints ? mine.map((m) => value(model, settle(m.next), me)) : null;
+  const best = hints ? hints.indexOf(Math.max(...hints)) : -1;
+  return {
+    id: s.id,
+    seed: s.seed,
+    human: me,
+    twoHumans: s.bot === null,
+    waitingFor: s.waiting,
+    winner: s.state.winner,
+    prompt: s.state.pending?.player === me ? s.state.pending.prompt.kind : null,
+    board: boardView(s.state, names, bot, s.known),
+    split: splitInProgress(s.state),
+    winChance: value(model, s.state, me),
+    moves: mine.map((m, i) => ({
+      i,
+      label: m.label,
+      kind: m.kind,
+      card: m.card ?? null,
+      ...sourceOf(s.state, me, m),
+      ...targetsOf(s.state, m),
+      hint: hints ? hints[i] : null,
+      best: i === best,
+    })),
+    log: logOf(s, me).slice(-80),
+  };
+}
+
+/** How a game stands, for the Match layer: who won (if anyone yet) and the score. */
+export function sessionResult(id: string): { winner: PlayerId | null; points: [number, number]; turn: number } | undefined {
+  const s = sessions.get(id);
+  if (s === undefined) return undefined;
+  return { winner: s.state.winner, points: [s.state.players.p1!.points, s.state.players.p2!.points], turn: s.state.turn.number };
+}
+
+/** Debug: what every live game looks like right now (for diagnosing "why can't I play X"). */
+export function debugSessions() {
+  return [...sessions.values()].map((s) => {
+    const p = s.state.players[s.human]!;
+    return {
+      id: s.id,
+      human: s.human,
+      turn: s.state.turn,
+      chain: s.state.chain.length,
+      showdown: s.state.showdown !== null,
+      pending: s.state.pending?.prompt.kind ?? null,
+      priority: s.state.priority,
+      hand: p.hand.map((id) => s.state.cards[id]?.name ?? id),
+      runes: p.runes.map((id) => `${s.state.runes[id]?.domain}${s.state.runes[id]?.exhausted ? "(tapped)" : ""}`),
+      pool: p.runePool,
+      moves: s.moves.map((m) => m.label),
+    };
+  });
+}

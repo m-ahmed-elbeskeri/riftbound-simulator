@@ -1,0 +1,410 @@
+[
+ {
+  "name": "Boy Who Shattered Time",
+  "set": "RAD",
+  "cardType": [
+   "legend"
+  ],
+  "publicCode": "RAD-139/167",
+  "domain": [
+   "fury",
+   "mind"
+  ],
+  "text": "[Empower] —  :rb_energy_1:, :rb_exhaust: (Use only if not Empowered.)\nDisempower me, :rb_exhaust:: Reduce the cost of the next unit you play this turn by :rb_energy_2::rb_rune_rainbow: and give it \"Kill me at end of turn.\"",
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ekko"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Chronobreak",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "superType": [
+   "signature"
+  ],
+  "publicCode": "RAD-140/167",
+  "domain": [
+   "fury",
+   "mind"
+  ],
+  "text": "As an additional cost to play this, pay any amount of Power.\nBanish that many units you control, then for each, its owner plays that unit back to the same location or to their base, ignoring its cost. (You choose the order.)",
+  "energy": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ekko"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Hexplosives Expert",
+  "set": "RAD",
+  "cardType": [
+   "legend"
+  ],
+  "publicCode": "RAD-141/167",
+  "domain": [
+   "fury",
+   "chaos"
+  ],
+  "text": ":rb_energy_1::rb_rune_rainbow:, :rb_exhaust:: Play a Bomb gear token to a battlefield. (It has [Deploy]. When it dies, deal 2 to an enemy there and kill your other Bombs there.)",
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ziggs"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Hexplosive Minefield",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "superType": [
+   "signature"
+  ],
+  "publicCode": "RAD-142/167",
+  "domain": [
+   "fury",
+   "chaos"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nKill any number of friendly Bomb tokens. At end of turn, play that many Bomb tokens to a single battlefield.",
+  "energy": 2,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ziggs"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Iron Revenant",
+  "set": "RAD",
+  "cardType": [
+   "legend"
+  ],
+  "publicCode": "RAD-143/167",
+  "domain": [
+   "fury",
+   "order"
+  ],
+  "text": "[Reaction][&gt;] Banish a unit or gear from your trash, :rb_exhaust:: [Add] :rb_rune_rainbow:. Spend this Power only to play units or gear. (Abilities that add resources can't be reacted to.)",
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mordekaiser"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Realm of Death",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "superType": [
+   "signature"
+  ],
+  "publicCode": "RAD-144/167",
+  "domain": [
+   "fury",
+   "order"
+  ],
+  "text": "Give an enemy unit -2 :rb_might: this turn and a friendly unit +2 :rb_might: this turn. They deal damage equal to their Mights to each other.",
+  "energy": 2,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mordekaiser"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Lady of Clockwork",
+  "set": "RAD",
+  "cardType": [
+   "legend"
+  ],
+  "publicCode": "RAD-145/167",
+  "domain": [
+   "calm",
+   "mind"
+  ],
+  "text": "At the start of your Main Phase, you may pay :rb_energy_1: to choose a friendly gear. It becomes a unit gear with Might equal to its Energy cost until you choose another gear with me.",
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Orianna"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "The Ball",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "superType": [
+   "signature"
+  ],
+  "publicCode": "RAD-146/167",
+  "domain": [
+   "calm",
+   "mind"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\n[Ganking] (While this is a unit, it can move from battlefield to battlefield.)\nWhen you play or move this, choose one —\n- Draw 1.\nDeal 2 to enemy units here.",
+  "energy": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Orianna",
+    "Device"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Pride of Nazumah",
+  "set": "RAD",
+  "cardType": [
+   "legend"
+  ],
+  "publicCode": "RAD-147/167",
+  "domain": [
+   "body",
+   "calm"
+  ],
+  "text": ":rb_energy_1:, :rb_exhaust:: Give a friendly unit \"I have [Assault] equal to my [Shield]\" this turn. (+1 :rb_might: for each instance of Assault while it's an attacker.)",
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "K'Sante"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Ntofo Strikes",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "superType": [
+   "signature"
+  ],
+  "publicCode": "RAD-148/167",
+  "domain": [
+   "body",
+   "calm"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nGive a friendly unit [Shield 2] this turn, then deal damage equal to its [Shield] to an enemy unit. (A unit with Shield has +1 :rb_might: for each instance of Shield while it's a defender.)",
+  "energy": 2,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "K'Sante"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "The Exile",
+  "set": "RAD",
+  "cardType": [
+   "legend"
+  ],
+  "publicCode": "RAD-149/167",
+  "domain": [
+   "calm",
+   "chaos"
+  ],
+  "text": "Units you play to battlefields you control enter ready.",
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Riven"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Blade of the Exile",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "superType": [
+   "signature"
+  ],
+  "publicCode": "RAD-150/167",
+  "domain": [
+   "calm",
+   "chaos"
+  ],
+  "text": "[Equip] — :rb_rune_rainbow: or exhaust a friendly unit. (Pay the cost: Attach this to a unit you control.)",
+  "effect": "[Ganking] (I can move from battlefield to battlefield.)",
+  "mightBonus": 3,
+  "energy": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment",
+    "Riven"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Starry-Eyed Songstress",
+  "set": "RAD",
+  "cardType": [
+   "legend"
+  ],
+  "publicCode": "RAD-151/167",
+  "domain": [
+   "order",
+   "mind"
+  ],
+  "text": "As an additional cost to play a spell, you may exhaust me and three friendly units to reduce the cost of that spell by :rb_energy_2:.",
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Seraphine"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Encore",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "superType": [
+   "signature"
+  ],
+  "publicCode": "RAD-152/167",
+  "domain": [
+   "order",
+   "mind"
+  ],
+  "text": "Choose two —\n- Deal 2 to a unit.\nPlay two 1 :rb_might: Recruit unit tokens.\nGive up to two units each +1 :rb_might: this turn.\nLook at the top 2 cards of your Main Deck, draw 1 and recycle the other.",
+  "energy": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Seraphine"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Agony's Embrace",
+  "set": "RAD",
+  "cardType": [
+   "legend"
+  ],
+  "publicCode": "RAD-153/167",
+  "domain": [
+   "body",
+   "chaos"
+  ],
+  "text": "Once each turn, when you play a card from face down, draw 1. Then, if it's not your turn, discard 1.",
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Evelynn"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Last Caress",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "superType": [
+   "signature"
+  ],
+  "publicCode": "RAD-154/167",
+  "domain": [
+   "body",
+   "chaos"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nThe next unit you play this turn, even from face down, can be played to any battlefield. When you play it, [Buff] it. (Give it a +1 :rb_might: buff if it doesn't have one.)",
+  "energy": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Evelynn"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Exemplar of Demacia",
+  "set": "RAD",
+  "cardType": [
+   "legend"
+  ],
+  "publicCode": "RAD-155/167",
+  "domain": [
+   "body",
+   "order"
+  ],
+  "text": "When you play a gear with [Deploy], you may exhaust me and pay :rb_rune_rainbow: to move a friendly unit to that battlefield.",
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Jarvan IV"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Demacian Standard",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "superType": [
+   "signature"
+  ],
+  "publicCode": "RAD-156/167",
+  "domain": [
+   "body",
+   "order"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen one or more friendly units attack here, give one of them +2 :rb_might: this turn.\nWhen you hold here, you may return this to its owner's hand.",
+  "energy": 2,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Jarvan IV",
+    "Device"
+   ]
+  },
+  "rarity": "epic"
+ }
+]

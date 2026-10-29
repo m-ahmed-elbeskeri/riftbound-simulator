@@ -1,0 +1,21 @@
+/** Abilities `tests/multi.test.ts` fires, in coverage.test.ts's Name#index form. */
+export const LEDGER: readonly string[] = [
+  "Acceleration Gate#0",
+  "Curtain Call#0",
+  "Danger Zone#0",
+  "Decisive Strike#0",
+  "Dominus#0",
+  "Final Spark#0",
+  "Hextech Gauntlets#0",
+  "Hostile Takeover#0",
+  "Icathian Rain#0",
+  "Keeper's Verdict#0",
+  "Noxian Guillotine#0",
+  "Public Execution#0",
+  "Relentless Pursuit#0",
+  "Riposte#0",
+  "Showstopper#0",
+  "Siphon Power#0",
+  "Stormbringer#0",
+  "Void Rush#0",
+];

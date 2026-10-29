@@ -1,0 +1,41 @@
+{
+  "name": "RQ Utrecht Top 4 Best of Sett Collin Kaiser ChallengerTCG (piltoverarchive, Challenger TCG)",
+  "legend": "the-boss",
+  "champion": "sett-kingpin",
+  "main": {
+    "sett-kingpin": 1,
+    "arena-bar": 3,
+    "first-mate": 3,
+    "pit-rookie": 3,
+    "sabotage": 3,
+    "call-to-glory": 3,
+    "fiora-victorious": 3,
+    "showstopper": 3,
+    "punch-first": 3,
+    "irresistible-faefolk": 3,
+    "rengar-trophy-hunter": 3,
+    "challenge": 2,
+    "cithria-of-cloudfield": 2,
+    "kinkou-monk": 2,
+    "hidden-blade": 1,
+    "repulse": 1,
+    "vi-peacekeeper": 1
+  },
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "monastery-of-hirana",
+    "valley-of-idols"
+  ],
+  "runes": {
+    "body": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "akshan-mischievous": 2,
+    "lucian-merciless": 2,
+    "ashe-focused": 2,
+    "repulse": 1,
+    "vi-peacekeeper": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/c04d197f-718e-4ee5-b4fd-bbce41d73387"
+}

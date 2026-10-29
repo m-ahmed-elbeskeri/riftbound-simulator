@@ -1,0 +1,27 @@
+{
+  "name": "Yasuo v1",
+  "legend": "unforgiven",
+  "champion": "yasuo-windrider",
+  "main": {
+    "yasuo-windrider": 3,
+    "yasuo-remorseful": 2,
+    "last-breath": 3,
+    "defy": 3,
+    "discipline": 3,
+    "tideturner": 3,
+    "stellacorn-herder": 3,
+    "scuttle-crab": 3,
+    "charm": 2,
+    "en-garde": 2,
+    "ride-the-wind": 2,
+    "boots": 2,
+    "gust": 2,
+    "zhonyas-hourglass": 2,
+    "star-crossed": 2,
+    "flash": 1,
+    "not-so-fast": 1,
+    "abandon": 1
+  },
+  "battlefields": ["targons-peak", "sunken-temple", "abandoned-hall"],
+  "runes": { "calm": 6, "chaos": 6 }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "Competitive Pyke (piltoverarchive, total)",
+  "legend": "bloodharbor-ripper",
+  "champion": "pyke-returned",
+  "main": {
+    "pyke-returned": 1,
+    "rebuke": 2,
+    "treasure-hunter": 3,
+    "sneaky-deckhand": 2,
+    "star-crossed": 2,
+    "fizz-trickster": 2,
+    "traveling-merchant": 3,
+    "rengar-pouncing": 3,
+    "pyke": 3,
+    "hard-bargain": 1,
+    "falling-star": 2,
+    "sharkling": 3,
+    "noxus-hopeful": 3,
+    "cleave": 2,
+    "gust": 2,
+    "khazix": 3,
+    "rengar-unseen": 3
+  },
+  "battlefields": [
+    "zaun-warrens",
+    "seat-of-power",
+    "the-candlelit-sanctum"
+  ],
+  "runes": {
+    "fury": 7,
+    "chaos": 5
+  },
+  "sideboard": {
+    "factory-recall": 2,
+    "bewitching-spirit": 3,
+    "vex-apathetic": 2,
+    "brynhir-thundersong": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/ed89f439-28e0-46be-8ee1-e4cafdeff9d4"
+}

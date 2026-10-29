@@ -1,0 +1,619 @@
+[
+ {
+  "name": "Anivia, Primal",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-148/298",
+  "domain": [
+   "body"
+  ],
+  "text": "When I attack, deal 3 to all enemy units here.",
+  "energy": 7,
+  "might": 8,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bird",
+    "Anivia",
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Arena Bar",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-124/298",
+  "domain": [
+   "body"
+  ],
+  "text": ":rb_exhaust:: Buff an exhausted friendly unit. (If it doesn't have a buff, it gets a +1 :rb_might: buff.)",
+  "energy": 3
+ },
+ {
+  "name": "Bilgewater Bully",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-125/298",
+  "domain": [
+   "body"
+  ],
+  "text": "While I'm buffed, I have [Ganking]. (I can move from battlefield to battlefield.)",
+  "energy": 6,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Cannon Barrage",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-127/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nDeal 2 to all enemy units in combat.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Carnivorous Snapvine",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-149/298",
+  "domain": [
+   "body"
+  ],
+  "text": "When you play me, choose an enemy unit at a battlefield. We deal damage equal to our Mights to each other.",
+  "energy": 5,
+  "might": 6,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shadow Isles"
+   ]
+  }
+ },
+ {
+  "name": "Catalyst of Aeons",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-138/298",
+  "domain": [
+   "body"
+  ],
+  "text": "Channel 2 runes exhausted. If you couldn't channel 2 runes this way, draw 1.",
+  "energy": 4
+ },
+ {
+  "name": "Challenge",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-128/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nChoose a friendly unit and an enemy unit. They deal damage equal to their Mights to each other.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Cithria of Cloudfield",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-139/298",
+  "domain": [
+   "body"
+  ],
+  "text": "When you play another unit, buff me. (If I don't have a buff, I get a +1 :rb_might: buff.)",
+  "energy": 2,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Elite",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Confront",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-129/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nUnits you play this turn enter ready. Draw 1.",
+  "energy": 2
+ },
+ {
+  "name": "Crackshot Corsair",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-130/298",
+  "domain": [
+   "body"
+  ],
+  "text": "When I attack, deal 1 to an enemy unit here.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Pirate",
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Dazzling Aurora",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-160/298",
+  "domain": [
+   "body"
+  ],
+  "text": "At the end of your turn, reveal cards from the top of your Main Deck until you reveal a unit. Play it, ignoring its cost, and recycle the rest.",
+  "energy": 9,
+  "power": 2
+ },
+ {
+  "name": "Deadbloom Predator",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-161/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)\nYou may play me to an occupied enemy battlefield.",
+  "energy": 8,
+  "might": 8,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shadow Isles"
+   ]
+  }
+ },
+ {
+  "name": "Dune Drake",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-131/298",
+  "domain": [
+   "body"
+  ],
+  "text": "When I attack, give me +2 :rb_might: this turn if there is a ready enemy unit here.",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon",
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Flurry of Blades",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-133/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nDeal 1 to all units at battlefields.",
+  "energy": 1
+ },
+ {
+  "name": "Gentlemen's Duel",
+  "set": "OGS",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGS-008/024",
+  "domain": [
+   "body"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nGive a friendly unit +3 :rb_might: this turn. Then choose an enemy unit. They deal damage equal to their Mights to each other.",
+  "energy": 6,
+  "power": 1
+ },
+ {
+  "name": "Herald of Scales",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-140/298",
+  "domain": [
+   "body"
+  ],
+  "text": "Your Dragons' Energy costs are reduced by :rb_energy_2:, to a minimum of :rb_energy_1:.",
+  "energy": 4,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mount Targon"
+   ]
+  }
+ },
+ {
+  "name": "Kinkou Monk",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-141/298",
+  "domain": [
+   "body"
+  ],
+  "text": "When you play me, buff up to two other friendly units. (Each one that doesn't have a buff gets a +1 :rb_might: buff.)",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Kraken Hunter",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-150/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Assault] (+1 :rb_might: while I'm an attacker.)\nAs you play me, you may spend any number of buffs as an additional cost. Reduce my cost by :rb_rune_body: for each buff you spend.",
+  "energy": 3,
+  "might": 5,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Pirate",
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Lee Sin, Centered",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-151/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\nOther buffed friendly units at my battlefield have +2 :rb_might:.",
+  "energy": 6,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Lee Sin",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Mistfall",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-152/298",
+  "domain": [
+   "body"
+  ],
+  "text": "When you buff a friendly unit, you may pay :rb_rune_body: and exhaust this to ready it.",
+  "energy": 3
+ },
+ {
+  "name": "Mobilize",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-134/298",
+  "domain": [
+   "body"
+  ],
+  "text": "Channel 1 rune exhausted. If you can't, draw 1.",
+  "energy": 2
+ },
+ {
+  "name": "Mountain Drake",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-142/298",
+  "domain": [
+   "body"
+  ],
+  "energy": 9,
+  "might": 10,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon"
+   ]
+  }
+ },
+ {
+  "name": "Overt Operation",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-153/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nFor each friendly unit, you may spend its buff to ready it. Then buff all friendly units. (Each one that doesn't have a buff gets a +1 :rb_might: buff.)",
+  "energy": 5,
+  "power": 2
+ },
+ {
+  "name": "Pakaa Cub",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-135/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Cat",
+    "Ixtal"
+   ]
+  }
+ },
+ {
+  "name": "Pirate's Haven",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-143/298",
+  "domain": [
+   "body"
+  ],
+  "text": "When you ready a friendly unit, give it +1 :rb_might: this turn.",
+  "energy": 3
+ },
+ {
+  "name": "Primal Strength",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-154/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nGive a unit +7 :rb_might: this turn.",
+  "energy": 4,
+  "power": 1
+ },
+ {
+  "name": "Qiyana, Victorious",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-155/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)\nWhen I conquer, draw 1 or channel 1 rune exhausted.",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Qiyana",
+    "Ixtal"
+   ]
+  }
+ },
+ {
+  "name": "Spoils of War",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-144/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nIf an enemy unit has died this turn, this costs :rb_energy_2: less.\nDraw 2.",
+  "energy": 4,
+  "power": 1
+ },
+ {
+  "name": "Stormclaw Ursine",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-137/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Tank] (I must be assigned combat damage first.)\nWhen you play me, channel 1 rune exhausted.",
+  "energy": 7,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Udyr, Wildman",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-157/298",
+  "domain": [
+   "body"
+  ],
+  "text": "Spend my buff: Choose one you've not chosen this turn —Deal 2 to a unit at a battlefield.Stun a unit at a battlefield.Ready me.Give me [Ganking] this turn.",
+  "energy": 6,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Udyr",
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Unyielding Spirit",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-145/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nPrevent all spell and ability damage this turn.",
+  "energy": 1,
+  "power": 1
+ },
+ {
+  "name": "Wallop",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-146/298",
+  "domain": [
+   "body"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nAs you play this, you may spend a buff as an additional cost. If you do, ignore this spell's cost.\nReady a unit.",
+  "energy": 2
+ },
+ {
+  "name": "Warwick, Hunter",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-159/298",
+  "domain": [
+   "body"
+  ],
+  "text": "I enter ready.\nWhen I attack, kill all damaged enemy units here.",
+  "energy": 6,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dog",
+    "Warwick",
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Wildclaw Shaman",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-147/298",
+  "domain": [
+   "body"
+  ],
+  "text": "When you play me, you may spend a buff to buff me and ready me. (If I don't have a buff, I get a +1 :rb_might: buff.)",
+  "energy": 4,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Yi, Honed",
+  "set": "OGS",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGS-009/024",
+  "domain": [
+   "body"
+  ],
+  "text": "[Ganking] (I can move from battlefield to battlefield.)\nI enter ready.",
+  "energy": 7,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Master Yi",
+    "Ionia"
+   ]
+  }
+ }
+]

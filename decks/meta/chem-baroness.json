@@ -1,0 +1,45 @@
+{
+  "name": "The Aristocrat (Devin's Control Renata) (piltoverarchive, deuceishiphop)",
+  "legend": "chem-baroness",
+  "champion": "renata-glasc-mastermind",
+  "main": {
+    "renata-glasc-mastermind": 1,
+    "glasc-mixologist": 3,
+    "shen-kinkou": 1,
+    "wages-of-pain": 3,
+    "karthus-eternal": 3,
+    "hidden-blade": 3,
+    "soaring-scout": 2,
+    "commander-ledros": 1,
+    "cull-the-weak": 3,
+    "watchful-sentry": 3,
+    "honest-broker": 3,
+    "xin-zhao-vigilant": 1,
+    "hostile-takeover": 1,
+    "sacrifice": 1,
+    "ruined-rex": 2,
+    "noxian-emissary": 2,
+    "thousand-tailed-watcher": 2,
+    "turn-to-dust": 1,
+    "bellows-breath": 2,
+    "escaped-grayback": 2
+  },
+  "battlefields": [
+    "power-nexus",
+    "dusk-rose-lab",
+    "amateur-recital"
+  ],
+  "runes": {
+    "order": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "time-warp": 1,
+    "atakhan": 2,
+    "singularity": 2,
+    "decree-of-unity": 2,
+    "decree-of-insight": 2,
+    "lacerate": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/b80360fc-bc48-4829-a6a2-47ba11c04591"
+}

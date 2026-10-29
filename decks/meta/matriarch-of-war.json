@@ -1,0 +1,43 @@
+{
+  "name": "Ambessa Midrange (piltoverarchive, SargonVito)",
+  "legend": "matriarch-of-war",
+  "champion": "ambessa-the-wolf",
+  "main": {
+    "ambessa-the-wolf": 1,
+    "sabotage": 2,
+    "punch-first": 3,
+    "tactical-retreat": 2,
+    "kayle-justified": 3,
+    "public-execution": 2,
+    "irresistible-faefolk": 3,
+    "guttural-roar": 2,
+    "legion-marauder": 3,
+    "rengar-trophy-hunter": 3,
+    "vi-peacekeeper": 2,
+    "salvage": 1,
+    "rampage": 3,
+    "nidalee": 2,
+    "onslaught": 1,
+    "pit-rookie": 2,
+    "hidden-blade": 2,
+    "kennen-keeper-of-balance": 3
+  },
+  "battlefields": [
+    "risen-altar",
+    "sunken-temple",
+    "forbidding-waste"
+  ],
+  "runes": {
+    "body": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "salvage": 2,
+    "decree-of-strength": 2,
+    "disposal-order": 2,
+    "ambessa-respected-and-feared": 1,
+    "ashe-focused": 2,
+    "sabotage": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/0f7ce5f8-e5e1-46ea-9124-8a818f664b80"
+}

@@ -1,0 +1,41 @@
+{
+  "name": "Exam deck 3 (Nine-Tailed Fox)",
+  "legend": "nine-tailed-fox",
+  "champion": "ahri-confident",
+  "main": {
+    "ahri-confident": 3,
+    "heart-of-dark-ice": 1,
+    "wuju-apprentice": 2,
+    "watchful-sentry": 1,
+    "stand-united": 3,
+    "guardian-of-the-passage": 1,
+    "chemtech-cask": 2,
+    "apprentice-smith": 3,
+    "meditation": 2,
+    "leona-zealot": 2,
+    "thousand-tailed-watcher": 2,
+    "heimerdinger-inventor": 1,
+    "shock-blast": 2,
+    "lux-illuminated": 1,
+    "taric-protector": 1,
+    "aphelios-exalted": 2,
+    "gustwalker": 2,
+    "sky-cruiser": 1,
+    "find-your-center": 2,
+    "ornn-blacksmith": 1,
+    "falling-comet": 1,
+    "skyward-strike": 1,
+    "spectral-centaur": 1,
+    "pakaa-protector": 1,
+    "helm-of-suppression": 1
+  },
+  "battlefields": [
+    "forge-of-the-fluft",
+    "heisho-shell-of-the-world",
+    "emperors-dais"
+  ],
+  "runes": {
+    "calm": 8,
+    "mind": 4
+  }
+}

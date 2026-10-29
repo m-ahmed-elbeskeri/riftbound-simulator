@@ -1,0 +1,39 @@
+{
+  "name": "Budget Mech Rumble - Vendetta Edition (piltoverarchive, Jagg)",
+  "legend": "mechanized-menace",
+  "champion": "rumble-hotheaded",
+  "main": {
+    "rumble-hotheaded": 3,
+    "rumble-scrapper": 3,
+    "forecaster": 3,
+    "gem-jammer": 3,
+    "patched-porobot": 2,
+    "ferrous-forerunner": 3,
+    "bubble-bot": 3,
+    "danger-zone": 2,
+    "chakram-dancer": 1,
+    "production-surge": 3,
+    "dredge-up": 3,
+    "stupefy": 3,
+    "iterative-design": 3,
+    "breakneck-mech": 3,
+    "mesmerize": 2
+  },
+  "battlefields": [
+    "zaun-warrens",
+    "shadow-temple",
+    "minefield"
+  ],
+  "runes": {
+    "fury": 5,
+    "mind": 7
+  },
+  "sideboard": {
+    "decree-of-insight": 2,
+    "thermo-beam": 2,
+    "singularity": 2,
+    "long-sword": 2,
+    "turn-to-dust": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/e175b75c-e8a7-4b11-8014-bb2699930fad"
+}

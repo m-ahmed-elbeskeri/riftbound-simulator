@@ -1,0 +1,46 @@
+{
+  "name": "Lowkey better than Irelia (piltoverarchive, kaystno)",
+  "legend": "unforgiven",
+  "champion": "yasuo-windrider",
+  "main": {
+    "yasuo-windrider": 1,
+    "defy": 3,
+    "discipline": 3,
+    "stellacorn-herder": 2,
+    "lonely-poro": 3,
+    "en-garde": 3,
+    "ride-the-wind": 2,
+    "tideturner": 3,
+    "irelia-fervent": 2,
+    "fizz-trickster": 1,
+    "flash": 3,
+    "zhonyas-hourglass": 1,
+    "rebuke": 2,
+    "up-from-the-deep": 2,
+    "switcheroo": 1,
+    "akali-silent": 3,
+    "gust": 2,
+    "hard-bargain": 1,
+    "shadow-order-disciple": 2
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "sunken-temple",
+    "seat-of-power"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "wind-wall": 2,
+    "gust": 1,
+    "star-crossed": 1,
+    "yasuo-remorseful": 1,
+    "acceptable-losses": 2,
+    "charm": 1,
+    "shadow-order-disciple": 1,
+    "up-from-the-deep": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/ce6c4714-1432-4c22-aa0b-6be3d340eb97"
+}

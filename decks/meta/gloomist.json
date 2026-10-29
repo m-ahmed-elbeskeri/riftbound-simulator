@@ -1,0 +1,42 @@
+{
+  "name": "76.86% Win Rate Vex List (piltoverarchive, Ridere)",
+  "legend": "gloomist",
+  "champion": "vex-apathetic",
+  "main": {
+    "vex-apathetic": 1,
+    "charm": 2,
+    "defy": 3,
+    "discipline": 3,
+    "ahri-alluring": 2,
+    "sona-harmonious": 3,
+    "gust": 2,
+    "ride-the-wind": 1,
+    "rebuke": 2,
+    "sneaky-deckhand": 2,
+    "not-so-fast": 2,
+    "overzealous-fan": 3,
+    "vex-cheerless": 2,
+    "mutated-mouser": 3,
+    "back-off": 3,
+    "star-crossed": 2,
+    "existential-dread": 2,
+    "shadow": 2
+  },
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "startipped-peak",
+    "ravenbloom-conservatory"
+  ],
+  "runes": {
+    "calm": 7,
+    "chaos": 5
+  },
+  "sideboard": {
+    "disarming-rake": 2,
+    "emperors-divide": 2,
+    "hard-bargain": 2,
+    "gust": 1,
+    "rebuke": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/9075f870-efed-4304-b2e8-2f49d5da753a"
+}

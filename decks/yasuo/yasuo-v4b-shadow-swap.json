@@ -1,0 +1,25 @@
+{
+  "name": "Yasuo v4b Shadow Swap",
+  "legend": "unforgiven",
+  "champion": "yasuo-windrider",
+  "main": {
+    "yasuo-windrider": 3,
+    "windsinger": 3,
+    "tideturner": 3,
+    "evelynn": 3,
+    "ember-monk": 2,
+    "pyke-returned": 2,
+    "harpoon-squad": 2,
+    "fae-porter": 2,
+    "switcheroo": 2,
+    "ride-the-wind": 3,
+    "gust": 3,
+    "defy": 3,
+    "last-breath": 3,
+    "not-so-fast": 2,
+    "discipline": 2,
+    "zhonyas-hourglass": 2
+  },
+  "battlefields": ["targons-peak", "grove-of-the-god-willow", "altar-to-unity"],
+  "runes": { "calm": 5, "chaos": 7 }
+}

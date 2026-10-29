@@ -1,0 +1,45 @@
+{
+  "name": "Exam deck 2 (Wuju Bladesman)",
+  "legend": "wuju-bladesman",
+  "champion": "yi-meditative",
+  "main": {
+    "yi-meditative": 1,
+    "determined-sentry": 2,
+    "wind-wall": 1,
+    "stalwart-poro": 3,
+    "back-off": 2,
+    "resplendent-rostrum": 1,
+    "garen-rugged": 1,
+    "forgotten-signpost": 1,
+    "irelia-fervent": 1,
+    "seal-of-focus": 1,
+    "yi-honed": 1,
+    "akshan-mischievous": 1,
+    "helm-of-suppression": 1,
+    "seraphic-wyvern": 2,
+    "enthusiastic-promoter": 2,
+    "jaull-fish": 1,
+    "esteemed-hierophant": 2,
+    "raving-witness": 1,
+    "bloodscent-swarm": 1,
+    "affectionate-poro": 3,
+    "ahri-alluring": 1,
+    "overt-operation": 2,
+    "poppy-paragon": 1,
+    "legion-quartermaster": 2,
+    "solari-shrine": 1,
+    "riven-shattered": 1,
+    "renekton-brute": 1,
+    "brutalizer": 1,
+    "catalyst-of-aeons": 1
+  },
+  "battlefields": [
+    "star-spring",
+    "altar-to-unity",
+    "risen-altar"
+  ],
+  "runes": {
+    "calm": 5,
+    "body": 7
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "Yasuo v11 Windrider Movement tuned",
+  "legend": "unforgiven",
+  "champion": "yasuo-windrider",
+  "main": {
+    "yasuo-windrider": 1,
+    "seal-of-discord": 3,
+    "steel-paws": 3,
+    "charm": 2,
+    "defy": 3,
+    "flash": 2,
+    "scuttle-crab": 2,
+    "tideturner": 3,
+    "ride-the-wind": 3,
+    "rebuke": 2,
+    "tornado-warrior": 3,
+    "fizz-trickster": 2,
+    "star-crossed": 3,
+    "stellacorn-herder": 3,
+    "abandon": 3,
+    "not-so-fast": 1,
+    "zhonyas-hourglass": 1
+  },
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "bandle-tree",
+    "startipped-peak"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  }
+}

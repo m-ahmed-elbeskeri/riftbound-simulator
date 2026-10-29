@@ -1,0 +1,225 @@
+# Bot training on GitHub Actions: one generation per run, split across
+# machines. Self-play and the arena run as parallel jobs ("shards"); one job
+# trains the networks on PyTorch (CPU), and the last one applies the promotion
+# gate (sim/gate.ts) and commits the result to models/ci.
+#
+#   setup      how many shards, which generation
+#   selfplay   N jobs: the champion plays itself on random decks (sim/cli/ci.ts selfplay)
+#   train      the candidate networks, from this generation's games and the last few (ci.ts train)
+#   arena      N jobs: the candidate against the champion on the fixed exam decks in decks/exam (ci.ts arena)
+#   gate       add up, decide, commit models/ci, and start the next generation if asked (ci.ts gate)
+#
+# Start it from the Actions tab ("Run workflow") or with
+#   gh workflow run train.yml -f generations=3
+# The training line lives in models/ci (made once with `npm run ci -- init`);
+# models/current, which the game plays, is only changed when publish is on.
+name: Train the bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      generations:
+        description: Generations to run one after another (each run starts the next)
+        type: number
+        default: 1
+      shards:
+        description: Parallel jobs for self-play and for the arena
+        type: number
+        default: 10
+      games:
+        description: Self-play games per generation
+        type: number
+        default: 300
+      per_matchup:
+        description: Arena games per deck matchup
+        type: number
+        default: 100
+      decks:
+        description: "Self-play decks: random, or random,proper to mix in the proper decks"
+        type: string
+        default: random
+      publish:
+        description: Copy each new champion to models/current, which the game plays
+        type: boolean
+        default: false
+  # To train on a timer instead, one generation per run:
+  # schedule:
+  #   - cron: "0 */8 * * *"
+
+# One generation at a time: the next run waits for this one's commit.
+concurrency:
+  group: training
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+env:
+  LINE: models/ci
+  SIMS: "64"
+  ARENA_SIMS: "32"
+  # Scheduled runs have no inputs; these are the defaults then.
+  SHARDS: ${{ inputs.shards || 10 }}
+  GAMES: ${{ inputs.games || 300 }}
+  PER_MATCHUP: ${{ inputs.per_matchup || 100 }}
+  DECKS: ${{ inputs.decks || 'random' }}
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      generation: ${{ steps.plan.outputs.generation }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          echo "shards=$(node -e 'console.log(JSON.stringify([...Array(Number(process.argv[1])).keys()]))' "$SHARDS")" >> "$GITHUB_OUTPUT"
+          echo "generation=$(node -p 'require("./models/ci/state.json").generation')" >> "$GITHUB_OUTPUT"
+
+  selfplay:
+    needs: setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      matrix:
+        shard: ${{ fromJSON(needs.setup.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run build:sim
+      - name: Self-play
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: WORKERS=$(nproc) node dist/ci.mjs selfplay --dir "$LINE" --games "$GAMES" --shards "$SHARDS" --shard "$SHARD" --decks "$DECKS" --sims "$SIMS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selfplay-${{ matrix.shard }}
+          path: models/ci/data/
+          retention-days: 3
+
+  train:
+    needs: [setup, selfplay]
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run build:sim
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/train.yml
+      - name: PyTorch (CPU)
+        run: |
+          pip install numpy
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      # The last few generations' games, kept between runs.
+      - uses: actions/cache/restore@v4
+        with:
+          path: models/ci/data
+          key: selfplay-buffer-${{ needs.setup.outputs.generation }}
+          restore-keys: selfplay-buffer-
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: selfplay-*
+          merge-multiple: true
+          path: models/ci/data/
+      - name: Train
+        run: node dist/ci.mjs train --dir "$LINE" --epochs 6 --buffer 4
+      - uses: actions/cache/save@v4
+        with:
+          path: models/ci/data
+          key: selfplay-buffer-${{ needs.setup.outputs.generation }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate
+          path: |
+            models/ci/cand-value.json
+            models/ci/cand-policy.json
+            models/ci/train-report.json
+          retention-days: 7
+
+  arena:
+    needs: [setup, train]
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      matrix:
+        shard: ${{ fromJSON(needs.setup.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run build:sim
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: models/ci/
+      - name: Arena
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: WORKERS=$(nproc) node dist/ci.mjs arena --dir "$LINE" --arena-decks decks/exam --per-matchup "$PER_MATCHUP" --shards "$SHARDS" --shard "$SHARD" --arena-sims "$ARENA_SIMS" --out arena-out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena-${{ matrix.shard }}
+          path: arena-out/
+          retention-days: 7
+
+  gate:
+    needs: [setup, arena]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run build:sim
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: models/ci/
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: arena-*
+          merge-multiple: true
+          path: arena-in/
+      - name: Decide
+        id: gate
+        env:
+          PUBLISH: ${{ inputs.publish && '--publish models/current' || '' }}
+        run: node dist/ci.mjs gate --dir "$LINE" --arena-decks decks/exam --per-matchup "$PER_MATCHUP" --tallies arena-in --summary "$GITHUB_STEP_SUMMARY" $PUBLISH
+      - name: Commit the result
+        env:
+          GENERATION: ${{ steps.gate.outputs.generation }}
+          PROMOTED: ${{ steps.gate.outputs.promoted }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/ci models/current
+          if [ "$PROMOTED" = "true" ]; then msg="Training generation $GENERATION: new champion"; else msg="Training generation $GENERATION: champion kept"; fi
+          git commit -m "$msg"
+          git pull --rebase
+          git push
+      - name: Start the next generation
+        if: ${{ inputs.generations > 1 }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEFT: ${{ inputs.generations }}
+          PUBLISH_INPUT: ${{ inputs.publish }}
+        run: gh workflow run train.yml --ref "$GITHUB_REF_NAME" -f generations=$((LEFT - 1)) -f shards="$SHARDS" -f games="$GAMES" -f per_matchup="$PER_MATCHUP" -f decks="$DECKS" -f publish="$PUBLISH_INPUT"

@@ -1,0 +1,20 @@
+/** Abilities `tests/body-unl.test.ts` fires, in coverage.test.ts's Name#index form. */
+export const LEDGER: readonly string[] = [
+  "Blood Rose#0",
+  "Blood Rose#1",
+  "Call to Battle#0",
+  "Clash of Giants#0",
+  "Concentrate#2",
+  "Crowd Favorite#0",
+  "Demacian Diplomat#0",
+  "Disposal Order#0",
+  "Dragonsoul Sage#0",
+  "Elder Dragon#1",
+  "Gentle Gemdragon#0",
+  "Grim Resolve#0",
+  "Hunter's Machete#0",
+  "Imposing Challenger#0",
+  "Nilah, Joyful Ascetic#0",
+  "Repulse#0",
+  "Stare Down#0",
+];

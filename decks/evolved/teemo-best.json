@@ -1,0 +1,43 @@
+{
+  "name": "Swift Scout (evolved 2026-09-27)",
+  "legend": "swift-scout",
+  "champion": "teemo-strategist",
+  "main": {
+    "teemo-scout": 1,
+    "blastcone-fae": 1,
+    "abandon": 1,
+    "spiderling": 1,
+    "diana-lunari": 1,
+    "khazix": 2,
+    "switcheroo": 1,
+    "traveling-merchant": 2,
+    "evelynn": 1,
+    "edge-of-night": 1,
+    "hwei-brooding-painter": 3,
+    "eclipse": 1,
+    "stupefy": 1,
+    "tideturner": 3,
+    "teemo-strategist": 2,
+    "keeper-of-masks": 2,
+    "vex-apathetic": 1,
+    "petal-pixie": 3,
+    "sneaky-deckhand": 1,
+    "sprite-call": 2,
+    "hard-bargain": 2,
+    "jeweled-colossus": 2,
+    "ravenbloom-student": 1,
+    "temporal-breach": 1,
+    "sprite-mother": 1,
+    "thousand-tailed-watcher": 1,
+    "dredge-up": 1
+  },
+  "battlefields": [
+    "threshold-of-the-gray",
+    "altar-to-unity",
+    "emperors-dais"
+  ],
+  "runes": {
+    "mind": 5,
+    "chaos": 7
+  }
+}

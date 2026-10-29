@@ -1,0 +1,485 @@
+[
+ {
+  "name": "Hold 'Em",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-070/167",
+  "domain": [
+   "body"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nThis costs :rb_energy_2: less if you've played a unit or gear to a battlefield this turn.\nGive a unit +3 :rb_might: this turn.",
+  "energy": 3,
+  "rarity": "common"
+ },
+ {
+  "name": "Nazuman Ntofo",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-071/167",
+  "domain": [
+   "body"
+  ],
+  "text": "Equip :rb_energy_1: (:rb_energy_1:: Attach this to a unit you control.)",
+  "effect": "[Shield 2] (+2 :rb_might: while I'm a defender.)",
+  "mightBonus": 0,
+  "energy": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Overloaded Traveler",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-072/167",
+  "domain": [
+   "body"
+  ],
+  "text": "While there's a friendly gear with [Deploy] at my battlefield, I have +1 :rb_might:.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bandle City",
+    "Yordle"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Pillaged Armory",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-073/167",
+  "domain": [
+   "body"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this or when you conquer here, [Buff] a friendly unit. (Give it a +1 :rb_might: buff if it doesn't have one.)",
+  "energy": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Raving Witness",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-074/167",
+  "domain": [
+   "body"
+  ],
+  "text": "When I move, reveal the top card of your Main Deck. If it's [Mighty], draw it. Otherwise, recycle it. (A unit is Mighty while it has 5+ :rb_might:.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Skystrike Squadron",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-075/167",
+  "domain": [
+   "body"
+  ],
+  "text": "You may return a friendly gear to its owner's hand as an additional cost to play me. If you do, I cost :rb_energy_2: less.\n[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)",
+  "energy": 5,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia",
+    "Elite",
+    "Bird"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Sneaky Zeebles",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-076/167",
+  "domain": [
+   "body"
+  ],
+  "text": "When I conquer, [Add] :rb_rune_rainbow:. (Abilities that add resources can't be reacted to.)",
+  "energy": 2,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mount Targon"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Wrath of the Freljord",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-077/167",
+  "domain": [
+   "body"
+  ],
+  "text": "I enter ready.\n[Shield 3] (+3 :rb_might: while I'm a defender.)",
+  "energy": 9,
+  "might": 7,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord",
+    "Spirit"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Armored Tusker",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-078/167",
+  "domain": [
+   "body"
+  ],
+  "text": "[Shield 3] (+3 :rb_might: while I'm a defender.)\n[Tank] (I must be assigned combat damage first.)\nWhen I move, you may deal damage equal to my [Shield] to a unit at a battlefield.",
+  "energy": 6,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Avalanche",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-079/167",
+  "domain": [
+   "body"
+  ],
+  "text": "Deal 3 to all units in bases.",
+  "energy": 5,
+  "power": 2,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Bloodscent Swarm",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-080/167",
+  "domain": [
+   "body"
+  ],
+  "text": "I cost :rb_energy_2: less for each battlefield you've conquered this turn.",
+  "energy": 8,
+  "might": 8,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Elnuk Herd",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-081/167",
+  "domain": [
+   "body"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\nWhen you play me, give a friendly unit +3 :rb_might: this turn, then recycle me if I was played from face down.",
+  "energy": 6,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Primordial Roar",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-082/167",
+  "domain": [
+   "body"
+  ],
+  "text": "[Show Off] a unit. (As you play this, you may reveal a unit from hand or pick a friendly unit.)\nIf you showed off a unit, deal damage equal to that unit's Might to a unit.",
+  "energy": 4,
+  "power": 2,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Stalwart Goatherd",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-083/167",
+  "domain": [
+   "body"
+  ],
+  "text": "[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen you play me, you may kill a gear with Energy cost :rb_energy_4: or less.",
+  "energy": 4,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mount Targon"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Cataclysm",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-084/167",
+  "domain": [
+   "body"
+  ],
+  "text": "Opponents can't play spells this turn.\nMove a friendly unit to an occupied enemy battlefield.",
+  "energy": 4,
+  "power": 1,
+  "rarity": "rare"
+ },
+ {
+  "name": "Graves, Blasting Through",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-085/167",
+  "domain": [
+   "body"
+  ],
+  "text": "When I attack or defend, deal damage equal to my Might to all enemy units here.\nI don't deal combat damage.",
+  "energy": 5,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Graves",
+    "Bilgewater"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "K'Sante, Courageous",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-086/167",
+  "domain": [
+   "body"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_body: as an additional cost to have me enter ready.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\nWhen I hold, channel 1 rune.",
+  "energy": 5,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "K'Sante",
+    "Shurima"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Portable Portal",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-087/167",
+  "domain": [
+   "body"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, you may pay :rb_rune_body: to ready a unit here.\nFriendly units here have [Ganking]. (They can move from battlefield to battlefield.)",
+  "energy": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Staunch Survivor",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-088/167",
+  "domain": [
+   "body"
+  ],
+  "text": "[Assault 2], [Shield 2] (+2 :rb_might: while I'm an attacker or defender.)",
+  "energy": 2,
+  "might": 2,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Titanic Shrine",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-089/167",
+  "domain": [
+   "body"
+  ],
+  "text": "When you play a unit with Might greater than each other unit on the board, exhaust me to draw 1.",
+  "energy": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Evelynn, Consuming",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-090/167",
+  "domain": [
+   "body"
+  ],
+  "text": "[Ambush] (You may play me as a [Reaction] to a battlefield where you have units.)\nWhen you play a card from face down, ready me and give me +1 :rb_might: this turn.",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Evelynn",
+    "Demon"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Jarvan IV, Martial Paragon",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-091/167",
+  "domain": [
+   "body"
+  ],
+  "text": "Your gear with [Deploy] have [Action]. (They can be played on your turn or in showdowns.)\nWhen I conquer, if there is a friendly gear with [Deploy] here, channel 1 rune exhausted.",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Jarvan IV",
+    "Demacia"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Seraphic Wyvern",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-092/167",
+  "domain": [
+   "body"
+  ],
+  "text": "If you would channel runes, channel that many runes plus 1 exhausted rune instead.",
+  "energy": 7,
+  "might": 7,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mount Targon",
+    "Dragon"
+   ]
+  },
+  "rarity": "epic"
+ }
+]

@@ -1,0 +1,39 @@
+{
+  "name": "You're Wrong About Shen (piltoverarchive, Poro Party TCG)",
+  "legend": "eye-of-twilight",
+  "champion": "shen-kinkou",
+  "main": {
+    "shen-kinkou": 1,
+    "affectionate-poro": 3,
+    "defy": 3,
+    "discipline": 2,
+    "emperors-divide": 2,
+    "glasc-mixologist": 3,
+    "loyal-poro": 3,
+    "mournful-witness": 3,
+    "nami-headstrong": 2,
+    "shadow-dash": 2,
+    "stalwart-poro": 2,
+    "stellacorn-herder": 3,
+    "tasty-faefolk": 3,
+    "trusty-ramhound": 2,
+    "vi-peacekeeper": 3,
+    "vilemaw": 3
+  },
+  "battlefields": [
+    "amateur-recital",
+    "kinkou-temple",
+    "grove-of-the-god-willow"
+  ],
+  "runes": {
+    "calm": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "disarming-rake": 3,
+    "janna-savior": 2,
+    "ashe-focused": 3,
+    "decree-of-unity": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/22b2847a-6438-48af-8b13-b36747eb320d"
+}

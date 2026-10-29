@@ -1,0 +1,1530 @@
+[
+ {
+  "publicCode": "RAD-001/167",
+  "name": "Amateur Demolitionist",
+  "field": "domain",
+  "gallery": "chaos",
+  "used": "fury",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-001/167",
+  "name": "Amateur Demolitionist",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Bandle City",
+   "Yordle"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-101/167",
+  "name": "An Offer You Can't Refuse",
+  "field": "cardType",
+  "gallery": "gear",
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-113/167",
+  "name": "Angler Wyrm",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Bilgewater",
+   "Dragon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-009/167",
+  "name": "Antagonistic Apparatus",
+  "field": "cardType",
+  "gallery": null,
+  "used": "unit",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-009/167",
+  "name": "Antagonistic Apparatus",
+  "field": "domain",
+  "gallery": null,
+  "used": "fury",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-009/167",
+  "name": "Antagonistic Apparatus",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Bandle City",
+   "Yordle",
+   "Mech"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-078/167",
+  "name": "Armored Tusker",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Noxus"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-130/167",
+  "name": "Battlefield Armorer",
+  "field": "cardType",
+  "gallery": "spell",
+  "used": "unit",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-130/167",
+  "name": "Battlefield Armorer",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Demacia"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-107/167",
+  "name": "Bedeviling Stranger",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Shadow Isles",
+   "Demon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-003/167",
+  "name": "Bilgewater Tracker",
+  "field": "domain",
+  "gallery": "body",
+  "used": "fury",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-003/167",
+  "name": "Bilgewater Tracker",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Bilgewater"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-080/167",
+  "name": "Bloodscent Swarm",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Shurima"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-024/167",
+  "name": "Blossoming Dreamroot",
+  "field": "domain",
+  "gallery": "chaos",
+  "used": "calm",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-004/167",
+  "name": "Brawl",
+  "field": "domain",
+  "gallery": "chaos",
+  "used": "fury",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-124/167",
+  "name": "Burn Away",
+  "field": "cardType",
+  "gallery": "gear",
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-124/167",
+  "name": "Burn Away",
+  "field": "domain",
+  "gallery": "body",
+  "used": "order",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-108/167",
+  "name": "Bushwhack Trap",
+  "field": "cardType",
+  "gallery": "unit",
+  "used": "gear",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-108/167",
+  "name": "Bushwhack Trap",
+  "field": "domain",
+  "gallery": "fury",
+  "used": "chaos",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-055/167",
+  "name": "Clanging Sentry",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Piltover",
+   "Mech"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-067/167",
+  "name": "Clocktower Guardian",
+  "field": "domain",
+  "gallery": "fury",
+  "used": "mind",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-067/167",
+  "name": "Clocktower Guardian",
+  "field": "tags",
+  "gallery": [
+   "Mech"
+  ],
+  "used": [
+   "Shurima"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-016/167",
+  "name": "Coalesced Energy",
+  "field": "cardType",
+  "gallery": "spell",
+  "used": "unit",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-016/167",
+  "name": "Coalesced Energy",
+  "field": "domain",
+  "gallery": "mind",
+  "used": "fury",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-016/167",
+  "name": "Coalesced Energy",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Shurima"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-033/167",
+  "name": "Command: Attack",
+  "field": "cardType",
+  "gallery": "gear",
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-025/167",
+  "name": "Consult the Heavens",
+  "field": "cardType",
+  "gallery": "unit",
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "VEN-192*/166",
+  "name": "Curator of the Sands",
+  "field": "tags",
+  "gallery": [
+   "Dog",
+   "Shurima",
+   "Nasus"
+  ],
+  "used": [
+   "Nasus"
+  ],
+  "source": "the card's original printing, VEN-192/166"
+ },
+ {
+  "publicCode": "RAD-131/167",
+  "name": "Demacian Illuminators",
+  "field": "cardType",
+  "gallery": "spell",
+  "used": "unit",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-131/167",
+  "name": "Demacian Illuminators",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Demacia"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-102/167",
+  "name": "Demon Shade",
+  "field": "domain",
+  "gallery": "fury",
+  "used": "chaos",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-017/167",
+  "name": "Detonation Amplifier",
+  "field": "domain",
+  "gallery": "chaos",
+  "used": "fury",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-093/167",
+  "name": "Disposal Expert",
+  "field": "domain",
+  "gallery": "fury",
+  "used": "chaos",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-093/167",
+  "name": "Disposal Expert",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Bandle City",
+   "Yordle"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-136/167",
+  "name": "Dockside Lock-Up",
+  "field": "cardType",
+  "gallery": "unit",
+  "used": "gear",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-018/167",
+  "name": "Drakehound Packmaster",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Noxus"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-125/167",
+  "name": "Dune Devourer",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "The Void"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-081/167",
+  "name": "Elnuk Herd",
+  "field": "domain",
+  "gallery": "fury",
+  "used": "body",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-081/167",
+  "name": "Elnuk Herd",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Freljord"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-081/167",
+  "name": "Elnuk Herd",
+  "field": "text",
+  "gallery": "give another friendly unit +3",
+  "used": "give a friendly unit +3",
+  "source": "official errata, Radiance Errata Updates 2026-10-09"
+ },
+ {
+  "publicCode": "RAD-152/167",
+  "name": "Encore",
+  "field": "domain",
+  "gallery": "mind+order",
+  "used": "order+mind",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-026/167",
+  "name": "Entrenched Boar",
+  "field": "cardType",
+  "gallery": null,
+  "used": "unit",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-026/167",
+  "name": "Entrenched Boar",
+  "field": "domain",
+  "gallery": null,
+  "used": "calm",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-026/167",
+  "name": "Entrenched Boar",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Freljord"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-039/167",
+  "name": "Ephemeral Ward",
+  "field": "cardType",
+  "gallery": "unit",
+  "used": "gear",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-109/167",
+  "name": "Evelynn, In Control",
+  "field": "tags",
+  "gallery": [
+   "Evelynn"
+  ],
+  "used": [
+   "Evelynn",
+   "Demon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-090/167",
+  "name": "Evelynn, Consuming",
+  "field": "tags",
+  "gallery": [
+   "Evelynn"
+  ],
+  "used": [
+   "Evelynn",
+   "Demon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-090a/167",
+  "name": "Evelynn, Consuming",
+  "field": "tags",
+  "gallery": [
+   "Evelynn"
+  ],
+  "used": [
+   "Evelynn",
+   "Demon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-SP3/005",
+  "name": "Evelynn, In Control",
+  "field": "tags",
+  "gallery": [
+   "Evelynn"
+  ],
+  "used": [
+   "Evelynn",
+   "Demon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-109a/167",
+  "name": "Evelynn, In Control",
+  "field": "tags",
+  "gallery": [
+   "Evelynn"
+  ],
+  "used": [
+   "Evelynn",
+   "Demon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-094/167",
+  "name": "Explosimian",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Zaun"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-047/167",
+  "name": "Fanfare",
+  "field": "cardType",
+  "gallery": null,
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-047/167",
+  "name": "Fanfare",
+  "field": "domain",
+  "gallery": null,
+  "used": "mind",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-019/167",
+  "name": "Firebrand Raider",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Freljord"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-010/167",
+  "name": "Forbidden Technique",
+  "field": "text",
+  "gallery": ". Banish this.",
+  "used": ". Then banish this.",
+  "source": "official errata, Radiance Errata Updates 2026-10-09"
+ },
+ {
+  "publicCode": "RAD-062/167",
+  "name": "Gravity Field",
+  "field": "domain",
+  "gallery": "calm",
+  "used": "mind",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-103/167",
+  "name": "Gutter Guardian",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Zaun"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-118/167",
+  "name": "Herald of the Emperor",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Shurima"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-141/167",
+  "name": "Hexplosives Expert",
+  "field": "tags",
+  "gallery": [
+   "Yordle",
+   "Ziggs"
+  ],
+  "used": [
+   "Ziggs"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-169/167",
+  "name": "Hexplosives Expert",
+  "field": "tags",
+  "gallery": [
+   "Yordle",
+   "Ziggs"
+  ],
+  "used": [
+   "Ziggs"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-034/167",
+  "name": "Hunker Down",
+  "field": "cardType",
+  "gallery": null,
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-119/167",
+  "name": "Hunting Dog",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Demacia",
+   "Dog"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-041/167",
+  "name": "Hush",
+  "field": "cardType",
+  "gallery": null,
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-041/167",
+  "name": "Hush",
+  "field": "domain",
+  "gallery": null,
+  "used": "calm",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-056/167",
+  "name": "Improvised Projectile",
+  "field": "cardType",
+  "gallery": "gear",
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-011/167",
+  "name": "Incorrigible Construct",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Piltover",
+   "Mech"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-049/167",
+  "name": "Industrious Mechsmith",
+  "field": "cardType",
+  "gallery": null,
+  "used": "unit",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-049/167",
+  "name": "Industrious Mechsmith",
+  "field": "domain",
+  "gallery": null,
+  "used": "mind",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-049/167",
+  "name": "Industrious Mechsmith",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Zaun"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-035/167",
+  "name": "Invigorating Bloom",
+  "field": "cardType",
+  "gallery": "unit",
+  "used": "gear",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-027/167",
+  "name": "Iridescent Avian",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Ixtal",
+   "Bird"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-SP4/005",
+  "name": "Kai'Sa, Rebel",
+  "field": "might",
+  "gallery": 4,
+  "used": 5,
+  "source": "the card's main printing"
+ },
+ {
+  "publicCode": "RAD-154/167",
+  "name": "Last Caress",
+  "field": "text",
+  "gallery": "this turn (even from face down) can",
+  "used": "this turn, even from face down, can",
+  "source": "official errata, Radiance Errata Updates 2026-10-09"
+ },
+ {
+  "publicCode": "RAD-005/167",
+  "name": "Lingering Animus",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Shadow Isles",
+   "Spirit"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-111/167",
+  "name": "Mechanical Bandit",
+  "field": "domain",
+  "gallery": "fury",
+  "used": "chaos",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-120/167",
+  "name": "Meticulous Restorationist",
+  "field": "cardType",
+  "gallery": "gear",
+  "used": "unit",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-120/167",
+  "name": "Meticulous Restorationist",
+  "field": "tags",
+  "gallery": [
+   "Device"
+  ],
+  "used": [
+   "Piltover"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-095/167",
+  "name": "Momentary Companion",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Shadow Isles",
+   "Demon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-137/167",
+  "name": "Mordekaiser, Dominating",
+  "field": "tags",
+  "gallery": [
+   "Noxus",
+   "Mordekaiser"
+  ],
+  "used": [
+   "Mordekaiser",
+   "Noxus",
+   "Spirit"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-020a/167",
+  "name": "Mordekaiser, Twice Slain",
+  "field": "tags",
+  "gallery": [
+   "Noxus",
+   "Mordekaiser"
+  ],
+  "used": [
+   "Mordekaiser",
+   "Noxus",
+   "Spirit"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-137a/167",
+  "name": "Mordekaiser, Dominating",
+  "field": "tags",
+  "gallery": [
+   "Noxus",
+   "Mordekaiser"
+  ],
+  "used": [
+   "Mordekaiser",
+   "Noxus",
+   "Spirit"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-020/167",
+  "name": "Mordekaiser, Twice Slain",
+  "field": "tags",
+  "gallery": [
+   "Noxus",
+   "Mordekaiser"
+  ],
+  "used": [
+   "Mordekaiser",
+   "Noxus",
+   "Spirit"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-126/167",
+  "name": "Mournful Spirit",
+  "field": "tags",
+  "gallery": [
+   "Spirit"
+  ],
+  "used": [
+   "Shadow Isles",
+   "Spirit"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-050/167",
+  "name": "Mysterious Chronomancer",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Shurima"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-071/167",
+  "name": "Nazuman Ntofo",
+  "field": "domain",
+  "gallery": "order",
+  "used": "body",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-071/167",
+  "name": "Nazuman Ntofo",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Equipment"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-167/167",
+  "name": "Neeko, Blending In",
+  "field": "text",
+  "gallery": "choose 3 different legends",
+  "used": "choose up to 3 different legends",
+  "source": "official errata, Radiance Errata Updates 2026-10-09"
+ },
+ {
+  "publicCode": "RAD-148/167",
+  "name": "Ntofo Strikes",
+  "field": "domain",
+  "gallery": "calm+body",
+  "used": "body+calm",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-121/167",
+  "name": "One-Two Punch",
+  "field": "cardType",
+  "gallery": null,
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-121/167",
+  "name": "One-Two Punch",
+  "field": "domain",
+  "gallery": null,
+  "used": "order",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-072/167",
+  "name": "Overloaded Traveler",
+  "field": "cardType",
+  "gallery": "spell",
+  "used": "unit",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-072/167",
+  "name": "Overloaded Traveler",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Bandle City",
+   "Yordle"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-073/167",
+  "name": "Pillaged Armory",
+  "field": "domain",
+  "gallery": "calm",
+  "used": "body",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-057/167",
+  "name": "Piltovan Guidebot",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Piltover",
+   "Mech"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-104/167",
+  "name": "Pitiless Stalker",
+  "field": "cardType",
+  "gallery": null,
+  "used": "unit",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-104/167",
+  "name": "Pitiless Stalker",
+  "field": "domain",
+  "gallery": null,
+  "used": "chaos",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-104/167",
+  "name": "Pitiless Stalker",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Shadow Isles",
+   "Cat"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-087/167",
+  "name": "Portable Portal",
+  "field": "cardType",
+  "gallery": "unit",
+  "used": "gear",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-172/167",
+  "name": "Pride of Nazumah",
+  "field": "domain",
+  "gallery": "calm+body",
+  "used": "body+calm",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-147/167",
+  "name": "Pride of Nazumah",
+  "field": "domain",
+  "gallery": "calm+body",
+  "used": "body+calm",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-123/167",
+  "name": "Protector's Shield",
+  "field": "cardType",
+  "gallery": null,
+  "used": "gear",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-123/167",
+  "name": "Protector's Shield",
+  "field": "domain",
+  "gallery": null,
+  "used": "order",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-123/167",
+  "name": "Protector's Shield",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Equipment"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-007/167",
+  "name": "Rally for War",
+  "field": "cardType",
+  "gallery": "gear",
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-134/167",
+  "name": "Raucous Anthem",
+  "field": "cardType",
+  "gallery": null,
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-134/167",
+  "name": "Raucous Anthem",
+  "field": "domain",
+  "gallery": null,
+  "used": "order",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-074/167",
+  "name": "Raving Witness",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Freljord"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-105/167",
+  "name": "Reckless Innovator",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Piltover"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-046/167",
+  "name": "Resplendent Rostrum",
+  "field": "cardType",
+  "gallery": "spell",
+  "used": "gear",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-058/167",
+  "name": "Riptide Mage",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Bilgewater"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-114a/167",
+  "name": "Riven, Deserter",
+  "field": "tags",
+  "gallery": [
+   "Riven"
+  ],
+  "used": [
+   "Riven",
+   "Noxus"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-043/167",
+  "name": "Riven, Broken Blade",
+  "field": "tags",
+  "gallery": [
+   "Riven"
+  ],
+  "used": [
+   "Riven",
+   "Noxus"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-043a/167",
+  "name": "Riven, Broken Blade",
+  "field": "tags",
+  "gallery": [
+   "Riven"
+  ],
+  "used": [
+   "Riven",
+   "Noxus"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-114/167",
+  "name": "Riven, Deserter",
+  "field": "tags",
+  "gallery": [
+   "Riven"
+  ],
+  "used": [
+   "Riven",
+   "Noxus"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-127/167",
+  "name": "Rousing Display",
+  "field": "cardType",
+  "gallery": null,
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-127/167",
+  "name": "Rousing Display",
+  "field": "text",
+  "gallery": "play four to your base instead.disa",
+  "used": "play four to your base instead.",
+  "source": "stray fragment in the gallery text; piltoverarchive has the sentence without it"
+ },
+ {
+  "publicCode": "RAD-012/167",
+  "name": "Runeblade Anvil",
+  "field": "cardType",
+  "gallery": "unit",
+  "used": "gear",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-012/167",
+  "name": "Runeblade Anvil",
+  "field": "domain",
+  "gallery": "chaos",
+  "used": "fury",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-030/167",
+  "name": "Sanctum Conservator",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Shurima"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-006/167",
+  "name": "Scorched Earth",
+  "field": "cardType",
+  "gallery": null,
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-006/167",
+  "name": "Scorched Earth",
+  "field": "domain",
+  "gallery": null,
+  "used": "fury",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-064/167",
+  "name": "Scrutinizing Scope",
+  "field": "cardType",
+  "gallery": "spell",
+  "used": "gear",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-092/167",
+  "name": "Seraphic Wyvern",
+  "field": "tags",
+  "gallery": [
+   "Dragon"
+  ],
+  "used": [
+   "Mount Targon",
+   "Dragon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-014/167",
+  "name": "Shimmering Swimmer",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Bilgewater"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-097/167",
+  "name": "Siren of the Shallows",
+  "field": "cardType",
+  "gallery": "spell",
+  "used": "unit",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-075/167",
+  "name": "Skystrike Squadron",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Demacia",
+   "Elite",
+   "Bird"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-076/167",
+  "name": "Sneaky Zeebles",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Mount Targon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-066/167",
+  "name": "Spirit of the Forge",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Freljord",
+   "Spirit"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-083/167",
+  "name": "Stalwart Goatherd",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Mount Targon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-151/167",
+  "name": "Starry-Eyed Songstress",
+  "field": "domain",
+  "gallery": "mind+order",
+  "used": "order+mind",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-174/167",
+  "name": "Starry-Eyed Songstress",
+  "field": "domain",
+  "gallery": "mind+order",
+  "used": "order+mind",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-088/167",
+  "name": "Staunch Survivor",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Freljord"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-128/167",
+  "name": "Steadfast Outrider",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Demacia"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-031/167",
+  "name": "Stoic Ferryman",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Bilgewater",
+   "Sentinel"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-036/167",
+  "name": "Storm Raptor",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Freljord",
+   "Bird"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-053/167",
+  "name": "Strigian Oracle",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Freljord",
+   "Bird"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-099/167",
+  "name": "Suave Negotiator",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Bilgewater",
+   "Demon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-059/167",
+  "name": "Supernova",
+  "field": "cardType",
+  "gallery": "unit",
+  "used": "spell",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-059/167",
+  "name": "Supernova",
+  "field": "domain",
+  "gallery": "order",
+  "used": "mind",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-060/167",
+  "name": "The Empyrean",
+  "field": "tags",
+  "gallery": [
+   "Dragon"
+  ],
+  "used": [
+   "Ionia",
+   "Dragon"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-106/167",
+  "name": "The Good Stuff",
+  "field": "domain",
+  "gallery": "body",
+  "used": "chaos",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-115/167",
+  "name": "Transpositionist",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Bilgewater"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-129/167",
+  "name": "Trifarian Captain",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Noxus",
+   "Trifarian"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-054/167",
+  "name": "Trinket Peddler",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Bandle City",
+   "Yordle"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-008/167",
+  "name": "War Scout",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Demacia",
+   "Yordle"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-037/167",
+  "name": "Watchful Curator",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Piltover"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-022/167",
+  "name": "Whirling Twirligig",
+  "field": "cardType",
+  "gallery": null,
+  "used": "gear",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-022/167",
+  "name": "Whirling Twirligig",
+  "field": "domain",
+  "gallery": null,
+  "used": "fury",
+  "source": "piltoverarchive; matches the set's number blocks"
+ },
+ {
+  "publicCode": "RAD-077/167",
+  "name": "Wrath of the Freljord",
+  "field": "tags",
+  "gallery": [],
+  "used": [
+   "Freljord",
+   "Spirit"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-069/167",
+  "name": "Zero Point Inflection",
+  "field": "cardType",
+  "gallery": "spell",
+  "used": "gear",
+  "source": "piltoverarchive; matches the card's text and stats"
+ },
+ {
+  "publicCode": "RAD-023a/167",
+  "name": "Ziggs, Short-Fused",
+  "field": "tags",
+  "gallery": [
+   "Bandle City",
+   "Ziggs"
+  ],
+  "used": [
+   "Ziggs",
+   "Zaun",
+   "Yordle"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-112a/167",
+  "name": "Ziggs, Explosive",
+  "field": "tags",
+  "gallery": [
+   "Bandle City",
+   "Ziggs"
+  ],
+  "used": [
+   "Ziggs",
+   "Zaun",
+   "Yordle"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-023/167",
+  "name": "Ziggs, Short-Fused",
+  "field": "tags",
+  "gallery": [
+   "Bandle City",
+   "Ziggs"
+  ],
+  "used": [
+   "Ziggs",
+   "Zaun",
+   "Yordle"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-112/167",
+  "name": "Ziggs, Explosive",
+  "field": "tags",
+  "gallery": [
+   "Bandle City",
+   "Ziggs"
+  ],
+  "used": [
+   "Ziggs",
+   "Zaun",
+   "Yordle"
+  ],
+  "source": "piltoverarchive (plus the gallery's Device tag on gear)"
+ },
+ {
+  "publicCode": "RAD-012/167",
+  "name": "Runeblade Anvil",
+  "field": "text",
+  "gallery": ":rb_energy_2::rb_rune_chaos:, :rb_exhaust:",
+  "used": ":rb_energy_2::rb_rune_fury:, :rb_exhaust:",
+  "source": "the printed card (official card image, RAD-012) shows the Fury symbol; piltoverarchive agrees"
+ },
+ {
+  "publicCode": "RAD-044/167",
+  "name": "Hunting Blind",
+  "field": "cardType",
+  "gallery": "unit",
+  "used": "gear",
+  "source": "piltoverarchive; the card's own [Deploy] text (gear only, R830) and the gallery's Device tag"
+ }
+]

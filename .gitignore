@@ -1,0 +1,20 @@
+node_modules/
+engine/node_modules/
+# Run output stays local; the project docs kept under runs/ are tracked.
+runs/*
+!runs/card-todo/
+!runs/meta/
+runs/meta/*.log
+__pycache__/
+*.pyc
+dist/
+# Training on GitHub Actions (.github/workflows/train.yml): only the line's
+# state in models/ci is kept; games, candidates and arena results are passed
+# between jobs.
+models/ci/data/
+models/ci/arena/
+models/ci/cand-*
+models/ci/init/
+models/ci/train-report.json
+arena-in/
+arena-out/

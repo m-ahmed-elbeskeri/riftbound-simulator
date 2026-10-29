@@ -1,0 +1,37 @@
+{
+  "name": "2nd Place Rek'Sai List 5/23/26 (piltoverarchive, Logan)",
+  "legend": "void-burrower",
+  "champion": "rek-sai-breacher",
+  "main": {
+    "rek-sai-breacher": 1,
+    "undertitan": 3,
+    "void-rush": 3,
+    "sacrifice": 3,
+    "soaring-scout": 3,
+    "honest-broker": 3,
+    "fiora-worthy": 3,
+    "sharkling": 3,
+    "vayne-hunter": 3,
+    "blood-rush": 3,
+    "jhin-murderous-artist": 3,
+    "deathgrip": 3,
+    "laurent-duelist": 3,
+    "divining-shells": 3
+  },
+  "battlefields": [
+    "the-candlelit-sanctum",
+    "vilemaws-lair",
+    "hall-of-legends"
+  ],
+  "runes": {
+    "fury": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "thermo-beam": 2,
+    "tactical-retreat": 2,
+    "ashe-focused": 2,
+    "vault-breaker": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/1edd2b67-5226-4d21-bde1-51fb6c5295ee"
+}

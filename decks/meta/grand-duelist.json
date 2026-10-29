@@ -1,0 +1,43 @@
+{
+  "name": "Bologna Best of Fiora Vendetta (piltoverarchive, LND_Vendorty)",
+  "legend": "grand-duelist",
+  "champion": "fiora-worthy",
+  "main": {
+    "fiora-worthy": 1,
+    "punch-first": 3,
+    "b-f-sword": 3,
+    "unsung-hero": 3,
+    "guttural-roar": 3,
+    "legion-marauder": 2,
+    "rampage": 3,
+    "noxian-emissary": 3,
+    "spectral-matron": 1,
+    "riposte": 2,
+    "sacrifice": 1,
+    "ambessa-the-wolf": 3,
+    "kayle-justified": 3,
+    "akshan-mischievous": 1,
+    "kennen-keeper-of-balance": 2,
+    "vi-peacekeeper": 2,
+    "kinkou-initiate": 3,
+    "onslaught": 1
+  },
+  "battlefields": [
+    "sunken-temple",
+    "risen-altar",
+    "sandswept-tomb"
+  ],
+  "runes": {
+    "body": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "ashe-focused": 3,
+    "unyielding-spirit": 2,
+    "decree-of-strength": 1,
+    "divine-judgment": 1,
+    "akshan-mischievous": 2,
+    "vi-peacekeeper": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/fb1e92e3-95e6-4550-86a7-996eebc37309"
+}

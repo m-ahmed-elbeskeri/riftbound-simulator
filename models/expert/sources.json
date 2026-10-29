@@ -1,0 +1,232 @@
+{
+  "about": "Expert games for policy training (sim/expert.ts). Only finished games the human won, played with real intent. Games are named by seed so the list survives the log growing.",
+  "file": "runs/human/games.jsonl",
+  "games": [
+    {
+      "seed": 276689999,
+      "note": "person, Yi mirror vs oracle, won"
+    },
+    {
+      "seed": 501686620,
+      "note": "person, Yi mirror vs greedy, won"
+    },
+    {
+      "seed": 722748649,
+      "note": "person, Vex vs Rengar vs oracle, won"
+    },
+    {
+      "seed": 405090861,
+      "note": "person, Yi mirror vs greedy, won"
+    },
+    {
+      "seed": 373128038,
+      "note": "person, Yi mirror vs oracle, won"
+    },
+    {
+      "seed": 150523354,
+      "note": "person, Yi mirror vs Impossible (v6), won"
+    },
+    {
+      "seed": 865654560,
+      "note": "Claude, Yi mirror vs Impossible (v6), won 9-1"
+    },
+    {
+      "seed": 760387110,
+      "note": "Claude, Vex mirror vs Impossible (v7), won 8-2"
+    },
+    {
+      "seed": 964014884,
+      "note": "Claude, Yi mirror vs Impossible (v7), won 8-6"
+    },
+    {
+      "seed": 896912272,
+      "note": "Claude, Yi vs Vex vs Impossible (v7), won 9-2"
+    },
+    {
+      "seed": 922511867,
+      "note": "Claude, Kennen vs Yi vs Impossible (v7), won 8-7"
+    },
+    {
+      "seed": 450632629,
+      "note": "Claude, Vex vs Kennen vs Impossible (v7), won 8-3"
+    },
+    {
+      "seed": 864185894,
+      "note": "Claude, Vex vs Yi vs Grandmaster (v8), won 8-1"
+    },
+    {
+      "seed": 165025460,
+      "note": "Claude, Kennen vs Vex vs Grandmaster (v8), won 9-1"
+    },
+    {
+      "seed": 16559966,
+      "note": "Claude agent, Vex vs Yi vs tree Grandmaster (loop 1), won 9-6"
+    },
+    {
+      "seed": 165218993,
+      "note": "Claude agent, Vex vs Kennen vs tree Grandmaster (loop 1), won 9-5"
+    },
+    {
+      "seed": 253599640,
+      "note": "Claude, Kennen mirror vs tree Grandmaster (loop 1), won 8-6"
+    },
+    {
+      "seed": 415936230,
+      "note": "Claude agent, Yi vs Kennen vs tree Grandmaster (loop 1), won 9-1"
+    },
+    {
+      "seed": 440040006,
+      "note": "Claude agent, Vex mirror vs tree Grandmaster (loop 1), won 9-2"
+    },
+    {
+      "seed": 492852581,
+      "note": "Claude agent, Yi mirror vs tree Grandmaster (loop 1), won 8-3"
+    },
+    {
+      "seed": 573297236,
+      "note": "Claude agent, Kennen vs Yi vs tree Grandmaster (loop 1), won 9-4"
+    },
+    {
+      "seed": 913392883,
+      "note": "Claude agent, Yi vs Vex vs tree Grandmaster (loop 1), won 8-6"
+    },
+    {
+      "seed": 269156573,
+      "note": "Claude agent, Kennen vs Vex, won 8-5 vs tree Grandmaster with own-goal prior (loop round 2)"
+    },
+    {
+      "seed": 381010846,
+      "note": "Claude agent, Yi mirror, won 9-4 vs tree Grandmaster with own-goal prior (loop round 2)"
+    },
+    {
+      "seed": 471422098,
+      "note": "Claude agent, Vex vs Kennen, won 9-1 vs tree Grandmaster with own-goal prior (loop round 2)"
+    },
+    {
+      "seed": 627763716,
+      "note": "Claude agent, Vex mirror, won 8-5 vs tree Grandmaster with own-goal prior (loop round 2)"
+    },
+    {
+      "seed": 671744312,
+      "note": "Claude agent, Yi vs Vex, won 8-3 vs tree Grandmaster with own-goal prior (loop round 2)"
+    },
+    {
+      "seed": 779428615,
+      "note": "Claude agent, Kennen vs Yi, won 8-6 vs tree Grandmaster with own-goal prior (loop round 2)"
+    },
+    {
+      "seed": 915086403,
+      "note": "Claude agent, Yi vs Kennen, won 8-2 vs tree Grandmaster with own-goal prior (loop round 2)"
+    },
+    {
+      "seed": 964501585,
+      "note": "Claude agent, Vex vs Yi, won 8-6 vs tree Grandmaster with own-goal prior (loop round 2)"
+    },
+    {
+      "seed": 995849310,
+      "note": "Claude agent, Kennen mirror, won 9-2 vs tree Grandmaster with own-goal prior (loop round 2)"
+    },
+    {
+      "seed": 21197119,
+      "note": "Claude agent, Kennen vs Yi, won 9-0 vs tree Grandmaster with hold check (loop round 3)"
+    },
+    {
+      "seed": 511797294,
+      "note": "Claude agent, Vex mirror, won 8-1 vs tree Grandmaster with hold check (loop round 3)"
+    },
+    {
+      "seed": 596509687,
+      "note": "Claude agent, Yi vs Kennen, won 8-3 vs tree Grandmaster with hold check (loop round 3)"
+    },
+    {
+      "seed": 835207662,
+      "note": "Claude agent, Vex vs Kennen, won 8-2 vs tree Grandmaster with hold check (loop round 3)"
+    },
+    {
+      "seed": 853528269,
+      "note": "Claude agent, Yi vs Vex, won 8-7 vs tree Grandmaster with hold check (loop round 3)"
+    },
+    {
+      "seed": 896231782,
+      "note": "Claude agent, Kennen mirror, won 8-5 vs tree Grandmaster with hold check (loop round 3)"
+    },
+    {
+      "seed": 53745401,
+      "note": "Claude agent, Vex vs Yi, won 8-2 vs tree Grandmaster (loop round 4)"
+    },
+    {
+      "seed": 244908636,
+      "note": "Claude agent, Vex mirror, won 9-3 vs tree Grandmaster (loop round 4)"
+    },
+    {
+      "seed": 397821252,
+      "note": "Claude agent, Yi mirror, won 8-6 vs tree Grandmaster (loop round 4)"
+    },
+    {
+      "seed": 662631902,
+      "note": "Claude agent, Yi vs Vex, won 8-3 vs tree Grandmaster (loop round 4)"
+    },
+    {
+      "seed": 743434124,
+      "note": "Claude agent, Yi vs Kennen, won 8-5 vs tree Grandmaster (loop round 4)"
+    },
+    {
+      "seed": 819221282,
+      "note": "Claude agent, Kennen vs Yi, won 8-3 vs tree Grandmaster (loop round 4)"
+    },
+    {
+      "seed": 857428510,
+      "note": "Claude agent, Kennen mirror, won 8-6 vs tree Grandmaster (loop round 4)"
+    }
+  ],
+  "excludedGames": [
+    {
+      "seed": 100,
+      "reason": "fixed seed: scripted test session"
+    },
+    {
+      "seed": 7,
+      "reason": "fixed seed: scripted test session"
+    },
+    {
+      "seed": 8,
+      "reason": "fixed seed: scripted test session"
+    },
+    {
+      "seed": 374775845,
+      "reason": "random-move API test (Kennen mirror)"
+    },
+    {
+      "seed": 620891801,
+      "reason": "random-move API test (Kennen vs Yi)"
+    },
+    {
+      "seed": 112200840,
+      "reason": "random-move API test (Vex vs Kennen)"
+    },
+    {
+      "seed": 391132272,
+      "reason": "Claude lost (Kennen mirror), includes a misclick that skipped an attack"
+    },
+    {
+      "seed": 433174484,
+      "reason": "Claude lost (Yi mirror vs Grandmaster), rune-expensive early line"
+    },
+    {
+      "seed": 637066800,
+      "note": "round 4 Kennen vs Vex win relied on the Fizz grant lasting all turn (since fixed)"
+    }
+  ],
+  "excludeMoves": [
+    {
+      "seed": 450632629,
+      "move": 33,
+      "reason": "misclick: turn ended unplayed with 6 runes"
+    },
+    {
+      "seed": 450632629,
+      "move": 112,
+      "reason": "misclick: turn ended before playing Vex"
+    }
+  ]
+}

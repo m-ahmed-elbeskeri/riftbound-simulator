@@ -1,0 +1,469 @@
+[
+ {
+  "name": "Concert Poster",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-116/167",
+  "domain": [
+   "order"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this or when you conquer here, you may pay :rb_energy_1: to play a 1 :rb_might: Recruit unit token to your base.",
+  "energy": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "For Demacia!",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-117/167",
+  "domain": [
+   "order"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose a battlefield. Give friendly units there [Shield 2] this turn. (+2 :rb_might: while they're defenders.)",
+  "energy": 3,
+  "rarity": "common"
+ },
+ {
+  "name": "Herald of the Emperor",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-118/167",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, choose a friendly unit. Its base Might becomes 5 this turn.",
+  "energy": 5,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Hunting Dog",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-119/167",
+  "domain": [
+   "order"
+  ],
+  "text": "[Deathknell][&gt;] Play a 1 :rb_might: Bird unit token with [Deflect] to your base. (When I die, get the effect. Opponents must pay :rb_rune_rainbow: to choose a [Deflect] unit with a spell or ability.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia",
+    "Dog"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Meticulous Restorationist",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-120/167",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play a card with Energy cost :rb_energy_7: or more, you may play me from your trash for :rb_rune_order:.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "One-Two Punch",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-121/167",
+  "domain": [
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\n[Buff] a friendly unit and [Stun] an enemy unit. (Give the friendly unit a +1 :rb_might: buff if it doesn't have one. The enemy unit doesn't deal combat damage this turn.)",
+  "energy": 3,
+  "rarity": "common"
+ },
+ {
+  "name": "Party Crasher",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-122/167",
+  "domain": [
+   "order"
+  ],
+  "text": "I cost :rb_energy_1: less for each exhausted unit you control.\n[Tank] (I must be assigned combat damage first.)",
+  "energy": 9,
+  "might": 6,
+  "power": 1,
+  "rarity": "common"
+ },
+ {
+  "name": "Protector's Shield",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-123/167",
+  "domain": [
+   "order"
+  ],
+  "text": "[Quick-Draw] (This has [Reaction]. When you play it, attach it to a unit you control.)\n[Equip] :rb_energy_1: (:rb_energy_1:: Attach this to a unit you control.)",
+  "effect": "[Tank] (I must be assigned combat damage first.)",
+  "mightBonus": 1,
+  "energy": 2,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Burn Away",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-124/167",
+  "domain": [
+   "order"
+  ],
+  "text": "Banish a unit with 3 :rb_might: or less or a gear. [Burn 2]. (Put the top 2 cards of your Main Deck into your trash.)",
+  "energy": 3,
+  "power": 1,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Dune Devourer",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-125/167",
+  "domain": [
+   "order"
+  ],
+  "text": "You may kill a friendly unit as an additional cost to play me. If you do, I cost :rb_energy_2: less.\n[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)",
+  "energy": 7,
+  "might": 7,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "The Void"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Mournful Spirit",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-126/167",
+  "domain": [
+   "order"
+  ],
+  "text": "[Deathknell][&gt;] You may kill a unit or gear here. (When I die, get the effect.)",
+  "energy": 4,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shadow Isles",
+    "Spirit"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Rousing Display",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-127/167",
+  "domain": [
+   "order"
+  ],
+  "text": "[Show Off] a card with Energy cost :rb_energy_7: or more. (As you play this, you may reveal such a card from hand or pick a friendly one.)\nPlay two 1 :rb_might: Recruit unit tokens to your base. If you showed off, play four to your base instead.",
+  "energy": 5,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Steadfast Outrider",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-128/167",
+  "domain": [
+   "order"
+  ],
+  "text": "[Tank] (I must be assigned combat damage first.)\nWhile there are 2 or more other friendly units and/or gear at my battlefield, I have +2 :rb_might:.",
+  "energy": 4,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Trifarian Captain",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-129/167",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, look at the top 4 cards of your Main Deck. You may reveal from among them a unit or gear with Energy cost no more than :rb_energy_3: and with Power cost no more than :rb_rune_rainbow: and draw it. Recycle the rest.",
+  "energy": 2,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus",
+    "Trifarian"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Battlefield Armorer",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-130/167",
+  "domain": [
+   "order"
+  ],
+  "text": "When a friendly gear at a battlefield dies, you may pay :rb_energy_1: to return it to its owner's hand.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Demacian Illuminators",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-131/167",
+  "domain": [
+   "order"
+  ],
+  "text": "When one or more friendly units die, [Buff] a friendly unit. (Give it a +1 :rb_might: buff if it doesn't have one.)",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Heimerdinger, Academy Instructor",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-132/167",
+  "domain": [
+   "order"
+  ],
+  "text": "If you would play a unit token to a location while I'm at a battlefield, you may play a 3 :rb_might: Mech unit token to that same location instead.",
+  "energy": 6,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Heimerdinger",
+    "Piltover",
+    "Yordle"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Jarvan IV, Royal Heir",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-133/167",
+  "domain": [
+   "order"
+  ],
+  "text": "[Assault] (+1 :rb_might: while I'm attacking.)\n[Tank] (I must be assigned combat damage first.)\nWhen I attack, you may move a unit you control to my battlefield.",
+  "energy": 7,
+  "might": 7,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Jarvan IV",
+    "Demacia"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Raucous Anthem",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-134/167",
+  "domain": [
+   "order"
+  ],
+  "text": "Ready your units and give them +3 :rb_might: this turn.",
+  "energy": 7,
+  "power": 1,
+  "rarity": "rare"
+ },
+ {
+  "name": "Remember the Fallen",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-135/167",
+  "domain": [
+   "order"
+  ],
+  "text": "Play up to 3 units and/or gear from your trash, each with Energy cost no more than :rb_energy_3: and Power cost no more than :rb_rune_rainbow:, ignoring their costs.",
+  "energy": 8,
+  "power": 2,
+  "rarity": "rare"
+ },
+ {
+  "name": "Dockside Lock-Up",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-136/167",
+  "domain": [
+   "order"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, banish a unit here.\nWhen you hold here, kill this to play the banished card, ignoring its cost. (Tokens aren't cards.)",
+  "energy": 6,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Mordekaiser, Dominating",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-137/167",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me or when I attack, you may discard 1 to kill a unit or gear.",
+  "energy": 9,
+  "might": 8,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mordekaiser",
+    "Noxus",
+    "Spirit"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Seraphine, Not Alone",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-138/167",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me or when I become exhausted, play a 1 :rb_might: Recruit unit token to your base.\nI have +1 :rb_might: for each other exhausted unit you control.",
+  "energy": 5,
+  "might": 1,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Seraphine",
+    "Piltover"
+   ]
+  },
+  "rarity": "epic"
+ }
+]

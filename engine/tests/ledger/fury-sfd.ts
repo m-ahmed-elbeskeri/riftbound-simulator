@@ -1,0 +1,22 @@
+/** Abilities `tests/fury-sfd.test.ts` fires, in coverage.test.ts's Name#index form. */
+export const LEDGER: readonly string[] = [
+  "Blast Corps Cadet#1",
+  "Dunebreaker#1",
+  "Gem Jammer#0",
+  "Lucian, Gunslinger#0",
+  "Rell, Magnetic#0",
+  "Rumble, Hotheaded#1",
+  "Vayne, Hunter#1",
+  "Against the Odds#0",
+  "Angle Shot#0",
+  "Blood Rush#1",
+  "Bushwhack#0",
+  "Detonate#0",
+  "Piercing Light#1",
+  "Sudden Storm#0",
+  "Assembly Rig#0",
+  "Seal of Rage#0",
+  "Recurve Bow#0",
+  "Serrated Dirk#0",
+  "Skyfall of Areion#0",
+];

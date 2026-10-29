@@ -1,0 +1,41 @@
+{
+  "name": "How to play XP Master Yi - Riftlab Unleashed Guide (piltoverarchive, Riftlab - News & Guides)",
+  "legend": "wuju-master",
+  "champion": "master-yi-tempered",
+  "main": {
+    "master-yi-tempered": 1,
+    "defy": 3,
+    "herald-of-spring": 3,
+    "wuju-apprentice": 3,
+    "concentrate": 3,
+    "gemhand-hunter": 3,
+    "grim-resolve": 3,
+    "voracious-gromp": 3,
+    "discipline": 2,
+    "zhonyas-hourglass": 2,
+    "combat-experience": 2,
+    "back-off": 2,
+    "scuttle-crab": 2,
+    "master-yi-unstoppable": 2,
+    "arachnoid-horror": 2,
+    "alpha-strike": 2,
+    "whiteflame-protector": 1,
+    "emperors-divide": 1
+  },
+  "battlefields": [
+    "reckoners-arena",
+    "rockfall-path",
+    "gardens-of-becoming"
+  ],
+  "runes": {
+    "calm": 7,
+    "body": 5
+  },
+  "sideboard": {
+    "challenge": 2,
+    "unyielding-spirit": 2,
+    "sabotage": 2,
+    "disarming-rake": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/c7f7961a-499a-454d-9790-a007693c1f4d"
+}

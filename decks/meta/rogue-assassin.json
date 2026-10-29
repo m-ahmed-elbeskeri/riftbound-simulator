@@ -1,0 +1,41 @@
+{
+  "name": "G R E E D - Full Guide (piltoverarchive, Rifeli)",
+  "legend": "rogue-assassin",
+  "champion": "akali-deadly-weapon",
+  "main": {
+    "akali-deadly-weapon": 1,
+    "defy": 3,
+    "en-garde": 3,
+    "mask-of-foresight": 3,
+    "jhin-murderous-artist": 2,
+    "falling-star": 2,
+    "charm": 3,
+    "stellacorn-herder": 3,
+    "shuriken-flip": 2,
+    "svellsongur": 2,
+    "zhonyas-hourglass": 3,
+    "angle-shot": 1,
+    "scuttle-crab": 3,
+    "forgotten-signpost": 2,
+    "apprentice-smith": 3,
+    "long-sword": 3,
+    "meditation": 1
+  },
+  "battlefields": [
+    "hall-of-legends",
+    "forgotten-monument",
+    "the-candlelit-sanctum"
+  ],
+  "runes": {
+    "fury": 6,
+    "calm": 6
+  },
+  "sideboard": {
+    "wind-wall": 2,
+    "falling-star": 1,
+    "brynhir-thundersong": 1,
+    "brittle-steel": 3,
+    "blighted-battleaxe": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/cf8e3396-6d86-4823-b8ce-ba830db1429d"
+}

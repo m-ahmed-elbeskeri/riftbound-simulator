@@ -1,0 +1,42 @@
+{
+  "name": "Lux Control (piltoverarchive, landaucalrisian)",
+  "legend": "lady-of-luminosity",
+  "champion": "lux-crownguard",
+  "main": {
+    "lux-crownguard": 1,
+    "cull-the-weak": 3,
+    "hidden-blade": 2,
+    "honest-broker": 3,
+    "jhin-meticulous-killer": 3,
+    "plundering-poro": 3,
+    "progress-day": 3,
+    "seal-of-insight": 1,
+    "singularity": 2,
+    "soaring-scout": 2,
+    "sprite-burst": 3,
+    "sprite-fountain": 2,
+    "stupefy": 3,
+    "the-ruination": 1,
+    "thousand-tailed-watcher": 1,
+    "time-warp": 2,
+    "unchecked-power": 2,
+    "wages-of-pain": 3
+  },
+  "battlefields": [
+    "rockfall-path",
+    "treasure-hoard",
+    "vilemaws-lair"
+  ],
+  "runes": {
+    "mind": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "ashe-focused": 2,
+    "salvage": 1,
+    "the-ruination": 2,
+    "turn-to-dust": 1,
+    "zaun-punk": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/8249612b-0856-42ef-a7a7-140609a1c87f"
+}

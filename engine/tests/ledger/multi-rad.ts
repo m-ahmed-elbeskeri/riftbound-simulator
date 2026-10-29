@@ -1,0 +1,22 @@
+/** Abilities `tests/multi-rad.test.ts` fires, in coverage.test.ts's Name#index form. */
+export const LEDGER: readonly string[] = [
+  "Boy Who Shattered Time#1",
+  "Chronobreak#0",
+  "Hexplosives Expert#0",
+  "Hexplosive Minefield#0",
+  "Iron Revenant#0",
+  "Realm of Death#0",
+  "Lady of Clockwork#0",
+  "The Ball#0",
+  "The Ball#1",
+  "Pride of Nazumah#0",
+  "Ntofo Strikes#0",
+  "Blade of the Exile#0",
+  "Blade of the Exile#1",
+  "Encore#0",
+  "Agony's Embrace#0",
+  "Last Caress#0",
+  "Exemplar of Demacia#0",
+  "Demacian Standard#0",
+  "Demacian Standard#1",
+];

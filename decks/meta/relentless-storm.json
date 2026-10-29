@@ -1,0 +1,41 @@
+{
+  "name": "Volibear Dragon Tribal (piltoverarchive, Egosomniac)",
+  "legend": "relentless-storm",
+  "champion": "volibear-furious",
+  "main": {
+    "volibear-furious": 1,
+    "sky-splitter": 3,
+    "blazing-scorcher": 3,
+    "kadregrin-the-infernal": 3,
+    "confront": 3,
+    "herald-of-scales": 3,
+    "direwing": 3,
+    "mobilize": 3,
+    "minotaur-reckoner": 1,
+    "brynhir-thundersong": 1,
+    "punch-first": 2,
+    "elder-dragon": 1,
+    "dragonsoul-sage": 3,
+    "gentle-gemdragon": 3,
+    "stormbringer": 1,
+    "catalyst-of-aeons": 3,
+    "dune-drake": 3
+  },
+  "battlefields": [
+    "sunken-temple",
+    "dragon-roost",
+    "windswept-hillock"
+  ],
+  "runes": {
+    "fury": 7,
+    "body": 5
+  },
+  "sideboard": {
+    "repulse": 2,
+    "thermo-beam": 2,
+    "against-the-odds": 2,
+    "unyielding-spirit": 2,
+    "sabotage": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/f137d8cd-dc8e-4cb5-a69b-f3d71af78b50"
+}

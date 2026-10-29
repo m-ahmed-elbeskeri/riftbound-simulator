@@ -1,0 +1,37 @@
+{
+  "name": "sawadika (piltoverarchive, mylo_tcg)",
+  "legend": "battle-mistress",
+  "champion": "sivir-mercenary",
+  "main": {
+    "sivir-mercenary": 1,
+    "baron-nashor": 1,
+    "fizz-trickster": 1,
+    "hard-bargain": 1,
+    "invert-timelines": 1,
+    "on-the-hunt": 2,
+    "star-crossed": 2,
+    "spiderling": 18,
+    "traveling-merchant": 3,
+    "vex-apathetic": 2,
+    "show-of-strength": 3,
+    "overzealous-fan": 3,
+    "sabotage": 2
+  },
+  "battlefields": [
+    "trifarian-war-camp",
+    "the-grand-plaza",
+    "grove-of-the-god-willow"
+  ],
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "unyielding-spirit": 2,
+    "gust": 2,
+    "punch-first": 2,
+    "akshan-mischievous": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/bd922580-b62a-4f2c-b494-db305fbedf89"
+}

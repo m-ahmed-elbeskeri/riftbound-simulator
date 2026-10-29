@@ -1,0 +1,44 @@
+{
+  "name": "Top 4 Bologna Regional Yellow Viktor (piltoverarchive, Samuel Lin)",
+  "legend": "herald-of-the-arcane",
+  "champion": "viktor-leader",
+  "main": {
+    "viktor-leader": 1,
+    "riptide-rex": 1,
+    "stupefy": 3,
+    "singularity": 2,
+    "thousand-tailed-watcher": 3,
+    "time-warp": 1,
+    "cull-the-weak": 3,
+    "faithful-manufactor": 2,
+    "hidden-blade": 3,
+    "imperial-decree": 2,
+    "salvage": 1,
+    "vengeance": 1,
+    "plundering-poro": 1,
+    "wages-of-pain": 3,
+    "pickpocket": 3,
+    "bellows-breath": 3,
+    "honest-broker": 3,
+    "glasc-mixologist": 1,
+    "xin-zhao-vigilant": 3
+  },
+  "battlefields": [
+    "void-gate",
+    "ravenbloom-conservatory",
+    "treasure-hoard"
+  ],
+  "runes": {
+    "mind": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "riptide-rex": 1,
+    "faithful-manufactor": 1,
+    "salvage": 2,
+    "glasc-mixologist": 2,
+    "imperial-decree": 1,
+    "card-sharp": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/96a3f7ac-e832-4a7f-952f-ecefe39fb2b2"
+}

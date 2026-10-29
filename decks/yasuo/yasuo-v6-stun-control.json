@@ -1,0 +1,25 @@
+{
+  "name": "Yasuo v6 Stun Control",
+  "legend": "unforgiven",
+  "champion": "yasuo-remorseful",
+  "main": {
+    "yasuo-remorseful": 2,
+    "eclipse-herald": 2,
+    "nami-headstrong": 3,
+    "solari-shieldbearer": 2,
+    "taric-protector": 2,
+    "windsinger": 3,
+    "kog-maw-caustic": 3,
+    "trevor-snoozebottom": 2,
+    "abandon": 3,
+    "defy": 3,
+    "not-so-fast": 3,
+    "gust": 3,
+    "discipline": 3,
+    "last-breath": 2,
+    "rune-prison": 2,
+    "zhonyas-hourglass": 2
+  },
+  "battlefields": ["targons-peak", "grove-of-the-god-willow", "altar-to-unity"],
+  "runes": { "calm": 8, "chaos": 4 }
+}

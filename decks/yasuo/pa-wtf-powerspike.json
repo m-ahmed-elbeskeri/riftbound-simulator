@@ -1,0 +1,35 @@
+{
+  "name": "WTF Powerspike (piltoverarchive)",
+  "legend": "unforgiven",
+  "champion": "yasuo-windrider",
+  "main": {
+    "yasuo-windrider": 1,
+    "en-garde": 3,
+    "gust": 2,
+    "twilight-shroud": 2,
+    "defy": 3,
+    "discipline": 3,
+    "flash": 2,
+    "lonely-poro": 2,
+    "mask-of-foresight": 2,
+    "scuttle-crab": 3,
+    "the-syren": 1,
+    "tideturner": 3,
+    "zhonyas-hourglass": 1,
+    "not-so-fast": 2,
+    "ride-the-wind": 2,
+    "star-crossed": 1,
+    "stellacorn-herder": 3,
+    "akali-silent": 3,
+    "baron-nashor": 1
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "star-spring",
+    "rockfall-path"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  }
+}

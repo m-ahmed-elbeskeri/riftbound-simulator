@@ -1,0 +1,44 @@
+{
+  "name": "control darius (piltoverarchive, Batsu)",
+  "legend": "hand-of-noxus",
+  "champion": "darius-trifarian",
+  "main": {
+    "darius-trifarian": 1,
+    "seal-of-rage": 2,
+    "undying-legion": 2,
+    "shadows-call": 3,
+    "immortal-phoenix": 3,
+    "noxian-guillotine": 2,
+    "cull-the-weak": 2,
+    "noxus-hopeful": 2,
+    "falling-star": 3,
+    "sun-disc": 1,
+    "kaisa": 1,
+    "soaring-scout": 3,
+    "hidden-blade": 3,
+    "piercing-light": 2,
+    "honest-broker": 3,
+    "rek-sai-breacher": 3,
+    "carrion-dredger": 1,
+    "ferrous-forerunner": 2,
+    "deathgrip": 1
+  },
+  "battlefields": [
+    "ravenbloom-conservatory",
+    "treasure-hoard",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "fury": 8,
+    "order": 4
+  },
+  "sideboard": {
+    "smite": 2,
+    "salvage": 2,
+    "piercing-light": 1,
+    "cull-the-weak": 1,
+    "noxus-hopeful": 1,
+    "noxian-guillotine": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/3904884c-0fb9-4f4c-8176-15b05ea30c0a"
+}

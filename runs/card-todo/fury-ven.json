@@ -1,0 +1,379 @@
+[
+ {
+  "name": "Baccai Reaper",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-009/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "When I attack, you may pay :rb_rune_fury: to give me [Assault 2] this turn. (+2 :rb_might: while I'm an attacker.)",
+  "energy": 3,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Baccai Sandspinner",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-001/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Empower] :rb_energy_5:. This ability costs :rb_energy_3: less if you control 4 or fewer runes. (Pay the cost: Empower me. Use only if not Empowered.)\n[Empowered][&gt;] I have [Deflect] and [Assault 2]. (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability. +2 :rb_might: while I'm an attacker.)",
+  "energy": 6,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Blade Twirler",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-002/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "The first time I move each turn, choose a player. They [Burn 1]. (They put the top card of their Main Deck into their trash.)",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yordle",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Consuming Curse",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-010/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nDeal 2 to a unit at a battlefield. This deals 1 Bonus Damage for each card with this name in your trash.",
+  "energy": 2
+ },
+ {
+  "name": "Decree of Rage",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-015/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nThis can't be countered.\nDeal 4 to an enemy Calm (:rb_rune_calm:) unit.",
+  "energy": 1,
+  "power": 1
+ },
+ {
+  "name": "Draven, Showboat",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-172/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "My Might is increased by your points.",
+  "energy": 5,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Draven"
+   ]
+  }
+ },
+ {
+  "name": "Dune Surfer",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-004/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "You ignore [Tank] while assigning combat damage here.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Eclipse Dragon",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-016/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_fury: as an additional cost to have me enter ready.)\nWhen I move, if you control 4 or fewer runes, draw 1.",
+  "energy": 8,
+  "might": 8,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon",
+    "Mount Targon"
+   ]
+  }
+ },
+ {
+  "name": "Endless Riches",
+  "set": "VEN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "VEN-022/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you play this, banish your hand and trash, then [Burn 7].\nSkip your Draw Phase.\nYou may play cards from your trash.\nIf a card would go to your trash from anywhere other than your Main Deck, banish it instead.",
+  "energy": 5,
+  "power": 1
+ },
+ {
+  "name": "Forsaken Baccai",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-005/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "If you control fewer runes than an opponent at the start of your Beginning Phase, give me +1 :rb_might: this turn.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Morgana, Vindictive",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-017/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Ambush] (You may play me as a [Reaction] to a battlefield where you have units.)\nWhen you play me, deal damage to a unit equal to the damage marked on it.",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia",
+    "Morgana"
+   ]
+  }
+ },
+ {
+  "name": "Oasis Raider",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-006/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "If you control fewer runes than an opponent at the start of your Beginning Phase, give me +2 :rb_might: and [Ganking] this turn. (I can move from battlefield to battlefield.)",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Pendulum Blade",
+  "set": "VEN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "VEN-011/166",
+  "domain": [
+   "fury"
+  ],
+  "effect": "When I move to a battlefield, give me +2 :rb_might: this turn.",
+  "mightBonus": 1,
+  "text": "[Equip] :rb_rune_fury: (:rb_rune_fury:: Attach this to a unit you control.)",
+  "energy": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Punching Poro",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-007/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Empower] — Discard 1 (Pay the cost: Empower me. Use only if not Empowered.)\n[Empowered][&gt;] I have +1 :rb_might:.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Poro",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Rage Amplifier",
+  "set": "VEN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "VEN-018/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Empower] :rb_energy_6::rb_rune_fury: (:rb_energy_6::rb_rune_fury:: Empower this. Use only if not Empowered.)\nYour units have +1 :rb_might:. If I'm [Empowered], they have +2 :rb_might: instead.",
+  "energy": 4,
+  "power": 1
+ },
+ {
+  "name": "Ruthless Strike",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-008/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nAs an additional cost to play this, you may discard 1.\nDeal 3 to a unit at a battlefield. If you paid the additional cost, deal 5 to it instead.",
+  "energy": 3
+ },
+ {
+  "name": "Shadow Assassin",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-013/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "I enter ready if you have a card with my name in your trash.",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Shadow Fiend",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-014/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Empower] :rb_energy_2::rb_rune_fury: (:rb_energy_2::rb_rune_fury:: Empower me. Use only if not Empowered.)\n[Empowered][&gt;] I have [Assault 3]. (+3 :rb_might: while I'm an attacker.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Twilight Reveler",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-020/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "When I attack, ready another friendly unit.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Vi, Destructive",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-167/166",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Ganking]\nRecycle 1 from your trash: Give me +1 :rb_might: this turn.",
+  "energy": 2,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Vi"
+   ]
+  }
+ }
+]

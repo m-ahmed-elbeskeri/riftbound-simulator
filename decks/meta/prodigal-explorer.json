@@ -1,0 +1,45 @@
+{
+  "name": "Ezreal Bounce (Vendetta) (piltoverarchive, LayYaOut3)",
+  "legend": "prodigal-explorer",
+  "champion": "ezreal-prodigy",
+  "main": {
+    "ezreal-prodigy": 1,
+    "stupefy": 3,
+    "portal-rescue": 2,
+    "fizz-trickster": 2,
+    "arcane-shift": 3,
+    "riptide-rex": 2,
+    "thousand-tailed-watcher": 2,
+    "temporal-portal": 2,
+    "seal-of-insight": 2,
+    "windsinger": 2,
+    "bewitching-spirit": 3,
+    "star-crossed": 2,
+    "mel-newly-awakened": 2,
+    "treasure-hunter": 3,
+    "soulgorger": 1,
+    "factory-recall": 2,
+    "temporal-breach": 3,
+    "gust-monk": 2,
+    "rocket-barrage": 1
+  },
+  "battlefields": [
+    "sandswept-tomb",
+    "the-academy",
+    "heisho-shell-of-the-world"
+  ],
+  "runes": {
+    "mind": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "pickpocket": 2,
+    "angler-beast": 1,
+    "rocket-barrage": 2,
+    "windsinger": 1,
+    "gust-monk": 1,
+    "downwell": 1,
+    "hard-bargain": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/d8b24e31-0d82-40ed-ac02-f5c18d777719"
+}

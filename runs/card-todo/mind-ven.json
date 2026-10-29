@@ -1,0 +1,382 @@
+[
+ {
+  "name": "Ahri, Inquisitive",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-SP3/006",
+  "domain": [
+   "mind"
+  ],
+  "text": "When I attack or defend, give an enemy unit here -2 :rb_might: this turn, to a minimum of 1 :rb_might:.",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ahri",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Applied Researchers",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-055/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Empower] :rb_energy_3: (:rb_energy_3:: Empower me. Use only if not Empowered.)\n[Empowered][&gt;] Your spells cost :rb_energy_1::rb_rune_rainbow: less, to a minimum of :rb_energy_1:.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Bottled Constellation",
+  "set": "VEN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "VEN-067/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "At the start of your Main Phase, you may kill 3 other friendly units and/or gear to score 1 point.",
+  "energy": 10,
+  "power": 2
+ },
+ {
+  "name": "Clairvoyance",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-056/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\n[Predict 5]. (Look at the top 5 cards of your Main Deck. Recycle any of them and put the rest back in any order.)\nDraw 2.",
+  "energy": 7
+ },
+ {
+  "name": "Cloud Drake",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-048/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me, draw 1.",
+  "energy": 6,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Covert Informant",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-057/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Empower] :rb_energy_3: (:rb_energy_3:: Empower me. Use only if not Empowered.)\n[Empowered][&gt;] When I move, draw 1.",
+  "energy": 3,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Decree of Insight",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-061/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nIgnore [Deflect] while paying this spell's cost.\nGive an enemy Body (:rb_rune_body:) unit -5 :rb_might: this turn.",
+  "energy": 1
+ },
+ {
+  "name": "Grumpy Rockbear",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-050/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Empower] :rb_energy_12:. This ability costs :rb_energy_1: less for each rune you control. (Pay the cost: Empower me. Use only if not Empowered.)\n[Empowered][&gt;] I have [Deflect] and [Shield 3]. (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.+3 :rb_might: while I'm a defender.)",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Hextech Formula",
+  "set": "VEN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "VEN-062/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "This enters exhausted.\n:rb_exhaust:: Empower another gear. (It becomes Empowered if it's not already.)",
+  "energy": 2
+ },
+ {
+  "name": "Iterative Design",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-051/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "Play a 3 :rb_might: Mech unit token.\n[Flow] :rb_energy_2::rb_rune_mind: (You may play this from your trash for its Flow cost. Then banish it.)",
+  "energy": 4
+ },
+ {
+  "name": "Jayce, Brilliant Inventor",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-068a/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me or the first time you play a non-token gear each turn, you may ready something besides me that's exhausted.",
+  "energy": 6,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Jayce"
+   ]
+  }
+ },
+ {
+  "name": "Jayce, Man of Progress",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-175/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me, you may kill a friendly gear. If you do, you may play a gear with Energy cost no more than :rb_energy_7: from hand this turn, ignoring its Energy cost.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Jayce",
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Mesmerize",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-052/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose one —Return a friendly unit to its owner's hand.Give an enemy unit -2 :rb_might: this turn.",
+  "energy": 1,
+  "power": 1
+ },
+ {
+  "name": "Nasus, Guardian of Knowledge",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-178/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "Once each turn, when an enemy unit here dies, channel 1 rune exhausted.",
+  "energy": 5,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dog",
+    "Nasus"
+   ]
+  }
+ },
+ {
+  "name": "Otterpus",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-053/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "If a player would score 1 point from conquering or holding during their first or second turn, they draw 1 instead.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Patched Porobot",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-058/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "(I enter exhausted.)\nWhen you play me, if you control 3 or more other gear, draw 1.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mech",
+    "Poro",
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Plaza Guardian",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-064/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "I cost :rb_energy_1: less for each gear you control.\n[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)",
+  "energy": 10,
+  "might": 8,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mech",
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Questionable Tome",
+  "set": "VEN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "VEN-054/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Empower] —  :rb_exhaust: (Pay the cost: Empower me. Use only if not Empowered.)\nDisempower this, :rb_energy_1:, :rb_exhaust:: Draw 1.",
+  "energy": 3
+ },
+ {
+  "name": "Shock Blast",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-059/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nThis costs :rb_energy_2: less if you control something that's [Empowered].\nDeal 4 to a unit at a battlefield.",
+  "energy": 3,
+  "power": 1
+ },
+ {
+  "name": "Sky Cruiser",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-060/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "Discard a gear, :rb_energy_1:, :rb_exhaust:: Deal 4 to a unit at a battlefield.",
+  "energy": 4,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Swain, Visionary",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-173/166",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Vision]\nWhen I conquer, if you've played a non-token unit, a non-token gear, and a spell this turn, you score 1 point.",
+  "energy": 6,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Swain"
+   ]
+  }
+ }
+]

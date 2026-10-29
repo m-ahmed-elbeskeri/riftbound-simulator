@@ -1,0 +1,364 @@
+[
+ {
+  "name": "Baccai Witherclaw",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-078/166",
+  "domain": [
+   "body"
+  ],
+  "text": "[Empower] :rb_energy_1::rb_rune_rainbow::rb_rune_rainbow: (:rb_energy_1::rb_rune_rainbow::rb_rune_rainbow:: Empower me. Use only if not Empowered.)\n[Empowered][&gt;] I have +2 :rb_might:.\n[Empowered][&gt;][&gt;&gt;][Deathknell][&gt;] Channel 2 runes exhausted. (When I die while Empowered, get the effect.)",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Brutal Hunter",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-070/166",
+  "domain": [
+   "body"
+  ],
+  "text": "[Empower] :rb_energy_3: (:rb_energy_3:: Empower me. Use only if not Empowered.)\n[Empowered][&gt;] I have +2 :rb_might: and [Ganking]. (I can move from battlefield to battlefield.)",
+  "energy": 3,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Cataclysmic Duel",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-090/166",
+  "domain": [
+   "body"
+  ],
+  "text": "Each player chooses a unit they control. Kill the rest.",
+  "energy": 8,
+  "power": 3
+ },
+ {
+  "name": "Corrupted Dragon",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-091/166",
+  "domain": [
+   "body"
+  ],
+  "text": "If your score is not within 3 points of the Victory Score, I enter ready.\nWhen I attack, you may move any number of enemy units here each with 5 :rb_might: or less to their base.",
+  "energy": 10,
+  "might": 10,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon",
+    "Shadow Isles"
+   ]
+  }
+ },
+ {
+  "name": "Dame the Despoiler",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-079/166",
+  "domain": [
+   "body"
+  ],
+  "text": "[Empower] :rb_energy_5::rb_rune_body: (:rb_energy_5::rb_rune_body:: Empower me. Use only if not Empowered.)\n[Empowered][&gt;] When I attack or defend, choose a unit here. Increase my Might to its Might this turn, then give me +1 :rb_might: this turn.",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Decree of Strength",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-085/166",
+  "domain": [
+   "body"
+  ],
+  "text": "Choose an opponent. They reveal their hand and you choose a Mind (:rb_rune_mind:) card from it. They recycle that card.",
+  "energy": 1
+ },
+ {
+  "name": "Fretful Feline",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-071/166",
+  "domain": [
+   "body"
+  ],
+  "text": "When I become ready, give me +2 :rb_might: this turn.",
+  "energy": 6,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Cat",
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Gangplank, Naval",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-181/166",
+  "domain": [
+   "body"
+  ],
+  "text": "[Empower] :rb_rune_body::rb_rune_body:\n[Empowered][&gt;] If a spell or ability that chooses me would stun me, give me -:rb_might:, or return me to hand, give me +3 :rb_might: instead.",
+  "energy": 6,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Gangplank"
+   ]
+  }
+ },
+ {
+  "name": "Guttural Roar",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-072/166",
+  "domain": [
+   "body"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nGive a unit +2 :rb_might: this turn. If it's [Empowered], give it +4 :rb_might: this turn instead.",
+  "energy": 2
+ },
+ {
+  "name": "Hextech Disc",
+  "set": "VEN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "VEN-087/166",
+  "domain": [
+   "body"
+  ],
+  "text": "[Empower] — :rb_exhaust: (Pay the cost: Empower this. Use only if not Empowered.)\nDisempower this, :rb_energy_1:, :rb_exhaust:: Play a 3 :rb_might: Mech unit token to your base.",
+  "energy": 4,
+  "power": 1
+ },
+ {
+  "name": "Jagged Cutlass",
+  "set": "VEN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "VEN-073/166",
+  "domain": [
+   "body"
+  ],
+  "effect": "I can't be moved by enemy spells and abilities.",
+  "mightBonus": 2,
+  "text": "Equip :rb_rune_body: (:rb_rune_body:: Attach this to a unit you control.)",
+  "energy": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Kha'Zix, Evolving Hunter",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-180/166",
+  "domain": [
+   "body"
+  ],
+  "text": "[Hunt]\nWhen I attack, you may spend 3 XP to deal damage equal to my Might to an enemy unit here.",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Kha'Zix",
+    "The Void"
+   ]
+  }
+ },
+ {
+  "name": "Legion Marauder",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-074/166",
+  "domain": [
+   "body"
+  ],
+  "text": "[Empower] — :rb_energy_1: or :rb_rune_body: (Pay either cost: Empower me. Use only if not Empowered.)\n[Empowered][&gt;] I have +1 :rb_might:.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Trifarian",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Noxian Demolitionist",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-080/166",
+  "domain": [
+   "body"
+  ],
+  "text": "When I conquer, you may kill a gear with Energy cost no more than my Might.",
+  "energy": 2,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Platewyrm Egg",
+  "set": "VEN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "VEN-075/166",
+  "domain": [
+   "body"
+  ],
+  "text": "This enters exhausted.\n[Empower] — :rb_energy_1:, :rb_exhaust: (Pay the cost: Empower this. Use only if not Empowered.)\n[Reaction][&gt;] :rb_exhaust:: [Add] :rb_energy_1:. If this is [Empowered], [Add] :rb_energy_2: instead.",
+  "energy": 3
+ },
+ {
+  "name": "Profiteer",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-082/166",
+  "domain": [
+   "body"
+  ],
+  "text": "When you play me, you may disempower something you control to empower a legend, unit, or gear.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Renekton, Brute",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-177/166",
+  "domain": [
+   "body"
+  ],
+  "text": ":rb_energy_1:: Give me +1 :rb_might: this turn.\nWhen my Might becomes 10 or more, empower me.\n[Empowered][&gt;] I have [Ganking] and [Deflect].",
+  "energy": 5,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Renekton"
+   ]
+  }
+ },
+ {
+  "name": "Repair Specialist",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-076/166",
+  "domain": [
+   "body"
+  ],
+  "text": "I have [Assault] equal to the number of gear you control. (+1 :rb_might: while I'm an attacker for each instance of Assault.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Tools of Empire",
+  "set": "VEN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "VEN-077/166",
+  "domain": [
+   "body"
+  ],
+  "text": "[Empower] :rb_energy_2: (:rb_energy_2:: Empower this. Use only if not Empowered.)\n:rb_exhaust:: Give a unit +2 :rb_might: this turn. If this is [Empowered], give that unit +4 :rb_might: this turn instead.",
+  "energy": 4
+ },
+ {
+  "name": "Wild Claw",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-089/166",
+  "domain": [
+   "body"
+  ],
+  "text": "Look at the top 5 cards of your Main Deck. You may banish a unit or gear from among them and play it, reducing its Energy cost by :rb_energy_5:. Recycle the rest. Then you may do this: Empower it. (It becomes Empowered if it's not already.)",
+  "energy": 7,
+  "power": 1
+ }
+]

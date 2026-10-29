@@ -1,0 +1,47 @@
+{
+  "name": "Violence is the Answer (piltoverarchive, sirfenixthecrazy)",
+  "legend": "piltover-enforcer",
+  "champion": "vi-destructive",
+  "main": {
+    "vi-destructive": 1,
+    "rengar-unseen": 3,
+    "kayle-justified": 2,
+    "kennen-keeper-of-balance": 2,
+    "hextech-gauntlets": 3,
+    "noxus-hopeful": 3,
+    "hidden-blade": 2,
+    "deathgrip": 2,
+    "unsung-hero": 3,
+    "blighted-battleaxe": 2,
+    "pendulum-blade": 1,
+    "solari-sunhawk": 3,
+    "ki-barrier": 2,
+    "fiora-victorious": 2,
+    "brynhir-thundersong": 1,
+    "shen-kinkou": 2,
+    "sacrifice": 1,
+    "b-f-sword": 2,
+    "angle-shot": 1,
+    "seal-of-rage": 1,
+    "seal-of-unity": 1
+  },
+  "battlefields": [
+    "the-candlelit-sanctum",
+    "vilemaws-lair",
+    "sunken-temple"
+  ],
+  "runes": {
+    "fury": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "forge-of-the-future": 2,
+    "salvage": 1,
+    "brittle-steel": 2,
+    "tactical-retreat": 2,
+    "vi-hotheaded": 1,
+    "brynhir-thundersong": 1,
+    "angle-shot": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/b6d283bd-a782-4519-bd72-11a138368433"
+}

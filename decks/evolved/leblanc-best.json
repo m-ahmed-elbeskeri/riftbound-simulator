@@ -1,0 +1,33 @@
+{
+  "name": "Deceiver (evolved 2026-09-27)",
+  "legend": "deceiver",
+  "champion": "leblanc-everywhere",
+  "main": {
+    "leblanc-everywhere": 3,
+    "sumpworks-map": 2,
+    "diana-lunari": 2,
+    "thousand-tailed-watcher": 3,
+    "gemcraft-seer": 3,
+    "downstage-dramatics": 2,
+    "dredge-up": 2,
+    "cloth-armor": 3,
+    "frigid-touch": 2,
+    "mirror-image": 3,
+    "keeper-of-masks": 2,
+    "lecturing-yordle": 3,
+    "apprentice-mage": 1,
+    "hwei-brooding-painter": 2,
+    "stupefy": 3,
+    "petal-pixie": 3,
+    "shadows-call": 1
+  },
+  "battlefields": [
+    "emperors-dais",
+    "black-flame-altar",
+    "altar-to-unity"
+  ],
+  "runes": {
+    "mind": 4,
+    "order": 8
+  }
+}

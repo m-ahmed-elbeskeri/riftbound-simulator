@@ -1,0 +1,466 @@
+[
+ {
+  "name": "Fanfare",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-047/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "The next three times you play a unit this turn, draw 1.",
+  "energy": 3,
+  "rarity": "common"
+ },
+ {
+  "name": "High Note",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-048/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nGive a unit –:rb_might: this turn equal to the number of exhausted units you control.",
+  "energy": 3,
+  "rarity": "common"
+ },
+ {
+  "name": "Industrious Mechsmith",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-049/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me, play a 3 :rb_might: Mech unit token here.",
+  "energy": 4,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Zaun"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Mysterious Chronomancer",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-050/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me, [Predict 2]. (Look at the top 2 cards of your Main Deck. Recycle any of them and put the rest back in any order.)\n[Disarm 2] (When I attack, give an enemy unit here -2 :rb_might: this turn.)",
+  "energy": 5,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Parallel Convergence",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-051/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "As an additional cost to play this, return a friendly unit to its owner's hand.\nDeal 5 to a unit at a battlefield.",
+  "energy": 2,
+  "power": 1,
+  "rarity": "common"
+ },
+ {
+  "name": "Resource Extractor",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-052/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nAt the end of your turn, if you control this battlefield, play a Gold gear token exhausted. (It has \"[Reaction][&gt;] Kill this, :rb_exhaust:: [Add] :rb_rune_rainbow:.\")",
+  "energy": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Strigian Oracle",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-053/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "When I become exhausted, [Predict]. (Look at the top card of your Main Deck. You may recycle it.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord",
+    "Bird"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Trinket Peddler",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-054/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Disarm] (When I attack, give an enemy unit here -1 :rb_might: this turn.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bandle City",
+    "Yordle"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Clanging Sentry",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-055/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "Your Mechs have [Disarm]. (When each of us attacks, give an enemy unit there -1 :rb_might: this turn.)",
+  "energy": 3,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover",
+    "Mech"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Improvised Projectile",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-056/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nChoose a friendly gear. Deal damage equal to its Energy cost to a unit at a battlefield.",
+  "energy": 3,
+  "power": 1,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Piltovan Guidebot",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-057/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play a card, you may have my base Might become equal to that card's Energy cost this turn.",
+  "energy": 4,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover",
+    "Mech"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Riptide Mage",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-058/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_mind: as an additional cost to have me enter ready.)\nWhen you play me, give an enemy unit -3 :rb_might: this turn.",
+  "energy": 4,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Supernova",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-059/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "Deal 10 to a unit. Draw 2.",
+  "energy": 9,
+  "power": 1,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "The Empyrean",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-060/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Show Off] a card. (As you play me, you may reveal a card from hand or pick another friendly one.)\nWhen you play me, if you showed off a card, [Predict] equal to its Power cost, then draw 2. (Look at that many cards from your Main Deck. Recycle any of them and put the rest back in any order.)",
+  "energy": 8,
+  "might": 8,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia",
+    "Dragon"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Ekko, Ingenious",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-061/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "As an additional cost to play me, return a friendly unit to its owner's hand.\n[Ganking] (I can move from battlefield to battlefield.)",
+  "energy": 3,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ekko",
+    "Zaun"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Gravity Field",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-062/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nOpponents must pay :rb_energy_1::rb_rune_rainbow: to move one or more units to this battlefield.\n[Deathknell][&gt;] Draw 1. (When I die, get the effect.)",
+  "energy": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Kai'Sa, Rebel",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-063/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Disarm] (When I attack, give an enemy unit here -1 :rb_might: this turn).\nWhile I'm in a showdown, your spells have [Reaction]. (Play them any time, even before spells and abilities resolve.)",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Kai'Sa",
+    "The Void"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Scrutinizing Scope",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-064/167",
+  "domain": [
+   "mind"
+  ],
+  "text": ":rb_energy_1:, :rb_exhaust:: Choose an opponent. They guess a card type. Reveal the top card of your Main Deck. If it has that type, recycle it. Otherwise, draw it. (Unit, gear, and spell are types.)",
+  "energy": 2,
+  "rarity": "rare"
+ },
+ {
+  "name": "Seraphine, Inspiring",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-065/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Disarm 2] (When I attack, give an enemy unit here -2 :rb_might: this turn.)\nOnce each turn, when you exhaust three or more friendly units at the same time, you may draw 1.",
+  "energy": 4,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Seraphine",
+    "Piltover"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Spirit of the Forge",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-066/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "You may return a friendly gear to its owner's hand as an additional cost to play me.\nWhen you play me, if you paid the additional cost, ready me and give me +:rb_might: this turn equal to the Energy cost of the gear you returned.",
+  "energy": 6,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord",
+    "Spirit"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Clocktower Guardian",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-067/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me or when I hold, [Predict 3].\n[Deathknell][&gt;] Banish the top card of your Main Deck. You may play it, ignoring its Energy cost.",
+  "energy": 8,
+  "might": 8,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Orianna, Mechanical Marvel",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-068/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "Once each turn, while I'm at a battlefield, you may pay :rb_energy_1::rb_rune_rainbow: less to play a gear.",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Orianna",
+    "Piltover"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Zero Point Inflection",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-069/167",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play a card, draw 2.\nWhen you draw 1 or more cards with 9 or more other cards in your hand, discard your hand, kill this, and choose an opponent. They score 1 point.",
+  "energy": 9,
+  "power": 2,
+  "rarity": "epic"
+ }
+]

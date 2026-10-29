@@ -1,0 +1,33 @@
+{
+  "name": "Yasuo v10a Vex Stun",
+  "legend": "unforgiven",
+  "champion": "yasuo-remorseful",
+  "main": {
+    "yasuo-remorseful": 2,
+    "vex-apathetic": 3,
+    "nami-headstrong": 3,
+    "solari-shieldbearer": 2,
+    "kog-maw-caustic": 2,
+    "windsinger": 3,
+    "scuttle-crab": 3,
+    "traveling-merchant": 2,
+    "back-off": 2,
+    "not-so-fast": 3,
+    "abandon": 2,
+    "defy": 2,
+    "discipline": 3,
+    "star-crossed": 2,
+    "ride-the-wind": 2,
+    "zhonyas-hourglass": 2,
+    "seal-of-focus": 2
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "altar-to-unity",
+    "grove-of-the-god-willow"
+  ],
+  "runes": {
+    "calm": 7,
+    "chaos": 5
+  }
+}

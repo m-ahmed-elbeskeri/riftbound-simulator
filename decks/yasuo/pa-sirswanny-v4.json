@@ -1,0 +1,38 @@
+{
+  "name": "Yasuo v4 sirswanny (piltoverarchive)",
+  "legend": "unforgiven",
+  "champion": "yasuo-windrider",
+  "main": {
+    "yasuo-windrider": 1,
+    "en-garde": 2,
+    "charm": 1,
+    "defy": 3,
+    "discipline": 3,
+    "scuttle-crab": 3,
+    "tideturner": 2,
+    "traveling-merchant": 2,
+    "zhonyas-hourglass": 3,
+    "not-so-fast": 1,
+    "ride-the-wind": 2,
+    "rebuke": 1,
+    "back-off": 1,
+    "boots": 1,
+    "edge-of-night": 1,
+    "ravenbloom-prefect": 2,
+    "star-crossed": 1,
+    "last-breath": 1,
+    "stellacorn-herder": 3,
+    "vex-apathetic": 2,
+    "irelia-fervent": 1,
+    "astral-heron": 3
+  },
+  "battlefields": [
+    "amateur-recital",
+    "star-spring",
+    "hall-of-legends"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  }
+}

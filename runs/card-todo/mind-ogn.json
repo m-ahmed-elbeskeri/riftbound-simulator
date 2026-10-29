@@ -1,0 +1,446 @@
+[
+ {
+  "name": "Ava Achiever",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-107/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "When I attack, you may pay :rb_rune_mind: to play a card with [Hidden] from your hand here, ignoring its cost.",
+  "energy": 5,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yordle"
+   ]
+  }
+ },
+ {
+  "name": "Convergent Mutation",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-108/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose a friendly unit. This turn, increase its Might to the Might of another friendly unit.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Dr. Mundo, Expert",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-109/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "My Might is increased by the number of cards in your trash.\nAt the start of your Beginning Phase, recycle 3 from your trash.",
+  "energy": 8,
+  "might": 6,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dr. Mundo",
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Eager Apprentice",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-084/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "While I'm at a battlefield, the Energy costs for spells you play is reduced by :rb_energy_1:, to a minimum of :rb_energy_1:.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Ekko, Recurrent",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-110/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_mind: as an additional cost to have me enter ready.)\n[Deathknell] — Recycle me to ready your runes. (When I die, get the effect.)",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ekko",
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Energy Conduit",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-098/298",
+  "domain": [
+   "mind"
+  ],
+  "text": ":rb_exhaust:: [Reaction] — [Add] :rb_energy_1:. (Abilities that add resources can't be reacted to.)",
+  "energy": 3
+ },
+ {
+  "name": "Falling Comet",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-085/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nDeal 6 to a unit at a battlefield.",
+  "energy": 5
+ },
+ {
+  "name": "Garbage Grabber",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-099/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "Recycle 3 from your trash, :rb_energy_1:, :rb_exhaust:: Draw 1.",
+  "energy": 2
+ },
+ {
+  "name": "Heimerdinger, Inventor",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-111/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "I have all :rb_exhaust: abilities of all friendly legends, units, and gear.",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yordle",
+    "Heimerdinger",
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Kai'Sa, Evolutionary",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-112a/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Ganking] (I can move from battlefield to battlefield.)\nWhen I conquer, you may play a spell from your trash with Energy cost less than your points without paying its Energy cost. Then recycle it. (You must still pay its Power cost.)",
+  "energy": 6,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Kai'Sa",
+    "The Void"
+   ]
+  }
+ },
+ {
+  "name": "Malzahar, Fanatic",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-113/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "Kill a friendly unit or gear, :rb_exhaust:: [Action] — [Add] :rb_rune_rainbow::rb_rune_rainbow:. (Use on your turn or in showdowns. Abilities that add resources can't be reacted to.)",
+  "energy": 4,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Malzahar",
+    "The Void"
+   ]
+  }
+ },
+ {
+  "name": "Mega-Mech",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-088/298",
+  "domain": [
+   "mind"
+  ],
+  "energy": 7,
+  "might": 8,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mech",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Mushroom Pouch",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-101/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "At the start of your Beginning Phase, if you control a facedown card at a battlefield, draw 1.",
+  "energy": 2
+ },
+ {
+  "name": "Orb of Regret",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-090/298",
+  "domain": [
+   "mind"
+  ],
+  "text": ":rb_exhaust:: Give a unit -1 :rb_might: this turn, to a minimum of 1 :rb_might:.",
+  "energy": 1
+ },
+ {
+  "name": "Pit Crew",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-091/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play a gear, ready me.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Portal Rescue",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-102/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nBanish a friendly unit, then play it to base, ignoring its cost.",
+  "energy": 3,
+  "power": 1
+ },
+ {
+  "name": "Progress Day",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-114/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "Draw 4.",
+  "energy": 6,
+  "power": 1
+ },
+ {
+  "name": "Promising Future",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-115/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "Each player looks at the top 5 cards of their Main Deck, chooses one, then recycles the rest. Starting with the next player, each player plays those cards, ignoring Energy costs. (They must still pay Power costs.)",
+  "energy": 5,
+  "power": 1
+ },
+ {
+  "name": "Retreat",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-104/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nReturn a friendly unit to its owner's hand. Its owner channels 1 rune exhausted.",
+  "energy": 1
+ },
+ {
+  "name": "Riptide Rex",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-092/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me, deal 6 to an enemy unit at a battlefield.",
+  "energy": 6,
+  "might": 6,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Pirate",
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Singularity",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-105/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "Deal 6 to each of up to two units.",
+  "energy": 6,
+  "power": 2
+ },
+ {
+  "name": "Smoke Screen",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-093/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nGive a unit -4 :rb_might: this turn, to a minimum of 1 :rb_might:.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Time Warp",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-122/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "Take a turn after this one. Banish this.",
+  "energy": 10,
+  "power": 4
+ },
+ {
+  "name": "Unchecked Power",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-123/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "Exhaust all friendly units, then deal 12 to ALL units at battlefields.",
+  "energy": 7,
+  "power": 2
+ },
+ {
+  "name": "Watchful Sentry",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-096/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Deathknell] — Draw 1. (When I die, get the effect.)",
+  "energy": 2,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Wraith of Echoes",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-118/298",
+  "domain": [
+   "mind"
+  ],
+  "text": "The first time a friendly unit dies each turn, draw 1.",
+  "energy": 6,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Spirit",
+    "Shadow Isles"
+   ]
+  }
+ }
+]

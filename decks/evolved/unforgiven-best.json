@@ -1,0 +1,43 @@
+{
+  "name": "Unforgiven (evolved 2026-10-03)",
+  "legend": "unforgiven",
+  "champion": "yasuo-remorseful",
+  "main": {
+    "yasuo-remorseful": 3,
+    "wizened-elder": 1,
+    "tornado-warrior": 1,
+    "baron-nashor": 1,
+    "abandon": 2,
+    "trevor-snoozebottom": 2,
+    "shadows-of-the-past": 1,
+    "clockwork-keeper": 1,
+    "zhonyas-hourglass": 1,
+    "leona-zealot": 1,
+    "edge-of-night": 2,
+    "eclipse-herald": 2,
+    "guardian-of-the-passage": 2,
+    "riven-shattered": 1,
+    "teemo-scout": 1,
+    "khazix": 1,
+    "sunlit-guardian": 3,
+    "mournful-witness": 1,
+    "overzealous-fan": 3,
+    "syndra-transcendent": 1,
+    "stalwart-poro": 1,
+    "shadow-watcher": 2,
+    "ribbon-dancer": 2,
+    "vex-apathetic": 1,
+    "ol-poro": 1,
+    "allay-eager-admirer": 1,
+    "apprentice-smith": 1
+  },
+  "battlefields": [
+    "targons-peak",
+    "shadow-temple",
+    "sunken-temple"
+  ],
+  "runes": {
+    "calm": 4,
+    "chaos": 8
+  }
+}

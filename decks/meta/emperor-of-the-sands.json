@@ -1,0 +1,43 @@
+{
+  "name": "Green Azir, Protect the Emperor SET 4.0 (piltoverarchive, Kylen)",
+  "legend": "emperor-of-the-sands",
+  "champion": "azir-ascendant",
+  "main": {
+    "azir-ascendant": 1,
+    "charm": 3,
+    "defy": 3,
+    "en-garde": 3,
+    "discipline": 3,
+    "b-f-sword": 3,
+    "guardian-angel": 3,
+    "stellacorn-herder": 2,
+    "not-so-fast": 2,
+    "brutalizer": 3,
+    "meditation": 2,
+    "salvage": 1,
+    "scuttle-crab": 3,
+    "shepherds-heirloom": 2,
+    "back-off": 1,
+    "dorans-shield": 3,
+    "fallen-feline": 1,
+    "twilight-shroud": 1
+  },
+  "battlefields": [
+    "rockfall-path",
+    "ornns-forge",
+    "hall-of-legends"
+  ],
+  "runes": {
+    "calm": 9,
+    "order": 3
+  },
+  "sideboard": {
+    "arise": 3,
+    "not-so-fast": 1,
+    "disarming-rake": 2,
+    "back-off": 1,
+    "akali-silent": 2,
+    "wind-wall": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/1b8a0ecc-b613-4f2f-9be1-25589f4ec077"
+}

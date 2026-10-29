@@ -1,0 +1,36 @@
+{
+  "name": "Pridestalker (evolved 2026-09-27)",
+  "legend": "pridestalker",
+  "champion": "rengar-trophy-hunter",
+  "main": {
+    "rengar-trophy-hunter": 3,
+    "long-sword": 2,
+    "thrill-of-the-hunt": 2,
+    "rampage": 1,
+    "kinkou-initiate": 3,
+    "nidalee": 1,
+    "grim-apothecary": 3,
+    "pit-rookie": 2,
+    "perfect-execution": 1,
+    "falling-star": 3,
+    "punch-first": 1,
+    "noxus-hopeful": 1,
+    "pyke": 1,
+    "jhin-murderous-artist": 3,
+    "kaisa": 2,
+    "irresistible-faefolk": 2,
+    "first-mate": 3,
+    "inferna": 3,
+    "sabotage": 1,
+    "ferrous-forerunner": 2
+  },
+  "battlefields": [
+    "black-flame-altar",
+    "targons-peak",
+    "emperors-dais"
+  ],
+  "runes": {
+    "fury": 4,
+    "body": 8
+  }
+}

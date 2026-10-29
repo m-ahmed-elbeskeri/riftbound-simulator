@@ -1,0 +1,33 @@
+{
+  "name": "Scorn of the Moon (evolved 2026-09-27)",
+  "legend": "scorn-of-the-moon",
+  "champion": "diana-lunari",
+  "main": {
+    "diana-lunari": 3,
+    "sprite-call": 3,
+    "keeper-of-masks": 3,
+    "hwei-brooding-painter": 1,
+    "sneaky-deckhand": 1,
+    "boots": 1,
+    "hard-bargain": 3,
+    "thousand-tailed-watcher": 3,
+    "moonfall": 1,
+    "rebuke": 2,
+    "sprite-mother": 1,
+    "vex-apathetic": 3,
+    "dredge-up": 3,
+    "gust": 3,
+    "ravenbloom-student": 3,
+    "the-syren": 3,
+    "cloth-armor": 3
+  },
+  "battlefields": [
+    "rockfall-path",
+    "targons-peak",
+    "back-alley-bar"
+  ],
+  "runes": {
+    "chaos": 9,
+    "mind": 3
+  }
+}

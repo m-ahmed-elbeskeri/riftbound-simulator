@@ -1,0 +1,46 @@
+{
+  "name": "Look at the MOVES (piltoverarchive, wags)",
+  "legend": "master-of-shadows",
+  "champion": "zed-without-a-sound",
+  "main": {
+    "zed-without-a-sound": 1,
+    "rhasa-the-sunderer": 3,
+    "cleave": 2,
+    "blighted-battleaxe": 2,
+    "death-mark": 1,
+    "shadow-order-disciple": 3,
+    "traveling-merchant": 3,
+    "kaisa": 2,
+    "noxus-hopeful": 3,
+    "last-rites": 2,
+    "flash": 3,
+    "ride-the-wind": 3,
+    "fizz-trickster": 2,
+    "gust-monk": 2,
+    "falling-star": 1,
+    "star-crossed": 2,
+    "up-from-the-deep": 2,
+    "long-sword": 1,
+    "switcheroo": 2
+  },
+  "battlefields": [
+    "minefield",
+    "zaun-warrens",
+    "forge-of-the-fluft"
+  ],
+  "runes": {
+    "fury": 5,
+    "chaos": 7
+  },
+  "sideboard": {
+    "brittle-steel": 2,
+    "star-crossed": 1,
+    "vi-destructive": 1,
+    "brynhir-thundersong": 1,
+    "hard-bargain": 1,
+    "bushwhack": 1,
+    "up-from-the-deep": 1,
+    "falling-star": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/c49e2830-ceb0-4284-a454-65cbe857630e"
+}

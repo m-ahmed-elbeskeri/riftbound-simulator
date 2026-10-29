@@ -1,0 +1,41 @@
+{
+  "name": "Tempo Poppy (unleashed) (piltoverarchive, Vanguard)",
+  "legend": "keeper-of-the-hammer",
+  "champion": "poppy-paragon",
+  "main": {
+    "poppy-paragon": 1,
+    "rengar-trophy-hunter": 3,
+    "vi-peacekeeper": 2,
+    "shepherds-heirloom": 2,
+    "hunters-machete": 2,
+    "kinkou-initiate": 2,
+    "first-mate": 2,
+    "voracious-gromp": 2,
+    "dragonsoul-sage": 3,
+    "black-rose-dignitary": 2,
+    "grim-resolve": 3,
+    "challenge": 3,
+    "punch-first": 2,
+    "keepers-verdict": 2,
+    "tactical-retreat": 2,
+    "repulse": 2,
+    "master-yi-tempered": 2,
+    "gemhand-hunter": 3
+  },
+  "battlefields": [
+    "reckoners-arena",
+    "gardens-of-becoming",
+    "amateur-recital"
+  ],
+  "runes": {
+    "body": 8,
+    "order": 4
+  },
+  "sideboard": {
+    "salvage": 2,
+    "unyielding-spirit": 2,
+    "sabotage": 2,
+    "ruin-runner": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/4f69aedb-59ac-4dba-915d-65cc7b8eecea"
+}

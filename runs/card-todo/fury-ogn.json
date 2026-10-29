@@ -1,0 +1,609 @@
+[
+ {
+  "name": "Blazing Scorcher",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-001/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_fury: as an additional cost to have me enter ready.)",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Blind Fury",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-025/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nEach opponent reveals the top card of their Main Deck. Choose one and banish it, then play it, ignoring its cost. Then recycle the rest.",
+  "energy": 4,
+  "power": 2
+ },
+ {
+  "name": "Brazen Buccaneer",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-002/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "As you play me, you may discard 1 as an additional cost. If you do, reduce my cost by :rb_energy_2:.",
+  "energy": 6,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Pirate",
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Brynhir Thundersong",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-026/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you play me, opponents can't play cards this turn.",
+  "energy": 6,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Captain Farron",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-015/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "Other friendly units here have [Assault]. (+1 :rb_might: while they're attackers.)",
+  "energy": 4,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Trifarian",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Chemtech Enforcer",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-003/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Assault 2] (+2 :rb_might: while I'm an attacker.)\nWhen you play me, discard 1.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Cleave",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-004/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nGive a unit [Assault 3] this turn. (+3 :rb_might: while it's an attacker.)",
+  "energy": 1
+ },
+ {
+  "name": "Dangerous Duo",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-016/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Legion] — When you play me, give a unit +2 :rb_might: this turn. (Get the effect if you've played another card this turn.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mech",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Darius, Trifarian",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-027/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you play your second card in a turn, give me +2 :rb_might: this turn and ready me.",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Trifarian",
+    "Darius",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Disintegrate",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-005/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nDeal 3 to a unit at a battlefield. If this kills it, draw 1.",
+  "energy": 4
+ },
+ {
+  "name": "Firestorm",
+  "set": "OGS",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGS-002/024",
+  "domain": [
+   "fury"
+  ],
+  "text": "Deal 3 to all enemy units at a battlefield.",
+  "energy": 6,
+  "power": 1
+ },
+ {
+  "name": "Flame Chompers",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-006/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you discard me, you may pay :rb_rune_fury: to play me.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Get Excited!",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-008/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nDiscard 1. Deal its Energy cost as damage to a unit at a battlefield. (Ignore its Power cost.)",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Hextech Ray",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-009/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nDeal 3 to a unit at a battlefield.",
+  "energy": 1,
+  "power": 1
+ },
+ {
+  "name": "Immortal Phoenix",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-037/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Assault 2] (+2 :rb_might: while I'm an attacker.)\nWhen you kill a unit with a spell, you may pay :rb_energy_1::rb_rune_fury: to play me from your trash.",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Spirit"
+   ]
+  }
+ },
+ {
+  "name": "Incinerate",
+  "set": "OGS",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGS-003/024",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nDeal 2 to a unit at a battlefield.",
+  "energy": 2
+ },
+ {
+  "name": "Iron Ballista",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-017/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "This enters exhausted.\n:rb_exhaust:: Deal 2 to a unit at a battlefield.",
+  "energy": 3
+ },
+ {
+  "name": "Kadregrin the Infernal",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-038/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you play me, draw 1 for each of your [Mighty] units. (A unit is Mighty while it has 5+ :rb_might:.)",
+  "energy": 9,
+  "might": 9,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Legion Rearguard",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-010/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_fury: as an additional cost to have me enter ready.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Trifarian",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Magma Wurm",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-011/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "Other friendly units enter ready.",
+  "energy": 8,
+  "might": 8,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Noxus Saboteur",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-018/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "Your opponents' [Hidden] cards can't be revealed here.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Trifarian",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Pouty Poro",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-013/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Poro"
+   ]
+  }
+ },
+ {
+  "name": "Raging Firebrand",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-031/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you play me, the next spell you play this turn costs :rb_energy_5: less.",
+  "energy": 6,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon",
+    "Mount Targon"
+   ]
+  }
+ },
+ {
+  "name": "Raging Soul",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-019/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "If you've discarded a card this turn, I have [Assault] and [Ganking]. (+1 :rb_might: while I'm an attacker. I can move from battlefield to battlefield.)",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Spirit",
+    "Shadow Isles"
+   ]
+  }
+ },
+ {
+  "name": "Ravenborn Tome",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-032/298",
+  "domain": [
+   "fury"
+  ],
+  "text": ":rb_exhaust:: The next spell you play this turn deals 1 Bonus Damage. (Each instance of damage the spell deals is increased by 1.)",
+  "energy": 3
+ },
+ {
+  "name": "Scrapyard Champion",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-020/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Legion] — When you play me, discard 2, then draw 2. (Get the effect if you've played another card this turn.)",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mech",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Shakedown",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-033/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose an enemy unit. Deal 6 to it unless its controller has you draw 2.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Sky Splitter",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-014/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nThis spell's Energy cost is reduced by the highest Might among units you control.\nDeal 5 to a unit at a battlefield.",
+  "energy": 8,
+  "power": 1
+ },
+ {
+  "name": "Sun Disc",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-021/298",
+  "domain": [
+   "fury"
+  ],
+  "text": ":rb_exhaust:: [Legion] — The next unit you play this turn enters ready. (Get the effect if you've played another card this turn.)",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Thermo Beam",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-022/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nKill all gear.",
+  "energy": 5,
+  "power": 2
+ },
+ {
+  "name": "Tryndamere, Barbarian",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-034/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "When I conquer after an attack, if you assigned 5 or more excess damage to enemy units, you score 1 point.",
+  "energy": 7,
+  "might": 8,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Tryndamere",
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Unlicensed Armory",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-023/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "Discard 1, :rb_exhaust:: Choose a friendly unit. The next time it dies this turn, you may pay :rb_rune_fury: to recall it exhausted instead. (Send it to base. This isn't a move.)",
+  "energy": 2
+ },
+ {
+  "name": "Void Seeker",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-024/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nDeal 4 to a unit at a battlefield. Draw 1.",
+  "energy": 3,
+  "power": 1
+ },
+ {
+  "name": "Volibear, Furious",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-041/298",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Deflect 2] (Opponents must pay :rb_rune_rainbow::rb_rune_rainbow: to choose me with a spell or ability.)\nWhen I attack, deal 5 damage split among any number of enemy units here.",
+  "energy": 10,
+  "might": 9,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Volibear",
+    "Freljord"
+   ]
+  }
+ }
+]

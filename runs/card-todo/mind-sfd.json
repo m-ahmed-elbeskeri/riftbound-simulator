@@ -1,0 +1,472 @@
+[
+ {
+  "name": "Aspiring Engineer",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-061/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me, return a gear from your trash to your hand.",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Bard, Mercurial",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-228*/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "You may exhaust your legend as an additional cost to play me.\nWhen you play me, if you paid the additional cost, move any number of your units to an open battlefield.",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bard"
+   ]
+  }
+ },
+ {
+  "name": "Bellows Breath",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-080/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\n[Repeat] :rb_energy_1::rb_rune_mind: (You may pay the additional cost to repeat this spell's effect.)\nDeal 1 to up to three units at the same location.",
+  "energy": 1,
+  "power": 1
+ },
+ {
+  "name": "Breakneck Mech",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-071/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "Your Mechs have [Deflect] and [Ganking]. (Opponents must pay :rb_rune_rainbow: to choose us with a spell or ability. We can move from battlefield to battlefield.)\nI enter ready if you control another Mech.",
+  "energy": 8,
+  "might": 7,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mech",
+    "Yordle",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Bubble Bot",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-062/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me, ready another friendly Mech.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mech",
+    "Yordle",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Card Sharp",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-081/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me, you and each opponent may play a Gold gear token exhausted. For each opponent who did, you play a Gold gear token exhausted.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Chemtech Cask",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-063/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play a spell on an opponent's turn, you may exhaust me to play a Gold gear token exhausted.",
+  "energy": 1
+ },
+ {
+  "name": "Dropboarder",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-072/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me, if you control two or more gear, ready me.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Experimental Hexplate",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-073/221",
+  "domain": [
+   "mind"
+  ],
+  "effect": "I am a Mech.",
+  "mightBonus": 1,
+  "text": "[Equip] :rb_rune_mind: (:rb_rune_mind:: Attach this to a unit you control.)",
+  "energy": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Ezreal, Dashing",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-082a/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "When I attack or defend, deal damage equal to my Might to an enemy unit here.\nI don't deal combat damage.\n:rb_rune_mind:: [Action] — Move me to your base.",
+  "energy": 4,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ezreal",
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Forecaster",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-065/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "Your Mechs have [Vision]. (When you play us, look at the top card of your Main Deck. You may recycle it.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mech",
+    "Yordle",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Frostcoat Cub",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-067/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "You may pay :rb_rune_mind: as an additional cost to play me.\nWhen you play me, if you paid the additional cost, give a unit -2 :rb_might: this turn.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dog",
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Gearhead",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-068/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_mind: as an additional cost to have me enter ready.)\nEach Equipment attached to me gives double its base Might bonus.",
+  "energy": 5,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Hextech Anomaly",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-083/221",
+  "domain": [
+   "mind"
+  ],
+  "text": ":rb_exhaust:: [Reaction] — Pay any amount of :rb_rune_rainbow: to [Add] that much Energy. (Abilities that add resources can't be reacted to.)",
+  "energy": 3,
+  "power": 1
+ },
+ {
+  "name": "Ornn, Forge God",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-085/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Deflect 2] (Opponents must pay :rb_rune_rainbow::rb_rune_rainbow: to choose me with a spell or ability.)\n[Weaponmaster] (When you play me, you may [Equip] one of your Equipment to me for :rb_rune_rainbow: less, even if it's already attached.)\nI have +1 :rb_might: for each friendly gear.",
+  "energy": 6,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ornn",
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Pickpocket",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-074/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me, you may kill a gear with Energy cost no more than :rb_energy_1:. If you do, play a Gold gear token exhausted.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Plundering Poro",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-069/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "When I conquer, play a Gold gear token exhausted.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Poro",
+    "Pirate",
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Premonition",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-087/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nDraw 3.",
+  "energy": 2,
+  "power": 3
+ },
+ {
+  "name": "Prize of Progress",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-075/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you use an activated ability of a gear, give me +1 :rb_might: this turn.",
+  "energy": 4,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mech",
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Production Surge",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-076/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "This costs :rb_energy_2: less if you control a Mech.\nPlay a 3 :rb_might: Mech unit token to your base.\nDraw 1.",
+  "energy": 4,
+  "power": 1
+ },
+ {
+  "name": "Rocket Barrage",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-077/221",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Repeat] :rb_energy_4::rb_rune_mind: (You may pay the additional cost to repeat this spell's effect, and may make different choices.)\nChoose one —Deal 4 to a unit in a base.Kill a gear.",
+  "energy": 4,
+  "power": 1
+ },
+ {
+  "name": "Seal of Insight",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-229/221",
+  "domain": [
+   "mind"
+  ],
+  "text": ":rb_exhaust:: [Reaction] — [Add] :rb_rune_mind:. (Abilities that add resources can't be reacted to.)",
+  "energy": 0,
+  "power": 1
+ },
+ {
+  "name": "Temporal Portal",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-078/221",
+  "domain": [
+   "mind"
+  ],
+  "text": ":rb_rune_rainbow:, :rb_exhaust:: Give the next spell you play this turn [Repeat] equal to its cost. (You may pay the additional cost to repeat the spell's effect.)",
+  "energy": 3
+ },
+ {
+  "name": "The Zero Drive",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-090/221",
+  "domain": [
+   "mind"
+  ],
+  "effect": "[Deathknell] — Banish me. (When I die, get the effect.)",
+  "mightBonus": 2,
+  "text": "[Equip] :rb_energy_1::rb_rune_mind: (:rb_energy_1::rb_rune_mind:: Attach this to a unit you control.)\n:rb_energy_3::rb_rune_mind:, Banish this: Play all units banished with this, ignoring their costs. (Use only if unattached.)",
+  "energy": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "World Atlas",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-086/221",
+  "domain": [
+   "mind"
+  ],
+  "effect": "When I hold, play two Gold gear tokens exhausted.",
+  "mightBonus": 2,
+  "text": "[Equip] :rb_rune_mind: (:rb_rune_mind:: Attach this to a unit you control.)",
+  "energy": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ }
+]

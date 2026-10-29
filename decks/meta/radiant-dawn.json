@@ -1,0 +1,42 @@
+{
+  "name": "Leona Movement - Full Guide (piltoverarchive, Rifeli)",
+  "legend": "radiant-dawn",
+  "champion": "leona-determined",
+  "main": {
+    "leona-determined": 1,
+    "forgotten-signpost": 3,
+    "eye-of-the-herald": 3,
+    "charm": 2,
+    "defy": 3,
+    "back-off": 2,
+    "call-to-glory": 2,
+    "renata-glasc-industrialist": 1,
+    "vi-peacekeeper": 3,
+    "scuttle-crab": 3,
+    "apprentice-smith": 3,
+    "noxian-drummer": 2,
+    "emperors-divide": 2,
+    "hidden-blade": 3,
+    "brutalizer": 2,
+    "zenith-blade": 2,
+    "guardian-angel": 2,
+    "shady-spectacles": 1
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "monastery-of-hirana",
+    "seat-of-power"
+  ],
+  "runes": {
+    "calm": 5,
+    "order": 7
+  },
+  "sideboard": {
+    "salvage": 3,
+    "not-so-fast": 2,
+    "cull-the-weak": 2,
+    "forge-of-the-future": 2,
+    "wind-wall": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/aa96c907-7a93-459d-b62c-086b09cec2c0"
+}

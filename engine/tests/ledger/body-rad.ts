@@ -1,0 +1,21 @@
+/** Abilities `tests/body-rad.test.ts` fires, in coverage.test.ts's Name#index form. */
+export const LEDGER: readonly string[] = [
+  "Armored Tusker#0",
+  "Avalanche#0",
+  "Cataclysm#0",
+  "Elnuk Herd#0",
+  "Evelynn, Consuming#0",
+  "Graves, Blasting Through#0",
+  "Hold 'Em#0",
+  "Jarvan IV, Martial Paragon#1",
+  "K'Sante, Courageous#0",
+  "Nazuman Ntofo#0",
+  "Pillaged Armory#0",
+  "Pillaged Armory#1",
+  "Portable Portal#0",
+  "Primordial Roar#0",
+  "Raving Witness#0",
+  "Sneaky Zeebles#0",
+  "Stalwart Goatherd#0",
+  "Titanic Shrine#0",
+];

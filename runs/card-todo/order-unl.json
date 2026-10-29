@@ -1,0 +1,536 @@
+[
+ {
+  "name": "Ashe, Focused",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-169/219",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, choose an opponent. They reveal their hand. Choose a card revealed this way and banish it. When they hold, return it to their hand (even if I'm no longer on the board).",
+  "energy": 5,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord",
+    "Ashe"
+   ]
+  }
+ },
+ {
+  "name": "Atakhan",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-170/219",
+  "domain": [
+   "order"
+  ],
+  "text": "You may kill a friendly unit as an additional cost to play me. If you do, I cost :rb_energy_1: less for each Energy it costs and :rb_rune_order: less for each Power it costs.\n[Ganking] (I can move from battlefield to battlefield.)\nWhen I attack, the defender must kill one of their units here.",
+  "energy": 10,
+  "might": 7,
+  "power": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus",
+    "Demon"
+   ]
+  }
+ },
+ {
+  "name": "Bandle Soldier",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-151/219",
+  "domain": [
+   "order"
+  ],
+  "text": "[Level 3][&gt;] I enter ready. (While you have 3+ XP, get the effect.)",
+  "energy": 4,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yordle",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Black Rose Dignitary",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-152/219",
+  "domain": [
+   "order"
+  ],
+  "text": "[Assault] (+1 :rb_might: while I'm an attacker.)\n[Deathknell][&gt;] Channel 1 rune exhausted. (When I die, get the effect.)",
+  "energy": 3,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Carrion Dredger",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-153/219",
+  "domain": [
+   "order"
+  ],
+  "text": "[Deathknell][&gt;] Play a 1 :rb_might: Bird unit token with [Deflect] to your base. (When I die, get the effect. Opponents must pay :rb_rune_rainbow: to choose a [Deflect] unit with a spell or ability.)",
+  "energy": 2,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mech",
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Crimson Pigeons",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-154/219",
+  "domain": [
+   "order"
+  ],
+  "text": "I have +2 :rb_might: while I'm attacking with another unit.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bird",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Divining Shells",
+  "set": "UNL",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "UNL-161/219",
+  "domain": [
+   "order"
+  ],
+  "text": "[Vision] (When you play this, look at the top card of your Main Deck. You may recycle it.)\n[Action][&gt;] Kill this, :rb_exhaust:: Give a unit +2 :rb_might: this turn.",
+  "energy": 2
+ },
+ {
+  "name": "Enthralling Protector",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-162/219",
+  "domain": [
+   "order"
+  ],
+  "text": "[Hunt] (When I conquer or hold, gain 1 XP.)\nSpend 2 XP: [Buff] me. (Give me a +1 :rb_might: buff if I don't have one.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Fae",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Galio, Indefatigable",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-171/219",
+  "domain": [
+   "order"
+  ],
+  "text": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)\n[Tank] (I must be assigned combat damage first.)\nI don't deal combat damage.",
+  "energy": 3,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia",
+    "Galio"
+   ]
+  }
+ },
+ {
+  "name": "Heroic Charge",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-155/219",
+  "domain": [
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nGive a friendly unit +1 :rb_might: this turn and [Stun] an enemy unit at its location. (A stunned unit doesn't deal combat damage this turn.)",
+  "energy": 3
+ },
+ {
+  "name": "Ivern, Friend to All",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-177/219",
+  "domain": [
+   "order"
+  ],
+  "text": "As you play me, choose Bird, Cat, Dog, or Poro. I gain that tag.\nWhen I conquer or hold, score 1 point if your units have all of the following tags among them — Bird, Cat, Dog, and Poro.",
+  "energy": 6,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ivern",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "LeBlanc, Fragmented",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-172/219",
+  "domain": [
+   "order"
+  ],
+  "text": "[Assault] (+1 :rb_might: while I'm an attacker.)\n[Deathknell][&gt;] Draw 1. If it's your Beginning Phase, draw 2 instead. (When I die, get the effect.)",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus",
+    "LeBlanc"
+   ]
+  }
+ },
+ {
+  "name": "Loyal Poro",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-156/219",
+  "domain": [
+   "order"
+  ],
+  "text": "[Deathknell][&gt;] If I didn't die alone, draw 1. (When I die, get the effect. I wasn't alone if there were other friendly units here.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Poro",
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Mageseeker Investigator",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-163/219",
+  "domain": [
+   "order"
+  ],
+  "text": "Opponents must pay :rb_rune_rainbow: for each unit beyond the first to move multiple units to my battlefield at the same time.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Poppy, Defender of the Meek",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-178a/219",
+  "domain": [
+   "order"
+  ],
+  "text": "You may spend 3 XP as an additional cost to play me. If you do, I cost :rb_energy_3: less.\n[Ambush]\n[Tank]",
+  "energy": 6,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yordle",
+    "Demacia",
+    "Poppy"
+   ]
+  }
+ },
+ {
+  "name": "Rift Herald",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-179a/219",
+  "domain": [
+   "order"
+  ],
+  "text": "When I move to a battlefield, look at the top 3 cards of your Main Deck. You may reveal a unit from among them and draw it. Recycle the rest.\n[Deathknell][&gt;] Play a unit from your hand to your base, ignoring its Energy cost.",
+  "energy": 8,
+  "might": 7,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "The Void"
+   ]
+  }
+ },
+ {
+  "name": "Sacrifice",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-173/219",
+  "domain": [
+   "order"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nAs an additional cost to play this, kill a friendly [Mighty] unit. (A unit is Mighty while it has 5+ :rb_might:.)\nDraw 2 and channel 1 rune exhausted.",
+  "energy": 1
+ },
+ {
+  "name": "Safety Inspector",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-164/219",
+  "domain": [
+   "order"
+  ],
+  "text": "You may spend 3 XP as an additional cost to play me.\nWhen you play me, each player must kill one of their units. If you paid my additional cost, you don't kill a unit this way.",
+  "energy": 5,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yordle",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Scrutinizing Sergeant",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-157/219",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, gain 1 XP for each friendly unit.",
+  "energy": 6,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Elite",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Shard of Undoing",
+  "set": "UNL",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "UNL-174/219",
+  "domain": [
+   "order"
+  ],
+  "text": "The first time a friendly unit dies during your Beginning Phase each turn, each opponent must kill one of their units.",
+  "energy": 6
+ },
+ {
+  "name": "Shepherd's Heirloom",
+  "set": "UNL",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "UNL-158/219",
+  "domain": [
+   "order"
+  ],
+  "mightBonus": 2,
+  "text": "When you play this, gain 1 XP.\n[Equip] — Spend 1 XP (Pay the cost: Attach this to a unit you control.)",
+  "energy": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Soul Harvest",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-159/219",
+  "domain": [
+   "order"
+  ],
+  "text": "Kill a unit at a battlefield with 3 :rb_might: or less.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Stalking Wolf",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-166/219",
+  "domain": [
+   "order"
+  ],
+  "text": "[Ambush] (You may play me as a [Reaction] to a battlefield where you have units.)\nAs an additional cost to play me, kill a Bird, Cat, Dog, or Poro you control. You may play me to its battlefield (even if you don't have other units there).",
+  "energy": 4,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dog",
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Starhound",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-167/219",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, return a Bird, Cat, Dog, or Poro from your trash to your hand.",
+  "energy": 5,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dog",
+    "Mount Targon"
+   ]
+  }
+ },
+ {
+  "name": "Tactical Retreat",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-175/219",
+  "domain": [
+   "order"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose a friendly unit. The next time it would die this turn, heal it, exhaust it, and recall it instead. (Send it to base. This isn't a move.)",
+  "energy": 2
+ },
+ {
+  "name": "The Ruination",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-180/219",
+  "domain": [
+   "order"
+  ],
+  "text": "Kill all units.",
+  "energy": 9,
+  "power": 3
+ },
+ {
+  "name": "Ultrasoft Poro",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-160/219",
+  "domain": [
+   "order"
+  ],
+  "text": ":rb_exhaust:: Play two :rb_energy_1: :rb_might: Bird unit tokens with [Deflect]. Use this ability only while I'm at a battlefield. (Opponents must pay :rb_rune_rainbow: to choose a [Deflect] unit with a spell or ability.)",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Poro",
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Undying Loyalty",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-168/219",
+  "domain": [
+   "order"
+  ],
+  "text": "This costs :rb_energy_2: less if you choose a Bird, Cat, Dog, or Poro.\nPlay a unit with cost no more than :rb_energy_2: and no more than :rb_rune_rainbow: from your trash, ignoring its cost.",
+  "energy": 2,
+  "power": 1
+ }
+]

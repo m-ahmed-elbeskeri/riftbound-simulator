@@ -1,0 +1,387 @@
+[
+ {
+  "name": "Blue Sentinel",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-087a/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Shield 2]\nYour hold effects for holding here trigger an additional time.\nWhen I hold, [Add] :rb_rune_rainbow: at the start of your next Main Phase.",
+  "energy": 4,
+  "might": 4,
+  "power": 1
+ },
+ {
+  "name": "Chakram Dancer",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-071/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Ambush] (You may play me as a [Reaction] to a battlefield where you have units.)\nWhen you play me, give your other units here [Shield] this turn. (+1 :rb_might: while they're defenders.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Crescent Strike",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-072/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nChoose a battlefield and an enemy unit there. Deal 4 to that unit and 1 to each other enemy unit there.",
+  "energy": 3,
+  "power": 1
+ },
+ {
+  "name": "Deadly Flourish",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-073/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "Deal 3 to an enemy unit. When it dies this turn, play a Gold gear token exhausted. (It has &quot;[Reaction][&gt;] Kill this, :rb_exhaust:: [Add] :rb_rune_rainbow:.&quot;)",
+  "energy": 4
+ },
+ {
+  "name": "Dramatic Visionary",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-062/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Deathknell][&gt;] [Predict 2]. (When I die, look at the top two cards of your Main Deck. Recycle any of them and put the rest back in any order.)",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Fate Weaver",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-064/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me, look at the top 4 cards of your Main Deck. You may reveal a spell with Energy cost :rb_energy_4: or more from among them and draw it. Recycle the rest.",
+  "energy": 5,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Frigid Jewel",
+  "set": "UNL",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "UNL-074/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you draw your second card each turn, give a friendly unit +2 :rb_might: this turn.",
+  "energy": 2
+ },
+ {
+  "name": "Gustwalker",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-075/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Hunt 2] (When I conquer or hold, gain 2 XP.)\n[Level 3][&gt;] I have +1 :rb_might: and [Ganking]. (While you have 3+ XP, get the effect. A [Ganking] unit can move from battlefield to battlefield.)",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dog",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Gutter Palace",
+  "set": "UNL",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "UNL-088/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "At the start of your Beginning Phase, if you have exactly 4 cards in hand and exactly 4 units at battlefields, you win the game.\nDiscard 1, :rb_exhaust:: Play a 1 :rb_might: Bird unit token with [Deflect]. (Opponents must pay :rb_rune_rainbow: to choose it with a spell or ability.)",
+  "energy": 4
+ },
+ {
+  "name": "Icevale Archer",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-065/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "When I attack, you may pay :rb_energy_1: to give a unit here -1 :rb_might: this turn.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Jhin, Meticulous Killer",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-089/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Vision] (When you play me, look at the top card of your Main Deck. You may recycle it.)\nIf you've spent :rb_energy_4: or more to play a spell this turn, you may play me for :rb_rune_mind:.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Jhin",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Lillia, Fae Fawn",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-082/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_mind: as an additional cost to have me enter ready.)\nWhen I move from a location, play a 3 :rb_might: Sprite unit token with [Temporary] there. (Kill it at the start of its controller's Beginning Phase, before scoring.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Fae",
+    "Lillia",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Moonlight Affliction",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-066/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nGive a unit -10 :rb_might: this turn.",
+  "energy": 7
+ },
+ {
+  "name": "Ruined Rex",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-067/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Deathknell][&gt;] Deal 4 to an enemy unit. (When I die, get the effect.)",
+  "energy": 6,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Smoke and Mirrors",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-083/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\n[Action] (Play on your turn or in showdowns.)\nChoose a unit you control and another unit you control at a different location. If at least one of them has [Temporary], move each to the other's location. Draw 1.",
+  "energy": 2
+ },
+ {
+  "name": "Soul Shepherd",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-077/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "Your token units have +1 :rb_might:.",
+  "energy": 5,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shadow Isles"
+   ]
+  }
+ },
+ {
+  "name": "Spectral Centaur",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-068/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "When another friendly unit dies, give me +2 :rb_might: this turn.",
+  "energy": 6,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Spirit",
+    "Shadow Isles"
+   ]
+  }
+ },
+ {
+  "name": "Sprite Burst",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-069/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "Play two ready 3 :rb_might: Sprite unit tokens with [Temporary]. (Kill each at the start of its controller's Beginning Phase, before scoring.)",
+  "energy": 5
+ },
+ {
+  "name": "Sprite Fountain",
+  "set": "UNL",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "UNL-078/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "[Temporary] (Kill this at the start of its controller's Beginning Phase, before scoring.)\nWhen you play this, play a ready 3 :rb_might: Sprite unit token with [Temporary] to your base.\n[Deathknell][&gt;] Repeat this gear's play effect. (When this dies, get the effect.)",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Sprite Queen",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-084/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "When you play me or at the start of your Beginning Phase, play a ready 3 :rb_might: Sprite unit token with [Temporary] to your base. (Kill them at the start of their controller's next Beginning Phase, before scoring.)",
+  "energy": 7,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Fae",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Turn to Dust",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-070/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "Give a gear [Temporary]. (Kill it at the start of its controller's Beginning Phase, before scoring.)",
+  "energy": 2
+ },
+ {
+  "name": "Zilean, Time Mage",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-086/219",
+  "domain": [
+   "mind"
+  ],
+  "text": "Once each turn, if you would play a token unit while I'm at a battlefield, you may play that token and an additional copy of it instead.",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Icathia",
+    "Zilean"
+   ]
+  }
+ }
+]

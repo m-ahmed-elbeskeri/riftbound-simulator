@@ -1,0 +1,44 @@
+{
+  "name": "We will live, they will die. (piltoverarchive, Cameron Hill)",
+  "legend": "curator-of-the-sands",
+  "champion": "nasus-ascended",
+  "main": {
+    "nasus-ascended": 1,
+    "defy": 3,
+    "stupefy": 3,
+    "bellows-breath": 2,
+    "discipline": 3,
+    "thousand-tailed-watcher": 3,
+    "ravenbloom-student": 3,
+    "not-so-fast": 1,
+    "astral-heron": 3,
+    "zhonyas-hourglass": 3,
+    "steraks-gage": 1,
+    "back-off": 2,
+    "singularity": 1,
+    "smoke-screen": 2,
+    "find-your-center": 2,
+    "retreat": 2,
+    "scuttle-crab": 3,
+    "premonition": 1,
+    "block": 1
+  },
+  "battlefields": [
+    "forgotten-monument",
+    "vilemaws-lair",
+    "sigil-of-the-storm"
+  ],
+  "runes": {
+    "calm": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "decree-of-insight": 2,
+    "decree-of-focus": 2,
+    "disarming-rake": 3,
+    "singularity": 1,
+    "lecturing-yordle": 1,
+    "charm": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/420d7854-4cc9-45c9-aa97-7ea2c7b0e31d"
+}

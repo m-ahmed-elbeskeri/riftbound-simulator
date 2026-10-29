@@ -1,0 +1,41 @@
+{
+  "name": "HyperAggro - Full Guide (TESTS AGAIN) (piltoverarchive, Rifeli)",
+  "legend": "bashful-bloom",
+  "champion": "lillia-fae-fawn",
+  "main": {
+    "lillia-fae-fawn": 2,
+    "mask-of-foresight": 3,
+    "charm": 3,
+    "sprite-fountain": 3,
+    "en-garde": 3,
+    "brutalizer": 3,
+    "defy": 3,
+    "sprite-burst": 3,
+    "stupefy": 3,
+    "ravenbloom-student": 3,
+    "lonely-poro": 3,
+    "lilting-lullaby": 1,
+    "sprite-call": 2,
+    "smoke-and-mirrors": 3,
+    "discipline": 2
+  },
+  "battlefields": [
+    "seat-of-power",
+    "dusk-rose-lab",
+    "black-flame-altar"
+  ],
+  "runes": {
+    "calm": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "lilting-lullaby": 1,
+    "decree-of-insight": 3,
+    "last-stand": 1,
+    "disarming-rake": 2,
+    "twilight-shroud": 1,
+    "singularity": 1,
+    "lillia-fae-fawn": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/c4d2736d-2100-40b9-9846-3acc9fcd80df"
+}

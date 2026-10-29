@@ -1,0 +1,3303 @@
+[
+ {
+  "variantNumber": "RAD-001",
+  "name": "Amateur Demolitionist",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Bandle City",
+   "Yordle"
+  ],
+  "energy": 2,
+  "might": 1,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play me, play a Bomb gear token to a battlefield. (It has [Deploy]. When it dies, deal 2 to an enemy there and kill your other Bombs there.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-002",
+  "name": "Banner of Conquest",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nFriendly units here have [Assault]. (+1 [Might] while they're attackers.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-003",
+  "name": "Bilgewater Tracker",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Bilgewater"
+  ],
+  "energy": 3,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play me, deal 1 to each of up to 2 units.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-004",
+  "name": "Brawl",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Action] (Play on your turn or in showdowns.)\nGIve a unit [Assault] this turn equal to its Might. (1+ [Might] for each instance of Assault while it's an attacker.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-005",
+  "name": "Lingering Animus",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Shadow Isles",
+   "Spirit"
+  ],
+  "energy": 2,
+  "might": 2,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "I enter ready if a friendly unit or gear died this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-006",
+  "name": "Scorched Earth",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": null,
+  "energy": 4,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Action] (Play on your turn or in showdowns.)\nDeal 5 damage split among units at a single battlefield.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-007",
+  "name": "Rally for War",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "Choose an occupied enemy battlefield. Play three 1 [Might] Recruit unit tokens there.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-008",
+  "name": "War Scout",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Demacia",
+   "Yordle"
+  ],
+  "energy": 3,
+  "might": 2,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Accelerate] (You may pay [1] [Fury] as an additional cost to have me enter ready.)\nWhen you play me, give a unit +2 [Might] this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-009",
+  "name": "Antagonistic Apparatus",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Bandle City",
+   "Yordle",
+   "Mech"
+  ],
+  "energy": 6,
+  "might": 3,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "I enter ready.\nWhen you play me, play a ready 3 [Might] Mech unit token here.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-010",
+  "name": "Forbidden Technique",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": null,
+  "energy": 2,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "𝗖𝗮𝗿𝗱 𝗘𝗿𝗿𝗮𝘁𝗮 𝗧𝗲𝘅𝘁 – 𝗙𝗿𝗼𝗺 𝗥𝗮𝗱𝗶𝗮𝗻𝗰𝗲 𝗖𝗮𝗿𝗱 𝗘𝗿𝗿𝗮𝘁𝗮:\nReady a unit.\nWhen you play a card with Energy cost [7] or more, you may play this from your trash for [1][Fury][Fury]. Then banish this.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-011",
+  "name": "Incorrigible Construct",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Piltover",
+   "Mech"
+  ],
+  "energy": 4,
+  "might": 4,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Show Off] a Mech. (As you play me, you may reveal a Mech from hand or pick another friendly Mech.)\nI enter ready if you showed off.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-012",
+  "name": "Runeblade Anvil",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play this or when this leaves the board, banish the top card of your Main Deck. \nUntil your next Ending Phase, you may play that card. (You still pay its costs.)\n[2] [Fury], [Tap]: Kill this.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-013",
+  "name": "Lost to the Sands",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[action] (Play on your turn or in showdowns.)\nChoose one -\n• Deal 4 to a unit at a battlefield.\n• Kill a gear",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-014",
+  "name": "Shimmering Swimmer",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Bilgewater"
+  ],
+  "energy": 3,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "You may kill a friendly unit or gear as an additional cost to play me.\nWhen you play me, if you paid the additional cost, deal 2 to a unit.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-015",
+  "name": "Akali, Brash",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Akali",
+   "Ionia"
+  ],
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "The first time I move each turn, [Add] [1] [Rune].\nThe second time I move each turn, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card. (You still pay its costs.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-016",
+  "name": "Coalesced Energy",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Shurima"
+  ],
+  "energy": 4,
+  "might": 4,
+  "power": 2,
+  "mightBonus": 0,
+  "description": "At the end of your turn, recycle all your runes, then channel 4 runes exhausted.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-017",
+  "name": "Detonation Amplifier",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": null,
+  "energy": 4,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, you may kill another friendly unit or gear to draw 1.\nFriendly [Deathknell] effects here trigger an additional time.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-018",
+  "name": "Drakehound Packmaster",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Noxus"
+  ],
+  "energy": 9,
+  "might": 9,
+  "power": 2,
+  "mightBonus": 0,
+  "description": "When you play me, reveal the top card of each opponent's Main Deck. Choose one and banish it, then play it, ignoring its cost. Recycle the rest.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-019",
+  "name": "Firebrand Raider",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Freljord"
+  ],
+  "energy": 6,
+  "might": 6,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "I enter ready.\nWhen you play me, ready all enemy units.\nOther units enter ready.\nUnits don;t ready during the Awaken Phase.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-020",
+  "name": "Mordekaiser, Twice Slain",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Mordekaiser",
+   "Noxus",
+   "Spirit"
+  ],
+  "energy": 7,
+  "might": 5,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Accelerate] (You may pay [1] [Fury] as an additional cost to have me enter ready.)\n[Assault 3] (+3 [Might] while I'm an attacker.)\nOnce each turn, if I would die, you may kill a friendly unit to heal me, exhaust me, and recall me instead.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-021",
+  "name": "Ekko, Revolutionary",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Ekko",
+   "Zaun"
+  ],
+  "energy": 5,
+  "might": 4,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "I enter ready.\n[Assault] (+1 while I'm an attacker.)\n[Action] Discard 1, [1] [Fury]: Banish me, then play me to your base, ignoring my cost.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-022",
+  "name": "Whirling Twirligig",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Fury"
+  ],
+  "tags": null,
+  "energy": 4,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Tap]: Play a Gold gear token exhausted. (It has \"[Reaction] Kill this, [Tap]: [Add] [Rune].\")\nKill a friendly gear, [Tap]: Play a 1 [Might] Recruit unit token.\nKill a friendly unit, [Tap]: Play a 3 [Might] Mech unit token.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-023",
+  "name": "Ziggs, Short-Fused",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Fury"
+  ],
+  "tags": [
+   "Ziggs",
+   "Zaun",
+   "Yordle"
+  ],
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "When you play me, play a Bomb gear token to a battlefield.\nAbilities of friendly gear deal 1 Bonus damage.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-024",
+  "name": "Blossoming Dreamroot",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 2,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you win a combat here, draw 1.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-025",
+  "name": "Consult the Heavens",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Reaction] (Play any time, even before spells and abilities resolve.)\nGive a unit [Shield 2] this turn. (+2 [Might] while it's a defender.)\n[Predict]. (Look at the top card of your Main Deck. You may recycle it.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-026",
+  "name": "Entrenched Boar",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": [
+   "Freljord"
+  ],
+  "energy": 2,
+  "might": 2,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "You may have me enter ready. If you do, I can't move this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-027",
+  "name": "Iridescent Avian",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": [
+   "Ixtal",
+   "Bird"
+  ],
+  "energy": 3,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Tap]: [Buff] a friendly unit. If it's already buffed, give it +2[Might] this turn instead. \n(To buff a unit, give it a +1[Might] buff if it doesn't have one.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-028",
+  "name": "Ki Burst",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Action] (Play on your turn or in showdowns.)\n As an additional cost to play this, exhaust a friendly unit.\n[Stun] a unit. (It doesn't deal combat damage this turn.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-029",
+  "name": "Life from Stone",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Reaction] (Play any time, even before spells and abilities resolve.)\nAs an additional cost to play this, exhaust a friendly unit.\nDraw 1 and channel 1 rune exhausted.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-030",
+  "name": "Sanctum Conservator",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": [
+   "Shurima"
+  ],
+  "energy": 5,
+  "might": 5,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play a card with Energy cost [7] or more, ready me.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-031",
+  "name": "Stoic Ferryman",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": [
+   "Bilgewater",
+   "Sentinel"
+  ],
+  "energy": 4,
+  "might": 2,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Shield 3] (+3 [Might] while I'm a defender.)\nWhen you play me to a battlefield, you may move another unit you control here to your base.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-032",
+  "name": "Battle Preparations",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 2,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Reaction] (Play any time, even before spells and abilities resolve.)\n[Show Off] a gear. (As you play this, you may reveal a gear from hand or pick a friendly gear.)\nGive a unit +2 [Might] this turn. If you showed off, ready up to 2 runes.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-033",
+  "name": "Command: Attack",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "Choose one –\n• Move a friendly gear with [Deploy] to a battlefield.\n• Look at the top 5 cards of your Main Deck. You may reveal a gear from among them and draw it. Recycle the rest.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-034",
+  "name": "Hunker Down",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Reaction] (Play any time, even before spells and abilities resolve.)\nReady a friendly unit. It can't move this turn.\nDraw 1.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-035",
+  "name": "Invigorating Bloom",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play this, give a friendly unit +3 [Might] this turn.\nExhaust a friendly [Mighty] unit, [Tap]: Draw 1. (A unit is Mighty while it has 5+ [Might].)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-036",
+  "name": "Storm Raptor",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": [
+   "Freljord",
+   "Bird"
+  ],
+  "energy": 6,
+  "might": 6,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Deflect] (Opponents must pay [Rune] to choose me with a spell or ability.)\nWhen a stunned enemy unit dies here, draw 1.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-037",
+  "name": "Watchful Curator",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": [
+   "Piltover"
+  ],
+  "energy": 3,
+  "might": 4,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "Your gear have [Deflect]. (Opponents must pay [Rune] to choose each with a spell or ability.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-038",
+  "name": "Ahri, Confident",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Calm"
+  ],
+  "tags": [
+   "Ahri",
+   "Ionia"
+  ],
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Disarm] (When I attack, give an enemy unit here -1[Might] this turn.)\nWhen you reduce the Might of an enemy unit here by 1 or more, give me +1[Might] this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-039",
+  "name": "Ephemeral Ward",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 4,
+  "might": 0,
+  "power": 2,
+  "mightBonus": 0,
+  "description": "Your units have +2 [Might].\nWhen you play a unit, kill this.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-040",
+  "name": "Heartening Soul",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 7,
+  "might": 7,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "When you play me, ready a friendly legend.\nFriendly legends have \"[tap] : Give a unit +3 [might] this turn.\"",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-041",
+  "name": "Hush",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 2,
+  "mightBonus": 0,
+  "description": "[Reaction] (Play any time, even before spells and abilities resolve.)\nCounter a spell with Power cost [Rune] [Rune] or more.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-042",
+  "name": "Orianna, Exquisite",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Calm"
+  ],
+  "tags": [
+   "Orianna",
+   "Piltover"
+  ],
+  "energy": 3,
+  "might": 4,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Shield] (+1 [Might] while I'm a defender.)\nI don't deal combat damage unless there's a friendly gear here.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-043",
+  "name": "Riven, Broken Blade",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Calm"
+  ],
+  "tags": [
+   "Riven",
+   "Noxus"
+  ],
+  "energy": 4,
+  "might": 4,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When I become exhausted, choose one that hasn't been chosen this turn –\n• [Buff] me. (Give me a +1 [Might] buff if i don't have one.)\n• Spend my buff to [Stun] an enemy unit. (It doesn't deal combat damage this turn.)\n• Spend my buff to ready me.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-045",
+  "name": "K'Sante, Dauntless",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Calm"
+  ],
+  "tags": [
+   "K'Sante",
+   "Shurima"
+  ],
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Shield] (+1 [Might] while I'm a defender.)\nWhen I attack or defend, double the [Shield] of a unit you control here this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-046",
+  "name": "Resplendent Rostrum",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 8,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[tap]: Draw 1 and channel 1 rune exhausted.\nWhen this becomes exhausted, give a friendly unit +3 [might] this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-047",
+  "name": "Fanfare",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "The next three times you play a unit this turn, draw 1.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-048",
+  "name": "High Note",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Reaction] (Play at any time, even before spells and abilities resolve.)\nGive a unit -[Might] this turn equal to the number of exhausted units you control.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-049",
+  "name": "Industrious Mechsmith",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Zaun"
+  ],
+  "energy": 4,
+  "might": 1,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play me, play a 3 [Might] Mech unit token here.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-050",
+  "name": "Mysterious Chronomancer",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Shurima"
+  ],
+  "energy": 5,
+  "might": 4,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play me, [Predict 2]. (Look at the top 2 cards of your Main Deck. Recycle any of them and put the rest back in any order.)\n[Disarm 2] (When I attack, give an enemy unit here -2[Might] this turn.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-051",
+  "name": "Parallel Convergence",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": null,
+  "energy": 2,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "As an additional cost to play this, return a friendly unit to its owner's hand.\nDeal 5 to a unit at a battlefield.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-052",
+  "name": "Resource Extractor",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nAt the end of your turn, if you control this battlefield, play a Gold gear token exhausted. (It has \"[Reaction] Kill this, [Tap]: [Add] [Rune].\")",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-053",
+  "name": "Strigian Oracle",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Freljord",
+   "Bird"
+  ],
+  "energy": 2,
+  "might": 2,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When I become exhausted, [Predict]. (Look at the top card of your Main Deck. You may recycle it.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-054",
+  "name": "Trinket Peddler",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Bandle City",
+   "Yordle"
+  ],
+  "energy": 3,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Disarm] (When I attack, give an enemy unit here -1 [Might] this turn.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-055",
+  "name": "Clanging Sentry",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Piltover",
+   "Mech"
+  ],
+  "energy": 3,
+  "might": 2,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "Your Mechs have [Disarm]. (When each of us attacks, give an enemy unit there -1 [Might] this turn.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-056",
+  "name": "Improvised Projectile",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Action] (Play on your turn or in showdowns.)\nChoose a friendly gear. Deal damage equal to its Energy cost to a unit at a battlefield.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-057",
+  "name": "Piltovan Guidebot",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Piltover",
+   "Mech"
+  ],
+  "energy": 4,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play a card, you may have my base Might become equal to that card's Energy cost this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-058",
+  "name": "Riptide Mage",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Bilgewater"
+  ],
+  "energy": 4,
+  "might": 3,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Accelerate] (You may pay  as an additional cost to have me enter ready.)\nWhen you play me, give an enemy unit -3 [Might] this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-059",
+  "name": "Supernova",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": null,
+  "energy": 9,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "Deal 10 to a unit. Draw 2.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-060",
+  "name": "The Empyrean",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Ionia",
+   "Dragon"
+  ],
+  "energy": 8,
+  "might": 8,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Show Off] a card. (As you play me, you may reveal a card from your hand or pick another friendly one.)\nWhen you play me, if you showed off a card, [Predict] equal to its Power cost, then draw 2. (Look at that many cards from your Main Deck. Recycle any of them and put the rest back in any order.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-061",
+  "name": "Ekko, Ingenious",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Ekko",
+   "Zaun"
+  ],
+  "energy": 3,
+  "might": 4,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "As an additional cost to play me, return a friendly unit to its owner's hand.\n[Ganking] (I can move from battlefield to battlefield.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-062",
+  "name": "Gravity Field",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": null,
+  "energy": 5,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds where, kill this.)\nOpponents must pay [1] [Rune] to move one or more units to this battlefield.\n[Deathknell] Draw 1. (When I die, get the effect.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-063",
+  "name": "Kai'Sa, Rebel",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Kai'Sa",
+   "The Void"
+  ],
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Disarm] (When I attack, give an enemy unit here -1[Might] this turn.)\nWhile I'm in a showdown, your spells have [Reaction]. (Play them any time, even before spells and abilities resolve.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-064",
+  "name": "Scrutinizing Scope",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": null,
+  "energy": 2,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[1], [Tap]: Choose an opponent. They guess a card type. Reveal the top card of your Main Deck. If it has that type, recycle it. Otherwise, draw it. (Unit, gear and spell are types.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-065",
+  "name": "Seraphine, Inspiring",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Seraphine",
+   "Piltover"
+  ],
+  "energy": 4,
+  "might": 3,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Disarm 2] (When I attack, give an enemy unit here -2 [Might] this turn.)\nOnce each turn, when you exhaust three or more friendly units at the same time, you may draw 1.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-066",
+  "name": "Spirit of the Forge",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Freljord",
+   "Spirit"
+  ],
+  "energy": 6,
+  "might": 4,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "You may return a friendly gear to its owner's hand as an additional cost to play me.\nWhen you play me, if you paid the additional cost, ready me and give me +[Might] this turn equal to the Energy cost of the gear you returned.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-067",
+  "name": "Clocktower Guardian",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Shurima"
+  ],
+  "energy": 8,
+  "might": 8,
+  "power": 2,
+  "mightBonus": 0,
+  "description": "When you play me or when I hold, [Predict 3].\n[Deathknell] Banish the top card of your Main Deck. You may play it, ignoring its Energy cost.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-068",
+  "name": "Orianna, Mechanical Marvel",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Orianna",
+   "Piltover"
+  ],
+  "energy": 5,
+  "might": 5,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "Once each turn, while I'm at a battlefield, you may pay [1] [Rune] ;ess to play a gear.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-069",
+  "name": "Zero Point Inflection",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Mind"
+  ],
+  "tags": null,
+  "energy": 9,
+  "might": 0,
+  "power": 2,
+  "mightBonus": 0,
+  "description": "When you play a card, draw 2.\nWhen you draw 1 or more cards with 9 or more other cards in your hand, discard your hand, kill this, and choose an opponent. \nThey score 1 point.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-070",
+  "name": "Hold 'Em",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[action] (Play on your turn or in showdowns.)\nThis costs [2] less if you've played a unit or gear to a battlefield this turn.\nGive a unit +3 [might] this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-071",
+  "name": "Nazuman Ntofo",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Equipment"
+  ],
+  "energy": 1,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[equip 1] ([1] : Attach this to a unit you control.)",
+  "effect": "[SHield 2] (+2 while I'm the defender.)",
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-072",
+  "name": "Overloaded Traveler",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Bandle City",
+   "Yordle"
+  ],
+  "energy": 2,
+  "might": 2,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "While there's a friendly gear with [Deploy] at my battlefield, I have +1 [Might].",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-073",
+  "name": "Pillaged Armory",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this or when you conquer here, \n[Buff] a friendly unit. (Give it a +1[Might] buff if it doesn't have one.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-074",
+  "name": "Raving Witness",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Freljord"
+  ],
+  "energy": 3,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When I move, reveal the top card of your Main Deck. If it's [Mighty], draw it. Otherwise, recycle it. (A unit is Mighty while it has 5+ [Might].",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-075",
+  "name": "Skystrike Squadron",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Demacia",
+   "Elite",
+   "Bird"
+  ],
+  "energy": 5,
+  "might": 4,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "You may return a friendly gear to its owner's hand as an additional cost to play me. If you do, I cost [2] less.\n[Deflect] (Opponents must pay [Rune] to choose me with a spell or ability.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-076",
+  "name": "Sneaky Zeebles",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Mount Targon"
+  ],
+  "energy": 2,
+  "might": 1,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When I conquer, [Add] [Rune]. (Abilities that add resources can't be reacted to.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-077",
+  "name": "Wrath of the Freljord",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Freljord",
+   "Spirit"
+  ],
+  "energy": 9,
+  "might": 7,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "I enter ready.\n[Shield 3] (+3 [Might] while I'm a defender.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-078",
+  "name": "Armored Tusker",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Noxus"
+  ],
+  "energy": 6,
+  "might": 4,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Shield 3] (+3 [Might] while I'm a defender.)\n[Tank] (I must be assigned combat damage first.)\nWhen I move, you may deal damage equal to my [Shield] to a unit at a battlefield.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-079",
+  "name": "Avalanche",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": null,
+  "energy": 5,
+  "might": 0,
+  "power": 2,
+  "mightBonus": 0,
+  "description": "Deal 3 to all units in bases.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-080",
+  "name": "Bloodscent Swarm",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Shurima"
+  ],
+  "energy": 8,
+  "might": 8,
+  "power": 2,
+  "mightBonus": 0,
+  "description": "I cost [2] less for each battlefield you've conquered this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-081",
+  "name": "Elnuk Herd",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Freljord"
+  ],
+  "energy": 6,
+  "might": 5,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "𝗖𝗮𝗿𝗱 𝗘𝗿𝗿𝗮𝘁𝗮 𝗧𝗲𝘅𝘁 – 𝗙𝗿𝗼𝗺 𝗥𝗮𝗱𝗶𝗮𝗻𝗰𝗲 𝗖𝗮𝗿𝗱 𝗘𝗿𝗿𝗮𝘁𝗮:\n[Hidden] (Hide now for [Rune] to react with later for [0].)\n\nWhen you play me, give a friendly unit +3 [Might] this turn, then recycle me if I was played from face down.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-082",
+  "name": "Primordial Roar",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": null,
+  "energy": 4,
+  "might": 0,
+  "power": 2,
+  "mightBonus": 0,
+  "description": "[Show Off] a unit (As you play this, you may reveal a unit from your hand or pick a friendly unit.)\nIf you showed off a unit, deal damage equal to that unit's Might to a unit.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-083",
+  "name": "Stalwart Goatherd",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Mount Targon"
+  ],
+  "energy": 4,
+  "might": 2,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Shield 2] (+2 [Might] while I'm a defender.)\nWhen you play me, you may kill a gear with Energy cost [4] or less.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-084",
+  "name": "Cataclysm",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": null,
+  "energy": 4,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "Opponents can't play spells this turn.\nMove a friendly unit to an occupied enemy battlefield.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-085",
+  "name": "Graves, Blasting Through",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Graves",
+   "Bilgewater"
+  ],
+  "energy": 5,
+  "might": 4,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "When I attack or defend, deal damage equal to my Might to all enemy units here.\nI don't deal combat damage.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-086",
+  "name": "K'Sante, Courageous",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "K'Sante",
+   "Shurima"
+  ],
+  "energy": 5,
+  "might": 4,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Accelerate] (You may pay [1] [Body] as an additional cost to have me enter ready.)\n[Shield 2] (+2 [Might] while I'm a defender.)\nWhen I hold, channel 1 rune.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-087",
+  "name": "Portable Portal",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": null,
+  "energy": 2,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, you may pay [Body] to ready a unit here.\nFriendly units here have [Ganking]. (They can move from battlefield to battlefield.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-088",
+  "name": "Staunch Survivor",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Freljord"
+  ],
+  "energy": 2,
+  "might": 2,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Assault 2], [Shield 2] (+2[Might] while I'm an attacker or defender.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-089",
+  "name": "Titanic Shrine",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play a unit with Might greater than each other unit on the board, exhaust me to draw 1.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-090",
+  "name": "Evelynn, Consuming",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Evelynn",
+   "Demon"
+  ],
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Ambush] (You may play me as a [Reaction] to a battlefield where you have units.)\nWhen you play a card from face down, ready me and give me +1[Might] this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-091",
+  "name": "Jarvan IV, Martial Paragon",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Jarvan IV",
+   "Demacia"
+  ],
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "Your gear with [Deploy] have [Action]. (They can be played on your turn or in showdowns.)\nWhen I conquer, if there is a friendly gear with [Deploy] here, channel 1 rune exhausted.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-092",
+  "name": "Seraphic Wyvern",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Mount Targon",
+   "Dragon"
+  ],
+  "energy": 7,
+  "might": 7,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "If you would channel runes, channel that many runes plus 1 exhausted rune instead.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-093",
+  "name": "Disposal Expert",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Bandle City",
+   "Yordle"
+  ],
+  "energy": 4,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "I enter ready if you control no other units.\n[Disarm 2] (When I attack, give an enemy unit here -2[Might] this turn.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-094",
+  "name": "Explosimian",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Zaun"
+  ],
+  "energy": 6,
+  "might": 6,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When I hold, play three Bomb gear tokens to a single battlefield. (They have [Deploy]. When each dies, deal 2 to an enemy there and kill your other Bombs there.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-095",
+  "name": "Momentary Companion",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Shadow Isles",
+   "Demon"
+  ],
+  "energy": 4,
+  "might": 4,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Hidden] (Hide now for [Rune] to react later for [0].)\nWhen you play me, if it's not your turn, give me [Temporary]. (Kill me at the start of my controller's Beginning Phase, before scoring.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-096",
+  "name": "Satchel Charge",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Action] (Play on your turn or in showdowns.)\nMove a friendly unit, then play a Bomb gear token to a battlefield. (it has [deploy]. When it dies, deal 2 to an enemy there and kill your other bombs there.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-097",
+  "name": "Siren of the Shallows",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": null,
+  "energy": 2,
+  "might": 1,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Disarm] (When I attack, give an enemy unit here -1 [Might] this turn.)\n[Ganking] (I can move from battlefield to battlefield.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-098",
+  "name": "Siren's Song",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": null,
+  "energy": 2,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Reaction] (Play any time, even before spells and abilities resolve.)\nMove an enemy unit that moved this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-099",
+  "name": "Suave Negotiator",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Bilgewater",
+   "Demon"
+  ],
+  "energy": 3,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play me, choose an opponent. You and that player each draw 1.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-100",
+  "name": "The Waters' Wage",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Hidden] (Hide now for [Rune] to react with later for [0].)\nPlay a Gold gear token exhausted. If it's your turn and you played this from face down, play three ready Gold gear tokens instead. (Gold tokens have \"[Reaction] Kill this,[Tap] : [Add] [Rune].\")",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-101",
+  "name": "An Offer You Can't Refuse",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": null,
+  "energy": 2,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Action] (Play on your turn or in showdowns.)\nKill a gear. Its controller plays a Gold gear token exhausted. (Gold has \"[Reaction] Kill this, [Tap]: [Add] [Rune].\")",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-102",
+  "name": "Demon Shade",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Hidden] (Hide now for [Rune] to react with later for [0].)\nChoose a friendly unit, then choose one –\n• Move it to an open battlefield.\n• Give it [Ganking] this turn if there are no open battlefields. (It can move from battlefield to battlefield.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-103",
+  "name": "Gutter Guardian",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Zaun"
+  ],
+  "energy": 3,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Hidden] (Hide now for [Rune] to react later for [0].)\n[Show Off] a card with [Hidden]. (As you play me, you may reveal such a card from your hand or pick another friendly one on the board.)\nWhen you play me, if you showed off, [Add] [Rune].",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-104",
+  "name": "Pitiless Stalker",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Shadow Isles",
+   "Cat"
+  ],
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Tap]: [Stun] an enemy unit. (It doesn't deal combat damage this turn.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-105",
+  "name": "Reckless Innovator",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Piltover"
+  ],
+  "energy": 3,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Accelerate] (You may pay [1] [Chaos] as an additional caost to have me enter ready.)\nWhen I become exhausted choose one –\n• Play a Gold gear token exhausted. (It has \"[Reaction] Kill this, [Tap]: [Add] [Rune]\")\n• Pay [Chaos] to draw 1.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-106",
+  "name": "The Good Stuff",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, discard 1, then draw 3.\nWhen you hold here, return this to its owner's hand.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-107",
+  "name": "Bedeviling Stranger",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Shadow Isles",
+   "Demon"
+  ],
+  "energy": 2,
+  "might": 2,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Hidden] (Hide now for [Rune] to react with later for [0].)\nWhen you play me, choose a battlefield. If there are 4 or more units there, you may return an enemy unit there to its owners hand.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-108",
+  "name": "Bushwhack Trap",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhile you or an ally control this battlefield, that player may hide an additional card here.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-109",
+  "name": "Evelynn, in Control",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Evelynn",
+   "Demon"
+  ],
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Disarm] (When I attack, give an enemy unit here -1 [might] this turn.)\nWhen I hold, if you control a facedown card here, score 1 point.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-110",
+  "name": "Lulu, Whimsical",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Lulu",
+   "Bandle City",
+   "Yordle"
+  ],
+  "energy": 3,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When I move, you may have another unit's base Might become 4 this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-111",
+  "name": "Mechanical Bandit",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": null,
+  "energy": 4,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "At the start of your Beginning Phase, each player reveals the top card of their Main Deck. If you revealed a card with the lowest energy cost, draw it. Recycle the rest.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-112",
+  "name": "Ziggs, Explosive",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Ziggs",
+   "Zaun",
+   "Yordle"
+  ],
+  "energy": 4,
+  "might": 4,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[1],[Tap]: Play a Bomb gear token to a battlefield. (It has [Deploy]. When it dies deal 2 to an enemy there and kill your other Bombs there.)\nWhen I defend, you may kill a friendly gear to give me +2[Might] this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-113",
+  "name": "Angler Wyrm",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Bilgewater",
+   "Dragon"
+  ],
+  "energy": 8,
+  "might": 8,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Deflect] (Opponents must pay [Rune] to choose me with a spell of ability.)\n[Tap]: Choose an opponent. They must move a unit they control to my battlefield.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-114",
+  "name": "Riven Deserter",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Riven",
+   "Noxus"
+  ],
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "When another friendly unit becomes exhausted, give me +1 [might] this turn.\nExhaust a friendly unit: Ready a unit. Use this ability only once per turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-115",
+  "name": "Transpositionist",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Bilgewater"
+  ],
+  "energy": 6,
+  "might": 4,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Chaos], [Tap]: Return a friendly unit to its owner's hand. You may play a unit with less Might than that unit had, ignoring its cost.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-116",
+  "name": "Concert Poster",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": null,
+  "energy": 1,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kills this.)\nWhen you play this or when you conquer here, you may pay [1] to play 1 [might] Recruit unit token to your base.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-117",
+  "name": "For Demacia!",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose a battlefield. Give friendly units here [shield 2] this turn. (+2 [might] while they're defenders.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-118",
+  "name": "Herald of the Emperor",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Shurima"
+  ],
+  "energy": 5,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play me, choose a friendly unit. Its base Might becomes 5 this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-119",
+  "name": "Hunting Dog",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Demacia",
+   "Dog"
+  ],
+  "energy": 3,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Deathknell] Play a 1 [Might] Bird unit token with [Deflect] to your base. (When I die, get the efefct. Opponents must pay [Rune] to choose a [Deflect] unit with a spell or ability.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-120",
+  "name": "Meticulous Restorationist",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Piltover"
+  ],
+  "energy": 2,
+  "might": 2,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play a card with Energy cost [7] or more, you may play me from your trash for [Rune].",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-121",
+  "name": "One-Two Punch",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Action] (Play on your turn or in showdowns.)\n[Buff] a friendly unit and [Stun] an enemy unit. (Give the friendly unit a +1 [Might] buff if it doesn't have one. The enemy unit doesn't deal combat damage this turn.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-122",
+  "name": "Party Crasher",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": null,
+  "energy": 9,
+  "might": 6,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "I cost [1] less for each exhausted unit you control.\n[Tank] (I must be assigned combat damage first.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-123",
+  "name": "Protector's Shield",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Equipment"
+  ],
+  "energy": 2,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 1,
+  "description": "[Quick-Draw] (This has [Reaction]. When you play it, attach it to a unit you control.)\n[Equip] [1] ([1]: Attach this to a unit you control.)",
+  "effect": "[Tank] (I must be assigned combat damage first.)",
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-124",
+  "name": "Burn Away",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": null,
+  "energy": 3,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "Banish a unit with 3 [Might] or less or a gear. [Burn 2]. (Put the top 2 cards of your Main Deck into your trash.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-125",
+  "name": "Dune Devourer",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "The Void"
+  ],
+  "energy": 7,
+  "might": 7,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "You may kill a friendly unit as an additional cost to play me. If you do, I cost [2] less.\n[Deflect] (Opponents must pay [Rune] to choose me with a spell or ability.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-126",
+  "name": "Mournful Spirit",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Shadow Isles",
+   "Spirit"
+  ],
+  "energy": 4,
+  "might": 1,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Deathknell] You may kill a unit or gear here. (When I die, get the effect.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-127",
+  "name": "Rousing Display",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": null,
+  "energy": 5,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Show Off] a card with Energy cost [7] or more. (As you play this, you may reveal such a card from your hand or pick a friendly one.)\nPlay two 1 [Might] Recruit unit tokens to your base. If you showed off, play four to your base instead.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-128",
+  "name": "Steadfast Outrider",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Demacia"
+  ],
+  "energy": 4,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Tank] (I must be assigned combat damage first.)\nWhile there are 2 or more other friendly units and/or gear at my battlefield, I have +2 [Might].",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-129",
+  "name": "Trifarian Captain",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Noxus",
+   "Trifarian"
+  ],
+  "energy": 2,
+  "might": 1,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play me, look at the top 4 cards of your Main Deck. You may reveal from among them a unit or gear with Energy cost no more than [3] and with Power cost no more than [Rune] and draw it. Recycle the rest.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-130",
+  "name": "Battlefield Armorer",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Demacia"
+  ],
+  "energy": 3,
+  "might": 3,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When a friendly gear at a battlefield does, you may pay [1] to return it to its owner's hand.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-131",
+  "name": "Demacian Illuminators",
+  "type": "Unit",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Demacia"
+  ],
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "When one or more friendly units die, [buff] a friendly unit. (Give it a +1[might] buff if it doesn't have one.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-132",
+  "name": "Heimerdinger, Academy Instructor",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Heimerdiner",
+   "Piltover",
+   "Yordle"
+  ],
+  "energy": 6,
+  "might": 5,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "If you would play a unit token to a lcoation while I'm at a battlefield, you may play a 3 [Might] Mech unit token to that same location instead.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-133",
+  "name": "Jarvan IV, Royal Heir",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Jarvan IV",
+   "Demacia"
+  ],
+  "energy": 7,
+  "might": 7,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Assault] (+1 [Might] while I'm an attacker.)\n[Tank] (I must be assigned combat damage first.)\nWhen I attack, you may move a unit you control to my battlefield.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-134",
+  "name": "Raucous Anthem",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": null,
+  "energy": 7,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "Ready your units and give them +3 [Might] this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-135",
+  "name": "Remember the Fallen",
+  "type": "Spell",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": null,
+  "energy": 8,
+  "might": 0,
+  "power": 2,
+  "mightBonus": 0,
+  "description": "Play up to 3 units and/or gear from your trash, each with Energy cost no more than [3] and Power cost no more than [Rune], ignoring their costs.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-136",
+  "name": "Dockside Lock-Up",
+  "type": "Gear",
+  "super": null,
+  "colors": [
+   "Order"
+  ],
+  "tags": null,
+  "energy": 6,
+  "might": 0,
+  "power": 2,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, banish a unit here.\nWhen you hold here, kill this to play the banished card, ignoring its cost. (Tokens aren't cards.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-137",
+  "name": "Mordekaiser, Dominating",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Mordekaiser",
+   "Noxus",
+   "Spirit"
+  ],
+  "energy": 9,
+  "might": 8,
+  "power": 2,
+  "mightBonus": 0,
+  "description": "When you play me or when I attack, you may discard 1 to kill a unit or gear.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-138",
+  "name": "Seraphine, Not Alone",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Seraphine",
+   "Piltover"
+  ],
+  "energy": 5,
+  "might": 1,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "𝐏𝐫𝐞𝐯𝐢𝐞𝐰 𝐂𝐚𝐫𝐝 – 𝐍𝐨𝐭 𝐋𝐞𝐠𝐚𝐥\nWhen you play me or when I become exhausted, play a 1[Might] Recruit unit token to your base.\nI have +1[Might] for each other exhausted unit you control.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-139",
+  "name": "Ekko, Boy Who Shattered Time",
+  "type": "Legend",
+  "super": null,
+  "colors": [
+   "Fury",
+   "Mind"
+  ],
+  "tags": [
+   "Ekko"
+  ],
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Empower] – [1], [Tap] (Use only if not Empowered.)\nDisempower me, [Tap]: Reduce the cost of the next unit you play this turn by [2] [Rune] and give it \"Kill me at end of turn.\"",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-140",
+  "name": "Chronobreak",
+  "type": "Spell",
+  "super": "Signature",
+  "colors": [
+   "Fury",
+   "Mind"
+  ],
+  "tags": [
+   "Ekko"
+  ],
+  "energy": 2,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "As an additional cost to play this, pay any amount of Power.\nBanish that many units you control, then for each, its owner plays that unit back to the same location or to their base, ignoring its cost. (You choose the order.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-141",
+  "name": "Ziggs, Hexplosives Expert",
+  "type": "Legend",
+  "super": null,
+  "colors": [
+   "Fury",
+   "Chaos"
+  ],
+  "tags": [
+   "Ziggs"
+  ],
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[1][Rune], [Tap]: Play a Bomb gear token to a battlefield.\n(It has [Deploy]. When it dies, deal 2 to an enemy there and kill your other Bombs there.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-142",
+  "name": "Hexplosive Minefield",
+  "type": "Spell",
+  "super": "Signature",
+  "colors": [
+   "Fury",
+   "Chaos"
+  ],
+  "tags": [
+   "Ziggs"
+  ],
+  "energy": 2,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Action] (Play on your turn or in showdowns.)\nKill any number of friendly Bomb tokens. At end of turn, play that many Bomb tokens to a single battlefield.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-143",
+  "name": "Mordekaiser, Iron Revenant",
+  "type": "Legend",
+  "super": null,
+  "colors": [
+   "Fury",
+   "Order"
+  ],
+  "tags": [
+   "Mordekaiser"
+  ],
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Reaction] Banish a unit or gear from your trash, [Tap]: [Add][Rune]. Spend this Power only to play units or gear. (Abilities that add resources can't be reacted to.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-144",
+  "name": "Realm of Death",
+  "type": "Spell",
+  "super": "Signature",
+  "colors": [
+   "Fury",
+   "Order"
+  ],
+  "tags": [
+   "Mordekaiser"
+  ],
+  "energy": 2,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "Give an enemy unit -2 [Might] this turn and a friendly unit +2 [Might] this turn. They deal damage equal to their Mights to each other.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-145",
+  "name": "Orianna, Lady of Clockwork",
+  "type": "Legend",
+  "super": null,
+  "colors": [
+   "Calm",
+   "Mind"
+  ],
+  "tags": [
+   "Orianna"
+  ],
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "At the start of your Main Phase, you may pay [1] to choose a friendly gear. \nIt becomes a unit gear with Might equal to its Energy cost until you choose another gear with me.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-146",
+  "name": "The Ball",
+  "type": "Gear",
+  "super": "Signature",
+  "colors": [
+   "Calm",
+   "Mind"
+  ],
+  "tags": [
+   "Orianna"
+  ],
+  "energy": 5,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\n[Ganking] (While this is a unit, it can move from battlefield to battlefield.)\nWhen you play or move this, choose one:\n- Draw 1.\n- Deal 2 to enemy units here.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-147",
+  "name": "K'Sante, Pride of Nazumah",
+  "type": "Legend",
+  "super": null,
+  "colors": [
+   "Body",
+   "Calm"
+  ],
+  "tags": [
+   "K'Sante"
+  ],
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[1], [Tap]: Give a friendly unit \"I have [Assault] equal to my [Shield]\" this turn.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-148",
+  "name": "Ntofo Strikes",
+  "type": "Spell",
+  "super": "Signature",
+  "colors": [
+   "Body",
+   "Calm"
+  ],
+  "tags": [
+   "K'Sante"
+  ],
+  "energy": 2,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Action] (Play on your turn or in showdowns.)\nGive a friendly unit [Shield 2] this turn, then deal damage equal to its [Shield] to an enemy unit. (A unit with Shield has a +1 [Might] for each instance of Shield while it's a defender.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-149",
+  "name": "Riven, The Exile",
+  "type": "Legend",
+  "super": null,
+  "colors": [
+   "Calm",
+   "Chaos"
+  ],
+  "tags": [
+   "Riven"
+  ],
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "Units you play to battlefields you control enter ready.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-150",
+  "name": "Blade of the Exile",
+  "type": "Gear",
+  "super": "Signature",
+  "colors": [
+   "Calm",
+   "Chaos"
+  ],
+  "tags": [
+   "Equipment",
+   "Riven"
+  ],
+  "energy": 3,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 3,
+  "description": "[Equip] – [Rune] or exhaust a friendly unit (Pay the cost: Attach this to a unit you control.)",
+  "effect": "[Ganking] (I can move from battlefield to battlefield.)",
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-151",
+  "name": "Seraphine, Starry-Eyed Songstress",
+  "type": "Legend",
+  "super": null,
+  "colors": [
+   "Order",
+   "Mind"
+  ],
+  "tags": [
+   "Seraphine"
+  ],
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "As an additional cost to play a spell, you may exhaust me and three friendly units to reduce the cost of the spell by [2].",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-152",
+  "name": "Encore",
+  "type": "Spell",
+  "super": "Signature",
+  "colors": [
+   "Order",
+   "Mind"
+  ],
+  "tags": [
+   "Seraphine"
+  ],
+  "energy": 3,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "Choose two -\n • Deal 2 to a unit.\n • Play two 1 [might] Recruit unit tokens.\n • Give up to two units each +1 [might] this turn.\n • Look at the top 2 cards of your Main Deck, draw 1 and recycle the other.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-153",
+  "name": "Evelynn, Agony's Embrace",
+  "type": "Legend",
+  "super": null,
+  "colors": [
+   "Body",
+   "Chaos"
+  ],
+  "tags": [
+   "Evelynn"
+  ],
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "Once each turn, when you play a card from face down, draw 1. Then, if it;s not your turn, discard 1.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-154",
+  "name": "Last Caress",
+  "type": "Spell",
+  "super": "Signature",
+  "colors": [
+   "Body",
+   "Chaos"
+  ],
+  "tags": [
+   "Evelynn"
+  ],
+  "energy": 2,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "𝗖𝗮𝗿𝗱 𝗘𝗿𝗿𝗮𝘁𝗮 𝗧𝗲𝘅𝘁 – 𝗙𝗿𝗼𝗺 𝗥𝗮𝗱𝗶𝗮𝗻𝗰𝗲 𝗖𝗮𝗿𝗱 𝗘𝗿𝗿𝗮𝘁𝗮:\n[Reaction] (Play any time, even before spells and abilities resolve.)\n\nThe next unit you play this turn, even from face down, can be played to any battlefield. When you play it, [Buff] it. (Give it a +1 [Might] buff if it doesn't have one.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-155",
+  "name": "Jarvan IV, Exemplar of Demacia",
+  "type": "Legend",
+  "super": null,
+  "colors": [
+   "Body",
+   "Order"
+  ],
+  "tags": [
+   "Jarvan IV"
+  ],
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you play a gear with [Deploy], you may exhaust me and pay [Rune] to move a friendly unit to that battlefield.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-156",
+  "name": "Demacian Standard",
+  "type": "Gear",
+  "super": "Signature",
+  "colors": [
+   "Body",
+   "Order"
+  ],
+  "tags": [
+   "Jarvan IV"
+  ],
+  "energy": 2,
+  "might": 0,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen one or more friendly units attack here, give one of them +2 [Might] this turn.\nWhen you hold here, you may return this to its owner's hand.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-157",
+  "name": "Bandle Scouts' Academy",
+  "type": "Battlefield",
+  "super": null,
+  "colors": [],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you hide a card here, play a Gold gear token exhausted. (It has \" [reaction] Kill this, [tap] : [add] [rune] \")",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-158",
+  "name": "Black Market",
+  "type": "Battlefield",
+  "super": null,
+  "colors": [],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Rune] [Rune]: Draw 1. Each player may use this ability once on their turn (even if they don't control this battlefield).",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-159",
+  "name": "Black Rose Sanctum",
+  "type": "Battlefield",
+  "super": null,
+  "colors": [],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "For each player, the first time each turn a non-token unit they control dies here, they play a 1 [Might] Recruit unit token to their base.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-160",
+  "name": "Cosmic Vista",
+  "type": "Battlefield",
+  "super": null,
+  "colors": [],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you hold here, if your Rune Deck is empty, you score 1 point.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-161",
+  "name": "Durand Memorial",
+  "type": "Battlefield",
+  "super": null,
+  "colors": [],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you defend here, choose a unit you control here. Give it [Tank] this combat. (It must be assigned combat damage first.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-162",
+  "name": "Firelights' Hideout",
+  "type": "Battlefield",
+  "super": null,
+  "colors": [],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you conquer here, the next unit you play this turn has [Accelerate]. (You may pay [1] and a Power of its Domain as an additional cost to have it enter ready.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-163",
+  "name": "Hunter's Circle",
+  "type": "Battlefield",
+  "super": null,
+  "colors": [],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "For each player, the first unit or gear they play here on their turn costs [1] less.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-164",
+  "name": "Packed Amphitheater",
+  "type": "Battlefield",
+  "super": null,
+  "colors": [],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "Champion units here have +1 [Might].",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-165",
+  "name": "Rakelstake",
+  "type": "Battlefield",
+  "super": null,
+  "colors": [],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "For each player, the first time they play a unit or gear here each turn, they [Predict]. (They look at the top card of their Main Deck. They may recycle it.)",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-166",
+  "name": "Ruined Monastery",
+  "type": "Battlefield",
+  "super": null,
+  "colors": [],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "When you conquer here, you may discard 1 and channel 1 rune exhausted.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-167",
+  "name": "Neeko, Blending In",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [],
+  "tags": [
+   "Neeko",
+   "Ixtal"
+  ],
+  "energy": 6,
+  "might": 4,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "𝗖𝗮𝗿𝗱 𝗘𝗿𝗿𝗮𝘁𝗮 𝗧𝗲𝘅𝘁 – 𝗙𝗿𝗼𝗺 𝗥𝗮𝗱𝗶𝗮𝗻𝗰𝗲 𝗖𝗮𝗿𝗱 𝗘𝗿𝗿𝗮𝘁𝗮:\n(Neutral cards can go in decks of any Domain.)\nIf Neeko is in your deck, choose up to 3 different legends in addition to your starting legend. (Different means none match names.)\nWhen you play me, choose one of those Legends and add it to your Legend Zone while I'm on the board.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-179",
+  "name": "Aphelios, Exalted",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Calm"
+  ],
+  "tags": [
+   "Aphelios",
+   "Mount Targon"
+  ],
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "When you attach an Equipment to me, choose one that hasn't been chosen this turn —\n- Ready 2 runes.\n- Channel 1 rune exhausted.\n- Buff a friendly unit.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-180",
+  "name": "Ezreal, Dashing",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Mind"
+  ],
+  "tags": [
+   "Ezreal",
+   "Piltover"
+  ],
+  "energy": 4,
+  "might": 3,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "When I attack or defend, deal damage equal to my Might to an enemy unit here.\nI don't deal combat damage.\n[Mind]: [ACTION] — Move me to your base.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-181",
+  "name": "Yone, Blademaster",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Body"
+  ],
+  "tags": [
+   "Yone",
+   "Ionia",
+   "Demon"
+  ],
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "𝗖𝗮𝗿𝗱 𝗘𝗿𝗿𝗮𝘁𝗮 𝗧𝗲𝘅𝘁 - 𝗙𝗿𝗼𝗺 𝗦𝗽𝗶𝗿𝗶𝘁𝗳𝗼𝗿𝗴𝗲𝗱 𝗖𝗮𝗿𝗱 𝗘𝗿𝗿𝗮𝘁𝗮:\n[Weaponmaster] (When you play me, you may [Equip] one of your Equipment to me for [Rune] less, even if it's already attached.)\nWhen I conquer a battlefield that was uncontrolled, deal damage equal to my Might to an enemy unit in a base.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-182",
+  "name": "Kayn, Unleashed",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Chaos"
+  ],
+  "tags": [
+   "Kayn",
+   "Ionia"
+  ],
+  "energy": 6,
+  "might": 6,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[GANKING] (I can move from battlefield to battlefield.)\nIf I have moved twice this turn, I don't take damage.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-183",
+  "name": "Sett, Kingpin",
+  "type": "Unit",
+  "super": "Champion",
+  "colors": [
+   "Order"
+  ],
+  "tags": [
+   "Sett",
+   "Ionia"
+  ],
+  "energy": 4,
+  "might": 5,
+  "power": 1,
+  "mightBonus": 0,
+  "description": "[TANK] (I must be assigned combat damage first.)\nI get +1 [Might] for each buffed friendly unit at my battlefield.",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-R01a",
+  "name": "Fury Rune",
+  "type": "Rune",
+  "super": "Basic",
+  "colors": [
+   "Fury"
+  ],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": null,
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-R02a",
+  "name": "Calm Rune",
+  "type": "Rune",
+  "super": "Basic",
+  "colors": [
+   "Calm"
+  ],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": null,
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-R03a",
+  "name": "Mind Rune",
+  "type": "Rune",
+  "super": "Basic",
+  "colors": [
+   "Mind"
+  ],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": null,
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-R04a",
+  "name": "Body Rune",
+  "type": "Rune",
+  "super": "Basic",
+  "colors": [
+   "Body"
+  ],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": null,
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-R05a",
+  "name": "Chaos Rune",
+  "type": "Rune",
+  "super": "Basic",
+  "colors": [
+   "Chaos"
+  ],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": null,
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-R06a",
+  "name": "Order Rune",
+  "type": "Rune",
+  "super": "Basic",
+  "colors": [
+   "Order"
+  ],
+  "tags": null,
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": ".",
+  "effect": null,
+  "attachText": null
+ },
+ {
+  "variantNumber": "RAD-T02",
+  "name": "Bomb",
+  "type": "Gear",
+  "super": "Token",
+  "colors": [],
+  "tags": [
+   "Bomb"
+  ],
+  "energy": 0,
+  "might": 0,
+  "power": 0,
+  "mightBonus": 0,
+  "description": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\n[Deathknell] Deal 2 to an enemy unit here and kill all other Bombs you control here.",
+  "effect": null,
+  "attachText": null
+ }
+]

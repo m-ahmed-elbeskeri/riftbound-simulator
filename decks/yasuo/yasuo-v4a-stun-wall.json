@@ -1,0 +1,32 @@
+{
+  "name": "Yasuo v4a Stun Wall",
+  "legend": "unforgiven",
+  "champion": "yasuo-remorseful",
+  "main": {
+    "yasuo-remorseful": 3,
+    "solari-shieldbearer": 3,
+    "sunlit-guardian": 3,
+    "taric-protector": 2,
+    "nami-headstrong": 2,
+    "eclipse-herald": 2,
+    "guardian-of-the-passage": 2,
+    "kog-maw-caustic": 2,
+    "windsinger": 3,
+    "defy": 3,
+    "discipline": 3,
+    "abandon": 2,
+    "not-so-fast": 2,
+    "last-breath": 3,
+    "gust": 2,
+    "zhonyas-hourglass": 3
+  },
+  "battlefields": [
+    "targons-peak",
+    "grove-of-the-god-willow",
+    "altar-to-unity"
+  ],
+  "runes": {
+    "calm": 8,
+    "chaos": 4
+  }
+}

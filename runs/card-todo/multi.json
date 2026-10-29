@@ -1,0 +1,379 @@
+[
+ {
+  "name": "Acceleration Gate",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-150/166",
+  "domain": [
+   "mind",
+   "body"
+  ],
+  "text": "Ready up to 4 units, gear, and/or runes.",
+  "energy": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Jayce"
+   ]
+  }
+ },
+ {
+  "name": "Curtain Call",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-182/219",
+  "domain": [
+   "fury",
+   "mind"
+  ],
+  "text": "[Repeat] — :rb_energy_1: / :rb_rune_rainbow: / :rb_energy_1::rb_rune_rainbow: (You may pay each additional cost to repeat this spell's effect.)\nChoose one you haven't already chosen —Draw 1.Deal 2 to a unit at a battlefield.Deal 3 to a unit at a base.Give a unit at a battlefield -4 :rb_might: this turn.",
+  "energy": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Jhin"
+   ]
+  }
+ },
+ {
+  "name": "Danger Zone",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-182/221",
+  "domain": [
+   "fury",
+   "mind"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\n[Repeat] :rb_energy_1::rb_rune_rainbow: (You may pay the additional cost to repeat this spell's effect.)\nGive your Mechs +1 :rb_might: this turn.",
+  "energy": 1,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Rumble"
+   ]
+  }
+ },
+ {
+  "name": "Decisive Strike",
+  "set": "OGS",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGS-024/024",
+  "domain": [
+   "body",
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nGive friendly units +2 :rb_might: this turn.",
+  "energy": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Garen"
+   ]
+  }
+ },
+ {
+  "name": "Dominus",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-142/166",
+  "domain": [
+   "fury",
+   "body"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nThis turn, double a unit's Might and give it &quot;:rb_rune_rainbow::rb_rune_rainbow:: Ready me.&quot;",
+  "energy": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Renekton"
+   ]
+  }
+ },
+ {
+  "name": "Final Spark",
+  "set": "OGS",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGS-022/024",
+  "domain": [
+   "mind",
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nDeal 8 to a unit.",
+  "energy": 8,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Lux"
+   ]
+  }
+ },
+ {
+  "name": "Hextech Gauntlets",
+  "set": "UNL",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "UNL-188/219",
+  "domain": [
+   "fury",
+   "order"
+  ],
+  "effect": "When I conquer, if you assigned 3 or more excess damage, draw 1.",
+  "mightBonus": 3,
+  "text": "[Equip] :rb_energy_3::rb_rune_rainbow:. This ability's Energy cost is reduced by the Might of the unit you choose. (Pay the cost: Attach this to a unit you control.)",
+  "energy": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Vi",
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Hostile Takeover",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-202/221",
+  "domain": [
+   "mind",
+   "order"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\nTake control of an enemy unit at a battlefield. Ready it. (Start a combat if other enemies are there. Otherwise, conquer.)\nLose control of that unit and recall it at end of turn. (Send it to base. This isn't a move.)",
+  "energy": 5,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Renata Glasc"
+   ]
+  }
+ },
+ {
+  "name": "Icathian Rain",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-248/298",
+  "domain": [
+   "fury",
+   "mind"
+  ],
+  "text": "Deal 2 to a unit.\nDeal 2 to a unit.\nDeal 2 to a unit.\nDeal 2 to a unit.\nDeal 2 to a unit.\nDeal 2 to a unit.",
+  "energy": 7,
+  "power": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Kai'Sa"
+   ]
+  }
+ },
+ {
+  "name": "Keeper's Verdict",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-204/219",
+  "domain": [
+   "body",
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nChoose an enemy unit at a battlefield. Its owner places it on the top or bottom of their Main Deck.",
+  "energy": 2,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Poppy"
+   ]
+  }
+ },
+ {
+  "name": "Noxian Guillotine",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-254/298",
+  "domain": [
+   "fury",
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nChoose a unit. Kill it the next time it takes damage this turn.\n[Legion] — Kill it now instead. (Get the effect if you've played another card this turn.)",
+  "energy": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Darius"
+   ]
+  }
+ },
+ {
+  "name": "Public Execution",
+  "set": "VEN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "VEN-154/166",
+  "domain": [
+   "body",
+   "order"
+  ],
+  "text": "Choose a friendly unit. Kill an enemy unit with less Might than it.\n[Flow] :rb_energy_5::rb_rune_rainbow::rb_rune_rainbow: (You may play this from your trash for its Flow cost. Then banish it.)",
+  "energy": 2,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ambessa"
+   ]
+  }
+ },
+ {
+  "name": "Relentless Pursuit",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-184/221",
+  "domain": [
+   "fury",
+   "body"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nMove a friendly unit. You may attach an Equipment with the same controller to it. This turn, that unit has &quot;When I conquer, you may move me to my base.&quot;",
+  "energy": 2,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Lucian"
+   ]
+  }
+ },
+ {
+  "name": "Riposte",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-206/221",
+  "domain": [
+   "body",
+   "order"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose a friendly unit and a spell. Counter that spell and give that unit +:rb_might: equal to that spell's Energy cost this turn.",
+  "energy": 2,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Fiora"
+   ]
+  }
+ },
+ {
+  "name": "Showstopper",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-270/298",
+  "domain": [
+   "body",
+   "order"
+  ],
+  "text": "Buff a friendly unit in your base, then move it to a battlefield. (If it doesn't have a buff, it gets a +1 :rb_might: buff.)",
+  "energy": 1,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Sett"
+   ]
+  }
+ },
+ {
+  "name": "Siphon Power",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-266/298",
+  "domain": [
+   "mind",
+   "order"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose a battlefield. Give friendly units there +1 :rb_might: this turn and enemy units there -1 :rb_might: this turn, to a minimum of 1 :rb_might:.",
+  "energy": 2,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Viktor"
+   ]
+  }
+ },
+ {
+  "name": "Stormbringer",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-250/298",
+  "domain": [
+   "fury",
+   "body"
+  ],
+  "text": "Choose a friendly unit in your base. Deal damage equal to its Might to all enemy units at a battlefield, then move your unit there.",
+  "energy": 6,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Volibear"
+   ]
+  }
+ },
+ {
+  "name": "Void Rush",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-188/221",
+  "domain": [
+   "fury",
+   "order"
+  ],
+  "text": "Reveal the top 2 cards of your Main Deck. You may play one of them, reducing its cost by :rb_energy_2:. Draw any you did not play this way.",
+  "energy": 2,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Rek'Sai"
+   ]
+  }
+ }
+]

@@ -1,0 +1,41 @@
+{
+  "name": "Unlimited Power! (Mel Deck) (piltoverarchive, zsquar3d)",
+  "legend": "souls-reflection",
+  "champion": "mel-newly-awakened",
+  "main": {
+    "mel-newly-awakened": 3,
+    "decree-of-insight": 1,
+    "questionable-tome": 2,
+    "falling-comet": 1,
+    "smoke-screen": 2,
+    "singularity": 1,
+    "retreat": 1,
+    "mel-defiant-soul": 2,
+    "apprentice-mage": 2,
+    "lunar-boon": 2,
+    "ahri-inquisitive": 2,
+    "mesmerize": 3,
+    "rebuttal": 3,
+    "applied-researchers": 2,
+    "stupefy": 2,
+    "thousand-tailed-watcher": 1,
+    "existential-dread": 2,
+    "tail-cloaked-matriarch": 1,
+    "covert-informant": 1,
+    "shadow-order-disciple": 1,
+    "kinkou-lifeblade": 1,
+    "ravenbloom-student": 2,
+    "star-crossed": 2
+  },
+  "battlefields": [
+    "risen-altar",
+    "threshold-of-the-gray",
+    "the-academy"
+  ],
+  "runes": {
+    "mind": 8,
+    "chaos": 4
+  },
+  "sideboard": {},
+  "source": "https://piltoverarchive.com/decks/view/8e2dabf7-d2d6-441d-ac27-e14d23673bfd"
+}

@@ -1,0 +1,548 @@
+[
+ {
+  "name": "Against the Odds",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-001/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nGive a friendly unit at a battlefield +2 :rb_might: this turn for each enemy unit there.",
+  "energy": 2
+ },
+ {
+  "name": "Angle Shot",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-011/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose a unit and an Equipment with the same controller. Attach that Equipment to that unit or detach that Equipment from that unit. Draw 1.",
+  "energy": 2
+ },
+ {
+  "name": "Armed Assailant",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-002/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_fury: as an additional cost to have me enter ready.)\n[Weaponmaster] (When you play me, you may [Equip] one of your Equipment to me for :rb_rune_rainbow: less, even if it's already attached.)",
+  "energy": 6,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Assembly Rig",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-019/221",
+  "domain": [
+   "fury"
+  ],
+  "text": ":rb_energy_1::rb_rune_fury:, Recycle a unit from your trash, :rb_exhaust:: Play a 3 :rb_might: Mech unit token to your base.",
+  "energy": 4
+ },
+ {
+  "name": "Battering Ram",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-012/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "I cost :rb_energy_1: less for each card you've played this turn, to a minimum of :rb_energy_1:.",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Trifarian",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Blast Corps Cadet",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-013/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "You may pay :rb_energy_1::rb_rune_fury: as an additional cost to play me.\nWhen you play me, if you paid the additional cost, deal 2 to a unit at a battlefield.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Blood Rush",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-003/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\n[Repeat] :rb_energy_1: (You may pay the additional cost to repeat this spell's effect.)\nGive a unit [Assault 2]. (+2 :rb_might: while it's an attacker.)",
+  "energy": 1
+ },
+ {
+  "name": "Bushwhack",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-004/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\nFriendly units enter ready this turn. Play a Gold gear token exhausted.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Detonate",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-005/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "Kill a gear. Its controller draws 2.",
+  "energy": 1,
+  "power": 1
+ },
+ {
+  "name": "Dunebreaker",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-027/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "If you have two or fewer cards in your hand, I enter ready.\nWhen I hold, draw 2.",
+  "energy": 7,
+  "might": 7,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "The Void"
+   ]
+  }
+ },
+ {
+  "name": "Eager Drakehound",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-006/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "I enter ready.",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dog",
+    "Dragon",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Gem Jammer",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-007/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you play me, give a unit [Ganking] this turn. (It can move from battlefield to battlefield.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mech",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Lucian, Gunslinger",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-028/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Assault] (+1 :rb_might: while I'm an attacker.)\nWhen I attack, deal damage equal to my [Assault] to an enemy unit here.",
+  "energy": 3,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Lucian",
+    "Demacia",
+    "Sentinel"
+   ]
+  }
+ },
+ {
+  "name": "Minotaur Reckoner",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-014/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "Units can't move to base.",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Perched Grimwyrm",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-015/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "Play me only to a battlefield you conquered this turn. (You can't play me anywhere else.)",
+  "energy": 4,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon",
+    "Shadow Isles"
+   ]
+  }
+ },
+ {
+  "name": "Piercing Light",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-023/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Repeat] :rb_energy_2::rb_rune_fury: (You may pay the additional cost to repeat this spell's effect.)\nDeal 2 to a unit at a battlefield, then deal 2 to up to one other unit.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Recurve Bow",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-016/221",
+  "domain": [
+   "fury"
+  ],
+  "effect": "When I attack or defend, deal 2 to an enemy unit here.",
+  "mightBonus": 0,
+  "text": "[Equip] :rb_rune_fury: (:rb_rune_fury:: Attach this to a unit you control.)",
+  "energy": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Rek'Sai, Breacher",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-029/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_fury: as an additional cost to have me enter ready.)\n[Assault] (+1 :rb_might: while I'm an attacker.)\nFriendly units played from anywhere other than a player's hand have [Accelerate].",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Rek'Sai",
+    "The Void"
+   ]
+  }
+ },
+ {
+  "name": "Rell, Magnetic",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-024/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Tank] (I must be assigned combat damage first.)\nWhen I attack, you may play an Equipment with Energy cost no more than :rb_energy_2:, ignoring its cost, and attach it to me.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Rell",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Rengar, Pouncing",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-025/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve, including to a battlefield you control.)\n[Assault 2] (+2 :rb_might: while I'm an attacker.)\nI can be played to a battlefield you're attacking.",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Cat",
+    "Rengar",
+    "Ixtal"
+   ]
+  }
+ },
+ {
+  "name": "Rumble, Hotheaded",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-026/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "Your Mechs each have [Assault]. (+1 :rb_might: while we're attackers.)\nWhen I conquer, you may recycle another friendly unit to play a Mech from your trash. Reduce its Energy cost by the Might of the unit you recycled.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mech",
+    "Yordle",
+    "Rumble",
+    "Bandle City"
+   ]
+  }
+ },
+ {
+  "name": "Seal of Rage",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-222/221",
+  "domain": [
+   "fury"
+  ],
+  "text": ":rb_exhaust:: [Reaction] — [Add] :rb_rune_fury:. (Abilities that add resources can't be reacted to.)",
+  "energy": 0,
+  "power": 1
+ },
+ {
+  "name": "Sentinel Adept",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-008/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Weaponmaster] (When you play me, you may [Equip] one of your Equipment to me for :rb_rune_rainbow: less, even if it's already attached.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shadow Isles",
+    "Sentinel"
+   ]
+  }
+ },
+ {
+  "name": "Serrated Dirk",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-009/221",
+  "domain": [
+   "fury"
+  ],
+  "effect": "[Assault 2] (+2 :rb_might: while I'm an attacker.)",
+  "mightBonus": 0,
+  "text": "[Equip] :rb_rune_fury: (:rb_rune_fury:: Attach this to a unit you control.)",
+  "energy": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Skyfall of Areion",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-030/221",
+  "domain": [
+   "fury"
+  ],
+  "effect": "My hold effects are also conquer effects, and vice versa.",
+  "mightBonus": 2,
+  "text": "[Equip] :rb_energy_1::rb_rune_fury: (:rb_energy_1::rb_rune_fury:: Attach this to a unit you control.)",
+  "energy": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Sudden Storm",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-017/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\n[Action] (Play on your turn or in showdowns.)\nDeal 2 to a unit at a battlefield. If it's attacking, deal 4 to it instead.",
+  "energy": 3
+ },
+ {
+  "name": "Vayne, Hunter",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-223*/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Assault 3] (+3 :rb_might: while I'm an attacker.)\nIf an opponent controls a battlefield, I enter ready.\nWhen I conquer, you may pay :rb_energy_1: to return me to my owner's hand.",
+  "energy": 4,
+  "might": 2,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Vayne",
+    "Demacia",
+    "Sentinel"
+   ]
+  }
+ },
+ {
+  "name": "Void Drone",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-010/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "I cost :rb_energy_2: less to play from anywhere other than your hand.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "The Void"
+   ]
+  }
+ },
+ {
+  "name": "Void Hatchling",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-018/221",
+  "domain": [
+   "fury"
+  ],
+  "text": "If you would reveal cards from a deck, look at the top card first. You may recycle it. Then reveal those cards.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "The Void"
+   ]
+  }
+ }
+]

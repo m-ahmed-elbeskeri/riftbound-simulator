@@ -1,0 +1,43 @@
+{
+  "name": "Miss Fortune - F**K AURORA (piltoverarchive, kiarav76)",
+  "legend": "bounty-hunter",
+  "champion": "miss-fortune-buccaneer",
+  "main": {
+    "miss-fortune-buccaneer": 1,
+    "grim-resolve": 3,
+    "first-mate": 3,
+    "punch-first": 2,
+    "ride-the-wind": 2,
+    "treasure-hunter": 3,
+    "rengar-trophy-hunter": 3,
+    "khazix": 2,
+    "nidalee": 3,
+    "rebuke": 2,
+    "fizz-trickster": 2,
+    "rampage": 3,
+    "irresistible-faefolk": 3,
+    "spirit-wheel": 3,
+    "sabotage": 2,
+    "onslaught": 1,
+    "flash": 1,
+    "spoils-of-war": 1
+  },
+  "battlefields": [
+    "targons-peak",
+    "the-candlelit-sanctum",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "lucian-merciless": 3,
+    "acceptable-losses": 2,
+    "downwell": 1,
+    "decree-of-strength": 1,
+    "ruin-runner": 1,
+    "repulse": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/92dfa7e6-54b6-4c13-8278-25097cdfdf39"
+}

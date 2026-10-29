@@ -1,0 +1,20 @@
+/** Abilities `tests/mind-ven.test.ts` fires, in coverage.test.ts's Name#index form. */
+export const LEDGER: readonly string[] = [
+  "Ahri, Inquisitive#0",
+  "Bottled Constellation#0",
+  "Clairvoyance#0",
+  "Cloud Drake#0",
+  "Decree of Insight#1",
+  "Hextech Formula#1",
+  "Iterative Design#1",
+  "Jayce, Brilliant Inventor#0",
+  "Jayce, Brilliant Inventor#1",
+  "Jayce, Man of Progress#0",
+  "Mesmerize#0",
+  "Nasus, Guardian of Knowledge#0",
+  "Patched Porobot#0",
+  "Questionable Tome#1",
+  "Shock Blast#1",
+  "Sky Cruiser#0",
+  "Swain, Visionary#0",
+];

@@ -1,0 +1,41 @@
+{
+  "name": "(Best of Jax Hartford) Protect the Stellacorn (piltoverarchive, Edward Jones)",
+  "legend": "grandmaster-at-arms",
+  "champion": "jax-unmatched",
+  "main": {
+    "jax-unmatched": 1,
+    "defy": 3,
+    "discipline": 3,
+    "challenge": 3,
+    "first-mate": 3,
+    "brutalizer": 3,
+    "stellacorn-herder": 3,
+    "guardian-angel": 3,
+    "punch-first": 1,
+    "counter-strike": 3,
+    "ruin-runner": 1,
+    "dorans-blade": 2,
+    "rengar-trophy-hunter": 2,
+    "scuttle-crab": 2,
+    "en-garde": 2,
+    "lonely-poro": 3,
+    "lucian-merciless": 2
+  },
+  "battlefields": [
+    "sunken-temple",
+    "ornns-forge",
+    "targons-peak"
+  ],
+  "runes": {
+    "calm": 6,
+    "body": 6
+  },
+  "sideboard": {
+    "ruin-runner": 1,
+    "akshan-mischievous": 2,
+    "not-so-fast": 2,
+    "sabotage": 2,
+    "irelia-fervent": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/9434ddc4-8b72-4872-afdb-b543546f0ab1"
+}

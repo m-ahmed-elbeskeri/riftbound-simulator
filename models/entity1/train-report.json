@@ -1,0 +1,1 @@
+{"value": {"logLoss": 0.3631111850081037, "accuracy": 0.9459728206827975, "seconds": 54.5}, "policy": {"crossEntropy": 1.2020761676447762, "agreement": 0.6001708671507903, "seconds": 136.7}}

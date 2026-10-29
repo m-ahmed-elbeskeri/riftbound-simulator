@@ -1,0 +1,26 @@
+{
+  "name": "Yasuo v5 Stun Herald",
+  "legend": "unforgiven",
+  "champion": "yasuo-remorseful",
+  "main": {
+    "yasuo-remorseful": 2,
+    "eclipse-herald": 3,
+    "nami-headstrong": 3,
+    "solari-shieldbearer": 3,
+    "taric-protector": 2,
+    "windsinger": 3,
+    "kog-maw-caustic": 2,
+    "sunlit-guardian": 2,
+    "trevor-snoozebottom": 2,
+    "wielder-of-water": 2,
+    "abandon": 3,
+    "defy": 3,
+    "not-so-fast": 2,
+    "gust": 3,
+    "discipline": 2,
+    "last-breath": 2,
+    "zhonyas-hourglass": 1
+  },
+  "battlefields": ["targons-peak", "grove-of-the-god-willow", "altar-to-unity"],
+  "runes": { "calm": 8, "chaos": 4 }
+}

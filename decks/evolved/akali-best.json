@@ -1,0 +1,33 @@
+{
+  "name": "Rogue Assassin (evolved 2026-09-27)",
+  "legend": "rogue-assassin",
+  "champion": "akali-deadly-weapon",
+  "main": {
+    "akali-deadly-weapon": 3,
+    "falling-star": 2,
+    "long-sword": 3,
+    "astral-heron": 3,
+    "nasus-ascended": 2,
+    "block": 2,
+    "jhin-murderous-artist": 3,
+    "shuriken-flip": 3,
+    "discipline": 3,
+    "perfect-execution": 1,
+    "zhonyas-hourglass": 3,
+    "scuttle-crab": 3,
+    "back-off": 2,
+    "ferrous-forerunner": 1,
+    "akali-silent": 2,
+    "stellacorn-herder": 3,
+    "defy": 1
+  },
+  "battlefields": [
+    "emperors-dais",
+    "star-spring",
+    "targons-peak"
+  ],
+  "runes": {
+    "calm": 5,
+    "fury": 7
+  }
+}

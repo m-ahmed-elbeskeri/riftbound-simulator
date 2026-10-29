@@ -1,0 +1,134 @@
+{
+  "wuju-bladesman": {
+    "wuju-bladesman": {
+      "grove-of-the-god-willow": {
+        "w": 71,
+        "n": 144
+      },
+      "emperors-dais": {
+        "w": 67,
+        "n": 144
+      },
+      "star-spring": {
+        "w": 78,
+        "n": 144
+      }
+    },
+    "gloomist": {
+      "grove-of-the-god-willow": {
+        "w": 80,
+        "n": 144
+      },
+      "emperors-dais": {
+        "w": 59,
+        "n": 144
+      },
+      "star-spring": {
+        "w": 86,
+        "n": 144
+      }
+    },
+    "heart-of-the-tempest": {
+      "grove-of-the-god-willow": {
+        "w": 103,
+        "n": 144
+      },
+      "emperors-dais": {
+        "w": 99,
+        "n": 144
+      },
+      "star-spring": {
+        "w": 108,
+        "n": 144
+      }
+    }
+  },
+  "gloomist": {
+    "wuju-bladesman": {
+      "targons-peak": {
+        "w": 74,
+        "n": 144
+      },
+      "abandoned-hall": {
+        "w": 67,
+        "n": 144
+      },
+      "threshold-of-the-gray": {
+        "w": 66,
+        "n": 144
+      }
+    },
+    "gloomist": {
+      "targons-peak": {
+        "w": 76,
+        "n": 144
+      },
+      "abandoned-hall": {
+        "w": 70,
+        "n": 144
+      },
+      "threshold-of-the-gray": {
+        "w": 70,
+        "n": 144
+      }
+    },
+    "heart-of-the-tempest": {
+      "targons-peak": {
+        "w": 100,
+        "n": 144
+      },
+      "abandoned-hall": {
+        "w": 101,
+        "n": 144
+      },
+      "threshold-of-the-gray": {
+        "w": 97,
+        "n": 144
+      }
+    }
+  },
+  "heart-of-the-tempest": {
+    "wuju-bladesman": {
+      "zaun-warrens": {
+        "w": 43,
+        "n": 144
+      },
+      "minefield": {
+        "w": 44,
+        "n": 144
+      },
+      "shadow-temple": {
+        "w": 35,
+        "n": 144
+      }
+    },
+    "gloomist": {
+      "zaun-warrens": {
+        "w": 51,
+        "n": 144
+      },
+      "minefield": {
+        "w": 47,
+        "n": 144
+      },
+      "shadow-temple": {
+        "w": 36,
+        "n": 144
+      }
+    },
+    "heart-of-the-tempest": {
+      "zaun-warrens": {
+        "w": 74,
+        "n": 144
+      },
+      "minefield": {
+        "w": 67,
+        "n": 144
+      },
+      "shadow-temple": {
+        "w": 75,
+        "n": 144
+      }
+    }
+  }
+}

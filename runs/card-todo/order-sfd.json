@@ -1,0 +1,570 @@
+[
+ {
+  "name": "Altar of Memories",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-169/221",
+  "domain": [
+   "order"
+  ],
+  "text": "When a friendly unit dies, you may exhaust me to draw 1, then put a card from your hand on the top or bottom of your Main Deck.",
+  "energy": 2
+ },
+ {
+  "name": "Azir, Sovereign",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-177a/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_order: as an additional cost to have me enter ready.)\nWhen I attack, you may move any number of your token units to this battlefield.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bird",
+    "Azir",
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "B.F. Sword",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-161/221",
+  "domain": [
+   "order"
+  ],
+  "mightBonus": 3,
+  "text": "[Equip] :rb_rune_order: (:rb_rune_order:: Attach this to a unit you control.)",
+  "energy": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Blade of the Ruined King",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-178/221",
+  "domain": [
+   "order"
+  ],
+  "mightBonus": 4,
+  "text": "[Equip] — :rb_rune_order:, Kill a friendly unit (Pay the cost: Attach this to a unit you control.)",
+  "energy": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Blood Money",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-162/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nKill a unit at a battlefield with 2 :rb_might: or less. If it was an enemy unit, play a Gold gear token exhausted. If it was a friendly unit, play two Gold gear tokens exhausted.",
+  "energy": 2
+ },
+ {
+  "name": "Bonds of Strength",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-151/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\n[Repeat] :rb_energy_2: (You may pay the additional cost to repeat this spell's effect.)\nGive two friendly units each +1 :rb_might: this turn.",
+  "energy": 2
+ },
+ {
+  "name": "Corina Veraza",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-179/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_order: as an additional cost to have me enter ready.)\nWhen I move to a battlefield, play three 1 :rb_might: Recruit unit tokens here.",
+  "energy": 7,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Deathgrip",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-163/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nKill a friendly unit to give +:rb_might: equal to its Might to another friendly unit this turn. Draw 1.",
+  "energy": 2
+ },
+ {
+  "name": "Drag Under",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-164/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nI cost :rb_energy_2: less to play from anywhere other than your hand.\nKill a unit at a battlefield.",
+  "energy": 5,
+  "power": 1
+ },
+ {
+  "name": "Eminent Benefactor",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-152/221",
+  "domain": [
+   "order"
+  ],
+  "text": "When I hold, play two Gold gear tokens exhausted.",
+  "energy": 6,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Eye of the Herald",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-153/221",
+  "domain": [
+   "order"
+  ],
+  "effect": "When I move, play a 1 :rb_might: Recruit unit token here.",
+  "mightBonus": 0,
+  "text": "[Equip] :rb_rune_order: (:rb_rune_order:: Attach this to a unit you control.)",
+  "energy": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Fiora, Worthy",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-180/221",
+  "domain": [
+   "order"
+  ],
+  "text": "When a unit you control becomes [Mighty], you may pay :rb_rune_order: to ready it. (A unit is Mighty while it has 5+ :rb_might:.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Fiora",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Glasc Mixologist",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-165/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Deathknell] — You may play a unit with cost no more than :rb_energy_3: and no more than :rb_rune_rainbow: from your trash, ignoring its cost. (When I die, get the effect.)",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Guards!",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-154/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\nPlay a 2 :rb_might: Sand Soldier unit token. You may pay :rb_rune_order: to ready it.",
+  "energy": 3
+ },
+ {
+  "name": "Honest Broker",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-155/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Deathknell] — Play a Gold gear token exhausted. (When I die, get the effect.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Karma, Channeler",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-237*/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Vision] (When you play me, look at the top card of your Main Deck. You may recycle it.)\nWhen you recycle one or more cards, buff a friendly unit. (If it doesn't have a buff, it gets a +1 :rb_might: buff. Runes aren't cards.)",
+  "energy": 6,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Karma"
+   ]
+  }
+ },
+ {
+  "name": "Laurent Duelist",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-156/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Assault 2] (+2 :rb_might: while I'm an attacker.)",
+  "energy": 4,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Rally the Troops",
+  "set": "SFD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "SFD-166/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nWhen a friendly unit is played this turn, buff it. (If it doesn't have a buff, it gets a +1 :rb_might: buff.)\nDraw 1.",
+  "energy": 2
+ },
+ {
+  "name": "Renata Glasc, Industrialist",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-171a/221",
+  "domain": [
+   "order"
+  ],
+  "text": "Your tokens enter ready.",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Renata Glasc",
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Royal Guard",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-157/221",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, play a 2 :rb_might: Sand Soldier unit token here.",
+  "energy": 4,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Sacred Shears",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-172/221",
+  "domain": [
+   "order"
+  ],
+  "effect": "[Deathknell] — Draw 1. (When I die, get the effect.)",
+  "mightBonus": 1,
+  "text": "[Equip] :rb_rune_order: (:rb_rune_order:: Attach this to a unit you control.)",
+  "energy": 2,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Sandshifter",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-158/221",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, kill an enemy unit with 3 :rb_might: or less.",
+  "energy": 5,
+  "might": 6,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Soraka, Wanderer",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-239/221",
+  "domain": [
+   "order"
+  ],
+  "text": "I must be assigned combat damage last.\nIf another unit you control here would die, if it has less Might than me, instead heal it, exhaust it, and recall it. (Send it to base. This isn't a move.)",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Soraka",
+    "Mount Targon"
+   ]
+  }
+ },
+ {
+  "name": "Trove Golem",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-174/221",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, play four Gold gear tokens exhausted.",
+  "energy": 8,
+  "might": 9,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Trusty Ramhound",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-159/221",
+  "domain": [
+   "order"
+  ],
+  "text": "While you have another unit here, I have +1 :rb_might:.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dog",
+    "Elite",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Undertitan",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-175/221",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, give your other units +2 :rb_might: this turn.\nAs I'm revealed from your deck, [Add] :rb_energy_2:.",
+  "energy": 6,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "The Void"
+   ]
+  }
+ },
+ {
+  "name": "Unsung Hero",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-167/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Deathknell] — If I was [Mighty], draw 2. (When I die, get the effect. I'm Mighty while I have 5+ :rb_might:.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Elite",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Vanguard Armory",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-168/221",
+  "domain": [
+   "order"
+  ],
+  "text": ":rb_exhaust:: Play three 1 :rb_might: Recruit unit tokens. (You may play them to different locations.)",
+  "energy": 7,
+  "power": 1
+ },
+ {
+  "name": "Xin Zhao, Vigilant",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-176/221",
+  "domain": [
+   "order"
+  ],
+  "text": "[Tank] (I must be assigned combat damage first.)\nI enter ready if you have two or more other units in your base.",
+  "energy": 3,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia",
+    "Xin Zhao"
+   ]
+  }
+ },
+ {
+  "name": "Zaun Punk",
+  "set": "SFD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "SFD-160/221",
+  "domain": [
+   "order"
+  ],
+  "text": "You may kill a friendly gear as an additional cost to play me.\nWhen you play me, if you paid the additional cost, kill a gear.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Zaun"
+   ]
+  }
+ }
+]

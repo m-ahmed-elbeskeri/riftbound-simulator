@@ -1,0 +1,473 @@
+[
+ {
+  "name": "Amateur Demolitionist",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-001/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you play me, play a Bomb gear token to a battlefield. (It has [Deploy]. When it dies, deal 2 to an enemy there and kill your other Bombs there.)",
+  "energy": 2,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bandle City",
+    "Yordle"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Banner of Conquest",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-002/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nFriendly units here have [Assault]. (+1 :rb_might: while they're attackers.)",
+  "energy": 1,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Bilgewater Tracker",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-003/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you play me, deal 1 to each of up to 2 units.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Brawl",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-004/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nGive a unit [Assault] this turn equal to its Might. (+1 :rb_might: for each instance of Assault while it's an attacker.)",
+  "energy": 3,
+  "power": 1,
+  "rarity": "common"
+ },
+ {
+  "name": "Lingering Animus",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-005/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "I enter ready if a friendly unit or gear died this turn.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shadow Isles",
+    "Spirit"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Scorched Earth",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-006/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nDeal 5 damage split among units at a single battlefield.",
+  "energy": 4,
+  "power": 1,
+  "rarity": "common"
+ },
+ {
+  "name": "Rally for War",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-007/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "Choose an occupied enemy battlefield. Play three 1 :rb_might: Recruit unit tokens there.",
+  "energy": 3,
+  "power": 1,
+  "rarity": "common"
+ },
+ {
+  "name": "War Scout",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-008/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_fury: as an additional cost to have me enter ready.)\nWhen you play me, give a unit +2 :rb_might: this turn.",
+  "energy": 3,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Demacia",
+    "Yordle"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Antagonistic Apparatus",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-009/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "I enter ready.\nWhen you play me, play a ready 3 :rb_might: Mech unit token here.",
+  "energy": 6,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bandle City",
+    "Yordle",
+    "Mech"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Forbidden Technique",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-010/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "Ready a unit.\nWhen you play a card with Energy cost :rb_energy_7: or more, you may play this from your trash for :rb_energy_1::rb_rune_fury::rb_rune_fury:. Then banish this.",
+  "energy": 2,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Incorrigible Construct",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-011/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Show Off] a Mech. (As you play me, you may reveal a Mech from hand or pick another friendly Mech.)\nI enter ready if you showed off.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover",
+    "Mech"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Runeblade Anvil",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-012/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you play this or when this leaves the board, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card. (You still pay its costs.)\n:rb_energy_2::rb_rune_fury:, :rb_exhaust:: Kill this.",
+  "energy": 1,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Lost to the Sands",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-013/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nChoose one —\n- Deal 4 to a unit at a battlefield.\nKill a gear.",
+  "energy": 3,
+  "power": 1,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Shimmering Swimmer",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-014/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "You may kill a friendly unit or gear as an additional cost to play me.\nWhen you play me, if you paid the additional cost, deal 2 to a unit.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Akali, Brash",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-015/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "The first time I move each turn, [Add] :rb_energy_1::rb_rune_rainbow:.\nThe second time I move each turn, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card. (You still pay its costs.)",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Akali",
+    "Ionia"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Coalesced Energy",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-016/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "At the end of your turn, recycle all your runes, then channel 4 runes exhausted.",
+  "energy": 4,
+  "might": 4,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Detonation Amplifier",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-017/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, you may kill another friendly unit or gear to draw 1.\nFriendly [Deathknell] effects here trigger an additional time.",
+  "energy": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Drakehound Packmaster",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-018/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you play me, reveal the top card of each opponent's Main Deck. Choose one and banish it, then play it, ignoring its cost. Recycle the rest.",
+  "energy": 9,
+  "might": 9,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Firebrand Raider",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-019/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "I enter ready.\nWhen you play me, ready all enemy units.\nOther units enter ready.\nUnits don't ready during the Awaken Phase.",
+  "energy": 6,
+  "might": 6,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Mordekaiser, Twice Slain",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-020/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_fury: as an additional cost to have me enter ready.)\n[Assault 3] (+3 :rb_might: while I'm an attacker.)\nOnce each turn, if I would die, you may kill a friendly unit to heal me, exhaust me, and recall me instead.",
+  "energy": 7,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mordekaiser",
+    "Noxus",
+    "Spirit"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Ekko, Revolutionary",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-021/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "I enter ready.\n[Assault] (+1 :rb_might: while I'm an attacker.)\n[Action][&gt;] Discard 1, :rb_energy_1::rb_rune_fury:: Banish me, then play me to your base, ignoring my cost.",
+  "energy": 5,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ekko",
+    "Zaun"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Whirling Twirligig",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-022/167",
+  "domain": [
+   "fury"
+  ],
+  "text": ":rb_exhaust:: Play a Gold gear token exhausted. (It has \"[Reaction][&gt;] Kill this, :rb_exhaust:: [Add] :rb_rune_rainbow:.\")\nKill a friendly gear, :rb_exhaust:: Play a 1 :rb_might: Recruit unit token.\nKill a friendly unit, :rb_exhaust:: Play a 3 :rb_might: Mech unit token.",
+  "energy": 4,
+  "power": 1,
+  "rarity": "epic"
+ },
+ {
+  "name": "Ziggs, Short-Fused",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-023/167",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you play me, play a Bomb gear token to a battlefield. (It has [Deploy]. When it dies, deal 2 to an enemy there and kill your other Bombs there.)\nAbilities of friendly gear deal 1 Bonus Damage.",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ziggs",
+    "Zaun",
+    "Yordle"
+   ]
+  },
+  "rarity": "epic"
+ }
+]

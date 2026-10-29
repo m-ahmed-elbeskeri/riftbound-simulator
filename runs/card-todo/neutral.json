@@ -1,0 +1,691 @@
+[
+ {
+  "name": "Altar of Blood",
+  "set": "UNL",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "UNL-206/219",
+  "domain": [
+   "colorless"
+  ],
+  "text": "If a unit here would die during combat, its controller may pay :rb_rune_rainbow::rb_rune_rainbow::rb_rune_rainbow: to heal it, exhaust it, and recall it instead."
+ },
+ {
+  "name": "Aspirant's Climb",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-276/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Increase the points needed to win the game by 1."
+ },
+ {
+  "name": "Baron Pit",
+  "set": "UNL",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "UNL-T01",
+  "domain": [
+   "colorless"
+  ],
+  "text": "(You can't start the game with a token battlefield.)\nUnits can move here from anywhere."
+ },
+ {
+  "name": "Bird",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-T02",
+  "domain": [
+   "colorless"
+  ],
+  "text": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)",
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bird"
+   ]
+  }
+ },
+ {
+  "name": "Brush",
+  "set": "UNL",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "UNL-T03",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Bird, Cat, Dog, Poro, and Ivern units here have +1 :rb_might:.\nWhen you score here, you may replace this with the battlefield it replaced."
+ },
+ {
+  "name": "Buff",
+  "set": "UNL",
+  "cardType": [],
+  "publicCode": "UNL-T04",
+  "domain": [
+   "colorless"
+  ],
+  "text": "A unit may have no more than one buff at a time."
+ },
+ {
+  "name": "Dragon Roost",
+  "set": "VEN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "VEN-157/166",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Any player may pay :rb_rune_rainbow::rb_rune_rainbow: as an additional cost to play a Dragon. If they do, they play it to this battlefield."
+ },
+ {
+  "name": "Dusk Rose Lab",
+  "set": "UNL",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "UNL-209/219",
+  "domain": [
+   "colorless"
+  ],
+  "text": "At the start of your Beginning Phase, you may kill a unit you control here to draw 1. (This happens before scoring.)"
+ },
+ {
+  "name": "Forge of the Fluft",
+  "set": "SFD",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "SFD-208/221",
+  "domain": [
+   "colorless"
+  ],
+  "text": "While you control this battlefield, friendly legends have &quot;:rb_exhaust:: Attach an Equipment you control to a unit you control.&quot;"
+ },
+ {
+  "name": "Forgotten Library",
+  "set": "UNL",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "UNL-211/219",
+  "domain": [
+   "colorless"
+  ],
+  "text": "While you control this battlefield, when you play a spell, if you spent :rb_energy_4: or more, [Predict]. (Look at the top card of your Main Deck. You may recycle it.)"
+ },
+ {
+  "name": "Forgotten Monument",
+  "set": "SFD",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "SFD-209/221",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Players can't score here until their third turn."
+ },
+ {
+  "name": "Fortified Position",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-279/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you defend here, choose a unit. It gains [Shield 2] this combat. (+2 :rb_might: while it's a defender.)"
+ },
+ {
+  "name": "Frozen Fortress",
+  "set": "UNL",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "UNL-212/219",
+  "domain": [
+   "colorless"
+  ],
+  "text": "At the start of each player's Beginning Phase, deal 1 to each unit here. (This happens before scoring.)"
+ },
+ {
+  "name": "Gardens of Becoming",
+  "set": "UNL",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "UNL-213/219",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Units here have &quot;:rb_exhaust:: Gain 1 XP.&quot;"
+ },
+ {
+  "name": "Gold",
+  "set": "SFD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "SFD-T03",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Kill this, :rb_exhaust:: [Reaction] — [Add] :rb_rune_rainbow:. (Abilities that add resources can't be reacted to.)"
+ },
+ {
+  "name": "Hallowed Tomb",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-281/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you hold here, you may return your Chosen Champion from your trash to your Champion Zone if it is empty."
+ },
+ {
+  "name": "Heisho, Shell of the World",
+  "set": "VEN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "VEN-158/166",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Players ignore [Deflect] while paying for spells and abilities choosing something here."
+ },
+ {
+  "name": "Kinkou Temple",
+  "set": "VEN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "VEN-159/166",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Units here with [Tank] have +1 :rb_might:."
+ },
+ {
+  "name": "Marai Spire",
+  "set": "SFD",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "SFD-211/221",
+  "domain": [
+   "colorless"
+  ],
+  "text": "While you control this battlefield, friendly [Repeat] costs cost :rb_energy_1: less."
+ },
+ {
+  "name": "Monastery of Hirana",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-282/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you conquer here, you may spend a buff to draw 1."
+ },
+ {
+  "name": "Mystic Vortex",
+  "set": "VEN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "VEN-160/166",
+  "domain": [
+   "colorless"
+  ],
+  "text": "During showdowns here, cards with [Reaction] cost :rb_rune_rainbow: more to play. (Hidden cards have [Reaction].)"
+ },
+ {
+  "name": "Navori Fighting Pit",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-283/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you hold here, buff a unit here. (If it doesn't have a buff, it gets a +1 :rb_might: buff.)"
+ },
+ {
+  "name": "Obelisk of Power",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-284/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "At the start of each player's first Beginning Phase, that player channels 1 rune."
+ },
+ {
+  "name": "Ornn's Forge",
+  "set": "SFD",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "SFD-213/221",
+  "domain": [
+   "colorless"
+  ],
+  "text": "While you control this battlefield, the first friendly non-token gear played each turn costs :rb_energy_1: less."
+ },
+ {
+  "name": "Piltovan Forge",
+  "set": "VEN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "VEN-161/166",
+  "domain": [
+   "colorless"
+  ],
+  "text": "While you control this battlefield, the first friendly gear activated ability played each turn costs :rb_energy_1: less."
+ },
+ {
+  "name": "Power Nexus",
+  "set": "SFD",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "SFD-214/221",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you hold here, you may pay :rb_rune_rainbow::rb_rune_rainbow::rb_rune_rainbow::rb_rune_rainbow: to score 1 point."
+ },
+ {
+  "name": "Protective Sands",
+  "set": "VEN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "VEN-162/166",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you conquer here, if you control 4 or fewer runes, you may pay :rb_energy_1: to draw 1."
+ },
+ {
+  "name": "Ravenbloom Conservatory",
+  "set": "SFD",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "SFD-215/221",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you defend here, reveal the top card of your Main Deck. If it's a spell, put it in your hand. Otherwise, recycle it."
+ },
+ {
+  "name": "Reaver's Row",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-285/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you defend here, you may move a friendly unit here to base."
+ },
+ {
+  "name": "Reckoner's Arena",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-286/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you hold here, activate the conquer effects of units here."
+ },
+ {
+  "name": "Recruit (DE)",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-271/298",
+  "domain": [
+   "colorless"
+  ],
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Recruit"
+   ]
+  }
+ },
+ {
+  "name": "Recruit (NX)",
+  "set": "VEN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "VEN-T04",
+  "domain": [
+   "colorless"
+  ],
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Recruit"
+   ]
+  }
+ },
+ {
+  "name": "Recruit (ZN)",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-273/298",
+  "domain": [
+   "colorless"
+  ],
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Recruit"
+   ]
+  }
+ },
+ {
+  "name": "Reflection",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-T06",
+  "domain": [
+   "colorless"
+  ],
+  "text": "(I become a copy of something when played. I don't get that card's play effects.)",
+  "might": 0
+ },
+ {
+  "name": "Ripper's Bay",
+  "set": "UNL",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "UNL-214/219",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When a unit here is returned to a player's hand, that player may pay :rb_energy_1: to channel 1 rune exhausted."
+ },
+ {
+  "name": "Risen Altar",
+  "set": "VEN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "VEN-163/166",
+  "domain": [
+   "colorless"
+  ],
+  "text": "[Empower] costs of your units here cost :rb_energy_1: or :rb_rune_rainbow: less."
+ },
+ {
+  "name": "Sandswept Tomb",
+  "set": "VEN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "VEN-164/166",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Each spell that chooses one or more units here that are friendly to it costs :rb_rune_rainbow: less."
+ },
+ {
+  "name": "Sigil of the Storm",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-287/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you conquer here, recycle one of your runes."
+ },
+ {
+  "name": "Sprite",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-274/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "[Temporary] (Kill me at the start of your Beginning Phase, before scoring.)",
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Fae"
+   ]
+  }
+ },
+ {
+  "name": "The Academy",
+  "set": "UNL",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "UNL-216/219",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you hold here, give your next spell this turn [Repeat] equal to its base cost. (You may pay the additional cost to repeat the spell's effect.)"
+ },
+ {
+  "name": "The Arena's Greatest",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-290/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "At the start of each player's first Beginning Phase, that player gains 1 point."
+ },
+ {
+  "name": "The Candlelit Sanctum",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-291/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you conquer here, look at the top two cards of your Main Deck. You may recycle one or both of them. Put those you don't back in any order."
+ },
+ {
+  "name": "The Dreaming Tree",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-292/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When a player chooses a friendly unit here with a spell for the first time each turn, they draw 1."
+ },
+ {
+  "name": "The Grand Plaza",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-293/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you hold here, if you have 7+ units here, you win the game."
+ },
+ {
+  "name": "The Papertree",
+  "set": "SFD",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "SFD-219/221",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you hold here, each player channels 1 rune exhausted."
+ },
+ {
+  "name": "Trapping Grounds",
+  "set": "UNL",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "UNL-217/219",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you conquer here, if you assigned 3 or more excess damage, play a 1 :rb_might: Bird unit token with [Deflect]."
+ },
+ {
+  "name": "Treasure Hoard",
+  "set": "SFD",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "SFD-220/221",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you conquer here, you may pay :rb_energy_1: to play a Gold gear token exhausted."
+ },
+ {
+  "name": "Trifarian War Camp",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-294/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Units here have +1 :rb_might:. (This includes attackers.)"
+ },
+ {
+  "name": "Valley of Idols",
+  "set": "UNL",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "UNL-218/219",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When a player plays a unit here, they may pay :rb_energy_1: to [Buff] it. (Give it a +1 :rb_might: buff if it doesn't have one.)"
+ },
+ {
+  "name": "Vaults of Helia",
+  "set": "UNL",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "UNL-219/219",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you hold here, your non-token units cost :rb_energy_1: more to play this turn."
+ },
+ {
+  "name": "Veiled Temple",
+  "set": "SFD",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "SFD-221/221",
+  "domain": [
+   "colorless"
+  ],
+  "text": "When you conquer here, you may ready a friendly gear. If it's an Equipment, you may detach it."
+ },
+ {
+  "name": "Vilemaw's Lair",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-295/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Units can't move from here to base."
+ },
+ {
+  "name": "Void Gate",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-296/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Spells and abilities affecting units here each deal 1 Bonus Damage. (Each instance of damage the spell deals is increased by 1.)"
+ },
+ {
+  "name": "Windswept Hillock",
+  "set": "OGN",
+  "cardType": [
+   "battlefield"
+  ],
+  "publicCode": "OGN-297/298",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Units here have [Ganking]. (They can move from battlefield to battlefield.)"
+ },
+ {
+  "name": "XP Tracker",
+  "set": "UNL",
+  "cardType": [],
+  "publicCode": "UNL-T08",
+  "domain": [
+   "colorless"
+  ],
+  "text": "Track gained XP here.\nSome cards get bonuses based on your [Level].\nSome cards can spend XP for powerful effects."
+ }
+]

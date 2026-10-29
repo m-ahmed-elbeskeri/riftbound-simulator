@@ -1,0 +1,42 @@
+{
+  "name": "Diana Hwei v100 (VEN post ban) (piltoverarchive, Justice)",
+  "legend": "scorn-of-the-moon",
+  "champion": "diana-lunari",
+  "main": {
+    "diana-lunari": 1,
+    "fizz-trickster": 2,
+    "flash": 2,
+    "gust": 2,
+    "hard-bargain": 2,
+    "hwei-brooding-painter": 3,
+    "moonfall": 3,
+    "ravenbloom-student": 3,
+    "ride-the-wind": 3,
+    "smoke-screen": 1,
+    "star-crossed": 2,
+    "stupefy": 3,
+    "tideturner": 3,
+    "vex-apathetic": 2,
+    "sprite-fountain": 3,
+    "acceptable-losses": 2,
+    "traveling-merchant": 3
+  },
+  "battlefields": [
+    "abandoned-hall",
+    "targons-peak",
+    "seat-of-power"
+  ],
+  "runes": {
+    "chaos": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "turn-to-dust": 2,
+    "decree-of-insight": 2,
+    "vex-cheerless": 1,
+    "khazix": 2,
+    "angler-beast": 1,
+    "pickpocket": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/44379da0-710a-40d9-9d18-6670d05ab829"
+}

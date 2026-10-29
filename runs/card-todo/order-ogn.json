@@ -1,0 +1,722 @@
+[
+ {
+  "name": "Albus Ferros",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-230/298",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, spend any number of buffs. For each buff spent, channel 1 rune exhausted.",
+  "energy": 4,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Back to Back",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-206/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nGive two friendly units each +2 :rb_might: this turn.",
+  "energy": 3
+ },
+ {
+  "name": "Baited Hook",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-242/298",
+  "domain": [
+   "order"
+  ],
+  "text": ":rb_energy_1::rb_rune_order:, :rb_exhaust:: Kill a friendly unit. Look at the top 5 cards of your Main Deck. You may banish a unit from among them that has Might up to 1 more than the killed unit and play it, ignoring its cost. Then recycle the rest.",
+  "energy": 3
+ },
+ {
+  "name": "Blast of Power",
+  "set": "OGS",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGS-012/024",
+  "domain": [
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nKill a unit at a battlefield.",
+  "energy": 6,
+  "power": 1
+ },
+ {
+  "name": "Call to Glory",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-207/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nAs you play this, you may spend a buff as an additional cost. If you do, ignore this spell's cost.\nGive a unit +3 :rb_might: this turn.",
+  "energy": 3
+ },
+ {
+  "name": "Commander Ledros",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-231/298",
+  "domain": [
+   "order"
+  ],
+  "text": "As you play me, you may kill any number of friendly units as an additional cost. Reduce my cost by :rb_rune_order: for each killed this way.\n[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)\n[Ganking] (I can move from battlefield to battlefield.)",
+  "energy": 6,
+  "might": 8,
+  "power": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Spirit",
+    "Shadow Isles"
+   ]
+  }
+ },
+ {
+  "name": "Cruel Patron",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-208/298",
+  "domain": [
+   "order"
+  ],
+  "text": "As an additional cost to play me, kill a friendly unit.",
+  "energy": 4,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Cull the Weak",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-209/298",
+  "domain": [
+   "order"
+  ],
+  "text": "Each player kills one of their units.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Daring Poro",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-210/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Assault] (+1 :rb_might: while I'm an attacker.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Poro"
+   ]
+  }
+ },
+ {
+  "name": "Divine Judgment",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-244/298",
+  "domain": [
+   "order"
+  ],
+  "text": "Each player chooses 2 units, 2 gear, 2 runes, and 2 cards in their hands. Recycle the rest.",
+  "energy": 7,
+  "power": 2
+ },
+ {
+  "name": "Facebreaker",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-220/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\n[Action] (Play on your turn or in showdowns.)\nStun a friendly unit and an enemy unit at the same battlefield. (They don't deal combat damage this turn.)",
+  "energy": 2
+ },
+ {
+  "name": "Faithful Manufactor",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-211/298",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, play a 1 :rb_might: Recruit unit token here.",
+  "energy": 3,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Fiora, Victorious",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-232/298",
+  "domain": [
+   "order"
+  ],
+  "text": "While I'm [Mighty], I have [Deflect], [Ganking], and [Shield]. (I'm Mighty while I have 5+ :rb_might:.)",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Fiora",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Forge of the Future",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-212/298",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play this, play a 1 :rb_might: Recruit unit token at your base.\nKill this: Recycle up to 4 cards from trashes.",
+  "energy": 2
+ },
+ {
+  "name": "Garen, Commander",
+  "set": "OGS",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGS-013/024",
+  "domain": [
+   "order"
+  ],
+  "text": "Other friendly units have +1 :rb_might: here.",
+  "energy": 6,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Elite",
+    "Garen",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Grand Strategem",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-233/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nGive friendly units +5 :rb_might: this turn.",
+  "energy": 6,
+  "power": 3
+ },
+ {
+  "name": "Harnessed Dragon",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-234/298",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, kill an enemy unit.",
+  "energy": 8,
+  "might": 6,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Hidden Blade",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-213/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\n[Action] (Play on your turn or in showdowns.)\nKill a unit at a battlefield. Its controller draws 2.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Imperial Decree",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-221/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nWhen any unit takes damage this turn, kill it.",
+  "energy": 5,
+  "power": 2
+ },
+ {
+  "name": "Karthus, Eternal",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-236/298",
+  "domain": [
+   "order"
+  ],
+  "text": "Your [Deathknell] effects trigger an additional time.",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Spirit",
+    "Karthus",
+    "Shadow Isles"
+   ]
+  }
+ },
+ {
+  "name": "King's Edict",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-237/298",
+  "domain": [
+   "order"
+  ],
+  "text": "Starting with the next player, each other player chooses a unit you don't control that hasn't been chosen for this spell. Kill those units.",
+  "energy": 6,
+  "power": 2
+ },
+ {
+  "name": "Machine Evangel",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-239/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Deathknell] — Play three 1 :rb_might: Recruit unit tokens into your base. (When I die, get the effect.)",
+  "energy": 5,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover"
+   ]
+  }
+ },
+ {
+  "name": "Noxian Drummer",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-222/298",
+  "domain": [
+   "order"
+  ],
+  "text": "When I move to a battlefield, play a 1 :rb_might: Recruit unit token here. (It is also at the battlefield.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Trifarian",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Peak Guardian",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-223/298",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, buff me. Then, if I am at a battlefield, buff all other friendly units there. (To buff a unit, give it a +1 :rb_might: buff if it doesn't already have one.)",
+  "energy": 6,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mount Targon"
+   ]
+  }
+ },
+ {
+  "name": "Petty Officer",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-215/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Assault] (+1 :rb_might: while I'm an attacker.)",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Pirate",
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Recruit the Vanguard",
+  "set": "OGS",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGS-015/024",
+  "domain": [
+   "order"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nPlay four 1 :rb_might: Recruit unit tokens. (They can be played to your base or to battlefields you control.)",
+  "energy": 6
+ },
+ {
+  "name": "Seal of Unity",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-245/298",
+  "domain": [
+   "order"
+  ],
+  "text": ":rb_exhaust:: [Reaction] — [Add] :rb_rune_order:. (Abilities that add resources can't be reacted to.)",
+  "energy": 0,
+  "power": 1
+ },
+ {
+  "name": "Sett, Kingpin",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-240/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Tank] (I must be assigned combat damage first.)\nI get +1 :rb_might: for each buffed friendly unit at my battlefield.",
+  "energy": 4,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Sett",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Shen, Kinkou",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-241/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve, including to a battlefield you control.)\n[Shield 2] (+2 :rb_might: while I'm a defender.)\n[Tank] (I must be assigned combat damage first.)",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shen",
+    "Ionia"
+   ]
+  }
+ },
+ {
+  "name": "Soaring Scout",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-216/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Deathknell] — Channel 1 rune exhausted. (When I die, get the effect.)",
+  "energy": 2,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bird",
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Solari Chief",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-225/298",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, choose an enemy unit. If it is stunned, kill it. Otherwise, stun it. (It doesn't deal combat damage this turn.)",
+  "energy": 5,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Mount Targon"
+   ]
+  }
+ },
+ {
+  "name": "Spectral Matron",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-226/298",
+  "domain": [
+   "order"
+  ],
+  "text": "When you play me, you may play a unit costing no more than :rb_energy_3: and no more than :rb_rune_rainbow: from your trash, ignoring its cost.",
+  "energy": 4,
+  "might": 4,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Spirit",
+    "Shadow Isles"
+   ]
+  }
+ },
+ {
+  "name": "Symbol of the Solari",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-227/298",
+  "domain": [
+   "order"
+  ],
+  "text": "If a combat where you are the attacker ends in a tie, recall ALL units instead. (Send them to base. This isn't a move. Ties are calculated after combat damage is dealt.)",
+  "energy": 1
+ },
+ {
+  "name": "Trifarian Gloryseeker",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-217/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Legion] — When you play me, buff me. (If I don't have a buff, I get a +1 :rb_might: buff. Get the effect if you've played another card this turn.)",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Trifarian",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Vanguard Attendant",
+  "set": "OGS",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGS-016/024",
+  "domain": [
+   "order"
+  ],
+  "text": "I enter ready.",
+  "energy": 6,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Elite",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Vanguard Captain",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-218/298",
+  "domain": [
+   "order"
+  ],
+  "text": "[Legion] — When you play me, play two 1 :rb_might: Recruit unit tokens here. (Get the effect if you've played another card this turn.)",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Elite",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Vanguard Helm",
+  "set": "OGN",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "OGN-228/298",
+  "domain": [
+   "order"
+  ],
+  "text": "When a buffed friendly unit dies, buff another friendly unit. (If it doesn't have a buff, it gets a +1 :rb_might: buff.)",
+  "energy": 2
+ },
+ {
+  "name": "Vanguard Sergeant",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-219/298",
+  "domain": [
+   "order"
+  ],
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Elite",
+    "Demacia"
+   ]
+  }
+ },
+ {
+  "name": "Vengeance",
+  "set": "OGN",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "OGN-229/298",
+  "domain": [
+   "order"
+  ],
+  "text": "Kill a unit.",
+  "energy": 4,
+  "power": 2
+ },
+ {
+  "name": "Viktor, Leader",
+  "set": "OGN",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "OGN-246/298",
+  "domain": [
+   "order"
+  ],
+  "text": "When another non-Recruit unit you control dies, play a 1 :rb_might: Recruit unit token into your base.",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Viktor",
+    "Zaun"
+   ]
+  }
+ }
+]

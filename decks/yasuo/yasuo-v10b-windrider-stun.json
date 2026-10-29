@@ -1,0 +1,33 @@
+{
+  "name": "Yasuo v10b Windrider Stun",
+  "legend": "unforgiven",
+  "champion": "yasuo-windrider",
+  "main": {
+    "yasuo-windrider": 1,
+    "akali-silent": 3,
+    "vex-apathetic": 3,
+    "nami-headstrong": 3,
+    "solari-shieldbearer": 3,
+    "kog-maw-caustic": 2,
+    "scuttle-crab": 3,
+    "traveling-merchant": 2,
+    "ride-the-wind": 3,
+    "back-off": 2,
+    "not-so-fast": 2,
+    "discipline": 3,
+    "en-garde": 2,
+    "star-crossed": 2,
+    "defy": 2,
+    "abandon": 2,
+    "zhonyas-hourglass": 2
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "star-spring",
+    "grove-of-the-god-willow"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  }
+}

@@ -1,0 +1,23 @@
+/** Abilities `tests/body-sfd.test.ts` fires, in coverage.test.ts's Name#index form. */
+export const LEDGER: readonly string[] = [
+  "Buhru Captain#0",
+  "Sea Monkey#1",
+  "Fae Dragon#0",
+  "Fae Dragon#1",
+  "Kato the Arm#0",
+  "Yordle Explorer#0",
+  "Jax, Unrelenting#0",
+  "Yone, Blademaster#0",
+  "Akshan, Mischievous#1",
+  "Here to Help#0",
+  "Marching Orders#1",
+  "Show of Strength#0",
+  "Strike Down#0",
+  "Ancient Henge#0",
+  "Seal of Strength#0",
+  "Doran's Blade#0",
+  "Hexdrinker#0",
+  "Warmog's Armor#0",
+  "Boneshiver#0",
+  "Trinity Force#0",
+];

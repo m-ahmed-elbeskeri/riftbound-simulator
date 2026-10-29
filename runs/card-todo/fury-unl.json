@@ -1,0 +1,475 @@
+[
+ {
+  "name": "Arena Kingpin",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-001/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "I enter ready.\n:rb_exhaust:: Give a unit +3 :rb_might: this turn.",
+  "energy": 5,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Yordle",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Blighted Battleaxe",
+  "set": "UNL",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "UNL-019/219",
+  "domain": [
+   "fury"
+  ],
+  "effect": "At the end of your turn, if I didn't conquer this turn, unattach this and deal 4 to me.",
+  "mightBonus": 4,
+  "text": "[Equip] :rb_energy_1::rb_rune_fury: (:rb_energy_1::rb_rune_fury:: Attach this to a unit you control.)",
+  "energy": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Equipment"
+   ]
+  }
+ },
+ {
+  "name": "Dancing Grenade",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-020/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "Deal 2 to a unit. Its controller may play this spell again for :rb_rune_rainbow:. If they do, this deals 1 additional Bonus Damage for each time this spell has dealt damage this turn.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Fresh Beans",
+  "set": "UNL",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "UNL-011/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you play a unit during a showdown, you may exhaust this to draw 1.",
+  "energy": 2
+ },
+ {
+  "name": "Inviolus Vox",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-027/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "When I conquer, give a friendly unit +8 :rb_might: this turn.",
+  "energy": 8,
+  "might": 8,
+  "power": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dragon",
+    "Mount Targon"
+   ]
+  }
+ },
+ {
+  "name": "Katarina, Reckless",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-023/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "When you hide a card, ready me.\nWhen you play a card from face down, deal 2 to an enemy unit.",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Katarina",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Lord Broadmane",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-012/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Ambush] (You may play me as a [Reaction] to a battlefield where you have units.)\nWhen you play me, give your other units here [Assault] this turn. (+1 :rb_might: while they're attackers.)",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Lotus Trap",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-013/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\n[Reaction] (Play any time, even before spells and abilities resolve.)\nChoose a unit. Double all damage that would be dealt to it this turn.",
+  "energy": 2
+ },
+ {
+  "name": "Mischievous Marai",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-003/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\nWhen you play me to a battlefield, deal 2 to an enemy unit here.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Monster Harpoon",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-014/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nDeal 2 to a unit at a battlefield. If you control a facedown card, deal 4 to it instead.",
+  "energy": 1,
+  "power": 1
+ },
+ {
+  "name": "Prepared Neophyte",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-004/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "If you've spent :rb_energy_4: or more to play a spell this turn, I have +4 :rb_might:.",
+  "energy": 3,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shadow Isles"
+   ]
+  }
+ },
+ {
+  "name": "Red Brambleback",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-029a/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Accelerate]\nYour conquer effects for conquering here trigger an additional time.\nWhen I conquer, [Buff] a friendly unit.",
+  "energy": 4,
+  "might": 4,
+  "power": 1
+ },
+ {
+  "name": "Rengar, Unseen",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-024/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_fury: as an additional cost to have me enter ready.)\n[Assault 2] (+2 :rb_might: while I'm an attacker.)\n[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)\n[Ganking] (I can move from battlefield to battlefield.)",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Cat",
+    "Rengar",
+    "Ixtal"
+   ]
+  }
+ },
+ {
+  "name": "Revna the Lorekeeper",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-005/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Ganking] (I can move from battlefield to battlefield.)\nWhen you play a spell, if you spent :rb_energy_4: or more, ready me.",
+  "energy": 7,
+  "might": 7,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  }
+ },
+ {
+  "name": "Right of Conquest",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-015/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "Draw 1, then draw 1 for each battlefield you or allies control.",
+  "energy": 3,
+  "power": 1
+ },
+ {
+  "name": "Scorchclaw",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-016/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Hunt 2] (When I conquer or hold, gain 2 XP.)\n[Level 3][&gt;] I have +1 :rb_might: and enter ready. (While you have 3+ XP, get the effect.)",
+  "energy": 3,
+  "might": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Dog",
+    "Noxus"
+   ]
+  }
+ },
+ {
+  "name": "Sharkling",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-006/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_fury: as an additional cost to have me enter ready.)\n[Assault 4] (+4 :rb_might: while I'm an attacker.)",
+  "energy": 3,
+  "might": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  }
+ },
+ {
+  "name": "Smite",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-007/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nDeal 3 to a unit at a battlefield. If it would die this turn, banish it instead.",
+  "energy": 2,
+  "power": 1
+ },
+ {
+  "name": "Square Up",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-017/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Repeat] — Discard 1 (You may pay the additional cost to repeat this spell's effect.)\nGive a unit [Assault 4] this turn. (+4 :rb_might: while it's an attacker.)",
+  "energy": 4
+ },
+ {
+  "name": "Towering Pairofant",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-008/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Assault] (+1 :rb_might: while I'm an attacker.)\nIf a unit died this turn, I enter ready.",
+  "energy": 6,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  }
+ },
+ {
+  "name": "Undying Legion",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-025/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Legion][&gt;] You may play me from your trash for :rb_energy_3::rb_rune_fury:. (Get the effect if you've played another card this turn.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Spirit",
+    "Shadow Isles"
+   ]
+  }
+ },
+ {
+  "name": "Upstage Comedy",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-009/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Repeat] :rb_energy_2: (You may pay the additional cost to repeat this spell's effect.)\nReady a unit.",
+  "energy": 2
+ },
+ {
+  "name": "Vault Breaker",
+  "set": "UNL",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "UNL-010/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nGive a unit [Assault 2] and [Ganking] this turn. (+2 :rb_might: while it's an attacker. It can move from battlefield to battlefield.)",
+  "energy": 1,
+  "power": 1
+ },
+ {
+  "name": "Vi, Hotheaded",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-030/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)\n:rb_energy_2::rb_rune_fury:: Double my Might this turn.",
+  "energy": 4,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Vi",
+    "Zaun"
+   ]
+  }
+ },
+ {
+  "name": "Xerath, Freed",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-026/219",
+  "domain": [
+   "fury"
+  ],
+  "text": ":rb_rune_fury:, :rb_exhaust:: Deal 3 to a unit. Use this ability only while I'm at a battlefield.",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima",
+    "Xerath"
+   ]
+  }
+ },
+ {
+  "name": "Yeti Brawler",
+  "set": "UNL",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "UNL-018/219",
+  "domain": [
+   "fury"
+  ],
+  "text": "When I conquer, if you assigned 3 or more excess damage, play two Gold gear tokens exhausted. (They have &quot;[Reaction][&gt;] Kill this, :rb_exhaust:: [Add] :rb_rune_rainbow:.&quot;)",
+  "energy": 6,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Noxus"
+   ]
+  }
+ }
+]

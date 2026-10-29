@@ -1,0 +1,471 @@
+[
+ {
+  "name": "Disposal Expert",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-093/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "I enter ready if you control no other units.\n[Disarm 2] (When I attack, give an enemy unit here -2 :rb_might: this turn.)",
+  "energy": 4,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bandle City",
+    "Yordle"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Explosimian",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-094/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "When I hold, play three Bomb gear tokens to a single battlefield. (They have [Deploy]. When each dies, deal 2 to an enemy there and kill your other Bombs there.)",
+  "energy": 6,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Zaun"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Momentary Companion",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-095/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\nWhen you play me, if it's not your turn, give me [Temporary]. (Kill me at the start of my controller's Beginning Phase, before scoring.)",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shadow Isles",
+    "Demon"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Satchel Charge",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-096/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nMove a friendly unit, then play a Bomb gear token to a battlefield. (It has [Deploy]. When it dies, deal 2 to an enemy there and kill your other Bombs there.)",
+  "energy": 3,
+  "power": 1,
+  "rarity": "common"
+ },
+ {
+  "name": "Siren of the Shallows",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-097/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Disarm] (When I attack, give an enemy unit here -1 :rb_might: this turn.)\n[Ganking] (I can move from battlefield to battlefield.)",
+  "energy": 2,
+  "might": 1,
+  "rarity": "common"
+ },
+ {
+  "name": "Siren's Song",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-098/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nMove an enemy unit that moved this turn.",
+  "energy": 2,
+  "rarity": "common"
+ },
+ {
+  "name": "Suave Negotiator",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-099/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "When you play me, choose an opponent. You and that player each draw 1.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater",
+    "Demon"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "The Waters' Wage",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-100/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\nPlay a Gold gear token exhausted. If it's your turn and you played this from face down, play three ready Gold gear tokens instead. (Gold tokens have \"[Reaction][&gt;] Kill this, :rb_exhaust:: [Add] :rb_rune_rainbow:.\")",
+  "energy": 1,
+  "rarity": "common"
+ },
+ {
+  "name": "An Offer You Can't Refuse",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-101/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nKill a gear. Its controller plays a Gold gear token exhausted. (It has \"[Reaction][&gt;] Kill this, :rb_exhaust:: [Add] :rb_rune_rainbow:.\")",
+  "energy": 2,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Demon Shade",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-102/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\nChoose a friendly unit, then choose one —\n- Move it to an open battlefield.\nGive it [Ganking] this turn if there are no open battlefields. (It can move from battlefield to battlefield.)",
+  "energy": 3,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Gutter Guardian",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-103/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\n[Show Off] a card with [Hidden]. (As you play me, you may reveal such a card from hand or pick another friendly one on the board.)\nWhen you play me, if you showed off, [Add] :rb_rune_rainbow:.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Zaun"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Pitiless Stalker",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-104/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": ":rb_exhaust:: [Stun] an enemy unit. (It doesn't deal combat damage this turn.)",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shadow Isles",
+    "Cat"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Reckless Innovator",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-105/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Accelerate] (You may pay :rb_energy_1::rb_rune_chaos: as an additional cost to have me enter ready.)\nWhen I become exhausted, choose one —\n- Play a Gold gear token exhausted. (It has \"[Reaction][&gt;] Kill this, :rb_exhaust:: [Add] :rb_rune_rainbow:.\")\nPay :rb_rune_chaos: to draw 1.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "The Good Stuff",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-106/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, discard 1, then draw 3.\nWhen you hold here, return this to its owner's hand.",
+  "energy": 3,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Bedeviling Stranger",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-107/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Hidden] (Hide now for :rb_rune_rainbow: to react with later for :rb_energy_0:.)\nWhen you play me, choose a battlefield. If there are 4 or more units there, you may return an enemy unit there to its owner's hand.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shadow Isles",
+    "Demon"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Bushwhack Trap",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-108/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhile you or an ally control this battlefield, that player may hide an additional card here.",
+  "energy": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Evelynn, In Control",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-109/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Disarm] (When I attack, give an enemy unit here -1 :rb_might: this turn.)\nWhen I hold, if you control a facedown card here, score 1 point.",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Evelynn",
+    "Demon"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Lulu, Whimsical",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-110/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "When I move, you may have another unit's base Might become 4 this turn.",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Lulu",
+    "Bandle City",
+    "Yordle"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Mechanical Bandit",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-111/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "At the start of your Beginning Phase, each player reveals the top card of their Main Deck. If you revealed a card with the lowest Energy cost, draw it. Recycle the rest.",
+  "energy": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Ziggs, Explosive",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-112/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": ":rb_energy_1:, :rb_exhaust:: Play a Bomb gear token to a battlefield. (It has [Deploy]. When it dies, deal 2 to an enemy there and kill your other Bombs there.)\nWhen I defend, you may kill a friendly gear to give me +2 :rb_might: this turn.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ziggs",
+    "Zaun",
+    "Yordle"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Angler Wyrm",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-113/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)\n:rb_exhaust:: Choose an opponent. They must move a unit they control to my battlefield.",
+  "energy": 8,
+  "might": 8,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater",
+    "Dragon"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Riven, Deserter",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-114/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": "When another friendly unit becomes exhausted, give me +1 :rb_might: this turn.\nExhaust a friendly unit: Ready a unit. Use this ability only once each turn.",
+  "energy": 5,
+  "might": 5,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Riven",
+    "Noxus"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Transpositionist",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-115/167",
+  "domain": [
+   "chaos"
+  ],
+  "text": ":rb_rune_chaos:, :rb_exhaust:: Return a friendly unit to its owner's hand. You may play a unit with less Might than that unit had, ignoring its cost.",
+  "energy": 6,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater"
+   ]
+  },
+  "rarity": "epic"
+ }
+]

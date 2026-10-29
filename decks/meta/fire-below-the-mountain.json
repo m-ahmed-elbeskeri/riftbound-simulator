@@ -1,0 +1,43 @@
+{
+  "name": "Aggro Ornn  *Updated for Vendetta* (piltoverarchive, Stymphalian)",
+  "legend": "fire-below-the-mountain",
+  "champion": "ornn-forge-god",
+  "main": {
+    "ornn-forge-god": 1,
+    "poro-snax": 3,
+    "sprite-fountain": 3,
+    "steraks-gage": 3,
+    "pit-crew": 3,
+    "lonely-poro": 3,
+    "charm": 3,
+    "defy": 3,
+    "sprite-burst": 2,
+    "stupefy": 1,
+    "brutalizer": 3,
+    "lecturing-yordle": 2,
+    "mask-of-foresight": 3,
+    "sprite-mother": 1,
+    "singularity": 2,
+    "emperors-divide": 1,
+    "patched-porobot": 3
+  },
+  "battlefields": [
+    "ornns-forge",
+    "dusk-rose-lab",
+    "rockfall-path"
+  ],
+  "runes": {
+    "mind": 4,
+    "calm": 8
+  },
+  "sideboard": {
+    "disarming-rake": 3,
+    "not-so-fast": 1,
+    "thousand-tailed-watcher": 1,
+    "lecturing-yordle": 1,
+    "decree-of-insight": 2,
+    "helm-of-suppression": 1,
+    "blitzcrank-impassive": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/f925c032-84e5-4a53-856b-8e10bf114a59"
+}

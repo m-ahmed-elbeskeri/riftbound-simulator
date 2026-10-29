@@ -1,0 +1,43 @@
+{
+  "name": "riftbound-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-play simulator, AI agents and deck evolution for Riftbound, on top of the nwc232/RiftboundPlayer rules engine",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:engine": "vitest run --root engine",
+    "cards": "tsx sim/cli/cards.ts",
+    "play": "tsx sim/cli/play.ts",
+    "gauntlet": "tsx sim/cli/gauntlet.ts",
+    "evolve": "tsx sim/cli/evolve.ts",
+    "arena": "tsx sim/cli/arena.ts",
+    "coach": "tsx sim/cli/coach.ts",
+    "ladder": "tsx sim/cli/ladder.ts",
+    "exit": "tsx sim/cli/exit.ts",
+    "ci": "tsx sim/cli/ci.ts",
+    "exam-decks": "tsx sim/cli/exam-decks.ts",
+    "train": "tsx sim/cli/train.ts",
+    "insights": "tsx sim/cli/insights.ts",
+    "bfstats": "tsx sim/cli/bfstats.ts",
+    "entity-data": "tsx sim/cli/entitydata.ts",
+    "bench": "tsx sim/cli/bench.ts",
+    "env-server": "tsx sim/bridge/server.ts",
+    "viewer": "tsx sim/viewer/server.ts",
+    "build:sim": "esbuild sim/cli/exit.ts sim/cli/ci.ts sim/cli/arena.ts sim/cli/ladder.ts sim/cli/prof.ts sim/cli/entitydata.ts sim/worker.ts sim/viewer/server.ts --bundle --platform=node --format=esm --target=node22 --outdir=dist --entry-names=[name] --out-extension:.js=.mjs --banner:js=\"import{createRequire as __cr}from'module';const require=__cr(import.meta.url);\"",
+    "exit:fast": "npm run build:sim && node dist/exit.mjs",
+    "viewer:fast": "npm run build:sim && node dist/server.mjs"
+  },
+  "dependencies": {
+    "tsx": "^4.23.12"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.6.3",
+    "vitest": "^4.1.10"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

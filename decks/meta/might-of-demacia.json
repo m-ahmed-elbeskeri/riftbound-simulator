@@ -1,0 +1,38 @@
+{
+  "name": "Garen Control (piltoverarchive, schurkle84)",
+  "legend": "might-of-demacia",
+  "champion": "garen-commander",
+  "main": {
+    "garen-commander": 1,
+    "corina-veraza": 3,
+    "hidden-blade": 3,
+    "vanguard-armory": 3,
+    "cull-the-weak": 3,
+    "faithful-manufactor": 3,
+    "azir-sovereign": 2,
+    "carrion-dredger": 3,
+    "shadows-call": 2,
+    "vanguard-captain": 2,
+    "noxian-emissary": 3,
+    "confront": 2,
+    "escaped-grayback": 3,
+    "dragon-form": 2,
+    "trusty-ramhound": 3,
+    "kennen-keeper-of-balance": 2
+  },
+  "battlefields": [
+    "the-grand-plaza",
+    "trifarian-war-camp",
+    "forgotten-monument"
+  ],
+  "runes": {
+    "order": 8,
+    "body": 4
+  },
+  "sideboard": {
+    "forge-of-the-future": 2,
+    "unyielding-spirit": 3,
+    "salvage": 3
+  },
+  "source": "https://piltoverarchive.com/decks/view/677e6348-7e20-4052-8c79-1bd3b1d79b2e"
+}

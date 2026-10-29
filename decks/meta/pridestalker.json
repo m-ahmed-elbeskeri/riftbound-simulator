@@ -1,0 +1,40 @@
+{
+  "name": "1st Place - Rengar - Guangzhou City Challenge (piltoverarchive, Runes & Rift)",
+  "legend": "pridestalker",
+  "champion": "rengar-trophy-hunter",
+  "main": {
+    "rengar-trophy-hunter": 3,
+    "rengar-pouncing": 2,
+    "noxus-hopeful": 3,
+    "inferna": 3,
+    "grim-apothecary": 3,
+    "irresistible-faefolk": 3,
+    "ferrous-forerunner": 2,
+    "challenge": 2,
+    "fresh-beans": 2,
+    "seal-of-strength": 2,
+    "thrill-of-the-hunt": 3,
+    "nidalee": 3,
+    "kaisa": 3,
+    "brynhir-thundersong": 1,
+    "punch-first": 1,
+    "repulse": 2,
+    "pit-rookie": 2
+  },
+  "battlefields": [
+    "star-spring",
+    "emperors-dais",
+    "treasure-hoard"
+  ],
+  "runes": {
+    "fury": 6,
+    "body": 6
+  },
+  "sideboard": {
+    "unyielding-spirit": 3,
+    "punch-first": 1,
+    "brynhir-thundersong": 1,
+    "akshan-mischievous": 3
+  },
+  "source": "https://piltoverarchive.com/decks/view/15d25a8e-0f60-48fe-a2e7-d91d05fec877"
+}

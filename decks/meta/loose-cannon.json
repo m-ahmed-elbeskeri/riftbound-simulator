@@ -1,0 +1,48 @@
+{
+  "name": "One False Move (Devin's Tempo Jinx) (piltoverarchive, deuceishiphop)",
+  "legend": "loose-cannon",
+  "champion": "jinx-rebel",
+  "main": {
+    "jinx-rebel": 1,
+    "perfect-execution": 1,
+    "traveling-merchant": 3,
+    "super-mega-death-rocket": 3,
+    "punching-poro": 3,
+    "shadow-order-disciple": 3,
+    "noxus-hopeful": 2,
+    "unlicensed-armory": 2,
+    "falling-star": 2,
+    "gust": 2,
+    "long-sword": 2,
+    "dunebreaker": 2,
+    "vex-apathetic": 2,
+    "zed-from-the-shadows": 2,
+    "cleave": 2,
+    "ride-the-wind": 1,
+    "flash": 1,
+    "get-excited": 1,
+    "star-crossed": 2,
+    "brittle-steel": 1,
+    "rebuke": 1,
+    "hard-bargain": 1
+  },
+  "battlefields": [
+    "zaun-warrens",
+    "minefield",
+    "rockfall-path"
+  ],
+  "runes": {
+    "fury": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "thermo-beam": 1,
+    "ferrous-forerunner": 2,
+    "abandon": 2,
+    "jinx-demolitionist": 1,
+    "ravenbloom-prefect": 2,
+    "up-from-the-deep": 1,
+    "vi-destructive": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/653feb68-93c1-4949-84ee-f1bd72b69753"
+}

@@ -1,0 +1,1103 @@
+:root {
+  --bg: #12131a;
+  --panel: #1b1d27;
+  --panel-2: #22252f;
+  --line: #2f3342;
+  --ink: #e6e8ef;
+  --muted: #8b90a3;
+  --accent: #7aa2f7;
+  --good: #8fd18b;
+  --warn: #e0af68;
+  --bad: #f7768e;
+  --chaos: #c58ff5;
+  --calm: #7fd6c9;
+  --body: #e0af68;
+  --fury: #f7768e;
+  --mind: #7aa2f7;
+  --order: #d8dee9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.4; cursor: default; }
+
+.app {
+  display: grid;
+  grid-template-columns: 1fr 288px;
+  grid-template-rows: auto auto auto 1fr;
+  /* `setup` sits directly under the bar that opens it. The row collapses to
+     nothing while the panel is closed, because it has no content. */
+  grid-template-areas: "top top" "setup setup" "banners banners" "board side";
+  height: 100vh;
+}
+
+/* Above the mulligan veil (30), because the veil covers the board and the
+   board is not what the header is for: "play online", "new game" and "undo"
+   are exactly what a player reaches for at the opening hand, and the first
+   version of the overlay swallowed all three. */
+.top {
+  position: relative;
+  z-index: 31;
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.top h1 { font-size: 14px; margin: 0; letter-spacing: 0.08em; }
+.spacer { flex: 1; }
+.turn { color: var(--accent); }
+.acting { color: var(--warn); }
+.seed { display: flex; align-items: center; gap: 5px; color: var(--muted); }
+.seed input {
+  width: 78px;
+  font: inherit;
+  color: inherit;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 2px 5px;
+}
+
+.board { grid-area: board; overflow-y: auto; padding: 10px; }
+.side {
+  grid-area: side;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+  padding: 10px;
+}
+.side h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+.panel.is-acting { border-color: var(--warn); }
+.panel-head { display: flex; align-items: baseline; gap: 10px; }
+.panel-head h2 { font-size: 13px; margin: 0; letter-spacing: 0.06em; }
+.legend { color: var(--muted); font-weight: normal; margin-left: 8px; }
+.tallies { margin-left: auto; display: flex; gap: 10px; align-items: baseline; }
+.score { color: var(--good); font-size: 15px; }
+.score em { color: var(--muted); font-size: 11px; font-style: normal; }
+.tally { color: var(--muted); }
+
+.row { display: flex; gap: 8px; align-items: flex-start; margin-top: 5px; }
+.row-label {
+  color: var(--muted);
+  width: 62px;
+  flex: none;
+  text-align: right;
+  padding-top: 3px;
+}
+.row-cards { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.muted { color: var(--muted); }
+
+.card {
+  display: inline-grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 8px;
+  text-align: left;
+  border-radius: 5px;
+  padding: 3px 7px;
+  background: var(--panel-2);
+  max-width: 260px;
+}
+.card-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-might { color: var(--warn); text-align: right; }
+/* Cost and status go on a second line so a long name never gets clipped. */
+.card-sub, .card-cost { grid-column: 1 / -1; }
+.card-might em { color: var(--muted); font-style: normal; }
+.card-sub { color: var(--muted); font-size: 11px; }
+.card-cost { color: var(--calm); font-size: 11px; white-space: nowrap; }
+.card.type-spell { border-left: 3px solid var(--chaos); }
+.card.type-unit { border-left: 3px solid var(--accent); }
+.card.type-gear { border-left: 3px solid var(--calm); }
+.card.is-exhausted { opacity: 0.5; }
+.card.is-stunned { text-decoration: line-through; }
+.card.is-actionable { border-color: var(--warn); }
+.card.is-legal { border-color: var(--good); }
+.card.is-selected {
+  border-color: var(--accent);
+  background: rgba(122, 162, 247, 0.22);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.pip { color: var(--good); }
+
+/* Runes are cards now (R161.1), drawn by `Card` like everything else, so the
+   two-letter chip's own styling is gone with it. What is left is the strip
+   they sit in — see `.rune-strip`. */
+.pool { color: var(--good); margin-left: 8px; }
+
+.battlefields { display: flex; gap: 10px; margin-bottom: 10px; }
+.battlefield {
+  flex: 1;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-height: 96px;
+}
+.battlefield.is-contested { border-color: var(--warn); }
+.battlefield.is-showdown { border-color: var(--bad); }
+.battlefield header { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.bf-name { background: none; border: none; padding: 0; text-align: left; color: var(--ink); }
+.bf-name.is-legal { color: var(--good); }
+.bf-state { color: var(--muted); font-size: 11px; }
+.bf-units { display: flex; flex-wrap: wrap; gap: 5px; }
+/* The facedown zone holds a card now rather than a caption. Tinted and
+   dashed so it reads as "hidden here" at a glance without being mistaken for
+   a unit standing on the battlefield. */
+.bf-facedown { margin-top: 6px; display: flex; }
+.bf-facedown .card {
+  border: 1px dashed var(--chaos);
+  opacity: 0.92;
+}
+
+.chain ol, .log ol { margin: 0; padding-left: 18px; }
+.chain li { margin-bottom: 3px; }
+/* What happened reads first; the turn and phase headings under it are
+   structure, not news. Everything used to be one muted grey, which made a
+   thirty-line log of mostly phase announcements impossible to scan. */
+.log li { color: var(--ink); margin-bottom: 2px; }
+.log li.is-heading {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.move-groups { display: flex; flex-direction: column; gap: 10px; }
+.move-group { border-left: 2px solid var(--line); padding-left: 8px; }
+.move-group.is-focused { border-left-color: var(--accent); }
+.move-group-head {
+  background: none;
+  border: none;
+  padding: 0 0 4px;
+  color: var(--warn);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: left;
+  width: 100%;
+}
+.moves { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.move { width: 100%; text-align: left; }
+.clear { margin-bottom: 8px; }
+.detail {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+}
+.detail h4 { margin: 0 0 4px; font-size: 13px; }
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.detail-meta em { font-style: normal; }
+.detail-status { color: var(--warn); }
+.detail-text {
+  margin: 8px 0 0;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+
+.blocked {
+  margin: 0 0 10px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--muted);
+}
+
+.banners { grid-area: banners; }
+.banners > * + * { margin-top: 0; }
+.staging {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 10px 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.staging span { color: var(--muted); }
+
+.prompt {
+  margin: 0 10px 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(224, 175, 104, 0.12);
+  border: 1px solid var(--warn);
+  color: var(--warn);
+}
+.rejected {
+  margin: 0 10px 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgba(247, 118, 142, 0.12);
+  border: 1px solid var(--bad);
+  color: var(--bad);
+}
+.winner {
+  margin: 0 10px 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(143, 209, 139, 0.12);
+  border: 1px solid var(--good);
+  color: var(--good);
+}
+
+/* R133 — a player the current prompt can choose. The panel is the target, so
+   the panel is what lights up. */
+.panel.is-legal {
+  border-color: var(--good);
+}
+.pick-player {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 0.35em;
+  cursor: pointer;
+}
+
+/*
+ * Card art in the detail panel. Sized by width so the two orientations the
+ * pool publishes both fit — battlefields are landscape (1039x744), everything
+ * else portrait (744x1039).
+ */
+.detail-art {
+  display: block;
+  width: 100%;
+  max-width: 15rem;
+  margin: 0.5rem 0;
+  border-radius: 0.4rem;
+}
+
+.decks {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+.decks select {
+  max-width: 11rem;
+}
+
+/* ── Playmat ──────────────────────────────────────────────────────────────
+ *
+ * Cards render as their printed faces with the *live* values laid over them.
+ * That overlay is the point rather than decoration: a 4 Might unit standing
+ * at 7 with damage on it has to read 7, or the picture contradicts the game.
+ *
+ * A face at this size is unreadable, which is deliberate — pointing at one
+ * previews it full size in the side panel. Growing a card in place cannot
+ * work: rules text needs roughly 300px of width and a hand of seven has
+ * nothing like that to give.
+ */
+
+.board {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(122, 162, 247, 0.06), transparent 60%),
+    radial-gradient(120% 80% at 50% 100%, rgba(158, 206, 106, 0.06), transparent 60%);
+}
+
+.card.has-art {
+  position: relative;
+  display: block;
+  /* Sized per zone rather than once: how big a card should be depends on
+     whether you act out of it. `--card-w` is set by each zone below; this is
+     the fallback for anywhere that does not. */
+  width: var(--card-w, 64px);
+  /* The pool publishes portrait faces at 744x1039. */
+  aspect-ratio: 744 / 1039;
+  padding: 0;
+  overflow: hidden;
+  max-width: none;
+  border-radius: 6px;
+  background: var(--panel-2);
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.card.has-art .card-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+/* The name stays for search, screen readers, and any card with no art. */
+.card.has-art .card-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Live values, legible against whatever art is underneath. */
+.card.has-art .card-might,
+.card.has-art .card-cost,
+.card.has-art .card-damage,
+.card.has-art .card-sub {
+  position: absolute;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(12, 14, 22, 0.88);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.card.has-art .card-might {
+  right: 3px;
+  bottom: 3px;
+  color: var(--warn);
+  min-width: 16px;
+  text-align: center;
+}
+/* Might that is no longer the printed number says so on its own. */
+.card.has-art .card-might.is-changed {
+  color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.card.has-art .card-cost {
+  left: 3px;
+  top: 3px;
+  color: var(--calm);
+}
+.card.has-art .card-damage {
+  right: 3px;
+  top: 3px;
+  color: var(--bad);
+  box-shadow: 0 0 0 1px var(--bad);
+}
+.card.has-art .card-sub {
+  left: 3px;
+  bottom: 3px;
+  color: var(--ink);
+}
+.card.has-art .pip {
+  position: absolute;
+  left: 3px;
+  bottom: 20px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(12, 14, 22, 0.88);
+}
+
+/* Affordances survive the art: still the engine saying what is playable. */
+.card.has-art:hover { transform: translateY(-4px); z-index: 2; }
+.card.has-art.is-actionable { box-shadow: 0 0 0 2px var(--warn); }
+.card.has-art.is-legal { box-shadow: 0 0 0 2px var(--good); }
+.card.has-art.is-selected {
+  box-shadow: 0 0 0 2px var(--accent), 0 6px 14px rgba(0, 0, 0, 0.45);
+  transform: translateY(-4px);
+}
+.card.has-art.is-exhausted { transform: rotate(6deg); opacity: 0.72; }
+.card.has-art.is-exhausted:hover { transform: rotate(6deg) translateY(-4px); }
+.card.has-art.is-stunned { text-decoration: none; filter: grayscale(0.7); }
+
+/* Battlefields are published landscape (1039x744). */
+.bf-name.has-art { width: 132px; aspect-ratio: 1039 / 744; }
+
+.row-cards { align-items: flex-end; gap: 6px; }
+.bf-units { gap: 6px; align-items: flex-end; }
+
+/*
+ * A battlefield wears its own face as the mat its units stand on. The art is
+ * held well back — the units on it are what has to be readable, and R190's
+ * control and contested states are read off the border rather than the
+ * picture.
+ */
+.battlefield {
+  position: relative;
+  isolation: isolate;
+  /* Full width, anchored to the top, no repeat: a battlefield mat is wider
+     than a card is tall, so `auto` sizing left the image narrower than the
+     box and it *tiled* — which is where the second and third copies of the
+     rules text were coming from. At full width the visible strip is the top
+     third of the card, which is the illustration. */
+
+}
+/*
+ * The card's art, blurred. A battlefield card is landscape (1039x744, where
+ * every other card is 744x1039) and printed for a shared table, so its rules
+ * text runs along both long edges — once upside down for the player opposite.
+ * A mat is never the card's shape, so any crop that isolates the art at two
+ * battlefields catches the text at three. Blurring settles it at every size.
+ */
+.bf-art {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  /*
+   * Sized by *height*, not width — which is what makes the crop stable.
+   * `cover` sizes to whichever edge needs it, so the visible band changed
+   * with the number of battlefields on the table and any crop tuned for two
+   * caught the card's text at three. Anchoring the height means the same
+   * slice of the card shows however wide the mat is; the width simply
+   * overflows and is centred.
+   *
+   * 215% puts a little under half the card in the mat, and 30% of the
+   * vertical overflow starts that window below the upside-down text bar and
+   * ends it above the name plate. That band is the illustration.
+   */
+  background-size: auto 215%;
+  background-position: center 42%;
+  background-repeat: no-repeat;
+  filter: brightness(0.72) saturate(1.15);
+}
+.battlefield::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  /* Dark enough for the units and the control state to read cleanly, light
+     enough that you can tell which battlefield you are looking at. */
+  background: linear-gradient(
+    rgba(12, 14, 22, 0.45),
+    rgba(12, 14, 22, 0.72)
+  );
+}
+.battlefield header { position: relative; }
+
+/* Keep the whole mat on one screen: a card game you have to scroll is a list. */
+.board { display: flex; flex-direction: column; gap: 8px; }
+
+/*
+ * R487/R488 — the far side of the table. One opponent is the Duel's single
+ * panel and looks exactly as it always did; two or three share the width, so
+ * a Skirmish still fits on one screen rather than pushing the battlefields
+ * off the bottom.
+ */
+.opponents { display: flex; gap: 8px; align-items: stretch; }
+.opponents > .panel { flex: 1 1 0; min-width: 0; }
+.battlefields { margin-bottom: 0; }
+.panel { flex: 0 0 auto; }
+
+/* Tighter rows, now that a card is a face rather than a line of text. */
+.panel { padding: 6px 10px; }
+.row { margin-top: 3px; }
+.battlefield { padding: 7px 9px; }
+
+/*
+ * An empty zone should cost a line, not a row. Base, runes and pool are all
+ * usually empty early and all have to stay visible — they are where a player
+ * learns that runes are what fills the pool.
+ */
+.row:has(.muted:only-child) { margin-top: 1px; }
+.row:has(.muted:only-child) .row-cards { align-items: center; }
+.panel-head { margin-bottom: 2px; }
+
+/* Online: the room, and the wait before both seats are filled. */
+.room { width: 6rem; }
+
+.lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 40px;
+  max-width: 32rem;
+}
+.lobby h1 { margin: 0; letter-spacing: 0.08em; }
+.lobby-room strong { color: var(--accent); }
+.lobby-status { color: var(--warn); }
+.lobby-share { color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+.lobby-share code {
+  color: var(--ink);
+  background: var(--panel-2);
+  padding: 5px 8px;
+  border-radius: 4px;
+  user-select: all;
+}
+.top { flex-wrap: wrap; row-gap: 6px; }
+.lobby-deck select { max-width: 14rem; }
+
+/*
+ * R650's concede. Deliberately not styled like the buttons beside it: it is
+ * the one control in the app that cannot be taken back, and it should not
+ * look like "undo" with a different word on it.
+ */
+button.concede {
+  margin-left: auto;
+  border-color: color-mix(in srgb, var(--bad) 45%, transparent);
+  color: var(--bad);
+}
+button.concede:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bad) 18%, transparent);
+}
+
+/*
+ * A refusal that is nobody's mistake — two people clicked at once, and the
+ * server took the first. Said quietly, because "wait a moment" is not an
+ * error and should not look like one.
+ */
+.rejected.is-race {
+  border-color: color-mix(in srgb, var(--muted) 40%, transparent);
+  color: var(--muted);
+}
+
+/*
+ * A card's moves, opened beside the card rather than in the list on the far
+ * side of the screen. Fixed rather than nested: rows scroll and clip, and a
+ * menu its own container can cut in half is worse than no menu.
+ */
+.menu-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+.card-menu {
+  position: fixed;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.card-menu .menu-item {
+  text-align: left;
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.card-menu .menu-item:hover {
+  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+}
+
+/* The card the open menu belongs to, so it is obvious what it acts on. */
+.card.is-open { box-shadow: 0 0 0 2px var(--warn); }
+
+/*
+ * How big a card is, by how much you need it.
+ *
+ * Your hand is the only zone you act out of constantly, so it gets the room.
+ * A battlefield is where the game is decided, so its units are next. Everyone
+ * else's board you only need to read, so it is smallest — which is also what
+ * buys back the vertical space a third and fourth seat cost.
+ */
+.hand-fan { --card-w: 92px; }
+.battlefields { --card-w: 74px; }
+.panel.is-near { --card-w: 64px; }
+.panel.is-far { --card-w: 46px; }
+
+/*
+ * The hand, along the bottom edge. Overlapping rather than spaced: a hand of
+ * eight at full size does not fit a row, and fanning is what a hand of cards
+ * does anyway. Hover lifts one clear, which is what makes the overlap
+ * affordable.
+ */
+/*
+ * The hand is pinned: it is the zone you act out of on every turn, and a
+ * control you have to scroll to find is a control you will miss. Everything
+ * above it scrolls instead.
+ */
+.board { overflow: hidden; }
+.mat {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tray { flex: 0 0 auto; }
+
+.hand-fan {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0;
+  padding: 8px 10px 10px;
+  min-height: calc(var(--card-w) * 1039 / 744 + 18px);
+  border-top: 1px solid var(--line);
+  background: linear-gradient(to top, var(--panel-2), transparent);
+}
+.hand-fan .card { margin-left: -22px; }
+.hand-fan .card:first-child { margin-left: 0; }
+/* Lift the hovered card and everything stops overlapping it. */
+.hand-fan .card:hover,
+.hand-fan .card:focus-visible {
+  transform: translateY(-14px) scale(1.06);
+  z-index: 3;
+}
+.hand-fan .card.is-selected,
+.hand-fan .card.is-open { transform: translateY(-10px); z-index: 2; }
+
+/*
+ * The battlefields are the middle of the mat rather than a row between two
+ * panels: they are what the game is played over, and in a Skirmish knowing at
+ * a glance who is standing where is most of reading the board.
+ */
+/*
+ * The battlefields are the table, not a strip across the middle of it.
+ *
+ * R107.2 makes the Battlefield Zone the one shared part of the board and each
+ * battlefield a Location units stand at — which is where the game is decided,
+ * and it had a 190px band while a column of text took a quarter of the width.
+ * They get the room now: the card lies on the mat with its units around it,
+ * the way it does on a table.
+ */
+.board .battlefields {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 210px;
+}
+.board .battlefield {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "head" "units";
+  align-content: start;
+  gap: 4px;
+  min-height: 0;
+}
+.board .battlefield > header { grid-area: head; margin-bottom: 0; }
+.board .bf-units {
+  grid-area: units;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 5px;
+  padding-top: 4px;
+}
+/* The facedown zone belongs with the units standing there, not under them. */
+.board .bf-facedown { grid-area: units; align-self: end; justify-self: end; }
+
+/* A far panel is for reading, so it is tighter everywhere. */
+.panel.is-far { padding: 5px 8px; font-size: 11px; }
+.panel.is-far .row { margin-top: 2px; }
+.panel.is-far .row-label { min-width: 44px; }
+
+/*
+ * The tray: what you pay with, then what you can play. Pinned below the mat,
+ * because between them these are every control you touch on a normal turn.
+ */
+.tray {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  background: linear-gradient(to top, var(--panel-2), transparent);
+}
+.tray .hand-fan {
+  flex: 1 1 auto;
+  border-top: 0;
+  background: none;
+}
+.resources {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  min-width: 130px;
+}
+/* Runes overlap the way a row of them does on a mat: twelve at full width
+   would push everything else off the board, and they are read as a count of
+   colours far more often than they are read one at a time. */
+.rune-strip { display: flex; flex-wrap: wrap; gap: 0; }
+.rune-strip .card { margin-left: -14px; }
+.rune-strip .card:first-child { margin-left: 0; }
+.rune-strip .card:hover,
+.rune-strip .card:focus-visible { z-index: 3; }
+.pool-strip { color: var(--calm); font-size: 11px; }
+
+/* Inside an opponent's panel it is a line, not a control strip. */
+.panel.is-far .resources {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  min-width: 0;
+}
+
+/* Your own legend, champion and base side by side rather than stacked. */
+.panel-strip { display: flex; align-items: flex-start; gap: 16px; }
+.panel-strip .row { margin-top: 0; flex: 0 0 auto; }
+.panel-strip .row:last-child { flex: 1 1 auto; }
+
+/*
+ * Setup, folded out of the way. It is how a game is arranged, not how it is
+ * played, and mixing the two put a seed field next to "concede".
+ */
+.setup-toggle { color: var(--muted); }
+.setup-toggle.is-open { border-color: var(--accent); color: var(--ink); }
+.setup-panel {
+  position: relative;
+  z-index: 31;
+  grid-area: setup;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-2);
+}
+
+/*
+ * The card you are pointing at, big enough to read. Fixed against the card's
+ * own rectangle, and `pointer-events: none` so it can never sit between the
+ * pointer and the thing that opened it.
+ */
+.card-preview {
+  position: fixed;
+  z-index: 39;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel-2);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+}
+.card-preview img {
+  width: 100%;
+  border-radius: 6px;
+  display: block;
+}
+.preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.preview-might { color: var(--warn); font-weight: 700; }
+.preview-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+.preview-foot { margin: 0; font-size: 11px; color: var(--muted); }
+
+/*
+ * The per-card moves, folded away. Clicking a card opens the same list beside
+ * it, so this is the reference copy rather than the way in — and out of the
+ * way, the log has room to be read.
+ */
+.by-card > summary {
+  cursor: pointer;
+  padding: 4px 2px;
+  color: var(--muted);
+  font-size: 11px;
+  list-style: none;
+}
+.by-card > summary::before { content: "\25b8 "; }
+.by-card[open] > summary::before { content: "\25be "; }
+.by-card > summary:hover { color: var(--ink); }
+.by-card .move-group { margin-top: 4px; }
+
+/*
+ * R117's Mulligan, over the board rather than beside it.
+ *
+ * Below `.card-preview` (39) on purpose: hovering a card in the opening hand
+ * should still open it full size, and a veil above the preview would hide the
+ * one thing the veil exists to make readable.
+ */
+.mulligan-veil {
+  position: fixed;
+  inset: 0;
+  /* The header and setup bar sit above this and stay usable; the veil is
+     over the *board*, which is the part there is nothing to do with yet. */
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 11, 16, 0.86);
+  backdrop-filter: blur(3px);
+}
+.mulligan-panel {
+  --card-w: 190px;
+  max-width: min(96vw, 1000px);
+  padding: 18px 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  text-align: center;
+}
+.mulligan-panel h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--warn);
+}
+.mulligan-said {
+  margin: 0 0 6px;
+  color: var(--muted);
+  max-width: 46em;
+}
+/* Spread rather than fanned: four cards being chosen between want to be four
+   cards, not a hand held at an angle. */
+.mulligan-panel .hand-fan {
+  border-top: none;
+  background: none;
+  gap: 10px;
+  padding: 6px 0 14px;
+}
+.mulligan-panel .hand-fan .card { margin-left: 0; }
+.mulligan-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+.mulligan-actions .primary {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+/* Answered, waiting on the rest of the table. R117's order still decides when
+   each is performed; this is the only place the wait shows. */
+.mulligan-waiting {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 30;
+  padding: 14px 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--muted);
+}
+
+/* The setup pickers describe the next game. This says so, but only while they
+   have drifted from the one being played. */
+.pending-setup { color: var(--warn); }
+
+/* The whole game rather than the last forty lines, so it scrolls. */
+.log ol {
+  max-height: 42vh;
+  overflow-y: auto;
+}
+.log h3 { display: flex; align-items: center; gap: 8px; }
+.log-copy {
+  font-size: 10px;
+  padding: 1px 6px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/*
+ * Motion on change.
+ *
+ * The board told you what was true and never that it had *become* true: a unit
+ * arriving at a battlefield, three damage landing on it and its Might dropping
+ * all looked the same as a board that had always been that way. Every one of
+ * these is keyed off something React already remounts or transitions — no
+ * animation library, and no change to how the app renders.
+ */
+@keyframes rb-arrive {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes rb-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.35); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+/* A card mounts when it changes zone — React keys them by id, so a unit that
+   moves unmounts from one list and mounts in the next, and this plays exactly
+   then. A re-render for any other reason keeps the same element and does not. */
+.bf-units .card,
+.panel .card,
+.bf-facedown .card { animation: rb-arrive 180ms ease-out; }
+
+/* Damage and Might carry their value in their key, so the badge is a new
+   element each time the number changes and the animation retriggers. The card
+   jolts with it: the number alone is easy to miss on a board of eight units. */
+.card-damage { animation: rb-pop 260ms ease-out; }
+.card-might.is-changed { animation: rb-pop 260ms ease-out; }
+
+/* Control of a battlefield is the thing the game is about, so it is the one
+   change worth a whole-element transition rather than a flourish on a badge. */
+.battlefield {
+  transition: border-color 320ms ease, box-shadow 320ms ease;
+}
+.battlefield.is-held { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.chain li { animation: rb-arrive 160ms ease-out; }
+
+/* Anyone who has asked not to be moved is not moved. */
+@media (prefers-reduced-motion: reduce) {
+  .bf-units .card,
+  .panel .card,
+  .bf-facedown .card,
+  .card-damage,
+  .card-might.is-changed,
+  .chain li { animation: none; }
+  .battlefield { transition: none; }
+}
+
+/*
+ * The playmat.
+ *
+ * R106 defines the play area as logical zones, but a table arranges them: who
+ * you are on the left, the board in the middle, what you draw from and
+ * discard to on the right, and your hand along the edge in front of you. The
+ * panel used to render only what *existed*, so an empty Base was the word
+ * "empty" and the Rune Deck was not on screen at all — a mat prints its zones
+ * so the empty ones still read as somewhere a card goes.
+ */
+.mat-grid {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px 12px;
+  align-items: start;
+}
+.mat-identity,
+.mat-piles { display: flex; gap: 8px; align-items: flex-start; }
+/* Base and runes side by side rather than stacked: R107.1.c has the runes
+   residing *in* the Base, and stacking them made every mat two card-heights
+   tall — two of those plus the battlefields and a hand did not fit a laptop.
+   One row each is also what a mat looks like. */
+.mat-middle { display: flex; gap: 8px; min-width: 0; }
+.mat-middle > .zone { flex: 1 1 0; min-width: 0; }
+
+.zone {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.zone-label {
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.zone-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: flex-start;
+  /* An empty zone is still a space, so it keeps a card's footprint and a
+     dotted outline rather than collapsing to nothing. */
+  min-height: calc(var(--card-w) * 1039 / 744);
+  min-width: var(--card-w);
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  padding: 3px;
+}
+.zone.is-wide .zone-body { min-width: 0; }
+.is-far .zone-body { padding: 2px; }
+.is-far .zone-label { font-size: 9px; }
+.zone.is-wide { flex: 1 1 auto; min-width: 0; }
+
+/* The Main and Rune Decks: R107.2/R108.5.d make both orders secret from
+   everyone, their owner included, so there is nothing to show but the count. */
+.pile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--card-w);
+  height: calc(var(--card-w) * 1039 / 744);
+  border-radius: 5px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--panel-2),
+    var(--panel-2) 5px,
+    var(--panel) 5px,
+    var(--panel) 10px
+  );
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+/* The runes zone holds the strip and the pool readout side by side. */
+.zone .resources { flex-direction: row; align-items: center; gap: 10px; }
+
+/* A laptop is 800px tall and two playmats, three battlefields and a hand do
+   not fit one at the sizes a desktop gets. The battlefields give up the room
+   because they are the zone with slack in it — the mats are card-sized and
+   cannot shrink without becoming unreadable. */
+@media (max-height: 860px) {
+  .board .battlefields { min-height: 168px; }
+  .zone-body { padding: 2px; }
+  .mat-grid { gap: 6px 10px; }
+}
+
+/*
+ * A playmat behind your own zones. Decoration only — R107 has nothing to say
+ * about what the surface under a player's zones looks like, so this never
+ * touches the game state and is never sent anywhere: the opponent's screen is
+ * the opponent's business.
+ *
+ * The zones were already outlines rather than filled boxes, which is why there
+ * was somewhere for this to go without moving anything. A scrim keeps the
+ * cards readable over a busy image.
+ */
+.panel.has-mat {
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  isolation: isolate;
+}
+.panel.has-mat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: rgba(12, 14, 22, 0.62);
+}
+.playmat-url { width: 120px; }

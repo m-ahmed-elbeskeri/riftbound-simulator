@@ -1,0 +1,43 @@
+{
+  "name": "Ahri Alluring - Follow the Fox (piltoverarchive, M B)",
+  "legend": "nine-tailed-fox",
+  "champion": "ahri-alluring",
+  "main": {
+    "ahri-alluring": 1,
+    "discipline": 3,
+    "not-so-fast": 3,
+    "charm": 2,
+    "defy": 3,
+    "unchecked-power": 1,
+    "vilemaw": 2,
+    "sona-harmonious": 2,
+    "blue-sentinel": 3,
+    "back-off": 3,
+    "mutated-mouser": 3,
+    "last-stand": 1,
+    "time-warp": 1,
+    "thousand-tailed-watcher": 1,
+    "stalwart-poro": 2,
+    "deserts-call": 3,
+    "emperors-divide": 2,
+    "chakram-dancer": 1,
+    "alpha-wildclaw": 1,
+    "sunlit-guardian": 2
+  },
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "power-nexus",
+    "trifarian-war-camp"
+  ],
+  "runes": {
+    "mind": 5,
+    "calm": 7
+  },
+  "sideboard": {
+    "disarming-rake": 3,
+    "zhonyas-hourglass": 2,
+    "mageseeker-warden": 1,
+    "allay-eager-admirer": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/6b338a26-0878-46ed-b18e-30eb6a65c78d"
+}

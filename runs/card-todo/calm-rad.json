@@ -1,0 +1,433 @@
+[
+ {
+  "name": "Blossoming Dreamroot",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-024/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you win a combat here, draw 1.",
+  "energy": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Device"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Consult the Heavens",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-025/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nGive a unit [Shield 2] this turn. (+2 :rb_might: while it's a defender.)\n[Predict]. (Look at the top card of your Main Deck. You may recycle it.)",
+  "energy": 1,
+  "rarity": "common"
+ },
+ {
+  "name": "Entrenched Boar",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-026/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "You may have me enter ready. If you do, I can't move this turn.",
+  "energy": 2,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Iridescent Avian",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-027/167",
+  "domain": [
+   "calm"
+  ],
+  "text": ":rb_exhaust:: [Buff] a unit. If it's already buffed, give it +2 :rb_might: this turn instead. (To buff a unit, give it a +1 :rb_might: buff if it doesn't have one.)",
+  "energy": 3,
+  "might": 3,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ixtal",
+    "Bird"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Ki Burst",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-028/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Action] (Play on your turn or in showdowns.)\nAs an additional cost to play this, exhaust a friendly unit.\n[Stun] a unit. (It doesn't deal combat damage this turn.)",
+  "energy": 1,
+  "rarity": "common"
+ },
+ {
+  "name": "Life from Stone",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-029/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nAs an additional cost to play this, exhaust a friendly unit.\nDraw 1 and channel 1 rune exhausted.",
+  "energy": 1,
+  "rarity": "common"
+ },
+ {
+  "name": "Sanctum Conservator",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-030/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "When you play a card with Energy cost :rb_energy_7: or more, ready me.",
+  "energy": 5,
+  "might": 5,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Shurima"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Stoic Ferryman",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-031/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Shield 3] (+3 :rb_might: while I'm a defender.)\nWhen you play me to a battlefield, you may move another unit you control here to your base.",
+  "energy": 4,
+  "might": 2,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Bilgewater",
+    "Sentinel"
+   ]
+  },
+  "rarity": "common"
+ },
+ {
+  "name": "Battle Preparations",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-032/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\n[Show Off] a gear. (As you play this, you may reveal a gear from hand or pick a friendly gear.)\nGive a unit +2 :rb_might: this turn. If you showed off, ready up to 2 runes.",
+  "energy": 2,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Command: Attack",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-033/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "Choose one —\n- Move a friendly gear with [Deploy] to a battlefield.\nLook at the top 5 cards of your Main Deck. You may reveal a gear from among them and draw it. Recycle the rest.",
+  "energy": 1,
+  "power": 1,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Hunker Down",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-034/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nReady a friendly unit. It can't move this turn. Draw 1.",
+  "energy": 1,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Invigorating Bloom",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-035/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "When you play this, give a friendly unit +3 :rb_might: this turn.\nExhaust a friendly [Mighty] unit, :rb_exhaust:: Draw 1. (A unit is Mighty while it has 5+ :rb_might:.)",
+  "energy": 3,
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Storm Raptor",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-036/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Deflect] (Opponents must pay :rb_rune_rainbow: to choose me with a spell or ability.)\nWhen a stunned enemy unit dies here, draw 1.",
+  "energy": 6,
+  "might": 6,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Freljord",
+    "Bird"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Watchful Curator",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-037/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "Your gear have [Deflect]. (Opponents must pay :rb_rune_rainbow: to choose each with a spell or ability.)",
+  "energy": 3,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Piltover"
+   ]
+  },
+  "rarity": "uncommon"
+ },
+ {
+  "name": "Ahri, Confident",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-038/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Disarm] (When I attack, give an enemy unit here -1 :rb_might: this turn.)\nWhen you reduce the Might of an enemy unit here by 1 or more, give me +1 :rb_might: this turn.",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Ahri",
+    "Ionia"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Ephemeral Ward",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-039/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "Your units have +2 :rb_might:.\nWhen you play a unit, kill this.",
+  "energy": 4,
+  "power": 2,
+  "rarity": "rare"
+ },
+ {
+  "name": "Heartening Soul",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "publicCode": "RAD-040/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "When you play me, ready a friendly legend.\nFriendly legends have \":rb_exhaust:: Give a unit +3 :rb_might: this turn.\"",
+  "energy": 7,
+  "might": 7,
+  "power": 1,
+  "rarity": "rare"
+ },
+ {
+  "name": "Hush",
+  "set": "RAD",
+  "cardType": [
+   "spell"
+  ],
+  "publicCode": "RAD-041/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Reaction] (Play any time, even before spells and abilities resolve.)\nCounter a spell with Power cost :rb_rune_rainbow::rb_rune_rainbow: or more.",
+  "energy": 1,
+  "power": 2,
+  "rarity": "rare"
+ },
+ {
+  "name": "Orianna, Exquisite",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-042/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Shield] (+1 :rb_might: while I'm a defender.)\nI don't deal combat damage unless there's a friendly gear here.",
+  "energy": 3,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Orianna",
+    "Piltover"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "Riven, Broken Blade",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-043/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "When I become exhausted, choose one that hasn't been chosen this turn —\n- [Buff] me. (Give me a +1 :rb_might: buff if I don't have one.)\nSpend my buff to [Stun] an enemy unit. (It doesn't deal combat damage this turn.)\nSpend my buff to ready me.",
+  "energy": 4,
+  "might": 4,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "Riven",
+    "Noxus"
+   ]
+  },
+  "rarity": "rare"
+ },
+ {
+  "name": "K'Sante, Dauntless",
+  "set": "RAD",
+  "cardType": [
+   "unit"
+  ],
+  "superType": [
+   "champion"
+  ],
+  "publicCode": "RAD-045/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Shield] (+1 :rb_might: while I'm a defender.)\nWhen I attack or defend, double the [Shield] of a unit you control here this turn.",
+  "energy": 4,
+  "might": 4,
+  "power": 1,
+  "tags": {
+   "label": "Tags",
+   "tags": [
+    "K'Sante",
+    "Shurima"
+   ]
+  },
+  "rarity": "epic"
+ },
+ {
+  "name": "Resplendent Rostrum",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-046/167",
+  "domain": [
+   "calm"
+  ],
+  "text": ":rb_exhaust:: Draw 1 and channel 1 rune exhausted.\nWhen I become exhausted, give a friendly unit +3 :rb_might: this turn.",
+  "energy": 8,
+  "power": 1,
+  "rarity": "epic"
+ },
+ {
+  "name": "Hunting Blind",
+  "set": "RAD",
+  "cardType": [
+   "gear"
+  ],
+  "publicCode": "RAD-044/167",
+  "domain": [
+   "calm"
+  ],
+  "text": "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)\nWhen you play this, you may move an enemy unit to this battlefield.\nFriendly units here have [Shield 2]. (+2 :rb_might: while they're defenders.)",
+  "energy": 4,
+  "power": 2,
+  "tags": [
+   "Device"
+  ],
+  "rarity": "epic",
+  "note": "added 2026-10-29: card 44, missing from both sources when the set was built"
+ }
+]

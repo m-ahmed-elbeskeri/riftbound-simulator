@@ -1,0 +1,25 @@
+{
+  "name": "Yasuo v4c Poro Pack",
+  "legend": "unforgiven",
+  "champion": "yasuo-remorseful",
+  "main": {
+    "yasuo-remorseful": 2,
+    "ol-poro": 3,
+    "stalwart-poro": 3,
+    "lonely-poro": 3,
+    "mystic-poro": 2,
+    "poro-herder": 3,
+    "sinister-poro": 2,
+    "wielder-of-water": 3,
+    "frisky-hunter": 2,
+    "trevor-snoozebottom": 2,
+    "friendship": 3,
+    "discipline": 3,
+    "defy": 3,
+    "ride-the-wind": 2,
+    "last-breath": 2,
+    "gust": 2
+  },
+  "battlefields": ["altar-to-unity", "targons-peak", "grove-of-the-god-willow"],
+  "runes": { "calm": 8, "chaos": 4 }
+}

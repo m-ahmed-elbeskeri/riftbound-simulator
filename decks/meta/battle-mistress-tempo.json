@@ -1,0 +1,46 @@
+{
+  "name": "Sivir Tempo v3 (piltoverarchive, Gybis)",
+  "legend": "battle-mistress",
+  "champion": "sivir-mercenary",
+  "main": {
+    "sivir-mercenary": 1,
+    "carnivorous-snapvine": 3,
+    "tideturner": 3,
+    "punch-first": 2,
+    "switcheroo": 1,
+    "fizz-trickster": 3,
+    "challenge": 1,
+    "overzealous-fan": 2,
+    "ride-the-wind": 3,
+    "treasure-hunter": 3,
+    "here-to-help": 2,
+    "star-crossed": 3,
+    "disposal-order": 1,
+    "rampage": 2,
+    "rengar-trophy-hunter": 2,
+    "lunar-boon": 2,
+    "heedless-resurrection": 1,
+    "deadbloom-predator": 1,
+    "last-rites": 1,
+    "kinkou-initiate": 3
+  },
+  "battlefields": [
+    "sigil-of-the-storm",
+    "sandswept-tomb",
+    "heisho-shell-of-the-world"
+  ],
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "hard-bargain": 2,
+    "acceptable-losses": 1,
+    "disposal-order": 2,
+    "punch-first": 1,
+    "switcheroo": 1,
+    "ravenbloom-prefect": 2,
+    "rebuke": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/d59bea74-a606-4a73-a8ea-1b2ec01adc1e"
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Yasuo v2",
+  "legend": "unforgiven",
+  "champion": "yasuo-remorseful",
+  "main": {
+    "yasuo-remorseful": 3,
+    "sunlit-guardian": 3,
+    "wielder-of-water": 3,
+    "trevor-snoozebottom": 2,
+    "ribbon-dancer": 2,
+    "tideturner": 2,
+    "windsinger": 2,
+    "kog-maw-caustic": 2,
+    "stellacorn-herder": 2,
+    "scuttle-crab": 2,
+    "last-breath": 3,
+    "discipline": 3,
+    "not-so-fast": 2,
+    "defy": 2,
+    "gust": 1,
+    "ride-the-wind": 2,
+    "abandon": 1,
+    "star-crossed": 1,
+    "zhonyas-hourglass": 2
+  },
+  "battlefields": ["targons-peak", "abandoned-hall", "sunken-temple"],
+  "runes": { "calm": 7, "chaos": 5 }
+}

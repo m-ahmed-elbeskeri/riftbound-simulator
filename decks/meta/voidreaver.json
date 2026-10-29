@@ -1,0 +1,47 @@
+{
+  "name": "Kha'zix Vendetta post ban (piltoverarchive, sharlie)",
+  "legend": "voidreaver",
+  "champion": "khazix",
+  "main": {
+    "khazix": 1,
+    "irresistible-faefolk": 3,
+    "star-crossed": 2,
+    "void-assault": 3,
+    "shadow-order-disciple": 3,
+    "sabotage": 2,
+    "traveling-merchant": 1,
+    "punch-first": 3,
+    "rampage": 2,
+    "fizz-trickster": 3,
+    "zed-without-a-sound": 1,
+    "up-from-the-deep": 2,
+    "vex-apathetic": 2,
+    "tail-cloaked-matriarch": 2,
+    "rengar-trophy-hunter": 2,
+    "kinkou-initiate": 3,
+    "ride-the-wind": 1,
+    "tideturner": 1,
+    "switcheroo": 1,
+    "evelynn": 1,
+    "tornado-warrior": 1
+  },
+  "battlefields": [
+    "sandswept-tomb",
+    "zaun-warrens",
+    "star-spring"
+  ],
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "hard-bargain": 1,
+    "acceptable-losses": 2,
+    "sabotage": 1,
+    "rebuke": 1,
+    "gust": 2,
+    "rampage": 1,
+    "ravenbloom-prefect": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/1ed527e6-b1df-4b60-a685-4e881b542f91"
+}

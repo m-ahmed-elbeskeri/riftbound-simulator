@@ -1,0 +1,42 @@
+{
+  "name": "Best Of Kai'sa Las Vegas 11th Place Aggresia (piltoverarchive, Aiser Sheikh)",
+  "legend": "daughter-of-the-void",
+  "champion": "kaisa",
+  "main": {
+    "kaisa": 1,
+    "plundering-poro": 3,
+    "thousand-tailed-watcher": 3,
+    "falling-star": 3,
+    "piercing-light": 3,
+    "progress-day": 2,
+    "hextech-ray": 3,
+    "bellows-breath": 2,
+    "rocket-barrage": 1,
+    "time-warp": 2,
+    "ferrous-forerunner": 2,
+    "noxus-hopeful": 2,
+    "stupefy": 3,
+    "singularity": 2,
+    "watchful-sentry": 3,
+    "lecturing-yordle": 3,
+    "pouty-poro": 2
+  },
+  "battlefields": [
+    "void-gate",
+    "the-candlelit-sanctum",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "fury": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "thermo-beam": 2,
+    "brynhir-thundersong": 2,
+    "ferrous-forerunner": 1,
+    "icathian-rain": 1,
+    "rocket-barrage": 1,
+    "singularity": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/db4d701f-c460-4f55-a3b6-4eade042ec05"
+}

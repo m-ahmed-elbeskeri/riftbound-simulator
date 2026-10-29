@@ -1,0 +1,26 @@
+{
+  "name": "Yasuo v7 Big Calm",
+  "legend": "unforgiven",
+  "champion": "yasuo-remorseful",
+  "main": {
+    "yasuo-remorseful": 2,
+    "vilemaw": 3,
+    "astral-heron": 2,
+    "nami-headstrong": 3,
+    "solari-shieldbearer": 2,
+    "windsinger": 3,
+    "kog-maw-caustic": 2,
+    "trevor-snoozebottom": 2,
+    "sunlit-guardian": 2,
+    "abandon": 3,
+    "defy": 3,
+    "not-so-fast": 2,
+    "gust": 3,
+    "discipline": 3,
+    "rune-prison": 2,
+    "zhonyas-hourglass": 2,
+    "scuttle-crab": 1
+  },
+  "battlefields": ["targons-peak", "grove-of-the-god-willow", "altar-to-unity"],
+  "runes": { "calm": 9, "chaos": 3 }
+}

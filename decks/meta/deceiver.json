@@ -1,0 +1,42 @@
+{
+  "name": "1st Place - Newrof - R&R Unleashed Tournament (piltoverarchive, Runes & Rift)",
+  "legend": "deceiver",
+  "champion": "leblanc-fragmented",
+  "main": {
+    "leblanc-fragmented": 2,
+    "watchful-sentry": 3,
+    "cull-the-weak": 3,
+    "soaring-scout": 3,
+    "karthus-eternal": 3,
+    "honest-broker": 3,
+    "deathgrip": 3,
+    "glasc-mixologist": 3,
+    "ruined-rex": 3,
+    "sacrifice": 3,
+    "mirror-image": 3,
+    "hidden-blade": 2,
+    "shadows-call": 2,
+    "thousand-tailed-watcher": 1,
+    "facebreaker": 1,
+    "black-rose-dignitary": 1,
+    "tactical-retreat": 1
+  },
+  "battlefields": [
+    "windswept-hillock",
+    "dusk-rose-lab",
+    "forbidding-waste"
+  ],
+  "runes": {
+    "order": 8,
+    "mind": 4
+  },
+  "sideboard": {
+    "unchecked-power": 2,
+    "salvage": 2,
+    "facebreaker": 1,
+    "leblanc-everywhere": 1,
+    "leblanc-fragmented": 1,
+    "tactical-retreat": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/91e15a27-ad42-4c39-bca5-3bbc6a604dd0"
+}

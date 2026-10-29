@@ -1,0 +1,46 @@
+{
+  "name": "Lee Sin Sona 🧡💚 (piltoverarchive, Nagy)",
+  "legend": "blind-monk",
+  "champion": "lee-sin-centered",
+  "main": {
+    "lee-sin-centered": 1,
+    "back-off": 2,
+    "defy": 3,
+    "stand-united": 2,
+    "discipline": 3,
+    "pit-rookie": 3,
+    "punch-first": 2,
+    "charm": 1,
+    "janna-savior": 1,
+    "nami-headstrong": 2,
+    "scuttle-crab": 3,
+    "sona-harmonious": 2,
+    "astral-heron": 3,
+    "zhonyas-hourglass": 2,
+    "rampage": 2,
+    "dragonsoul-sage": 2,
+    "here-to-help": 1,
+    "kraken-hunter": 1,
+    "rengar-trophy-hunter": 3,
+    "block": 1
+  },
+  "battlefields": [
+    "emperors-dais",
+    "monastery-of-hirana",
+    "grove-of-the-god-willow"
+  ],
+  "runes": {
+    "calm": 6,
+    "body": 6
+  },
+  "sideboard": {
+    "unyielding-spirit": 1,
+    "disarming-rake": 2,
+    "decree-of-focus": 1,
+    "spirits-refuge": 1,
+    "decree-of-strength": 2,
+    "not-so-fast": 1,
+    "helm-of-suppression": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/fcbba45f-4f9e-404f-9b2d-5b6c1ba47854"
+}
