@@ -214,3 +214,37 @@ behaviour as it is). The same family as the layers entry above.
   `thisCombat` damage replacement.
 - **Proposed fix.** Compare `ended !== current` (or both lengths), as
   turn.ts does.
+
+### 2026-10-30, play port: an Additional Turn queued for a player who concedes crashes the game
+
+- **Where:** `engine/src/concede.ts` `removePlayer` (line 84), which leaves
+  `extraTurns` and `resumeAfterExtraTurns` as they are; `engine/src/turn.ts:440`
+  (`handover`) then opens a turn for whoever is queued. Found by reading; no
+  golden scenario or trace reaches it.
+- **What TypeScript does:** confirmed on the engine with a three-player game,
+  `extraTurns` set to `["p2"]` by hand: p2 concedes (accepted, `extraTurns`
+  still `["p2"]`, `turnOrder` `["p1","p3"]`), then p1's `endTurn` throws
+  `no player p2 in this game`. `resumeAfterExtraTurns` naming the removed
+  player would go the same way once the queue is spent.
+- **The rules:** R651.3, a removed player no longer influences the game;
+  R652.5.a.1, play proceeds "to the next available player in order".
+- **Proposed fix:** in `removePlayer`, drop the removed player from `extraTurns`
+  and, if `resumeAfterExtraTurns` names them, set it to the next seat (`next`).
+- **Also left behind, impact not confirmed:** a battlefield's `contestedBy`
+  still names the removed player after they leave (seen on the same probe);
+  `showdown.attacker` is not reassigned either.
+
+### 2026-10-30, play port: two damage shields sharing an id overwrite each other
+
+- **Where:** `engine/src/abilities.ts:6355` and `6383` build ids from the list's
+  length (`prevent-${length}-${target}`), so an id repeats once an earlier entry
+  has gone; `engine/src/replacements.ts` `replaceDamage` (line 700, `spent`) keys
+  its bookkeeping by that id. port/DETERMINISM.md section 7 notes the ids repeat.
+- **What TypeScript does:** confirmed by calling `replaceDamage` directly on
+  shields of 2 and 3 with the id `prevent-1-x` (the state was made by hand, not
+  played to): 1 damage leaves `[1, 1]`, not `[1, 3]`. The 3 shield takes the
+  first one's remaining value, because the second is skipped once the damage is
+  0 and the map then answers for both.
+- **The rules:** R437.3, each Prevent Value is reduced by what it prevented.
+- **Proposed fix:** key `spent` by position in `state.damageReplacements`, or
+  make the ids unique.

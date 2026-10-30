@@ -19,7 +19,7 @@ Cargo target directory).
 | triggers | 2 | `triggers.ts`, `events.ts`, `tasks.ts` | `triggers.rs`, `events.rs`, `tasks.rs` | 3,015 | |
 | board | 2 | `zones.ts`, `enter.ts`, `leave.ts`, `hidden.ts`, `show-off.ts`, `builders.ts` | `zones.rs`, `enter.rs`, `leave.rs`, `hidden.rs`, `show_off.rs`, `builders.rs` | 2,577 | |
 | combat | 2 | `combat.ts`, `showdown.ts`, `mighty.ts`, `scoring.ts`, `turn.ts`, `channel.ts`, `draw.ts`, `trash.ts` | the same names `.rs` | 2,643 | ported: golden 26 pass / 3,334 unported / 0 mismatch (was 0 / 3,360 / 0; `withMightSeen` no longer blocks); oracle fixture 1,334 pass / 393 unported / 0 mismatch; see `## combat` |
-| play | 2 | `legal.ts`, `replacements.ts`, `chain.ts`, `play.ts`, `deck.ts`, `concede.ts`, `match.ts`, `modes-of-play.ts` | `legal.rs`, `replacements.rs`, `chain.rs`, `play.rs`, `deck.rs`, `concede.rs`, `match.rs`, `modes_of_play.rs` | 3,243 | |
+| play | 2 | `legal.ts`, `replacements.ts`, `chain.ts`, `play.ts`, `deck.ts`, `concede.ts`, `match.ts`, `modes-of-play.ts` | `legal.rs`, `replacements.rs`, `chain.rs`, `play.rs`, `deck.rs`, `concede.rs`, `match.rs`, `modes_of_play.rs` | 3,243 | ported. This branch alone: golden 1 pass / 3,359 unported / 0 mismatch, traces 0 / 30 / 0, states 2,643 / 0 / 0. Oracle: 0 mismatch (see `## play`) |
 | ops-1 | 3 | `abilities.ts` `executeEffect` cases, lines 3603-5710 | `abilities_ops_1.rs` | 2,108 | |
 | ops-2 | 3 | lines 5711-7816 | `abilities_ops_2.rs` | 2,106 | |
 | ops-3 | 3 | lines 7817-9931 | `abilities_ops_3.rs` | 2,115 | |
@@ -541,3 +541,112 @@ used (`IndexSet`, `answer_of`, `death_replacements_for`,
   `port/MISMATCHES.md` (2026-10-30, combat port).
 
 Suspected TypeScript bugs: `port/MISMATCHES.md`, 2026-10-30 (combat port).
+
+## play
+
+Every function of `legal.ts`, `replacements.ts`, `chain.ts`, `play.ts`,
+`deck.ts`, `concede.ts`, `match.ts` and `modes-of-play.ts` is ported, in source
+order, with no `todo!()` left and no warnings in these files.
+
+**Harness, this branch alone** (based on c78e872, before costs and combat
+merged; built with the `play` and `play-rel` profiles; earlier numbers from the
+shared `release` profile were another worktree's and are discarded):
+
+| Mode | Before | After |
+|---|---|---|
+| golden | 0 pass / 3,360 unported / 0 mismatch; `withMightSeen` 2,853, `legalActions` 507 | 1 pass / 3,359 unported / 0 mismatch; `withMightSeen` 3,141, `everyFacedown` 218 |
+| traces | 0 / 30 / 0, all at `legalActions` | 0 / 30 / 0, all at `withMightSeen` |
+| states | 2,643 / 0 / 0 | 2,643 / 0 / 0 |
+
+**Scratch merge** (not committed): this branch plus costs from main, combat and
+triggers from their worktrees as of about 04:00, and throwaway stand-ins for the
+board part's read functions (`play_zones_for` and its helpers, `every_facedown`,
+`alternative_hide_cost`, `playable_from_facedown`,
+`narrow_to_hidden_battlefield`, `hidden_battlefield_of`, the no-card path of
+`sweep_facedown`, and `show_off_choices` for a card without [Show Off]):
+
+| Mode | Without stand-ins | With stand-ins | Top stops, with stand-ins |
+|---|---|---|---|
+| golden | 106 / 3,254 / 0 | 188 / 3,172 / 0 | `leaveZone` 1,631, `overfullFacedown` 1,033, `burnOutPoint` 62, `attachSelf` 60, `empowerSelf` 46 |
+| traces | 0 / 30 / 0 | 0 / 30 / 0 | `overfullFacedown` 28, `hide` 2 |
+
+The stand-ins were written from the TypeScript for this probe only, so these
+numbers are a preview. **Rerun golden and traces once the board part lands.**
+
+**Oracle** (`rb-engine/tests/play/`: `gen-fixture.ts`, `oracle.rs` as a test
+module of `legal.rs`, `fixture.json`, `candidates.json`). Regenerate from the
+main checkout with `npx tsx <path>/gen-fixture.ts`; run with
+`RB_PLAY_GOLDEN=<repo>/port/golden cargo test -p rb-engine --lib ... -- legal::oracle --nocapture`.
+Without that variable `play_candidates` skips and passes.
+
+| Test | Cases | This branch alone | Scratch merge with stand-ins |
+|---|---:|---|---|
+| `play_oracle`: every file's functions | 10,706 | 10,349 pass, 357 unported, 0 mismatch | 10,646 pass, 60 unported, 0 mismatch |
+| `play_candidates`: `candidates` for each seated player of all 2,635 distinct golden states (count, set hash, order hash) | 5,351 | 569 pass, 4,782 unported, 0 mismatch | 5,336 pass, 15 unported, 0 mismatch |
+
+The candidate order is therefore checked directly, ahead of `applyAction`.
+
+**Not checked yet:**
+
+- `show_off_answers` for a card with [Show Off] that has choices: the 15
+  unported lists stop at the stand-in. Its dedupe by name has never run against
+  the TypeScript.
+- `legal_actions` itself on most boards, since its filter reaches `leaveZone` and
+  other unported code: all 60 unported `play_oracle` cases in the scratch merge
+  are `legalActions`.
+- `with_legend_choices` is barely exercised: only 2 of the 2,635 golden states
+  have a seat with two ready legends, and a play or activation paying "exhaust
+  your legend" would still have to be on offer there.
+- `leave_chain`'s four-spell Virtuoso path is one made-up case, on a board whose
+  rune deck may be empty: it recorded `banished` and `cardDrawn` but no channel
+  event, so the channel half is unproven there.
+- The variants in the fixture (Last Caress grant, a conquest, an attacker, damage
+  replacements, the Virtuoso pile) are hand-made boards, not played positions.
+
+**Changed signatures**
+
+- `cost_choice_tuples` takes `&ChoosingCostsOfOptions`, not
+  `&CostChoiceTuplesOptions`. The TypeScript's declared type has no `payLegend`,
+  but `candidates` spreads it in and it reaches `choosingCostsOf`; the generated
+  type would have dropped it.
+- `subsets<T: Clone + PartialEq>(ids: &[T], max: i64)` and
+  `empty_player(id, deck) -> PlayerState` are written by hand (port/STUBS.md).
+- The constants `DUEL`, `SKIRMISH`, `WAR` and `MODES` are functions (`duel()`
+  ... `modes()`), because a `String` cannot be in a `const`.
+
+**Merge notes**
+
+- `legal.rs` keeps private copies of `NO_TARGET` and `MULLIGAN_MAX`. Main now has
+  `decisions::NO_TARGET` and the triggers part has `tasks::MULLIGAN_MAX`; point
+  these at them when merging.
+- `tests/play/oracle.rs` needs `pub(crate)` access, which is why it is a module
+  of `legal.rs`.
+
+**Identity checks.** None of these files compares objects with `===`. Where
+TypeScript returns the same state object (`leaveChain` on a trigger, `concede`
+after a win, `replaceDamage` when nothing applies), Rust returns an equal clone.
+
+**Where the Rust cannot say what the TypeScript says.** These give `undefined`
+in TypeScript; none is reachable from the engine's own calls:
+
+- `removePlayer` for a player not in the turn order, when that player is also
+  the turn player, has Focus or has Priority: `next` would be `undefined`. Rust
+  panics with its own message.
+- `removedFrom` on a game record missing that seat: TypeScript has an `undefined`
+  entry, Rust leaves it out.
+- `setupFor` with a base missing a seat: TypeScript spreads `undefined` into a
+  seat with no deck, Rust panics with its own message.
+- `BestOf` is a generated untagged pair of numbers; `3` always reads as
+  `BestOf::Number(3)`.
+
+**Reading the pool.** A check of `port/cards.json` found no card reaching these
+corners, so they stay as ported and unlogged: replacement fields read only for one
+source kind (`duringCombat`, `unitControllerPays`, `legendCost`, `buffedOnly` on a
+permanent; `killToApply` on a legend or battlefield), `entersUnableToMove` not
+excluding `forOtherUnits`, and a `once` scale.
+
+**Build hazard, seen here too.** A `cargo test --release` in the shared directory
+ran another worktree's stubs. Its binary held `legal.ts:40 legalActions` while my
+source did not. Own profile names fixed it.
+
+Suspected TypeScript bugs: `port/MISMATCHES.md`, 2026-10-30 (play port).
