@@ -268,3 +268,25 @@ behaviour as it is). The same family as the layers entry above.
   (`permanentKilled`, `leftBoard`), if a person agrees. A condition such as
   "when another friendly unit dies" needs a ruling for units dying together.
   Ported as written.
+
+### 2026-10-30, ops-1 port: "Kill me" does nothing when two death replacements contend
+
+- **Where.** `abilities.ts:5341`, the `killSelf` op, returns `killUnits(state, [context.sourceId])`
+  as its outcome. `killUnits` (`combat.ts:496`) answers a death with two
+  replacements to order with `{ state, events: [], choice }`, and nothing has been
+  killed yet. A grep of `.choice` finds no reader of what `execute` returns. The
+  other kills handle it: `kill` uses `killUnitsUnasked`, and the `killSelf` cost
+  (`actions.ts:3170`) takes the first option.
+- **What TypeScript does.** Confirmed by a direct call on a golden state with two
+  `deathShield` modifiers added by hand, not on a played position: `killUnits`
+  offers a choice, and `execute(state, { op: "killSelf" }, ...)` returns no events
+  and no pause, with the unit still on the board. Nothing asks again, so the kill
+  is lost. `deathQuestion` does not catch this, because it asks only about
+  replacements that name a unit to pay with.
+- **What the rules say.** R372 has the unit's controller order the replacements;
+  it does not cancel the death.
+- **Not shown.** No golden scenario keeps a case of this, and I did not check
+  whether a real card pair can reach it (a [Temporary] unit holding two death
+  replacements, say).
+- **Proposed fix.** Use `killUnitsUnasked` here, as the op's own later branch does,
+  or ask the question. Ported as written.
