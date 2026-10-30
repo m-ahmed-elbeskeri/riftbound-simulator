@@ -1,9 +1,12 @@
 # Riftbound AI: Best-in-Class Plan (v2: Rust first, with deck building)
 
-*How to take `riftbound-simulator` to the level of the #1 Pokémon Showdown bots (mikumiku37 and Jaxcalibur), and beyond them into deck building. Version 2, 29 October 2026.*
+*How to take `riftbound-simulator` to the level of the #1 Pokémon Showdown bots (mikumiku37 and Jaxcalibur), and beyond them into deck building. Version 2, 29 October 2026; v2.1, 30 October 2026.*
 
 > Saved as given on 2026-10-29. Progress, measured numbers and corrections to
 > this document are in `plan/STATUS.md`, which wins where the two disagree.
+
+**What changed in v2.1 (30 October 2026):**
+- The bot also learns the **match decisions** around each game: **which battlefield to present**, **whether to go first or second**, and **how to sideboard** between games of a best-of-three. They get their own section, [B8](#b8-match-decisions-battlefield-turn-order-sideboarding), and the network, deck AI, milestones and risks are updated to match.
 
 **What changed from v1:**
 - The **Rust engine comes first**, ported with AI agents and checked move by move against your TypeScript engine.
@@ -42,7 +45,7 @@ The plan has three phases:
 | Phase | Goal | Key idea |
 |---|---|---|
 | **A. Rust engine** | 250×+ faster games with identical rules | AI agents port the engine module by module. Every move is checked against the TypeScript engine (differential testing). Card abilities are already data, so the **cards export as JSON** and only the interpreter needs porting. |
-| **B. Play AI** | A bot that plays any deck at expert level | Deck-conditioned transformer → warm start from your champion → PPO self-play with a league → play-time search. |
+| **B. Play AI** | A bot that plays any deck at expert level, and makes the match decisions around the games | Deck-conditioned transformer → warm start from your champion → PPO self-play with a league → play-time search. Battlefield, turn order and sideboarding are learned in best-of-three episodes, with simulation targets (B8). |
 | **C. Deck AI** | Find the best decks, explain the metagame, prepare for tournaments | Use the play AI as pilot for quality-diversity search (MAP-Elites) with a learned surrogate model, plus metagame analysis (matchup matrix, equilibrium, best response). It co-evolves with the play AI. |
 
 **Order:** A → B → C, with C's simpler tools (your existing `evolve` and `coach`) switched onto the new engine and pilot as soon as each is ready.
@@ -178,6 +181,7 @@ The README lists **"Units skip the chain"** (R354: played units and gear should 
 | Play-time search | 1-turn, 16 worlds, regret matching | depth-4 pUCT, 32 worlds | Gumbel / tree ✓ |
 | Rule accuracy | high | high | high ✓ |
 | **Deck building** | none | none | GA + coach, weak pilots |
+| **Match decisions** (battlefield, turn order, sideboard) | none learned (fixed team rotation) | none (random teams) | none in bot games: random battlefield, fixed seats, no best-of-three; humans and LLMs make them in the viewer's match mode |
 
 ---
 
@@ -384,17 +388,22 @@ Start from `python/entity_net.py`.
 | **Opponent legend token** | Their legend, plus a learned "archetype guess" from what they've shown. |
 | **Game token** | Turn, phase, priority, chain depth, showdown in progress. |
 | **Event tokens** | The last 16 events (type, source, target). |
+| **Match token** *(v2.1)* | In a best-of-three: game number, games won by each side, who went first and who won each earlier game, the battlefields each side presented, which battlefields are still legal for each side (R486.5), and whether you choose the turn order. Absent in a single game. |
+| **Sideboard tokens** *(v2.1)* | Your registered sideboard (up to 10 cards, Tournament Rules 601.1.c), with how many copies are in and out of the current list. |
+| **Seen-before tokens** *(v2.1)* | Opponent cards revealed in earlier games of the match, marked with the game they were seen in. They tell the pilot and the decklist-guess head what the opponent's list (and sideboard) probably holds. |
 
 Using **both** a learned name embedding **and** the card's stats helps the network play cards it has rarely seen, which matters once the deck builder starts inventing lists.
 
-**Outputs: score every legal action.** Each legal action is a token (verb, source card, destination/target, payment summary). The network scores it by attending to the board, and the policy is a softmax over legal actions. Keep **automatic rune payment**. Multi-step choices (targets, mulligans, yes/no) are separate decisions scored the same way.
+**Outputs: score every legal action.** Each legal action is a token (verb, source card, destination/target, payment summary). The network scores it by attending to the board, and the policy is a softmax over legal actions. Keep **automatic rune payment**. Multi-step choices (targets, mulligans, yes/no) are separate decisions scored the same way. So are the match decisions (B8): a battlefield to present, "go first" or "go second", and each sideboard swap ("take out X, bring in Y", or "done").
 
 **Heads:**
 1. Policy (score per legal action).
 2. Value (win probability).
 3. Opponent's next action.
 4. Hidden cards: for each hidden opponent card, a distribution over which card it is.
-5. *(new)* **Opponent decklist guess:** a distribution over card counts in their deck, conditioned on legend and everything seen. Used by search and by Phase C's scouting tools.
+5. *(new)* **Opponent decklist guess:** a distribution over card counts in their deck, conditioned on legend and everything seen. Used by search and by Phase C's scouting tools. In games 2 and 3 it also conditions on the game number and the seen-before tokens, because the opponent may have sideboarded.
+6. *(v2.1)* **Match value:** the chance of winning the match, not just this game. It is the critic for the match decisions (B8); in-game decisions keep the game value.
+7. *(v2.1)* **Opponent battlefield guess:** a distribution over which of their legal battlefields the opponent will present. Battlefields are chosen at the same time, so this is what the battlefield decision plays against (B8).
 
 **Size:** ~5–10M parameters (4–8 layers, width 256–384).
 
@@ -420,6 +429,7 @@ Using **both** a learned name embedding **and** the card's stats helps the netwo
 **Decks:**
 - Each game draws both decks at random from the training pool, mirrors included.
 - Later, Phase C adds decks to the pool (section 8.7).
+- *(v2.1)* Episodes start as single games. The match decisions and best-of-three episodes join in the order B8 gives.
 
 **Starting hyperparameters** *(standard PPO defaults, not from mikumiku or Jaxcalibur; tune them):*
 
@@ -462,6 +472,48 @@ Riftbound mostly alternates decisions, so Jaxcalibur's tree search is the main m
 3. Humans: playtest and mirror-match setup; best-of-three against strong players; review odd plays in the viewer.
 4. Keep training from the current network as cards and decks are added. No restart needed.
 
+### B8. Match decisions: battlefield, turn order, sideboarding
+
+*(Added in v2.1.)* A tournament game is part of a best-of-three, and three choices around each game can swing it as much as a play inside it. The bot should make all three itself.
+
+**What a player decides in a best-of-three.** `sim/viewer/match.ts` already runs these rules for human and LLM matches:
+
+1. **Sideboarding**, before games 2 and 3 (Tournament Rules 403.4): swap Main Deck cards with the registered sideboard of up to 10 cards (601.1.c), and optionally change the chosen champion. Each game starts again from the registered list.
+2. **Battlefield** (R486.5): both players secretly choose one of their three battlefields, then reveal. A battlefield used in a game somebody won is gone for the rest of the match, so game 1's choice also decides what is left for a decider.
+3. **Turn order** (407.1, 407.2, 407.4): for game 1 a random player decides; after that the loser of the previous game decides. They decide after the battlefields are revealed. Going second channels an extra rune on the first turn, so the right answer depends on both decks and both battlefields.
+4. **Mulligan**, already a decision inside the game.
+
+Today the bot makes none of 1 to 3. Training and arena games go through `duelSetup` (`sim/setup.ts`), which picks battlefields at random by seed and always seats the first deck first, and nothing plays best-of-three.
+
+**One network, one more kind of decision.** These are scored like any other decision (B3): the legal options become action tokens, and the match, sideboard and seen-before tokens give the context. What makes them different is that they are rare (two or three per game) and their result is noisy (one match outcome), so each also gets a target from simulation, which the Rust engine makes cheap:
+
+**Battlefield and turn order** (at most 3 and 2 options):
+- **Critic:** the match value head, because R486.5 makes the battlefield a match-level resource.
+- **Simulation targets:** for an exam matchup, play paired games from each setup with the network pilot. For the battlefield that is a 3 × 3 table (my battlefield against theirs, each cell a win rate). Because the picks are simultaneous, solve it with regret matching against the opponent battlefield guess (head 7), mikumiku's payoff-table trick in a new place. For the turn order, compare "first" and "second" once both battlefields are known. Train the heads toward these numbers, and let PPO refine them in best-of-three episodes.
+- **At play time:** the same simulation can run live, because these decisions are rare. A few hundred games per option is a fraction of a second at the target engine speed.
+
+**Sideboarding** (a combination of swaps, so it gets the most help):
+1. **Sideboard guide by simulation.** For each pairing of my deck against an opponent deck or archetype, search over legal swap plans the way `coach` searches single swaps, limited to the sideboard. Score each plan by win rate against that opponent with the network pilot (paired seeds, both seats). The result is a table of the form "against Yi: bring in 2 of card A and 1 of card B, take out 3 of card C". This is Phase C's machinery on a small problem, and cheap per pairing.
+2. **Sideboard policy.** The network proposes swaps one at a time, or "done", from its deck, its sideboard, the match token and what it has seen of the opponent. It is trained first to imitate the guide. At play time the exact opponent list is unknown, so the guide plans are scored against opponent lists sampled from the decklist-guess head. Then PPO fine-tunes it on match results.
+3. **The opponent sideboards too.** Training opponents sideboard, and the decklist-guess head conditions on the game number, so the pilot learns that the game 2 list is not the game 1 list.
+4. **Playing the new list** needs nothing extra: the network is deck-conditioned (B3), so the decklist tokens just change.
+
+**Training order:**
+1. B5 as written: single games, random battlefields, random seats.
+2. Add the battlefield and turn-order decisions to every single game: the designated player chooses the order. This costs almost nothing and gives these decisions millions of examples.
+3. Make a share of episodes full best-of-three matches (start around 25%), with sideboarding, R486.5's battlefield removal and the loser choosing the turn order. Every deck in the training pool needs a registered sideboard: the meta lists that have one keep it, and the deck AI builds the rest (C4).
+4. **Expert data** for a sanity check, not as targets: the 46 LLM best-of-three matches in `runs/matches/matches.jsonl` (swaps, battlefields, turn order, results), and the sideboard plans in `sim/playtest/playbook/`.
+
+**Engine and tooling work:**
+- **A headless best-of-three runner for agents.** Take the rules out of `sim/viewer/match.ts` (the engine's `match.ts` for R486, the 403.4 and 407 layer, `sideboarded()` legality from `sim/deck.ts`) behind an agent interface with `sideboard`, `battlefield` and `order` calls, so the arena, ladder, `evolve`, `coach` and training can all play matches. Write it in TypeScript first (it is part of the oracle), then port it to Rust with differential tests: the match layer in `rb-rules`, sideboard legality in `rb-data` with the deck checks (C1).
+- **Information between games:** cards revealed in a game are kept for the next game's observation (the seen-before tokens).
+- **Today's data:** `npm run bfstats` already measures win rate by battlefield for each matchup. Extend it to turn order (first-player win rate per matchup and battlefield pair), as the baseline the bot must beat.
+
+**How to measure it:**
+- **Battlefield and turn-order regret:** for each exam matchup, the win-rate gap between the bot's choice and the best option, the best measured with many paired games per option. Compare with choosing at random.
+- **Sideboarding gain:** best-of-three win rate of the bot that sideboards against the same bot that never does, on the same decks and paired seeds, per matchup. Also compare with the guide table and with the LLM players' plans.
+- **Gate:** the bot with learned match decisions beats the same network with random battlefields, a random turn order and no sideboarding, in best-of-three on the exam decks, through `gate.ts`.
+
 ---
 
 ## 8. Phase C: The deck-building AI
@@ -477,12 +529,14 @@ So the deck AI produces **a set of strong decks and a picture of the metagame**,
 
 ### C1. Deck representation and legality
 
-A deck is a `DeckSpec` (your existing JSON): legend, chosen champion, main deck, 12 runes (domain split), 3 battlefields. Legality is already enforced in `sim/deck.ts`: domain identity, champion tag, signature cap, max 3 copies per name, Unique, 12 runes, 3 battlefields. **Port these checks to Rust** (`rb-data`) so deck search runs entirely in Rust/Python at full speed, with a differential test against `deck.ts` on random decks.
+A deck is a `DeckSpec` (your existing JSON): legend, chosen champion, main deck, 12 runes (domain split), 3 battlefields, and *(v2.1)* a registered sideboard of up to 10 cards. Legality is already enforced in `sim/deck.ts`: domain identity, champion tag, signature cap, max 3 copies per name, Unique, 12 runes, 3 battlefields, the sideboard rules (601.1.c) and what a sideboarded list may become (`sideboarded()`). The three battlefields and the sideboard are part of the deck the deck AI builds: they only pay off in best-of-three, so they are judged there (C2). **Port these checks to Rust** (`rb-data`) so deck search runs entirely in Rust/Python at full speed, with a differential test against `deck.ts` on random decks.
 
 ### C2. Measuring a deck
 
 **Expected win rate against a field:**
 `score(deck) = Σ over field decks d of share(d) × winrate(deck vs d)`
+
+*(v2.1)* Once B8 exists, `winrate` for a finished deck is its **best-of-three match** win rate, with both pilots making their own battlefield, turn-order and sideboard decisions. Single games stay the cheap screen; matches confirm.
 
 Measure it carefully:
 - **Paired seeds:** every candidate plays the same seeds against the same field (`evolve` already does this). This cancels much of the luck when comparing candidates.
@@ -516,6 +570,8 @@ A deck can look bad because the pilot has never seen it, or look good because it
 
 **2. Genetic algorithm (`evolve`), available now.** A population of legal lists, mutation and crossover, same-seed fairness, champions carried forward, final re-test. Good for finding the best list under one legend. Same switch-over.
 
+*(v2.1)* In every method, the battlefields and the sideboard are part of what is searched. A sideboard is built for a field: for each likely opponent, run the sideboard guide (B8), and keep the 10 cards that add the most match win rate across the field.
+
 **3. Quality diversity: MAP-Elites (new).** Instead of one winner, keep an **archive**: a grid where each cell holds the best deck with a given *style*.
 - **Style dimensions** (pick 2–3), for example:
   - average energy cost (curve);
@@ -544,16 +600,16 @@ With a set of strong decks, compute:
 2. **Metagame equilibrium:** treat "which deck to bring" as a game and solve for the **Nash equilibrium** mix of decks (e.g. by linear programming or regret matching on the matrix). Decks with weight in the equilibrium are the true "tier 1". Decks with zero weight are dominated.
 3. **Best response to a field:** given an expected field (from tournament results or your own guess), find the deck with the highest expected win rate against it, including decks found by searching specifically against that field.
 4. **Tech cards:** for a chosen deck and field, which single-card changes help most against the decks you expect (`coach` aimed at a specific field).
-5. **Tournament simulation:** simulate Swiss rounds plus a top cut in **best-of-three** (`engine/src/match.ts` models Bo3 battlefield rules) against a field, many times, and report each deck's chance of making the cut and winning. Bo3 behaves differently from single games: consistency and the ability to win a decider matter.
+5. **Tournament simulation:** simulate Swiss rounds plus a top cut in **best-of-three** (`engine/src/match.ts` models Bo3 battlefield rules) against a field, many times, and report each deck's chance of making the cut and winning. Bo3 behaves differently from single games: consistency and the ability to win a decider matter. *(v2.1)* Both sides use the learned battlefield, turn-order and sideboard decisions (B8), through the headless best-of-three runner.
 
 ### C6. Deck-related decisions inside a game
 
 Some "deck" choices are made during play, and they belong to the play network:
 - **Mulligan** (already a decision in your engine).
-- **Battlefield choice** in each game of a match.
-- **Opponent scouting:** the decklist-guess head (B3) tells the pilot and the deck tools what the opponent is likely playing. That feeds search (B6) and Bo3 strategy.
+- **Battlefield choice, turn order and sideboarding** in each game of a match: learned in B8, with simulation targets and best-of-three episodes.
+- **Opponent scouting:** the decklist-guess head (B3) tells the pilot and the deck tools what the opponent is likely playing, including what they may have sideboarded in. That feeds search (B6) and the match decisions.
 
-Train these with PPO like any other decision, and include **full Bo3 matches** in a share of training games so match-level choices are learned too.
+The deck AI and the play AI meet here: the deck AI chooses which three battlefields and which ten sideboard cards to register, and the play AI decides how to use them in each match.
 
 ### C7. The co-evolution loop
 
@@ -584,6 +640,8 @@ Train these with PPO like any other decision, and include **full Bo3 matches** i
 | **Matchup guide** | "How does my deck do against each opponent, and how should I play it?" (replays of the bot playing the matchup) |
 | **Card impact** (`insights`) | "Which cards are pulling their weight?" |
 | **New-set preview** | When new cards are revealed, implement them, rerun the deck search, and see which cards are strong **before release**. |
+| **Sideboard guide** *(v2.1)* | "What do I bring in and take out against each deck?" (B8's guide tables, with the gain each plan buys) |
+| **Battlefield and turn-order advice** *(v2.1)* | "Which battlefield do I present in this matchup, and do I go first?" (B8's payoff tables) |
 
 ### C9. Pitfalls
 
@@ -611,6 +669,8 @@ Train these with PPO like any other decision, and include **full Bo3 matches** i
 | **`decks/meta`, `exam`, `proper`, `evolved`** | Starting deck pool, exam set and first hall of fame. |
 | **Viewer, replays, play-vs-bot** | Checking Rust games (via `rb-node`), bot behaviour and matchup guides. |
 | **Playtest, mirror-match, LLM matches, playbook** | Human and LLM evaluation. |
+| **`sim/viewer/match.ts`, `engine/src/match.ts`, `sideboarded()`** *(v2.1)* | The best-of-three rules (sideboarding, battlefields, turn order), taken out into the headless match runner (B8). |
+| **`runs/matches/matches.jsonl`, `npm run bfstats`** *(v2.1)* | 46 LLM best-of-three matches as a sanity check for match decisions; battlefield win rates as the first baseline. |
 | **GitHub Actions** | Parity suite on every change; evaluations. Heavy training stays on your GPU. |
 | **`engine/reference/`** (rules, errata, card data, deviations) | What both engines are written against. |
 
@@ -639,6 +699,9 @@ Train these with PPO like any other decision, and include **full Bo3 matches** i
 | B5 | **PPO beats old approach** | Network alone beats benchmark-v9 on exam decks; gate passed | 1–4 weeks training |
 | B6 | Search | Network + search clearly beats network alone | 1–3 weeks |
 | B7 | Humans | Wins Bo3 series against strong players; no unexplained odd plays | ongoing |
+| B8a | Match runner | Headless best-of-three runner for agents (TypeScript, then Rust with differential tests); bfstats extended to turn order | ~1 week |
+| B8b | Battlefield + turn order | Small regret against the measured best choice on exam matchups; clearly better than random choices | 1–2 weeks |
+| B8c | Sideboarding | Sideboard guides for the exam matchups; the sideboarding bot beats the same bot without sideboarding in best-of-three; gate passed | 2–3 weeks |
 
 ### Phase C: Deck AI
 
@@ -650,6 +713,7 @@ Train these with PPO like any other decision, and include **full Bo3 matches** i
 | C4a | MAP-Elites | Archive of strong decks across chosen styles for each legend | 1–2 weeks |
 | C4b | DSA-ME | Surrogate cuts real simulations needed for the same archive quality | 2–3 weeks |
 | C5 | Metagame | Matchup matrix, equilibrium, best response, Bo3 tournament simulation | 1–2 weeks |
+| C-match | Whole registration | Deck search picks the three battlefields and the sideboard too, scored in best-of-three (after B8) | 1–2 weeks |
 | C7 | Co-evolution | Several loops of B ↔ C; pool and pilot both improving on held-out tests | ongoing |
 | C-human | Validation | A bot-found deck or tech choice holds up in human play | ongoing |
 
@@ -678,6 +742,8 @@ Real cost of evaluating one candidate ≈ *(field size) × (games per pairing) �
 
 Example: a field of 20 decks × 200 games each = **4,000 games per candidate**. Screening 1,000 candidates this way is 4 million games. That's very manageable with a fast engine and batched inference, and the surrogate (C4b) cuts the number of candidates that need real games by a large factor. Spend the most games on finalists (network + search pilot, fresh seeds).
 
+*(v2.1)* Match decisions add little: a battlefield table is 9 setups and turn order 2, so a few thousand games per matchup. A sideboard guide for one pairing, say 50 candidate plans × 400 games, is 20,000 games, about 400,000 for a field of 20. A best-of-three match costs about 2.5 games.
+
 ### 11.3 Hardware
 
 - **GPU:** one modern NVIDIA card (RTX 4080/4090/5090 class) for a 5–10M-parameter network.
@@ -701,6 +767,8 @@ Example: a field of 20 decks × 200 games each = **4,000 games per candidate**. 
 | **Exploit decks** | "Best" decks only beat the current bot | Multi-snapshot robustness; hall of fame; humans |
 | **Strategy cycles** | Win rates look fine while strength stalls | PFSP league; frozen benchmark; metagame equilibrium |
 | **Stalling** | Bot drags games out | Move-limit games scored as draw/loss; watch game length |
+| **Match decisions learn too little** *(v2.1)* | Two or three choices per game and one noisy match result: battlefield, turn order and sideboard stay near random | Simulation targets and sideboard guides (B8); the match value head; measure regret directly instead of trusting PPO alone |
+| **Sideboard plans that only beat the pilot** *(v2.1)* | A plan wins because the pilot misplays against it | The same checks as exploit decks (C3): several snapshots, older opponents, humans |
 | **Policy collapse** | Bot stops exploring | Entropy bonus; monitor entropy |
 | **Search leaks hidden information** | Strong in tests, weak in real play | Proper world sampling; cut off after surprising actions; compare with cheating search |
 | **Evaluation noise** | Promoting lucky candidates (bots or decks) | Paired seeds, intervals, adaptive game budgets, fresh-seed re-tests |

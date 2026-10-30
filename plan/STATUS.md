@@ -70,7 +70,12 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
-Not started.
+Not started. Plan v2.1 (2026-10-30) added B8, the match decisions: which
+battlefield to present, whether to go first or second, and sideboarding
+between games. Today none of them is made by the bot: training and arena
+games use `duelSetup` (random battlefield by seed, first deck seated first),
+and only the viewer's match mode (`sim/viewer/match.ts`, for humans and LLMs)
+runs best-of-three.
 
 **Hardware on this PC (2026-10-29), against the plan's section 11.3:** 16
 logical cores; GPU an NVIDIA GeForce RTX 3050 Ti Laptop (4 GB), PyTorch
