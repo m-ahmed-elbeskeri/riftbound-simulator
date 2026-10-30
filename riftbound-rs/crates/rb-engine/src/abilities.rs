@@ -25,10 +25,7 @@ use crate::restrictions::cannot_play;
 use crate::state::{is_seated, legends_of, opponents_of, parse_player, player_key, same_location, seat_ref, turn_order_from};
 use crate::tokens::token_card;
 
-/// `NO_TARGET` (`decisions.ts:514`): what an optional filter is answered with
-/// when it is declined. A private copy, because `decisions.rs` (the costs part)
-/// ports the exported constant in parallel; the value is the TypeScript's.
-const NO_TARGET: &str = "none";
+use crate::decisions::NO_TARGET;
 
 /// The property names an `Effect` uses to point into `context.targets`. Every op
 /// that chooses something indexes it by one of these, which is what lets

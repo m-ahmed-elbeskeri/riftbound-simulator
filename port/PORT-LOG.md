@@ -32,26 +32,25 @@ Cargo files belong to the coordinator.
 
 Share one target directory and keep jobs low, so four agents do not compile
 at once and run the machine out of memory (Cargo's lock on the directory
-makes builds take turns):
+makes builds take turns). **Every part builds with a profile named after
+itself**: in a shared target directory, Cargo can take another worktree's
+build of `rb-engine` for yours (the build hash is the same in every
+worktree, and the fingerprint then follows the other worktree's files). The
+costs part caught a release test running another agent's stubs this way.
 
 ```
 export CARGO_TARGET_DIR=C:/Users/A/Downloads/riftbound-simulator/riftbound-rs/target-shared CARGO_BUILD_JOBS=4
-cargo build -p rb-engine
+cargo build -p rb-engine --config 'profile.<part>.inherits="dev"' --profile <part>
+RB_DIFF_ARGS="golden --dir C:/Users/A/Downloads/riftbound-simulator/port/golden --show 5"   cargo test -p rb-diff --test harness --config 'profile.<part>-rel.inherits="release"' --profile <part>-rel -- --ignored --nocapture
 ```
 
 (PowerShell: `$env:CARGO_TARGET_DIR = "..."; $env:CARGO_BUILD_JOBS = "4"`.)
+The coordinator uses `coord` and `coord-rel` on main.
 
-**Run the harness as a test, never with `cargo run`:** in a shared target
-directory every checkout writes the same `release/rb-diff.exe`, so
-`cargo run -p rb-diff` can run another agent's code. Test binaries carry a
-hash of their own checkout:
-
-```
-RB_DIFF_ARGS="golden --dir C:/Users/A/Downloads/riftbound-simulator/port/golden --show 5"   cargo test --release -p rb-diff --test harness -- --ignored --nocapture
-```
-
-Modes: `states` (recorded states: summary and layers), `golden` (scenarios
-from the engine tests), `traces` (`--dir .../port/traces`, whole games).
+**Run the harness as a test (as above), never with `cargo run`:** every
+checkout writes the same `rb-diff.exe`. Modes: `states` (recorded states:
+summary and layers), `golden` (scenarios from the engine tests), `traces`
+(`--dir .../port/traces`, whole games).
 
 ## Decisions and notes
 

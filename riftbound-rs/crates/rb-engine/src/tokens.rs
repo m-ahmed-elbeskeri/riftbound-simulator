@@ -16,6 +16,7 @@ use std::sync::OnceLock;
 use serde_json::json;
 
 use crate::prelude::*;
+use crate::cost::free;
 
 /// The keys of `TOKEN_DEFINITIONS`, in the order the TypeScript record lists them.
 pub const TOKEN_KINDS: [TokenKind; 10] = [
@@ -30,11 +31,6 @@ pub const TOKEN_KINDS: [TokenKind; 10] = [
     TokenKind::ShadowClone,
     TokenKind::Bomb,
 ];
-
-/// R185.3.a.1 — tokens have no cost; `FREE` (`cost.ts`).
-fn free() -> Cost {
-    Cost { energy: 0, power: IndexMap::new(), any_power: 0 }
-}
 
 fn abilities(value: serde_json::Value) -> Vec<Ability> {
     serde_json::from_value(value).expect("token abilities are valid Ability data")

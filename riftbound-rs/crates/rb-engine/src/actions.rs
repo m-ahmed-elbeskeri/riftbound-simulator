@@ -43,10 +43,7 @@ use crate::tasks::{
 use crate::trash::{banished_instead_of_trash, into_trash};
 use crate::zones::{hidden_battlefield_of, leave_zone, play_zones_for};
 
-/// `NO_TARGET` (`engine/src/decisions.ts:514`): what an optional filter is
-/// answered with when it is declined. `decisions.rs` has it as a constant to
-/// port by hand; until that lands it is spelled here with the same value.
-const NO_TARGET: &str = "none";
+use crate::decisions::NO_TARGET;
 
 /// TypeScript: `engine/src/actions.ts:284` (`rejected`).
 pub(crate) fn rejected(reason: &RejectionReason) -> ActionResult {
