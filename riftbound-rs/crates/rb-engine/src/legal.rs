@@ -21,9 +21,7 @@ use crate::zones::{hidden_battlefield_of, play_zones_for};
 
 use crate::decisions::NO_TARGET;
 
-/// `MULLIGAN_MAX` (`engine/src/tasks.ts:47`): R117.1 — a player may set aside
-/// up to two cards. A private copy until `tasks.rs` exports it.
-const MULLIGAN_MAX: i64 = 2;
+use crate::tasks::MULLIGAN_MAX;
 
 /// Everything `playerId` may legally do right now.
 ///
