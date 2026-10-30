@@ -2,7 +2,7 @@
 //!
 //! `applyAction`, the entry point for every player action, and the action
 //! handlers. Ported function by function in source order; the private helpers
-//! at the bottom (`pid`, the chain-item conversions, `shift_targets_effect`,
+//! at the bottom (`pid`, the chain-item conversions,
 //! `js_number`) stand in for TypeScript language features or for generated
 //! types that split one TypeScript type in two (`port/PORT-LOG.md`, actions).
 #![allow(clippy::too_many_arguments)]
@@ -2448,7 +2448,7 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
         for mode in chosen_modes {
             let Some(resolving) = &resolving else { break };
             let arm = mode_of(resolving, Some(mode));
-            steps.push(shift_targets_effect(&arm.effect, offset));
+            steps.push(crate::abilities::shift_targets(&arm.effect, offset));
             offset += arm.targeting.map_or(0, |t| t.filters.len() as i64);
         }
         let effect: Effect = if steps.len() == 1 { steps.remove(0) } else { Effect::Seq { steps } };
@@ -3795,53 +3795,6 @@ fn js_slice<T: Clone>(list: &[T], start: usize, end: usize) -> Vec<T> {
     let end = end.min(list.len());
     let start = start.min(end);
     list[start..end].to_vec()
-}
-
-/// The property names an `Effect` uses to point into `context.targets`
-/// (`abilities.ts` `TARGET_INDEX_FIELDS`).
-const TARGET_INDEX_FIELDS: [&str; 4] = ["targetIndex", "otherIndex", "destinationIndex", "atTargetIndex"];
-
-/// `shiftTargets` (`abilities.ts:3156`) for an `Effect`: the same effect,
-/// reading a later slice of `context.targets` (R820.2.a). The TypeScript is
-/// generic over any JSON value, so it is written here over the serialized
-/// form; `abilities.rs` lists it as a signature to write by hand and has none
-/// yet. Replace with `crate::abilities::shift_targets` once it lands.
-fn shift_targets_effect(effect: &Effect, offset: i64) -> Effect {
-    if offset == 0 {
-        return effect.clone();
-    }
-    let value = serde_json::to_value(effect).expect("an effect serializes");
-    serde_json::from_value(shift_targets_value(&value, offset)).expect("a shifted effect is still an effect")
-}
-
-fn shift_targets_value(value: &serde_json::Value, offset: i64) -> serde_json::Value {
-    use serde_json::Value;
-    match value {
-        Value::Array(items) => Value::Array(items.iter().map(|each| shift_targets_value(each, offset)).collect()),
-        Value::Object(map) => {
-            let mut out = serde_json::Map::new();
-            for (key, each) in map {
-                let shifted = if TARGET_INDEX_FIELDS.contains(&key.as_str()) && each.is_number() {
-                    match each.as_i64() {
-                        Some(n) => Value::from(n + offset),
-                        None => Value::from(each.as_f64().unwrap_or(0.0) + offset as f64),
-                    }
-                } else {
-                    shift_targets_value(each, offset)
-                };
-                out.insert(key.clone(), shifted);
-            }
-            // A condition that names its target only by default (index 0) still means
-            // "this execution's target": Existential Dread's repeat asks whether *its*
-            // unit is stunned, not the first execution's (R820.2.a).
-            let kind = map.get("kind").and_then(Value::as_str);
-            if matches!(kind, Some("targetStunned" | "targetMight" | "targetEmpowered")) && !out.contains_key("targetIndex") {
-                out.insert("targetIndex".to_owned(), Value::from(offset));
-            }
-            Value::Object(out)
-        }
-        other => other.clone(),
-    }
 }
 
 /// JavaScript's `Number(text)` for a string: surrounding whitespace ignored,
