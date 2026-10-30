@@ -174,3 +174,29 @@ describe("Bonus Damage and Mel's extra -1 follow the current controller", () => 
     expect(theirs.permanents.dummy?.damage).toBe(5);
   });
 });
+
+describe("owedOn's \"for each friendly unit\" follows the current controller", () => {
+  const board = (p1Energy: number) =>
+    makeState({
+      p1: { legend: "bloom", hand: ["pos"], runePool: pool({ energy: 8 + p1Energy, power: { chaos: 3 } }) },
+      p2: { legend: "bloom2", runePool: pool({ energy: 3 }) },
+      cards: [POSSESSION, as(bashfulBloom, "bloom"), as(bashfulBloom, "bloom2"), unit("sprite", { keywords: ["temporary"] }), unit("guard")],
+      permanents: [
+        { cardId: "sprite", controller: "p2", location: NORTH },
+        { cardId: "guard", controller: "p2", location: NORTH },
+      ],
+      battlefields: [["bf-north", "p2"]],
+    });
+
+  it("Bashful Bloom: a stolen [Temporary] unit discounts the taker's ability", () => {
+    const taken = possess(board(3), "sprite");
+    const used = applyAction(taken, { type: "activateAbility", playerId: "p1", sourceId: "bloom", abilityIndex: 0, targets: [] });
+    expect(used.ok).toBe(true);
+  });
+
+  it("and no longer the player who lost it", () => {
+    const taken = possess(board(3), "sprite");
+    const used = applyAction(onTurn(taken, "p2"), { type: "activateAbility", playerId: "p2", sourceId: "bloom2", abilityIndex: 0, targets: [] });
+    expect(used.ok).toBe(false);
+  });
+});

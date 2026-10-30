@@ -2950,7 +2950,8 @@ export function owedOn(
       ? 0
       : Object.values(state.permanents).filter(
           (permanent) =>
-            permanent.controller === controller &&
+            // R477.1.a — friendly is who controls it now, not who it came in with.
+            controllerOf(state, permanent.cardId) === controller &&
             isUnit(state, permanent.cardId) &&
             keywordsOf(state, permanent.cardId).includes(cost.lessPerFriendly!),
         ).length;
