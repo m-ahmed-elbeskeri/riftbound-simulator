@@ -42,6 +42,7 @@ const opt = (name: string, fallback: string): string => {
 const goldenDir = resolve(opt("golden", "port/golden"));
 const engineDir = resolve(opt("engine", "engine/src"));
 const outFile = resolve(opt("out", join(import.meta.dirname, "fixture.json")));
+const cardsFile = resolve(opt("cards", "port/cards.json"));
 const KEEP = Number(opt("keep", "2"));
 
 type Json = any;
@@ -247,6 +248,20 @@ const gaps: Kept[] = [];
   const scored = { ...state, victoryScoreBonus: 2 };
   const mixedTrash = withSeat(p, { trash: [tu, gearId] });
   const heldBoth = { ...state, battlefields: { ...state.battlefields, [bf0]: { ...state.battlefields[bf0], controller: p }, [bf1]: { ...state.battlefields[bf1], controller: p } } };
+  // More than two permanents, so a removal that reorders the record shows (`swap_remove` for `shift_remove`).
+  const [x1, x2] = seat.mainDeck.slice(-2);
+  const crowd = { ...state, permanents: { ...state.permanents, [x1]: { ...state.permanents[u0], cardId: x1 }, [x2]: { ...state.permanents[u1], cardId: x2 } } };
+  const crowdToken = { ...crowd, cards: { ...crowd.cards, [u0]: { ...crowd.cards[u0], isToken: true } } };
+  // Gear already attached with a copy noted: attaching elsewhere drops the note.
+  const gearAt = (id: string, change: Json = {}) => ({ cardId: id, controller: p, exhausted: false, location: { kind: "base", player: p }, damage: 0, ...change });
+  const linkedGear = { ...state, permanents: { ...state.permanents, [gearId]: gearAt(gearId, { attachedTo: u1, linkedCopy: { host: u1, of: u1 } }) } };
+  const looseGear = { ...state, permanents: { ...state.permanents, [gearId]: gearAt(gearId) } };
+  // Shady Spectacles asks for its copy as it attaches. Plenty in the pool, so the question is the only pause.
+  const spectacles = (JSON.parse(readFileSync(cardsFile, "utf8")).cards as Json[]).find((card) => card.id === "shady-spectacles");
+  const specId = spectacles.id;
+  const rich0 = { ...state, cards: { ...state.cards, [specId]: spectacles }, players: { ...state.players, [p]: { ...seat, runePool: { buckets: [{ energy: 9, power: {}, universalPower: 9 }] } } } };
+  const specOnBoard = { ...rich0, permanents: { ...rich0.permanents, [specId]: gearAt(specId) } };
+  const specInHand = { ...rich0, players: { ...rich0.players, [p]: { ...rich0.players[p], hand: [...rich0.players[p].hand, specId] } } };
   const ctx = (targets: string[] = [], rest: Json = {}) => ({ controller: p, sourceId: u0, targets, ...rest });
   const N = "none";
   const calls: [Json, Json, Json?][] = [
@@ -502,6 +517,17 @@ const gaps: Kept[] = [];
     [{ op: "placeTrashPlay", cardId: h0, legal: [p, bf0], ignore: "all" }, ctx([], { answer: [p] })],
     [{ op: "placeTrashPlay", cardId: tu, legal: ["x"], ignore: "all" }, ctx([], { answer: ["x"] })],
     [{ op: "placeTrashPlay", cardId: tu, legal: [p, bf0], ignore: "all", reduceEnergy: 1 }, ctx([], { answer: [p] })],
+    [{ op: "recycleToPlayTagged", targetIndex: 0, tag: "Mech" }, ctx([u0]), crowd],
+    [{ op: "recycleToPlayTagged", targetIndex: 0, tag: "Mech" }, ctx([u0]), crowdToken],
+    [{ op: "banishThenPlay", targetIndex: 0, toBase: true }, ctx([u0]), crowd],
+    [{ op: "banishThenPlay", targetIndex: 0, toBase: true }, ctx([u0]), crowdToken],
+    [{ op: "attachSelf", targetIndex: 0 }, ctx([u0], { sourceId: gearId }), linkedGear],
+    [{ op: "attachSelf", targetIndex: 0 }, ctx([u1], { sourceId: gearId }), linkedGear],
+    [{ op: "attachSelf", targetIndex: 0 }, ctx([u0], { sourceId: gearId }), looseGear],
+    [{ op: "detach", targetIndex: 0 }, ctx([gearId]), linkedGear],
+    [{ op: "attachSelf", targetIndex: 0 }, ctx([u0], { sourceId: specId, answer: ["stale"] }), specOnBoard],
+    [{ op: "equipChosen", targetIndex: 0, reduce: { energy: 0, power: {}, anyPower: 1 } }, ctx([specId], { answer: ["stale"] }), specOnBoard],
+    [{ op: "takeEquipmentToSource", legal: [specId] }, ctx([], { answer: [specId] }), specInHand],
   ];
   const call = (list: Kept[], effect: Json, context: Json, at: Json = state) => {
     const kept: Kept = { op: effect.op, size: 0, base: state, args: [at, effect, context], result: undefined };
