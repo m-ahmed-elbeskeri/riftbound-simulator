@@ -1,0 +1,11 @@
+[package]
+name = "rb-data"
+version = "0.1.0"
+description = "Riftbound card data: types generated from the TypeScript engine, loading port/cards.json, and the compiled card table"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true

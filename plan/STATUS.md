@@ -5,10 +5,50 @@ Where this file and the plan disagree, this file is the measured one.
 
 ## Phase A: Rust engine
 
+### A2. Cards as data (2026-10-30)
+
+**Done** on main (nothing pushed). Details in `port/CARDS.md`. No engine
+file changed; engine 4,016/4,016, simulator 126/126 (the two new drift
+checks included), `cargo test` 5/5, typecheck clean.
+
+- **Export:** `port/cards.json` (0.9 MB): all 1,085 cards a deck can hold
+  (550 units, 271 spells, 132 gear, 74 battlefields, 58 legends), the 6
+  basic rune templates, the 10 token kinds, the Baron Pit, the Brush and the
+  ban list. Every value checked to survive JSON unchanged; no fractions.
+- **Rust types generated from the TypeScript types**, not written by hand
+  (`sim/referee/rust-types.ts`, 5 s): 119 types, 812 tagged variants, from
+  `CardInstance` down through `Ability` (28 kinds), `Effect` (283),
+  `Condition`, `Modification`, `TriggerCondition` and the rest, with the
+  engine's doc comments and rule citations carried over. It covers the whole
+  vocabulary, including effects no card uses yet.
+- **Round trip:** `cargo test` in `riftbound-rs/`: all 1,103 card objects
+  load and serialize back identical; Power costs keep their key order;
+  unknown fields are refused. Five tests, all passing.
+- **Compiled form:** `CardTable` (integer card indexes, interned printed
+  names, rune and token templates, ban list). Faster internal forms for
+  filters and effects wait for the engine crates (A3), where the hot paths
+  will be known.
+- **Kept in step:** `sim/port-data.test.ts` fails when `cards.json` or
+  `generated.rs` is out of date; `CLAUDE.md`'s card section says to
+  regenerate both.
+- **Special cases** (`port/PORT-SPECIAL-CASES.md`): only five places in the
+  engine name a card outside the data: the ban list (exported), the Gold,
+  Brush and Baron Pit found by name, and the Abandoned Ground battlefield
+  built in `concede.ts` (multiplayer only, written by hand in Rust).
+
+Findings:
+- **The pool's order depends on the runtime.** `CARD_POOL` iterates module
+  namespaces: alphabetical under Node and `tsx` (the ES spec), declaration
+  order under vitest. So `randomDeck` and anything else that walks the pool
+  gives different decks for the same seed under vitest than under Node. The
+  export sorts by id. A Rust deck search (C1) must match Node's order.
+- `Effect` declares `moveChosenTo` twice (same fields); harmless, could be
+  deleted from the engine.
+
 ### A1. The referee (2026-10-30)
 
 **Done**, on local branch `a1-referee` (cut from `oracle-v1`, nothing
-pushed). Instrumentation only: no file under `engine/src` changed. The
+pushed), merged into main on 2026-10-30. Instrumentation only: no file under `engine/src` changed. The
 normal suites are unchanged: engine 4,016/4,016, simulator 124/124
 (the 114 plus 10 new referee tests), simulator typecheck clean, engine
 typecheck clean apart from the old missing `ws`/React types. Index of

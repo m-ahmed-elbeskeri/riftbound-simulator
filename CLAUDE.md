@@ -64,6 +64,11 @@ or activated ability needs a test that fires it, recorded in
 Card text comes from `engine/reference/riftbound-cards-full.json`; the official
 errata in `engine/reference/errata.md` override printed wording.
 
+The Rust port loads the cards as data (`port/CARDS.md`). After adding or
+changing a card or a card type, run `npx tsx sim/cli/export-cards.ts` and
+`npx tsx sim/cli/gen-rust-types.ts`, then `cargo test` in `riftbound-rs/`;
+`sim/port-data.test.ts` fails until the first two are current.
+
 Radiance (RAD, the sixth set) lives in the `*-rad.ts` files. Its rules
 (Deploy, Disarm, Show Off, the Bomb token) are in
 `engine/reference/riftbound-core-rules-2026-10-09.md`, cited as

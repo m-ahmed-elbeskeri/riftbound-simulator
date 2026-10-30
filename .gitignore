@@ -21,3 +21,5 @@ arena-out/
 # Golden scenarios exported from the engine tests (port/GOLDEN.md): about
 # 27 MB, deterministic, regenerated in one command; the verify report is kept.
 port/golden/*.jsonl
+# Rust build output.
+riftbound-rs/target/
