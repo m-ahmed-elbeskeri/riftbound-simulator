@@ -105,3 +105,7 @@ wrong, unless a person decides the TypeScript is.
 and what is left. Edit only the files you own, your row of the log, and
 `port/MISMATCHES.md` (append only). `lib.rs`, `prelude.rs` and `Cargo.toml`
 belong to the coordinator: ask in the log if you need a dependency.
+
+**Scratch files:** the session scratch folder is shared by every agent. Keep
+your work in a folder named for your part (`scratchpad/<part>-merge/`), and
+never delete or overwrite a folder you did not create.
