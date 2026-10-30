@@ -22,6 +22,7 @@ import type { Effect } from "../src/abilities.js";
 import { docksideLockUp } from "../src/decks/order-rad.js";
 import { baronNashor } from "../src/decks/kennen.js";
 import { seatOf } from "../src/state.js";
+import { rekSaiSwarmQueen } from "../src/decks/champions.js";
 import { makeState, pool, runeCard, unit } from "./fixtures.js";
 
 const NORTH: Location = { kind: "battlefield", id: "bf-north" };
@@ -346,5 +347,45 @@ describe("playBanishedTarget: Baron Nashor under a restriction (R358.3.a, R419.3
     expect(done.state.permanents.baron?.controller).toBe("p1");
     expect(seatOf(done.state, "p2").banished).toEqual([]);
     expect(done.events.some((e) => e.type === "battlefieldCreated")).toBe(true);
+  });
+});
+
+describe("playRevealedHere: a revealed card that has left the Main Deck", () => {
+  it("is not banished into a second zone, and no permission is given for it", () => {
+    // The prompt may be funded (R444.2.c), so abilities run while it is open.
+    // No printed one moves a card out of the deck: the board is edited here.
+    const zap = unit("zap", { type: "spell" });
+    const state = makeState({
+      p1: { mainDeck: ["zap", "other", "d1"] },
+      p2: { mainDeck: ["d2"] },
+      cards: [as(rekSaiSwarmQueen, "rek"), zap, unit("foe", { might: 9 }), unit("other"), unit("d1"), unit("d2")],
+      permanents: [{ cardId: "rek" }, { cardId: "foe", controller: "p2", location: NORTH }],
+      battlefields: [["bf-north", "p2"]],
+    });
+    let now = take(state, { type: "standardMove", playerId: "p1", cardId: "rek", destination: NORTH }).state;
+    for (let guard = 0; guard < 30 && now.pending?.prompt.kind !== "chooseFromRevealed"; guard += 1) {
+      const options = now.pending === null ? [] : legalActions(now, now.pending.player).filter((a) => a.type === "decide");
+      const next: Action | undefined =
+        now.pending !== null
+          ? (options.find((a) => a.type === "decide" && a.perform === true) ?? options[0])
+          : now.chain.length > 0 && now.priority !== null
+            ? { type: "passPriority", playerId: now.priority }
+            : undefined;
+      if (next === undefined) break;
+      now = take(now, next).state;
+    }
+    expect(now.pending?.prompt).toMatchObject({ kind: "chooseFromRevealed", mayFund: true });
+    const seat = seatOf(now, "p1");
+    const left: GameState = {
+      ...now,
+      players: { ...now.players, p1: { ...seat, mainDeck: seat.mainDeck.filter((id) => id !== "zap"), hand: [...seat.hand, "zap"] } },
+    };
+    const options = legalActions(left, "p1").filter((a) => a.type === "decide");
+    const done = take(left, naming("zap")(options)!).state;
+    const after = seatOf(done, "p1");
+    expect(after.hand).toEqual(["zap"]);
+    expect(after.banished).toEqual([]);
+    expect(done.modifiers.some((m) => m.modification.op === "playFromBanishment")).toBe(false);
+    expect(after.mainDeck).toEqual(["d1", "other"]);
   });
 });

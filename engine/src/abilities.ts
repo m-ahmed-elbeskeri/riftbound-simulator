@@ -8656,6 +8656,10 @@ function executeEffect(
       const player = seatOf(state, context.controller);
       const chosenCard = (context.answer ?? []).find((id) => effect.revealed.includes(id));
       if (chosenCard !== undefined && state.cards[chosenCard]?.type !== "unit") {
+        // R432.1.c.1 — revealed cards are still in the Main Deck. One that has
+        // left it while this was asked (`mayFund`) is not there to banish, and
+        // goes as a unit that left does below.
+        if (!player.mainDeck.includes(chosenCard)) return recycleRevealedRest(state, context.controller, effect.revealed);
         // Not a unit: banished, then played through the permission.
         const rest = effect.revealed.filter((id) => id !== chosenCard && player.mainDeck.includes(id));
         return {

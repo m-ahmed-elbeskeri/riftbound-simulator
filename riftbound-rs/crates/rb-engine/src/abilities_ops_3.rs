@@ -1184,6 +1184,12 @@ pub fn op_play_revealed_here(state: &GameState, effect: &Effect, context: &Effec
     let player = seat_ref(state, &context.controller);
     let chosen_card = answers(context).iter().find(|id| revealed.contains(id));
     if let Some(chosen_card) = chosen_card.filter(|id| !has_type(state, id, CardType::Unit)) {
+        // R432.1.c.1 — revealed cards are still in the Main Deck. One that has
+        // left it while this was asked (`mayFund`) is not there to banish, and
+        // goes as a unit that left does below.
+        if !player.main_deck.contains(chosen_card) {
+            return recycle_revealed_rest(state, &context.controller, revealed);
+        }
         // Not a unit: banished, then played through the permission.
         let rest: Vec<String> = revealed.iter().filter(|id| *id != chosen_card && player.main_deck.contains(id)).cloned().collect();
         let mut seat = player.clone();
