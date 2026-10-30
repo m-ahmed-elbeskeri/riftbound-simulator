@@ -46,9 +46,15 @@ crate: over 20,000 cases, plus 1.15 million for costs when regenerated).
 | Golden scenarios from the engine tests | 3,360 pass, 0 unported, 0 mismatch |
 | Whole games, every decision's state hash and legal list | 30 pass (4,763 decisions), 0 mismatch |
 | Recorded states, hash with layer-derived values | 2,643 pass, 0 mismatch |
+| Fresh fuzz games (a third random legal decks, a third greedy, a third random play) | 1,000 pass (161,564 decisions), 0 mismatch |
 
-Not yet done from A6: fuzzing random legal decks for every Legend, against
-the TypeScript, at volume.
+The plan asks for zero mismatches over 10M+ fuzzed games before Phase B
+trains for real. The limit is recording them: the TypeScript makes about 7
+games/s on this PC, so that is weeks of machine time. To extend the fuzz:
+`npx tsx sim/cli/trace-check.ts --games 200 --from 0 --seed 50000 --out runs/fuzz/t0 --keep true`,
+then `rb-diff traces --dir runs/fuzz/t0 --jobs 8`.
+
+
 
 ### A7. Speed (started 2026-10-30)
 
