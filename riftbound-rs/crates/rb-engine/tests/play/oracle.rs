@@ -282,3 +282,121 @@ fn play_oracle() {
     }
     assert!(failures.is_empty(), "{} mismatches", failures.len());
 }
+
+/// One list: the golden state's hash, the player, and either the summary or
+/// what `candidates` threw.
+#[derive(Deserialize)]
+struct CandidateSummary {
+    state: String,
+    p: PlayerId,
+    #[serde(default)]
+    n: Option<usize>,
+    #[serde(default)]
+    h: Option<String>,
+    #[serde(default)]
+    o: Option<String>,
+    #[serde(default)]
+    throws: Option<String>,
+}
+
+/// `candidates` for every seated player of every distinct golden state,
+/// against `candidates.json` (`{ n, h, o }` as the harness summarises a legal
+/// list). The states are read from the golden scenarios, which only the main
+/// checkout has: `RB_PLAY_GOLDEN=<repo>/port/golden`; without it the test
+/// says so and passes.
+#[test]
+fn play_candidates() {
+    let Ok(dir) = std::env::var("RB_PLAY_GOLDEN") else {
+        println!("play candidates: RB_PLAY_GOLDEN not set, skipped");
+        return;
+    };
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/play/candidates.json");
+    let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    let fixture: Value = serde_json::from_str(&text).expect("candidates.json parses");
+    assert_eq!(fixture["format"], "play-candidates/1");
+    let summaries: Vec<CandidateSummary> = serde_json::from_value(fixture["summaries"].clone()).expect("summaries");
+
+    let mut states: IndexMap<String, GameState> = IndexMap::new();
+    let mut files: Vec<_> = std::fs::read_dir(&dir).unwrap_or_else(|e| panic!("{dir}: {e}")).map(|e| e.unwrap().path()).collect();
+    files.sort();
+    for file in files {
+        if file.extension().and_then(|e| e.to_str()) != Some("jsonl") {
+            continue;
+        }
+        for line in std::fs::read_to_string(&file).unwrap().lines() {
+            if !line.starts_with("{\"type\":\"state\"") {
+                continue;
+            }
+            let value: Value = serde_json::from_str(line).unwrap();
+            let h = value["h"].as_str().unwrap().to_owned();
+            if states.contains_key(&h) {
+                continue;
+            }
+            states.insert(h, serde_json::from_value(value["state"].clone()).unwrap());
+        }
+    }
+
+    let previous = std::panic::take_hook();
+    std::panic::set_hook(Box::new(|_| {}));
+    let (mut pass, mut unported, mut failures) = (0usize, 0usize, Vec::<String>::new());
+    let mut stops: BTreeMap<String, usize> = BTreeMap::new();
+    for summary in &summaries {
+        let state = states.get(&summary.state).unwrap_or_else(|| panic!("no golden state {}", summary.state));
+        match catch_unwind(AssertUnwindSafe(|| crate::legal::candidates(state, &summary.p))) {
+            Ok(actions) => {
+                if let Some(message) = &summary.throws {
+                    failures.push(format!("{} {:?}: expected a throw ({message}), got {} actions", summary.state, summary.p, actions.len()));
+                    continue;
+                }
+                let items: Vec<String> = actions.iter().map(|a| rb_core::canon(a)).collect();
+                let mut sorted = items.clone();
+                sorted.sort();
+                let got = (items.len(), rb_core::hash_lines(&sorted), rb_core::hash_lines(&items));
+                let want = (
+                    summary.n.unwrap_or(0),
+                    summary.h.clone().unwrap_or_default(),
+                    summary.o.clone().unwrap_or_default(),
+                );
+                if got == want {
+                    pass += 1;
+                } else {
+                    let what = if got.1 == want.1 { "order" } else { "set" };
+                    failures.push(format!(
+                        "state {} {:?}: {what}: expected n={} h={} o={}, got n={} h={} o={}\n  {}",
+                        summary.state,
+                        summary.p,
+                        want.0,
+                        want.1,
+                        want.2,
+                        got.0,
+                        got.1,
+                        got.2,
+                        items.iter().take(12).cloned().collect::<Vec<_>>().join("\n  ")
+                    ));
+                }
+            }
+            Err(payload) => {
+                let message = panic_message(&payload);
+                if message.starts_with("not yet implemented") {
+                    unported += 1;
+                    *stops.entry(message).or_default() += 1;
+                } else if summary.throws.as_deref() == Some(message.as_str()) {
+                    pass += 1;
+                } else {
+                    failures.push(format!("state {} {:?}: panicked: {message} (expected {:?})", summary.state, summary.p, summary.throws));
+                }
+            }
+        }
+    }
+    std::panic::set_hook(previous);
+    println!("play candidates: {} lists, {pass} pass, {unported} unported, {} mismatch", summaries.len(), failures.len());
+    let mut stops: Vec<(String, usize)> = stops.into_iter().collect();
+    stops.sort_by(|a, b| b.1.cmp(&a.1));
+    for (at, n) in stops.iter().take(12) {
+        println!("  stopped {n:6} at {at}");
+    }
+    for failure in failures.iter().take(10) {
+        println!("MISMATCH {}", failure.chars().take(3000).collect::<String>());
+    }
+    assert!(failures.is_empty(), "{} mismatches", failures.len());
+}

@@ -528,5 +528,33 @@ states.forEach((state, s) => {
 void LY;
 
 writeFileSync(outFile, JSON.stringify({ format: "play-oracle/1", states, cardSets, cases }));
-rmSync(tmp, { recursive: true, force: true });
 console.log(`${states.length} states, ${cardSets.length} card sets, ${cases.length} cases -> ${outFile}`);
+
+// ---- candidates on every golden state -----------------------------------------------
+// `candidates` (the list `legalActions` filters) for every seated player of
+// every distinct golden state, as the harness summarises a legal list
+// (`{ n, h, o }`, engine/referee/legal.ts). `candidates.json` beside this
+// file; `oracle.rs` reads the states from `port/golden` (`RB_PLAY_GOLDEN`).
+const referee: any = await import(pathToFileURL(resolve(engineDir, "../referee/legal.ts")).href);
+const seen = new Set<string>();
+const summaries: Json[] = [];
+for (const file of readdirSync(goldenDir).sort()) {
+  if (!file.endsWith(".jsonl")) continue;
+  for (const line of readFileSync(join(goldenDir, file), "utf8").split("\n")) {
+    if (!line.startsWith('{"type":"state"')) continue;
+    const { h, state } = JSON.parse(line);
+    if (seen.has(h)) continue;
+    seen.add(h);
+    for (const p of state.turnOrder) {
+      try {
+        summaries.push({ state: h, p, ...referee.brief(referee.actionsDetail(L.candidates(clone(state), p))) });
+      } catch (error) {
+        summaries.push({ state: h, p, throws: (error as Error).message });
+      }
+    }
+  }
+}
+const candidatesFile = join(resolve(outFile, ".."), "candidates.json");
+writeFileSync(candidatesFile, JSON.stringify({ format: "play-candidates/1", summaries }));
+console.log(`${seen.size} golden states, ${summaries.length} candidate lists -> ${candidatesFile}`);
+rmSync(tmp, { recursive: true, force: true });
