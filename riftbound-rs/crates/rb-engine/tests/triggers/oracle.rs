@@ -168,8 +168,7 @@ impl Inputs<'_> {
     }
 }
 
-/// Runs one recorded call in Rust and compares the result. Returns the input
-/// state's JSON (for the probes) alongside the verdict.
+/// Runs one recorded call in Rust and compares the result.
 fn dispatch(inputs: &Inputs, expected_raw: &Value) -> Result<(), String> {
     let case = inputs.case;
     // The input every state in the result is written against.

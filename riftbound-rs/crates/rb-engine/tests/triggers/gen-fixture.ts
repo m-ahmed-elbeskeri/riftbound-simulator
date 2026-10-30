@@ -98,7 +98,6 @@ instrument("events.ts", ["exhaustedTogether"], []);
 
 // ---- recording ------------------------------------------------------------------------
 let base: Json = undefined; // the state the current golden scenario started from
-let depth = 0;
 interface Kept {
   f: string;
   size: number;
@@ -113,7 +112,6 @@ const calls: Record<string, number> = {};
 
 const isState = (v: Json) => v !== null && typeof v === "object" && "turnOrder" in v && "permanents" in v && "chain" in v;
 const sizeOf = (state: Json) => Object.keys(state.cards).length + 2 * Object.keys(state.permanents).length + state.chain.length;
-const types = (events: Json[]) => [...new Set(events.map((e: Json) => e.type))].sort().join(",");
 const kinds = (tasks: Json[]) => tasks.map((t: Json) => t.kind).join(",");
 const changed = (a: Json, b: Json) => a !== b && JSON.stringify(a) !== JSON.stringify(b);
 
@@ -241,15 +239,12 @@ const policy: Record<string, [number, (a: Json[], r: Json, threw?: string) => st
 };
 
 (globalThis as any).__rbRec = (f: string, a: Json[], run: () => Json): Json => {
-  depth += 1;
   let result: Json;
   let threw: string | undefined;
   try {
     result = run();
   } catch (error) {
     threw = (error as Error).message;
-  } finally {
-    depth -= 1;
   }
   calls[f] = (calls[f] ?? 0) + 1;
   const rule = policy[f];
