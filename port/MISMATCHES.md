@@ -166,3 +166,40 @@ difference (the Rust ports the TypeScript behaviour as it is).
   the same next play.
 - **Proposed fix.** Apply and consume every reaching grant at once. This is
   a rules reading for a person to confirm. Ported as written.
+
+### 2026-10-30, board port: Endless Riches' trash permission reads the stored controller
+
+Found reading the code, not from a harness difference. Same family as the
+"stored controller" entry from the layers port.
+
+- **What the TypeScript does.** `grantedTrashPlays` (`zones.ts:244`) asks
+  `permanent.controller === playerId`. `banishesInsteadOfTrash`
+  (`trash.ts:12`), which reads the same card, asks `controllerOf`. So after a
+  `setController` modifier, the previous controller keeps "You may play cards
+  from your trash", and the new one gets the banishment but not the permission.
+- **What the rules say.** R477.1.a makes Controller a trait changed through
+  the layers. The code's own comment says "for as long as its controller keeps
+  it".
+- **Reachable today?** Not with the current pool as far as I can see: Endless
+  Riches is a gear, and the three cards that take control (Conscription,
+  Hostile Takeover, Possession) all target a unit. It would need the gear to
+  be a unit at the time (`becomeUnit`), which I did not try to set up.
+- **Proposed fix.** Read `controllerOf(state, permanent.cardId)`. Ported as
+  written.
+
+### 2026-10-30, board port: `forgetObjects` drops `mightSeen` but not `reductionsSeen` (not reproduced)
+
+Found reading the code. I did not build a scenario, so this is a suspicion only.
+
+- **What the TypeScript does.** `forgetObjects` (`leave.ts`) deletes a departed
+  card's `mightSeen` entry, so a returning unit is a new arrival (R124, R709).
+  It leaves the same card's `reductionsSeen` entry alone. `observeMight`
+  (`mighty.ts`) rebuilds `reductionsSeen` from the board, so the stale entry
+  only matters if the unit leaves and returns between two observations.
+- **What could go wrong.** A unit under a static -[M] (Leona, Zealot) that is
+  banished and replayed within one resolution (Temporal Breach) would look like
+  a reduction that was already there. "Going from nothing to something" would
+  then not report, so Ahri, Confident would not see a `mightReduced`, although
+  R124 makes it a new object.
+- **Proposed fix.** If a scenario confirms it, delete the entry beside
+  `mightSeen` in `forgetObjects`. Ported as written.

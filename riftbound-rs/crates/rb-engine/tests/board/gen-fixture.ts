@@ -123,6 +123,7 @@ const features: Record<string, (s: Json) => boolean> = {
   champion: (s) => Object.values(s.players).some((p: any) => p.champion !== null),
   baronPit: (s) => anyCard(s, (c) => c.name === "Baron Pit"),
   showdown: (s) => s.showdown !== null,
+  staged: (s) => Object.values(s.permanents).some((p: any) => p.designation !== undefined),
   hiddenInHand: (s) => Object.values(s.players).some((p: any) => p.hand.some((id: string) => s.cards[id]?.keywords.includes("hidden"))),
   controlled: (s) => Object.values(s.battlefields).filter((b: any) => b.controller !== null).length > 1,
   multi: (s) => s.turnOrder.length > 2,
@@ -324,6 +325,130 @@ function withShowOff(base: Json): Json {
       n += 1;
     }
   }
+  // R185 — "Tokens are not cards": one permanent is a token, for "[Show Off] a card".
+  const firstUnit = Object.keys(s.permanents)[0];
+  if (firstUnit !== undefined) s.cards[firstUnit] = { ...s.cards[firstUnit], isToken: true };
+  return s;
+}
+
+/**
+ * Two crowded Facedown Zones (three cards and two), so a card moving up leaves
+ * `facedownExtra` in a new key order, with one twist on the board:
+ * - "capacity": a Bushwhack Trap's `facedownCapacity` at the first zone;
+ * - "banish": Endless Riches' `trashToBanishment` on the zones' controller;
+ * - "noReveal": Noxus Saboteur's `beRevealed` aura from the opponent.
+ */
+function withCrowded(base: Json, twist: "capacity" | "banish" | "noReveal"): Json {
+  const s = clone(base);
+  const p = turnPlayer(s);
+  const q = opponent(s);
+  const [b1, b2] = s.battlefieldOrder;
+  if (b1 === undefined || b2 === undefined) return s;
+  s.battlefields[b1].controller = p;
+  s.battlefields[b2].controller = p;
+  const seat = s.players[p];
+  const pool = [...seat.mainDeck, ...seat.hand].slice(0, 5);
+  seat.mainDeck = seat.mainDeck.filter((id: string) => !pool.includes(id));
+  seat.hand = seat.hand.filter((id: string) => !pool.includes(id));
+  const card = (cardId: string): Json => ({ cardId, controller: p, hiddenOnTurn: s.turn.number - 1 });
+  const [c1, c2, c3, c4, c5] = pool.map(card);
+  s.facedown = { ...s.facedown };
+  if (c1 !== undefined) s.facedown[b1] = c1;
+  if (c4 !== undefined) s.facedown[b2] = c4;
+  const extra: Json = {};
+  if (c2 !== undefined) extra[b1] = [c2, ...(c3 === undefined ? [] : [c3])];
+  if (c5 !== undefined) extra[b2] = [c5];
+  if (Object.keys(extra).length > 0) s.facedownExtra = extra;
+  const ids = Object.keys(s.permanents);
+  if (ids[0] !== undefined) {
+    const id = ids[0];
+    const added: Json =
+      twist === "capacity"
+        ? { kind: "facedownCapacity", extra: 1 }
+        : twist === "banish"
+          ? { kind: "passive", scope: { target: "self" }, modification: { layer: "ability", op: "trashToBanishment" } }
+          : { kind: "restrictionAura", what: "beRevealed", affects: "enemy", here: true };
+    const controller = twist === "noReveal" ? q : p;
+    s.permanents[id] = { ...s.permanents[id], controller, location: { kind: "battlefield", id: b1 } };
+    s.cards[id] = { ...s.cards[id], abilities: [...s.cards[id].abilities, added] };
+  }
+  return s;
+}
+
+/**
+ * Room for a second card in a Facedown Zone, in an open state, so a hide goes
+ * through and lands in `facedownExtra`: with the cost waived, or paid (from a
+ * pool that can pay it, with a Legend's alternative on offer). A second
+ * capacity ability stands there under the opponent's control, and counts for
+ * nothing. Three zones, so taking the first out shows the record's order.
+ */
+function withRoom(base: Json, paying: boolean): Json {
+  const s = clone(base);
+  const p = turnPlayer(s);
+  const q = opponent(s);
+  const [b1, b2] = s.battlefieldOrder;
+  if (b1 === undefined || b2 === undefined) return s;
+  s.turn.phase = "main";
+  s.chain = [];
+  s.showdown = null;
+  s.pending = null;
+  s.battlefields[b1].controller = p;
+  s.battlefields[b2].controller = p;
+  const b3 = "bf-third";
+  s.cards[b3] = { id: b3, name: "Third Battlefield", type: "battlefield", cost: cost(0), abilities: [], keywords: [] };
+  s.battlefields[b3] = { cardId: b3, controller: q, contestedBy: null };
+  s.battlefieldOrder = [...s.battlefieldOrder, b3];
+  const seat = s.players[p];
+  const deck: string[] = seat.mainDeck.slice(0, 4);
+  seat.mainDeck = seat.mainDeck.slice(4);
+  const card = (cardId: string, controller = p): Json => ({ cardId, controller, hiddenOnTurn: s.turn.number - 1 });
+  s.facedown = { ...s.facedown };
+  if (deck[0] !== undefined) s.facedown[b1] = card(deck[0]);
+  if (deck[1] !== undefined) s.facedown[b2] = card(deck[1]);
+  if (deck[2] !== undefined) s.facedown[b3] = card(deck[2], q);
+  if (deck[3] !== undefined) s.facedownExtra = { [b2]: [card(deck[3])] };
+  for (const id of seat.hand) s.cards[id] = { ...s.cards[id], keywords: [...new Set([...s.cards[id].keywords, "hidden"])] };
+  const ids = Object.keys(s.permanents);
+  const capacity = { kind: "facedownCapacity", extra: 1 };
+  if (ids[0] !== undefined) {
+    s.permanents[ids[0]] = { ...s.permanents[ids[0]], controller: p, location: { kind: "battlefield", id: b1 } };
+    s.cards[ids[0]] = { ...s.cards[ids[0]], abilities: [...s.cards[ids[0]].abilities, capacity] };
+  }
+  if (ids[1] !== undefined) {
+    s.permanents[ids[1]] = { ...s.permanents[ids[1]], controller: q, location: { kind: "battlefield", id: b2 } };
+    s.cards[ids[1]] = { ...s.cards[ids[1]], abilities: [...s.cards[ids[1]].abilities, capacity] };
+  }
+  if (paying) {
+    seat.runePool = { buckets: [{ restriction: null, energy: 2, power: {}, universalPower: 2 }] };
+    if (seat.legend !== null) s.cards[seat.legend] = { ...s.cards[seat.legend], abilities: [...s.cards[seat.legend].abilities, { kind: "hideCost", cost: cost(1) }] };
+  } else {
+    s.modifiers = [...s.modifiers, { id: `free-hide-${p}`, targetId: p, modification: { layer: "ability", op: "hideIgnoringCost" }, duration: "thisTurn" }];
+  }
+  return s;
+}
+
+/** How units enter: Baron Nashor's replacement, Entrenched Boar's, a carried [Quick Draw]. */
+function withEntries(base: Json): Json {
+  const s = clone(base);
+  const p = turnPlayer(s);
+  const seat = s.players[p];
+  const [first, second, third] = seat.hand;
+  const add = (id: string | undefined, patch: Json, ability: Json): void => {
+    if (id !== undefined) s.cards[id] = { ...s.cards[id], ...patch, abilities: [...s.cards[id].abilities, ability] };
+  };
+  add(first, { type: "unit", might: 2 }, { kind: "entryReplacement", enterAt: "baronPit" });
+  add(second, { type: "unit", might: 2 }, { kind: "entryReplacement", ready: true, thenCantMove: true });
+  add(third, { type: "gear" }, { kind: "entryReplacement", exhausted: true });
+  // Jax, Unmatched — gear in hand has [Quick-Draw], carried onto the board as it enters.
+  const friend = Object.values(s.permanents).find((x: any) => x.controller === p) as Json;
+  if (friend !== undefined) {
+    add(friend.cardId, {}, { kind: "passive", scope: { target: "self" }, modification: { layer: "ability", op: "handKeyword", keyword: "quickDraw", cardType: "gear" } });
+  }
+  s.modifiers = [
+    ...s.modifiers,
+    { id: "bonus", targetId: p, modification: { layer: "ability", op: "nextUnitPlayedBonus" }, duration: "thisTurn" },
+    { id: "kw", targetId: p, modification: { layer: "ability", op: "nextUnitKeyword", keyword: "assault" }, duration: "thisTurn" },
+  ];
   return s;
 }
 
@@ -340,6 +465,33 @@ for (const base of bases) {
   augmented.push(withFacedown(base), withGrants(base), withTracking(base), withFacedownPlays(base), withShowOff(base));
 }
 augmented.push(withTracking(withFacedown(withGrants(bases[0]))));
+
+/**
+ * The first base has decks, hands, Legends and two battlefields but nothing on
+ * the board. Two of each hand become units in their player's base, so the
+ * variants below have decks, zones and permanents all at once.
+ */
+function withUnits(base: Json): Json {
+  const s = clone(base);
+  for (const p of s.turnOrder) {
+    const seat = s.players[p];
+    const taken: string[] = seat.hand.slice(0, 2);
+    seat.hand = seat.hand.slice(2);
+    for (const id of taken) {
+      s.cards[id] = { ...s.cards[id], type: "unit", might: 2 };
+      s.permanents[id] = { cardId: id, controller: p, exhausted: false, location: { kind: "base", player: p }, damage: 0 };
+    }
+  }
+  return s;
+}
+const rich = withUnits(bases[0]);
+augmented.push(withFacedown(rich), withGrants(rich), withTracking(rich), withFacedownPlays(rich), withShowOff(rich));
+for (const base of [rich, bases[1]]) {
+  for (const twist of ["capacity", "banish", "noReveal"] as const) augmented.push(withCrowded(base, twist));
+  augmented.push(withEntries(base), withRoom(base, false), withRoom(base, true));
+}
+const stagedBase = firstWhere((s) => features.staged!(s) && Object.values(s.players).some((p: any) => p.hand.length > 0));
+if (stagedBase !== undefined) augmented.push(withEntries(stagedBase));
 
 const states: Json[] = [...golden, ...augmented];
 
@@ -364,7 +516,19 @@ function encode(result: Json, input: Json | undefined): Json {
 }
 
 const cases: Json[] = [];
+// Their results carry whole `players` and `permanents` records, so these two
+// run on every 5th case of a golden state and every 2nd of an augmented one,
+// to keep the file in git small.
+const sparse: Record<string, [number, number]> = { enterBoard: [5, 2], leaveZone: [5, 2] };
+const sparseSeen: Record<string, number> = {};
 function run(f: string, s: number, args: Json[], call: () => Json): void {
+  const stride = sparse[f];
+  if (stride !== undefined && s >= 0) {
+    const key = `${f}#${s}`;
+    const n = sparseSeen[key] ?? 0;
+    sparseSeen[key] = n + 1;
+    if (n % (s < golden.length ? stride[0] : stride[1]) !== 0) return;
+  }
   const input = s >= 0 ? states[s] : undefined;
   let r: Json;
   try {
@@ -442,7 +606,7 @@ states.forEach((state, s) => {
       run("takeNextUnitKeywords", s, [p, id], () => E.takeNextUnitKeywords(st(), p, id));
     }
     const seat = state.players[p];
-    const entering = [...seat.hand.filter((id: string) => ["unit", "gear"].includes(state.cards[id]?.type)).slice(0, 2), ...(seat.champion === null ? [] : [seat.champion])];
+    const entering = [...seat.hand.filter((id: string) => ["unit", "gear"].includes(state.cards[id]?.type)).slice(0, 3), ...(seat.champion === null ? [] : [seat.champion])];
     for (const id of entering) {
       const shown = { cardId: "shown", from: "hand", name: "Shown", type: "unit", might: 3, energy: 2, power: 1, tags: ["Mech"], keywords: [] };
       const optionsList: Json[] = [{ playedFrom: "hand" }, { playedFrom: "facedown", paidAdditionalCost: true, shownOff: shown }, { playedFrom: "champion", paidAdditionalCost: false }];
