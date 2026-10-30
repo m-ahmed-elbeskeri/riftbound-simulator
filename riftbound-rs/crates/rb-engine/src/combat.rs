@@ -318,7 +318,7 @@ pub fn assign_designations(state: &GameState, battlefield_id: &str, attacker: &P
     }
 
     let mut next = state.clone();
-    next.permanents = permanents;
+    next.permanents = permanents.into();
     Progress { state: next, events }
 }
 

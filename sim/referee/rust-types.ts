@@ -52,7 +52,8 @@ type RType =
   | { k: "map"; of: RType }
   | { k: "opt"; of: RType }
   | { k: "tuple"; items: RType[] }
-  | { k: "box"; of: RType };
+  | { k: "box"; of: RType }
+  | { k: "shared"; of: RType };
 
 interface Field {
   name: string;
@@ -229,6 +230,24 @@ function structDef(t: ts.Type, hint: string): RType {
     (defs.get(name) as Extract<Def, { kind: "struct" }>).fields = [...propsOf(t, name), ...(UNDECLARED_FIELDS[name] ?? [])];
   }
   return { k: "ref", name };
+}
+
+/**
+ * `GameState`'s fields that are copy-on-write in Rust (`Shared`, plan A7):
+ * TypeScript shares them between states by building new objects around them,
+ * and the layer memo is keyed by their identity, as in `layers.ts`. A card is
+ * shared on its own too, so adding a token does not copy every card.
+ */
+const SHARED_STATE_FIELDS = new Set(["turnOrder", "players", "cards", "permanents", "runes", "battlefields", "battlefieldOrder", "facedown", "playedThisTurn", "triggeredThisTurn", "pendingDiscounts", "revealed", "damageReplacements", "chain", "tasks", "modifiers", "delayed"]);
+
+function shareStateFields(): void {
+  const state = defs.get("GameState");
+  if (state === undefined || state.kind !== "struct") throw new Error("no GameState to share");
+  for (const field of state.fields) {
+    if (!SHARED_STATE_FIELDS.has(field.json)) continue;
+    const inner: RType = field.json === "cards" && field.type.k === "map" ? { k: "map", of: { k: "shared", of: field.type.of } } : field.type;
+    field.type = { k: "shared", of: inner };
+  }
 }
 
 /**
@@ -411,6 +430,7 @@ function refsOf(t: RType, direct: boolean, out: Set<string>): void {
   if (t.k === "ref") {
     if (direct) out.add(t.name);
   } else if (t.k === "vec" || t.k === "map") refsOf(t.of, false, out);
+  else if (t.k === "shared") refsOf(t.of, false, out);
   else if (t.k === "opt" || t.k === "box") refsOf(t.of, direct, out);
   else if (t.k === "tuple") t.items.forEach((i) => refsOf(i, direct, out));
 }
@@ -458,6 +478,8 @@ function render(t: RType): string {
       return `IndexMap<String, ${render(t.of)}>`;
     case "opt":
       return `Option<${render(t.of)}>`;
+    case "shared":
+      return `Shared<${render(t.of)}>`;
     case "box":
       return `Box<${render(t.of)}>`;
     case "tuple":
@@ -713,8 +735,9 @@ function generate(): Generated {
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 
-use crate::support::{False, True};
+use crate::support::{False, Shared, True};
 `;
+  shareStateFields();
   const body = [...defs.values()].map(defOut).join("\n");
   const count = (k: Def["kind"]) => [...defs.values()].filter((d) => d.kind === k).length;
   const variants = [...defs.values()].reduce((n, d) => n + (d.kind === "tagged" ? d.variants.length : 0), 0);

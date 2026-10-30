@@ -872,7 +872,7 @@ pub fn op_take_control(state: &GameState, effect: &Effect, context: &EffectConte
     // controller does not control, the unit contests it, so the cleanup
     // stages a combat if enemies are there and a conquer if not.
     if contest.is_some() && recall.is_none() {
-        next.battlefields = contest_on_arrival(&state.battlefields, &permanent.location, &context.controller);
+        next.battlefields = contest_on_arrival(&state.battlefields, &permanent.location, &context.controller).into();
     }
 
     next.modifiers.push(modifier(
@@ -1034,7 +1034,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
     let barred = |s: &GameState, place: &Location| -> bool {
         let probe_id = format!("token-{}-{}", token_str(token), s.tokens_created);
         let mut with_probe = s.clone();
-        with_probe.cards.insert(probe_id.clone(), token_card(token, &probe_id));
+        with_probe.cards.insert(probe_id.clone(), token_card(token, &probe_id).into());
         cannot_play(&with_probe, &controller, &probe_id, Some(place))
     };
     let open = |s: &GameState| -> Vec<String> {
@@ -1146,7 +1146,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
             // token unit is a unit (R185.2.d), asked as any played unit is.
             && !(card.r#type == CardType::Unit && {
                 let mut with_card = current.clone();
-                with_card.cards.insert(token_id.clone(), card.clone());
+                with_card.cards.insert(token_id.clone(), card.clone().into());
                 enters_ready(&with_card, &controller, &token_id, &EntersReadyContext { paid_additional_cost: None, shown_off: None, entry_location: Some(location.clone()), played_from: None })
             });
         // R355.1.a — the optional additional cost is chosen as it is played.
@@ -1181,7 +1181,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
         }
 
         current.tokens_created = index + 1;
-        current.cards.insert(token_id.clone(), card.clone());
+        current.cards.insert(token_id.clone(), card.clone().into());
         current.permanents.insert(
             token_id.clone(),
             PermanentState {
@@ -1218,7 +1218,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
         // R190.3.a.1 — "Units moving to or being played to a battlefield
         // apply Contested status", and a unit token is played (R185.2.a).
         if card.r#type == CardType::Unit {
-            current.battlefields = contest_on_arrival(&current.battlefields, &location, &controller);
+            current.battlefields = contest_on_arrival(&current.battlefields, &location, &controller).into();
         }
         // R477.1.b — the copy is a trait-layer effect on the token, not a
         // rewrite of it, so it lives as a modifier like any other. R184.3's
@@ -1519,7 +1519,7 @@ fn finish_move(state: &GameState, context: &EffectContext, target_id: &str, perm
     let Some(toll) = toll else { return unchanged(state) };
     let mut next = toll.state;
     next.permanents.insert(target_id.to_owned(), PermanentState { location: to.clone(), ..permanent.clone() });
-    next.battlefields = contest_on_arrival(&next.battlefields, &to, &mover);
+    next.battlefields = contest_on_arrival(&next.battlefields, &to, &mover).into();
     let mut events = toll.events;
     events.push(GameEvent::UnitMoved { player_id: mover, card_id: target_id.to_owned(), from: permanent.location.clone(), to, by: Some(context.controller), gear: None });
     done(next, events)
@@ -1801,7 +1801,7 @@ pub fn op_become_unit_gear(state: &GameState, effect: &Effect, context: &EffectC
     ));
     // R190.3.a — a unit at a battlefield its controller does not control
     // applies Contested there.
-    current.battlefields = contest_on_arrival(&current.battlefields, &location, &controller);
+    current.battlefields = contest_on_arrival(&current.battlefields, &location, &controller).into();
     done(current, events)
 }
 

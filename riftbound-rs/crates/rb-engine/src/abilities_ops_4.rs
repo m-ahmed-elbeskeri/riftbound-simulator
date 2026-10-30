@@ -1570,9 +1570,9 @@ pub fn op_replace_with_brush(state: &GameState, _effect: &Effect, context: &Effe
         return unchanged(state);
     }
     let mut next = state.clone();
-    next.cards.insert(where_id.clone(), brush_card(where_id));
+    next.cards.insert(where_id.clone(), brush_card(where_id).into());
     let mut field = battlefield.clone();
-    field.replaced = Some(card.clone());
+    field.replaced = Some((**card).clone());
     next.battlefields.insert(where_id.clone(), field);
     outcome(next, vec![GameEvent::BattlefieldReplaced { battlefield_id: where_id.clone() }])
 }
@@ -1582,7 +1582,7 @@ pub fn op_restore_battlefield(state: &GameState, _effect: &Effect, context: &Eff
     let Some(battlefield) = state.battlefields.get(&context.source_id) else { return unchanged(state) };
     let Some(replaced) = &battlefield.replaced else { return unchanged(state) };
     let mut next = state.clone();
-    next.cards.insert(context.source_id.clone(), replaced.clone());
+    next.cards.insert(context.source_id.clone(), replaced.clone().into());
     let mut rest = battlefield.clone();
     rest.replaced = None;
     next.battlefields.insert(context.source_id.clone(), rest);

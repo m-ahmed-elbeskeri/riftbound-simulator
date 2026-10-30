@@ -255,7 +255,7 @@ pub fn opponents_of(state: &GameState, player_id: &PlayerId) -> Vec<PlayerId> {
 /// TypeScript: `engine/src/state.ts:982` (`turnOrderFrom`).
 pub fn turn_order_from(state: &GameState, player_id: &PlayerId) -> Vec<PlayerId> {
     let Some(at) = state.turn_order.iter().position(|id| id == player_id) else {
-        return state.turn_order.clone();
+        return (*state.turn_order).clone();
     };
     let mut out = state.turn_order[at..].to_vec();
     out.extend_from_slice(&state.turn_order[..at]);

@@ -616,7 +616,7 @@ pub fn op_swap_locations(state: &GameState, effect: &Effect, context: &EffectCon
     next.permanents.insert(context.source_id.clone(), PermanentState { location: target.location.clone(), ..source.clone() });
     next.permanents.insert(target_id.clone(), PermanentState { location: source.location.clone(), ..target.clone() });
     let arrived = contest_on_arrival(&next.battlefields, &target.location, &controller_of(state, &context.source_id));
-    next.battlefields = contest_on_arrival(&arrived, &source.location, &controller_of(state, target_id));
+    next.battlefields = contest_on_arrival(&arrived, &source.location, &controller_of(state, target_id)).into();
     let mut events = first_toll.events;
     events.extend(tolled.events);
     events.push(GameEvent::UnitMoved {

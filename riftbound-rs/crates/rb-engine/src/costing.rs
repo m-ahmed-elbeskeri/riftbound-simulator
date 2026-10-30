@@ -201,7 +201,7 @@ pub(crate) fn next_spell_bonus_spent(state: &GameState, player_id: &PlayerId, ca
         until_ending_phase_of: None,
     });
     let mut next = state.clone();
-    next.modifiers = modifiers;
+    next.modifiers = modifiers.into();
     next
 }
 

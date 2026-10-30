@@ -2126,7 +2126,7 @@ pub fn op_lose_control(state: &GameState, effect: &Effect, context: &EffectConte
         return unchanged(state);
     }
     let mut next = state.clone();
-    next.modifiers = modifiers;
+    next.modifiers = modifiers.into();
     EffectOutcome { state: next, events: Vec::new(), pause: None }
 }
 

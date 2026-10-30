@@ -703,6 +703,6 @@ pub fn replace_damage(
         .collect();
 
     let mut next = state.clone();
-    next.damage_replacements = remaining;
+    next.damage_replacements = remaining.into();
     ReplaceDamageResult { state: next, amount: running, events }
 }

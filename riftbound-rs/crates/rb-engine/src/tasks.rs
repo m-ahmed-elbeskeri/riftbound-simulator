@@ -762,7 +762,7 @@ pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progre
         unscanned = Vec::new();
         // R383.3.e.1's counts advance whether or not anything fired, so they are
         // carried back even when the harvest is empty.
-        current.triggered_this_turn = harvest.triggered_this_turn;
+        current.triggered_this_turn = harvest.triggered_this_turn.into();
         // R430.2 (2026-10-09) — an Add trigger resolves here and now; what it
         // did is scanned with the next batch.
         let adds = resolve_adds_at_once(&current, &harvest.items);
@@ -788,7 +788,7 @@ pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progre
     while !unscanned.is_empty() && round < 8 {
         current = note_moves(&current, &unscanned);
         let harvest = harvest_triggers(&current, &unscanned);
-        current.triggered_this_turn = harvest.triggered_this_turn;
+        current.triggered_this_turn = harvest.triggered_this_turn.into();
         let adds = resolve_adds_at_once(&current, &harvest.items);
         current = adds.state;
         events.extend(adds.events);
@@ -825,7 +825,7 @@ pub fn begin_turn(state: &GameState, player: &PlayerId, number: i64) -> Progress
 
 /// `{ ...(tally ?? state.triggeredThisTurn), [key]: (… [key] ?? 0) + 1 }`.
 fn bump(tally: &mut Option<IndexMap<String, i64>>, state: &GameState, key: String) {
-    let counts = tally.get_or_insert_with(|| state.triggered_this_turn.clone());
+    let counts = tally.get_or_insert_with(|| (*state.triggered_this_turn).clone());
     let next = counts.get(&key).copied().unwrap_or(0) + 1;
     counts.insert(key, next);
 }
@@ -855,7 +855,7 @@ pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
         // Blighted Battleaxe — "if I didn't conquer this turn": R471.2.a's conquer
         // is the scorer's units standing at the battlefield, each noted by id.
         if let GameEvent::BattlefieldScored { player_id, battlefield_id, method: ScoreMethod::Conquer, .. } = event {
-            let next = tally.get_or_insert_with(|| state.triggered_this_turn.clone());
+            let next = tally.get_or_insert_with(|| (*state.triggered_this_turn).clone());
             for permanent in state.permanents.values() {
                 if !matches!(&permanent.location, Location::Battlefield { id } if id == battlefield_id) {
                     continue;
@@ -874,7 +874,7 @@ pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
                 let mut drawn = seat.drawn_this_turn.clone().unwrap_or_default();
                 drawn.push(card_id.clone());
                 let seat = PlayerState { drawn_this_turn: Some(drawn), ..seat.clone() };
-                players.get_or_insert_with(|| state.players.clone()).insert(key.to_owned(), seat);
+                players.get_or_insert_with(|| (*state.players).clone()).insert(key.to_owned(), seat);
             }
             continue;
         }
@@ -885,7 +885,7 @@ pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
                 if let Some(seat) = players.as_ref().unwrap_or(&state.players).get(key) {
                     if cost.energy > seat.spell_energy_peak_this_turn.unwrap_or(0) {
                         let seat = PlayerState { spell_energy_peak_this_turn: Some(cost.energy), ..seat.clone() };
-                        players.get_or_insert_with(|| state.players.clone()).insert(key.to_owned(), seat);
+                        players.get_or_insert_with(|| (*state.players).clone()).insert(key.to_owned(), seat);
                     }
                 }
             }
@@ -897,7 +897,7 @@ pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
             if let Some(seat) = players.as_ref().unwrap_or(&state.players).get(key) {
                 if pips > 0 {
                     let seat = PlayerState { power_spent_this_turn: Some(seat.power_spent_this_turn.unwrap_or(0) + pips), ..seat.clone() };
-                    players.get_or_insert_with(|| state.players.clone()).insert(key.to_owned(), seat);
+                    players.get_or_insert_with(|| (*state.players).clone()).insert(key.to_owned(), seat);
                 }
             }
             continue;
@@ -914,20 +914,20 @@ pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
         let GameEvent::UnitMoved { card_id, .. } = event else { continue };
         let Some(permanent) = permanents.as_ref().unwrap_or(&state.permanents).get(card_id) else { continue };
         let moved = PermanentState { moves_this_turn: Some(permanent.moves_this_turn.unwrap_or(0) + 1), ..permanent.clone() };
-        permanents.get_or_insert_with(|| state.permanents.clone()).insert(card_id.clone(), moved);
+        permanents.get_or_insert_with(|| (*state.permanents).clone()).insert(card_id.clone(), moved);
     }
     if permanents.is_none() && players.is_none() && tally.is_none() {
         return state.clone();
     }
     let mut next = state.clone();
     if let Some(permanents) = permanents {
-        next.permanents = permanents;
+        next.permanents = permanents.into();
     }
     if let Some(players) = players {
-        next.players = players;
+        next.players = players.into();
     }
     if let Some(tally) = tally {
-        next.triggered_this_turn = tally;
+        next.triggered_this_turn = tally.into();
     }
     next
 }

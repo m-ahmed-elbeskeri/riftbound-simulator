@@ -20,7 +20,7 @@ use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 
 pub use generated::*;
-pub use support::{False, True};
+pub use support::{False, Shared, True};
 
 /// `port/cards.json`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

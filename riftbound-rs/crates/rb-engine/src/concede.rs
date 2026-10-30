@@ -148,15 +148,15 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
     // R652.2.b is why the id is kept rather than minted afresh: "Any units or
     // hidden cards there do not move and are otherwise unaffected", and both
     // `PermanentState.location` and the facedown zone are keyed by that id.
-    let mut battlefields: IndexMap<String, BattlefieldState> = state.battlefields.clone();
-    let mut cards: IndexMap<String, CardInstance> = state.cards.clone();
+    let mut battlefields: IndexMap<String, BattlefieldState> = (*state.battlefields).clone();
+    let mut cards: IndexMap<String, Shared<CardInstance>> = (*state.cards).clone();
     let keys: Vec<String> = battlefields.keys().cloned().collect();
     for battlefield_id in keys {
         let battlefield = battlefields[&battlefield_id].clone();
         if battlefield.owner != Some(*gone) {
             continue;
         }
-        cards.insert(battlefield_id.clone(), token_battlefield(&battlefield_id));
+        cards.insert(battlefield_id.clone(), token_battlefield(&battlefield_id).into());
         let mut rest = battlefield;
         rest.owner = None;
         battlefields.insert(battlefield_id.clone(), rest);
@@ -209,18 +209,18 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
     }
 
     let mut current = state.clone();
-    current.turn_order = turn_order.clone();
+    current.turn_order = turn_order.clone().into();
     current.players = players;
     current.played_this_turn = played_this_turn;
-    current.cards = cards;
-    current.permanents = permanents;
-    current.runes = runes;
-    current.facedown = facedown;
+    current.cards = cards.into();
+    current.permanents = permanents.into();
+    current.runes = runes.into();
+    current.facedown = facedown.into();
     if state.facedown_extra.is_some() {
         current.facedown_extra = Some(facedown_extra);
     }
-    current.battlefields = battlefields;
-    current.chain = chain;
+    current.battlefields = battlefields.into();
+    current.chain = chain.into();
     // R651.3 — they can no longer make choices, so a question addressed to
     // them is withdrawn rather than left for nobody to answer.
     current.pending = match &state.pending {

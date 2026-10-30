@@ -39,7 +39,7 @@ pub fn enter_board(state: &GameState, player_id: &PlayerId, card_id: &str, desti
     if pit && !baron_pit_on_board(&current) {
         let pit_id = format!("baron-pit-{}", current.tokens_created);
         current.tokens_created += 1;
-        current.cards.insert(pit_id.clone(), baron_pit_card(&pit_id));
+        current.cards.insert(pit_id.clone(), baron_pit_card(&pit_id).into());
         // R183 — a token's owner is whoever controlled the effect that made
         // it. R190's control starts with nobody, as any battlefield's does.
         current.battlefields.insert(
@@ -198,7 +198,7 @@ pub fn enter_board(state: &GameState, player_id: &PlayerId, card_id: &str, desti
     }
 
     // R149.2 — gear goes to a base, and only a *unit* applies Contested.
-    let battlefields = if is_gear { current.battlefields.clone() } else { contested(&current, &location, player_id) };
+    let battlefields = if is_gear { current.battlefields.clone() } else { contested(&current, &location, player_id).into() };
     // R812.1.c — Finalized by this player on this turn.
     let mut played = played_by(&current, player_id);
     played.push(card_id.to_owned());
@@ -260,7 +260,7 @@ pub fn take_next_unit_riders(given: &GameState, player_id: &PlayerId, unit_id: &
         until_leaves: None,
         until_ending_phase_of: None,
     }));
-    next.modifiers = modifiers;
+    next.modifiers = modifiers.into();
     next
 }
 
@@ -297,7 +297,7 @@ pub(crate) fn take_next_unit_keywords(state: &GameState, player_id: &PlayerId, u
         });
     }
     let mut next = state.clone();
-    next.modifiers = modifiers;
+    next.modifiers = modifiers.into();
     next
 }
 
@@ -313,14 +313,14 @@ pub fn baron_pit_on_board(state: &GameState) -> bool {
 ///
 /// TypeScript: `engine/src/enter.ts:294` (`contested`).
 pub(crate) fn contested(state: &GameState, destination: &Location, mover: &PlayerId) -> IndexMap<String, BattlefieldState> {
-    let Location::Battlefield { id } = destination else { return state.battlefields.clone() };
-    let Some(battlefield) = state.battlefields.get(id) else { return state.battlefields.clone() };
+    let Location::Battlefield { id } = destination else { return (*state.battlefields).clone() };
+    let Some(battlefield) = state.battlefields.get(id) else { return (*state.battlefields).clone() };
     // R190.3.a.1 — "…if that battlefield is not already Contested and that
     // Unit's controller does not already control that battlefield."
     if battlefield.controller == Some(*mover) || battlefield.contested_by.is_some() {
-        return state.battlefields.clone();
+        return (*state.battlefields).clone();
     }
-    let mut battlefields = state.battlefields.clone();
+    let mut battlefields = (*state.battlefields).clone();
     let mut contested = battlefield.clone();
     contested.contested_by = Some(*mover);
     battlefields.insert(id.clone(), contested);

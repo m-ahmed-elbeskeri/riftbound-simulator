@@ -78,7 +78,7 @@ pub(crate) fn show_off_events(player_id: &PlayerId, card_id: &str, shown: Option
 ///
 /// TypeScript: `engine/src/actions.ts:305` (`recordFinalized`).
 pub(crate) fn record_finalized(state: &GameState, player_id: &PlayerId, card_id: &str) -> IndexMap<String, Vec<String>> {
-    let mut played = state.played_this_turn.clone();
+    let mut played = (*state.played_this_turn).clone();
     let mut mine = played_by(state, player_id);
     mine.push(card_id.to_owned());
     played.insert(pid(player_id).to_owned(), mine);
@@ -1728,12 +1728,12 @@ pub fn play_unit_from_hand(
 ///
 /// TypeScript: `engine/src/actions.ts:1925` (`applyContested`).
 pub(crate) fn apply_contested(state: &GameState, destination: &Location, mover: &PlayerId) -> IndexMap<String, BattlefieldState> {
-    let Location::Battlefield { id } = destination else { return state.battlefields.clone() };
-    let Some(battlefield) = state.battlefields.get(id) else { return state.battlefields.clone() };
+    let Location::Battlefield { id } = destination else { return (*state.battlefields).clone() };
+    let Some(battlefield) = state.battlefields.get(id) else { return (*state.battlefields).clone() };
     if battlefield.controller == Some(*mover) {
-        return state.battlefields.clone();
+        return (*state.battlefields).clone();
     }
-    let mut battlefields = state.battlefields.clone();
+    let mut battlefields = (*state.battlefields).clone();
     let mut contested = battlefield.clone();
     contested.contested_by = Some(*mover);
     battlefields.insert(id.clone(), contested);
@@ -1843,7 +1843,7 @@ pub fn standard_move(state: &GameState, player_id: &PlayerId, card_id: &str, des
     }
     let mut next = taxed;
     next.permanents = permanents;
-    next.battlefields = apply_contested(state, destination, player_id);
+    next.battlefields = apply_contested(state, destination, player_id).into();
     ok_result(next, events)
 }
 
@@ -2272,7 +2272,7 @@ pub fn play_spell(
     // chain only resolves once both players pass in sequence (R339).
     next.priority = Some(*player_id);
     next.priority_passes = 0;
-    next.played_this_turn = record_finalized(&after_extras, player_id, card_id);
+    next.played_this_turn = record_finalized(&after_extras, player_id, card_id).into();
 
     let mut events = show_off_events(player_id, card_id, shown.as_ref());
     events.push(GameEvent::CostPaid { player_id: *player_id, card_id: card_id.to_owned(), cost: cost.clone(), for_ability: None });
@@ -2538,7 +2538,7 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
     // or ability finishes". This is that moment, so it ends here rather than
     // lingering into whatever resolves next.
     if !current.revealed.is_empty() {
-        current.revealed = Vec::new();
+        current.revealed = Vec::new().into();
     }
 
     // R340.2/340.4 — an empty chain reopens the state; otherwise the controller
@@ -3294,7 +3294,7 @@ pub(crate) fn lapse_immediate_grants(before: &GameState, action: &Action, after:
         return after.clone();
     }
     let mut next = after.clone();
-    next.modifiers = kept;
+    next.modifiers = kept.into();
     next
 }
 

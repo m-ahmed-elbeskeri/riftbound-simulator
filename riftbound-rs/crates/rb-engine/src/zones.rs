@@ -415,7 +415,7 @@ pub fn leave_zone(state: &GameState, player_id: &PlayerId, card_id: &str, zone: 
             let mut next = state.clone();
             // Jayce, Man of Progress — the permission was for one gear.
             if zone.consumes_grant.is_some() {
-                next.modifiers = without_grant();
+                next.modifiers = without_grant().into();
             }
             let mut seat = player.clone();
             seat.hand.remove(index);
@@ -450,7 +450,7 @@ pub fn leave_zone(state: &GameState, player_id: &PlayerId, card_id: &str, zone: 
             next.players.insert(key.to_owned(), seat);
             // Fizz's permission was for one spell, and this is it.
             if zone.consumes_grant.is_some() {
-                next.modifiers = without_grant();
+                next.modifiers = without_grant().into();
             }
             plain(next)
         }
@@ -468,7 +468,7 @@ pub fn leave_zone(state: &GameState, player_id: &PlayerId, card_id: &str, zone: 
             let mut seat = player.clone();
             seat.banished.retain(|id| id != card_id);
             next.players.insert(key.to_owned(), seat);
-            next.modifiers = without_grant();
+            next.modifiers = without_grant().into();
             plain(next)
         }
     }

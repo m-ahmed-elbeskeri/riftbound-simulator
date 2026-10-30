@@ -327,15 +327,15 @@ pub fn open_turn(state: &GameState, player: &PlayerId, number: i64) -> Progress 
         seat.spell_energy_peak_this_turn = Some(0);
         players.insert(player_key(id).to_owned(), seat);
     }
-    next.players = players;
+    next.players = players.into();
     // R812.1.c's "on the same turn" — every player's list, since a card can
     // be finalized on someone else's turn with [Reaction] timing.
     next.played_this_turn = state.turn_order.iter().map(|id| (player_key(id).to_owned(), Vec::new())).collect();
     // R383.3.e.1 — "each turn" counts reset with the turn.
-    next.triggered_this_turn = IndexMap::new();
+    next.triggered_this_turn = IndexMap::new().into();
     // Astral Heron (erratad) — "the next card you play this turn": an
     // unspent discount ends with the turn.
-    next.pending_discounts = Vec::new();
+    next.pending_discounts = Vec::new().into();
     next.last_combat_excess = None;
     Progress { state: next, events: vec![GameEvent::TurnBegan { player_id: *player, turn: number }] }
 }
@@ -392,7 +392,7 @@ pub fn run_turn_step(state: &GameState, player: &PlayerId, step: &TurnStep, numb
             let lasting: Vec<Modifier> =
                 progress.state.modifiers.iter().filter(|modifier| modifier.until_ending_phase_of != Some(*player)).cloned().collect();
             if lasting.len() != progress.state.modifiers.len() {
-                progress.state.modifiers = lasting;
+                progress.state.modifiers = lasting.into();
             }
             outcome(fire_delayed(&progress, &DelayedTiming::EndOfTurn, None), at(TurnStep::Expiration))
         }

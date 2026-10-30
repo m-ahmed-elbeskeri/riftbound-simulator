@@ -8,7 +8,7 @@
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 
-use crate::support::{False, True};
+use crate::support::{False, Shared, True};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -8253,23 +8253,23 @@ pub struct GameState {
     /// `["p1", "p2"]` iterates this instead, so a mode with three or four seats
     /// needs no further permission.
     #[serde(rename = "turnOrder")]
-    pub turn_order: Vec<PlayerId>,
+    pub turn_order: Shared<Vec<PlayerId>>,
     /// Partial because a Duel has no p3. An unseated id is absent rather than
     /// empty: a blank `PlayerState` would be a lie that `viewOf` would then ship
     /// to the client. Read through `seatOf`, which says so out loud.
-    pub players: IndexMap<String, PlayerState>,
-    pub cards: IndexMap<String, CardInstance>,
-    pub permanents: IndexMap<String, PermanentState>,
-    pub runes: IndexMap<String, RuneState>,
-    pub battlefields: IndexMap<String, BattlefieldState>,
+    pub players: Shared<IndexMap<String, PlayerState>>,
+    pub cards: Shared<IndexMap<String, Shared<CardInstance>>>,
+    pub permanents: Shared<IndexMap<String, PermanentState>>,
+    pub runes: Shared<IndexMap<String, RuneState>>,
+    pub battlefields: Shared<IndexMap<String, BattlefieldState>>,
     /// Battlefields in play, in a stable display order.
     #[serde(rename = "battlefieldOrder")]
-    pub battlefield_order: Vec<String>,
+    pub battlefield_order: Shared<Vec<String>>,
     /// R107.3 — the Facedown Zone of each battlefield, keyed by battlefield id.
     /// A zone of its own rather than a field on BattlefieldState: R107.3.e says a
     /// Facedown Zone is not a location, and R107.3.f makes it a public zone whose
     /// contents are private.
-    pub facedown: IndexMap<String, FacedownCard>,
+    pub facedown: Shared<IndexMap<String, FacedownCard>>,
     /// R107.3.b.1 (2026-10-09) — the cards in a Facedown Zone past its first,
     /// keyed by battlefield id, in the order they were hidden. Bushwhack Trap's
     /// "that player may hide an additional card here" is the one thing that
@@ -8286,31 +8286,31 @@ pub struct GameState {
     /// Finalized by you on the same turn", so it is the list, not a count, that
     /// answers it. Cleared as each turn opens.
     #[serde(rename = "playedThisTurn")]
-    pub played_this_turn: IndexMap<String, Vec<String>>,
+    pub played_this_turn: Shared<IndexMap<String, Vec<String>>>,
     /// R383.3.e — "Some Triggered Abilities will trigger 'once each turn'."
     /// R383.3.e.1: once it has fired that many times, it does not trigger at all,
     /// so the count has to be kept. Keyed by source and the ability's position in
     /// its own rules text; cleared as each turn opens.
     #[serde(rename = "triggeredThisTurn")]
-    pub triggered_this_turn: IndexMap<String, i64>,
+    pub triggered_this_turn: Shared<IndexMap<String, i64>>,
     /// `cardType`: Raging Firebrand's "the next **spell**" waits for one of that type.
     #[serde(rename = "pendingDiscounts")]
-    pub pending_discounts: Vec<GameStatePendingDiscounts>,
+    pub pending_discounts: Shared<Vec<GameStatePendingDiscounts>>,
     /// R424.1.a — "Revealed is a temporary state and is not a zone." The cards
     /// stay where they are (R424.1.a.2); this is only the note that everyone has
     /// seen them, and R424.1.a.3 makes it last "until the resolution of that
     /// spell or ability finishes", which is where it is cleared.
-    pub revealed: Vec<String>,
+    pub revealed: Shared<Vec<String>>,
     /// R369.2 — "Preventing Damage is a replacement effect." These are the ones
     /// with a lifetime, made by a spell rather than printed on a permanent:
     /// Lotus Trap's "double all damage that would be dealt to it this turn",
     /// Unyielding Spirit's "prevent all spell and ability damage this turn".
     #[serde(rename = "damageReplacements")]
-    pub damage_replacements: Vec<DamageReplacement>,
+    pub damage_replacements: Shared<Vec<DamageReplacement>>,
     pub showdown: Option<ShowdownState>,
     pub winner: Option<PlayerId>,
     /// R327 — LIFO; last entry resolves first. Empty means an Open State.
-    pub chain: Vec<ChainItem>,
+    pub chain: Shared<Vec<ChainItem>>,
     /// Who may act while the chain is up. Null outside a chain.
     pub priority: Option<PlayerId>,
     /// R339 — the chain resolves once every player has passed in sequence.
@@ -8320,16 +8320,16 @@ pub struct GameState {
     pub pending: Option<PendingDecision>,
     /// R319/R334 — outstanding work, drained before priority is awarded or any
     /// chain item resolves. Empty whenever the game is waiting on a player.
-    pub tasks: Vec<Task>,
+    pub tasks: Shared<Vec<Task>>,
     /// Continuous effects with a lifetime of their own, rather than ones read live
     /// off a permanent. Amounts here are already snapshotted (R477.3.b).
-    pub modifiers: Vec<Modifier>,
+    pub modifiers: Shared<Vec<Modifier>>,
     /// Bumped for each token created, so minted ids stay deterministic.
     #[serde(rename = "tokensCreated")]
     pub tokens_created: i64,
     /// R317.1.a — effects scheduled to fire at a later moment, as opposed to
     /// modifiers, which merely stop applying at one.
-    pub delayed: Vec<DelayedEffect>,
+    pub delayed: Shared<Vec<DelayedEffect>>,
     /// Piltover Enforcer — "if you assigned 3 or more excess damage": the damage
     /// each player assigned past lethal (R142.4.b) in the last combat here,
     /// noted as it is assigned and cleared when the turn changes.

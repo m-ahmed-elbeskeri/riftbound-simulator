@@ -931,7 +931,7 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
     let mut found: Vec<(PlayerId, ChainItem)> = Vec::new();
     // Copied only when a count changes in TypeScript (the layers' memo is keyed
     // on the object); Rust has no memo, so one map is updated in place.
-    let mut counts: IndexMap<String, i64> = state.triggered_this_turn.clone();
+    let mut counts: IndexMap<String, i64> = (*state.triggered_this_turn).clone();
 
     for TriggerSource { source_id, controller, location, might, alone, abilities, unheld, only, uses } in trigger_sources(state, events) {
         let source_id = source_id.as_str();
