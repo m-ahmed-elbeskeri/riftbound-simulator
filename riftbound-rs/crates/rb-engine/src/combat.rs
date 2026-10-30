@@ -1100,3 +1100,10 @@ pub fn resolve_combat_aftermath(state: &GameState, battlefield_id: &str, attacke
     }
     Progress { state: ended, events }
 }
+
+/// Checked against the TypeScript oracle: `tests/combat/` holds the cases
+/// (`fixture.json`, made by `gen-fixture.ts`) and this test module, kept there
+/// beside its data. It covers all eight files of the combat part.
+#[cfg(test)]
+#[path = "../tests/combat/oracle.rs"]
+mod oracle;
