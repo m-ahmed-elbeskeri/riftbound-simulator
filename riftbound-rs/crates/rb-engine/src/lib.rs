@@ -7,6 +7,11 @@
 pub mod prelude;
 
 pub mod abilities;
+pub mod abilities_effects;
+pub mod abilities_ops_1;
+pub mod abilities_ops_2;
+pub mod abilities_ops_3;
+pub mod abilities_ops_4;
 pub mod actions;
 pub mod builders;
 pub mod chain;

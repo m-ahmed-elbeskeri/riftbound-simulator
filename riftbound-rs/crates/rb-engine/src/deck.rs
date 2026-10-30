@@ -32,6 +32,8 @@ pub fn copies(card: &CardInstance, n: i64) -> Vec<CardInstance> {
     todo!("port engine/src/deck.ts:221 copies")
 }
 
+// TODO(port): `emptyPlayer` (engine/src/deck.ts:264): EmptyPlayerResultTrash: unsupported type never; EmptyPlayerResultBanished: unsupported type never; EmptyPlayerResultRunes: unsupported type never; EmptyPlayerResultRunePoolBuckets: unsupported type never; EmptyPlayerResultScoredThisTurn: unsupported type never. Write its Rust signature by hand.
+
 /// R103/R104/R485 — validate both decks and lay out a legal starting board.
 /// Deck order is taken as given rather than shuffled, so a game is reproducible;
 /// a caller that wants randomness shuffles before calling.

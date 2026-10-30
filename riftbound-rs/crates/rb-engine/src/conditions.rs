@@ -7,6 +7,16 @@
 
 use crate::prelude::*;
 
+/// TypeScript: `engine/src/conditions.ts:379` (`locationOf`).
+pub(crate) fn location_of(state: &GameState, card_id: &str, context: &ConditionContext) -> Option<Location> {
+    todo!("port engine/src/conditions.ts:379 locationOf")
+}
+
+/// TypeScript: `engine/src/conditions.ts:389` (`unitsAtLocation`).
+pub(crate) fn units_at_location(state: &GameState, location: &Location) -> Vec<PermanentState> {
+    todo!("port engine/src/conditions.ts:389 unitsAtLocation")
+}
+
 /// TypeScript: `engine/src/conditions.ts:395` (`holds`).
 pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContext) -> bool {
     todo!("port engine/src/conditions.ts:395 holds")

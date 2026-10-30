@@ -14,6 +14,15 @@ pub fn show_off_of(state: &GameState, card_id: &str) -> Option<ShowOffAbility> {
     todo!("port engine/src/show-off.ts:26 showOffOf")
 }
 
+/// Whether one object answers the requirement. Read through the layers, which
+/// for a card in a hand is its printed values (R711) and for an object on the
+/// board is what it is now: a unit made a Mech by its Equipment is "a Mech".
+///
+/// TypeScript: `engine/src/show-off.ts:38` (`answers`).
+pub(crate) fn answers(state: &GameState, card_id: &str, r#match: &ShowOffMatch) -> bool {
+    todo!("port engine/src/show-off.ts:38 answers")
+}
+
 /// Everything `playerId` could show off as they play `cardId`: nothing, if the
 /// card has no [Show Off].
 ///

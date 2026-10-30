@@ -7,6 +7,11 @@
 
 use crate::prelude::*;
 
+/// TypeScript: `engine/src/draw.ts:18` (`burnOut`).
+pub(crate) fn burn_out(state: &GameState, player_id: &PlayerId) -> Progress {
+    todo!("port engine/src/draw.ts:18 burnOut")
+}
+
 /// Draw `count` cards, burning out (R431.1.a) whenever the deck runs dry
 /// mid-draw rather than silently drawing fewer.
 ///

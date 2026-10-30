@@ -50,6 +50,17 @@ pub fn forget_objects(state: &GameState, card_ids: &[String]) -> GameState {
     todo!("port engine/src/leave.ts:43 forgetObjects")
 }
 
+/// Whether a turn tally is kept under this card's id. The keys are built as
+/// `<id>#<ability>`, `<label>:<id>`, `<label>:<id>#<ability>` and
+/// `<label>:<id>:<mode>`, so the id is always bounded by the start of the key
+/// or a `:` on one side and by `#`, `:` or the end on the other. Tallies kept
+/// under a player (`unitDied:p1`) never match a card.
+///
+/// TypeScript: `engine/src/leave.ts:121` (`tallyNames`).
+pub(crate) fn tally_names(key: &str, id: &str) -> bool {
+    todo!("port engine/src/leave.ts:121 tallyNames")
+}
+
 /// The cards that were permanents in `before` and are not in `after`: what an
 /// effect, a kill or a cost just took off the board.
 ///

@@ -13,7 +13,7 @@
  * `--force` rewrites them all, which throws that work away. `lib.rs` and
  * the stub index (`port/STUBS.md`) are always rewritten.
  */
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { generateRustStubs } from "../referee/rust-types.js";
 import type { FnStub } from "../referee/rust-types.js";
 
@@ -46,7 +46,14 @@ use crate::prelude::*;
     out += `\n// Exported constants to port by hand (as \`pub const\`, \`pub static\` or a function):\n`;
     for (const c of consts) out += `// - \`${c.name}\` (${file}:${c.line})\n`;
   }
-  for (const s of mine) out += `\n${stubText(s, file)}`;
+  for (const s of mine) {
+    // abilities.ts's executeEffect is split by op: sim/cli/gen-rust-ops.ts.
+    if (module === "abilities" && s.tsName === "executeEffect") {
+      out += `\n// \`executeEffect\` (${file}:${s.line}) is \`crate::abilities_effects::execute_effect\`, split by op (sim/cli/gen-rust-ops.ts).\n`;
+      continue;
+    }
+    out += `\n${stubText(s, file)}`;
+  }
   return out;
 }
 
@@ -57,6 +64,13 @@ function stubText(s: FnStub, file: string): string {
   }
   const doc = s.doc.length > 0 ? `${docOut(s.doc)}///\n` : "";
   return `${doc}/// ${where}\n${s.sig} {\n    todo!("port ${file}:${s.line} ${s.tsName}")\n}\n`;
+}
+
+/** Rust modules in the crate that are not a TypeScript module (abilities_effects, abilities_ops_N). */
+function extraModules(): string[] {
+  return readdirSync(`${CRATE}/src`)
+    .filter((f) => f.endsWith(".rs") && f !== "lib.rs" && f !== "prelude.rs")
+    .map((f) => f.replace(/\.rs$/, ""));
 }
 
 let written = 0;
@@ -81,7 +95,7 @@ writeFileSync(
 
 pub mod prelude;
 
-${modules.map((m) => `pub mod ${modIdent(m)};`).join("\n")}
+${[...new Set([...modules, ...extraModules()])].sort().map((m) => `pub mod ${modIdent(m)};`).join("\n")}
 `,
 );
 if (!existsSync(`${CRATE}/src/prelude.rs`)) {

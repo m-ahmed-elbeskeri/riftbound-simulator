@@ -10,6 +10,27 @@ use crate::prelude::*;
 // Exported constants to port by hand (as `pub const`, `pub static` or a function):
 // - `MULLIGAN_MAX` (engine/src/tasks.ts:47)
 
+/// R372's ordering question, if this task's kills raise one. Returns a suspend
+/// for the task to hand straight back, or undefined when there is nothing to
+/// ask — the usual case, since one replacement needs no ordering.
+///
+/// TypeScript: `engine/src/tasks.ts:112` (`askAboutReplacement`).
+pub(crate) fn ask_about_replacement(state: &GameState, chosen: &IndexMap<String, String>, task: &AskAboutReplacementTask) -> Option<TaskOutcome> {
+    todo!("port engine/src/tasks.ts:112 askAboutReplacement")
+}
+
+/// How many of `targets` have yet to be assigned anything.
+///
+/// TypeScript: `engine/src/tasks.ts:157` (`unassigned`).
+pub(crate) fn unassigned(targets: &[PermanentState], assigned: &[Assignment]) -> i64 {
+    todo!("port engine/src/tasks.ts:157 unassigned")
+}
+
+/// TypeScript: `engine/src/tasks.ts:165` (`runTask`).
+pub(crate) fn run_task(state: &GameState, task: &Task) -> TaskOutcome {
+    todo!("port engine/src/tasks.ts:165 runTask")
+}
+
 /// Records the assigning player's choice on the suspended combat task and clears
 /// the decision, so the queue can pick up exactly where it stopped. The amount
 /// is derived, not chosen — see the prompt's note on R465.2.c.3/c.4.
@@ -95,6 +116,36 @@ pub fn enqueue_next(state: &GameState, tasks: &[Task]) -> GameState {
     todo!("port engine/src/tasks.ts:672 enqueueNext")
 }
 
+/// R430.2 / R430.2.a (2026-10-09); R429.2 in the 2026-07-16 rules. "Triggered
+/// and activated abilities that Add resources finalize immediately when they
+/// are played, even when handling tasks or during the resolution of spells and
+/// abilities, and resolve as soon as they are finalized. Priority and Focus
+/// will not pass from Add abilities being finalized or resolving." So such a
+/// trigger never waits on the chain, and nobody can react to it (Sneaky
+/// Zeebles' reminder: "Abilities that add resources can't be reacted to").
+/// Activated ones already resolve as they are activated (`activateAbility`).
+///
+/// Taken here: a triggered ability that is nothing but Adds and owes no
+/// choice. One with a "you may" (R383.3.a), a "choose one", something to
+/// choose (R355.5) or a cost (R383.3.b) has to be asked first, so it goes on
+/// the chain to be finalized as any trigger is; no card in the pool prints
+/// one.
+///
+/// TypeScript: `engine/src/tasks.ts:692` (`addsAtOnce`).
+pub(crate) fn adds_at_once(ability: &TriggeredAbility) -> bool {
+    todo!("port engine/src/tasks.ts:692 addsAtOnce")
+}
+
+/// Resolves each harvested Add trigger on the spot (`addsAtOnce`) and hands
+/// back the rest for the chain. Each one reported is its `abilityTriggered`,
+/// what it did, and its `triggerResolved`; `scan` is what it did, still to be
+/// checked for triggers.
+///
+/// TypeScript: `engine/src/tasks.ts:710` (`resolveAddsAtOnce`).
+pub(crate) fn resolve_adds_at_once(state: &GameState, items: &[ChainItem]) -> ResolveAddsAtOnceResult {
+    todo!("port engine/src/tasks.ts:710 resolveAddsAtOnce")
+}
+
 /// Works the queue until it drains or a task needs an answer. R320.1 — while
 /// tasks remain, no priority is awarded and nothing on the chain resolves.
 ///
@@ -117,4 +168,13 @@ pub fn end_turn(state: &GameState) -> Progress {
 /// TypeScript: `engine/src/tasks.ts:932` (`beginTurn`).
 pub fn begin_turn(state: &GameState, player: &PlayerId, number: i64) -> Progress {
     todo!("port engine/src/tasks.ts:932 beginTurn")
+}
+
+/// Counts each unit's moves this turn, once per move, as the events are
+/// scanned for triggers (every event is scanned exactly once). Kayn,
+/// Unleashed and Yasuo, Windrider read it.
+///
+/// TypeScript: `engine/src/tasks.ts:950` (`noteMoves`).
+pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
+    todo!("port engine/src/tasks.ts:950 noteMoves")
 }

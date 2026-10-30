@@ -25,3 +25,5 @@ port/golden/*.jsonl
 riftbound-rs/target/
 # Traces recorded for the Rust parity tests (port/CORE.md): regenerated in one command.
 port/traces/
+# Shared Cargo target directory for porting agents (port/PORT-LOG.md).
+riftbound-rs/target-shared/

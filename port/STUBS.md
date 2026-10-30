@@ -5,46 +5,46 @@ exported function of `engine/src`'s rules modules has a stub with a
 `todo!()` body in `riftbound-rs/crates/rb-engine/src/<module>.rs`.
 Who is porting what is in `port/PORT-LOG.md`.
 
-321 functions in 36 modules; 4 need their signature written by hand; 31 exported constants.
+540 functions in 36 modules; 8 need their signature written by hand; 31 exported constants.
 
 | Module | Functions | By hand | Constants |
 |---|---:|---:|---:|
-| `abilities` | 7 | 1 | 2 |
-| `actions` | 16 | 0 | 0 |
-| `builders` | 97 | 0 | 9 |
+| `abilities` | 49 | 1 | 2 |
+| `actions` | 55 | 0 | 0 |
+| `builders` | 98 | 0 | 9 |
 | `chain` | 7 | 0 | 0 |
-| `channel` | 1 | 0 | 0 |
-| `combat` | 26 | 3 | 0 |
-| `concede` | 2 | 0 | 0 |
-| `conditions` | 2 | 0 | 0 |
-| `cost` | 8 | 0 | 2 |
-| `costing` | 16 | 0 | 0 |
-| `decisions` | 2 | 0 | 1 |
-| `deck` | 3 | 0 | 7 |
-| `draw` | 1 | 0 | 0 |
-| `enter` | 3 | 0 | 0 |
+| `channel` | 2 | 0 | 0 |
+| `combat` | 33 | 3 | 0 |
+| `concede` | 6 | 0 | 0 |
+| `conditions` | 4 | 0 | 0 |
+| `cost` | 10 | 0 | 2 |
+| `costing` | 29 | 0 | 0 |
+| `decisions` | 6 | 0 | 1 |
+| `deck` | 4 | 1 | 7 |
+| `draw` | 2 | 0 | 0 |
+| `enter` | 5 | 0 | 0 |
 | `events` | 1 | 0 | 0 |
-| `hidden` | 16 | 0 | 1 |
-| `layers` | 18 | 0 | 0 |
-| `leave` | 3 | 0 | 0 |
-| `legal` | 2 | 0 | 0 |
-| `match` | 9 | 0 | 0 |
-| `mighty` | 2 | 0 | 0 |
+| `hidden` | 17 | 0 | 1 |
+| `layers` | 45 | 1 | 0 |
+| `leave` | 4 | 0 | 0 |
+| `legal` | 19 | 1 | 0 |
+| `match` | 12 | 0 | 0 |
+| `mighty` | 4 | 0 | 0 |
 | `modes_of_play` | 3 | 0 | 4 |
 | `pay_now` | 1 | 0 | 0 |
-| `play` | 7 | 0 | 0 |
-| `replacements` | 10 | 0 | 0 |
-| `restrictions` | 5 | 0 | 0 |
-| `scoring` | 4 | 0 | 0 |
-| `show_off` | 3 | 0 | 0 |
-| `showdown` | 5 | 0 | 0 |
+| `play` | 13 | 0 | 0 |
+| `replacements` | 11 | 0 | 0 |
+| `restrictions` | 9 | 0 | 0 |
+| `scoring` | 6 | 0 | 0 |
+| `show_off` | 4 | 0 | 0 |
+| `showdown` | 9 | 1 | 0 |
 | `state` | 16 | 0 | 3 |
-| `tasks` | 12 | 0 | 1 |
+| `tasks` | 18 | 0 | 1 |
 | `tokens` | 3 | 0 | 1 |
 | `trash` | 3 | 0 | 0 |
-| `triggers` | 2 | 0 | 0 |
-| `turn` | 2 | 0 | 0 |
-| `zones` | 3 | 0 | 0 |
+| `triggers` | 14 | 0 | 0 |
+| `turn` | 12 | 0 | 0 |
+| `zones` | 6 | 0 | 0 |
 
 Signatures to write by hand:
 
@@ -52,3 +52,7 @@ Signatures to write by hand:
 - `combat::assignDamage` (engine/src/combat.ts:224): AssignDamageResultClear: function type; AssignDamageResultDelete: function type; AssignDamageResultForEach: function type; AssignDamageResultGet: function type; AssignDamageResultHas: function type; AssignDamageResultSet: function type; AssignDamageResultEntries: function type; AssignDamageResultKeys: function type; AssignDamageResultValues: function type; AssignDamageResultIterator11: function type
 - `combat::paidDeathChoice` (engine/src/combat.ts:788): PaidDeathChoiceNamedForEach: function type; PaidDeathChoiceNamedHas: function type; PaidDeathChoiceNamedEntries: function type; PaidDeathChoiceNamedKeys: function type; PaidDeathChoiceNamedValues: function type; PaidDeathChoiceNamedIterator11: function type
 - `combat::payersNamed` (engine/src/combat.ts:810): PayersNamedResultAdd: function type; PayersNamedResultClear: function type; PayersNamedResultDelete: function type; PayersNamedResultForEach: function type; PayersNamedResultHas: function type; PayersNamedResultEntries: function type; PayersNamedResultKeys: function type; PayersNamedResultValues: function type; PayersNamedResultIterator11: function type
+- `deck::emptyPlayer` (engine/src/deck.ts:264): EmptyPlayerResultTrash: unsupported type never; EmptyPlayerResultBanished: unsupported type never; EmptyPlayerResultRunes: unsupported type never; EmptyPlayerResultRunePoolBuckets: unsupported type never; EmptyPlayerResultScoredThisTurn: unsupported type never
+- `layers::sharedMemo` (engine/src/layers.ts:1821): SharedMemoResultClear: function type; SharedMemoResultDelete: function type; SharedMemoResultForEach: function type; SharedMemoResultGet: function type; SharedMemoResultHas: function type; SharedMemoResultSet: function type; SharedMemoResultEntries: function type; SharedMemoResultKeys: function type; SharedMemoResultValues: function type; SharedMemoResultIterator11: function type
+- `legal::subsets` (engine/src/legal.ts:194): it is generic
+- `showdown::unitsAtByController` (engine/src/showdown.ts:47): UnitsAtByControllerResultClear: function type; UnitsAtByControllerResultDelete: function type; UnitsAtByControllerResultForEach: function type; UnitsAtByControllerResultGet: function type; UnitsAtByControllerResultHas: function type; UnitsAtByControllerResultSet: function type; UnitsAtByControllerResultEntries: function type; UnitsAtByControllerResultKeys: function type; UnitsAtByControllerResultValues: function type; UnitsAtByControllerResultIterator11: function type

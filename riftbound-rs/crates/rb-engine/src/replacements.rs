@@ -68,6 +68,15 @@ pub fn enters_exhausted(state: &GameState, card_id: &str) -> bool {
     todo!("port engine/src/replacements.ts:528 entersExhausted")
 }
 
+/// Whether a replacement's scope covers this dying unit. The same shapes a
+/// passive uses, because they ask the same question — "is this one of mine,
+/// here, weaker than me".
+///
+/// TypeScript: `engine/src/replacements.ts:537` (`replacementCovers`).
+pub(crate) fn replacement_covers(state: &GameState, scope: &PassiveScope, source: &PermanentState, dying: &PermanentState) -> bool {
+    todo!("port engine/src/replacements.ts:537 replacementCovers")
+}
+
 /// R369.2 / R437 — every replacement watching damage of this kind headed at
 /// this unit, in creation order and before any has been applied.
 ///

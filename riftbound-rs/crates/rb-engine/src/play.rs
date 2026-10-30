@@ -16,6 +16,18 @@ pub fn next_unit_anywhere(state: &GameState, player_id: &PlayerId) -> bool {
     todo!("port engine/src/play.ts:69 nextUnitAnywhere")
 }
 
+/// Perched Grimwyrm — noted by `score` as a conquest happens (scoring.ts).
+///
+/// TypeScript: `engine/src/play.ts:76` (`conqueredThisTurn`).
+pub(crate) fn conquered_this_turn(state: &GameState, player_id: &PlayerId, battlefield_id: &str) -> bool {
+    todo!("port engine/src/play.ts:76 conqueredThisTurn")
+}
+
+/// TypeScript: `engine/src/play.ts:80` (`unitsAt`).
+pub(crate) fn units_at(state: &GameState, location: &Location) -> Vec<PermanentState> {
+    todo!("port engine/src/play.ts:80 unitsAt")
+}
+
 /// Every permission a card carries. Read off printed keywords and rules text
 /// rather than through the layer pipeline: a card in hand has no permanent, and
 /// R711 reads anything off the board on its printed values.
@@ -23,6 +35,37 @@ pub fn next_unit_anywhere(state: &GameState, player_id: &PlayerId) -> bool {
 /// TypeScript: `engine/src/play.ts:91` (`playPermissionsOf`).
 pub fn play_permissions_of(state: &GameState, card_id: &str) -> Vec<PlayPermission> {
     todo!("port engine/src/play.ts:91 playPermissionsOf")
+}
+
+/// Whether one permission makes `location` valid right now.
+///
+/// TypeScript: `engine/src/play.ts:113` (`grants`).
+pub(crate) fn grants(state: &GameState, player_id: &PlayerId, permission: &PlayPermission, location: &Location) -> bool {
+    todo!("port engine/src/play.ts:113 grants")
+}
+
+/// Dragon Roost — the price this battlefield puts on playing `cardId` to it,
+/// if it offers that. Printed tags, the card being in a hand (R711); it names
+/// "any player", so it holds whoever controls the battlefield or nobody.
+///
+/// TypeScript: `engine/src/play.ts:166` (`roostFor`).
+pub(crate) fn roost_for(state: &GameState, card_id: &str, battlefield_id: &str) -> Option<Cost> {
+    todo!("port engine/src/play.ts:166 roostFor")
+}
+
+/// Whether `location` is valid for this play without a battlefield's own paid permission.
+///
+/// TypeScript: `engine/src/play.ts:177` (`validUnpaid`).
+pub(crate) fn valid_unpaid(state: &GameState, player_id: &PlayerId, card_id: &str, location: &Location) -> bool {
+    todo!("port engine/src/play.ts:177 validUnpaid")
+}
+
+/// Miss Fortune, Buccaneer; Arachnoid Horror — permissions a friendly permanent
+/// grants every unit its controller plays.
+///
+/// TypeScript: `engine/src/play.ts:193` (`grantedPermissions`).
+pub(crate) fn granted_permissions(state: &GameState, player_id: &PlayerId, card_id: &str) -> Vec<PlayPermission> {
+    todo!("port engine/src/play.ts:193 grantedPermissions")
 }
 
 /// R356.2 — the additional cost a battlefield charges for being played to

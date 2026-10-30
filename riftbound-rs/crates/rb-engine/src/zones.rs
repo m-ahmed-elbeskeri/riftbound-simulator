@@ -26,6 +26,33 @@ pub fn play_zones_for(state: &GameState, player_id: &PlayerId, card_id: &str) ->
     todo!("port engine/src/zones.ts:97 playZonesFor")
 }
 
+/// The trash plays a granted permission opens, if any reaches this card.
+///
+/// Read off the player's modifiers rather than the card's keywords, because the
+/// permission belongs to whoever was granted it — R711 keeps the card in the
+/// trash on printed values either way.
+///
+/// TypeScript: `engine/src/zones.ts:202` (`grantedTrashPlays`).
+pub(crate) fn granted_trash_plays(state: &GameState, player_id: &PlayerId, card_id: &str) -> Vec<PlayZone> {
+    todo!("port engine/src/zones.ts:202 grantedTrashPlays")
+}
+
+/// Jhin, Meticulous Killer — "If you've spent [4] or more to play a spell this
+/// turn, you may play me for [Mind]." R356.1.a's "for [Cost]", printed on the
+/// card and offered as a second way to play it (from hand, or from the Champion
+/// Zone, since the text names neither) while its condition
+/// holds. It replaces the base cost; additional costs still apply.
+///
+/// TypeScript: `engine/src/zones.ts:266` (`alternatePlays`).
+pub(crate) fn alternate_plays(state: &GameState, player_id: &PlayerId, card_id: &str, source: &AlternatePlaysSource) -> Vec<PlayZone> {
+    todo!("port engine/src/zones.ts:266 alternatePlays")
+}
+
+/// TypeScript: `engine/src/zones.ts:280` (`grantedHandPlays`).
+pub(crate) fn granted_hand_plays(state: &GameState, player_id: &PlayerId, card_id: &str) -> Vec<PlayZone> {
+    todo!("port engine/src/zones.ts:280 grantedHandPlays")
+}
+
 /// Takes the card out of the zone it was played from. R359.1 moves it to the
 /// chain either way; this is only the half that empties the zone behind it.
 ///

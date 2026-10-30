@@ -491,6 +491,14 @@ pub fn grant_cost_keyword(keyword: &ModificationGrantCostKeywordKeyword, costs: 
     todo!("port engine/src/builders.ts:657 grantCostKeyword")
 }
 
+/// A bare resource amount is the common case, so the cost-keyword builders take
+/// one directly; anything else is already an `AbilityCost`.
+///
+/// TypeScript: `engine/src/builders.ts:673` (`asAbilityCost`).
+pub(crate) fn as_ability_cost(each: &RepeatCosts) -> AbilityCost {
+    todo!("port engine/src/builders.ts:673 asAbilityCost")
+}
+
 /// R356.3 / R356.4 — a board ability that changes what *other* cards cost.
 /// Helm of Suppression: `costAura({ affects: "enemy", match: { type: "spell" },
 /// increase: { energy: 1 } })`.

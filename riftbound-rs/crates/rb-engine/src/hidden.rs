@@ -128,6 +128,16 @@ pub fn clear_facedown(state: &GameState, battlefield_id: &str, card_id: Option<&
     todo!("port engine/src/hidden.ts:324 clearFacedown")
 }
 
+/// R421.4 then the trash: a facedown card leaving its zone for its owner's
+/// trash, revealed on the way. What R323.7 does to every card at a battlefield
+/// its controller lost, and what R107.3.b.2 does to the ones a shrunken zone
+/// no longer holds.
+///
+/// TypeScript: `engine/src/hidden.ts:355` (`trashFacedown`).
+pub(crate) fn trash_facedown(state: &GameState, entry: &FacedownEntry) -> HideOutcome {
+    todo!("port engine/src/hidden.ts:355 trashFacedown")
+}
+
 /// R107.3.b.2 (2026-10-09) — "If the maximum occupancy of a Facedown Zone
 /// decreases to a number less than the number of cards currently located
 /// there, the controller of that Facedown Zone must put a number of cards

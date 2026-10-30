@@ -11079,6 +11079,111 @@ pub struct RevealedFromDeckResult {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct ExtraTokenCopiesResult {
+    pub state: GameState,
+    pub extra: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DealtReplaced {
+    pub amount: i64,
+    pub events: Vec<GameEvent>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum ResolveDomainResult {
+    #[serde(rename = "fury")]
+    Fury,
+    #[serde(rename = "calm")]
+    Calm,
+    #[serde(rename = "mind")]
+    Mind,
+    #[serde(rename = "body")]
+    Body,
+    #[serde(rename = "chaos")]
+    Chaos,
+    #[serde(rename = "order")]
+    Order,
+    #[serde(rename = "any")]
+    Any,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TrashCandidatesEffect {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub keyword: Option<Keyword>,
+    #[serde(rename = "cardType", default, skip_serializing_if = "Option::is_none")]
+    pub card_type: Option<CardType>,
+    #[serde(rename = "orCardType", default, skip_serializing_if = "Option::is_none")]
+    pub or_card_type: Option<CardType>,
+    #[serde(rename = "anyTrash", default, skip_serializing_if = "Option::is_none")]
+    pub any_trash: Option<True>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tags: Option<Vec<String>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PayChosenExtraResult {
+    pub state: GameState,
+    pub events: Vec<GameEvent>,
+    pub paid: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum PlayOutOfTrashIgnore {
+    #[serde(rename = "all")]
+    All,
+    #[serde(rename = "energy")]
+    Energy,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum PlayOutOfTrashFrom {
+    #[serde(rename = "champion")]
+    Champion,
+    #[serde(rename = "hand")]
+    Hand,
+    #[serde(rename = "trash")]
+    Trash,
+    #[serde(rename = "banished")]
+    Banished,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PayMoveTaxResult {
+    pub state: GameState,
+    pub events: Vec<GameEvent>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DeathQuestionResult {
+    #[serde(rename = "cardId")]
+    pub card_id: String,
+    pub decision: PendingDecision,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum PassiveAmountOp {
+    #[serde(rename = "bonusDamage")]
+    BonusDamage,
+    #[serde(rename = "extraMinusMight")]
+    ExtraMinusMight,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PayAnyPowerResult {
+    pub state: GameState,
+    pub events: Vec<GameEvent>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct DecideChoice {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub targets: Option<Vec<String>>,
@@ -11118,6 +11223,389 @@ pub enum OwedOnCostKind {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PayAbilityCostResult {
+    pub state: GameState,
+    pub events: Vec<GameEvent>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ThenCleanupN1 {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scanned: Option<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TriggerTargetChoicesItem {
+    pub kind: TriggerTargetChoicesItemKind,
+    #[serde(rename = "sourceId")]
+    pub source_id: String,
+    /// The ability itself, not an index into its source's rules text. Abilities
+    /// are data, so carrying one costs nothing — and R808.1.d.3's "note the
+    /// details before the card moves" then comes for free: a trigger whose
+    /// source has died, or whose copied rules text has since gone, still holds
+    /// exactly the ability that triggered.
+    pub ability: TriggeredAbility,
+    pub controller: PlayerId,
+    pub targets: Vec<String>,
+    /// R383.3.a — set once the controller has answered the "you may".
+    #[serde(rename = "optionalResolved", default, skip_serializing_if = "Option::is_none")]
+    pub optional_resolved: Option<bool>,
+    /// Which arm of a "Choose one —" was taken, chosen before its targets.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<i64>,
+    /// R383.3.b.1 — set once the ability's base cost has been paid.
+    #[serde(rename = "costsPaid", default, skip_serializing_if = "Option::is_none")]
+    pub costs_paid: Option<True>,
+    /// R383.3.b / R357.2 — what the controller named for each of the
+    /// ability's choosing costs ("discard 1", "kill a unit you control
+    /// here"), one entry per `chosen` cost in printed order. Filled in as
+    /// `chooseCost` is answered, or by the engine where the pool leaves no
+    /// choice; the cost is paid once every entry is here.
+    #[serde(rename = "costChoices", default, skip_serializing_if = "Option::is_none")]
+    pub cost_choices: Option<Vec<Vec<String>>>,
+    /// R323.4 — where the source stood when this triggered, kept only when the
+    /// source is no longer on the board to be asked. A live source is looked up
+    /// directly instead, so effects get one uniform answer for "here".
+    #[serde(rename = "sourceLocation", default, skip_serializing_if = "Option::is_none")]
+    pub source_location: Option<Location>,
+    /// Where the *inciting event* happened. Deceiver's "when you conquer or
+    /// hold … play a Reflection token **there**" needs the battlefield the
+    /// event named, and its source is a Legend — R107.4.b makes the Legend
+    /// Zone no location at all, so `sourceLocation` cannot answer it.
+    #[serde(rename = "eventLocation", default, skip_serializing_if = "Option::is_none")]
+    pub event_location: Option<Location>,
+    /// Both ends of the move that incited this — Akali, Deadly Weapon's "a
+    /// unit at a battlefield I moved **to or from**". The origin is not
+    /// recoverable once the move has happened, so it is noted here the way
+    /// R323.4's death attributes are.
+    #[serde(rename = "moveEndpoints", default, skip_serializing_if = "Option::is_none")]
+    pub move_endpoints: Option<Vec<Location>>,
+    /// The card(s) the inciting event was about: the unit that was played,
+    /// moved, died. Star Spring's "move *another* unit here" means another
+    /// than the one just played, and only the event can say which that was.
+    #[serde(rename = "eventSubjects", default, skip_serializing_if = "Option::is_none")]
+    pub event_subjects: Option<Vec<String>>,
+    /// R323.4 — Might as it stood at death, which printed Might won't give.
+    #[serde(rename = "sourceMight", default, skip_serializing_if = "Option::is_none")]
+    pub source_might: Option<i64>,
+    /// Whether it died with no other friendly unit beside it (Lonely Poro).
+    #[serde(rename = "sourceAlone", default, skip_serializing_if = "Option::is_none")]
+    pub source_alone: Option<bool>,
+    /// R832.1.d (2026-10-09) — what the source showed off as it was played,
+    /// copied off its permanent as this triggered: "When you play me, if you
+    /// showed off, …" still knows once the unit has left the board.
+    #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
+    pub shown_off: Option<ShownOff>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum TriggerTargetChoicesItemKind {
+    #[serde(rename = "trigger")]
+    Trigger,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", deny_unknown_fields)]
+pub enum SpellAbilityResult {
+    #[serde(rename = "activated")]
+    Activated {
+        /// Arcane Shift — "Banish this": the spell goes to banishment, not the trash.
+        #[serde(rename = "banishThis", default, skip_serializing_if = "Option::is_none")]
+        banish_this: Option<True>,
+        timing: AbilityTiming,
+        costs: Vec<AbilityCost>,
+        /// Ignored when `modes` is present — the chosen mode supplies it instead.
+        effect: Effect,
+        /// "Choose one — A. [or] B." R820.2 makes the choice one of the Relevant
+        /// Choices made as the card is played, alongside targets, not something asked
+        /// on resolution.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        modes: Option<Vec<Mode>>,
+        /// Curtain Call — "Choose one **you haven't already chosen**". Only bites
+        /// when a [Repeat] gives one play more than one execution (R820.2.a).
+        #[serde(rename = "distinctModes", default, skip_serializing_if = "Option::is_none")]
+        distinct_modes: Option<True>,
+        /// Encore — "**Choose two** —". Each execution takes this many different
+        /// arms, chosen as the spell is played (R355.1, like a single mode), and
+        /// they run in printed order (R158.1: top to bottom). The play's `modes`
+        /// then carries this many entries per execution, strictly increasing within
+        /// each group. Absent is "Choose one".
+        #[serde(rename = "chooseModes", default, skip_serializing_if = "Option::is_none")]
+        choose_modes: Option<i64>,
+        /// Udyr, Wildman — "Choose one **you've not chosen this turn**": each arm
+        /// may be taken once per turn across separate activations, tallied on
+        /// `triggeredThisTurn` and cleared as each turn opens.
+        #[serde(rename = "modesOncePerTurn", default, skip_serializing_if = "Option::is_none")]
+        modes_once_per_turn: Option<True>,
+        /// R355.5 — a spell's own choices, made as it is played. Absent means the
+        /// ability chooses nothing, which is not the same as choosing zero things:
+        /// R355.8 only demands valid choices exist for what is actually asked for.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        targeting: Option<Targeting>,
+        /// R827.1.c.1 — "Play only if not Empowered." A printed restriction on
+        /// playing* the ability rather than on what it does, so `legalActions` stops
+        /// offering it once it no longer holds.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        when: Option<Condition>,
+        /// "Use only once per turn." R383.3.e keeps the same kind of tally for
+        /// triggered abilities; this is the activated half, counted against the same
+        /// `triggeredThisTurn` record and cleared as each turn opens.
+        #[serde(rename = "usesPerTurn", default, skip_serializing_if = "Option::is_none")]
+        uses_per_turn: Option<i64>,
+        /// Black Market — "Each player may use this ability once on their turn
+        /// (even if they don't control this battlefield)." On a battlefield: any
+        /// player may activate it, and the one who does controls it (R190.6.c).
+        #[serde(rename = "anyPlayer", default, skip_serializing_if = "Option::is_none")]
+        any_player: Option<True>,
+    },
+    #[serde(rename = "triggered")]
+    Triggered {
+        trigger: TriggerCondition,
+        /// Super Mega Death Rocket! — this ability works while its card is in the trash.
+        #[serde(rename = "fromTrash", default, skip_serializing_if = "Option::is_none")]
+        from_trash: Option<True>,
+        /// Nocturne, Horrifying — this ability works while its card is in the Main Deck.
+        #[serde(rename = "fromDeck", default, skip_serializing_if = "Option::is_none")]
+        from_deck: Option<True>,
+        /// Imperial Decree — "When **any** unit takes damage this turn, kill it."
+        /// Each matching event triggers it separately (R383), where most abilities
+        /// fire once for a batch; combat damage to three units is three kills.
+        #[serde(rename = "eachEvent", default, skip_serializing_if = "Option::is_none")]
+        each_event: Option<True>,
+        /// R383.2.a.1 — "any additional conditional statement immediately after the
+        /// Condition must be true in order for the Condition to be fulfilled. Such a
+        /// conditional statement is part of the Trigger Condition and not the Effect."
+        ///
+        /// So "when X, if Y, do Z" is this, and "when X, do Z if Y" is a `conditional`
+        /// inside the effect. Position in the printed text is what separates them, and
+        /// the difference is observable: this is checked once, when the trigger would
+        /// fire, and never again — the Sona example says that if she is removed in
+        /// reaction to the ability, "it will still resolve".
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        requires: Option<Condition>,
+        /// Ignored when `modes` is present — the chosen mode supplies it instead.
+        effect: Effect,
+        /// Minah Swiftfoot — "when I move to a battlefield, choose one — …". Chosen
+        /// as the trigger finalizes, before its targets, because which targets it
+        /// even wants depends on the mode.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        modes: Option<Vec<Mode>>,
+        /// Aphelios — "choose one that hasn't been chosen this turn".
+        #[serde(rename = "distinctModes", default, skip_serializing_if = "Option::is_none")]
+        distinct_modes: Option<True>,
+        /// Riven, Broken Blade — "choose one **that hasn't been chosen this turn**",
+        /// held to the letter (an activated ability's `modesOncePerTurn` is the same
+        /// sentence): an arm this source took earlier in the turn is not offered
+        /// again, and neither is one that could not be put on the chain, with no
+        /// valid target for it (R355.8) or a cost that can't be paid (R383.3.b.1).
+        /// With no arm left there is no choice to make (R355.3) and the ability
+        /// comes off the chain. Tallied like `distinctModes`, which instead offers
+        /// every arm again once all are taken (mechanic-survey.md, Aphelios).
+        #[serde(rename = "modesOncePerTurn", default, skip_serializing_if = "Option::is_none")]
+        modes_once_per_turn: Option<True>,
+        /// R383.3.a — "you may" as the *first* clause of the effect makes performing
+        /// the ability itself optional, decided at finalization. A "you may" later in
+        /// the text is decided on resolution instead and is not this flag.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        optional: Option<bool>,
+        /// R355.5 — declared here, chosen by the controller as the trigger finalizes.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        targeting: Option<Targeting>,
+        /// Vex, Apathetic — "When an opponent plays a unit …, [Stun] **it**." The
+        /// object is named by the trigger's own condition, so there is nothing to
+        /// choose: it is not a target, and R355.5's choice step never happens.
+        #[serde(rename = "targetsSubject", default, skip_serializing_if = "Option::is_none")]
+        targets_subject: Option<True>,
+        /// Ember Monk — "When you play a card from [Hidden], give **me** +2 [M]."
+        /// The object is the ability's own source, which the condition does not
+        /// name, so there is again nothing to choose.
+        #[serde(rename = "targetsSource", default, skip_serializing_if = "Option::is_none")]
+        targets_source: Option<True>,
+        /// Dockside Lock-Up — "When you hold here, kill this to play **the banished
+        /// card**". The card is the one its other ability banished with it
+        /// (`PermanentState.banishedWith`, R395's linked abilities), so again there
+        /// is nothing to choose. R383.2.c.3.b — what the ability needs about its
+        /// source is noted as it triggers: its "kill this" cost (R383.3.b) takes the
+        /// source off the board before it resolves.
+        #[serde(rename = "targetsBanishedWith", default, skip_serializing_if = "Option::is_none")]
+        targets_banished_with: Option<True>,
+        /// R383.3.b — "If a Triggered Ability contains a cost within instructions at
+        /// the beginning of the effect or immediately following the 'you may'…, that
+        /// cost is treated as the base cost of the Triggered Ability." R383.3.b.1:
+        /// it "must be paid in order to finalize the Triggered Ability to the Chain",
+        /// so an unpayable one takes the trigger back off.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        costs: Option<Vec<AbilityCost>>,
+        /// R383.3.e — "once each turn". R383.3.e.1: once performed that many times it
+        /// does not trigger at all, rather than triggering and doing nothing.
+        #[serde(rename = "oncePerTurn", default, skip_serializing_if = "Option::is_none")]
+        once_per_turn: Option<True>,
+        /// Abandoned Hall — "When a player plays a spell, **they** may give a unit
+        /// *they** control here +1 [M]." The ability's controller is the player who
+        /// caused the event, not the battlefield's controller, and every "you" in the
+        /// effect follows it.
+        #[serde(rename = "controllerIsEventPlayer", default, skip_serializing_if = "Option::is_none")]
+        controller_is_event_player: Option<True>,
+        /// R190.6.b / R190.6.c — a battlefield's ability that needs no controller:
+        /// one with no "you" in it (The Arena's Greatest, the rules' own example), or
+        /// one that names the player who makes its choices (Valley of Idols' "they").
+        /// It triggers while the battlefield is uncontrolled too, with the Turn
+        /// Player (or the named player) as its controller. Absent, R190.6.d keeps an
+        /// uncontrolled battlefield's ability silent.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        uncontrolled: Option<True>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PayTriggerDeflectResult {
+    pub state: GameState,
+    pub events: Vec<GameEvent>,
+    pub targets: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PayFromRunesResult {
+    pub state: GameState,
+    pub events: Vec<GameEvent>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TriggerCostPoolCost {
+    pub kind: TriggerCostPoolCostKind,
+    /// `banish`: Iron Revenant — "Banish a unit or gear from your trash" (R427).
+    pub does: AbilityCostChosenDoes,
+    /// What may be chosen. Omitted means the controller's hand, which is a
+    /// different search from the board and the only pool a Discard uses.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<TargetFilter>,
+    /// Last Rites — "Recycle 2 cards **from your trash**". A third pool: not
+    /// the board, which `from` searches, and not the hand, which is the
+    /// default. R416.1 sends them to the bottom of the Main Deck.
+    #[serde(rename = "fromTrash", default, skip_serializing_if = "Option::is_none")]
+    pub from_trash: Option<True>,
+    /// Assembly Rig — "Recycle **a unit** from your trash": only this type there.
+    #[serde(rename = "trashType", default, skip_serializing_if = "Option::is_none")]
+    pub trash_type: Option<CardType>,
+    /// Iron Revenant — "a unit **or gear** from your trash": a second type `trashType` admits.
+    #[serde(rename = "orTrashType", default, skip_serializing_if = "Option::is_none")]
+    pub or_trash_type: Option<CardType>,
+    /// Mel, Defiant Soul — "Discard **a spell**": only cards of this type in hand.
+    #[serde(rename = "handType", default, skip_serializing_if = "Option::is_none")]
+    pub hand_type: Option<CardType>,
+    /// "Kill *any number of* friendly units" — Commander Ledros, Kraken
+    /// Hunter. R355.8 makes zero a legal answer to "any number", so this is
+    /// not the same as a count the player happens to be able to meet.
+    pub count: AbilityCostChosenCount,
+    /// Kraken Hunter — "Reduce my cost by [Body] **for each** buff you spend."
+    /// Only meaningful as an additional cost of playing a card: each object
+    /// named earns this much off the play's total (R356.4).
+    #[serde(rename = "reducePlayCost", default, skip_serializing_if = "Option::is_none")]
+    pub reduce_play_cost: Option<AbilityCostChosenReducePlayCost>,
+    /// Atakhan — "If you do, I cost [1] less for each Energy it costs and
+    /// [Order] less for each Power it costs": each object named earns its
+    /// own printed cost (R711, read as it was chosen) off the play — its
+    /// Energy, and its Power pips as Power of this domain.
+    #[serde(rename = "reduceByItsCost", default, skip_serializing_if = "Option::is_none")]
+    pub reduce_by_its_cost: Option<Domain>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum TriggerCostPoolCostKind {
+    #[serde(rename = "chosen")]
+    Chosen,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PayTriggerCostListResult {
+    pub state: GameState,
+    pub events: Vec<GameEvent>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PayTriggerCostsResult {
+    pub state: GameState,
+    pub events: Vec<GameEvent>,
+    pub removed: bool,
+    /// The cost needs a choice first: nothing has been paid yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ask: Option<PendingDecision>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StillLegalTargetsItem {
+    pub kind: StillLegalTargetsItemKind,
+    #[serde(rename = "cardId")]
+    pub card_id: String,
+    pub controller: PlayerId,
+    /// Chosen when the item was played (R355), read again on resolution.
+    pub targets: Vec<String>,
+    /// R356.2.b — whether the optional additional cost was paid for this play.
+    #[serde(rename = "paidAdditionalCost", default, skip_serializing_if = "Option::is_none")]
+    pub paid_additional_cost: Option<True>,
+    /// Heedless Resurrection — what the play's chosen costs named (the unit it killed).
+    #[serde(rename = "paidWith", default, skip_serializing_if = "Option::is_none")]
+    pub paid_with: Option<Vec<String>>,
+    /// R820.3 — how many *additional* times this item's instructions run,
+    /// one per [Repeat] cost paid. R820.3.a: however many times it executes,
+    /// the spell was Played once, so this is a property of the chain item and
+    /// never of the play.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repeats: Option<i64>,
+    /// Chronobreak — the Power its "pay any amount" additional cost paid (`payX`).
+    #[serde(rename = "paidX", default, skip_serializing_if = "Option::is_none")]
+    pub paid_x: Option<i64>,
+    /// Which arm of a "Choose one —" each execution took. One entry per
+    /// execution, because R820.2.a lets a repeat "choose the same mode or a
+    /// different one". Absent on a card with no modes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub modes: Option<Vec<i64>>,
+    /// R829.1.b.1 — [Flow]'s delayed replacement: "if the spell would leave
+    /// the chain after becoming a finalized chain item, and leaving the chain
+    /// wasn't instructed by its own execution, banish it instead". Recorded
+    /// on the item rather than derived from the card, because it belongs to
+    /// this* play: the same spell played from hand does no such thing.
+    #[serde(rename = "banishOnLeave", default, skip_serializing_if = "Option::is_none")]
+    pub banish_on_leave: Option<True>,
+    /// Fizz, Trickster — "Recycle that spell after you play it." The same
+    /// shape as `banishOnLeave` and for the same reason: it belongs to *this*
+    /// play, so the item is what carries it.
+    #[serde(rename = "recycleOnLeave", default, skip_serializing_if = "Option::is_none")]
+    pub recycle_on_leave: Option<True>,
+    /// Virtuoso — "you may banish it": the spell is banished *with* this
+    /// source as it leaves the chain after resolving, instead of going to
+    /// the trash. Set by the trigger, so it belongs to this play.
+    #[serde(rename = "banishWith", default, skip_serializing_if = "Option::is_none")]
+    pub banish_with: Option<ChainItemSpellBanishWith>,
+    /// Which zone the spell was played from — Back Off asks (R811.1.b).
+    #[serde(rename = "playedFrom", default, skip_serializing_if = "Option::is_none")]
+    pub played_from: Option<PlaySource>,
+    /// R811.1.d — the battlefield this spell was hidden at, when it was
+    /// played from Hidden. R811.1.d.3: a unit it plays must go there.
+    #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
+    pub hidden_at: Option<String>,
+    /// R832.1.c (2026-10-09) — what this play showed off, noted as it was
+    /// shown (R832.1.d.1). It belongs to this play, so the item carries it.
+    #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
+    pub shown_off: Option<ShownOff>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum StillLegalTargetsItemKind {
+    #[serde(rename = "spell")]
+    Spell,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PerformChosenCostResult {
     pub state: GameState,
     pub events: Vec<GameEvent>,
 }
@@ -11205,7 +11693,7 @@ pub enum MoveUnitTo {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum RepeatCosts {
-    Obj1(RepeatCostsObj1),
+    TriggerCostPoolCost(TriggerCostPoolCost),
     OwedOnCost(OwedOnCost),
     Obj3(RepeatCostsObj3),
     Obj4(RepeatCostsObj4),
@@ -11217,53 +11705,6 @@ pub enum RepeatCosts {
     Obj10(RepeatCostsObj10),
     Obj11(RepeatCostsObj11),
     AbilityCostChosenReducePlayCost(AbilityCostChosenReducePlayCost),
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct RepeatCostsObj1 {
-    pub kind: RepeatCostsObj1Kind,
-    /// `banish`: Iron Revenant — "Banish a unit or gear from your trash" (R427).
-    pub does: AbilityCostChosenDoes,
-    /// What may be chosen. Omitted means the controller's hand, which is a
-    /// different search from the board and the only pool a Discard uses.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub from: Option<TargetFilter>,
-    /// Last Rites — "Recycle 2 cards **from your trash**". A third pool: not
-    /// the board, which `from` searches, and not the hand, which is the
-    /// default. R416.1 sends them to the bottom of the Main Deck.
-    #[serde(rename = "fromTrash", default, skip_serializing_if = "Option::is_none")]
-    pub from_trash: Option<True>,
-    /// Assembly Rig — "Recycle **a unit** from your trash": only this type there.
-    #[serde(rename = "trashType", default, skip_serializing_if = "Option::is_none")]
-    pub trash_type: Option<CardType>,
-    /// Iron Revenant — "a unit **or gear** from your trash": a second type `trashType` admits.
-    #[serde(rename = "orTrashType", default, skip_serializing_if = "Option::is_none")]
-    pub or_trash_type: Option<CardType>,
-    /// Mel, Defiant Soul — "Discard **a spell**": only cards of this type in hand.
-    #[serde(rename = "handType", default, skip_serializing_if = "Option::is_none")]
-    pub hand_type: Option<CardType>,
-    /// "Kill *any number of* friendly units" — Commander Ledros, Kraken
-    /// Hunter. R355.8 makes zero a legal answer to "any number", so this is
-    /// not the same as a count the player happens to be able to meet.
-    pub count: AbilityCostChosenCount,
-    /// Kraken Hunter — "Reduce my cost by [Body] **for each** buff you spend."
-    /// Only meaningful as an additional cost of playing a card: each object
-    /// named earns this much off the play's total (R356.4).
-    #[serde(rename = "reducePlayCost", default, skip_serializing_if = "Option::is_none")]
-    pub reduce_play_cost: Option<AbilityCostChosenReducePlayCost>,
-    /// Atakhan — "If you do, I cost [1] less for each Energy it costs and
-    /// [Order] less for each Power it costs": each object named earns its
-    /// own printed cost (R711, read as it was chosen) off the play — its
-    /// Energy, and its Power pips as Power of this domain.
-    #[serde(rename = "reduceByItsCost", default, skip_serializing_if = "Option::is_none")]
-    pub reduce_by_its_cost: Option<Domain>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum RepeatCostsObj1Kind {
-    #[serde(rename = "chosen")]
-    Chosen,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -11475,7 +11916,7 @@ pub enum UntargetableBy {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum AdditionalCostCost {
-    RepeatCostsObj1(RepeatCostsObj1),
+    TriggerCostPoolCost(TriggerCostPoolCost),
     Cost(Cost),
     OwedOnCost(OwedOnCost),
     RepeatCostsObj3(RepeatCostsObj3),
@@ -11493,7 +11934,7 @@ pub enum AdditionalCostCost {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum AdditionalCostCostOther1 {
-    RepeatCostsObj1(RepeatCostsObj1),
+    TriggerCostPoolCost(TriggerCostPoolCost),
     Cost(Cost),
     OwedOnCost(OwedOnCost),
     RepeatCostsObj3(RepeatCostsObj3),
@@ -11574,8 +12015,8 @@ pub struct AssignDamageResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: AssignDamageResultIterator11,
-    #[serde(rename = "__@toStringTag@4245")]
-    pub ___to_string_tag_4245: String,
+    #[serde(rename = "__@toStringTag@4662")]
+    pub ___to_string_tag_4662: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -11736,8 +12177,8 @@ pub struct PayersNamedResult {
     /// Iterates over values in the set.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: PayersNamedResultIterator11,
-    #[serde(rename = "__@toStringTag@4245")]
-    pub ___to_string_tag_4245: String,
+    #[serde(rename = "__@toStringTag@4662")]
+    pub ___to_string_tag_4662: String,
 }
 
 /// Appends a new element with a specified value to the end of the Set.
@@ -11859,9 +12300,58 @@ pub struct ChosenCostReductionOptions {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct BoardAuraSourcesResult {
+    #[serde(rename = "sourceId")]
+    pub source_id: String,
+    pub controller: PlayerId,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CostAuraEntriesForResult {
+    pub ability: CostAuraAbility,
+    #[serde(rename = "sourceId")]
+    pub source_id: String,
+    pub index: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct ValidateDeckOptions {
     #[serde(rename = "allowBanned", default, skip_serializing_if = "Option::is_none")]
     pub allow_banned: Option<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EmptyPlayerResult {
+    #[serde(rename = "chosenLegends", default, skip_serializing_if = "Option::is_none")]
+    pub chosen_legends: Option<Vec<String>>,
+    pub id: PlayerId,
+    #[serde(rename = "mainDeck")]
+    pub main_deck: Vec<String>,
+    pub hand: Vec<String>,
+    pub trash: Vec<serde_json::Value>,
+    pub banished: Vec<serde_json::Value>,
+    #[serde(rename = "runeDeck")]
+    pub rune_deck: Vec<String>,
+    pub runes: Vec<serde_json::Value>,
+    #[serde(rename = "runePool")]
+    pub rune_pool: EmptyPlayerResultRunePool,
+    pub points: i64,
+    #[serde(rename = "scoredThisTurn")]
+    pub scored_this_turn: Vec<serde_json::Value>,
+    pub xp: i64,
+    pub legend: String,
+    pub champion: String,
+    #[serde(rename = "chosenChampion")]
+    pub chosen_champion: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EmptyPlayerResultRunePool {
+    pub buckets: Vec<serde_json::Value>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -11940,6 +12430,199 @@ pub struct RestrictedContext {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct ReducerOfResult {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<PlayerId>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "op", deny_unknown_fields)]
+pub enum ArithmeticStep {
+    /// `floor`: "…-8 [M], to a minimum of 1 [M]" (Leona, Zealot). A decrease
+    /// with a floor can't take Might below it, and never raises Might that is
+    /// already lower.
+    #[serde(rename = "addMight")]
+    AddMight {
+        layer: ModificationAddMightLayer,
+        amount: i64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        floor: Option<i64>,
+    },
+    /// Petal Pixie — "I have +1 Might **for each** of your units with [Temporary]
+    /// at my battlefield"; Sett, Kingpin — "for each buffed friendly unit at my
+    /// battlefield". The amount is a count of the board rather than a number, so
+    /// it is resolved when the modification is collected and moves the moment the
+    /// board does.
+    #[serde(rename = "addMightPer")]
+    AddMightPer {
+        layer: ModificationAddMightLayer,
+        /// Per matching object found.
+        amount: i64,
+        count: ModificationGrantKeywordPer,
+    },
+    /// R477.3.b's third example — "Might increased to 5" from a *passive* does not
+    /// snapshot, so it is recomputed against whatever the running value is. That
+    /// is what makes it depend on other effects in its own layer (R479).
+    #[serde(rename = "increaseMightTo")]
+    IncreaseMightTo {
+        layer: ModificationAddMightLayer,
+        target: i64,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum ReductionsByBy {
+    #[serde(rename = "p1")]
+    P1,
+    #[serde(rename = "p2")]
+    P2,
+    #[serde(rename = "p3")]
+    P3,
+    #[serde(rename = "p4")]
+    P4,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReductionsByResult {
+    #[serde(rename = "reducedBy", default, skip_serializing_if = "Option::is_none")]
+    pub reduced_by: Option<IndexMap<String, i64>>,
+}
+
+/// One board source of passives, with what `passivesFor` needs to know of it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PassiveSource {
+    pub source: PermanentState,
+    pub card: CardInstance,
+    #[serde(rename = "isLegend")]
+    pub is_legend: bool,
+    pub unheld: bool,
+    /// Its rules text could differ from print (`rulesTextCanDiffer`).
+    pub rewritten: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PendingModification {
+    pub modification: Modification,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub condition: Option<PassiveCondition>,
+    /// The negated half — see `PassiveAbility.unless`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unless: Option<PassiveCondition>,
+    pub applied: bool,
+    /// Ahri, Confident — for a static passive that lowers Might: who controls
+    /// its source. That player is the one "reducing" the unit's Might while the
+    /// passive applies (radiance-rules-update.md); see `Characteristics.reducedBy`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub by: Option<PlayerId>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedMemoResult {
+    pub clear: SharedMemoResultClear,
+    pub delete: SharedMemoResultDelete,
+    /// Executes a provided function once per each key/value pair in the Map, in insertion order.
+    #[serde(rename = "forEach")]
+    pub for_each: SharedMemoResultForEach,
+    /// Returns a specified element from the Map object. If the value that is associated to the provided key is an object, then you will get a reference to that object and any change made to that object will effectively modify it inside the Map.
+    pub get: SharedMemoResultGet,
+    pub has: SharedMemoResultHas,
+    /// Adds a new element with a specified key and value to the Map. If an element with the same key already exists, the element will be updated.
+    pub set: SharedMemoResultSet,
+    pub size: i64,
+    /// Returns an iterable of key, value pairs for every entry in the map.
+    pub entries: SharedMemoResultEntries,
+    /// Returns an iterable of keys in the map
+    pub keys: SharedMemoResultKeys,
+    /// Returns an iterable of values in the map
+    pub values: SharedMemoResultValues,
+    /// Returns an iterable of entries in the map.
+    #[serde(rename = "__@iterator@11")]
+    pub ___iterator_11: SharedMemoResultIterator11,
+    #[serde(rename = "__@toStringTag@4662")]
+    pub ___to_string_tag_4662: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedMemoResultClear {
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedMemoResultDelete {
+}
+
+/// Executes a provided function once per each key/value pair in the Map, in insertion order.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedMemoResultForEach {
+}
+
+/// Returns a specified element from the Map object. If the value that is associated to the provided key is an object, then you will get a reference to that object and any change made to that object will effectively modify it inside the Map.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedMemoResultGet {
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedMemoResultHas {
+}
+
+/// Adds a new element with a specified key and value to the Map. If an element with the same key already exists, the element will be updated.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedMemoResultSet {
+}
+
+/// Returns an iterable of key, value pairs for every entry in the map.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedMemoResultEntries {
+}
+
+/// Returns an iterable of keys in the map
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedMemoResultKeys {
+}
+
+/// Returns an iterable of values in the map
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedMemoResultValues {
+}
+
+/// Returns an iterable of entries in the map.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SharedMemoResultIterator11 {
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CostChoiceTuplesOptions {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zone: Option<PlayZone>,
+    #[serde(rename = "payOptional", default, skip_serializing_if = "Option::is_none")]
+    pub pay_optional: Option<bool>,
+    #[serde(rename = "payRepeats", default, skip_serializing_if = "Option::is_none")]
+    pub pay_repeats: Option<Vec<i64>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShowOffAnswersResult {
+    #[serde(rename = "showOff", default, skip_serializing_if = "Option::is_none")]
+    pub show_off: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct PayNowResult {
     pub state: GameState,
     pub events: Vec<GameEvent>,
@@ -11997,6 +12680,114 @@ pub struct ReplaceDamageResult {
     pub events: Vec<GameEvent>,
 }
 
+/// The "can't" rules whose subject is not a permanent — a player, a
+/// battlefield, or a spell on the chain.
+///
+/// `layers.ts` answers the other half, for subjects that *are* permanents. The
+/// split is R711's line rather than a convenience: a permanent goes through the
+/// layer pipeline, and everything else has to have the board swept for it when
+/// the question is asked, exactly as `costAurasFor` does for a card in a hand.
+///
+/// Every reader here takes the same shape — find the auras, filter them by whom
+/// they name and where they reach, ask whether any of them bites. A restriction
+/// never loosens another, so "some" is always the right quantifier.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AuraSource {
+    pub restriction: BoardRestriction,
+    /// Null for an uncontrolled battlefield — see R190.6.d.
+    pub controller: Option<PlayerId>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub location: Option<Location>,
+    /// The card the aura is printed on, for "that name" (Fallen Feline).
+    #[serde(rename = "sourceId", default, skip_serializing_if = "Option::is_none")]
+    pub source_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitsAtByControllerResult {
+    pub clear: UnitsAtByControllerResultClear,
+    pub delete: UnitsAtByControllerResultDelete,
+    /// Executes a provided function once per each key/value pair in the Map, in insertion order.
+    #[serde(rename = "forEach")]
+    pub for_each: UnitsAtByControllerResultForEach,
+    /// Returns a specified element from the Map object. If the value that is associated to the provided key is an object, then you will get a reference to that object and any change made to that object will effectively modify it inside the Map.
+    pub get: UnitsAtByControllerResultGet,
+    pub has: UnitsAtByControllerResultHas,
+    /// Adds a new element with a specified key and value to the Map. If an element with the same key already exists, the element will be updated.
+    pub set: UnitsAtByControllerResultSet,
+    pub size: i64,
+    /// Returns an iterable of key, value pairs for every entry in the map.
+    pub entries: UnitsAtByControllerResultEntries,
+    /// Returns an iterable of keys in the map
+    pub keys: UnitsAtByControllerResultKeys,
+    /// Returns an iterable of values in the map
+    pub values: UnitsAtByControllerResultValues,
+    /// Returns an iterable of entries in the map.
+    #[serde(rename = "__@iterator@11")]
+    pub ___iterator_11: UnitsAtByControllerResultIterator11,
+    #[serde(rename = "__@toStringTag@4662")]
+    pub ___to_string_tag_4662: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitsAtByControllerResultClear {
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitsAtByControllerResultDelete {
+}
+
+/// Executes a provided function once per each key/value pair in the Map, in insertion order.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitsAtByControllerResultForEach {
+}
+
+/// Returns a specified element from the Map object. If the value that is associated to the provided key is an object, then you will get a reference to that object and any change made to that object will effectively modify it inside the Map.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitsAtByControllerResultGet {
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitsAtByControllerResultHas {
+}
+
+/// Adds a new element with a specified key and value to the Map. If an element with the same key already exists, the element will be updated.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitsAtByControllerResultSet {
+}
+
+/// Returns an iterable of key, value pairs for every entry in the map.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitsAtByControllerResultEntries {
+}
+
+/// Returns an iterable of keys in the map
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitsAtByControllerResultKeys {
+}
+
+/// Returns an iterable of values in the map
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitsAtByControllerResultValues {
+}
+
+/// Returns an iterable of entries in the map.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitsAtByControllerResultIterator11 {
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct WithLegendStatusStatus {
@@ -12004,6 +12795,58 @@ pub struct WithLegendStatusStatus {
     pub exhausted: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub empowered: Option<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", deny_unknown_fields)]
+pub enum AskAboutReplacementTask {
+    /// `chosen` is R372's answer: which replacement to apply to a given death,
+    /// once the controller has been asked. Carried on the task because the
+    /// cleanup has to stop half-way to ask, then pick up where it left off.
+    #[serde(rename = "cleanup")]
+    Cleanup {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        chosen: Option<IndexMap<String, String>>,
+    },
+    ///  R466 — the Resolution Step, once all combat damage has been dealt.
+    #[serde(rename = "combatResolution")]
+    CombatResolution {
+        #[serde(rename = "battlefieldId")]
+        battlefield_id: String,
+        attacker: PlayerId,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        chosen: Option<IndexMap<String, String>>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TaskOutcome {
+    pub state: GameState,
+    pub events: Vec<GameEvent>,
+    /// The task is not finished. It stays at the head of the queue in this form,
+    /// and nothing else proceeds until the decision is answered.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub suspend: Option<TaskOutcomeSuspend>,
+    /// Work that must happen before the rest of the queue.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub push: Option<Vec<Task>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TaskOutcomeSuspend {
+    pub task: Task,
+    pub decision: PendingDecision,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ResolveAddsAtOnceResult {
+    pub state: GameState,
+    pub items: Vec<ChainItem>,
+    pub events: Vec<GameEvent>,
+    pub scan: Vec<GameEvent>,
 }
 
 /// From T, pick a set of properties whose keys are in the union K
@@ -12016,8 +12859,182 @@ pub struct IntoTrashResult {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "type", deny_unknown_fields)]
+pub enum PlayedFromZoneEvent {
+    /// `location` is where it entered, noted as it enters (R359.3.f.3): Edge of
+    /// Night's "attach it to a unit you control **here**" is read after R149.3's
+    /// cleanup has already sent an unattached gear home from that battlefield.
+    #[serde(rename = "unitPlayed")]
+    UnitPlayed {
+        #[serde(rename = "playerId")]
+        player_id: PlayerId,
+        #[serde(rename = "cardId")]
+        card_id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        location: Option<Location>,
+        /// Which zone it was played from, noted as it is played (R359.3.f.3).
+        /// Heart of the Tempest asks "when you play a card from anywhere other
+        /// than your hand", and a unit that dies in the cleanup straight after
+        /// has no permanent left to be asked.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from: Option<PlaySource>,
+        /// R185.2.a / R350.2: a token an effect played. It is a unit (or gear)
+        /// played, but R185 says "Tokens are not cards", so "when you play a
+        /// card" and [Legion] (R812.1.b.1, "another card") do not count it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        token: Option<True>,
+        /// A Reflection: "I don't get that card's play effects". The token is
+        /// played, and its own (copied) Play Effects (R383.4.a) stay silent.
+        #[serde(rename = "noPlayEffects", default, skip_serializing_if = "Option::is_none")]
+        no_play_effects: Option<True>,
+    },
+    /// `spentEnergy` — the Energy actually paid to play it (R356's total), noted
+    /// as it is played: Forgotten Library's "if you spent [4] or more".
+    #[serde(rename = "spellPlayed")]
+    SpellPlayed {
+        #[serde(rename = "playerId")]
+        player_id: PlayerId,
+        #[serde(rename = "cardId")]
+        card_id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from: Option<PlaySource>,
+        #[serde(rename = "spentEnergy", default, skip_serializing_if = "Option::is_none")]
+        spent_energy: Option<i64>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TriggerSource {
+    #[serde(rename = "sourceId")]
+    pub source_id: String,
+    pub controller: PlayerId,
+    /// Only for a source that has already left the board — see R323.4.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub location: Option<Location>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub might: Option<i64>,
+    /// Whether it died with no other friendly unit beside it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub alone: Option<bool>,
+    /// Noted before the kill, so a copy's rules text is still readable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub abilities: Option<Vec<Ability>>,
+    /// An uncontrolled battlefield (R190.6.b): only its abilities marked
+    /// `uncontrolled` watch anything, with the Turn Player standing in.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unheld: Option<True>,
+    /// A source that has left the board alive: only its triggers on this watch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub only: Option<TriggerSourceOnly>,
+    /// Fanfare — "the next three times": a granted trigger that stops after
+    /// `most` triggers, counted in `triggeredThisTurn` under `key`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uses: Option<TriggerSourceUses>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum TriggerSourceOnly {
+    #[serde(rename = "banished")]
+    Banished,
+    #[serde(rename = "empowered")]
+    Empowered,
+    #[serde(rename = "unitPlayed")]
+    UnitPlayed,
+    #[serde(rename = "spellPlayed")]
+    SpellPlayed,
+    #[serde(rename = "cardPlayed")]
+    CardPlayed,
+    #[serde(rename = "exhausted")]
+    Exhausted,
+    #[serde(rename = "mightReduced")]
+    MightReduced,
+    #[serde(rename = "buffSpent")]
+    BuffSpent,
+    #[serde(rename = "combatStarted")]
+    CombatStarted,
+    #[serde(rename = "showdownOpened")]
+    ShowdownOpened,
+    #[serde(rename = "permanentKilled")]
+    PermanentKilled,
+    #[serde(rename = "leftBoard")]
+    LeftBoard,
+    #[serde(rename = "stunned")]
+    Stunned,
+    #[serde(rename = "attachedTo")]
+    AttachedTo,
+    #[serde(rename = "buffed")]
+    Buffed,
+    #[serde(rename = "cardDiscarded")]
+    CardDiscarded,
+    #[serde(rename = "cardsSeen")]
+    CardsSeen,
+    #[serde(rename = "cardDrawn")]
+    CardDrawn,
+    #[serde(rename = "runeRecycled")]
+    RuneRecycled,
+    #[serde(rename = "cardRecycled")]
+    CardRecycled,
+    #[serde(rename = "revealedFromDeck")]
+    RevealedFromDeck,
+    #[serde(rename = "becameMighty")]
+    BecameMighty,
+    #[serde(rename = "damaged")]
+    Damaged,
+    #[serde(rename = "mightReached")]
+    MightReached,
+    #[serde(rename = "unitChosen")]
+    UnitChosen,
+    #[serde(rename = "returnedToHand")]
+    ReturnedToHand,
+    #[serde(rename = "readied")]
+    Readied,
+    #[serde(rename = "cardHidden")]
+    CardHidden,
+    #[serde(rename = "combatEnded")]
+    CombatEnded,
+    #[serde(rename = "abilityPaid")]
+    AbilityPaid,
+    #[serde(rename = "abilityActivated")]
+    AbilityActivated,
+    #[serde(rename = "battlefieldScored")]
+    BattlefieldScored,
+    #[serde(rename = "phaseBegan")]
+    PhaseBegan,
+    #[serde(rename = "designated")]
+    Designated,
+    #[serde(rename = "combatWon")]
+    CombatWon,
+    #[serde(rename = "unitMoved")]
+    UnitMoved,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TriggerSourceUses {
+    pub key: String,
+    pub most: i64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum HoldEchoesOn {
+    #[serde(rename = "holdHere")]
+    HoldHere,
+    #[serde(rename = "conquerHere")]
+    ConquerHere,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LeaveZoneResult {
     pub state: GameState,
     pub events: Vec<GameEvent>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum AlternatePlaysSource {
+    #[serde(rename = "champion")]
+    Champion,
+    #[serde(rename = "hand")]
+    Hand,
 }

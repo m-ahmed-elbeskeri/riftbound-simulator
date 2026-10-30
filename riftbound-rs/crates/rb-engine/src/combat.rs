@@ -14,6 +14,15 @@ pub fn lethal_remaining(state: &GameState, permanent: &PermanentState) -> i64 {
     todo!("port engine/src/combat.ts:38 lethalRemaining")
 }
 
+/// R142.4.c — the players whose damage, in any amount, is lethal to this unit:
+/// its opponents who control a permanent with Elder Dragon's "Any amount of
+/// your damage is enough to kill enemy units".
+///
+/// TypeScript: `engine/src/combat.ts:53` (`lethalToAnyDamageFrom`).
+pub(crate) fn lethal_to_any_damage_from(state: &GameState, permanent: &PermanentState) -> Vec<PlayerId> {
+    todo!("port engine/src/combat.ts:53 lethalToAnyDamageFrom")
+}
+
 /// R142.4.c — "This alters the Lethal Damage value for enemy units that have
 /// damage marked by you": a damaged unit is lethally damaged once any of that
 /// damage is from a player whose Elder Dragon says so.
@@ -47,6 +56,15 @@ pub fn units_at(state: &GameState, battlefield_id: &str) -> Vec<PermanentState> 
 /// TypeScript: `engine/src/combat.ts:105` (`isCombatAt`).
 pub fn is_combat_at(state: &GameState, battlefield_id: &str) -> bool {
     todo!("port engine/src/combat.ts:105 isCombatAt")
+}
+
+/// R465.2.c.6 — Tank must be assigned damage first, Backline last. Read through
+/// the layers, so a Tank granted by another card counts the same as a printed
+/// one (R815.3 makes having Tank a characteristic).
+///
+/// TypeScript: `engine/src/combat.ts:123` (`bandOf`).
+pub(crate) fn band_of(state: &GameState, permanent: &PermanentState, ignore_tank: Option<bool>) -> i64 {
+    todo!("port engine/src/combat.ts:123 bandOf")
 }
 
 /// Dune Surfer — "You ignore [Tank] while assigning combat damage here." True
@@ -163,6 +181,23 @@ pub fn kill_units(state: &GameState, card_ids: &[String], chosen: Option<&IndexM
     todo!("port engine/src/combat.ts:461 killUnits")
 }
 
+/// R370.1.b — the qualifying event is replaced by the game actions the
+/// replacement describes. The unit does not die: R370.1.a.1 makes that the same
+/// as the kill never having happened, so no death trigger fires for it.
+///
+/// Chained replacements — one applying to what another replaced — are R370.2
+/// and R373.2's territory and are deferred; see the survey.
+///
+/// TypeScript: `engine/src/combat.ts:517` (`applyDeathReplacement`).
+pub(crate) fn apply_death_replacement(state: &GameState, card_id: &str, pick: &ApplicableReplacement, batch: &[String], chosen: &IndexMap<String, String>) -> KillOutcome {
+    todo!("port engine/src/combat.ts:517 applyDeathReplacement")
+}
+
+/// TypeScript: `engine/src/combat.ts:578` (`killOutright`).
+pub(crate) fn kill_outright(state: &GameState, card_ids: &[String]) -> Progress {
+    todo!("port engine/src/combat.ts:578 killOutright")
+}
+
 /// R428.1.a.2 — a unit with lethal damage marked on it dies in the cleanup,
 /// whether the damage came from combat or from a spell.
 ///
@@ -184,6 +219,23 @@ pub fn kill_units_unasked(state: &GameState, card_ids: &[String], answered: Opti
 
 // TODO(port): `payersNamed` (engine/src/combat.ts:810): PayersNamedResultAdd: function type; PayersNamedResultClear: function type; PayersNamedResultDelete: function type; PayersNamedResultForEach: function type; PayersNamedResultHas: function type; PayersNamedResultEntries: function type; PayersNamedResultKeys: function type; PayersNamedResultValues: function type; PayersNamedResultIterator11: function type. Write its Rust signature by hand.
 
+/// R428.1.a.2's list — everything currently carrying lethal damage.
+///
+/// TypeScript: `engine/src/combat.ts:820` (`lethallyDamaged`).
+pub(crate) fn lethally_damaged(state: &GameState) -> Vec<String> {
+    todo!("port engine/src/combat.ts:820 lethallyDamaged")
+}
+
+/// R372 — the choices for one death. When its only replacement could instead
+/// serve another unit dying at the same time (Zhonya's Hourglass with two
+/// friendly units going down together), which one it saves is the
+/// controller's choice, so "not this one" is offered beside it.
+///
+/// TypeScript: `engine/src/combat.ts:845` (`replacementChoices`).
+pub(crate) fn replacement_choices(state: &GameState, card_id: &str, batch: &[String]) -> Vec<ApplicableReplacement> {
+    todo!("port engine/src/combat.ts:845 replacementChoices")
+}
+
 /// TypeScript: `engine/src/combat.ts:869` (`ambiguousDeath`).
 pub fn ambiguous_death(state: &GameState, chosen: &IndexMap<String, String>) -> Option<AmbiguousDeathResult> {
     todo!("port engine/src/combat.ts:869 ambiguousDeath")
@@ -194,6 +246,13 @@ pub fn ambiguous_death(state: &GameState, chosen: &IndexMap<String, String>) -> 
 /// TypeScript: `engine/src/combat.ts:896` (`healAllUnits`).
 pub fn heal_all_units(state: &GameState) -> GameState {
     todo!("port engine/src/combat.ts:896 healAllUnits")
+}
+
+/// Symbol of the Solari — whether the attacker controls a "tie recalls ALL units".
+///
+/// TypeScript: `engine/src/combat.ts:907` (`attackerRecallsAll`).
+pub(crate) fn attacker_recalls_all(state: &GameState, attacker: &PlayerId) -> bool {
+    todo!("port engine/src/combat.ts:907 attackerRecallsAll")
 }
 
 /// R466 — the Resolution Step, run once combat damage has been dealt: deaths,

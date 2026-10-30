@@ -38,6 +38,20 @@ pub fn observe_might(state: &GameState) -> Progress {
     todo!("port engine/src/mighty.ts:35 observeMight")
 }
 
+/// What each player's static passives take off each unit's Might right now.
+///
+/// TypeScript: `engine/src/mighty.ts:115` (`currentReductions`).
+pub(crate) fn current_reductions(state: &GameState) -> IndexMap<String, IndexMap<String, i64>> {
+    todo!("port engine/src/mighty.ts:115 currentReductions")
+}
+
+/// The Might of every unit on the board, as the layers give it now (R710).
+///
+/// TypeScript: `engine/src/mighty.ts:126` (`currentMights`).
+pub(crate) fn current_mights(state: &GameState) -> IndexMap<String, i64> {
+    todo!("port engine/src/mighty.ts:126 currentMights")
+}
+
 /// Notes the board as it stands before an action, for a state that has no
 /// record yet. Without it the first look would come after the action, and a
 /// crossing the action itself caused would have nothing to be measured from.

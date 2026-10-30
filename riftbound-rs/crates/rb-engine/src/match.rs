@@ -41,6 +41,29 @@ pub fn removed_from(r#match: &MatchState, player: &DuelSeat) -> Vec<String> {
     todo!("port engine/src/match.ts:89 removedFrom")
 }
 
+/// TypeScript: `engine/src/match.ts:95` (`timesPresented`).
+pub(crate) fn times_presented(r#match: &MatchState, player: &DuelSeat, battlefield: &str) -> i64 {
+    todo!("port engine/src/match.ts:95 timesPresented")
+}
+
+/// R486.6.a.1 — the gate on reusing a removed battlefield: "Players may only
+/// re-use a battlefield in this way if they have already presented each of
+/// their battlefields at least once during the match."
+///
+/// TypeScript: `engine/src/match.ts:109` (`hasPresentedAll`).
+pub(crate) fn has_presented_all(r#match: &MatchState, player: &DuelSeat) -> bool {
+    todo!("port engine/src/match.ts:109 hasPresentedAll")
+}
+
+/// R486.6.a — reuse is a best-of-five affair, and only in games 4 and 5.
+/// `match.games.length` is how many are already finished, so three finished
+/// games means the next one is the fourth.
+///
+/// TypeScript: `engine/src/match.ts:120` (`mayReuse`).
+pub(crate) fn may_reuse(r#match: &MatchState, player: &DuelSeat) -> bool {
+    todo!("port engine/src/match.ts:120 mayReuse")
+}
+
 /// What `player` may present for the next game. Empty means the Match is over —
 /// in a legal best of three it never empties while games remain, because three
 /// battlefields cover three games.

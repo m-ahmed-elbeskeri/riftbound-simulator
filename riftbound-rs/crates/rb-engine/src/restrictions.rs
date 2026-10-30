@@ -7,6 +7,34 @@
 
 use crate::prelude::*;
 
+/// Every restriction aura on the board, with where it is and whose it is.
+///
+/// Unlike `boardAuraSources`, an *uncontrolled* battlefield is included.
+/// R190.6.d ignores a battlefield's instructions when they say "you" and nobody
+/// holds it — but Rockfall Path's "Units can't be played here" says no such
+/// thing, and an aura naming a side is filtered out below on its own.
+///
+/// TypeScript: `engine/src/restrictions.ts:38` (`auras`).
+pub(crate) fn auras(state: &GameState, what: &EffectRestrictPlayerRestrictionWhat) -> Vec<AuraSource> {
+    todo!("port engine/src/restrictions.ts:38 auras")
+}
+
+/// Whether an aura naming a side reaches `playerId`.
+///
+/// TypeScript: `engine/src/restrictions.ts:104` (`reaches`).
+pub(crate) fn reaches(source: &AuraSource, player_id: &PlayerId) -> bool {
+    todo!("port engine/src/restrictions.ts:104 reaches")
+}
+
+/// "…*here*" — the aura only reaches its own battlefield. A source that is
+/// nowhere reaches nothing rather than everything, the same reading
+/// `awayFromSource` takes in `legalTargets`.
+///
+/// TypeScript: `engine/src/restrictions.ts:116` (`coversLocation`).
+pub(crate) fn covers_location(source: &AuraSource, location: Option<&Location>) -> bool {
+    todo!("port engine/src/restrictions.ts:116 coversLocation")
+}
+
 /// Tianna Crownguard — "While I'm at a battlefield, opponents can't score
 /// points." Forgotten Monument — "Players can't score here until their third
 /// turn."
@@ -17,6 +45,15 @@ use crate::prelude::*;
 /// TypeScript: `engine/src/restrictions.ts:130` (`cannotScore`).
 pub fn cannot_score(state: &GameState, player_id: &PlayerId, battlefield_id: &str) -> bool {
     todo!("port engine/src/restrictions.ts:130 cannotScore")
+}
+
+/// How many turns `playerId` has had, the current one included. R115.1's turn
+/// queue visits the seats in order, so turn N belongs to seat (N - 1) mod
+/// seats, and a seat has had one turn for each time the queue reached it.
+///
+/// TypeScript: `engine/src/restrictions.ts:154` (`ownTurnsStarted`).
+pub(crate) fn own_turns_started(state: &GameState, player_id: &PlayerId) -> i64 {
+    todo!("port engine/src/restrictions.ts:154 ownTurnsStarted")
 }
 
 /// Tianna Crownguard — "opponents can't gain points", from any source.

@@ -483,6 +483,8 @@ export interface FnStub {
   /** The Rust signature, when one could be written; otherwise why not. */
   sig?: string;
   unsupported?: string;
+  /** Not exported in TypeScript: stubbed `pub(crate)`, for the module's own helpers. */
+  internal?: boolean;
 }
 
 /** A parameter type as a Rust function takes it: borrowed where it is not Copy. */
@@ -532,13 +534,21 @@ function stubsFor(program: ts.Program, files: string[]): FnStub[] {
     const sf = program.getSourceFile(file)!;
     const moduleSym = checker.getSymbolAtLocation(sf);
     if (moduleSym === undefined) continue;
-    for (const sym of checker.getExportsOfModule(moduleSym)) {
+    // Exported functions, then the module's own top-level function
+    // declarations (internal helpers, which other parts of a split module
+    // call: abilities.ts's effect ops).
+    const exported = checker.getExportsOfModule(moduleSym);
+    const internal = sf.statements
+      .filter((st): st is ts.FunctionDeclaration => ts.isFunctionDeclaration(st) && st.name !== undefined && !st.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword))
+      .map((st) => checker.getSymbolAtLocation(st.name!)!)
+      .filter((sym) => sym !== undefined);
+    for (const sym of [...exported, ...internal]) {
       const decl = sym.valueDeclaration;
       if (decl === undefined || decl.getSourceFile() !== sf) continue;
       const sigs = checker.getTypeOfSymbolAtLocation(sym, decl).getCallSignatures();
       if (sigs.length === 0) continue;
       const line = sf.getLineAndCharacterOfPosition(decl.getStart()).line + 1;
-      const stub: FnStub = { module: moduleOf(file), tsName: sym.name, name: snake(sym.name), line, doc: symbolDoc(sym) };
+      const stub: FnStub = { module: moduleOf(file), tsName: sym.name, name: snake(sym.name), line, doc: symbolDoc(sym), ...(exported.includes(sym) ? {} : { internal: true }) };
       out.push(stub);
       if (sigs.length > 1) {
         stub.unsupported = "it has several overloads";
@@ -566,7 +576,7 @@ function stubsFor(program: ts.Program, files: string[]): FnStub[] {
         stub.unsupported = problems.splice(before).join("; ");
         continue;
       }
-      stub.sig = `pub fn ${stub.name}(${params.join(", ")})${ret === "()" ? "" : ` -> ${ret}`}`;
+      stub.sig = `${stub.internal === true ? "pub(crate)" : "pub"} fn ${stub.name}(${params.join(", ")})${ret === "()" ? "" : ` -> ${ret}`}`;
     }
   }
   return out;

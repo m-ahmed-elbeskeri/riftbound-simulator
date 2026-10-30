@@ -27,9 +27,28 @@ pub fn take_next_unit_riders(given: &GameState, player_id: &PlayerId, unit_id: &
     todo!("port engine/src/enter.ts:232 takeNextUnitRiders")
 }
 
+/// Firelights' Hideout — "the next unit you play this turn has [Accelerate]":
+/// the player's waiting `nextUnitKeyword` grants are spent on `unitId`, which
+/// keeps the keyword (R801.3.a.3: for as long as it stays on the board).
+/// Whether it entered ready was asked before this, while the grant still
+/// stood (`entersReady`, `createToken`).
+///
+/// TypeScript: `engine/src/enter.ts:260` (`takeNextUnitKeywords`).
+pub(crate) fn take_next_unit_keywords(state: &GameState, player_id: &PlayerId, unit_id: &str) -> GameState {
+    todo!("port engine/src/enter.ts:260 takeNextUnitKeywords")
+}
+
 /// R187.9 — the Baron Pit is one battlefield, whoever's Baron made it.
 ///
 /// TypeScript: `engine/src/enter.ts:284` (`baronPitOnBoard`).
 pub fn baron_pit_on_board(state: &GameState) -> bool {
     todo!("port engine/src/enter.ts:284 baronPitOnBoard")
+}
+
+/// R190.3.a — arriving at a battlefield you don't already control applies
+/// Contested, which R323.8 then turns into a showdown.
+///
+/// TypeScript: `engine/src/enter.ts:294` (`contested`).
+pub(crate) fn contested(state: &GameState, destination: &Location, mover: &PlayerId) -> IndexMap<String, BattlefieldState> {
+    todo!("port engine/src/enter.ts:294 contested")
 }

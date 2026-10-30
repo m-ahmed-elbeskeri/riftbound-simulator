@@ -16,6 +16,18 @@ pub fn allows(restriction: Option<&PaymentRestriction>, purpose: &PaymentPurpose
     todo!("port engine/src/cost.ts:16 allows")
 }
 
+/// TypeScript: `engine/src/cost.ts:53` (`sameRestriction`).
+pub(crate) fn same_restriction(a: Option<&PaymentRestriction>, b: Option<&PaymentRestriction>) -> bool {
+    todo!("port engine/src/cost.ts:53 sameRestriction")
+}
+
+/// Adds resources to the bucket with a matching restriction, creating one if needed.
+///
+/// TypeScript: `engine/src/cost.ts:69` (`addToBucket`).
+pub(crate) fn add_to_bucket(pool: &RunePool, restriction: Option<&PaymentRestriction>, add: &dyn Fn(&ResourceBucket) -> ResourceBucket) -> RunePool {
+    todo!("port engine/src/cost.ts:69 addToBucket")
+}
+
 /// Two costs summed component-wise. R356.2 stacks additional costs onto a base
 /// cost this way, and a compound ability cost ("[1][Fury], exhaust me") is the
 /// same sum.
