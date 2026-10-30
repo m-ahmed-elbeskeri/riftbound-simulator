@@ -8,6 +8,7 @@
 **What changed in v2.1 (30 October 2026):**
 - The bot also learns the **match decisions** around each game: **which battlefield to present**, **whether to go first or second**, and **how to sideboard** between games of a best-of-three. They get their own section, [B8](#b8-match-decisions-battlefield-turn-order-sideboarding), and the network, deck AI, milestones and risks are updated to match. Sideboard plans range from no change to all 10 cards in.
 - The **deck builder trains inside the main training loop** ([C7](#c7-deck-building-inside-training)): a share of training games use its fresh decks, it learns from their results, and opponents' decks come from a league of decks with a Nash metagame mix. The pilot and the decks improve together.
+- The network **reads each card's effect**, not just its name and stats: the ability data the engine runs on is encoded into every card token, and Legends, champions, battlefields and abilities on the chain get tokens of their own (B3).
 - Phase C ends in a **proper deck builder** ([C10](#c10-the-deck-builder)): it builds a complete registration from a Legend (champion, 40 cards, runes, battlefields, sideboard and its guide) with the evidence for each choice, and has its own page in the viewer.
 
 **What changed from v1:**
@@ -383,10 +384,13 @@ Start from `python/entity_net.py`.
 | Token | Contents |
 |---|---|
 | **Your decklist** *(new)* | One token per distinct card in your deck, with copies in total and **copies still in the deck**. This is what lets one network play *any* deck, which Phase C needs. |
-| **Card tokens** | Every card you can see: your hand, both boards, battlefields, trashes, revealed opponent cards, the chain. Each has a learned card-name embedding plus card stats (cost, might, domain, type, keywords, tags) plus state (owner, zone, location, current might, damage, exhausted, buffs, temporary effects, facedown). |
+| **Card tokens** | Every card you can see: your hand, both boards, battlefields, trashes, revealed opponent cards, the chain. Each has a learned card-name embedding plus card stats (cost, might, domain, type, keywords, tags) plus *(v2.1)* the **effect encoding** of its abilities (below) plus state (owner, zone, location, current might, damage, exhausted, buffs, temporary effects, facedown). |
 | **Hidden-card tokens** | Opponent hand and facedown cards: a "hidden" marker and only public facts (location, turns held). |
-| **Battlefield tokens** | Identity, controller, contesting players, showdown state. |
-| **Player tokens** | Score, rune pool by domain, ready/exhausted runes, rune deck, deck and hand sizes, legend, champion, counters. |
+| **Battlefield tokens** | Identity, *(v2.1)* its effect encoding (battlefields have abilities), controller, contesting players, showdown state. |
+| **Legend tokens** *(v2.1)* | Each player's Legend as a card token of its own (today's entity network already does this, with name, exhausted and empowered): its effect encoding, ready or exhausted, empowered, and what it has done this turn. A Legend's ability shapes the whole game, so it gets a token, not a field on the player token. Neeko's added legends get one each. |
+| **Chosen champion tokens** *(v2.1)* | Each player's champion in the Champion Zone, with its effect encoding, while it is there. |
+| **Ability tokens** *(v2.1)* | Triggered and activated abilities waiting on the chain: the ability's effect encoding, its source card, its controller, its targets. |
+| **Player tokens** | Score, rune pool by domain, ready/exhausted runes, rune deck, deck and hand sizes, counters. |
 | **Opponent legend token** | Their legend, plus a learned "archetype guess" from what they've shown. |
 | **Game token** | Turn, phase, priority, chain depth, showdown in progress. |
 | **Event tokens** | The last 16 events (type, source, target). |
@@ -395,6 +399,11 @@ Start from `python/entity_net.py`.
 | **Seen-before tokens** *(v2.1)* | Opponent cards revealed in earlier games of the match, marked with the game they were seen in. They tell the pilot and the decklist-guess head what the opponent's list (and sideboard) probably holds. |
 
 Using **both** a learned name embedding **and** the card's stats helps the network play cards it has rarely seen, which matters once the deck builder starts inventing lists.
+
+**The effect encoding** *(v2.1)*. A name embedding only learns what a card does by playing it many times, and stats and keywords say nothing about "when this attacks, stun a unit". Every card's abilities are already data: the same tree of triggers, conditions, targets and effects the engine executes, exported in `port/cards.json` and typed in Rust (`rb-data`). So the network reads the effect itself:
+- **Encoder:** each ability tree is flattened into a short sequence of tokens (ability kind, trigger, condition, each effect's op, its fields, enum values, numbers in buckets) and read by a small transformer into one vector per card. It is computed once per card and cached, because a card's printed abilities do not change; abilities a card gains in play are tokens of their own.
+- **Training:** end to end with the play network. Name dropout (sometimes hiding the name embedding) makes the network rely on the effect, so a card it has never played still means something. A side task, predicting a card's cost, keywords and type from its effect, gives the encoder a head start.
+- **Who else uses it:** the deck builder and the surrogate (C4, C7) and the decklist-guess head, so a new card or a new set is understood from its text-as-data before anyone has played it, which is what the new-set preview (C8) needs.
 
 **Outputs: score every legal action.** Each legal action is a token (verb, source card, destination/target, payment summary). The network scores it by attending to the board, and the policy is a softmax over legal actions. Keep **automatic rune payment**. Multi-step choices (targets, mulligans, yes/no) are separate decisions scored the same way. So are the match decisions (B8): a battlefield to present, "go first" or "go second", and each sideboard swap ("take out X, bring in Y", or "done").
 
