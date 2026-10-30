@@ -5,6 +5,112 @@ Where this file and the plan disagree, this file is the measured one.
 
 ## Phase A: Rust engine
 
+### A1. The referee (2026-10-30)
+
+**Done**, on local branch `a1-referee` (cut from `oracle-v1`, nothing
+pushed). Instrumentation only: no file under `engine/src` changed. The
+normal suites are unchanged: engine 4,016/4,016, simulator 124/124
+(the 114 plus 10 new referee tests), simulator typecheck clean, engine
+typecheck clean apart from the old missing `ws`/React types. Index of
+everything: `port/README.md`.
+
+| # | Deliverable | Where |
+|---|---|---|
+| 1 | Canonical state summary (`rb-summary/1`), 64-bit hash (FNV-1a 64 over canonical JSON), readable diff | `engine/referee/summary.ts`, `canon.ts`; `sim/cli/summary-diff.ts`; format in `port/REFEREE.md` |
+| 2 | Canonical summaries of the engine's `legalActions` and the simulator's `legalMoves`: count, hash of the sorted list, hash of the list in order | `engine/referee/legal.ts`, `sim/referee/legal.ts` |
+| 3 | Trace recorder and replayer (`rb-trace/1` JSONL: per decision the actions, the state hash after each action, both legal hashes at the next decision; full state every 25 steps) | `sim/referee/trace.ts`; `sim/cli/trace-record.ts`, `trace-replay.ts`, `trace-check.ts` |
+| 4 | Golden scenarios from the engine tests, behind `RB_GOLDEN=<folder>` (normal runs unchanged); verifier | `engine/tests/golden/`, `engine/vitest.config.ts`; `sim/cli/golden-verify.ts`; `port/GOLDEN.md` |
+| 5 | Exact RNG: both generators documented bit for bit with call order; test vectors | `port/RNG.md`, `port/rng-vectors.json` (`sim/cli/rng-vectors.ts`) |
+| 6 | Determinism audit | `port/DETERMINISM.md` |
+
+**Record/replay self-check** (`trace-check.ts`, seeds 1000 to 1319): 320
+games, 52,022 decisions, every one replayed identically both from the seed
+(dealing again, which checks the shuffles) and from the recorded JSON: the
+state hash after every engine action, the legal-move and legal-action
+lists (count, set and order) at every decision, the full state at every
+snapshot. 107 games on the proper decks with random agents, 107 with greedy
+agents, 106 on random legal decks (one greedy, one random agent); 57 of the
+58 Legends played; every game finished with a winner. No non-integer,
+non-finite or Map/Set value appeared in any state. Cost: about 24 s per
+game recorded and replayed twice (10 processes on 16 cores, so about 2
+games/s in all); hashing every state is most of it.
+
+**Golden scenarios.** **2,800 of the 4,016 tests export
+scenarios, and all 2,800 export cleanly**: 3,360 scenarios, 194,347 steps,
+every one replayed identically on the TypeScript engine from its state as
+parsed JSON (same state and event hashes, same refusals, same legal-action
+answers, same final state). The suite passes 4,016/4,016 while recording.
+The other **1,216 tests record nothing because they never act on a game
+state** through `applyAction` or `legalActions`:
+
+- 474 make no engine call at all: card-data checks (356 are
+  `decks.test.ts`'s per-card printed-text cases; tags, coverage, JSON
+  round trips).
+- 742 call engine functions directly, mostly queries and internals:
+  `abilities.execute` (218 tests), `layers.mightOf` / `keywordsOf` /
+  `characteristicsOf` (176 by main subject), `costing.totalCostOf` (64),
+  `decisions.legalTargets` (33), `deck.startGame` / `validateDeck` (46),
+  internal action functions such as `standardMove` (46), `view.viewOf`,
+  `match.*`, `concede`, `combat.killUnits`. The full breakdown by module and
+  function is in `port/golden/verify-report.json`.
+
+By A4's port order, 489 clean scenarios need nothing past step 5 (combat
+and showdowns), 1,221 nothing past step 6 (effects) and 1,648 nothing past
+step 7 (triggers); 1,288 involve a legal-action question (step 11). Export about 14 minutes (18 with other
+work running), 27 MB in 137 files, byte-identical between runs; the
+`.jsonl` files are git-ignored and `port/golden/verify-report.json` is
+kept. Verifying takes about 10 minutes.
+
+**What the Rust port must watch for** (details in the `port/` files):
+
+1. **The engine has no RNG.** Nothing in `engine/src` draws a random number
+   during play, so `GameState` holds no RNG state and the plan's "one `Rng`
+   per game inside the state" does not apply. Randomness is only the deal
+   (mulberry32 `shuffle` via `mix(seed, seat, 1|2)`, battlefield
+   `mix(seed, seat, 3) % 3`) and the agents' one stream per game
+   (`mix(seed, 0xa11ce)`). The engine's own `matchup` deal uses a separate
+   LCG (`port/RNG.md`).
+2. **Record order is state.** `permanents` (above all), `players`,
+   `facedown`, `facedownExtra` and `battlefields` are read in insertion
+   order; use `IndexMap` with `shift_remove`, re-entry appends. The hash
+   checks this for those and for `cards` and `runes` too.
+3. **Power counts keep key order** (`costing.ts:112`, `actions.ts:763`):
+   an ordered `(Domain, n)` list, zeros kept, not a `[i32; 6]`. The summary
+   writes them as pairs so the hash sees it.
+4. **Raw field presence counts.** The summary shows fields as TypeScript
+   leaves them (`false` or absent, `[]` or absent), and the events of each
+   action are hashed too: events drive triggers.
+5. **Legal-move order** must match (`o` hash), not just the set, or a
+   seeded random agent picks differently; `sim/moves.ts` dedupes with
+   `JSON.stringify` keys and appends payments and group moves in a fixed
+   order.
+6. **Deck JSON key order** decides the shuffle (`instantiate` walks
+   `Object.entries(spec.main)`), and the card pool's order comes from ES
+   module namespaces, which list exports alphabetically: A2's `cards.json`
+   should carry `CARD_POOL` order.
+7. **Floor division** where a numerator can be negative
+   (`conditions.ts:799`, `scoring.ts:95`); stable sorts with the same
+   comparators everywhere (`sort_by`, never unstable).
+
+**Open items for a person to decide:**
+
+- **Layer memo blind spot** (`port/DETERMINISM.md` section 2): the memo in
+  `layers.ts` is keyed on `INPUTS`, which omit `facedown` and
+  `facedownExtra`, though `layers.ts:2750` and `2783` read them. No path
+  returns a stale value today (every facedown change also replaces
+  `players`), so it does not affect any trace. Adding both to `INPUTS` is a
+  one-line engine change and was left alone because A1 changes no engine
+  code.
+- **Committing the golden files** (26 MB) or regenerating them on demand
+  from the tagged oracle.
+- **The 742 tests that call engine internals** export nothing a port can
+  replay. Most check one function on a built board (Might, keywords, a
+  cost, legal targets, `execute` on one effect). If a module port wants
+  them, the recorder's call census already finds them; exporting "function
+  scenarios" (state, function, arguments, result) would be the next step.
+  The action scenarios already check Might, keywords and control on every
+  permanent after every action, through the summary.
+
 ### A0. Prepare (started 2026-10-29)
 
 | Step | State |

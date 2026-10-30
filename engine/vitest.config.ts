@@ -1,7 +1,20 @@
+import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
+import { goldenHooks } from "./tests/golden/plugin.js";
+
+/**
+ * `RB_GOLDEN=<folder>` turns the run into a golden-scenario export for the
+ * Rust port (tests/golden/, port/GOLDEN.md). Unset, the config is exactly the
+ * normal one.
+ */
+const golden = process.env.RB_GOLDEN;
 
 export default defineConfig({
+  ...(golden !== undefined && golden !== "" ? { plugins: [goldenHooks()] } : {}),
   test: {
+    ...(golden !== undefined && golden !== ""
+      ? { setupFiles: ["tests/golden/setup.ts"], env: { RB_GOLDEN: resolve(golden) } }
+      : {}),
     environment: "node",
     include: ["tests/**/*.test.ts"],
     /**
@@ -25,5 +38,8 @@ export default defineConfig({
      * The soaks that legitimately need longer still say so themselves.
      */
     testTimeout: 60_000,
+    // The export hashes every recorded state, which makes the whole-game
+    // soaks several times slower: still a hang guard, just a looser one.
+    ...(golden !== undefined && golden !== "" ? { testTimeout: 600_000 } : {}),
   },
 });
