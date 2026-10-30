@@ -1,14 +1,23 @@
 //! Port of `engine/src/hidden.ts` (plan A3/A4; conventions in `port/BRIEF.md`).
-//!
-//! Generated as a skeleton by `sim/cli/gen-rust-stubs.ts`: every exported
-//! function with its signature and a `todo!()` body. Fill in the bodies; keep
-//! the signatures, which other modules call, unless `port/PORT-LOG.md` says why.
-#![allow(unused_variables, unused_imports, dead_code, clippy::too_many_arguments)]
+#![allow(clippy::too_many_arguments)]
 
+use crate::cost::spend;
+use crate::decisions::NO_TARGET;
+use crate::layers::{abilities_of, controller_of, keywords_of};
 use crate::prelude::*;
+use crate::restrictions::cannot_be_revealed;
+use crate::state::{legends_of, player_key, seat_ref, FACEDOWN_CAPACITY};
+use crate::trash::{banished_instead_of_trash, into_trash};
 
-// Exported constants to port by hand (as `pub const`, `pub static` or a function):
-// - `HIDE_COST` (engine/src/hidden.ts:22)
+/// R811.1.b — the Hide cost is "[A]": one Power of any domain. R811.3 leaves the
+/// card's own cost alone; hiding is an alternative to playing it, not a discount.
+///
+/// A function because an `IndexMap` cannot be a `const`.
+///
+/// TypeScript: `engine/src/hidden.ts:22` (`HIDE_COST`).
+pub fn hide_cost() -> Cost {
+    Cost { energy: 0, power: IndexMap::new(), any_power: 1 }
+}
 
 /// R107.3 — the cards in one battlefield's Facedown Zone, in the order they
 /// were hidden. One at most (R107.3.b) unless something has raised the zone's
@@ -17,7 +26,15 @@ use crate::prelude::*;
 ///
 /// TypeScript: `engine/src/hidden.ts:52` (`facedownCardsAt`).
 pub fn facedown_cards_at(state: &GameState, battlefield_id: &str) -> Vec<FacedownCard> {
-    todo!("port engine/src/hidden.ts:52 facedownCardsAt")
+    let more: &[FacedownCard] = state.facedown_extra.as_ref().and_then(|extra| extra.get(battlefield_id)).map(Vec::as_slice).unwrap_or(&[]);
+    match state.facedown.get(battlefield_id) {
+        None => more.to_vec(),
+        Some(first) => {
+            let mut out = vec![first.clone()];
+            out.extend(more.iter().cloned());
+            out
+        }
+    }
 }
 
 /// Every card in every Facedown Zone. The one walk of the zones: anything that
@@ -26,7 +43,25 @@ pub fn facedown_cards_at(state: &GameState, battlefield_id: &str) -> Vec<Facedow
 ///
 /// TypeScript: `engine/src/hidden.ts:66` (`everyFacedown`).
 pub fn every_facedown(state: &GameState) -> Vec<FacedownEntry> {
-    todo!("port engine/src/hidden.ts:66 everyFacedown")
+    let mut battlefield_ids: Vec<String> = state.facedown.keys().cloned().collect();
+    if let Some(extra) = &state.facedown_extra {
+        for battlefield_id in extra.keys() {
+            if !battlefield_ids.contains(battlefield_id) {
+                battlefield_ids.push(battlefield_id.clone());
+            }
+        }
+    }
+    battlefield_ids
+        .iter()
+        .flat_map(|battlefield_id| {
+            facedown_cards_at(state, battlefield_id).into_iter().map(move |entry| FacedownEntry {
+                battlefield_id: battlefield_id.clone(),
+                card_id: entry.card_id,
+                controller: entry.controller,
+                hidden_on_turn: entry.hidden_on_turn,
+            })
+        })
+        .collect()
 }
 
 /// R107.3.b — "Each Facedown Zone has a maximum occupancy of one card", and
@@ -40,7 +75,25 @@ pub fn every_facedown(state: &GameState) -> Vec<FacedownEntry> {
 ///
 /// TypeScript: `engine/src/hidden.ts:86` (`facedownCapacity`).
 pub fn facedown_capacity(state: &GameState, battlefield_id: &str) -> i64 {
-    todo!("port engine/src/hidden.ts:86 facedownCapacity")
+    let mut capacity = FACEDOWN_CAPACITY;
+    let Some(holder) = state.battlefields.get(battlefield_id).and_then(|battlefield| battlefield.controller) else {
+        return capacity;
+    };
+    for permanent in state.permanents.values() {
+        let Location::Battlefield { id } = &permanent.location else { continue };
+        if id != battlefield_id {
+            continue;
+        }
+        if controller_of(state, &permanent.card_id) != holder {
+            continue;
+        }
+        for ability in abilities_of(state, &permanent.card_id) {
+            if let Ability::FacedownCapacity { extra } = ability {
+                capacity += extra;
+            }
+        }
+    }
+    capacity
 }
 
 /// Swift Scout — "You may pay [1] to hide a card with [Hidden] instead of [A]."
@@ -49,7 +102,15 @@ pub fn facedown_capacity(state: &GameState, battlefield_id: &str) -> i64 {
 ///
 /// TypeScript: `engine/src/hidden.ts:109` (`alternativeHideCost`).
 pub fn alternative_hide_cost(state: &GameState, player_id: &PlayerId) -> Option<Cost> {
-    todo!("port engine/src/hidden.ts:109 alternativeHideCost")
+    // Any legend in their Legend Zone, one Neeko added included (R107.4.d.1, 2026-10-09).
+    for legend in legends_of(state, player_id) {
+        for ability in abilities_of(state, &legend) {
+            if let Ability::HideCost { cost } = ability {
+                return Some(cost);
+            }
+        }
+    }
+    None
 }
 
 /// Guerilla Warfare — "You can hide cards ignoring costs this turn." A
@@ -57,7 +118,11 @@ pub fn alternative_hide_cost(state: &GameState, player_id: &PlayerId) -> Option<
 ///
 /// TypeScript: `engine/src/hidden.ts:126` (`hidesForFree`).
 pub fn hides_for_free(state: &GameState, player_id: &PlayerId) -> bool {
-    todo!("port engine/src/hidden.ts:126 hidesForFree")
+    let key = player_key(player_id);
+    state
+        .modifiers
+        .iter()
+        .any(|modifier| modifier.target_id == key && matches!(modifier.modification, Modification::HideIgnoringCost { .. }))
 }
 
 /// R421 — Hide places a card facedown at a battlefield you control. R811.1.c.2
@@ -71,14 +136,98 @@ pub fn hides_for_free(state: &GameState, player_id: &PlayerId) -> bool {
 ///
 /// TypeScript: `engine/src/hidden.ts:144` (`hide`).
 pub fn hide(state: &GameState, player_id: &PlayerId, card_id: &str, battlefield_id: &str, alternative_cost: Option<bool>) -> HideResult {
-    todo!("port engine/src/hidden.ts:144 hide")
+    let alternative_cost = alternative_cost.unwrap_or(false);
+    let reject = HideResult::Literal;
+    let player = seat_ref(state, player_id);
+
+    if !state.cards.contains_key(card_id) {
+        return reject(HideResultLiteral::CardNotFound);
+    }
+    // R811.1.a — the keyword is the prerequisite for the action (R811.1).
+    if !keywords_of(state, card_id).contains(&Keyword::Hidden) {
+        return reject(HideResultLiteral::NotHidden);
+    }
+
+    // R811.1.b — "while this card is in your hand or in your Champion Zone".
+    let from_champion_zone = player.champion.as_deref() == Some(card_id);
+    if !player.hand.iter().any(|id| id == card_id) && !from_champion_zone {
+        return reject(HideResultLiteral::NotInHand);
+    }
+
+    // R811.1.b — "on your turn during an Open State".
+    if state.turn.player != *player_id {
+        return reject(HideResultLiteral::NotYourTurn);
+    }
+    if state.turn.phase != Phase::Main {
+        return reject(HideResultLiteral::WrongPhase);
+    }
+    if state.showdown.is_some() || !state.chain.is_empty() {
+        return reject(HideResultLiteral::NotOpenState);
+    }
+
+    // R107.3.c — the controller of the card must control the battlefield.
+    if state.battlefields.get(battlefield_id).and_then(|battlefield| battlefield.controller) != Some(*player_id) {
+        return reject(HideResultLiteral::BattlefieldNotControlled);
+    }
+    // R107.3.b / R811.1.b — "that doesn't already have a facedown card hidden
+    // there", up to the zone's maximum occupancy: one, or more while a Bushwhack
+    // Trap lets this player "hide an additional card here" (R107.3.b.1,
+    // 2026-10-09).
+    let there = facedown_cards_at(state, battlefield_id);
+    if there.len() as i64 >= facedown_capacity(state, battlefield_id) {
+        return reject(HideResultLiteral::FacedownZoneOccupied);
+    }
+
+    let free = hides_for_free(state, player_id);
+    let alternative = if alternative_cost { alternative_hide_cost(state, player_id) } else { None };
+    if alternative_cost && (free || alternative.is_none()) {
+        return reject(HideResultLiteral::NoAlternativeCost);
+    }
+    let price: Cost = if free { Cost { energy: 0, power: IndexMap::new(), any_power: 0 } } else { alternative.unwrap_or_else(hide_cost) };
+
+    let remaining_pool = if free {
+        Some(player.rune_pool.clone())
+    } else {
+        spend(&player.rune_pool, &price, &PaymentPurpose::Hide { in_showdown: Some(state.showdown.is_some()) })
+    };
+    let Some(remaining_pool) = remaining_pool else { return reject(HideResultLiteral::CannotAffordCost) };
+
+    let facedown = FacedownCard { card_id: card_id.to_owned(), controller: *player_id, hidden_on_turn: state.turn.number };
+
+    let mut next = state.clone();
+    let mut seat = player.clone();
+    seat.hand.retain(|id| id != card_id);
+    if from_champion_zone {
+        seat.champion = None;
+    }
+    seat.rune_pool = remaining_pool;
+    next.players.insert(player_key(player_id).to_owned(), seat);
+    // The zone's first card is `facedown`'s; one hidden beside it is listed
+    // after it in `facedownExtra`.
+    if there.is_empty() {
+        next.facedown.insert(battlefield_id.to_owned(), facedown);
+    } else {
+        let mut extra = state.facedown_extra.clone().unwrap_or_default();
+        let mut beside = extra.get(battlefield_id).cloned().unwrap_or_default();
+        beside.push(facedown);
+        extra.insert(battlefield_id.to_owned(), beside);
+        next.facedown_extra = Some(extra);
+    }
+
+    HideResult::HideOutcome(HideOutcome {
+        state: next,
+        events: vec![
+            GameEvent::CostPaid { player_id: *player_id, card_id: card_id.to_owned(), cost: price, for_ability: None },
+            GameEvent::CardHidden { player_id: *player_id, card_id: card_id.to_owned(), battlefield_id: battlefield_id.to_owned() },
+        ],
+    })
 }
 
 /// Which battlefield, if any, has `cardId` facedown at it.
 ///
 /// TypeScript: `engine/src/hidden.ts:234` (`facedownAt`).
 pub fn facedown_at(state: &GameState, card_id: &str) -> Option<String> {
-    todo!("port engine/src/hidden.ts:234 facedownAt")
+    every_facedown(state).into_iter().find(|entry| entry.card_id == card_id).map(|entry| entry.battlefield_id)
 }
 
 /// R811.1.b — "Beginning on the next turn, this gains [Reaction] and you may
@@ -87,14 +236,37 @@ pub fn facedown_at(state: &GameState, card_id: &str) -> Option<String> {
 ///
 /// TypeScript: `engine/src/hidden.ts:246` (`playableFromFacedown`).
 pub fn playable_from_facedown(state: &GameState, player_id: &PlayerId, card_id: &str) -> Option<String> {
-    todo!("port engine/src/hidden.ts:246 playableFromFacedown")
+    let entry = every_facedown(state).into_iter().find(|each| each.card_id == card_id)?;
+    if entry.controller != *player_id {
+        return None;
+    }
+    let battlefield_id = entry.battlefield_id;
+    if state.turn.number <= entry.hidden_on_turn {
+        return None;
+    }
+
+    // Noxus Saboteur — "Your opponents' [Hidden] cards can't be revealed here."
+    //
+    // R421.4 is a prerequisite of the move, not a remark about it: "if a
+    // facedown card *would* change zones … its owner reveals it to all
+    // players." The reveal is the flip. An action whose required consequence is
+    // forbidden cannot be taken, so a card that cannot be revealed here cannot
+    // be played from here either — which is the whole of what the card does.
+    // Reading it as forbidding only the disclosure makes it forbid nothing:
+    // R108.1.b would make the card Public Information on the Chain a moment
+    // later regardless.
+    if cannot_be_revealed(state, player_id, &battlefield_id) {
+        return None;
+    }
+
+    Some(battlefield_id)
 }
 
 /// R811.1.d.1 — "A hidden permanent must be played to that battlefield."
 ///
 /// TypeScript: `engine/src/hidden.ts:272` (`forcedDestination`).
 pub fn forced_destination(battlefield_id: &str) -> Location {
-    todo!("port engine/src/hidden.ts:272 forcedDestination")
+    Location::Battlefield { id: battlefield_id.to_owned() }
 }
 
 /// R421.4 — "If a facedown card would change zones or if the game ends, its
@@ -105,7 +277,7 @@ pub fn forced_destination(battlefield_id: &str) -> Location {
 /// reference the act — which is what makes this worth emitting even though the
 /// card is on its way somewhere public anyway.
 ///
-/// *Its lifetime is not defined by the rules.** R424.1.a.3 gives a duration
+/// **Its lifetime is not defined by the rules.** R424.1.a.3 gives a duration
 /// only for a reveal "caused by a Reveal action as instructed by a spell or
 /// ability", and this one is caused by the rules. It is treated as lasting to
 /// the end of the current resolution, like every other reveal here, because
@@ -114,7 +286,22 @@ pub fn forced_destination(battlefield_id: &str) -> Location {
 ///
 /// TypeScript: `engine/src/hidden.ts:292` (`revealFacedown`).
 pub fn reveal_facedown(state: &GameState, card_id: &str, battlefield_id: &str, owner: &PlayerId) -> HideOutcome {
-    todo!("port engine/src/hidden.ts:292 revealFacedown")
+    // Noxus Saboteur — "Your opponents' [Hidden] cards can't be revealed here."
+    //
+    // A play that would need this reveal never gets here: `playableFromFacedown`
+    // refuses it, so the card stays facedown. What still reaches this is the
+    // forced removal — R323.7 sweeps a facedown card to the trash when its
+    // controller loses the battlefield, and that is the game removing the card
+    // rather than a player taking an action, so there is no action to forbid.
+    // The reveal is skipped and the removal proceeds. Written up: the rules do
+    // not say which of "can't be revealed" and "must be removed" gives way.
+    if cannot_be_revealed(state, owner, battlefield_id) {
+        return HideOutcome { state: state.clone(), events: Vec::new() };
+    }
+
+    let mut next = state.clone();
+    next.revealed.push(card_id.to_owned());
+    HideOutcome { state: next, events: vec![GameEvent::CardRevealed { player_id: *owner, card_id: card_id.to_owned() }] }
 }
 
 /// Takes a card out of its zone, leaving the rest of the state alone: the one
@@ -125,7 +312,39 @@ pub fn reveal_facedown(state: &GameState, card_id: &str, battlefield_id: &str, o
 ///
 /// TypeScript: `engine/src/hidden.ts:324` (`clearFacedown`).
 pub fn clear_facedown(state: &GameState, battlefield_id: &str, card_id: Option<&str>) -> GameState {
-    todo!("port engine/src/hidden.ts:324 clearFacedown")
+    let kept: Vec<FacedownCard> = match card_id {
+        None => Vec::new(),
+        Some(card_id) => facedown_cards_at(state, battlefield_id).into_iter().filter(|entry| entry.card_id != card_id).collect(),
+    };
+    let mut kept = kept.into_iter();
+    let first = kept.next();
+    let more: Vec<FacedownCard> = kept.collect();
+
+    // `{ [battlefieldId]: _gone, ...rest }`, or the zone's key set in place.
+    let mut facedown = state.facedown.clone();
+    match first {
+        None => {
+            facedown.shift_remove(battlefield_id);
+        }
+        Some(first) => {
+            facedown.insert(battlefield_id.to_owned(), first);
+        }
+    }
+    let mut next = state.clone();
+    next.facedown = facedown;
+    let Some(extra) = &state.facedown_extra else { return next };
+
+    // `{ ...others, [battlefieldId]: more }` with the key taken out first, so a
+    // zone that still holds a second card goes to the end of the record.
+    let mut facedown_extra = extra.clone();
+    facedown_extra.shift_remove(battlefield_id);
+    if !more.is_empty() {
+        facedown_extra.insert(battlefield_id.to_owned(), more);
+    }
+    // No zone holds a second card any more: the field goes with the last of
+    // them, so the state reads as one that never had it.
+    next.facedown_extra = if facedown_extra.is_empty() { None } else { Some(facedown_extra) };
+    next
 }
 
 /// R421.4 then the trash: a facedown card leaving its zone for its owner's
@@ -135,7 +354,31 @@ pub fn clear_facedown(state: &GameState, battlefield_id: &str, card_id: Option<&
 ///
 /// TypeScript: `engine/src/hidden.ts:355` (`trashFacedown`).
 pub(crate) fn trash_facedown(state: &GameState, entry: &FacedownEntry) -> HideOutcome {
-    todo!("port engine/src/hidden.ts:355 trashFacedown")
+    // R421.4 — it is changing zones, so its owner reveals it first.
+    let shown = reveal_facedown(state, &entry.card_id, &entry.battlefield_id, &entry.controller);
+    // Read off the state as it stands, not as the sweep began: one player may
+    // lose several facedown cards in a single cleanup.
+    let owner = seat_ref(&shown.state, &entry.controller);
+    let gone = [entry.card_id.clone()];
+    let landed = into_trash(&shown.state, owner, &gone);
+    let mut seat = owner.clone();
+    seat.trash = landed.trash;
+    seat.banished = landed.banished;
+
+    let mut next = clear_facedown(&shown.state, &entry.battlefield_id, Some(&entry.card_id));
+    let mut players = shown.state.players.clone();
+    players.insert(player_key(&entry.controller).to_owned(), seat);
+    next.players = players;
+
+    let mut events = shown.events.clone();
+    events.push(GameEvent::FacedownRemoved {
+        player_id: entry.controller,
+        card_id: entry.card_id.clone(),
+        battlefield_id: entry.battlefield_id.clone(),
+    });
+    // Endless Riches — banished instead: a banish (Master of Shadows).
+    events.extend(banished_instead_of_trash(&shown.state, &entry.controller, &gone));
+    HideOutcome { state: next, events }
 }
 
 /// R107.3.b.2 (2026-10-09) — "If the maximum occupancy of a Facedown Zone
@@ -147,7 +390,22 @@ pub(crate) fn trash_facedown(state: &GameState, entry: &FacedownEntry) -> HideOu
 ///
 /// TypeScript: `engine/src/hidden.ts:397` (`overfullFacedown`).
 pub fn overfull_facedown(state: &GameState) -> Option<OverfullFacedownResult> {
-    todo!("port engine/src/hidden.ts:397 overfullFacedown")
+    let extra = state.facedown_extra.as_ref()?;
+    for battlefield_id in extra.keys() {
+        let cards = facedown_cards_at(state, battlefield_id);
+        let excess = cards.len() as i64 - facedown_capacity(state, battlefield_id);
+        let Some(controller) = cards.first().map(|entry| entry.controller) else { continue };
+        if excess <= 0 {
+            continue;
+        }
+        return Some(OverfullFacedownResult {
+            battlefield_id: battlefield_id.clone(),
+            controller,
+            cards: cards.into_iter().map(|entry| entry.card_id).collect(),
+            excess,
+        });
+    }
+    None
 }
 
 /// R107.3.b.2 — puts the named cards of one Facedown Zone into their owner's
@@ -156,7 +414,23 @@ pub fn overfull_facedown(state: &GameState) -> Option<OverfullFacedownResult> {
 ///
 /// TypeScript: `engine/src/hidden.ts:415` (`trimFacedown`).
 pub fn trim_facedown(state: &GameState, battlefield_id: &str, card_ids: &[String]) -> HideOutcome {
-    todo!("port engine/src/hidden.ts:415 trimFacedown")
+    let mut current = state.clone();
+    let mut events: Vec<GameEvent> = Vec::new();
+    for card_id in card_ids {
+        let Some(entry) = facedown_cards_at(&current, battlefield_id).into_iter().find(|each| each.card_id == *card_id) else {
+            continue;
+        };
+        let entry = FacedownEntry {
+            battlefield_id: battlefield_id.to_owned(),
+            card_id: entry.card_id,
+            controller: entry.controller,
+            hidden_on_turn: entry.hidden_on_turn,
+        };
+        let gone = trash_facedown(&current, &entry);
+        current = gone.state;
+        events.extend(gone.events);
+    }
+    HideOutcome { state: current, events }
 }
 
 /// R323.7 — "Remove all Hidden cards from all Battlefields that are not
@@ -166,7 +440,21 @@ pub fn trim_facedown(state: &GameState, battlefield_id: &str, card_ids: &[String
 ///
 /// TypeScript: `engine/src/hidden.ts:438` (`sweepFacedown`).
 pub fn sweep_facedown(state: &GameState) -> HideOutcome {
-    todo!("port engine/src/hidden.ts:438 sweepFacedown")
+    let mut current = state.clone();
+    let mut events: Vec<GameEvent> = Vec::new();
+
+    // Every card of the zone goes, a second one hidden beside the first
+    // included (R107.3.d: "any cards in the Facedown Zone").
+    for entry in every_facedown(state) {
+        if state.battlefields.get(&entry.battlefield_id).and_then(|battlefield| battlefield.controller) == Some(entry.controller) {
+            continue;
+        }
+        let gone = trash_facedown(&current, &entry);
+        current = gone.state;
+        events.extend(gone.events);
+    }
+
+    HideOutcome { state: current, events }
 }
 
 /// R811.1.d.2 — "If a hidden spell or a play effect of a hidden permanent
@@ -178,7 +466,7 @@ pub fn sweep_facedown(state: &GameState) -> HideOutcome {
 /// "At that battlefield" is a permanent standing there, or the battlefield
 /// itself. A player or a chain item is at no battlefield.
 ///
-/// *The exception is approximated.** The rule asks whether the *wording* makes
+/// **The exception is approximated.** The rule asks whether the *wording* makes
 /// choosing there impossible — "an enemy unit in a base", "a player". What is
 /// checked instead is whether anything there qualifies right now: a filter with
 /// no legal choice at the battlefield keeps its full list. That covers every
@@ -188,7 +476,30 @@ pub fn sweep_facedown(state: &GameState) -> HideOutcome {
 ///
 /// TypeScript: `engine/src/hidden.ts:474` (`narrowToHiddenBattlefield`).
 pub fn narrow_to_hidden_battlefield(state: &GameState, legal: &[String], battlefield_id: Option<&str>) -> Vec<String> {
-    todo!("port engine/src/hidden.ts:474 narrowToHiddenBattlefield")
+    let Some(battlefield_id) = battlefield_id else { return legal.to_vec() };
+    let there: Vec<String> = legal
+        .iter()
+        .filter(|id| {
+            if id.as_str() == NO_TARGET {
+                return false;
+            }
+            if id.as_str() == battlefield_id {
+                return true;
+            }
+            matches!(state.permanents.get(id.as_str()).map(|permanent| &permanent.location), Some(Location::Battlefield { id }) if id == battlefield_id)
+        })
+        .cloned()
+        .collect();
+    if there.is_empty() {
+        return legal.to_vec();
+    }
+    if legal.iter().any(|id| id == NO_TARGET) {
+        let mut out = there;
+        out.push(NO_TARGET.to_owned());
+        out
+    } else {
+        there
+    }
 }
 
 /// R811.1.d.2 — the battlefield a triggered ability's targets are held to, if
@@ -200,5 +511,19 @@ pub fn narrow_to_hidden_battlefield(state: &GameState, legal: &[String], battlef
 ///
 /// TypeScript: `engine/src/hidden.ts:498` (`hiddenPlayEffectBattlefield`).
 pub fn hidden_play_effect_battlefield(state: &GameState, source_id: &str, ability: &TriggeredAbility) -> Option<String> {
-    todo!("port engine/src/hidden.ts:498 hiddenPlayEffectBattlefield")
+    let subject = match &ability.trigger {
+        TriggerCondition::UnitPlayed { subject, .. } | TriggerCondition::CardPlayed { subject, .. } => subject,
+        _ => return None,
+    };
+    if *subject != TriggerSubject::SelfRef {
+        return None;
+    }
+    let permanent = state.permanents.get(source_id)?;
+    if permanent.played_from != Some(PlaySource::Facedown) {
+        return None;
+    }
+    match &permanent.location {
+        Location::Battlefield { id } => Some(id.clone()),
+        Location::Base { .. } => None,
+    }
 }

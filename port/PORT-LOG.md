@@ -17,7 +17,7 @@ Cargo target directory).
 | abilities-core | 1 | `abilities.ts` outside `executeEffect` (lines 3144-3593, 12019-12846), `tokens.ts`, `state.ts` | `abilities.rs`, `tokens.rs`, `state.rs` | 1,750 | ported |
 | costs | 1 | `costing.ts`, `cost.ts`, `pay-now.ts`, `decisions.ts` | `costing.rs`, `cost.rs`, `pay_now.rs`, `decisions.rs` | 2,588 | ported |
 | triggers | 2 | `triggers.ts`, `events.ts`, `tasks.ts` | `triggers.rs`, `events.rs`, `tasks.rs` | 3,015 | ported. Oracle 0 mismatch; with main at `b2f75fe`, golden 38 pass / 3,322 unported / 0 mismatch and states 2,643 / 0 / 0 (see `## triggers`) |
-| board | 2 | `zones.ts`, `enter.ts`, `leave.ts`, `hidden.ts`, `show-off.ts`, `builders.ts` | `zones.rs`, `enter.rs`, `leave.rs`, `hidden.rs`, `show_off.rs`, `builders.rs` | 2,577 | |
+| board | 2 | `zones.ts`, `enter.ts`, `leave.ts`, `hidden.ts`, `show-off.ts`, `builders.ts` | `zones.rs`, `enter.rs`, `leave.rs`, `hidden.rs`, `show_off.rs`, `builders.rs` | 2,577 | ported: see `## board` |
 | combat | 2 | `combat.ts`, `showdown.ts`, `mighty.ts`, `scoring.ts`, `turn.ts`, `channel.ts`, `draw.ts`, `trash.ts` | the same names `.rs` | 2,643 | ported: golden 26 pass / 3,334 unported / 0 mismatch (was 0 / 3,360 / 0; `withMightSeen` no longer blocks); oracle fixture 1,334 pass / 393 unported / 0 mismatch; see `## combat` |
 | play | 2 | `legal.ts`, `replacements.ts`, `chain.ts`, `play.ts`, `deck.ts`, `concede.ts`, `match.ts`, `modes-of-play.ts` | `legal.rs`, `replacements.rs`, `chain.rs`, `play.rs`, `deck.rs`, `concede.rs`, `match.rs`, `modes_of_play.rs` | 3,243 | ported. This branch alone: golden 1 pass / 3,359 unported / 0 mismatch, traces 0 / 30 / 0, states 2,643 / 0 / 0. Oracle: 0 mismatch (see `## play`) |
 | ops-1 | 3 | `abilities.ts` `executeEffect` cases, lines 3603-5710 | `abilities_ops_1.rs` | 2,108 | ported. Oracle 453 cases: 348 pass / 105 unported / 0 mismatch on this branch; states 2,643 / 0 / 0, golden 106 / 3,254 / 0 (see `## ops-1`) |
@@ -990,3 +990,96 @@ tree; my runs used `scratchpad/ops2-merge/`. When several agents share a session
 a folder named after your part.
 
 Suspected TypeScript bugs: `port/MISMATCHES.md`, 2026-10-30 (ops-2 port).
+
+## board
+
+Every function of `zones.ts`, `enter.ts`, `leave.ts`, `hidden.ts`, `show-off.ts`
+and `builders.ts` is ported, in source order. No `todo!()` is left and the build
+shows no warnings in these files.
+
+**Signatures.** None of the stubs changed. No caller needed a change.
+
+**Constants.**
+- `hidden::hide_cost()` is `HIDE_COST`. It is a function because an `IndexMap`
+  cannot be a `const`.
+- `builders.rs` has `ONLY_IN_SHOWDOWNS`, `EXHAUST_SELF`, `RECYCLE_SELF`,
+  `AMBUSH_ENEMY_BATTLEFIELDS`, `ON_YOUR_TURN`, `PAID_ADDITIONAL_COST`,
+  `AT_BATTLEFIELD`, `SHOWED_OFF` and `WHEN_I_BECOME_EXHAUSTED` as `pub const`.
+
+**How the builders are written.** Each one writes the TypeScript object as JSON,
+key for key, and reads it back as the generated type (`Obj` in `builders.rs`).
+Optional fields stay absent exactly where TypeScript leaves them out, and the
+generated types' many optional fields do not have to be listed. The cost is
+speed, and a builder whose object does not fit its type panics instead of
+failing to compile. Nothing in the engine calls the builders at run time: in
+TypeScript only `tokens.ts` and the card files do, `tokens.rs` reads JSON, and
+the Rust loads cards from `port/cards.json`. `as_ability_cost` therefore has no
+caller outside the tests.
+
+**Identity checks (TypeScript `===` on objects).**
+- `departed`: the `before.permanents === after.permanents` shortcut is dropped.
+  The walk finds nothing in that case anyway.
+- `takeNextUnitRiders` / `takeNextUnitKeywords`: `!riders.includes(m)` keeps what
+  the test rejected. The test reads only the modifier's own value, so this is
+  the same set.
+- `forgetObjects` returns "the same state" when nothing was tracked, for the
+  layer memo. Rust has no memo and returns an equal clone. So do `leaveZone`'s,
+  `revealFacedown`'s and the other no-change paths.
+
+**Order points kept on purpose (port/DETERMINISM.md).**
+- `clearFacedown`: when the first card goes and a second moves up, the key stays
+  in place in `facedown`. In `facedownExtra`, a zone that still holds an extra
+  card is removed and added back, so it moves to the end of the record.
+- `tallyNames` works on bytes (every id is ASCII). An empty id would loop forever,
+  as it does in JavaScript. No id is empty.
+- `enterBoard`: `bonus` removal is by id, so it removes every modifier with that
+  id, as TypeScript does. `carried` reads the state from before the entry
+  (`state`, not `current`).
+
+**Verification.**
+`tests/board/` holds `gen-fixture.ts`, `fixture.json` (4.3 MB) and `oracle.rs`,
+a test module of `zones.rs`. The fixture has 18,373 cases on 102 states:
+- 58 golden states, picked for what they hold;
+- 44 golden boards with things written in (facedown cards, crowded zones, play
+  permissions, riders, tallies, waiting targets, added legends, [Show Off],
+  Baron and Boar entries);
+- every distinct argument shape of the 1,992 builder calls the card files make
+  as they load (recorded by wrapping a temporary copy of `builders.ts`), plus a
+  hand-written set for each builder's defaults and options.
+
+Results are compared as JSON text through the type (so record key order counts)
+and as raw JSON (so a field the type could lose still shows). The basic runes
+are also compared with `port/cards.json`, and the nine constants with the
+TypeScript's. Run with `cargo test -p rb-engine --lib -- zones::oracle --nocapture`.
+Regenerate with `npx tsx riftbound-rs/crates/rb-engine/tests/board/gen-fixture.ts`
+from the main checkout.
+
+| Run | Pass | Unported | Mismatch |
+|---|---:|---:|---:|
+| Oracle, this branch alone (no `trash.rs`, `replacements.rs`, `showdown.rs`) | 17,790 | 583 | 0 |
+| Oracle, main at 99574c7 with these six files laid over it, in a scratch copy | 18,373 | 0 | 0 |
+| `states`, both of the above | 2,643 | 0 | 0 |
+| `golden`, this branch alone (stops at `withMightSeen` and `legalActions`) | 0 | 3,360 | 0 |
+| `golden`, main at 99574c7 with these six files | 2,016 | 1,344 | 0 |
+
+In the last row no scenario stops in a board file. The first stops are all
+effect ops (`seq` 530, `burnOutPoint` 89, `attachSelf` 83, and so on). `traces`
+was not run.
+
+**Mutation check.** 27 bugs were injected one at a time into the scratch copy
+(key order, wrong defaults, dropped events, wrong controller, and so on). The
+first run missed six, and those exposed real gaps: no state had three Facedown
+Zones, a successful hide beside a first card, an opposing capacity ability,
+Endless Riches on the board, a token for [Show Off], or a gear entering with a
+carried [Quick-Draw]. After adding those states, all 27 are caught. The
+scratch copies were `scratchpad/board-a7e7/`; nothing in them was committed.
+
+**Speed, for A7.** `multiplayer` and `playthrough` are slow now that actions get
+past the first step: 362 s for 65 scenarios and 601 s for 264 when run alone. The
+whole `golden` run took about 10 minutes, against 71 s before ops part 1. A
+time limit under that makes the harness look stuck. I did not profile it. The
+layers computing without a memo are the likely cost, but that is a guess.
+
+Suspected TypeScript bugs: `port/MISMATCHES.md`, 2026-10-30 (board port). One
+reads the stored controller for Endless Riches' trash permission, and one leaves
+`reductionsSeen` behind in `forgetObjects` (not reproduced).
