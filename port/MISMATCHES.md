@@ -268,3 +268,29 @@ behaviour as it is). The same family as the layers entry above.
   (`permanentKilled`, `leftBoard`), if a person agrees. A condition such as
   "when another friendly unit dies" needs a ruling for units dying together.
   Ported as written.
+
+### 2026-10-30, ops-3 port: effects that drop the pause of a step they run
+
+- **Where.** `abilities.ts` `dealXAt` (9924-9928, Bullet Time), `fateRune` (9517-9521, Twisted Fate, Gambler),
+  `moveChosenHome`, `moveChosenTo`, `pairBonus`, the `ready` steps of `soldiersPerEquipment`, `revealTopDrawIf`'s
+  `otherwise.then` (8270-8271), `banishTrashChosen`'s `then` (8763-8764), `addXEnergy`. Each keeps the `state` and
+  `events` of the `execute` it runs and ignores `pause`.
+- **What happens.** A step that stops to ask loses its question, and whatever it was about to do with the answer.
+  `dealDamage` is the one step here that can pause today: `dealAfterReplacement` asks `orderDamage` when two damage
+  replacements land on one unit (R372). Under Bullet Time, or Twisted Fate's fury result, that unit then takes no
+  damage and nobody is asked. The other steps listed do not pause with the current card data (Gust Monk's `then` is
+  `grantKeywordFor`, Pakaa Protector's is `onSource`).
+- **What the rules say.** R372: the controller of the object being acted on determines the order.
+- **Not shown.** This comes from reading the code. I did not check whether a golden scenario has two damage replacements under
+  these effects, and I did not build a board for it. `eachInTurn` and `seq` show the fold that carries a pause on.
+- **Ported as written.**
+
+### 2026-10-30, ops-3 port: `playRevealedHere` banishes a non-unit without checking it is still in the deck
+
+- **Where.** `abilities.ts:8593-8606`. The unit path checks `player.mainDeck.includes(picked)` (8625), and
+  `banishRevealedToPlay` checks it for every card (8109). The non-unit path does not.
+- **What happens.** A revealed spell or gear that left the Main Deck while the question was open is added to
+  `banished` anyway, so it is in two zones, and the `playFromBanishment` modifier is granted for it.
+- **How it could arise.** The prompt has `mayFund: true` (R444.2.c), so resource abilities can run between the reveal
+  and the answer. I found no such ability that moves a card out of the Main Deck, so this may not be reachable.
+- **Not shown.** Reading only. Rek'Sai, Swarm Queen is the only card with this effect. Ported as written.

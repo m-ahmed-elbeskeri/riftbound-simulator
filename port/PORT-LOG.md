@@ -22,7 +22,7 @@ Cargo target directory).
 | play | 2 | `legal.ts`, `replacements.ts`, `chain.ts`, `play.ts`, `deck.ts`, `concede.ts`, `match.ts`, `modes-of-play.ts` | `legal.rs`, `replacements.rs`, `chain.rs`, `play.rs`, `deck.rs`, `concede.rs`, `match.rs`, `modes_of_play.rs` | 3,243 | ported. This branch alone: golden 1 pass / 3,359 unported / 0 mismatch, traces 0 / 30 / 0, states 2,643 / 0 / 0. Oracle: 0 mismatch (see `## play`) |
 | ops-1 | 3 | `abilities.ts` `executeEffect` cases, lines 3603-5710 | `abilities_ops_1.rs` | 2,108 | |
 | ops-2 | 3 | lines 5711-7816 | `abilities_ops_2.rs` | 2,106 | |
-| ops-3 | 3 | lines 7817-9931 | `abilities_ops_3.rs` | 2,115 | |
+| ops-3 | 3 | lines 7817-9931 | `abilities_ops_3.rs` | 2,115 | ported. Oracle on this branch 551 pass / 185 unported / 0 mismatch; golden 106 / 3,254 / 0, states 2,643 / 0 / 0 (see `## ops-3`) |
 | ops-4 | 3 | lines 9932-12004 | `abilities_ops_4.rs` | 2,073 | |
 
 `abilities_effects.rs` (the op dispatcher), `lib.rs`, `prelude.rs` and the
@@ -740,3 +740,69 @@ branches used for the runs above are deleted, and nothing from them was kept.
 
 One suspected TypeScript bug is in `port/MISMATCHES.md`: a dead unit's ordinary
 triggers still watch the other events of its batch. Ported as written.
+
+## ops-3
+
+All 83 functions of `abilities_ops_3.rs` (the `executeEffect` cases on
+`abilities.ts` lines 7817-9931) are ported, in source order, with no `todo!()`
+left and no warnings in the file. No signature changed.
+
+**Harness, this branch alone** (profiles `ops3`, `ops3-rel`; based on `60b74eb`):
+states 2,643 / 0 / 0; golden 106 pass / 3,254 unported / 0 mismatch. Golden does
+not reach these ops until the board part lands (`playZonesFor` 1,712,
+`sweepFacedown` 619, `everyFacedown` 496 stop most scenarios first).
+
+**Oracle.** `tests/ops3/`: `gen-fixture.ts` wraps `executeEffect` in a temporary
+copy of the engine, replays all 3,360 golden scenarios, and keeps the smallest
+boards per op and feature (shape of the outcome, options on the effect, kind of
+answer). `synthetic.ts` adds hand-made calls on one small board, for the branches
+the scenarios leave out; their answers are still the TypeScript's, but the boards
+were not played to. `oracle.rs`, a test module of `abilities_ops_3.rs`, calls
+`execute_effect` and compares state, events and pause as JSON text, key order
+included. The fixture is 1.2 MB: 736 cases, 311 recorded and 425 synthetic.
+
+Run it with `cargo test -p rb-engine --lib --config 'profile.ops3.inherits="dev"' --profile ops3 -- abilities_ops_3::oracle --nocapture`.
+Regenerate with `tsx <gen-fixture.ts> --golden <main checkout>/port/golden --engine engine/src`.
+
+| Run | Pass | Unported | Mismatch |
+|---|---:|---:|---:|
+| This branch alone | 551 | 185 | 0 |
+| Scratch merge (below) | 730 | 6 | 0 |
+
+- The scratch merge is this branch plus other parts' in-progress files as of about
+  09:00: ops-1, ops-2 and the board part from their worktrees, and throwaway
+  stand-ins for ops-4's `seq` and `onSource`. Nothing from it is committed. Its 6
+  unported cases stop at `eachUnitHere` (5) and `takeControlOfSpell` (1). **Rerun
+  the oracle after merging**: on this branch alone, most cases that run a nested
+  effect are unported.
+- An earlier scratch run showed 7 mismatches, all `contestedBy`. The cause was my
+  synthetic board, which left the field out, so TypeScript read `undefined !== null`
+  as already contested. Fixed in `synthetic.ts`; not an engine difference.
+- A mutation check injected 10 bugs together into a scratch copy: 33 mismatches, in
+  11 ops. `dealXAt` carried two of the bugs with one failing case, so those
+  two are not told apart.
+
+**Ops no golden scenario reaches:** `playSourceFromDeck` and `payAnyPower`. Both
+have synthetic cases only. `payAnyPower` passes on this branch. Of
+`playSourceFromDeck`, the path that enters the board stops at `enterBoard` here and
+passes only in the scratch merge.
+
+**Identity checks.** None of these cases compares objects with `===`. `loseControl`
+compares list lengths, as the TypeScript does.
+
+**JavaScript semantics kept by hand:**
+
+- `Number(answer)` in `addXEnergy` and `dealXAt`: `js_number` is a private copy of
+  the one in `actions.rs`, which I could not make `pub(crate)` from this part. The
+  coordinator may want one shared copy. `condition_context` is copied the same way.
+- `list.slice(0, n)` with a negative `n` counts from the end (`js_take`), for
+  `revealBanishPlay` and `revealPlayUnitHere`'s `count`, `keepChosenNext`'s `keep`.
+
+**Ported as is, though odd:**
+
+- `playAllBanishedWithSource` always writes `banishedWith`, so a state without one
+  gains `{}`. The hash can see this.
+- `spendChosenBuffs` leaves `extraBuffs: 0` on a unit once its last extra buff goes.
+- Several ops ignore the `pause` of a step they run (`port/MISMATCHES.md`).
+
+Two suspected TypeScript bugs are in `port/MISMATCHES.md`, 2026-10-30 (ops-3 port).
