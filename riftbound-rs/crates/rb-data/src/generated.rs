@@ -4715,6 +4715,15 @@ pub enum Effect {
         player: PlayerId,
         legal: Vec<String>,
     },
+    ///  A deal of Dancing Grenade's that stopped to ask (R372): `resumed`, and then whether it hit.
+    #[serde(rename = "grenadeDealt")]
+    GrenadeDealt {
+        resumed: Box<Effect>,
+        #[serde(rename = "targetId")]
+        target_id: String,
+        amount: i64,
+        player: PlayerId,
+    },
     /// Albus Ferros — "spend any number of buffs. For each buff spent, `each`."
     /// R701–705: a buff is spent by removing it, so the friendly buffed units are
     /// offered, any number of them (R355.8 includes none), and `each` runs once
@@ -12048,8 +12057,8 @@ pub struct AssignDamageResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: AssignDamageResultIterator11,
-    #[serde(rename = "__@toStringTag@4674")]
-    pub ___to_string_tag_4674: String,
+    #[serde(rename = "__@toStringTag@4688")]
+    pub ___to_string_tag_4688: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12210,8 +12219,8 @@ pub struct PayersNamedResult {
     /// Iterates over values in the set.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: PayersNamedResultIterator11,
-    #[serde(rename = "__@toStringTag@4674")]
-    pub ___to_string_tag_4674: String,
+    #[serde(rename = "__@toStringTag@4688")]
+    pub ___to_string_tag_4688: String,
 }
 
 /// Appends a new element with a specified value to the end of the Set.
@@ -12575,8 +12584,8 @@ pub struct SharedMemoResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: SharedMemoResultIterator11,
-    #[serde(rename = "__@toStringTag@4674")]
-    pub ___to_string_tag_4674: String,
+    #[serde(rename = "__@toStringTag@4688")]
+    pub ___to_string_tag_4688: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12760,8 +12769,8 @@ pub struct UnitsAtByControllerResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: UnitsAtByControllerResultIterator11,
-    #[serde(rename = "__@toStringTag@4674")]
-    pub ___to_string_tag_4674: String,
+    #[serde(rename = "__@toStringTag@4688")]
+    pub ___to_string_tag_4688: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

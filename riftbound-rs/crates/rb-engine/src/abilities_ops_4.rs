@@ -2563,25 +2563,40 @@ pub fn op_dancing_grenade(state: &GameState, effect: &Effect, context: &EffectCo
     }
     // "Its controller" — read before the damage, which may kill it.
     let unit_controller = controller_of(state, target_id);
-    // "…for each time this spell has dealt damage this turn", kept on the
-    // turn's own tally so it lapses with the turn (R317.2.c).
-    let tally = format!("grenadeHits:{}", context.source_id);
-    let hits = state.triggered_this_turn.get(&tally).copied().unwrap_or(0);
+    let hits = state.triggered_this_turn.get(&grenade_tally(context)).copied().unwrap_or(0);
     let total = *amount + if again.is_some() { hits } else { 0 };
     let dealt = execute(state, &deal_damage(total, *target_index), context);
-    let hit = dealt.pause.is_some()
-        || dealt.events.iter().any(|e| matches!(e, GameEvent::DamageDealt { card_id, amount, .. } if card_id == target_id && *amount > 0));
+    grenade_hit(dealt, context, target_id, *amount, unit_controller)
+}
+
+/// `case "grenadeDealt"`: a deal of Dancing Grenade's that stopped to ask (R372).
+pub fn op_grenade_dealt(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
+    let Effect::GrenadeDealt { resumed, target_id, amount, player } = effect else { unreachable!() };
+    grenade_hit(execute(state, resumed, context), &without_answer(context), target_id, *amount, *player)
+}
+
+/// "…for each time this spell has dealt damage this turn", kept on the turn's
+/// own tally so it lapses with the turn (R317.2.c).
+fn grenade_tally(context: &EffectContext) -> String {
+    format!("grenadeHits:{}", context.source_id)
+}
+
+/// Dancing Grenade, after its deal: the hit is counted, and the replay offered
+/// to the unit's controller. A deal that stopped to ask (R372) has done neither
+/// yet: replacements may still bring it to 0, which R438.4 says was never dealt.
+fn grenade_hit(dealt: EffectOutcome, context: &EffectContext, target_id: &str, amount: i64, player: PlayerId) -> EffectOutcome {
+    if let Some(mut pause) = dealt.pause {
+        pause.resume = Effect::GrenadeDealt { resumed: Box::new(pause.resume), target_id: target_id.to_owned(), amount, player };
+        return EffectOutcome { state: dealt.state, events: dealt.events, pause: Some(pause) };
+    }
+    let tally = grenade_tally(context);
+    let hit = dealt.events.iter().any(|e| matches!(e, GameEvent::DamageDealt { card_id, amount, .. } if card_id == target_id && *amount > 0));
     let mut tallied = dealt.state;
     if hit {
+        let hits = tallied.triggered_this_turn.get(&tally).copied().unwrap_or(0);
         tallied.triggered_this_turn.insert(tally, hits + 1);
     }
-    let offer = Effect::GrenadeAgain { amount: *amount, player: unit_controller, legal: Vec::new() };
-    if let Some(mut pause) = dealt.pause {
-        let resume = pause.resume.clone();
-        pause.resume = Effect::Seq { steps: vec![resume, offer] };
-        return EffectOutcome { state: tallied, events: dealt.events, pause: Some(pause) };
-    }
-    let mut offered = execute(&tallied, &offer, context);
+    let mut offered = execute(&tallied, &Effect::GrenadeAgain { amount, player, legal: Vec::new() }, context);
     let mut events = dealt.events;
     events.append(&mut offered.events);
     offered.events = events;

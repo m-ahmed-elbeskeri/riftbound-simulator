@@ -2195,6 +2195,8 @@ export type Effect =
   | { op: "dancingGrenade"; amount: number; targetIndex: number; again?: true }
   /** Its answer: `player` named a unit to replay it at, or declined. */
   | { op: "grenadeAgain"; amount: number; player: PlayerId; legal: CardId[] }
+  /** A deal of Dancing Grenade's that stopped to ask (R372): `resumed`, and then whether it hit. */
+  | { op: "grenadeDealt"; resumed: Effect; targetId: CardId; amount: number; player: PlayerId }
   /** The resumed half of `eachOpponentChooses`: `chooser` has answered. */
   /**
    * Albus Ferros — "spend any number of buffs. For each buff spent, `each`."
@@ -3551,6 +3553,32 @@ function eachInTurn(
   }
 
   return { state: current, events };
+}
+
+/**
+ * "…for each time this spell has dealt damage this turn", kept on the turn's
+ * own tally so it lapses with the turn (R317.2.c).
+ */
+function grenadeTally(context: EffectContext): string {
+  return `grenadeHits:${context.sourceId}`;
+}
+
+/**
+ * Dancing Grenade, after its deal: the hit is counted, and the replay offered
+ * to the unit's controller. A deal that stopped to ask (R372) has done neither
+ * yet: replacements may still bring it to 0, which R438.4 says was never dealt.
+ */
+function grenadeHit(dealt: EffectOutcome, context: EffectContext, targetId: CardId, amount: number, player: PlayerId): EffectOutcome {
+  if (dealt.pause !== undefined) {
+    return { ...dealt, pause: { ...dealt.pause, resume: { op: "grenadeDealt", resumed: dealt.pause.resume, targetId, amount, player } } };
+  }
+  const tally = grenadeTally(context);
+  const hit = dealt.events.some((e) => e.type === "damageDealt" && e.cardId === targetId && e.amount > 0);
+  const tallied: GameState = hit
+    ? { ...dealt.state, triggeredThisTurn: { ...dealt.state.triggeredThisTurn, [tally]: (dealt.state.triggeredThisTurn[tally] ?? 0) + 1 } }
+    : dealt.state;
+  const offered = execute(tallied, { op: "grenadeAgain", amount, player, legal: [] }, context);
+  return { ...offered, events: [...dealt.events, ...offered.events] };
 }
 
 /**
@@ -11777,28 +11805,15 @@ function executeEffect(
       if (targetId === undefined || state.permanents[targetId] === undefined) return { state, events: [] };
       // "Its controller" — read before the damage, which may kill it.
       const unitController = controllerOf(state, targetId);
-      // "…for each time this spell has dealt damage this turn", kept on the
-      // turn's own tally so it lapses with the turn (R317.2.c).
-      const tally = `grenadeHits:${context.sourceId}`;
-      const hits = state.triggeredThisTurn[tally] ?? 0;
+      const hits = state.triggeredThisTurn[grenadeTally(context)] ?? 0;
       const amount = effect.amount + (effect.again === true ? hits : 0);
       const dealt = execute(state, { op: "dealDamage", amount, targetIndex: effect.targetIndex }, context);
-      const hit =
-        dealt.pause !== undefined ||
-        dealt.events.some((e) => e.type === "damageDealt" && e.cardId === targetId && e.amount > 0);
-      const tallied: GameState = hit
-        ? { ...dealt.state, triggeredThisTurn: { ...dealt.state.triggeredThisTurn, [tally]: hits + 1 } }
-        : dealt.state;
-      const offer: Effect = { op: "grenadeAgain", amount: effect.amount, player: unitController, legal: [] };
-      if (dealt.pause !== undefined) {
-        return {
-          state: tallied,
-          events: dealt.events,
-          pause: { ...dealt.pause, resume: { op: "seq", steps: [dealt.pause.resume, offer] } },
-        };
-      }
-      const offered = execute(tallied, offer, context);
-      return { ...offered, events: [...dealt.events, ...offered.events] };
+      return grenadeHit(dealt, context, targetId, effect.amount, unitController);
+    }
+
+    case "grenadeDealt": {
+      const { answer: _used, ...clean } = context;
+      return grenadeHit(execute(state, effect.resumed, context), clean, effect.targetId, effect.amount, effect.player);
     }
 
     case "grenadeAgain": {

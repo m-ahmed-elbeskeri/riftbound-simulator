@@ -284,6 +284,7 @@ pub fn execute_effect(state: &GameState, effect: &Effect, context: &EffectContex
         Effect::DetachOneFrom { .. } => crate::abilities_ops_4::op_detach_one_from(state, effect, context),
         Effect::DancingGrenade { .. } => crate::abilities_ops_4::op_dancing_grenade(state, effect, context),
         Effect::GrenadeAgain { .. } => crate::abilities_ops_4::op_grenade_again(state, effect, context),
+        Effect::GrenadeDealt { .. } => crate::abilities_ops_4::op_grenade_dealt(state, effect, context),
         Effect::RunSteps { steps } => crate::abilities::run_steps(state, steps),
         Effect::Seq { .. } => crate::abilities_ops_4::op_seq(state, effect, context),
         Effect::PutFromHandOnDeck { .. } => crate::abilities_ops_4::op_put_from_hand_on_deck(state, effect, context),

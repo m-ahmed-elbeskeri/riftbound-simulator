@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { applyAction } from "../src/actions.js";
 import type { Action } from "../src/actions.js";
+import { NO_TARGET } from "../src/decisions.js";
 import type { GameEvent } from "../src/events.js";
 import { legalActions } from "../src/legal.js";
 import type { CardId, CardInstance, GameState, Location, PlayerId } from "../src/state.js";
@@ -15,7 +16,8 @@ import { sorakaWanderer } from "../src/decks/order-sfd.js";
 import { bulletTime, twistedFateGambler } from "../src/decks/chaos-ogn.js";
 import { dealDamage } from "../src/builders.js";
 import { firestorm } from "../src/decks/fury-ogn.js";
-import { lotusTrap } from "../src/decks/fury-unl.js";
+import { dancingGrenade, lotusTrap } from "../src/decks/fury-unl.js";
+import { counterStrike } from "../src/decks/calm-sfd.js";
 import type { Effect } from "../src/abilities.js";
 import { makeState, pool, runeCard, unit } from "./fixtures.js";
 
@@ -255,5 +257,47 @@ describe("a step that stops to ask keeps its question (R372)", () => {
     const banished = settle(play(revealed, "banish", "p1", { targets: ["theirs"] }), noting(log, naming("old"))).state;
     expect(log.length).toBe(2);
     expect(banished.permanents.theirs?.damage).toBe(16);
+  });
+});
+
+describe("Dancing Grenade counts a hit once the damage is known", () => {
+  const TALLY = "grenadeHits:dg";
+  it("a paused deal that the replacements bring to 0 is no hit", () => {
+    // A Lotus Trap and a Counter Strike on one unit: R372 asks, and in either
+    // order the damage is prevented (R438.4: not dealt at all).
+    const base = makeState({
+      p1: { hand: ["trap", "strike", "dg"], runePool: RICH, mainDeck: ["d1"] },
+      cards: [as(lotusTrap, "trap"), as(counterStrike, "strike"), as(dancingGrenade, "dg"), unit("theirs", { might: 9 }), unit("d1")],
+      permanents: [{ cardId: "theirs", controller: "p2" }],
+    });
+    const one = settle(play(base, "trap", "p1", { targets: ["theirs"] })).state;
+    const two = settle(play(one, "strike", "p1", { targets: ["theirs"] })).state;
+    const log: { player: PlayerId; subject: CardId }[] = [];
+    const done = settle(play(two, "dg", "p1", { targets: ["theirs"] }), noting(log)).state;
+    expect(log).toEqual([{ player: "p2", subject: "theirs" }]);
+    expect(done.permanents.theirs?.damage).toBe(0);
+    expect(done.triggeredThisTurn[TALLY]).toBeUndefined();
+  });
+
+  it("a paused deal that lands is a hit, and the offer still comes", () => {
+    // p2 can pay [A] for the replay; a hit makes it deal 1 more.
+    const base = makeState({
+      p1: { hand: ["trap1", "trap2", "dg"], runePool: RICH, mainDeck: ["d1"] },
+      p2: { runePool: pool({ universalPower: 1 }) },
+      cards: [as(lotusTrap, "trap1"), as(lotusTrap, "trap2"), as(dancingGrenade, "dg"), unit("theirs", { might: 99 }), unit("mine", { might: 99 }), unit("d1")],
+      permanents: [{ cardId: "theirs", controller: "p2" }, { cardId: "mine" }],
+    });
+    const one = settle(play(base, "trap1", "p1", { targets: ["theirs"] })).state;
+    const two = settle(play(one, "trap2", "p1", { targets: ["theirs"] })).state;
+    const log: { player: PlayerId; subject: CardId }[] = [];
+    const done = settle(
+      play(two, "dg", "p1", { targets: ["theirs"] }),
+      // p1 is offered the replay in turn, and declines it.
+      noting(log, (options, s) => (s.pending?.prompt.kind === "chooseFromRevealed" ? naming(s.pending.player === "p2" ? "mine" : NO_TARGET)(options) : undefined)),
+    ).state;
+    expect(log).toEqual([{ player: "p2", subject: "theirs" }]);
+    expect(done.permanents.theirs?.damage).toBe(8);
+    expect(done.permanents.mine?.damage).toBe(3);
+    expect(done.triggeredThisTurn[TALLY]).toBe(2);
   });
 });
