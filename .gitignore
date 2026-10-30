@@ -23,3 +23,5 @@ arena-out/
 port/golden/*.jsonl
 # Rust build output.
 riftbound-rs/target/
+# Traces recorded for the Rust parity tests (port/CORE.md): regenerated in one command.
+port/traces/

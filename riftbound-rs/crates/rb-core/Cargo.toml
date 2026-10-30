@@ -1,0 +1,10 @@
+[package]
+name = "rb-core"
+version = "0.1.0"
+description = "What every Rust engine crate shares with the referee: canonical JSON, the FNV-1a hash, and the simulator's RNG, bit for bit as in TypeScript"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true

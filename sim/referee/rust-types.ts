@@ -24,11 +24,15 @@
  * `sim/cli/gen-rust-types.ts` writes the file; `sim/port-data.test.ts` fails
  * when the committed file is out of date.
  */
+import { readdirSync } from "node:fs";
 import ts from "typescript";
 
 export const RUST_TYPES_FILE = "riftbound-rs/crates/rb-data/src/generated.rs";
-const ENTRY_FILE = "engine/src/state.ts";
-const ENTRIES = ["CardInstance"];
+const ENGINE_DIR = "engine/src";
+/** Files in engine/src that are not rules: text and views for the UI. */
+const NOT_RULES = new Set(["view.ts", "event-text.ts"]);
+/** Exported types with no JSON shape (they hold functions); listed with why. */
+const SKIP_TYPES = new Set<string>([]);
 /** Discriminant keys, most likely first. */
 const TAG_KEYS = ["op", "kind", "type", "on", "target", "layer", "mode", "scope", "what", "when", "is"];
 const RUST_KEYWORDS = new Set(
@@ -65,7 +69,7 @@ type Def =
 
 const defs = new Map<string, Def>();
 const nameOfType = new Map<number, string>();
-const RESERVED = ["True", "IndexMap", "Option", "Vec", "Box", "String"];
+const RESERVED = ["True", "False", "IndexMap", "Option", "Vec", "Box", "String"];
 const used = new Set<string>(RESERVED);
 const problems: string[] = [];
 
@@ -177,6 +181,7 @@ function rust(t: ts.Type, hint: string): RType {
   if (f & ts.TypeFlags.Number || f & ts.TypeFlags.NumberLiteral) return { k: "prim", s: "i64" };
   if (f & ts.TypeFlags.Boolean) return { k: "prim", s: "bool" };
   if (isTrue(one)) return { k: "prim", s: "True" };
+  if (isFalse(one)) return { k: "prim", s: "False" };
   if (f & ts.TypeFlags.StringLiteral) return union([one], one, hint);
   if (f & ts.TypeFlags.Any || f & ts.TypeFlags.Unknown) {
     problems.push(`${hint}: any/unknown`);
@@ -186,6 +191,7 @@ function rust(t: ts.Type, hint: string): RType {
   if (checker.isTupleType(one)) {
     return { k: "tuple", items: checker.getTypeArguments(one as ts.TypeReference).map((a, i) => rust(a, `${hint}${i}`)) };
   }
+  if (f & ts.TypeFlags.Intersection) return structDef(one, hint);
   if (f & ts.TypeFlags.Object) {
     if (isRecordLike(one)) {
       const props = checker.getPropertiesOfType(one);
@@ -268,7 +274,7 @@ function union(ms: ts.Type[], whole: ts.Type, hint: string): RType {
   if (!fresh) return { k: "ref", name };
   const doc = symbolDoc(whole.aliasSymbol);
   const lits = ms.filter((m) => m.isStringLiteral()) as ts.StringLiteralType[];
-  const allObjs = ms.filter((m) => m.flags & ts.TypeFlags.Object && !checker.isArrayType(m) && !checker.isTupleType(m) && !isRecordLike(m));
+  const allObjs = ms.filter((m) => (m.flags & ts.TypeFlags.Object || m.flags & ts.TypeFlags.Intersection) && !checker.isArrayType(m) && !checker.isTupleType(m) && !isRecordLike(m));
   const rest = ms.filter((m) => !lits.includes(m as ts.StringLiteralType) && !allObjs.includes(m));
   const objs = dedupe(allObjs);
 
@@ -452,7 +458,11 @@ function defOut(d: Def): string {
  * Throws if any reachable type has no Rust shape (a function, `any`, ...).
  */
 export function generateRustTypes(): { text: string; summary: string; merged: string[] } {
-  const program = ts.createProgram([ENTRY_FILE], {
+  const files = readdirSync(ENGINE_DIR)
+    .filter((f) => f.endsWith(".ts") && !NOT_RULES.has(f))
+    .sort()
+    .map((f) => `${ENGINE_DIR}/${f}`);
+  const program = ts.createProgram(files, {
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.NodeNext,
     moduleResolution: ts.ModuleResolutionKind.NodeNext,
@@ -469,17 +479,34 @@ export function generateRustTypes(): { text: string; summary: string; merged: st
   problems.length = 0;
   duplicates.clear();
 
-  const sf = program.getSourceFile(ENTRY_FILE);
-  if (sf === undefined) throw new Error(`cannot read ${ENTRY_FILE}`);
-  const moduleSym = checker.getSymbolAtLocation(sf)!;
-  for (const entry of ENTRIES) {
-    const sym = checker.getExportsOfModule(moduleSym).find((s) => s.name === entry);
-    if (sym === undefined) throw new Error(`${entry} is not exported from ${ENTRY_FILE}`);
-    rust(checker.getDeclaredTypeOfSymbol(sym), entry);
+  // `CardInstance` first, so the card types keep the names they were given
+  // when it was the only entry; then every other exported, non-generic type
+  // alias or interface of the rules modules, file by file.
+  const entries: { file: string; sym: ts.Symbol }[] = [];
+  for (const file of files) {
+    const sf = program.getSourceFile(file);
+    if (sf === undefined) throw new Error(`cannot read ${file}`);
+    const moduleSym = checker.getSymbolAtLocation(sf);
+    if (moduleSym === undefined) continue;
+    for (const sym of checker.getExportsOfModule(moduleSym)) {
+      if ((sym.flags & (ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Interface)) === 0) continue;
+      const decl = sym.declarations?.[0];
+      if (decl === undefined || decl.getSourceFile() !== sf) continue; // a re-export
+      if ((ts.isTypeAliasDeclaration(decl) || ts.isInterfaceDeclaration(decl)) && (decl.typeParameters?.length ?? 0) > 0) continue;
+      if (SKIP_TYPES.has(sym.name)) continue;
+      entries.push({ file, sym });
+    }
+  }
+  entries.sort((a, b) => (a.sym.name === "CardInstance" ? -1 : b.sym.name === "CardInstance" ? 1 : 0));
+  for (const { file, sym } of entries) {
+    const before = problems.length;
+    rust(checker.getDeclaredTypeOfSymbol(sym), sym.name);
+    for (let i = before; i < problems.length; i += 1) problems[i] = `${file.replace(`${ENGINE_DIR}/`, "")} ${sym.name}: ${problems[i]}`;
   }
   if (problems.length > 0) throw new Error(`${problems.length} types have no Rust shape:\n  ${problems.join("\n  ")}`);
 
-  const header = `// @generated by sim/cli/gen-rust-types.ts from engine/src (entry: ${ENTRIES.join(", ")}).
+  const header = `// @generated by sim/cli/gen-rust-types.ts from engine/src: every exported
+// non-generic type of the rules modules (${entries.length} entries, CardInstance first).
 // Do not edit by hand: change the TypeScript types and run
 //   npx tsx sim/cli/gen-rust-types.ts
 #![allow(clippy::large_enum_variant, clippy::enum_variant_names)]
@@ -487,7 +514,7 @@ export function generateRustTypes(): { text: string; summary: string; merged: st
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 
-use crate::support::True;
+use crate::support::{False, True};
 `;
   const body = [...defs.values()].map(defOut).join("\n");
   const count = (k: Def["kind"]) => [...defs.values()].filter((d) => d.kind === k).length;
