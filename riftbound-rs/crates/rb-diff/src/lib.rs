@@ -3,6 +3,7 @@
 //! first place they part. The TypeScript is the oracle: a mismatch means the
 //! Rust is wrong unless a person decides otherwise (`port/MISMATCHES.md`).
 
+pub mod cli;
 pub mod golden;
 pub mod legal;
 pub mod summary;

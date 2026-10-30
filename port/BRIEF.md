@@ -36,10 +36,13 @@ wrong, unless a person decides the TypeScript is.
 - **The harness** (`rb-diff`), from `riftbound-rs/`:
 
   ```
-  cargo run --release -p rb-diff -- states  --dir <repo>/port/golden   # state hashes: summary + layers only
-  cargo run --release -p rb-diff -- golden  --dir <repo>/port/golden   # 3,360 scenarios from the engine tests
-  cargo run --release -p rb-diff -- traces  --dir <repo>/port/traces   # 30 whole games
+  RB_DIFF_ARGS="states --dir <repo>/port/golden" cargo test --release -p rb-diff --test harness -- --ignored --nocapture   # state hashes: summary + layers
+  RB_DIFF_ARGS="golden --dir <repo>/port/golden" ...                                                                    # 3,360 scenarios from the engine tests
+  RB_DIFF_ARGS="traces --dir <repo>/port/traces" ...                                                                    # 30 whole games
   ```
+
+  (Run it as a test, as above, not with `cargo run`: see port/PORT-LOG.md,
+  "Building on this PC". Set the target directory and job count given there.)
 
   Each prints pass / unported / mismatch, by port-order module, which stubs
   stop the most scenarios, and the first mismatches with a summary diff

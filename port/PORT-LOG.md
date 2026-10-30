@@ -31,14 +31,27 @@ Cargo files belong to the coordinator.
 ## Building on this PC
 
 Share one target directory and keep jobs low, so four agents do not compile
-at once and run the machine out of memory:
+at once and run the machine out of memory (Cargo's lock on the directory
+makes builds take turns):
 
 ```
-CARGO_TARGET_DIR=C:/Users/A/Downloads/riftbound-simulator/riftbound-rs/target-shared CARGO_BUILD_JOBS=4 cargo build -p rb-engine
+export CARGO_TARGET_DIR=C:/Users/A/Downloads/riftbound-simulator/riftbound-rs/target-shared CARGO_BUILD_JOBS=4
+cargo build -p rb-engine
 ```
 
 (PowerShell: `$env:CARGO_TARGET_DIR = "..."; $env:CARGO_BUILD_JOBS = "4"`.)
-Cargo holds a lock on the target directory, so builds take turns.
+
+**Run the harness as a test, never with `cargo run`:** in a shared target
+directory every checkout writes the same `release/rb-diff.exe`, so
+`cargo run -p rb-diff` can run another agent's code. Test binaries carry a
+hash of their own checkout:
+
+```
+RB_DIFF_ARGS="golden --dir C:/Users/A/Downloads/riftbound-simulator/port/golden --show 5"   cargo test --release -p rb-diff --test harness -- --ignored --nocapture
+```
+
+Modes: `states` (recorded states: summary and layers), `golden` (scenarios
+from the engine tests), `traces` (`--dir .../port/traces`, whole games).
 
 ## Decisions and notes
 
