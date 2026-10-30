@@ -3,7 +3,9 @@
 //! the helpers before it) and 12011-12846 (the helpers after it).
 //! `executeEffect` itself is `crate::abilities_effects::execute_effect`, split
 //! by op into `abilities_ops_1..4.rs`; the helpers here are what those ops call.
-#![allow(clippy::too_many_arguments)]
+// The `pub(crate)` helpers' callers are the effect ops, which other parts port
+// (wave 3): until they land, most of this module is unused.
+#![allow(dead_code, clippy::too_many_arguments)]
 
 use indexmap::IndexSet;
 use serde::de::DeserializeOwned;
@@ -1576,3 +1578,10 @@ pub(crate) fn pay_any_power(state: &GameState, player_id: &PlayerId, amount: i64
         events: gone.iter().map(|card_id| GameEvent::RuneRecycled { player_id: *player_id, card_id: card_id.clone() }).collect(),
     })
 }
+
+/// Checked against the TypeScript oracle: `tests/abilities_core/` holds the
+/// cases (`fixture.json`, made by `gen-fixture.ts`) and this test module,
+/// kept there beside its data.
+#[cfg(test)]
+#[path = "../tests/abilities_core/oracle.rs"]
+mod oracle;
