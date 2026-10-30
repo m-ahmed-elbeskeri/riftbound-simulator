@@ -259,7 +259,7 @@ const gaps: Kept[] = [];
   // Shady Spectacles asks for its copy as it attaches. Plenty in the pool, so the question is the only pause.
   const spectacles = (JSON.parse(readFileSync(cardsFile, "utf8")).cards as Json[]).find((card) => card.id === "shady-spectacles");
   const specId = spectacles.id;
-  const rich0 = { ...state, cards: { ...state.cards, [specId]: spectacles }, players: { ...state.players, [p]: { ...seat, runePool: { buckets: [{ energy: 9, power: {}, universalPower: 9 }] } } } };
+  const rich0 = { ...state, cards: { ...state.cards, [specId]: spectacles }, players: { ...state.players, [p]: { ...seat, runePool: { buckets: [{ restriction: null, energy: 9, power: {}, universalPower: 9 }] } } } };
   const specOnBoard = { ...rich0, permanents: { ...rich0.permanents, [specId]: gearAt(specId) } };
   const specInHand = { ...rich0, players: { ...rich0.players, [p]: { ...rich0.players[p], hand: [...rich0.players[p].hand, specId] } } };
   const ctx = (targets: string[] = [], rest: Json = {}) => ({ controller: p, sourceId: u0, targets, ...rest });

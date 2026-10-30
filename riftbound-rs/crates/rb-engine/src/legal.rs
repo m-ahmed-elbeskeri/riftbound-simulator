@@ -37,7 +37,9 @@ use crate::tasks::MULLIGAN_MAX;
 ///
 /// TypeScript: `engine/src/legal.ts:40` (`legalActions`).
 pub fn legal_actions(state: &GameState, player_id: &PlayerId) -> Vec<Action> {
-    candidates(state, player_id).into_iter().filter(|action| matches!(apply_action(state, action), ActionResult::Ok(_))).collect()
+    let candidates = candidates(state, player_id);
+    let _probing = crate::tasks::Probing::start();
+    candidates.into_iter().filter(|action| matches!(apply_action(state, action), ActionResult::Ok(_))).collect()
 }
 
 /// Every location a permanent could be asked to go to.

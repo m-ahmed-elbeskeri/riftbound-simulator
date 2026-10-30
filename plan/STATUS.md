@@ -5,7 +5,7 @@ Where this file and the plan disagree, this file is the measured one.
 
 ## Phase A: Rust engine
 
-### A3 to A5. The port (started 2026-10-30)
+### A3 to A6. The port (2026-10-30)
 
 **Foundation done** (on main, nothing pushed):
 - **Types for the whole engine**, generated from the TypeScript
@@ -34,9 +34,44 @@ other in cycles, which separate crates cannot; mirroring the files also lets
 a reviewer read the two side by side. `rb-core` holds only what the referee
 shares (hash, RNG).
 
-**Waves:** wave 1 (layers with conditions, actions, abilities core, costs)
-running since 2026-10-30 in four worktrees. This PC has 7.7 GB of RAM, so
-four agents at a time with a shared Cargo target directory.
+**The port is complete** (2026-10-30, twelve parts in three waves): no
+`todo!()` is left in `rb-engine`, about 36,000 lines of TypeScript. Each part
+also has an oracle test that replays real TypeScript calls (`tests/` in the
+crate: over 20,000 cases, plus 1.15 million for costs when regenerated).
+
+**Parity on everything recorded:**
+
+| Check | Result |
+|---|---|
+| Golden scenarios from the engine tests | 3,360 pass, 0 unported, 0 mismatch |
+| Whole games, every decision's state hash and legal list | 30 pass (4,763 decisions), 0 mismatch |
+| Recorded states, hash with layer-derived values | 2,643 pass, 0 mismatch |
+
+Not yet done from A6: fuzzing random legal decks for every Legend, against
+the TypeScript, at volume.
+
+### A7. Speed (started 2026-10-30)
+
+Same 30 recorded games, one core, nothing hashed (`rb-bench`,
+`sim/cli/bench-replay.ts`):
+
+| Engine | Decisions/s | Note |
+|---|---:|---|
+| TypeScript | 290 | the baseline |
+| Rust, straight port | 9 | every clone deep-copied every card's abilities; no layer memo |
+| + copy-on-write fields (`Shared<T>`) | 196 | |
+| + layer memo keyed by field identity | 265 | key wider than TypeScript's, so a hit equals computing afresh |
+| + legality probe (`tasks::Probing`) | 468 | `legal_actions` skips the task queue, which never decides acceptance |
+
+Each step is rechecked against the recordings. The plan's target is 1,000
+random games/s per core; today's 468 decisions/s is about 3 games/s. Cost is
+now spread across deep clones of effects and abilities, string ids, and
+`compute_characteristics`. Direct legal-move generation (A3's design) is still
+open: `legal_actions` tries 76 candidates per decision.
+
+Build notes for this low-memory PC are in `port/PORT-LOG.md`. Suspected
+TypeScript bugs found while porting are in `port/MISMATCHES.md` (24 so far);
+the Rust copies the TypeScript as written until a person decides.
 
 ### A2. Cards as data (2026-10-30)
 

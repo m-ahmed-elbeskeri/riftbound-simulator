@@ -663,6 +663,9 @@ fn add_to_chain(current: &mut GameState, events: &mut Vec<GameEvent>, triggered:
 ///
 /// TypeScript: `engine/src/tasks.ts:751` (`runTasks`).
 pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progress {
+    if PROBING.with(std::cell::Cell::get) {
+        return Progress { state: state.clone(), events: Vec::new() };
+    }
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
     // Events not yet checked for triggers. R383.2.c evaluates a condition once
@@ -930,4 +933,27 @@ pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
         next.triggered_this_turn = tally.into();
     }
     next
+}
+
+thread_local! {
+    static PROBING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// While this lives, `run_tasks` does nothing on this thread: `legal_actions`
+/// asks `apply_action` only whether an action is accepted, and every caller of
+/// `run_tasks` has already decided that by then, so running the queue and
+/// throwing its result away is most of the cost of a legal-move list (plan A7).
+/// `rb-diff` compares every legal list with the TypeScript's, set and order.
+pub(crate) struct Probing(bool);
+
+impl Probing {
+    pub(crate) fn start() -> Self {
+        Probing(PROBING.with(|p| p.replace(true)))
+    }
+}
+
+impl Drop for Probing {
+    fn drop(&mut self) {
+        PROBING.with(|p| p.set(self.0));
+    }
 }
