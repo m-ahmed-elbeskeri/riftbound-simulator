@@ -1079,8 +1079,8 @@ pub fn expire_modifiers(state: &GameState, duration: &Duration) -> GameState {
         return state.clone();
     }
     let mut next = state.clone();
-    next.modifiers = modifiers;
-    next.damage_replacements = replacements;
+    next.modifiers = modifiers.into();
+    next.damage_replacements = replacements.into();
     next
 }
 
@@ -1113,7 +1113,7 @@ pub(crate) fn printed_cost_keywords(card: Option<&CardInstance>) -> Vec<CostKeyw
 
 /// `printOf`, borrowing the card.
 fn print_of_ref<'a>(state: &'a GameState, card_id: &str, seen: Option<&Seen>) -> Option<&'a CardInstance> {
-    state.cards.get(copy_root_of(state, card_id, seen).as_str())
+    state.cards.get(copy_root_of(state, card_id, seen).as_str()).map(|c| &**c)
 }
 
 /// R477.1.b.1.b — the print a copy of `cardId` takes its printed keywords from:
@@ -1221,9 +1221,112 @@ pub(crate) fn seen_key_of(seen: &Seen) -> String {
 ///
 /// TypeScript: `engine/src/layers.ts:1860` (`characteristicsOf`).
 pub fn characteristics_of(state: &GameState, card_id: &str, seen: Option<&Seen>) -> Characteristics {
-    match seen {
-        Some(seen) => compute_characteristics(state, card_id, seen),
-        None => compute_characteristics(state, card_id, &Seen::new()),
+    // Inside a copy cycle the answer depends on `seen` (R711 hands back printed
+    // values), and those frames are rare: compute them directly.
+    if let Some(seen) = seen.filter(|seen| !seen.is_empty()) {
+        return compute_characteristics(state, card_id, seen);
+    }
+    if let Some(found) = MEMO.with(|memo| memo.borrow().iter().find(|entry| entry.matches(state)).and_then(|entry| entry.values.get(card_id).cloned())) {
+        return found;
+    }
+    let computed = compute_characteristics(state, card_id, &Seen::new());
+    MEMO.with(|memo| {
+        let mut memo = memo.borrow_mut();
+        let at = match memo.iter().position(|entry| entry.matches(state)) {
+            Some(at) => at,
+            None => {
+                if memo.len() >= MEMO_STATES {
+                    memo.remove(0);
+                }
+                memo.push(MemoEntry::of(state));
+                memo.len() - 1
+            }
+        };
+        memo[at].values.insert(card_id.to_owned(), computed.clone());
+    });
+    computed
+}
+
+/// How many distinct sets of inputs the memo keeps: `legal_actions` tries every
+/// candidate from one state, so most reads land on a handful.
+const MEMO_STATES: usize = 16;
+
+thread_local! {
+    static MEMO: std::cell::RefCell<Vec<MemoEntry>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// `sharedMemo` (`layers.ts:1821`): characteristics shared by every state with
+/// the same inputs. Identity of the copy-on-write fields stands in for the
+/// TypeScript's object identity, and each entry holds them, so an address
+/// cannot be reused while the entry lives. The key is wider than TypeScript's
+/// `INPUTS`: it has every field this code reads, so a hit is always the answer
+/// computing afresh would give, the behaviour checked against the recordings.
+struct MemoEntry {
+    permanents: Shared<IndexMap<String, PermanentState>>,
+    cards: Shared<IndexMap<String, Shared<CardInstance>>>,
+    modifiers: Shared<Vec<Modifier>>,
+    battlefields: Shared<IndexMap<String, BattlefieldState>>,
+    turn_order: Shared<Vec<PlayerId>>,
+    players: Shared<IndexMap<String, PlayerState>>,
+    battlefield_order: Shared<Vec<String>>,
+    triggered_this_turn: Shared<IndexMap<String, i64>>,
+    damage_replacements: Shared<Vec<DamageReplacement>>,
+    played_this_turn: Shared<IndexMap<String, Vec<String>>>,
+    facedown: Shared<IndexMap<String, FacedownCard>>,
+    revealed: Shared<Vec<String>>,
+    turn: TurnState,
+    showdown: Option<ShowdownState>,
+    last_combat_excess: Option<GameStateLastCombatExcess>,
+    facedown_extra: Option<IndexMap<String, Vec<FacedownCard>>>,
+    victory_score_bonus: Option<i64>,
+    mode: ModeId,
+    values: std::collections::HashMap<String, Characteristics>,
+}
+
+impl MemoEntry {
+    fn of(state: &GameState) -> Self {
+        MemoEntry {
+            permanents: state.permanents.clone(),
+            cards: state.cards.clone(),
+            modifiers: state.modifiers.clone(),
+            battlefields: state.battlefields.clone(),
+            turn_order: state.turn_order.clone(),
+            players: state.players.clone(),
+            battlefield_order: state.battlefield_order.clone(),
+            triggered_this_turn: state.triggered_this_turn.clone(),
+            damage_replacements: state.damage_replacements.clone(),
+            played_this_turn: state.played_this_turn.clone(),
+            facedown: state.facedown.clone(),
+            revealed: state.revealed.clone(),
+            turn: state.turn.clone(),
+            showdown: state.showdown.clone(),
+            last_combat_excess: state.last_combat_excess.clone(),
+            facedown_extra: state.facedown_extra.clone(),
+            victory_score_bonus: state.victory_score_bonus,
+            mode: state.mode,
+            values: std::collections::HashMap::new(),
+        }
+    }
+
+    fn matches(&self, state: &GameState) -> bool {
+        Shared::ptr_eq(&self.permanents, &state.permanents)
+            && Shared::ptr_eq(&self.modifiers, &state.modifiers)
+            && Shared::ptr_eq(&self.cards, &state.cards)
+            && Shared::ptr_eq(&self.players, &state.players)
+            && Shared::ptr_eq(&self.battlefields, &state.battlefields)
+            && Shared::ptr_eq(&self.battlefield_order, &state.battlefield_order)
+            && Shared::ptr_eq(&self.turn_order, &state.turn_order)
+            && Shared::ptr_eq(&self.triggered_this_turn, &state.triggered_this_turn)
+            && Shared::ptr_eq(&self.damage_replacements, &state.damage_replacements)
+            && Shared::ptr_eq(&self.played_this_turn, &state.played_this_turn)
+            && Shared::ptr_eq(&self.facedown, &state.facedown)
+            && Shared::ptr_eq(&self.revealed, &state.revealed)
+            && self.turn == state.turn
+            && self.showdown == state.showdown
+            && self.last_combat_excess == state.last_combat_excess
+            && self.facedown_extra == state.facedown_extra
+            && self.victory_score_bonus == state.victory_score_bonus
+            && self.mode == state.mode
     }
 }
 
@@ -1274,7 +1377,7 @@ pub(crate) fn compute_characteristics(state: &GameState, card_id: &str, seen: &S
 
         let mut combined = printed_keywords.clone();
         combined.extend(from_hand.iter().filter(|k| !printed_keywords.contains(k)).copied());
-        let mut cost_keywords = printed_cost_keywords(card);
+        let mut cost_keywords = printed_cost_keywords(card.map(|c| &**c));
         cost_keywords.extend(stored_cost_keywords);
         return Characteristics {
             might: printed_might,
@@ -1338,7 +1441,7 @@ pub(crate) fn compute_characteristics(state: &GameState, card_id: &str, seen: &S
             if might_bonus != 0 {
                 // Gearhead — "Each Equipment attached to me gives double its base
                 // Might bonus": the printed bonus, counted twice.
-                let doubled = card_has_tag(state.cards.get(attached.card_id.as_str()), "Equipment")
+                let doubled = card_has_tag(state.cards.get(attached.card_id.as_str()).map(|c| &**c), "Equipment")
                     && card.abilities.iter().any(|ability| {
                         matches!(ability, Ability::Passive { modification, .. } if matches!(**modification, Modification::DoubleEquipmentBonus { .. }))
                     });
@@ -2048,7 +2151,7 @@ pub fn keywords_of(state: &GameState, card_id: &str) -> Vec<Keyword> {
 ///
 /// TypeScript: `engine/src/layers.ts:2670` (`equipmentGrantsFrom`).
 pub(crate) fn equipment_grants_from(state: &GameState, gear_id: &str) -> Vec<PendingModification> {
-    if !card_has_tag(state.cards.get(gear_id), "Equipment") {
+    if !card_has_tag(state.cards.get(gear_id).map(|c| &**c), "Equipment") {
         return Vec::new();
     }
     let Some(owner) = state.permanents.get(gear_id).map(|p| p.controller) else { return Vec::new() };
