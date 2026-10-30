@@ -6,7 +6,8 @@
 > this document are in `plan/STATUS.md`, which wins where the two disagree.
 
 **What changed in v2.1 (30 October 2026):**
-- The bot also learns the **match decisions** around each game: **which battlefield to present**, **whether to go first or second**, and **how to sideboard** between games of a best-of-three. They get their own section, [B8](#b8-match-decisions-battlefield-turn-order-sideboarding), and the network, deck AI, milestones and risks are updated to match.
+- The bot also learns the **match decisions** around each game: **which battlefield to present**, **whether to go first or second**, and **how to sideboard** between games of a best-of-three. They get their own section, [B8](#b8-match-decisions-battlefield-turn-order-sideboarding), and the network, deck AI, milestones and risks are updated to match. Sideboard plans range from no change to all 10 cards in.
+- Phase C ends in a **proper deck builder** ([C10](#c10-the-deck-builder)): it builds a complete registration from a Legend (champion, 40 cards, runes, battlefields, sideboard and its guide) with the evidence for each choice, and has its own page in the viewer.
 
 **What changed from v1:**
 - The **Rust engine comes first**, ported with AI agents and checked move by move against your TypeScript engine.
@@ -46,7 +47,7 @@ The plan has three phases:
 |---|---|---|
 | **A. Rust engine** | 250×+ faster games with identical rules | AI agents port the engine module by module. Every move is checked against the TypeScript engine (differential testing). Card abilities are already data, so the **cards export as JSON** and only the interpreter needs porting. |
 | **B. Play AI** | A bot that plays any deck at expert level, and makes the match decisions around the games | Deck-conditioned transformer → warm start from your champion → PPO self-play with a league → play-time search. Battlefield, turn order and sideboarding are learned in best-of-three episodes, with simulation targets (B8). |
-| **C. Deck AI** | Find the best decks, explain the metagame, prepare for tournaments | Use the play AI as pilot for quality-diversity search (MAP-Elites) with a learned surrogate model, plus metagame analysis (matchup matrix, equilibrium, best response). It co-evolves with the play AI. |
+| **C. Deck AI** | Find the best decks, explain the metagame, prepare for tournaments, and build any deck you ask for | Use the play AI as pilot for quality-diversity search (MAP-Elites) with a learned surrogate model, plus metagame analysis (matchup matrix, equilibrium, best response). It co-evolves with the play AI. It ends in a deck builder with its own page (C10). |
 
 **Order:** A → B → C, with C's simpler tools (your existing `evolve` and `coach`) switched onto the new engine and pilot as soon as each is ready.
 
@@ -599,7 +600,7 @@ A deck can look bad because the pilot has never seen it, or look good because it
 
 Zhang et al. (2022) showed this cuts the number of real simulations sharply. In your setup, the surrogate can reuse the play network's card embeddings, so it starts out knowing what cards do.
 
-**5. A learned deck builder (later, research).** A policy that builds a deck card by card, rewarded by the surrogate's or simulator's verdict. Treat it as an experiment once 1–4 work. Nobody has shown it beating search-based deck building at this level yet.
+**5. A learned deck builder.** A policy that builds a deck card by card, rewarded by the surrogate's or simulator's verdict. Nobody has shown it beating search-based deck building at this level, so *(v2.1)* it is used as the **proposer** in the deck builder (C10): it supplies good starting decks for the search, and the search and real games still decide.
 
 ### C5. Metagame analysis
 
@@ -660,6 +661,43 @@ The deck AI and the play AI meet here: the deck AI chooses which three battlefie
 - **Overfitting to the field:** a best response to one guessed field can be weak against another. Report results against several plausible fields.
 - **Too narrow a search:** pure win-rate search collapses onto one archetype. Quality diversity (MAP-Elites) prevents that.
 
+### C10. The deck builder
+
+*(Added in v2.1.)* Phase C ends in one thing you use: a **deck builder** that turns a Legend (and whatever you want to pin down) into a complete, tournament-ready registration, and a page in the viewer to drive it. Everything above is its engine.
+
+**What it hands back** for a Legend:
+- the chosen champion, the 40-card main deck, the 12 runes and their domain split, and the 3 battlefields;
+- the 10-card sideboard, with its packages and the sideboard guide for each likely opponent (B8);
+- battlefield and turn-order advice per matchup (B8);
+- the evidence: expected win rate against the field with intervals, the matchup table, best-of-one and best-of-three numbers, its style cell in the archive (C4), the impact of each card, and the cards that nearly made it (the flex slots).
+
+**What you can ask of it:**
+- **Build for me:** a whole deck from just a Legend.
+- **Complete my deck:** keep the cards you chose and fill the rest.
+- **Deck doctor:** what to change in a finished list, with intervals (`coach`).
+- **Sideboard for me:** the best 10 for a field, and the guide.
+- **Test it:** best-of-one or best-of-three runs against a field you pick, with replays.
+
+**Constraints you can set:** cards that must be in or must stay out; the cards you own (a collection); the field to beat (the meta lists, tournament results or your own guess); best-of-one or best-of-three; a style (aggro, midrange, control: a region of the archive).
+
+**How it builds a deck:**
+1. **Propose.** Many complete candidates, fast, from three sources: the archive's elites for that Legend (C4), your own list if you gave one, and a **learned deck builder**, a policy that adds cards one at a time conditioned on the Legend, the field and the constraints. It is trained to reproduce the archive's elites and then rewarded by the surrogate (C4 method 4). It does not have to beat search, only to give the search good places to start. This is what C4 method 5 becomes.
+2. **Refine.** Surrogate-assisted search and local search over the whole registration: main deck, runes, champion, battlefields and sideboard together.
+3. **Verify.** Real games: a best-of-one screen, then best-of-three with the network-plus-search pilot, fresh seeds, and several pilot snapshots (C3).
+4. **Explain.** Per-card impact, the curve, the matchup table, the flex slots and the sideboard guide, so every choice comes with a reason you can check in a replay.
+
+**The page in the viewer:**
+- Choose a Legend and see its legal pool, with filters for domain, type, cost, keywords and text. Every edit is checked live by the same rules the engine uses (`validateSpec` and `sideboarded()` in `sim/deck.ts`), with the curve, the domain split and the rune split shown as you build.
+- The buttons above (build, complete, doctor, sideboard, test) run as background jobs on the server, because a search takes minutes to hours. Progress and results stay in `runs/`, like `evolve`'s, and finished decks save to `decks/`.
+- Import and export as the project's `DeckSpec` JSON, plus pasted text decklists.
+- UI text follows the project's style: no em dashes or arrows.
+
+**When each part becomes useful:**
+- **Now, on the TypeScript engine:** the page itself, live legality, "Test it" (with the current pilots), and first versions of "build", "complete" and "doctor" on top of today's `evolve`, `coach` and `randomDeck`. Their pilot is weak and slow (C3), so their results are rough, but the tool and its formats exist early.
+- **After A8 (Rust behind `rb-node`):** the same buttons with many more games, so tighter intervals.
+- **After B5 and B8:** the network pilot and match decisions, so best-of-three verdicts and sideboard guides mean something.
+- **After C4:** the archive, the surrogate and the learned proposer: the full builder.
+
 ---
 
 ## 9. Reusing what you already have
@@ -674,7 +712,8 @@ The deck AI and the play AI meet here: the deck AI chooses which three battlefie
 | **`sim/deck.ts` legality, mutation, crossover** | Ported to Rust for deck search (C1). |
 | **`python/entity_net.py`, `exit9` networks, expert games** | Starting network design; behaviour-cloning teacher; benchmark. |
 | **`gate.ts`, arena, ladder, paired deals, intervals** | Evaluation and promotion for both play and decks. |
-| **`evolve`, `coach`, `insights`** | Phase C methods 1–2 and card impact. Switched to Rust + network pilot (A8). |
+| **`evolve`, `coach`, `insights`** | Phase C methods 1–2 and card impact. Switched to Rust + network pilot (A8). *(v2.1)* Also the first jobs behind the deck builder page (C10b). |
+| **`validateSpec`, `sideboarded()`, `randomDeck` (`sim/deck.ts`)** *(v2.1)* | Live legality on the deck builder page, and the starting point for "complete my deck" (C10). |
 | **`decks/meta`, `exam`, `proper`, `evolved`** | Starting deck pool, exam set and first hall of fame. |
 | **Viewer, replays, play-vs-bot** | Checking Rust games (via `rb-node`), bot behaviour and matchup guides. |
 | **Playtest, mirror-match, LLM matches, playbook** | Human and LLM evaluation. |
@@ -725,6 +764,9 @@ The deck AI and the play AI meet here: the deck AI chooses which three battlefie
 | C-match | Whole registration | Deck search picks the three battlefields and the sideboard too, scored in best-of-three (after B8) | 1–2 weeks |
 | C7 | Co-evolution | Several loops of B ↔ C; pool and pilot both improving on held-out tests | ongoing |
 | C-human | Validation | A bot-found deck or tech choice holds up in human play | ongoing |
+| C10a | Deck builder page | Viewer page: legal pool with filters, live legality, curve and rune split, import/export, "Test it" jobs (TypeScript engine, today's pilots) | 1–2 weeks, can start now |
+| C10b | First builder | "Build", "complete" and "doctor" jobs on today's `evolve`/`coach`; results saved to `decks/` with reports | ~1 week, can start now |
+| C10c | Full builder | Proposer + surrogate search + best-of-three verification + explanations, on Rust and the network pilot; a built deck holds up in human play | after C4, B8 |
 
 **If Phase A slips:** move `coach`/`evolve`/arena onto whatever is ported (via `rb-node`) as soon as golden scenarios for the needed cards pass. Speed-ups arrive early even if full parity takes longer.
 

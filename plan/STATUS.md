@@ -193,4 +193,10 @@ bigger GPU (rented or cloud) or a smaller network and longer runs.
 
 ## Phase C: Deck AI
 
-Not started.
+Not started. Plan v2.1 (2026-10-30) added C10, the deck builder: a whole
+registration from a Legend (champion, 40 cards, runes, battlefields, 10-card
+sideboard and its guide) with the evidence for each choice, and a page in the
+viewer. Nothing like it exists yet: decks come from `randomDeck`, `evolve`
+and `coach` on the command line. C10a (the page) and C10b (first build,
+complete and doctor jobs on `evolve`/`coach`) do not need the Rust engine and
+can start now; their verdicts stay rough until the network pilot exists.
