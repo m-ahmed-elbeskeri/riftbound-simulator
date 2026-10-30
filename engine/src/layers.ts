@@ -1533,6 +1533,30 @@ export function controllerOf(state: GameState, cardId: CardId): PlayerId {
 }
 
 /**
+ * `controllerOf` as it will be once `gone` have left the board, for a card
+ * whose place has to be settled in the same step as they leave (R719.5). A gear
+ * Akshan took is its old controller's the moment he dies, with the gear itself
+ * still to be moved.
+ */
+export function controllerOnceGone(state: GameState, cardId: CardId, gone: readonly CardId[]): PlayerId {
+  let controller: PlayerId | undefined = state.permanents[cardId]?.controller;
+
+  for (const modifier of state.modifiers) {
+    if (modifier.targetId !== cardId) continue;
+    if (modifier.modification.op !== "setController") continue;
+    if (
+      modifier.untilLeaves !== undefined &&
+      (state.permanents[modifier.untilLeaves] === undefined || gone.includes(modifier.untilLeaves))
+    ) {
+      continue;
+    }
+    controller = modifier.modification.player;
+  }
+
+  return controller ?? "p1";
+}
+
+/**
  * Whether some game action is forbidden for `cardId` right now.
  *
  * The single reader for every "can't" in the pool. It goes through

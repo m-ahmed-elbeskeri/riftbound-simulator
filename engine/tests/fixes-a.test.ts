@@ -344,3 +344,209 @@ describe("layers read the current controller", () => {
     });
   });
 });
+
+describe("combat reads the current controller", () => {
+  const stolenBeside = (mightOfFoe: number, mightOfGuard: number) =>
+    makeState({
+      p1: { hand: ["ht"], runePool: RICH },
+      cards: [as(hostileTakeover, "ht"), unit("foe", { might: mightOfFoe }), unit("guard", { might: mightOfGuard })],
+      permanents: [
+        { cardId: "foe", controller: "p2", location: NORTH },
+        { cardId: "guard", controller: "p2", location: NORTH },
+      ],
+      battlefields: [["bf-north", "p2"]],
+    });
+
+  it("R463: a unit taken beside its previous controller's units is a combat, not a showdown", () => {
+    const done = cast(stolenBeside(5, 1), "ht", ["foe"]);
+    expect(done.events.some((e) => e.type === "combatOpened")).toBe(true);
+    expect(done.events.filter((e) => e.type === "designated")).toEqual([
+      { type: "designated", playerId: "p1", cardId: "foe", designation: "attacker" },
+      { type: "designated", playerId: "p2", cardId: "guard", designation: "defender" },
+    ]);
+  });
+
+  it("R468.5: the survivor's current controller establishes control and conquers", () => {
+    const done = cast(stolenBeside(5, 1), "ht", ["foe"]);
+    expect(done.state.permanents.guard).toBeUndefined();
+    expect(done.events.find((e) => e.type === "combatResolved")).toMatchObject({ winner: "p1", loser: "p2" });
+    expect(done.state.battlefields["bf-north"]?.controller).toBe("p1");
+    expect(seatOf(done.state, "p1").points).toBe(1);
+    expect(seatOf(done.state, "p2").points).toBe(0);
+  });
+
+  it("combat damage on a stolen unit is reported against its current controller", () => {
+    const done = cast(stolenBeside(5, 1), "ht", ["foe"]);
+    expect(done.events).toContainEqual({ type: "damageDealt", playerId: "p1", cardId: "foe", amount: 1 });
+    expect(done.events).toContainEqual({ type: "damageDealt", playerId: "p2", cardId: "guard", amount: 5 });
+  });
+
+  it("\"When a friendly unit attacks\" is the current controller's", () => {
+    const watcher = (id: string): CardInstance =>
+      unit(id, {
+        abilities: [{ kind: "triggered", trigger: { on: "designated", subject: "friendly", designation: "attacker" }, effect: draw(1) }],
+      });
+    const start = stolenBeside(5, 1);
+    const state: GameState = {
+      ...start,
+      cards: { ...start.cards, mine: watcher("mine"), theirs: watcher("theirs"), d1: unit("d1"), d2: unit("d2") },
+      players: {
+        ...start.players,
+        p1: { ...seatOf(start, "p1"), mainDeck: ["d1"] },
+        p2: { ...seatOf(start, "p2"), mainDeck: ["d2"] },
+      },
+      permanents: {
+        ...start.permanents,
+        mine: { cardId: "mine", controller: "p1", exhausted: false, location: P1_BASE, damage: 0 },
+        theirs: { cardId: "theirs", controller: "p2", exhausted: false, location: P2_BASE, damage: 0 },
+      },
+    };
+    const done = cast(state, "ht", ["foe"]).state;
+    expect(seatOf(done, "p1").hand).toContain("d1");
+    expect(seatOf(done, "p2").hand).not.toContain("d2");
+  });
+
+  it("R463.2: taking the only enemy out of a combat showdown ends the combat with no damage", () => {
+    const start = makeState({
+      p1: { runePool: RICH },
+      p2: { runePool: RICH },
+      cards: [as(hostileTakeover, "ht"), unit("mine", { might: 3 }), unit("raider", { might: 3 })],
+      permanents: [
+        { cardId: "mine", location: NORTH },
+        { cardId: "raider", controller: "p2" },
+      ],
+      battlefields: [["bf-north", "p1"]],
+    });
+    const state: GameState = {
+      ...start,
+      turn: { player: "p2", phase: "main", number: 2 },
+      facedown: { "bf-north": { cardId: "ht", controller: "p1", hiddenOnTurn: 1 } },
+    };
+    const moved = take(state, { type: "standardMove", playerId: "p2", cardId: "raider", destination: NORTH });
+    expect(moved.state.showdown?.combat).toBe(true);
+    const passed = take(moved.state, { type: "passFocus", playerId: "p2" });
+    const done = cast(passed.state, "ht", ["raider"]);
+    expect(controllerOf(done.state, "raider")).toBe("p1");
+    expect(done.events.some((e) => e.type === "damageDealt")).toBe(false);
+    expect(done.state.permanents.mine?.damage).toBe(0);
+    expect(done.state.permanents.raider?.damage).toBe(0);
+    expect(done.state.battlefields["bf-north"]?.controller).toBe("p1");
+    expect(done.state.showdown).toBeNull();
+  });
+
+  describe("R740.2.a: Lonely Poro's \"alone\" is no other unit of its current controller there", () => {
+    const board = () =>
+      makeState({
+        p1: { hand: ["pos", "slay"], runePool: RICH },
+        p2: { mainDeck: ["d2"] },
+        cards: [POSSESSION, spellDoing("slay", kill(0)), as(lonelyPoro, "poro"), unit("pal"), unit("guard"), unit("d2")],
+        permanents: [
+          { cardId: "poro", controller: "p2", location: NORTH },
+          { cardId: "guard", controller: "p2", location: NORTH },
+          { cardId: "pal" },
+        ],
+        battlefields: [["bf-north", "p2"]],
+      });
+
+    it("stolen, it dies beside a unit of its new controller: not alone", () => {
+      const taken = possess(board(), "poro");
+      expect(taken.permanents.poro?.location).toEqual(P1_BASE);
+      const done = cast(taken, "slay", ["poro"]);
+      expect(done.events.find((e) => e.type === "unitKilled")).toMatchObject({ cardId: "poro", alone: false });
+      expect(seatOf(done.state, "p2").hand).not.toContain("d2");
+    });
+
+    it("stolen, it dies beside a unit of its old controller: alone", () => {
+      const state = makeState({
+        p1: { hand: ["ht"], runePool: RICH },
+        p2: { mainDeck: ["d2"] },
+        cards: [as(hostileTakeover, "ht"), as(lonelyPoro, "poro"), unit("guard", { might: 9 }), unit("d2")],
+        permanents: [
+          { cardId: "poro", controller: "p2", location: NORTH },
+          { cardId: "guard", controller: "p2", location: NORTH },
+        ],
+        battlefields: [["bf-north", "p2"]],
+      });
+      const done = cast(state, "ht", ["poro"]);
+      expect(done.events.find((e) => e.type === "unitKilled")).toMatchObject({ cardId: "poro", alone: true });
+    });
+  });
+
+  describe("R149.3: a gear goes to its controller's base", () => {
+    const board = () => {
+      const start = makeState({
+        p1: { hand: ["slay", "ret", "wipe"], runePool: RICH },
+        cards: [
+          as(doransBlade, "blade"),
+          AKSHAN,
+          unit("pal", { might: 9 }),
+          unit("guard", { might: 1 }),
+          spellDoing("slay", kill(0)),
+          spellDoing("ret", returnToHand(0)),
+          spellDoing("wipe", { op: "killAllUnits" }, []),
+        ],
+        permanents: [
+          { cardId: "pal", location: NORTH },
+          { cardId: "ak", location: NORTH },
+          { cardId: "blade", controller: "p2", location: NORTH, attachedTo: "pal" },
+        ],
+        battlefields: [["bf-north", "p1"]],
+      });
+      // Akshan took the blade and it was equipped to a friend: he is on the board, so it is still p1's.
+      return {
+        ...start,
+        modifiers: [
+          {
+            id: "control-0-blade",
+            targetId: "blade",
+            modification: { layer: "trait" as const, op: "setController" as const, player: "p1" as const },
+            duration: "permanent" as const,
+            untilLeaves: "ak",
+          },
+        ],
+      };
+    };
+
+    it("its host killed: home to the current controller's base", () => {
+      const done = cast(board(), "slay", ["pal"]);
+      expect(controllerOf(done.state, "blade")).toBe("p1");
+      expect(done.state.permanents.blade?.location).toEqual(P1_BASE);
+      expect(done.events).toContainEqual({ type: "gearRecalled", playerId: "p1", cardId: "blade" });
+    });
+
+    it("its host returned to hand: the cleanup recalls it to the current controller's base", () => {
+      const done = cast(board(), "ret", ["pal"]);
+      expect(done.state.permanents.blade?.location).toEqual(P1_BASE);
+      expect(done.events).toContainEqual({ type: "gearRecalled", playerId: "p1", cardId: "blade" });
+    });
+
+    it("R719.5: its host and Akshan die together: he has left the board, so it goes to the player it returns to", () => {
+      const done = cast(board(), "wipe");
+      expect(done.state.permanents.ak).toBeUndefined();
+      expect(controllerOf(done.state, "blade")).toBe("p2");
+      expect(done.state.permanents.blade?.location).toEqual(P2_BASE);
+      expect(done.events).toContainEqual({ type: "gearRecalled", playerId: "p2", cardId: "blade" });
+    });
+  });
+
+  describe("Endless Riches: \"Skip your Draw Phase\" is its current controller's", () => {
+    const board = () =>
+      makeState({
+        p1: { hand: ["ak"], mainDeck: ["d1", "d3"], runePool: RICH },
+        p2: { mainDeck: ["d2", "d4"], runePool: RICH },
+        cards: [AKSHAN, as(endlessRiches, "riches"), unit("d1"), unit("d2"), unit("d3"), unit("d4")],
+        permanents: [{ cardId: "riches", controller: "p2" }],
+      });
+
+    it("Akshan takes it: the taker skips, the player he took it from draws", () => {
+      const taken = akshanTakes(board(), "riches");
+      expect(controllerOf(taken, "riches")).toBe("p1");
+      const theirTurn = settle(take(taken, { type: "endTurn", playerId: "p1" })).state;
+      expect(theirTurn.turn.player).toBe("p2");
+      expect(seatOf(theirTurn, "p2").hand).toContain("d2");
+      const myTurn = settle(take(theirTurn, { type: "endTurn", playerId: "p2" })).state;
+      expect(myTurn.turn.player).toBe("p1");
+      expect(seatOf(myTurn, "p1").hand).not.toContain("d1");
+    });
+  });
+});

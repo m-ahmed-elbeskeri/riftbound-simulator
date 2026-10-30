@@ -2,7 +2,7 @@ import { execute } from "./abilities.js";
 import { park } from "./tasks.js";
 import { healAllUnits } from "./combat.js";
 import { drawCards } from "./draw.js";
-import { expireModifiers, restricted } from "./layers.js";
+import { controllerOf, expireModifiers, restricted } from "./layers.js";
 import type { DelayedTiming } from "./layers.js";
 import type { GameEvent, Progress } from "./events.js";
 import { checkForWinner, holdControlledBattlefields } from "./scoring.js";
@@ -189,10 +189,11 @@ function channelTwo(progress: Progress, player: PlayerId, number: number): Progr
 function skipsDrawPhase(state: GameState, player: PlayerId): boolean {
   return Object.values(state.permanents).some(
     (permanent) =>
-      permanent.controller === player &&
       (state.cards[permanent.cardId]?.abilities ?? []).some(
         (ability) => ability.kind === "passive" && ability.modification.op === "skipDrawPhase",
-      ),
+      ) &&
+      // R477.1.a — "your" is whoever controls it now: Akshan can take this gear.
+      controllerOf(state, permanent.cardId) === player,
   );
 }
 

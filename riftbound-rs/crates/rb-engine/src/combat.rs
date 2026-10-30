@@ -11,7 +11,7 @@ use indexmap::IndexSet;
 use crate::prelude::*;
 
 use crate::abilities::execute;
-use crate::layers::{abilities_of, controller_of, deals_combat_damage, expire_modifiers, is_unit, keywords_of, might_of, Seen};
+use crate::layers::{abilities_of, controller_of, controller_once_gone, deals_combat_damage, expire_modifiers, is_unit, keywords_of, might_of, Seen};
 use crate::leave::forget_objects;
 use crate::replacements::{ambiguous_damage, answer_of, death_replacements_for, replace_damage};
 use crate::scoring::score;
@@ -152,7 +152,10 @@ pub fn units_at(state: &GameState, battlefield_id: &str) -> Vec<PermanentState> 
 ///
 /// TypeScript: `engine/src/combat.ts:105` (`isCombatAt`).
 pub fn is_combat_at(state: &GameState, battlefield_id: &str) -> bool {
-    let controllers: IndexSet<PlayerId> = units_at(state, battlefield_id).iter().map(|unit| unit.controller).collect();
+    // R463 (2026-10-09) — "units controlled by two opposing players", and R477.1.a
+    // has control change through the layers: a unit taken beside its previous
+    // controller's units is a combat, and taking the only enemy ends one.
+    let controllers: IndexSet<PlayerId> = units_at(state, battlefield_id).iter().map(|unit| controller_of(state, &unit.card_id)).collect();
     controllers.len() >= 2
 }
 
@@ -300,7 +303,8 @@ pub fn assign_designations(state: &GameState, battlefield_id: &str, attacker: &P
         let here = matches!(&permanent.location, Location::Battlefield { id } if id == battlefield_id);
 
         if here && is_unit(state, card_id) {
-            let designation = if controller_of(state, card_id) == *attacker { Designation::Attacker } else { Designation::Defender };
+            let controller = controller_of(state, card_id);
+            let designation = if controller == *attacker { Designation::Attacker } else { Designation::Defender };
             let mut designated = permanent.clone();
             designated.designation = Some(designation);
             permanents.insert(card_id.clone(), designated);
@@ -308,7 +312,9 @@ pub fn assign_designations(state: &GameState, battlefield_id: &str, attacker: &P
             // R464.2.e watches that gaining. Re-affirming one it already holds is not
             // an event, so "when I attack" cannot fire twice for the same combat.
             if permanent.designation != Some(designation) {
-                events.push(GameEvent::Designated { player_id: permanent.controller, card_id: card_id.clone(), designation });
+                // R466.2.c.3 — it takes its controller's designation, and "a friendly
+                // unit attacks" is that same player's to see.
+                events.push(GameEvent::Designated { player_id: controller, card_id: card_id.clone(), designation });
             }
         } else {
             let mut rest = permanent.clone();
@@ -435,7 +441,7 @@ pub fn deal_assigned(state: &GameState, assigned: &[Assignment], ordered: Option
             }
         }
         permanents.insert(card_id.clone(), damaged);
-        events.push(GameEvent::DamageDealt { player_id: permanent.controller, card_id: card_id.clone(), amount: replaced.amount });
+        events.push(GameEvent::DamageDealt { player_id: mine, card_id: card_id.clone(), amount: replaced.amount });
     }
 
     let mut next = current;
@@ -683,10 +689,12 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[String]) -> Progress 
             let home = matches!(loose.location, Location::Battlefield { .. })
                 && state.cards.get(&other_id).map(|card| card.r#type) == Some(CardType::Gear)
                 && !keywords_of(&state, &other_id).contains(&Keyword::Deploy);
+            // R149.3's "its controller" — read once these kills are done: a gear Akshan
+            // took is its old controller's again if he dies now (R719.5).
+            let controller = controller_once_gone(&state, &other_id, card_ids);
             if home {
-                loose.location = Location::Base { player: loose.controller };
+                loose.location = Location::Base { player: controller };
             }
-            let controller = loose.controller;
             permanents.insert(other_id.clone(), loose);
             if home {
                 events.push(GameEvent::GearRecalled { player_id: controller, card_id: other_id.clone() });
@@ -721,10 +729,11 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[String]) -> Progress 
         // the board. Read from `state`, which this loop never mutates, so units
         // dying together all see the same pre-death board: R323.4's step 3a runs
         // before any of 3b's kills.
-        let alone = !permanents_at(&state, &permanent.location).iter().any(|other| {
-            other.card_id != *card_id && other.controller == permanent.controller && is_unit(&state, &other.card_id)
-        });
+        // R740.2.a — alone is "no other friendly units", by who controls them now.
         let controller = controller_of(&state, card_id);
+        let alone = !permanents_at(&state, &permanent.location).iter().any(|other| {
+            other.card_id != *card_id && controller_of(&state, &other.card_id) == controller && is_unit(&state, &other.card_id)
+        });
         let unit = is_unit(&state, card_id);
         let echo_total = echoes(controller) + echoes_at(controller, &permanent.location);
         events.push(GameEvent::UnitKilled {
@@ -1063,7 +1072,7 @@ pub fn resolve_combat_aftermath(state: &GameState, battlefield_id: &str, attacke
 
     // R466.5 — whoever is left establishes control; it need not be the attacker.
     let remaining = units_at(&current, battlefield_id);
-    let holders: IndexSet<PlayerId> = remaining.iter().map(|unit| unit.controller).collect();
+    let holders: IndexSet<PlayerId> = remaining.iter().map(|unit| controller_of(&current, &unit.card_id)).collect();
 
     if let Some(battlefield) = current.battlefields.get(battlefield_id).cloned() {
         let sole_holder = if holders.len() == 1 { holders.first().copied() } else { None };

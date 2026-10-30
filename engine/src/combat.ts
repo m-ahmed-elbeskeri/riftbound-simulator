@@ -2,6 +2,7 @@ import type { GameEvent, Progress } from "./events.js";
 import {
   abilitiesOf,
   controllerOf,
+  controllerOnceGone,
   dealsCombatDamage,
   expireModifiers,
   isUnit,
@@ -103,8 +104,11 @@ export function unitsAt(
 
 /** True once units controlled by opposing players share a battlefield. */
 export function isCombatAt(state: GameState, battlefieldId: CardId): boolean {
+  // R463 (2026-10-09) — "units controlled by two opposing players", and R477.1.a
+  // has control change through the layers: a unit taken beside its previous
+  // controller's units is a combat, and taking the only enemy ends one.
   const controllers = new Set(
-    unitsAt(state, battlefieldId).map((unit) => unit.controller),
+    unitsAt(state, battlefieldId).map((unit) => controllerOf(state, unit.cardId)),
   );
   return controllers.size >= 2;
 }
@@ -266,8 +270,9 @@ export function assignDesignations(
       permanent.location.id === battlefieldId;
 
     if (here && isUnit(state, cardId)) {
+      const controller = controllerOf(state, cardId);
       const designation: Designation =
-        controllerOf(state, cardId) === attacker ? "attacker" : "defender";
+        controller === attacker ? "attacker" : "defender";
       permanents[cardId] = { ...permanent, designation };
       // R323.2.a/b only *gain* a designation a unit doesn't already have, and
       // R464.2.e watches that gaining. Re-affirming one it already holds is not
@@ -275,7 +280,9 @@ export function assignDesignations(
       if (permanent.designation !== designation) {
         events.push({
           type: "designated",
-          playerId: permanent.controller,
+          // R466.2.c.3 — it takes its controller's designation, and "a friendly
+          // unit attacks" is that same player's to see.
+          playerId: controller,
           cardId,
           designation,
         });
@@ -430,7 +437,7 @@ export function dealAssigned(
     };
     events.push({
       type: "damageDealt",
-      playerId: permanent.controller,
+      playerId: mine,
       cardId,
       amount: replaced.amount,
     });
@@ -673,8 +680,11 @@ function killOutright(state: GameState, cardIds: CardId[]): Progress {
         loose.location.kind === "battlefield" &&
         state.cards[otherId]?.type === "gear" &&
         !keywordsOf(state, otherId).includes("deploy");
-      permanents[otherId] = home ? { ...loose, location: { kind: "base", player: loose.controller } } : loose;
-      if (home) events.push({ type: "gearRecalled", playerId: loose.controller, cardId: otherId });
+      // R149.3's "its controller" — read once these kills are done: a gear Akshan
+      // took is its old controller's again if he dies now (R719.5).
+      const controller = controllerOnceGone(state, otherId, cardIds);
+      permanents[otherId] = home ? { ...loose, location: { kind: "base", player: controller } } : loose;
+      if (home) events.push({ type: "gearRecalled", playerId: controller, cardId: otherId });
     }
 
     // R56 — a killed card goes to its *owner's* trash, not its controller's.
@@ -699,10 +709,12 @@ function killOutright(state: GameState, cardIds: CardId[]): Progress {
     // the board. Read from `state`, which this loop never mutates, so units
     // dying together all see the same pre-death board: R323.4's step 3a runs
     // before any of 3b's kills.
+    // R740.2.a — alone is "no other friendly units", by who controls them now.
+    const mine = controllerOf(state, cardId);
     const alone = !permanentsAt(state, permanent.location).some(
       (other) =>
         other.cardId !== cardId &&
-        other.controller === permanent.controller &&
+        controllerOf(state, other.cardId) === mine &&
         isUnit(state, other.cardId),
     );
     events.push({
@@ -1000,7 +1012,7 @@ export function resolveCombatAftermath(
 
   // R466.5 — whoever is left establishes control; it need not be the attacker.
   const remaining = unitsAt(current, battlefieldId);
-  const holders = new Set(remaining.map((unit) => unit.controller));
+  const holders = new Set(remaining.map((unit) => controllerOf(current, unit.cardId)));
   const battlefield = current.battlefields[battlefieldId];
 
   if (battlefield !== undefined) {

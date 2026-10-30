@@ -441,14 +441,16 @@ export function runCleanup(
     // to control the battlefield, or the gear.
     if (keywordsOf(current, cardId).includes("deploy")) continue;
 
+    // R149.3 — "recalled to its controller's Base", a gear Akshan took included.
+    const controller = controllerOf(current, cardId);
     recalled[cardId] = {
       ...permanent,
-      location: { kind: "base", player: permanent.controller },
+      location: { kind: "base", player: controller },
     };
     recalledAny = true;
     events.push({
       type: "gearRecalled",
-      playerId: permanent.controller,
+      playerId: controller,
       cardId,
     });
   }

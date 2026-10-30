@@ -947,6 +947,31 @@ pub fn controller_of(state: &GameState, card_id: &str) -> PlayerId {
     controller.unwrap_or(PlayerId::P1)
 }
 
+/// `controllerOf` as it will be once `gone` have left the board, for a card
+/// whose place has to be settled in the same step as they leave (R719.5). A gear
+/// Akshan took is its old controller's the moment he dies, with the gear itself
+/// still to be moved.
+///
+/// TypeScript: `engine/src/layers.ts` (`controllerOnceGone`).
+pub fn controller_once_gone(state: &GameState, card_id: &str, gone: &[String]) -> PlayerId {
+    let mut controller: Option<PlayerId> = state.permanents.get(card_id).map(|p| p.controller);
+
+    for modifier in &state.modifiers {
+        if modifier.target_id != card_id {
+            continue;
+        }
+        let Modification::SetController { player, .. } = &modifier.modification else { continue };
+        if let Some(until_leaves) = &modifier.until_leaves {
+            if !state.permanents.contains_key(until_leaves.as_str()) || gone.contains(until_leaves) {
+                continue;
+            }
+        }
+        controller = Some(*player);
+    }
+
+    controller.unwrap_or(PlayerId::P1)
+}
+
 /// Whether some game action is forbidden for `cardId` right now.
 ///
 /// The single reader for every "can't" in the pool. It goes through
