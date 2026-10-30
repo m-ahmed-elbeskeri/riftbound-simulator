@@ -586,3 +586,58 @@ describe("a keyword granted twice to a card off the board", () => {
     expect(keywordsOf(state, "sword")).toEqual(["quickDraw", "reaction"]);
   });
 });
+
+describe("R124: a unit that leaves and returns between two looks is a new object to `reductionsSeen`", () => {
+  it("a static -[M] with no condition: going from nothing to something again is a reduction", () => {
+    // No card in the pool has this today: Leona, Zealot and Forbidding Waste both
+    // ask for something a returning unit has lost (stunned, defending).
+    const state = makeState({
+      p1: { hand: ["tb"], runePool: RICH },
+      cards: [
+        as(temporalBreach, "tb"),
+        unit("aura", { abilities: [passive({ target: "enemyUnits" }, { layer: "arithmetic", op: "addMight", amount: -1 })] }),
+        unit("foe", { might: 5 }),
+      ],
+      permanents: [{ cardId: "aura" }, { cardId: "foe", controller: "p2", location: NORTH }],
+      battlefields: [["bf-north", "p2"]],
+    });
+    const played = take(state, { type: "playSpell", playerId: "p1", cardId: "tb", targets: ["foe"] });
+    // The action's own look has noted the reduction already in place.
+    expect(played.state.reductionsSeen).toEqual({ foe: { p1: 1 } });
+    const back = settle(played);
+    expect(back.state.permanents.foe?.location).toEqual(NORTH);
+    expect(back.events.filter((e) => e.type === "mightReduced")).toEqual([
+      { type: "mightReduced", playerId: "p1", cardId: "foe", amount: 1, passive: true },
+    ]);
+  });
+
+  it("Leona, Zealot: it comes back not stunned, so nothing is reported until it is stunned again", () => {
+    const state = makeState({
+      p1: { hand: ["tb", "st"], runePool: RICH },
+      cards: [
+        as(temporalBreach, "tb"),
+        as(leonaZealot, "leona"),
+        unit("foe", { might: 3 }),
+        { ...spellDoing("st", stun(0)), keywords: ["reaction"] },
+      ],
+      permanents: [
+        { cardId: "leona", location: NORTH },
+        { cardId: "foe", controller: "p2", location: NORTH, stunned: true },
+      ],
+      battlefields: [["bf-north", "p1"]],
+    });
+    const played = take(state, { type: "playSpell", playerId: "p1", cardId: "tb", targets: ["foe"] });
+    expect(played.state.reductionsSeen).toEqual({ foe: { p1: 2 } });
+    const passed = take(played.state, { type: "passPriority", playerId: "p1" });
+    const back = take(passed.state, { type: "passPriority", playerId: "p2" });
+    expect(back.state.permanents.foe?.stunned).toBeUndefined();
+    expect(back.events.some((e) => e.type === "mightReduced")).toBe(false);
+    expect(mightOf(back.state, "foe")).toBe(3);
+    expect(back.state.showdown?.focus).toBe("p2");
+    const focus = take(back.state, { type: "passFocus", playerId: "p2" });
+    const stunned = settle(take(focus.state, { type: "playSpell", playerId: "p1", cardId: "st", targets: ["foe"] }));
+    expect(stunned.events.filter((e) => e.type === "mightReduced")).toEqual([
+      { type: "mightReduced", playerId: "p1", cardId: "foe", amount: 2, passive: true },
+    ]);
+  });
+});
