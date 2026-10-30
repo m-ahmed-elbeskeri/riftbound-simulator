@@ -20,7 +20,7 @@ Cargo target directory).
 | board | 2 | `zones.ts`, `enter.ts`, `leave.ts`, `hidden.ts`, `show-off.ts`, `builders.ts` | `zones.rs`, `enter.rs`, `leave.rs`, `hidden.rs`, `show_off.rs`, `builders.rs` | 2,577 | |
 | combat | 2 | `combat.ts`, `showdown.ts`, `mighty.ts`, `scoring.ts`, `turn.ts`, `channel.ts`, `draw.ts`, `trash.ts` | the same names `.rs` | 2,643 | ported: golden 26 pass / 3,334 unported / 0 mismatch (was 0 / 3,360 / 0; `withMightSeen` no longer blocks); oracle fixture 1,334 pass / 393 unported / 0 mismatch; see `## combat` |
 | play | 2 | `legal.ts`, `replacements.ts`, `chain.ts`, `play.ts`, `deck.ts`, `concede.ts`, `match.ts`, `modes-of-play.ts` | `legal.rs`, `replacements.rs`, `chain.rs`, `play.rs`, `deck.rs`, `concede.rs`, `match.rs`, `modes_of_play.rs` | 3,243 | ported. This branch alone: golden 1 pass / 3,359 unported / 0 mismatch, traces 0 / 30 / 0, states 2,643 / 0 / 0. Oracle: 0 mismatch (see `## play`) |
-| ops-1 | 3 | `abilities.ts` `executeEffect` cases, lines 3603-5710 | `abilities_ops_1.rs` | 2,108 | |
+| ops-1 | 3 | `abilities.ts` `executeEffect` cases, lines 3603-5710 | `abilities_ops_1.rs` | 2,108 | ported. Oracle 453 cases: 348 pass / 105 unported / 0 mismatch on this branch; states 2,643 / 0 / 0, golden 106 / 3,254 / 0 (see `## ops-1`) |
 | ops-2 | 3 | lines 5711-7816 | `abilities_ops_2.rs` | 2,106 | |
 | ops-3 | 3 | lines 7817-9931 | `abilities_ops_3.rs` | 2,115 | ported. Oracle on this branch 551 pass / 185 unported / 0 mismatch; golden 106 / 3,254 / 0, states 2,643 / 0 / 0 (see `## ops-3`) |
 | ops-4 | 3 | lines 9932-12004 | `abilities_ops_4.rs` | 2,073 | |
@@ -806,3 +806,86 @@ compares list lengths, as the TypeScript does.
 - Several ops ignore the `pause` of a step they run (`port/MISMATCHES.md`).
 
 Two suspected TypeScript bugs are in `port/MISMATCHES.md`, 2026-10-30 (ops-3 port).
+
+## ops-1
+
+All 39 stubs of `abilities_ops_1.rs` are ported in source order (41 op names,
+since `op_ready` also serves `buff` and `stun`). No `todo!()` is left and the
+build shows no warnings in the file.
+
+**Signatures.** None changed.
+
+**Helpers.** All private to the file. `finish_move` holds the end that `moveUnit`'s
+two paths repeat in the TypeScript (restriction, toll, move); the two differ
+only in how they write the same `playerId`.
+
+**Identity checks.** None of these cases compares objects with `===`. Where
+TypeScript returns the state it was given, Rust returns an equal clone.
+
+**Decisions a reviewer may want to look at:**
+
+- **A kill's `choice` is dropped.** `kill`, `killSelf`, `killBatch` and
+  `killOthersNamedHere` return a `KillOutcome` as the op's outcome. `choice` has
+  no field on `EffectOutcome`, and a grep of `.choice` in `engine/src` shows
+  nothing reads it off what `execute` returns, so `killed_outcome` leaves it out.
+  The oracle compares `state`, `events` and `pause` only. This has one visible
+  consequence, in the TypeScript too: see `port/MISMATCHES.md`.
+- **`withShownOff`** decides `"count" in inner` from the effect's JSON. If an op
+  has neither `count` nor `amount`, TypeScript adds a stray `amount` that the op
+  ignores. Rust cannot deserialize that (`deny_unknown_fields`), so it runs the
+  op unchanged. The pool has no such case: its two uses wrap `dealDamage` and
+  `predict`.
+- **`createToken`** works out `open(current)` once per loop pass, where
+  TypeScript calls it up to three times on the same state. It reads only, so the
+  answers match.
+- **Negative target indices** read as `undefined`, as in JavaScript (`target_at`).
+
+**Verification.** `tests/ops1/gen-fixture.ts` wraps `executeEffect` in a temporary
+copy of the engine, replays every action of all 3,360 golden scenarios, and keeps
+the smallest boards per op and feature. `oracle.rs`, a test module of
+`abilities_ops_1.rs`, runs `execute_effect` on them and compares state, events and
+pause as JSON text, record key order included. The fixture is 1.3 MB.
+
+Run it with `cargo test -p rb-engine --lib --config 'profile.ops1-rel.inherits="release"' --profile ops1-rel -- abilities_ops_1::oracle --nocapture`.
+Regenerate the fixture from the main checkout with
+`npx tsx <gen-fixture.ts> --golden port/golden --engine engine/src`.
+
+| Run | Oracle pass / unported / mismatch | Golden pass / unported / mismatch | States |
+|---|---|---|---|
+| This branch (main at `60b74eb`) | 348 / 105 / 0 | 106 / 3,254 / 0 | 2,643 / 0 / 0 |
+| Scratch overlay, not committed | 440 / 13 / 0 | 2,477 / 883 / 0 | not run |
+
+- **The overlay** added the board files from worktree `agent-a7e7724dc21264f11`,
+  `abilities_ops_2.rs` from `agent-a1a439971af5434b9` and `abilities_ops_3.rs` from
+  `agent-a22ff6d895cc5060a`, copied at about 08:59 while those parts were still
+  unmerged. Treat its numbers as a preview and **rerun both after merging.**
+- **Unported cases.** On this branch they stop at `forgetObjects` 45,
+  `takeNextUnitRiders` 38, `case seq` 8, `enterBoard` 5, `forgetDeparted` 5 and
+  `case predict` 4. In the overlay all 13 stop at `case seq` (ops-4): `kill` 5,
+  `killBatch` 3, `createToken` 2, `killSelf` 2, `killAllUnits` 1.
+- **Golden on this branch** is unchanged by this part: it matches the 106 the
+  triggers part logged with combat and play merged, because what reaches these
+  ops also reaches the board stubs first. No baseline was run on `60b74eb` itself.
+- **Mutation check.** Five injected bugs together gave 42 mismatches. The first
+  25 listed showed `grantPlayFromTrash`, `modifyMightEach`, `modifyMight` and
+  `moveUnit`. `swap_remove` for `shift_remove`, alone, gave 1 mismatch
+  (`returnToHand`), so key order is checked, but only just.
+
+**Coverage.** The golden scenarios reach all 41 op names. Four have a single call:
+`banishZones`, `banishFromOpponentHand`, `banishPickedUntilHold`,
+`defenderKillsHere`. These effect fields appear in no kept case, so they are
+checked by reading only:
+
+- `counterSpell.to` (Abandon's return to hand)
+- `branchOnCardType.of = "revealTop"`
+- `createToken.copyOfSource`
+- `dealDamage.mightOf` as a target index (only `"source"` appears)
+- `modifyMight.max` and `modifyMight.mightOf`
+- `withShownOff.read = "energy"`
+
+That list covers effect fields only. Branches that depend on the board, or on a
+context field, were not enumerated. Boards over 100 cards count only towards each
+op's smallest case, so a field seen only in whole games would be missing here too.
+
+One suspected TypeScript bug is in `port/MISMATCHES.md`: the `killSelf` effect
+leaves a unit alive when two death replacements contend. Ported as written.
