@@ -1292,7 +1292,8 @@ function holds(
     case "runesAtLeast":
       return seatOf(state, controllerOf(state, subject.cardId)).runes.length >= condition.amount;
     case "powerSpentAtLeast":
-      return (state.players[subject.controller]?.powerSpentThisTurn ?? 0) >= condition.amount;
+      // R477.1.a — "you" is whoever controls her now (Sivir, Mercenary).
+      return (state.players[controllerOf(state, subject.cardId)]?.powerSpentThisTurn ?? 0) >= condition.amount;
     case "spellEnergySpentAtLeast":
       return (state.players[controllerOf(state, subject.cardId)]?.spellEnergyPeakThisTurn ?? 0) >= condition.amount;
     case "movedAtLeast":
@@ -1946,7 +1947,8 @@ function computeCharacteristics(
 
   const pending: PendingModification[] = [
     // Jax, Unmatched (erratad) — "Your Equipment everywhere", the board included.
-    ...handGrantsFrom(state, subject.controller, cardId).map((keyword) => ({
+    // R477.1.a — "your" is the card's controller now, a gear Akshan took included.
+    ...handGrantsFrom(state, controllerOf(state, cardId), cardId).map((keyword) => ({
       modification: { layer: "ability" as const, op: "grantKeyword" as const, keyword },
       condition: undefined,
       applied: false,
@@ -2669,8 +2671,9 @@ export function keywordsOf(state: GameState, cardId: CardId): Keyword[] {
  */
 function equipmentGrantsFrom(state: GameState, gearId: CardId): PendingModification[] {
   if (!(state.cards[gearId]?.tags ?? []).includes("Equipment")) return [];
-  const owner = state.permanents[gearId]?.controller;
-  if (owner === undefined) return [];
+  if (state.permanents[gearId] === undefined) return [];
+  // R718.5.e/f — the gear's own controller, whoever controls the unit wearing it.
+  const owner = controllerOf(state, gearId);
   const steps: PendingModification[] = [];
   // Every legend in the Legend Zone, one Neeko added included (R107.4.d.1).
   for (const ability of legendsOf(state, owner).flatMap((legendId) => state.cards[legendId]?.abilities ?? [])) {
@@ -2710,9 +2713,10 @@ export function offHandGrantsFrom(
   const type = typeOf ?? state.cards[cardId]?.type;
   const out: Keyword[] = [];
   for (const permanent of Object.values(state.permanents)) {
-    if (permanent.controller !== playerId) continue;
     for (const ability of state.cards[permanent.cardId]?.abilities ?? []) {
       if (ability.kind !== "passive" || ability.modification.op !== "offHandKeyword") continue;
+      // R477.1.a — "friendly" is whoever controls Rek'Sai now.
+      if (controllerOf(state, permanent.cardId) !== playerId) continue;
       if (ability.modification.cardType !== undefined && ability.modification.cardType !== type) continue;
       out.push(ability.modification.keyword);
     }
@@ -2793,9 +2797,10 @@ export function handGrantsFrom(state: GameState, playerId: PlayerId, cardId: Car
   const tags = card?.tags ?? [];
   const out: Keyword[] = [];
   for (const permanent of Object.values(state.permanents)) {
-    if (permanent.controller !== playerId) continue;
     for (const ability of state.cards[permanent.cardId]?.abilities ?? []) {
       if (ability.kind !== "passive" || ability.modification.op !== "handKeyword") continue;
+      // R477.1.a — "your" is whoever controls Jax or Jarvan now.
+      if (controllerOf(state, permanent.cardId) !== playerId) continue;
       const { tag, cardType, withKeyword, keyword } = ability.modification;
       // A grant that names nothing reaches nothing, rather than everything.
       if (tag === undefined && cardType === undefined && withKeyword === undefined) continue;

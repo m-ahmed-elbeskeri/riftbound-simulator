@@ -669,7 +669,8 @@ pub(crate) fn holds(state: &GameState, condition: Option<&PassiveCondition>, sub
             seat_of(state, &controller_of(state, &subject.card_id)).runes.len() as i64 >= *amount
         }
         PassiveCondition::PowerSpentAtLeast { amount } => {
-            state.players.get(pid_str(subject.controller)).and_then(|p| p.power_spent_this_turn).unwrap_or(0) >= *amount
+            // R477.1.a — "you" is whoever controls her now (Sivir, Mercenary).
+            state.players.get(pid_str(controller_of(state, &subject.card_id))).and_then(|p| p.power_spent_this_turn).unwrap_or(0) >= *amount
         }
         PassiveCondition::SpellEnergySpentAtLeast { amount } => {
             state
@@ -1413,7 +1414,8 @@ pub(crate) fn compute_characteristics(state: &GameState, card_id: &str, seen: &S
 
     let mut pending: Vec<PendingModification> = Vec::new();
     // Jax, Unmatched (erratad) — "Your Equipment everywhere", the board included.
-    for keyword in hand_grants_from(state, &subject.controller, card_id) {
+    // R477.1.a — "your" is the card's controller now, a gear Akshan took included.
+    for keyword in hand_grants_from(state, &controller_of(state, card_id), card_id) {
         pending.push(pending_plain(grant_keyword(keyword, None)));
     }
     pending.extend(passives_for(state, subject, &nested));
@@ -2161,7 +2163,11 @@ pub(crate) fn equipment_grants_from(state: &GameState, gear_id: &str) -> Vec<Pen
     if !card_has_tag(state.cards.get(gear_id).map(|c| &**c), "Equipment") {
         return Vec::new();
     }
-    let Some(owner) = state.permanents.get(gear_id).map(|p| p.controller) else { return Vec::new() };
+    if !state.permanents.contains_key(gear_id) {
+        return Vec::new();
+    }
+    // R718.5.e/f — the gear's own controller, whoever controls the unit wearing it.
+    let owner = controller_of(state, gear_id);
     let mut steps: Vec<PendingModification> = Vec::new();
     // Every legend in the Legend Zone, one Neeko added included (R107.4.d.1).
     for legend_id in legends_of(state, &owner) {
@@ -2195,12 +2201,13 @@ pub fn off_hand_grants_from(state: &GameState, player_id: &PlayerId, card_id: &s
     let card_type: Option<CardType> = type_of.copied().or_else(|| state.cards.get(card_id).map(|c| c.r#type));
     let mut out: Vec<Keyword> = Vec::new();
     for permanent in state.permanents.values() {
-        if permanent.controller != *player_id {
-            continue;
-        }
         for ability in card_abilities(state, &permanent.card_id) {
             let Ability::Passive { modification, .. } = ability else { continue };
             let Modification::OffHandKeyword { keyword, card_type: wanted, .. } = &**modification else { continue };
+            // R477.1.a — "friendly" is whoever controls Rek'Sai now.
+            if controller_of(state, &permanent.card_id) != *player_id {
+                continue;
+            }
             if wanted.is_some() && *wanted != card_type {
                 continue;
             }
@@ -2314,12 +2321,13 @@ pub fn hand_grants_from(state: &GameState, player_id: &PlayerId, card_id: &str) 
     let tags: &[String] = card.and_then(|c| c.tags.as_deref()).unwrap_or(&[]);
     let mut out: Vec<Keyword> = Vec::new();
     for permanent in state.permanents.values() {
-        if permanent.controller != *player_id {
-            continue;
-        }
         for ability in card_abilities(state, &permanent.card_id) {
             let Ability::Passive { modification, .. } = ability else { continue };
             let Modification::HandKeyword { keyword, tag, card_type, with_keyword, .. } = &**modification else { continue };
+            // R477.1.a — "your" is whoever controls Jax or Jarvan now.
+            if controller_of(state, &permanent.card_id) != *player_id {
+                continue;
+            }
             // A grant that names nothing reaches nothing, rather than everything.
             if tag.is_none() && card_type.is_none() && with_keyword.is_none() {
                 continue;

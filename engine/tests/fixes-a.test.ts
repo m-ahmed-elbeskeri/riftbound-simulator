@@ -200,3 +200,147 @@ describe("owedOn's \"for each friendly unit\" follows the current controller", (
     expect(used.ok).toBe(false);
   });
 });
+
+describe("layers read the current controller", () => {
+  it("Sivir, Mercenary reads the Power her current controller spent (R824.1.c.1's reading)", () => {
+    const state = makeState({
+      p1: { hand: ["ht"], runePool: RICH },
+      cards: [as(hostileTakeover, "ht"), as(sivirMercenary, "sivir")],
+      permanents: [{ cardId: "sivir", controller: "p2", location: NORTH }],
+      battlefields: [["bf-north", "p2"]],
+    });
+    const taken = cast(state, "ht", ["sivir"]).state;
+    expect(controllerOf(taken, "sivir")).toBe("p1");
+    expect(seatOf(taken, "p1").powerSpentThisTurn).toBe(2);
+    expect(mightOf(taken, "sivir")).toBe(6);
+    expect(keywordsOf(taken, "sivir")).toContain("ganking");
+  });
+
+  const jaxBoard = () =>
+    makeState({
+      p1: { hand: ["pos", "inhand"], runePool: RICH },
+      p2: { hand: ["inhand2"], runePool: RICH },
+      cards: [
+        POSSESSION,
+        as(jaxUnmatched, "jax"),
+        unit("guard"),
+        equipment("onboard"),
+        equipment("onboard2"),
+        equipment("inhand"),
+        equipment("inhand2"),
+      ],
+      permanents: [
+        { cardId: "jax", controller: "p2", location: NORTH },
+        { cardId: "guard", controller: "p2", location: NORTH },
+        { cardId: "onboard" },
+        { cardId: "onboard2", controller: "p2" },
+      ],
+      battlefields: [["bf-north", "p2"]],
+    });
+
+  it("a stolen Jax, Unmatched grants [Quick-Draw] to the taker's Equipment everywhere", () => {
+    const taken = possess(jaxBoard(), "jax");
+    expect(keywordsOf(taken, "onboard")).toContain("quickDraw");
+    expect(keywordsOf(taken, "inhand")).toContain("quickDraw");
+    expect(keywordsOf(taken, "onboard2")).not.toContain("quickDraw");
+    expect(keywordsOf(taken, "inhand2")).not.toContain("quickDraw");
+  });
+
+  it("and the taker's Equipment in hand has [Reaction] for it, on a turn of theirs or not", () => {
+    const taken = possess(jaxBoard(), "jax");
+    const before = onTurn(
+      {
+        ...taken,
+        players: { ...taken.players, p2: { ...seatOf(taken, "p2"), hand: ["bolt", "inhand2"] } },
+        cards: { ...taken.cards, bolt: spellDoing("bolt", dealDamage(1)) },
+      },
+      "p2",
+    );
+    const played = take(before, { type: "playSpell", playerId: "p2", cardId: "bolt", targets: ["guard"] }).state;
+    const onChain = take(played, { type: "passPriority", playerId: "p2" }).state;
+    expect(onChain.priority).toBe("p1");
+    expect(legalActions(onChain, "p1").some((a) => a.type === "playUnitFromHand" && a.cardId === "inhand")).toBe(true);
+  });
+
+  it("a gear on the board does not take Jax's grant from a Jax it no longer shares a controller with", () => {
+    // The gear's own controller decides (R718.5.e): Akshan's taken Equipment has
+    // its grant from the taker's Jax, not from the Jax of the player it left.
+    const state = makeState({
+      p1: { hand: ["ak"], runePool: RICH },
+      cards: [AKSHAN, as(jaxUnmatched, "jax"), as(doransBlade, "blade"), unit("wearer")],
+      permanents: [
+        { cardId: "jax", controller: "p2" },
+        { cardId: "wearer", controller: "p2" },
+        { cardId: "blade", controller: "p2", attachedTo: "wearer" },
+      ],
+    });
+    expect(keywordsOf(state, "blade")).toContain("quickDraw");
+    const taken = akshanTakes(state, "blade");
+    expect(keywordsOf(taken, "blade")).not.toContain("quickDraw");
+  });
+
+  it("a stolen Rek'Sai, Breacher: units the taker plays from elsewhere have [Accelerate], the loser's do not", () => {
+    const state = makeState({
+      p1: { champion: "champ", hand: ["pos"], runePool: RICH },
+      p2: { champion: "champ2" },
+      cards: [POSSESSION, as(rekSaiBreacher, "reksai"), unit("guard"), unit("champ"), unit("champ2")],
+      permanents: [
+        { cardId: "reksai", controller: "p2", location: NORTH },
+        { cardId: "guard", controller: "p2", location: NORTH },
+      ],
+      battlefields: [["bf-north", "p2"]],
+    });
+    expect(keywordsOf(state, "champ2")).toContain("accelerate");
+    const taken = possess(state, "reksai");
+    expect(keywordsOf(taken, "champ")).toContain("accelerate");
+    expect(keywordsOf(taken, "champ2")).not.toContain("accelerate");
+  });
+
+  it("a stolen Rek'Sai, Breacher: a token the taker makes is offered [Accelerate]", () => {
+    const state = makeState({
+      p1: { hand: ["pos", "mint"], runePool: RICH },
+      cards: [POSSESSION, as(rekSaiBreacher, "reksai"), unit("guard"), spellDoing("mint", createToken("recruit", 1), [])],
+      permanents: [
+        { cardId: "reksai", controller: "p2", location: NORTH },
+        { cardId: "guard", controller: "p2", location: NORTH },
+      ],
+      battlefields: [["bf-north", "p2"]],
+    });
+    const taken = possess(state, "reksai");
+    const minted = take(taken, { type: "playSpell", playerId: "p1", cardId: "mint", targets: [] });
+    const passed = take(minted.state, { type: "passPriority", playerId: "p1" });
+    const resolved = take(passed.state, { type: "passPriority", playerId: "p2" });
+    expect(resolved.state.pending?.player).toBe("p1");
+  });
+
+  describe("Purifier: \"Your Equipment each give [Assault]\" is the gear's controller's Legend", () => {
+    const board = (legends: { p1?: string; p2?: string }) =>
+      makeState({
+        p1: { hand: ["ak", "pos"], runePool: RICH, ...(legends.p1 === undefined ? {} : { legend: legends.p1 }) },
+        p2: { ...(legends.p2 === undefined ? {} : { legend: legends.p2 }) },
+        cards: [AKSHAN, POSSESSION, as(purifier, "pure"), as(doransBlade, "blade"), unit("wearer"), unit("guard")],
+        permanents: [
+          { cardId: "wearer", controller: "p2", location: NORTH },
+          { cardId: "blade", controller: "p2", location: NORTH, attachedTo: "wearer" },
+          { cardId: "guard", controller: "p2", location: NORTH },
+        ],
+        battlefields: [["bf-north", "p2"]],
+      });
+
+    it("Akshan's controller has Purifier: the gear he took gives it", () => {
+      const taken = akshanTakes(board({ p1: "pure" }), "blade");
+      expect(keywordsOf(taken, "ak")).toContain("assault");
+    });
+    it("the player he took it from has Purifier: it gives nothing now", () => {
+      const state = board({ p2: "pure" });
+      expect(keywordsOf(state, "wearer")).toContain("assault");
+      const taken = akshanTakes(state, "blade");
+      expect(keywordsOf(taken, "ak")).not.toContain("assault");
+    });
+    it("R718.5.f: a stolen wearer's Equipment is still its controller's, and still gives it", () => {
+      const taken = possess(board({ p2: "pure" }), "wearer");
+      expect(controllerOf(taken, "blade")).toBe("p2");
+      expect(keywordsOf(taken, "wearer")).toContain("assault");
+    });
+  });
+});
