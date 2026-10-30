@@ -1390,19 +1390,25 @@ pub(crate) fn bonus_damage_for(state: &GameState, player_id: &PlayerId, source_i
         }
     }
     for permanent in state.permanents.values() {
-        if permanent.controller != *player_id {
-            continue;
-        }
-        if permanent.attached_to.is_some() {
-            total += state
-                .cards
-                .get(&permanent.card_id)
-                .and_then(|card| card.attachment.as_ref())
-                .and_then(|attachment| attachment.bonus_damage)
-                .unwrap_or(0);
+        // Rabadon's Deathcrown — "(while this is attached)". R718.3 appends its text
+        // to the Top-Most Card's, R191.5.a makes that card's controller the "your",
+        // and R718.5.f keeps the gear's own controller out of it: a stolen wearer
+        // brings the bonus to its taker. R719.5 — with its host gone it is not attached.
+        if let Some(host) = permanent.attached_to.as_deref() {
+            if state.permanents.contains_key(host) && controller_of(state, host) == *player_id {
+                total += state
+                    .cards
+                    .get(&permanent.card_id)
+                    .and_then(|card| card.attachment.as_ref())
+                    .and_then(|attachment| attachment.bonus_damage)
+                    .unwrap_or(0);
+            }
         }
         // Annie, Fiery — a unit's own "Your spells and abilities deal 1 Bonus Damage".
-        total += passive_amount(state, permanent, &PassiveAmountOp::BonusDamage, source_id);
+        // R477.1.a, R191.5.a — "your" is whoever controls her now.
+        if controller_of(state, &permanent.card_id) == *player_id {
+            total += passive_amount(state, permanent, &PassiveAmountOp::BonusDamage, source_id);
+        }
     }
     total.max(0)
 }
@@ -1434,7 +1440,8 @@ pub(crate) fn bonus_damage_at(state: &GameState, target_id: &str) -> i64 {
 pub(crate) fn extra_minus_might_for(state: &GameState, player_id: &PlayerId) -> i64 {
     let mut total = 0;
     for permanent in state.permanents.values() {
-        if permanent.controller == *player_id {
+        // R477.1.a, R191.5.a — a stolen Mel's "you" is whoever controls her now.
+        if controller_of(state, &permanent.card_id) == *player_id {
             total += passive_amount(state, permanent, &PassiveAmountOp::ExtraMinusMight, None);
         }
     }
