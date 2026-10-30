@@ -314,6 +314,14 @@ export function runSynthetic(bases: Json[], run: Run): void {
   call(pbt, ctx({ targets: ["t-unit"], playExtras: { "t-unit": true } }), both(inBanishment, extraCost("t-unit")));
   call(pbt, ctx({ targets: ["t-unit"], playExtras: { "t-unit": true } }), both(inBanishment, extraCost("t-unit"), (s) => (seat(s).runePool = pool(2))));
   call(pbt, ctx({ targets: ["t-unit"], playExtras: { "t-unit": false } }), both(inBanishment, extraCost("t-unit")));
+  // A restriction on a unit Baron Nashor's replacement sends to the pit (port/MISMATCHES.md).
+  const baronUnplayable = (s: Json): void => {
+    s.cards["t-unit"].abilities = [
+      { kind: "entryReplacement", enterAt: "baronPit" },
+      { kind: "playRestriction", when: { kind: "not", of: { kind: "sourceAtBattlefield" } } },
+    ];
+  };
+  call(pbt, ctx({ targets: ["t-unit"] }), both(inBanishment, baronUnplayable));
   // asOpponent
   call({ op: "asOpponent", effect: addMod });
   call({ op: "asOpponent", effect: addMod }, ctx(), alone);
@@ -476,6 +484,16 @@ export function runSynthetic(bases: Json[], run: Run): void {
   call({ op: "moveUnitsWithin", locationIndex: 0, maxMight: 0 }, ctx({ targets: ["bf-b"] }));
   const mcw = { op: "moveChosenWithin", legal: ["e1", "e2", "e3", "u1", "gone"], maxMight: 5, to: "bf-b" };
   for (const answer of [undefined, [], ["gone"], ["e1"], ["e1", "e2"], ["e1", "u1", "e3"], ["u1", "e1"], ["e2", "e3"], ["d-unit"]]) call(mcw, answerOr(answer));
+  // Gravity Field — "to a single location": the second unit owes no second toll (R204.4).
+  const tolled = (s: Json): void => {
+    s.cards.e3.abilities = [{ kind: "moveTax", cost: ONE }];
+    s.permanents.e3.location = at("bf-b");
+    seat(s).runePool = pool(5);
+  };
+  const ownMove = { op: "moveChosenWithin", legal: ["u1", "u3"], maxMight: 9, to: "bf-b" };
+  call(ownMove, ctx({ answer: ["u1"] }), tolled);
+  call(ownMove, ctx({ answer: ["u1", "u3"] }), tolled);
+  call(ownMove, ctx({ answer: ["u1", "u3"], tollPaid: true }), tolled);
   // replaceWithBrush, restoreBattlefield
   call({ op: "replaceWithBrush" });
   call({ op: "replaceWithBrush" }, ctx({ eventLocation: base("p1") }));
@@ -793,6 +811,17 @@ export function runSynthetic(bases: Json[], run: Run): void {
   call({ ...grenade, again: true }, ctx({ sourceId: "h2", targets: ["e2"] }), (s) => (s.triggeredThisTurn["grenadeHits:h2"] = 2));
   call(grenade, ctx({ sourceId: "h2", targets: ["e2"] }), (s) => (s.triggeredThisTurn["grenadeHits:h2"] = 2));
   call({ ...grenade, amount: 0 }, ctx({ sourceId: "h2", targets: ["e2"] }));
+  // The damage stops to ask (R372): counted as a hit, and the offer rides behind the answer.
+  const orderedDamage = (s: Json): void => {
+    s.damageReplacements = [
+      { id: "dr1", sourceId: "u1", from: "any", op: { kind: "scale", factor: 2 }, duration: "thisTurn" },
+      { id: "dr2", sourceId: "u2", from: "any", op: { kind: "scale", factor: 2 }, duration: "thisTurn" },
+    ];
+  };
+  call(grenade, ctx({ sourceId: "h2", targets: ["e2"] }), orderedDamage);
+  call({ ...grenade, again: true }, ctx({ sourceId: "h2", targets: ["e2"] }), both(orderedDamage, (s) => (s.triggeredThisTurn["grenadeHits:h2"] = 1)));
+  // The loop of `eachUnitHere` keeps no pause: a unit whose damage stops to ask takes none (port/MISMATCHES.md).
+  call({ op: "eachUnitHere", effect: { op: "dealDamage", amount: 2, targetIndex: 0 }, controller: "enemy" }, ctx(), orderedDamage);
   const again = { op: "grenadeAgain", amount: 2, player: "p2", legal: [] };
   const p2Runes = (s: Json): void => {
     seat(s, "p2").runes = ["r-calm"];

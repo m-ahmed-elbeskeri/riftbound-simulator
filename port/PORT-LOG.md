@@ -23,7 +23,7 @@ Cargo target directory).
 | ops-1 | 3 | `abilities.ts` `executeEffect` cases, lines 3603-5710 | `abilities_ops_1.rs` | 2,108 | |
 | ops-2 | 3 | lines 5711-7816 | `abilities_ops_2.rs` | 2,106 | |
 | ops-3 | 3 | lines 7817-9931 | `abilities_ops_3.rs` | 2,115 | ported. Oracle on this branch 551 pass / 185 unported / 0 mismatch; golden 106 / 3,254 / 0, states 2,643 / 0 / 0 (see `## ops-3`) |
-| ops-4 | 3 | lines 9932-12004 | `abilities_ops_4.rs` | 2,073 | |
+| ops-4 | 3 | lines 9932-12004 | `abilities_ops_4.rs` | 2,073 | ported. Oracle on this branch 618 pass / 484 unported / 0 mismatch; scratch merge 1,102 / 0 / 0; golden 106 / 3,254 / 0, states 2,643 / 0 / 0 (see `## ops-4`) |
 
 `abilities_effects.rs` (the op dispatcher), `lib.rs`, `prelude.rs` and the
 Cargo files belong to the coordinator.
@@ -806,3 +806,74 @@ compares list lengths, as the TypeScript does.
 - Several ops ignore the `pause` of a step they run (`port/MISMATCHES.md`).
 
 Two suspected TypeScript bugs are in `port/MISMATCHES.md`, 2026-10-30 (ops-3 port).
+
+## ops-4
+
+All 98 `Effect` variants of `abilities_ops_4.rs` (97 functions; `eachOpponentChooses` and `opponentChose` share one, the
+`executeEffect` cases on `abilities.ts` lines 9932-12004) are ported, in source order, with no `todo!()` left and no warnings
+in the file. No signature changed. The doc comments on the functions are shortened: the `effect is always ...` line of the
+stubs is gone.
+
+**Harness, this branch alone** (profiles `ops4`, `ops4-rel`; based on `46bc593`, before ops-1 merged): states 2,643 / 0 / 0;
+golden 106 pass / 3,254 unported / 0 mismatch. Golden does not reach these ops until the board part lands.
+
+**Oracle.** `tests/ops4/`, built like `tests/ops3/`: `gen-fixture.ts` records the real `executeEffect` calls while replaying
+all 3,360 golden scenarios and keeps the smallest boards per op and feature (one per bucket for `seq`, which is by far the
+most common op, to keep the size down). `synthetic.ts` adds hand-made calls, still answered by the TypeScript, for branches the
+scenarios leave out. `oracle.rs`, a test module of `abilities_ops_4.rs`, compares state, events and pause as JSON text, key
+order included. The fixture is 2.0 MB: 1,102 cases, 486 recorded and 616 synthetic.
+
+Run it with `cargo test -p rb-engine --lib --config 'profile.ops4.inherits="dev"' --profile ops4 -- abilities_ops_4::oracle --nocapture`.
+Regenerate with `tsx <gen-fixture.ts> --golden <main checkout>/port/golden --engine engine/src`.
+
+| Run | Pass | Unported | Mismatch |
+|---|---:|---:|---:|
+| This branch alone | 618 | 484 | 0 |
+| Scratch merge (below) | 1,102 | 0 | 0 |
+
+- The scratch merge is this branch plus other parts' files as of about 10:00: ops-1 from main, ops-2 and the board part from
+  their worktrees. Nothing from it is committed. **Rerun the oracle after merging**: on this branch alone, most cases that run
+  a nested effect are unported.
+- A mutation check injected 14 bugs together into a scratch copy: 59 mismatches, and each of the 14 was caught. The first
+  run missed two (the toll in `moveChosenWithin`, the paused hit in `dancingGrenade`), so those two got synthetic cases. Only those
+  14 were tried, so this says nothing about other lines.
+
+**Golden in the scratch merge.** Files run one at a time, because the whole run did not finish in 22 minutes (its process was
+still using CPU when I stopped it). **2,988 of the 3,360 scenarios were run: 2,988 pass, 0 unported, 0 mismatch.**
+
+- Not run to the end: `multi` (43 scenarios), `multiplayer` (65) and `playthrough` (264, a 21 MB file). They outran their limits
+  (45 seconds for `playthrough` and `multiplayer`, 5 minutes for `multi`, whose `--file` prefix also takes in `multiplayer`).
+  So they have no result, neither pass nor fail.
+- The other slow files did finish: `teemo` took 1,199 seconds, one second short of its limit, `masteryi` 859, `radiance-deploy` 750,
+  `chaos-rad` 280 (three of them side by side, on a PC other agents were also using). Their scenarios run up to about 1,000 steps.
+  Nothing suggests a hang, but I did not profile it. **For the coordinator:** a full golden run on the merged engine will take a long
+  time; the layers part noted that a cache inside one top-level call is safe if large boards turn out slow.
+- `traces` was not run.
+
+**Ops no golden scenario reaches:** `placeHandPlay` only; it has synthetic cases, which pass in the scratch merge.
+
+**Identity checks.** None of these cases compares objects with `===`. `execute`'s own check is abilities-core's (see that section).
+
+**JavaScript semantics kept by hand:**
+
+- `Number(answer)` in `takeXEnergyAddPower`: `js_number` is another private copy of the one in `actions.rs` (ops-3 has one too). `x`
+  is checked as a float (`Number.isInteger`, `x <= 0`, `x > payable`) before it becomes an `i64`, so `" 2 "`, `"0x2"` and `"1e0"` count as 2 and 1,
+  as they do in TypeScript. The oracle has cases for these.
+- `mainDeck.slice(0, count)` in `promiseLook`: `js_take`, a negative `count` counting from the end (a synthetic case has `-1`).
+- `promisePlay`: `{ ...otherNotes, [sourceId]: remaining }` moves the source's notes to the end of `banishedWith`, so it is
+  `shift_remove` then `insert`. The mutation check confirms the oracle sees this order.
+
+**Helpers repeated from ops-3** (private, because that file's are): `unchanged`, `paused`, `pick_one`, `pick_one_funded`, `or_none`, `target_at`,
+`answers`, `first_answer`, `without_answer`, `with_targets`, `with_answer`, `js_take`, `has_type`, `set_seat`, `push_modifier`, `deal_damage`,
+`modify_might`, `kill`, and `no_cost_options` from `abilities.rs`. The coordinator may want one shared copy. `ability_of_triggered` is
+new: the reverse of `triggers::triggered_of`, for `grantPlayerTrigger`, whose modification stores an `Ability`.
+
+**Ported as is, though odd:**
+
+- `placeBanishedPlay` always writes `owner` on the permanent, even when the player is the owner (`revealUntilUnitPlay` passes
+  `owner: c`), while `playBanishedTarget` and `playTheirTrashChosen` write it only for another player's card. The hash can see this.
+- `banishOpponentRevealedToPlay` finds owners on the state it was given, not on the one its recycling loop builds.
+- `eachOpponentChooses` keeps the old `answer` on the context of the next opponent's pause; the resume overwrites it.
+- `removeBuff` leaves `extraBuffs: 0` on a unit once its last extra buff goes.
+
+Three suspected TypeScript bugs are in `port/MISMATCHES.md`, 2026-10-30 (ops-4 port).
