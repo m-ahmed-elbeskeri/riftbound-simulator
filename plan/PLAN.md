@@ -478,7 +478,7 @@ Riftbound mostly alternates decisions, so Jaxcalibur's tree search is the main m
 
 **What a player decides in a best-of-three.** `sim/viewer/match.ts` already runs these rules for human and LLM matches:
 
-1. **Sideboarding**, before games 2 and 3 (Tournament Rules 403.4): swap Main Deck cards with the registered sideboard of up to 10 cards (601.1.c), and optionally change the chosen champion. Each game starts again from the registered list.
+1. **Sideboarding**, before games 2 and 3 (Tournament Rules 403.4): exchange Main Deck cards one for one with the registered sideboard of up to 10 cards (601.1.c), as many exchanges as you like, so anything from no change to all 10 sideboard cards in for 10 main-deck cards out. The chosen champion may change too. Each game starts again from the registered list. (`sideboarded()` in `sim/deck.ts`: the copy limit counts main deck and sideboard together.)
 2. **Battlefield** (R486.5): both players secretly choose one of their three battlefields, then reveal. A battlefield used in a game somebody won is gone for the rest of the match, so game 1's choice also decides what is left for a decider.
 3. **Turn order** (407.1, 407.2, 407.4): for game 1 a random player decides; after that the loser of the previous game decides. They decide after the battlefields are revealed. Going second channels an extra rune on the first turn, so the right answer depends on both decks and both battlefields.
 4. **Mulligan**, already a decision inside the game.
@@ -492,9 +492,18 @@ Today the bot makes none of 1 to 3. Training and arena games go through `duelSet
 - **Simulation targets:** for an exam matchup, play paired games from each setup with the network pilot. For the battlefield that is a 3 × 3 table (my battlefield against theirs, each cell a win rate). Because the picks are simultaneous, solve it with regret matching against the opponent battlefield guess (head 7), mikumiku's payoff-table trick in a new place. For the turn order, compare "first" and "second" once both battlefields are known. Train the heads toward these numbers, and let PPO refine them in best-of-three episodes.
 - **At play time:** the same simulation can run live, because these decisions are rare. A few hundred games per option is a fraction of a second at the target engine speed.
 
-**Sideboarding** (a combination of swaps, so it gets the most help):
-1. **Sideboard guide by simulation.** For each pairing of my deck against an opponent deck or archetype, search over legal swap plans the way `coach` searches single swaps, limited to the sideboard. Score each plan by win rate against that opponent with the network pilot (paired seeds, both seats). The result is a table of the form "against Yi: bring in 2 of card A and 1 of card B, take out 3 of card C". This is Phase C's machinery on a small problem, and cheap per pairing.
-2. **Sideboard policy.** The network proposes swaps one at a time, or "done", from its deck, its sideboard, the match token and what it has seen of the opponent. It is trained first to imitate the guide. At play time the exact opponent list is unknown, so the guide plans are scored against opponent lists sampled from the decklist-guess head. Then PPO fine-tunes it on match results.
+**Sideboarding** (anything from 0 to 10 exchanges, plus the champion, so it gets the most help):
+
+A plan is a set of k cards in from the sideboard and k cards out of the main deck, k from 0 to 10. The space is large (with all 10 in, the outs alone are 10 of 40), and the best plans are often **packages**: cards that only pay off together, such as a full switch to a slower plan against aggro. Swapping one card at a time misses those, because each card alone may not help, so the search has to work on whole plans:
+
+1. **Sideboard guide by simulation.** For each pairing of my deck against an opponent deck or archetype:
+   - **Rank the outs first.** Per-card impact in that matchup (`insights`, like 17lands' GIH WR) orders the main deck from least to most useful, so a plan of size k takes out the k weakest cards unless the search finds better.
+   - **Start from several plans:** no change; every sideboard card in (all 10 for the 10 weakest); each package the sideboard was built with (C4); and the best single exchanges.
+   - **Move between plans:** add an exchange, drop one, change the card in, change the card out, bring a whole package in or out, change the champion.
+   - **Score** each plan by win rate against that opponent with the network pilot (paired seeds, both seats). Screen many plans with few games, and spend more games only on the best few. Keep the best plan of each size k, so the guide shows how much each extra exchange is worth.
+
+   The result is a table of the form "against Yi: bring in 2 of card A and 1 of card B, take out 3 of card C", or "against Kennen: all 10 in, these 10 out". This is Phase C's machinery on a small problem.
+2. **Sideboard policy.** The network proposes exchanges one at a time ("take out X, bring in Y"), up to 10, then "done", plus the champion choice. It reads its deck, its sideboard, the match token and what it has seen of the opponent. A long sequence where only the whole plan is ever scored is hard for PPO to learn from, so the policy is first trained to imitate the guide's plans, then fine-tuned by PPO on match results. At play time the exact opponent list is unknown, so the guide plans are scored against opponent lists sampled from the decklist-guess head.
 3. **The opponent sideboards too.** Training opponents sideboard, and the decklist-guess head conditions on the game number, so the pilot learns that the game 2 list is not the game 1 list.
 4. **Playing the new list** needs nothing extra: the network is deck-conditioned (B3), so the decklist tokens just change.
 
@@ -570,7 +579,7 @@ A deck can look bad because the pilot has never seen it, or look good because it
 
 **2. Genetic algorithm (`evolve`), available now.** A population of legal lists, mutation and crossover, same-seed fairness, champions carried forward, final re-test. Good for finding the best list under one legend. Same switch-over.
 
-*(v2.1)* In every method, the battlefields and the sideboard are part of what is searched. A sideboard is built for a field: for each likely opponent, run the sideboard guide (B8), and keep the 10 cards that add the most match win rate across the field.
+*(v2.1)* In every method, the battlefields and the sideboard are part of what is searched. A sideboard is built for a field: for each likely opponent, run the sideboard guide (B8), and keep the 10 cards that add the most match win rate across the field. The 10 may be several small packages for different opponents, or one 10-card package that turns the deck into something else for its worst matchup; search both shapes, and record the packages so the guide can bring each in whole.
 
 **3. Quality diversity: MAP-Elites (new).** Instead of one winner, keep an **archive**: a grid where each cell holds the best deck with a given *style*.
 - **Style dimensions** (pick 2–3), for example:
@@ -742,7 +751,7 @@ Real cost of evaluating one candidate ≈ *(field size) × (games per pairing) �
 
 Example: a field of 20 decks × 200 games each = **4,000 games per candidate**. Screening 1,000 candidates this way is 4 million games. That's very manageable with a fast engine and batched inference, and the surrogate (C4b) cuts the number of candidates that need real games by a large factor. Spend the most games on finalists (network + search pilot, fresh seeds).
 
-*(v2.1)* Match decisions add little: a battlefield table is 9 setups and turn order 2, so a few thousand games per matchup. A sideboard guide for one pairing, say 50 candidate plans × 400 games, is 20,000 games, about 400,000 for a field of 20. A best-of-three match costs about 2.5 games.
+*(v2.1)* Match decisions add little: a battlefield table is 9 setups and turn order 2, so a few thousand games per matchup. A sideboard guide for one pairing, say 500 plans screened at 40 games and the best 20 confirmed at 1,000, is 40,000 games, about 800,000 for a field of 20. A best-of-three match costs about 2.5 games.
 
 ### 11.3 Hardware
 
