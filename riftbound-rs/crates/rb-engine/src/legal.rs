@@ -997,3 +997,9 @@ pub(crate) fn ability_target_tuples(state: &GameState, player_id: &PlayerId, sou
     }
     tuples
 }
+
+/// Checked against the TypeScript oracle: `tests/play/` holds the fixture,
+/// its generator and the test (every file of the play part, not only this one).
+#[cfg(test)]
+#[path = "../tests/play/oracle.rs"]
+mod oracle;
