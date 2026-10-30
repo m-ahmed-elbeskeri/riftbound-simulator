@@ -2462,11 +2462,14 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
         };
         let mut context = effect_context(&chain_item_controller(&item), &source_id, targets);
         context.source_location = source_location;
-        // `sourceAlone` (Lonely Poro, a trigger whose source died alone) is put on
-        // this context in TypeScript, but `EffectContext` has no such field in
-        // the generated types: see port/PORT-LOG.md (actions).
         match &item {
-            ChainItem::Trigger { event_location, move_endpoints, cost_choices, .. } => {
+            ChainItem::Trigger { event_location, move_endpoints, cost_choices, source_alone, .. } => {
+                // Lonely Poro — whether the source died alone. Not declared on
+                // `EffectContext` in TypeScript but passed all the same; the
+                // generated type carries it (sim/referee/rust-types.ts).
+                if let Some(alone) = source_alone {
+                    context.source_alone = Some(*alone);
+                }
                 // "There" — the battlefield the inciting event named, which is not
                 // always where the source is (Deceiver's is a Legend, and R107.4.b puts
                 // the Legend Zone nowhere).
@@ -3516,19 +3519,20 @@ fn effect_context(controller: &PlayerId, source_id: &str, targets: Vec<String>) 
         paid_x: None,
         toll_paid: None,
         answer: None,
+        source_alone: None,
     }
 }
 
 /// TypeScript hands an `EffectContext` to `holds` as it is; `holds` reads the
-/// fields `ConditionContext` names. `sourceAlone` and `sourceMight` are not on
-/// the generated `EffectContext`, so they cannot be carried (port/PORT-LOG.md).
+/// fields `ConditionContext` names. `sourceMight` is never on an effect's
+/// context (only a chain item's, read directly), so it is absent here.
 fn condition_context(context: &EffectContext) -> ConditionContext {
     ConditionContext {
         controller: context.controller,
         source_id: context.source_id.clone(),
         targets: context.targets.clone(),
         source_location: context.source_location.clone(),
-        source_alone: None,
+        source_alone: context.source_alone,
         paid_additional_cost: context.paid_additional_cost,
         played_from: context.played_from,
         event_location: context.event_location.clone(),

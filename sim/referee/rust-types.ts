@@ -226,10 +226,33 @@ function structDef(t: ts.Type, hint: string): RType {
   const { name, fresh } = named(t, hint);
   if (fresh) {
     defs.set(name, { kind: "struct", name, doc: symbolDoc(t.aliasSymbol ?? t.getSymbol()), fields: [] });
-    (defs.get(name) as Extract<Def, { kind: "struct" }>).fields = propsOf(t, name);
+    (defs.get(name) as Extract<Def, { kind: "struct" }>).fields = [...propsOf(t, name), ...(UNDECLARED_FIELDS[name] ?? [])];
   }
   return { k: "ref", name };
 }
+
+/**
+ * Fields the engine passes at run time that its TypeScript type does not
+ * declare (a spread into an object literal escapes TypeScript's excess
+ * property check), so the Rust type must carry them too. Each is verified by
+ * reading the engine; none changes what a recorded state holds.
+ */
+const UNDECLARED_FIELDS: Record<string, Field[]> = {
+  EffectContext: [
+    {
+      name: "source_alone",
+      json: "sourceAlone",
+      type: { k: "prim", s: "bool" },
+      optional: true,
+      doc: [
+        "Not declared on `EffectContext` in TypeScript, but passed to `execute` when",
+        "a trigger resolves (actions.ts:2653) and read by conditions through",
+        "`ConditionContext.sourceAlone` (conditions.ts:358, 443): whether a source",
+        "that has died had no other friendly unit beside it then.",
+      ],
+    },
+  ],
+};
 
 /** A member's shape as text: property names with their types and optionality, sorted. */
 function shapeOf(o: ts.Type): string {

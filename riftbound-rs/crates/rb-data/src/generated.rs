@@ -7982,6 +7982,12 @@ pub struct EffectContext {
     /// the resumed effect runs, and read by the continuation op that asked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub answer: Option<Vec<String>>,
+    /// Not declared on `EffectContext` in TypeScript, but passed to `execute` when
+    /// a trigger resolves (actions.ts:2653) and read by conditions through
+    /// `ConditionContext.sourceAlone` (conditions.ts:358, 443): whether a source
+    /// that has died had no other friendly unit beside it then.
+    #[serde(rename = "sourceAlone", default, skip_serializing_if = "Option::is_none")]
+    pub source_alone: Option<bool>,
 }
 
 /// R832.1.d.1 (2026-10-09) — "The information referenced in this way is

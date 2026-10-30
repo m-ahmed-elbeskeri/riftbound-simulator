@@ -97,6 +97,7 @@ fn bare_context(controller: PlayerId, source_id: &str) -> EffectContext {
         paid_x: None,
         toll_paid: None,
         answer: None,
+        source_alone: None,
     }
 }
 
