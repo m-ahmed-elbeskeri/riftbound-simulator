@@ -1151,3 +1151,11 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
     items.extend(found.iter().filter(|(controller, _)| *controller != turn_player).map(|(_, item)| item.clone()));
     TriggerHarvest { items, triggered_this_turn: counts }
 }
+
+/// Checked against the TypeScript oracle: `tests/triggers/` holds the cases
+/// (`fixture.json`, made by `gen-fixture.ts` from the calls the engine makes
+/// on the golden scenarios) and this test module, kept there beside its data.
+/// It covers `events.rs` and `tasks.rs` too.
+#[cfg(test)]
+#[path = "../tests/triggers/oracle.rs"]
+mod oracle;
