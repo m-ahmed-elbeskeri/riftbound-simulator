@@ -5,6 +5,39 @@ Where this file and the plan disagree, this file is the measured one.
 
 ## Phase A: Rust engine
 
+### A3 to A5. The port (started 2026-10-30)
+
+**Foundation done** (on main, nothing pushed):
+- **Types for the whole engine**, generated from the TypeScript
+  (`sim/referee/rust-types.ts`): 421 types, from `GameState`, `Action`,
+  `GameEvent` and `ActionResult` down. Every recorded state and action
+  round-trips identically: 2,643 golden states, 101,500 golden actions, 207
+  trace states, 7,189 trace actions (`rb-data/tests/states.rs`).
+- **`rb-core`**: canonical JSON, FNV-1a 64, and the simulator's RNG
+  (mulberry32, mix, shuffle, pick), matching `port/rng-vectors.json` exactly.
+- **The skeleton** (`rb-engine`, `sim/cli/gen-rust-stubs.ts`): one Rust module
+  per TypeScript rules module, 540 functions (321 exported, 219 internal)
+  stubbed with translated signatures; `executeEffect`'s 283 ops split into a
+  finished dispatcher and four op files (`sim/cli/gen-rust-ops.ts`).
+- **`rb-diff`**: the state summary in Rust, and replay of golden scenarios,
+  traces and recorded states, reporting pass / unported / mismatch by module
+  and the stubs that block the most. Before any porting: 624 of 2,643
+  recorded states already hash identically (the summary is exact); 3,360
+  scenarios and 30 traces stop at `applyAction` / `legalActions`.
+- **Porting brief and log**: `port/BRIEF.md`, `port/PORT-LOG.md` (twelve
+  parts in three waves of four agents), `port/MISMATCHES.md`.
+
+**Deviation from the plan's crate layout (A3):** one engine crate,
+`rb-engine`, with one module per TypeScript file, instead of `rb-core` /
+`rb-rules` / `rb-effects` / `rb-legal`. The TypeScript modules import each
+other in cycles, which separate crates cannot; mirroring the files also lets
+a reviewer read the two side by side. `rb-core` holds only what the referee
+shares (hash, RNG).
+
+**Waves:** wave 1 (layers with conditions, actions, abilities core, costs)
+running since 2026-10-30 in four worktrees. This PC has 7.7 GB of RAM, so
+four agents at a time with a shared Cargo target directory.
+
 ### A2. Cards as data (2026-10-30)
 
 **Done** on main (nothing pushed). Details in `port/CARDS.md`. No engine
