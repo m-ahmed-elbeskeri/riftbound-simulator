@@ -181,6 +181,22 @@ if (damageBase !== undefined) {
   });
 }
 
+// Virtuoso: three spells already banished with it, so the fourth (`banishWith`,
+// which no golden state carries) puts them in the trash, channels 4 and draws 1.
+// Hand-built boards rarely have decks to draw and channel from, so any seat with
+// a hand will do (R430.3: "channel as many as possible"); the pile's ids are made
+// up, since nothing on this path looks them up.
+const seat0 = (s: Json) => s.players[s.turnOrder[0]];
+const virtuosoBase =
+  states.find((s) => seat0(s).hand.length > 0 && seat0(s).mainDeck.length > 0 && seat0(s).runeDeck.length > 0) ??
+  states.find((s) => seat0(s).hand.length > 0);
+if (virtuosoBase === undefined) throw new Error("no state with a hand for the Virtuoso variant");
+variant(virtuosoBase, (s) => {
+  const pile = ["virtuoso-spell-1", "virtuoso-spell-2", "virtuoso-spell-3"];
+  seat0(s).banished.push(...pile);
+  s.banishedWith = { virtuoso: pile };
+});
+
 // ---- encoding results ---------------------------------------------------------------
 const isState = (v: Json) => v !== null && typeof v === "object" && "turnOrder" in v && "permanents" in v && "chain" in v;
 function diff(before: Json, after: Json): Json {
