@@ -166,3 +166,23 @@ difference (the Rust ports the TypeScript behaviour as it is).
   the same next play.
 - **Proposed fix.** Apply and consume every reaching grant at once. This is
   a rules reading for a person to confirm. Ported as written.
+
+### 2026-10-30, triggers port: a dead unit's ordinary triggers still watch its batch
+
+- **Where.** `triggers.ts:1235-1245` (`triggerSources`) adds a killed unit as a
+  source with its noted abilities and no `only`. `leftBoard`'s source, just
+  below, has `only: "leftBoard"`.
+- **What TypeScript does.** Every triggered ability of the dead unit is read
+  against every event scanned with the death, not only those about its death.
+  A hand-made call to `harvestTriggers` with a `unitKilled` whose abilities hold
+  `{ on: "spellPlayed", subject: "friendly" }` and a `spellPlayed` by the same
+  player puts that ability on the chain. Either event alone fires nothing.
+- **What the rules say.** R428.1.a.1.b and R383.2.c.3 give the look-back to an
+  ability that triggers on the object's own death or on it leaving the board.
+- **Not shown.** This comes from reading the code and that one synthetic call.
+  I did not check whether a recorded game reaches it, and no golden scenario
+  disagrees with it.
+- **Proposed fix.** Limit a killed source to the conditions about its own death
+  (`permanentKilled`, `leftBoard`), if a person agrees. A condition such as
+  "when another friendly unit dies" needs a ruling for units dying together.
+  Ported as written.

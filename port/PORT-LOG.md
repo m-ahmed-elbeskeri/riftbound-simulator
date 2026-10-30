@@ -16,7 +16,7 @@ Cargo target directory).
 | actions | 1 | `actions.ts` | `actions.rs` | 3,661 | ported: golden 0 pass / 3,360 unported / 0 mismatch, every scenario now stops past `applyAction` (`withMightSeen` 2,853, `legalActions` 507); see `## actions` |
 | abilities-core | 1 | `abilities.ts` outside `executeEffect` (lines 3144-3593, 12019-12846), `tokens.ts`, `state.ts` | `abilities.rs`, `tokens.rs`, `state.rs` | 1,750 | ported |
 | costs | 1 | `costing.ts`, `cost.ts`, `pay-now.ts`, `decisions.ts` | `costing.rs`, `cost.rs`, `pay_now.rs`, `decisions.rs` | 2,588 | ported |
-| triggers | 2 | `triggers.ts`, `events.ts`, `tasks.ts` | `triggers.rs`, `events.rs`, `tasks.rs` | 3,015 | |
+| triggers | 2 | `triggers.ts`, `events.ts`, `tasks.ts` | `triggers.rs`, `events.rs`, `tasks.rs` | 3,015 | ported. Oracle 0 mismatch; with main at `b2f75fe`, golden 38 pass / 3,322 unported / 0 mismatch and states 2,643 / 0 / 0 (see `## triggers`) |
 | board | 2 | `zones.ts`, `enter.ts`, `leave.ts`, `hidden.ts`, `show-off.ts`, `builders.ts` | `zones.rs`, `enter.rs`, `leave.rs`, `hidden.rs`, `show_off.rs`, `builders.rs` | 2,577 | |
 | combat | 2 | `combat.ts`, `showdown.ts`, `mighty.ts`, `scoring.ts`, `turn.ts`, `channel.ts`, `draw.ts`, `trash.ts` | the same names `.rs` | 2,643 | |
 | play | 2 | `legal.ts`, `replacements.ts`, `chain.ts`, `play.ts`, `deck.ts`, `concede.ts`, `match.ts`, `modes-of-play.ts` | `legal.rs`, `replacements.rs`, `chain.rs`, `play.rs`, `deck.rs`, `concede.rs`, `match.rs`, `modes_of_play.rs` | 3,243 | |
@@ -426,3 +426,93 @@ should be, this is why.
 Two suspected TypeScript bugs are in `port/MISMATCHES.md`: `payNow` ignores
 the pool once it falls back to runes, and a second waiting "next spell" or
 "next card" grant goes to the following play.
+
+## triggers
+
+Every function of `triggers.ts`, `events.ts` and `tasks.ts` is ported in source
+order, with `MULLIGAN_MAX` as a `pub const`. No `todo!()` is left, and the build
+shows no warnings in these files.
+
+**Signatures.** None changed. `enqueue` and `enqueueNext` take `&[Task]`, as
+the stubs did, for TypeScript's rest parameter.
+
+**Helpers added, `pub(crate)`, for anyone:**
+- `events::event_card_id`, `event_player_id` and `event_battlefield_id` are
+  `"cardId" in event` and its siblings. Each lists the variants that declare
+  the field, so a new `GameEvent` variant has to be added by hand.
+- `triggers::trigger_on` is `condition.on`, as a `TriggerSourceOnly`.
+- `triggers::triggered_of` converts `Ability::Triggered` to `TriggeredAbility`.
+
+**Generated types that split one TypeScript type.** Each is converted field by
+field.
+
+| TypeScript | Generated, as stored | Generated, as a parameter | Helper |
+|---|---|---|---|
+| the triggered ability | `Ability::Triggered {..}` | `TriggeredAbility` (also on a chain item) | `triggered_of` |
+| `Extract<GameEvent, unitPlayed or spellPlayed>` | `GameEvent` | `PlayedFromZoneEvent` | `played_event_of` |
+| `Extract<Task, cleanup or combatResolution>` | `Task` | `AskAboutReplacementTask` | `task_of` |
+| `designated`'s subject | `TriggerConditionDesignatedSubject` | `TriggerSubject` | `designated_subject` |
+
+**Identity checks.** These files compare no objects with `===`, and a grep of
+`actions.ts`, `combat.ts` and `turn.ts` found no `=== state` on what they
+return. Where TypeScript returns the same object, Rust returns an equal clone:
+`noteMoves` with nothing to note, `applyCombatAssignment` and the other
+`apply*` functions with the wrong task at the head. `harvestTriggers` always
+clones `triggeredThisTurn`; TypeScript copies it only when a count changes, for
+the layers' memo, which Rust does not have.
+
+**Ported exactly, though odd:**
+- `applyMulligan` does not check that the player is the one the head task names.
+- `noteMoves` reads `state.permanents` for conquerors, not the record it is
+  building. Only `movesThisTurn` differs between them, so the answer is the same.
+- `harvestTriggers` checks `matches` with the source's controller, while the
+  item and its tally use the actor (`controllerIsEventPlayer`).
+
+**Verification.** All numbers below come from the `triggers-rel` profile.
+
+`tests/triggers/gen-fixture.ts` replays every action of all 3,360 golden
+scenarios on an instrumented temporary copy of the engine, and records the calls
+the engine really makes (143,053 `harvestTriggers` calls, for example). It keeps
+the smallest boards per feature. `oracle.rs`, a test module of `triggers.rs`,
+replays them, and each kept harvest also checks `triggerSources`, `matches`,
+`holdEchoes`, the per-event helpers and `noteMoves`.
+
+Run it with `cargo test -p rb-engine --lib --config 'profile.triggers-rel.inherits="release"' --profile triggers-rel -- triggers::oracle --nocapture`.
+Regenerate the fixture with `npx tsx <gen-fixture.ts> --golden port/golden --engine engine/src --cards port/cards.json`,
+run from the main checkout. The default `--out` writes beside the script.
+
+| Run | Oracle pass | Oracle unported | Oracle mismatch | Golden pass / unported / mismatch | States |
+|---|---:|---:|---:|---|---|
+| This branch, main at `0d15ac6` | 1,876 | 92 | 0 | 0 / 3,360 / 0 | 2,643 / 0 / 0 |
+| Scratch merge with main at `b2f75fe` (combat) | 1,911 | 57 | 0 | 38 / 3,322 / 0 | 2,643 / 0 / 0 |
+| Scratch merge with the combat and play branches | 1,926 | 42 | 0 | 106 / 3,254 / 0 | not run |
+
+- `enqueueNext` (466) and `applyMulligan` (21) no longer block golden scenarios
+  on main; 36 passed there before this part.
+- `addsAtOnce` agrees on all 509 triggered abilities in the card pool.
+- The 242 harvests fire 109 distinct trigger shapes and 35 of the 36 `on`
+  values. The other one, `revealedFromDeck`, is never harvested by design.
+- A mutation check injected 9 bugs together and got 156 mismatches. They were
+  found by `harvestTriggers`, `triggerSources`, `holdEchoes`, the per-event
+  helpers, `noteMoves` and `enqueueNext`. Coverage of `holdEchoes` is thin: only
+  1 case in 242 noticed its default being changed.
+
+**What this does not cover yet:**
+- `runTasks` passes 9 of its 38 cases in the best run; the other 29 stop at
+  `sweepFacedown` (board). `runTask` is at 33 of 43.
+- An Add trigger resolving at once (`resolveAddsAtOnce`, 3 cases) stops at the
+  `addEnergy` and `addPower` ops, wave 3.
+- `applyDamageOrder`, `endTurn` and `beginTurn` have no cases, because the replay
+  never calls them. They are checked only by reading them against the TypeScript.
+- Boards over 100 cards (the whole-game soaks) are left out to keep the fixture
+  at 1.6 MB, except for `applyMulligan`. Some near-miss features appear only on
+  those boards. `traces` was not run.
+
+Rerun the oracle after each merge: the unported cases then check the rest.
+
+**Branch history.** This branch contains a merge of main at `0d15ac6`, made so
+this log could be edited on its current form. The `triggers-scratch-merge`
+branches used for the runs above are deleted, and nothing from them was kept.
+
+One suspected TypeScript bug is in `port/MISMATCHES.md`: a dead unit's ordinary
+triggers still watch the other events of its batch. Ported as written.
