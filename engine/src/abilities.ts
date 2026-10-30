@@ -5338,7 +5338,9 @@ function executeEffect(
         if (asked !== undefined) {
           return { state, events: [], pause: { decision: asked.decision, resume: { op: "killSelf", replacementAsked: true }, context } };
         }
-        return killUnits(state, [context.sourceId]);
+        // R372 orders the replacements; it does not cancel the death. Nobody
+        // can be asked here, so the first offered is taken, as `kill` does.
+        return killUnitsUnasked(state, [context.sourceId]);
       }
       const answeredSelf = (context.answer ?? [])[0];
       return killUnitsUnasked(state, [context.sourceId], answeredSelf === undefined ? {} : { [context.sourceId]: answeredSelf });

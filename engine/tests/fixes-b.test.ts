@@ -80,3 +80,32 @@ describe("Cataclysmic Duel with a choice of replacement (R412, R373)", () => {
     expect(done.permanents.c).toBeUndefined();
   });
 });
+
+describe("'Kill me' with two contending death replacements (R372)", () => {
+  // A [Temporary] unit standing beside Soraka, Wanderer (it is weaker) while
+  // its controller holds Zhonya's Hourglass: two replacements for one death.
+  it("the death is replaced, not lost", () => {
+    const base = makeState({
+      p1: { mainDeck: ["d1", "d2"] },
+      p2: { mainDeck: ["d3", "d4"] },
+      cards: [
+        as(zhonyasHourglass, "hourglass"),
+        as(sorakaWanderer, "soraka"),
+        unit("temp", { might: 1, keywords: ["temporary"] }),
+        unit("d1"),
+        unit("d2"),
+        unit("d3"),
+        unit("d4"),
+      ],
+      permanents: [{ cardId: "hourglass" }, { cardId: "soraka", location: NORTH }, { cardId: "temp", location: NORTH }],
+      battlefields: [["bf-north", "p1"]],
+    });
+    const state: GameState = { ...base, turn: { player: "p2", phase: "main", number: 2 } };
+    const step = settle(take(state, { type: "endTurn", playerId: "p2" }));
+    // Taken unasked, as `kill` takes it (R372's deviation): the first offered,
+    // the Hourglass, which is killed instead, and the unit is recalled.
+    expect(step.state.permanents.hourglass).toBeUndefined();
+    expect(step.state.permanents.temp).toMatchObject({ location: { kind: "base", player: "p1" } });
+    expect(step.events.some((e) => e.type === "eventReplaced" && e.subject === "temp")).toBe(true);
+  });
+});
