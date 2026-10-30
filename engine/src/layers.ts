@@ -1828,7 +1828,8 @@ const MEMO = new WeakMap<GameState, Map<string, Characteristics>>();
  * search put ~40% of all time here. These are exactly the fields this file
  * reads from a state; each is replaced, never mutated, when it changes.
  */
-const INPUTS:((s: GameState) => object)[] = [
+const NO_FACEDOWN_EXTRA = {};
+const INPUTS: ((s: GameState) => object)[] = [
   (s) => s.permanents,
   (s) => s.modifiers,
   (s) => s.cards,
@@ -1840,6 +1841,11 @@ const INPUTS:((s: GameState) => object)[] = [
   // condition read the turn's tallies. Left out, a Might read taken between a
   // discard and its tally (mighty.ts looks there) was handed back afterwards.
   (s) => s.triggeredThisTurn,
+  // Who holds a card in a Facedown Zone: Rek'Sai, Breacher's off-hand and
+  // Firelights' Hideout's next-unit [Accelerate]. A card leaving one changes
+  // only these (`leaveZone`, zones.ts). `facedownExtra` is absent while empty.
+  (s) => s.facedown,
+  (s) => s.facedownExtra ?? NO_FACEDOWN_EXTRA,
 ];
 const SHARED = new WeakMap<object, unknown>();
 

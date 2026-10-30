@@ -641,3 +641,55 @@ describe("R124: a unit that leaves and returns between two looks is a new object
     ]);
   });
 });
+
+describe("the layer memo's inputs", () => {
+  const board = () =>
+    makeState({
+      p1: { hand: [], runePool: RICH },
+      cards: [as(rekSaiBreacher, "reksai"), unit("lurker"), unit("second")],
+      permanents: [{ cardId: "reksai" }],
+      battlefields: [["bf-north", "p1"]],
+    });
+
+  it("a card leaving a Facedown Zone, and nothing else changing, is read afresh", () => {
+    const hidden: GameState = { ...board(), facedown: { "bf-north": { cardId: "lurker", controller: "p1", hiddenOnTurn: 1 } } };
+    expect(keywordsOf(hidden, "lurker")).toContain("accelerate");
+    const left: GameState = { ...hidden, facedown: {} };
+    expect(keywordsOf(left, "lurker")).not.toContain("accelerate");
+  });
+
+  it("nor is `facedownExtra` read stale (Bushwhack Trap, R107.3.b.1 2026-10-09)", () => {
+    const base = board();
+    const hidden: GameState = { ...base, facedownExtra: { "bf-north": [{ cardId: "second", controller: "p1", hiddenOnTurn: 1 }] } };
+    expect(keywordsOf(hidden, "second")).toContain("accelerate");
+    const { facedownExtra: _gone, ...left } = hidden;
+    expect(keywordsOf(left, "second")).not.toContain("accelerate");
+  });
+
+  it("the pipeline reads nothing outside the memo's inputs", () => {
+    // INPUTS (layers.ts) by name: a field read here and missing there can hand back a stale answer.
+    const INPUTS = new Set([
+      "permanents",
+      "modifiers",
+      "cards",
+      "players",
+      "battlefields",
+      "battlefieldOrder",
+      "turnOrder",
+      "triggeredThisTurn",
+      "facedown",
+      "facedownExtra",
+    ]);
+    const read = new Set<string>();
+    const watched = (state: GameState): GameState =>
+      new Proxy(state, {
+        get(target, key, receiver) {
+          if (typeof key === "string") read.add(key);
+          return Reflect.get(target, key, receiver);
+        },
+      });
+    const base = board();
+    for (const cardId of Object.keys(base.cards)) characteristicsOf(watched({ ...base }), cardId);
+    expect([...read].filter((key) => !INPUTS.has(key))).toEqual([]);
+  });
+});
