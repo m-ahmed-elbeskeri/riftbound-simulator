@@ -151,11 +151,12 @@ let synLabel = "";
     for (const feature of synthetic ? [`synthetic ${synLabel}`] : features(a[0], a[1], a[2], result, threw)) {
       const sig = `${op}|${feature}`;
       const list = buckets.get(sig) ?? [];
-      if (list.length < PER_FEATURE || list.some((k) => k.size > size)) {
+      const limit = op === "seq" ? 1 : PER_FEATURE; // Sequences are the most common op by far; one board per bucket is enough.
+      if (list.length < limit || list.some((k) => k.size > size)) {
         kept ??= { op, size, base, args: a, result, ...(threw !== undefined ? { threw } : {}), syn: synthetic };
         list.push(kept);
         list.sort((x, y) => x.size - y.size);
-        if (list.length > PER_FEATURE) list.pop();
+        if (list.length > limit) list.pop();
         buckets.set(sig, list);
       }
     }
