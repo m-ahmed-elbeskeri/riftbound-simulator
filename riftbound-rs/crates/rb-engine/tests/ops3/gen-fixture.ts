@@ -92,7 +92,7 @@ interface Kept {
 }
 const buckets = new Map<string, Kept[]>();
 const MAX_CARDS = 100;
-const PER_FEATURE = 1;
+const PER_FEATURE = 2;
 const calls: Record<string, number> = {};
 
 const sizeOf = (state: Json) => Object.keys(state.cards).length + 2 * Object.keys(state.permanents).length + state.chain.length;
@@ -122,24 +122,30 @@ function features(state: Json, effect: Json, context: Json, r: Json, threw?: str
   return out;
 }
 
+let depth = 0;
+let synLabel = "";
 (globalThis as any).__rbRec = (a: Json[], run: () => Json): Json => {
   const op = a[1].op;
   if (!OPS.has(op)) return run();
+  const top = depth === 0;
   let result: Json;
   let threw: string | undefined;
+  depth += 1;
   try {
     result = run();
   } catch (error) {
     threw = (error as Error).message;
   }
+  depth -= 1;
   calls[op] = (calls[op] ?? 0) + 1;
   // Whole-game boards (the soaks) are left out: a fixture of them would be
-  // tens of megabytes.
-  if (base !== undefined && (synthetic || Object.keys(base.cards).length <= MAX_CARDS)) {
+  // tens of megabytes. A synthetic call is kept as itself, under its own name
+  // (the calls it makes in turn have no scenario to answer to).
+  if (base !== undefined && (synthetic ? top : Object.keys(base.cards).length <= MAX_CARDS)) {
     // The base is written in full, so a small one is worth more than a small state.
     const size = sizeOf(a[0]) + sizeOf(base);
     let kept: Kept | undefined;
-    for (const feature of features(a[0], a[1], a[2], result, threw)) {
+    for (const feature of synthetic ? [`synthetic ${synLabel}`] : features(a[0], a[1], a[2], result, threw)) {
       const sig = `${op}|${feature}`;
       const list = buckets.get(sig) ?? [];
       if (list.length < PER_FEATURE || list.some((k) => k.size > size)) {
@@ -197,8 +203,9 @@ const reachedByScenarios: Record<string, number> = { ...calls };
 // ---- the ops no scenario reaches, or reaches only partly ------------------------------
 const SYN = (await import(pathToFileURL(join(import.meta.dirname, "synthetic.ts")).href)) as Json;
 synthetic = true;
-SYN.runSynthetic(smallBases, (state: Json, effect: Json, context: Json) => {
-  base = state;
+SYN.runSynthetic(smallBases, (state: Json, effect: Json, context: Json, label: string, from: Json) => {
+  base = from;
+  synLabel = label;
   try {
     A.executeEffect(state, effect, context);
   } catch {

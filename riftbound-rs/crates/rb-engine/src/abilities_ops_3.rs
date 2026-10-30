@@ -674,8 +674,8 @@ pub fn op_banish_revealed_to_play(state: &GameState, effect: &Effect, context: &
 
 /// `case "setLegend"`: TypeScript `engine/src/abilities.ts:8165-8191`.
 pub fn op_set_legend(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
-    let Effect::SetLegend { who, exhausted, chosen } = effect else { unreachable!() };
-    let who = match who {
+    let Effect::SetLegend { who: named_who, exhausted, chosen } = effect else { unreachable!() };
+    let who = match named_who {
         EffectSetLegendWho::You => Some(context.controller),
         EffectSetLegendWho::Opponent => opponents_of(state, &context.controller).first().copied(),
     };
@@ -701,7 +701,7 @@ pub fn op_set_legend(state: &GameState, effect: &Effect, context: &EffectContext
             Vec::new(),
             context.controller,
             pick_one(open),
-            Effect::SetLegend { who: match effect { Effect::SetLegend { who, .. } => *who, _ => unreachable!() }, exhausted: *exhausted, chosen: Some(True) },
+            Effect::SetLegend { who: *named_who, exhausted: *exhausted, chosen: Some(True) },
             context.clone(),
         );
     };
