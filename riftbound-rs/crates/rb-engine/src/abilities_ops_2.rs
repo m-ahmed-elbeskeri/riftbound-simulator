@@ -1894,10 +1894,6 @@ pub fn op_recycle_revealed(state: &GameState, _effect: &Effect, context: &Effect
 
 /// `case "returnFromTrash"`: TypeScript `engine/src/abilities.ts:7616-7644`.
 /// `effect` is always Effect::ReturnFromTrash { .. }; destructure it with `let ... = effect else { unreachable!() }`.
-///
-/// **Type gap** (port/PORT-LOG.md, ops-2): `{ ...effect, op: "takeFromTrash" }`
-/// carries `orCardType` at run time, but the declared (and generated)
-/// `takeFromTrash` has no such field, so the resume below loses it.
 pub fn op_return_from_trash(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::ReturnFromTrash { count, keyword, card_type, or_card_type, tags, any_trash, up_to } = effect else { unreachable!() };
     let eligible = trash_candidates(
@@ -1922,7 +1918,7 @@ pub fn op_return_from_trash(state: &GameState, effect: &Effect, context: &Effect
         state,
         context.controller,
         DecisionPrompt::ChooseFromRevealed { legal, keep: 1, may_fund: None },
-        Effect::TakeFromTrash { count: *count, keyword: *keyword, card_type: *card_type, tags: tags.clone(), any_trash: *any_trash, up_to: *up_to },
+        Effect::TakeFromTrash { count: *count, keyword: *keyword, card_type: *card_type, tags: tags.clone(), any_trash: *any_trash, up_to: *up_to, or_card_type: *or_card_type },
         context.clone(),
     )
 }
@@ -1930,12 +1926,12 @@ pub fn op_return_from_trash(state: &GameState, effect: &Effect, context: &Effect
 /// `case "takeFromTrash"`: TypeScript `engine/src/abilities.ts:7645-7666`.
 /// `effect` is always Effect::TakeFromTrash { .. }; destructure it with `let ... = effect else { unreachable!() }`.
 pub fn op_take_from_trash(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
-    let Effect::TakeFromTrash { count, keyword, card_type, tags, any_trash, up_to } = effect else { unreachable!() };
+    let Effect::TakeFromTrash { count, keyword, card_type, tags, any_trash, up_to, or_card_type } = effect else { unreachable!() };
     let answer: &[String] = context.answer.as_deref().unwrap_or(&[]);
     let eligible = trash_candidates(
         state,
         &context.controller,
-        &TrashCandidatesEffect { keyword: *keyword, card_type: *card_type, or_card_type: None, any_trash: *any_trash, tags: tags.clone() },
+        &TrashCandidatesEffect { keyword: *keyword, card_type: *card_type, or_card_type: *or_card_type, any_trash: *any_trash, tags: tags.clone() },
     );
     let chosen: Vec<String> = answer.iter().filter(|card_id| eligible.contains(card_id)).cloned().collect();
     let moved = return_to_owners(state, &chosen);
@@ -1951,7 +1947,7 @@ pub fn op_take_from_trash(state: &GameState, effect: &Effect, context: &EffectCo
             count: *count - (chosen.len() as i64).max(1),
             keyword: *keyword,
             card_type: *card_type,
-            or_card_type: None,
+            or_card_type: *or_card_type,
             tags: tags.clone(),
             any_trash: *any_trash,
             up_to: *up_to,

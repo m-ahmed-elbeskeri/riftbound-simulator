@@ -3384,6 +3384,11 @@ pub enum Effect {
         any_trash: Option<True>,
         #[serde(rename = "upTo", default, skip_serializing_if = "Option::is_none")]
         up_to: Option<True>,
+        /// Not declared on `takeFromTrash` in TypeScript, but carried over from
+        /// `returnFromTrash` by a spread (abilities.ts:7639) and read by `trashCandidates`:
+        /// Guardian of the Passage's "a unit **or gear**".
+        #[serde(rename = "orCardType", default, skip_serializing_if = "Option::is_none")]
+        or_card_type: Option<CardType>,
     },
     /// R419.3 — "Game effects may result in cards being played as part of their
     /// resolution." A Limited Play of a unit out of its controller's trash: The

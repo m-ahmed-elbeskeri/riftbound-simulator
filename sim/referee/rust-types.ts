@@ -252,6 +252,22 @@ const UNDECLARED_FIELDS: Record<string, Field[]> = {
       ],
     },
   ],
+  // `Union.variant`: a tagged enum's variant. `returnFromTrash` resumes as
+  // `{ ...effect, op: "takeFromTrash" }` (abilities.ts:7639), the only spread
+  // in abilities.ts that changes an effect's op, so this field travels with it.
+  "Effect.takeFromTrash": [
+    {
+      name: "or_card_type",
+      json: "orCardType",
+      type: { k: "ref", name: "CardType" },
+      optional: true,
+      doc: [
+        "Not declared on `takeFromTrash` in TypeScript, but carried over from",
+        "`returnFromTrash` by a spread (abilities.ts:7639) and read by `trashCandidates`:",
+        "Guardian of the Passage's \"a unit **or gear**\".",
+      ],
+    },
+  ],
 };
 
 /** A member's shape as text: property names with their types and optionality, sorted. */
@@ -336,7 +352,7 @@ function union(ms: ts.Type[], whole: ts.Type, hint: string): RType {
         let variant = pascal(value);
         for (let n = 2; seen.has(variant); n += 1) variant = `${pascal(value)}${n}`;
         seen.add(variant);
-        const fields = propsOf(o, name + variant, tag);
+        const fields = [...propsOf(o, name + variant, tag), ...(UNDECLARED_FIELDS[`${name}.${value}`] ?? [])];
         def.variants.push({ variant, json: value, doc: memberDoc, fields });
       }
     }

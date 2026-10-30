@@ -163,9 +163,8 @@ fn run_case(case: &Case, base: &Value) -> Result<(), String> {
 
 /// `{ ...effect, op: "takeFromTrash" }` carries `orCardType` at run time; the
 /// generated `Effect::TakeFromTrash` has no such field (port/PORT-LOG.md,
-/// ops-2). Fails until `abilities.ts` declares it and the types are regenerated.
+/// ops-2). The generator adds the undeclared field (`UNDECLARED_FIELDS`).
 #[test]
-#[ignore = "needs orCardType on the generated takeFromTrash; see port/PORT-LOG.md, ops-2"]
 fn take_from_trash_keeps_or_card_type() {
     let fixture = load();
     assert!(!fixture.gaps.is_empty());
