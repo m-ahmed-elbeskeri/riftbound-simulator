@@ -783,6 +783,12 @@ pub fn op_play_banished_target(state: &GameState, effect: &Effect, context: &Eff
                 && !matches!(place, Location::Battlefield { id } if card_type != Some(CardType::Gear) && closed_to_outsiders(state, id, &context.controller))
         })
         .collect();
+    // Nowhere it may be played (R419.3.c): it stays banished. Read before
+    // Baron Nashor's replacement: R358.3.a negates a forbidden play, and the
+    // pit is only where he would enter (as `banishOpponentRevealedToPlay`).
+    if places.is_empty() {
+        return unchanged(state);
+    }
     // Baron Nashor's replacement decides where he enters; base stands in.
     let goes_to_pit = card_type == Some(CardType::Unit)
         && entry_replacements_of(state, card_id).iter().any(|r| r.enter_at == Some(AbilityEntryReplacementEnterAt::BaronPit));
@@ -797,10 +803,6 @@ pub fn op_play_banished_target(state: &GameState, effect: &Effect, context: &Eff
             })
             .collect()
     };
-    // Nowhere it may be played (R419.3.c): it stays banished.
-    if legal.is_empty() {
-        return unchanged(state);
-    }
     let clean = without_answer(context);
     let named: Option<String> = if asked_places.is_some() {
         first_answer(context).cloned()

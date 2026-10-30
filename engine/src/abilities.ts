@@ -10345,13 +10345,15 @@ function executeEffect(
           !cannotPlay(state, context.controller, cardId, place) &&
           !(place.kind === "battlefield" && type !== "gear" && closedToOutsiders(state, place.id, context.controller)),
       );
+      // Nowhere it may be played (R419.3.c): it stays banished. Read before
+      // Baron Nashor's replacement: R358.3.a negates a forbidden play, and the
+      // pit is only where he would enter (as `banishOpponentRevealedToPlay`).
+      if (places.length === 0) return { state, events: [] };
       // Baron Nashor's replacement decides where he enters; base stands in.
       const goesToPit = type === "unit" && entryReplacementsOf(state, cardId).some((r) => r.enterAt === "baronPit");
       const legal: CardId[] = goesToPit
         ? [context.controller]
         : places.map((place) => (place.kind === "base" ? context.controller : place.id));
-      // Nowhere it may be played (R419.3.c): it stays banished.
-      if (legal.length === 0) return { state, events: [] };
       const { answer, ...clean } = context;
       const named = effect.places !== undefined ? answer?.[0] : legal.length === 1 ? legal[0] : undefined;
       if (named === undefined) {

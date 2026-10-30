@@ -19,6 +19,9 @@ import { firestorm } from "../src/decks/fury-ogn.js";
 import { dancingGrenade, lotusTrap } from "../src/decks/fury-unl.js";
 import { counterStrike } from "../src/decks/calm-sfd.js";
 import type { Effect } from "../src/abilities.js";
+import { docksideLockUp } from "../src/decks/order-rad.js";
+import { baronNashor } from "../src/decks/kennen.js";
+import { seatOf } from "../src/state.js";
 import { makeState, pool, runeCard, unit } from "./fixtures.js";
 
 const NORTH: Location = { kind: "battlefield", id: "bf-north" };
@@ -299,5 +302,49 @@ describe("Dancing Grenade counts a hit once the damage is known", () => {
     expect(done.permanents.theirs?.damage).toBe(8);
     expect(done.permanents.mine?.damage).toBe(3);
     expect(done.triggeredThisTurn[TALLY]).toBe(2);
+  });
+});
+
+describe("playBanishedTarget: Baron Nashor under a restriction (R358.3.a, R419.3.c)", () => {
+  // p1's Dockside Lock-Up holds Baron, and pays to play him as p1 holds. No
+  // printed card forbids every place on that turn, so the aura is made here.
+  const board = (forbidden: boolean) => {
+    const base = makeState({
+      p1: { mainDeck: ["d1", "d2"] },
+      p2: { mainDeck: ["d3", "d4"], banished: ["baron"] },
+      cards: [
+        as(docksideLockUp, "lock"),
+        as(baronNashor, "baron"),
+        unit("guard", { might: 2 }),
+        unit("warden", forbidden ? { abilities: [{ kind: "restrictionAura", what: "play", affects: "enemy" }] } : {}),
+        unit("d1"),
+        unit("d2"),
+        unit("d3"),
+        unit("d4"),
+      ],
+      permanents: [{ cardId: "lock", location: NORTH }, { cardId: "guard", location: NORTH }, { cardId: "warden", controller: "p2" }],
+      battlefields: [["bf-north", "p1"]],
+    });
+    const state: GameState = {
+      ...base,
+      turn: { player: "p2", phase: "main", number: 2 },
+      permanents: { ...base.permanents, lock: { ...base.permanents.lock!, banishedWith: ["baron"] } },
+    };
+    return settle(take(state, { type: "endTurn", playerId: "p2" }), naming("bf-north"));
+  };
+
+  it("forbidden everywhere, he stays banished", () => {
+    const done = board(true);
+    expect(done.state.permanents.lock).toBeUndefined();
+    expect(done.state.permanents.baron).toBeUndefined();
+    expect(seatOf(done.state, "p2").banished).toEqual(["baron"]);
+    expect(done.events.some((e) => e.type === "battlefieldCreated" || e.type === "unitPlayed")).toBe(false);
+  });
+
+  it("with no restriction he is played to the Baron Pit, as before", () => {
+    const done = board(false);
+    expect(done.state.permanents.baron?.controller).toBe("p1");
+    expect(seatOf(done.state, "p2").banished).toEqual([]);
+    expect(done.events.some((e) => e.type === "battlefieldCreated")).toBe(true);
   });
 });
