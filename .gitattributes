@@ -1,0 +1,4 @@
+# Generated files compared byte for byte by sim/port-data.test.ts: keep LF
+# on every checkout.
+port/cards.json text eol=lf
+riftbound-rs/crates/rb-data/src/generated.rs text eol=lf

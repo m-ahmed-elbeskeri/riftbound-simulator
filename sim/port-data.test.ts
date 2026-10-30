@@ -13,9 +13,12 @@ import { describe, expect, it } from "vitest";
 import { CARDS_FILE, cardsExport } from "./referee/cards-export.js";
 import { RUST_TYPES_FILE, generateRustTypes } from "./referee/rust-types.js";
 
+/** The file as committed, with CRLF checkouts read as LF (.gitattributes pins LF, but be safe). */
+const committedText = (path: string): string => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+
 describe("port data", () => {
   it("port/cards.json matches the card pool", () => {
-    const committed = readFileSync(CARDS_FILE, "utf8");
+    const committed = committedText(CARDS_FILE);
     // The oracle line names the engine commit; it changes without the cards changing.
     const oracle = (JSON.parse(committed) as { oracle: string | null }).oracle;
     const fresh = cardsExport(oracle).text;
@@ -23,7 +26,7 @@ describe("port data", () => {
   });
 
   it("the Rust card types match the engine's TypeScript types", () => {
-    const committed = readFileSync(RUST_TYPES_FILE, "utf8");
+    const committed = committedText(RUST_TYPES_FILE);
     const fresh = generateRustTypes().text;
     expect(fresh === committed, "generated.rs is out of date: run `npx tsx sim/cli/gen-rust-types.ts`").toBe(true);
   });
