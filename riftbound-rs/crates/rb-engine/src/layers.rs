@@ -1410,12 +1410,20 @@ pub(crate) fn compute_characteristics(state: &GameState, card_id: &str, seen: &S
 
         let mut combined = printed_keywords.clone();
         combined.extend(from_hand.iter().filter(|k| !printed_keywords.contains(k)).copied());
+        // `keywords` is deduplicated, as the on-board path's is: two copies of Jax
+        // give one [Quick-Draw], and the count keeps both.
+        let mut deduped: Vec<Keyword> = Vec::with_capacity(combined.len());
+        for keyword in &combined {
+            if !deduped.contains(keyword) {
+                deduped.push(*keyword);
+            }
+        }
         let mut cost_keywords = printed_cost_keywords(card.map(|c| &**c));
         cost_keywords.extend(stored_cost_keywords);
         return Characteristics {
             might: printed_might,
             base_might: printed_might,
-            keywords: with_derived_keywords(&combined),
+            keywords: with_derived_keywords(&deduped),
             keyword_counts: printed_counts(&combined),
             cost_keywords,
             assault: 0,

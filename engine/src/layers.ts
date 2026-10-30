@@ -1828,7 +1828,7 @@ const MEMO = new WeakMap<GameState, Map<string, Characteristics>>();
  * search put ~40% of all time here. These are exactly the fields this file
  * reads from a state; each is replaced, never mutated, when it changes.
  */
-const INPUTS: ((s: GameState) => object)[] = [
+const INPUTS:((s: GameState) => object)[] = [
   (s) => s.permanents,
   (s) => s.modifiers,
   (s) => s.cards,
@@ -1943,7 +1943,9 @@ function computeCharacteristics(
   const printed = (): Characteristics => ({
     might: printedMight,
     baseMight: printedMight,
-    keywords: withDerivedKeywords([...printedKeywords, ...fromHand.filter((k) => !printedKeywords.includes(k))]),
+    // `keywords` is deduplicated, as the on-board path's is: two copies of Jax
+    // give one [Quick-Draw], and the count keeps both.
+    keywords: withDerivedKeywords([...new Set([...printedKeywords, ...fromHand.filter((k) => !printedKeywords.includes(k))])]),
     keywordCounts: printedCounts([...printedKeywords, ...fromHand.filter((k) => !printedKeywords.includes(k))]),
     costKeywords: [...printedCostKeywords(card), ...storedCostKeywords],
     assault: 0,

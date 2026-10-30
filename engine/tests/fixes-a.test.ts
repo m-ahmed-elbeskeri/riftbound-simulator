@@ -17,6 +17,7 @@ import { sivirMercenary } from "../src/decks/chaos-sfd.js";
 import { rekSaiBreacher } from "../src/decks/fury-sfd.js";
 import { endlessRiches } from "../src/decks/fury-ven.js";
 import { bashfulBloom, purifier } from "../src/decks/legends.js";
+import { leonaZealot } from "../src/decks/calm-ogn.js";
 import { lonelyPoro } from "../src/decks/masteryi.js";
 import { hostileTakeover } from "../src/decks/multi.js";
 import { temporalBreach } from "../src/decks/teemo.js";
@@ -566,5 +567,22 @@ describe("Endless Riches: \"You may play cards from your trash\" is its current 
     const taken = akshanTakes(state, "riches");
     expect(legalActions(taken, "p1").some((a) => a.type === "playUnitFromHand" && a.cardId === "back")).toBe(true);
     expect(legalActions(onTurn(taken, "p2"), "p2").some((a) => a.type === "playUnitFromHand" && a.cardId === "back2")).toBe(false);
+  });
+});
+
+describe("a keyword granted twice to a card off the board", () => {
+  const board = () =>
+    makeState({
+      p1: { hand: ["sword", "go"], runePool: RICH },
+      cards: [as(jaxUnmatched, "jax1"), as(jaxUnmatched, "jax2"), equipment("sword"), spellDoing("go", draw(1), [])],
+      permanents: [{ cardId: "jax1" }, { cardId: "jax2" }],
+    });
+
+  it("R819.2: `keywords` is deduplicated, as on the board; the count keeps both", () => {
+    const state = board();
+    expect(keywordsOf(state, "sword").filter((k) => k === "quickDraw")).toHaveLength(1);
+    expect(characteristicsOf(state, "sword").keywordCounts.quickDraw).toBe(2);
+    // The same as the on-board reading: the grant is one [Quick-Draw] and one [Reaction].
+    expect(keywordsOf(state, "sword")).toEqual(["quickDraw", "reaction"]);
   });
 });
