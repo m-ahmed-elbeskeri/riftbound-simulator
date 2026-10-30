@@ -381,3 +381,39 @@ Found reading the code. I did not build a scenario, so this is a suspicion only.
   R124 makes it a new object.
 - **Proposed fix.** If a scenario confirms it, delete the entry beside
   `mightSeen` in `forgetObjects`. Ported as written.
+
+### 2026-10-30, ops-4 port: `eachUnitHere` and `opponentChose` drop the pause of a step they run
+
+- **Where.** `abilities.ts` `eachUnitHere` (11116-11120) and `opponentChose` (11470-11472). The loop keeps each step's
+  `state` and `events` and ignores `pause`. The comment at 11101-11104 knows this for `kill` and works around it with
+  `killBatch`, but only for `kill`. `moveChosenWithin`, `readyChosenSpendingBuffs`, `lendKeywordsAndMight`, `burnThenPump`'s
+  pump, `opponentPlaysChosen`'s stun and `investigatePick`'s steps ignore a step's pause the same way; I found none of those
+  steps that can pause today.
+- **What happens.** `eachUnitHere` with `dealDamage`, when two damage replacements land on one unit: `dealDamage` asks
+  `orderDamage` (R372), the loop drops the question, and that unit takes no damage. Shown by a synthetic oracle case (two
+  `scale` replacements, `eachUnitHere` over the enemies): no events, no state change, no pause.
+- **Where it could matter.** Many cards use `eachUnitHere` with `dealDamage` (for example `body-ogn.ts:390`, `chaos-ogn.ts:377`).
+  For `opponentChose`, `mind-sfd.ts:161` has an option that makes a Gold through `asChosenPlayer`; if that token play asks
+  (a token swap or an extra copy), the question is lost. **Not shown:** I did not build that board, and did not check
+  whether a golden scenario has two damage replacements under `eachUnitHere`.
+- **What the rules say.** R372: the controller of the object being acted on determines the order. Same family as the
+  2026-10-30 ops-3 entry on dropped pauses. Ported as written.
+
+### 2026-10-30, ops-4 port: `playBanishedTarget` plays a restricted unit that goes to the Baron Pit
+
+- **Where.** `abilities.ts:10286-10290`. `legal` is `[controller]` whenever `goesToPit`, and the "nowhere it may be played"
+  check reads `legal`, not `places`. `banishOpponentRevealedToPlay` (10584) and `revealUntilUnitPlay` (10772) check
+  `places.length === 0` first and leave the unit banished.
+- **What happens.** A unit with an `enterAt: "baronPit"` replacement that a restriction forbids everywhere is still played.
+  Shown by a synthetic oracle case: `battlefieldCreated` and `unitPlayed`, where R358.3.a says a forbidden place is no choice.
+- **Reachability.** Hand-made board: the card data has the replacement on Baron Nashor only, and I did not look for a
+  restriction that would stop him here. Ported as written.
+
+### 2026-10-30, ops-4 port: `dancingGrenade` counts a paused deal as a hit before the damage is known
+
+- **Where.** `abilities.ts:11740-11745`. `hit` is true whenever `dealt.pause !== undefined`, and the tally
+  `grenadeHits:<source>` is raised at once.
+- **What happens.** When `dealDamage` stops to ask `orderDamage`, the hit is counted before the replacements apply. If they
+  bring the damage to 0 (a prevention among them), the card text "for each time this spell has dealt damage this turn" is
+  overcounted on the next replay. A synthetic oracle case shows the tally raised at the pause; **not shown:** a board where
+  the damage then comes to 0. Ported as written.
