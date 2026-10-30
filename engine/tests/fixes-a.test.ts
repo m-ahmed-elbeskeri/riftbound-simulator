@@ -94,7 +94,7 @@ const POSSESSION = as(possession, "pos");
 const AKSHAN = as(akshanMischievous, "ak");
 
 describe("Bonus Damage and Mel's extra -1 follow the current controller", () => {
-  const board = (cards: CardInstance[], permanents: Parameters<typeof makeState>[0]["permanents"]) =>
+  const board = (cards: CardInstance[], permanents: NonNullable<Parameters<typeof makeState>[0]>["permanents"]) =>
     makeState({
       p1: { hand: ["pos", "zap", "ak"], runePool: RICH },
       p2: { hand: ["zap2"], runePool: RICH },
@@ -429,6 +429,9 @@ describe("combat reads the current controller", () => {
     const done = cast(passed.state, "ht", ["raider"]);
     expect(controllerOf(done.state, "raider")).toBe("p1");
     expect(done.events.some((e) => e.type === "damageDealt")).toBe(false);
+    // The path a side leaving takes (showdown.ts): no combat damage step, so no
+    // combat result either (mechanic-survey.md, R468.3).
+    expect(done.events.some((e) => e.type === "combatResolved")).toBe(false);
     expect(done.state.permanents.mine?.damage).toBe(0);
     expect(done.state.permanents.raider?.damage).toBe(0);
     expect(done.state.battlefields["bf-north"]?.controller).toBe("p1");
