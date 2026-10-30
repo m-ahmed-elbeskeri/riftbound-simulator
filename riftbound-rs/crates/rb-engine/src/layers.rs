@@ -1,25 +1,248 @@
 //! Port of `engine/src/layers.ts` (plan A3/A4; conventions in `port/BRIEF.md`).
 //!
-//! Generated as a skeleton by `sim/cli/gen-rust-stubs.ts`: every exported
-//! function with its signature and a `todo!()` body. Fill in the bodies; keep
-//! the signatures, which other modules call, unless `port/PORT-LOG.md` says why.
-#![allow(unused_variables, unused_imports, dead_code, clippy::too_many_arguments)]
+//! R473–479. Layers are how game effects alter the characteristics of objects.
+//! Nothing modified is ever stored: R476 describes the layers as something you
+//! *re-evaluate*, not a result you remember, so this recomputes on every read.
+//!
+//! The three layers run in R477's order, and R476.2 requires recurring over them
+//! until nothing changes — each effect applying at most once (R476.1). That loop
+//! is not an optimisation detail, it is what makes R476.3's Fiora example work:
+//! a buff raises Might in the arithmetic layer, which makes her Mighty, which
+//! grants keywords back in the ability layer, which can add Might again.
+//!
+//! The TypeScript memo (`MEMO`, `sharedMemo`, `PASSIVE_INDEX`, `PRINTS_PASSIVE`,
+//! `UNIT_GEARS`, `SEEN_KEYS`) is dropped: every read computes directly
+//! (`port/DETERMINISM.md` section 2 shows the memo is pure).
+
+use std::borrow::Cow;
+use std::sync::OnceLock;
+
+use indexmap::IndexSet;
+use serde_json::json;
 
 use crate::prelude::*;
+use crate::state::{legend_seat, legends_of, same_location, seat_of};
+
+/// TypeScript's `ReadonlySet<CardId>`: the cards the pipeline reads on printed
+/// values (R711) because it is already deriving them further up the stack.
+pub type Seen = IndexSet<String>;
+
+// ---------------------------------------------------------------------------
+// Small helpers for the generated types (not in the TypeScript).
+// ---------------------------------------------------------------------------
+
+/// A `PlayerId` as the string TypeScript uses (record keys, tally keys).
+pub(crate) fn pid_str(player: PlayerId) -> &'static str {
+    match player {
+        PlayerId::P1 => "p1",
+        PlayerId::P2 => "p2",
+        PlayerId::P3 => "p3",
+        PlayerId::P4 => "p4",
+    }
+}
+
+/// A `CardId` that names a player (`PlayerId` is structurally a `CardId`).
+pub(crate) fn parse_pid(id: &str) -> Option<PlayerId> {
+    match id {
+        "p1" => Some(PlayerId::P1),
+        "p2" => Some(PlayerId::P2),
+        "p3" => Some(PlayerId::P3),
+        "p4" => Some(PlayerId::P4),
+        _ => None,
+    }
+}
+
+/// A keyword as its TypeScript string (the key of `keywordCounts`).
+pub(crate) fn kw_str(keyword: Keyword) -> &'static str {
+    match keyword {
+        Keyword::Reaction => "reaction",
+        Keyword::Action => "action",
+        Keyword::Ganking => "ganking",
+        Keyword::Tank => "tank",
+        Keyword::Backline => "backline",
+        Keyword::Assault => "assault",
+        Keyword::Shield => "shield",
+        Keyword::Temporary => "temporary",
+        Keyword::Ambush => "ambush",
+        Keyword::Hidden => "hidden",
+        Keyword::Accelerate => "accelerate",
+        Keyword::Deflect => "deflect",
+        Keyword::Hunt => "hunt",
+        Keyword::Disarm => "disarm",
+        Keyword::Weaponmaster => "weaponmaster",
+        Keyword::QuickDraw => "quickDraw",
+        Keyword::Vision => "vision",
+        Keyword::Unique => "unique",
+        Keyword::Uncounterable => "uncounterable",
+        Keyword::Deploy => "deploy",
+    }
+}
+
+/// `modification.layer`. Each op has exactly one layer in the TypeScript type,
+/// so the variant decides it.
+pub(crate) fn layer_of(modification: &Modification) -> Layer {
+    match modification {
+        Modification::SetMight { .. }
+        | Modification::CopyOf { .. }
+        | Modification::SetController { .. }
+        | Modification::AddTag { .. }
+        | Modification::BecomeUnit { .. } => Layer::Trait,
+        Modification::AddMight { .. } | Modification::AddMightPer { .. } | Modification::IncreaseMightTo { .. } => {
+            Layer::Arithmetic
+        }
+        _ => Layer::Ability,
+    }
+}
+
+/// `scope.target === "self"`.
+fn scope_is_self(scope: &PassiveScope) -> bool {
+    matches!(scope, PassiveScope::SelfRef {})
+}
+
+/// `scope.here` for the scopes that have one.
+fn scope_here(scope: &PassiveScope) -> Option<bool> {
+    match scope {
+        PassiveScope::SelfRef {} => None,
+        PassiveScope::OtherFriendlyUnits { here, .. }
+        | PassiveScope::FriendlyUnits { here, .. }
+        | PassiveScope::EnemyUnits { here, .. }
+        | PassiveScope::AllUnits { here, .. }
+        | PassiveScope::FriendlyGear { here, .. } => *here,
+    }
+}
+
+/// `scope.tag` for the scopes that have one.
+fn scope_tag(scope: &PassiveScope) -> Option<&String> {
+    match scope {
+        PassiveScope::SelfRef {} => None,
+        PassiveScope::OtherFriendlyUnits { tag, .. }
+        | PassiveScope::FriendlyUnits { tag, .. }
+        | PassiveScope::EnemyUnits { tag, .. }
+        | PassiveScope::AllUnits { tag, .. }
+        | PassiveScope::FriendlyGear { tag, .. } => tag.as_ref(),
+    }
+}
+
+/// A pending entry for a passive ability's modification.
+fn pending_from(
+    modification: &Modification,
+    condition: &Option<PassiveCondition>,
+    unless: &Option<PassiveCondition>,
+    by: Option<PlayerId>,
+) -> PendingModification {
+    PendingModification {
+        modification: modification.clone(),
+        condition: condition.clone(),
+        unless: unless.clone(),
+        applied: false,
+        by,
+    }
+}
+
+/// A pending entry with no condition (stored modifiers, attachments).
+fn pending_plain(modification: Modification) -> PendingModification {
+    PendingModification { modification, condition: None, unless: None, applied: false, by: None }
+}
+
+/// `{ layer: "ability", op: "grantKeyword", keyword }`.
+fn grant_keyword(keyword: Keyword, value: Option<i64>) -> Modification {
+    Modification::GrantKeyword { layer: ModificationGrantKeywordLayer::Ability, keyword, value, per: None }
+}
+
+/// A stand-in `PermanentState` for a source that is not a permanent (a
+/// battlefield, a legend): only the four fields the TypeScript literal sets.
+fn stand_in(card_id: &str, controller: PlayerId, location: Location) -> PermanentState {
+    PermanentState {
+        card_id: card_id.to_owned(),
+        controller,
+        owner: None,
+        exhausted: false,
+        location,
+        damage: 0,
+        designation: None,
+        paid_additional_cost: None,
+        paid_with: None,
+        played_from: None,
+        attached_to: None,
+        detached_from: None,
+        buffed: None,
+        attached_this_turn: None,
+        moves_this_turn: None,
+        named_tag: None,
+        banished_with: None,
+        damaged_this_turn: None,
+        damaged_by: None,
+        spell_lethal: None,
+        extra_buffs: None,
+        stunned: None,
+        empowered: None,
+        empower_count: None,
+        named_spell: None,
+        linked_copy: None,
+        shown_off: None,
+    }
+}
+
+const EMPTY_ABILITIES: &[Ability] = &[];
+
+/// `state.cards[cardId]?.abilities ?? []`.
+fn card_abilities<'a>(state: &'a GameState, card_id: &str) -> &'a [Ability] {
+    state.cards.get(card_id).map_or(EMPTY_ABILITIES, |card| card.abilities.as_slice())
+}
+
+/// `state.cards[cardId]?.attachment?.abilities ?? []`.
+fn attachment_abilities<'a>(state: &'a GameState, card_id: &str) -> &'a [Ability] {
+    state
+        .cards
+        .get(card_id)
+        .and_then(|card| card.attachment.as_ref())
+        .and_then(|attachment| attachment.abilities.as_deref())
+        .unwrap_or(EMPTY_ABILITIES)
+}
+
+/// `(card.tags ?? []).includes(tag)`.
+fn card_has_tag(card: Option<&CardInstance>, tag: &str) -> bool {
+    card.and_then(|c| c.tags.as_ref()).is_some_and(|tags| tags.iter().any(|t| t == tag))
+}
+
+// ---------------------------------------------------------------------------
 
 /// The resource half of a compound cost, which is the only half R356's pricing
 /// pipeline can see. `payAbilityCost` handles the rest.
 ///
 /// TypeScript: `engine/src/layers.ts:61` (`resourcePartOf`).
 pub fn resource_part_of(costs: &[AbilityCost]) -> Cost {
-    todo!("port engine/src/layers.ts:61 resourcePartOf")
+    let mut total = Cost { energy: 0, power: IndexMap::new(), any_power: 0 };
+    for each in costs {
+        let AbilityCost::Pay { cost, .. } = each else { continue };
+        let mut power = total.power.clone();
+        for (domain, amount) in &cost.power {
+            *power.entry(domain.clone()).or_insert(0) += *amount;
+        }
+        total = Cost { energy: total.energy + cost.energy, power, any_power: total.any_power + cost.any_power };
+    }
+    total
 }
 
 /// Whose static -[M] this is, when a passive's modification lowers Might.
 ///
 /// TypeScript: `engine/src/layers.ts:872` (`reducerOf`).
 pub(crate) fn reducer_of(state: &GameState, modification: &Modification, source: &PermanentState) -> ReducerOfResult {
-    todo!("port engine/src/layers.ts:872 reducerOf")
+    let amount = match modification {
+        Modification::AddMight { amount, .. } | Modification::AddMightPer { amount, .. } => *amount,
+        _ => return ReducerOfResult { by: None },
+    };
+    if amount >= 0 {
+        return ReducerOfResult { by: None };
+    }
+    // A battlefield or a Legend is no permanent: its stand-in names its controller.
+    ReducerOfResult {
+        by: Some(if !state.permanents.contains_key(source.card_id.as_str()) {
+            source.controller
+        } else {
+            controller_of(state, &source.card_id)
+        }),
+    }
 }
 
 /// Ahri, Confident — how much each player's static passives lower this unit's
@@ -28,9 +251,42 @@ pub(crate) fn reducer_of(state: &GameState, modification: &Modification, source:
 /// every tagged decrease actually took off: a "-8, to a minimum of 1" on a
 /// 1 [M] unit takes nothing, and is no reduction at all.
 ///
+/// `by` is TypeScript's `(PlayerId | undefined)[]`, aligned with `steps`.
+///
 /// TypeScript: `engine/src/layers.ts:893` (`reductionsBy`).
-pub(crate) fn reductions_by(base: i64, steps: &[ArithmeticStep], by: &[ReductionsByBy]) -> ReductionsByResult {
-    todo!("port engine/src/layers.ts:893 reductionsBy")
+pub(crate) fn reductions_by(base: i64, steps: &[ArithmeticStep], by: &[Option<PlayerId>]) -> ReductionsByResult {
+    let mut value = base;
+    for step in steps {
+        if let ArithmeticStep::AddMight { amount, .. } = step {
+            if *amount > 0 {
+                value += *amount;
+            }
+        }
+    }
+    for step in steps {
+        if let ArithmeticStep::IncreaseMightTo { target, .. } = step {
+            value = value.max(*target);
+        }
+    }
+    let mut out: IndexMap<String, i64> = IndexMap::new();
+    for (index, step) in steps.iter().enumerate() {
+        let ArithmeticStep::AddMight { amount, floor, .. } = step else { continue };
+        if *amount >= 0 {
+            continue;
+        }
+        let after = match floor {
+            None => value + amount,
+            Some(floor) => value.min(*floor).max(value + amount),
+        };
+        let who = by.get(index).copied().flatten();
+        if let Some(who) = who {
+            if after < value {
+                *out.entry(pid_str(who).to_owned()).or_insert(0) += value - after;
+            }
+        }
+        value = after;
+    }
+    ReductionsByResult { reduced_by: if out.is_empty() { None } else { Some(out) } }
 }
 
 /// The `seen` set for reading one source's rules text: everything on the board
@@ -50,8 +306,14 @@ pub(crate) fn reductions_by(base: i64, steps: &[ArithmeticStep], by: &[Reduction
 /// Written up as a deviation.
 ///
 /// TypeScript: `engine/src/layers.ts:934` (`oneLevel`).
-pub(crate) fn one_level(state: &GameState, seen: &PaidDeathChoiceNamed, except: &str) -> PaidDeathChoiceNamed {
-    todo!("port engine/src/layers.ts:934 oneLevel")
+pub(crate) fn one_level(state: &GameState, seen: &Seen, except: &str) -> Seen {
+    let mut bounded = seen.clone();
+    for card_id in state.permanents.keys() {
+        if card_id != except {
+            bounded.insert(card_id.clone());
+        }
+    }
+    bounded
 }
 
 /// Whether a source's rules text could differ from what it printed.
@@ -64,32 +326,466 @@ pub(crate) fn one_level(state: &GameState, seen: &PaidDeathChoiceNamed, except: 
 ///
 /// TypeScript: `engine/src/layers.ts:955` (`rulesTextCanDiffer`).
 pub(crate) fn rules_text_can_differ(state: &GameState, source: &PermanentState, card: &CardInstance) -> bool {
-    todo!("port engine/src/layers.ts:955 rulesTextCanDiffer")
+    for modifier in &state.modifiers {
+        if modifier.target_id != source.card_id {
+            continue;
+        }
+        if matches!(modifier.modification, Modification::CopyOf { .. } | Modification::GrantAbility { .. }) {
+            return true;
+        }
+    }
+    // Shady Spectacles — a copy carried by an attachment rather than a modifier.
+    for other in state.permanents.values() {
+        if let Some(linked) = &other.linked_copy {
+            if linked.host == source.card_id && other.attached_to.as_deref() == Some(source.card_id.as_str()) {
+                return true;
+            }
+        }
+    }
+    card.abilities.iter().any(|ability| {
+        matches!(ability, Ability::Passive { modification, .. } if matches!(**modification, Modification::GrantAbility { .. }))
+    })
 }
 
 /// TypeScript: `engine/src/layers.ts:980` (`printsPassive`).
 pub(crate) fn prints_passive(card: &CardInstance) -> bool {
-    todo!("port engine/src/layers.ts:980 printsPassive")
+    card.abilities.iter().any(|ability| matches!(ability, Ability::Passive { .. }))
 }
 
+/// One board source of passives, with what `passivesFor` needs to know of it
+/// (TypeScript's `PassiveSource`, borrowing instead of copying).
+pub(crate) struct PassiveSourceRef<'a> {
+    pub source: Cow<'a, PermanentState>,
+    pub card: &'a CardInstance,
+    pub is_legend: bool,
+    pub unheld: bool,
+    /// Its rules text could differ from print (`rulesTextCanDiffer`).
+    pub rewritten: bool,
+}
+
+/// The board's passive sources. A source with no printed passive whose text
+/// nothing has rewritten can't contribute, and most cards are that, so they
+/// are left out here.
+///
+/// Returns borrowed sources rather than the generated `PassiveSource` (see
+/// port/PORT-LOG.md, layers).
+///
 /// TypeScript: `engine/src/layers.ts:1007` (`passiveSources`).
-pub(crate) fn passive_sources(state: &GameState) -> Vec<PassiveSource> {
-    todo!("port engine/src/layers.ts:1007 passiveSources")
+pub(crate) fn passive_sources(state: &GameState) -> Vec<PassiveSourceRef<'_>> {
+    // R190 — a battlefield is a Game Object with rules text, and Black Flame
+    // Altar's "Units here with [Temporary] have [Shield]" is a passive like any
+    // other. It is not a permanent, so it is not in `state.permanents`; a
+    // battlefield's "here" is itself, which is the whole of what it needs to
+    // stand in as a source.
+    let battlefield_sources: Vec<PermanentState> = state
+        .battlefield_order
+        .iter()
+        .map(|battlefield_id| {
+            // R190.6.d — an uncontrolled battlefield has no "you", so a scope that
+            // names a side finds nobody. `inScope` compares controllers, and
+            // `controllerOf` falls back to p1 for anything it cannot place, which
+            // would silently make an uncontrolled battlefield p1's. Naming the
+            // controller explicitly is what stops that.
+            stand_in(
+                battlefield_id,
+                state.battlefields.get(battlefield_id.as_str()).and_then(|b| b.controller).unwrap_or(PlayerId::P1),
+                Location::Battlefield { id: battlefield_id.clone() },
+            )
+        })
+        .collect();
+
+    // R107.4.c — the Champion Legend is a Game Object with rules text, and
+    // Wuju Bladesman's "While a friendly unit defends alone, it gets +2 [M]" is a
+    // passive over the board like any anthem. It is not a permanent and R107.4.b
+    // makes the Legend Zone no location, so it stands in the way a battlefield
+    // does: with its player as controller, and never "here" (below).
+    // R107.4.d.1 (2026-10-09) — a legend an effect added stands in the same way.
+    let mut legend_sources: Vec<PermanentState> = Vec::new();
+    for player_id in &state.turn_order {
+        for legend in legends_of(state, player_id) {
+            legend_sources.push(stand_in(&legend, *player_id, Location::Base { player: *player_id }));
+        }
+    }
+    let legends: IndexSet<String> = legend_sources.iter().map(|source| source.card_id.clone()).collect();
+
+    let mut out: Vec<PassiveSourceRef<'_>> = Vec::new();
+    let all = state
+        .permanents
+        .values()
+        .map(Cow::Borrowed)
+        .chain(battlefield_sources.into_iter().map(Cow::Owned))
+        .chain(legend_sources.into_iter().map(Cow::Owned));
+    for source in all {
+        let Some(card) = state.cards.get(source.card_id.as_str()) else { continue };
+        let rewritten = rules_text_can_differ(state, &source, card);
+        if !prints_passive(card) && !rewritten {
+            continue;
+        }
+        let is_legend = legends.contains(source.card_id.as_str());
+        // R190.6.d — an uncontrolled battlefield has no "you", so its passives
+        // that name a side are ignored. `allUnits` is the one scope that names
+        // none, which is why Black Flame Altar works on a battlefield nobody
+        // holds and an anthem over "your units" would not.
+        let unheld = state.battlefields.get(source.card_id.as_str()).is_some_and(|b| b.controller.is_none());
+        out.push(PassiveSourceRef { source, card, is_legend, unheld, rewritten });
+    }
+    out
 }
 
 /// TypeScript: `engine/src/layers.ts:1077` (`passivesFor`).
-pub(crate) fn passives_for(state: &GameState, subject: &PermanentState, seen: &PaidDeathChoiceNamed) -> Vec<PendingModification> {
-    todo!("port engine/src/layers.ts:1077 passivesFor")
+pub(crate) fn passives_for(state: &GameState, subject: &PermanentState, seen: &Seen) -> Vec<PendingModification> {
+    let mut found: Vec<PendingModification> = Vec::new();
+
+    // Shurelya's Requiem — "Your units **here** have [Ganking]": an Equipment's
+    // appended text speaks for its unit (R434.1.c), so its passives over other
+    // units are sourced from the unit, wherever it stands.
+    for gear in state.permanents.values() {
+        let Some(attached_to) = &gear.attached_to else { continue };
+        let Some(host) = state.permanents.get(attached_to.as_str()) else { continue };
+        for ability in attachment_abilities(state, &gear.card_id) {
+            let Ability::Passive { scope, condition, unless, modification, .. } = ability else { continue };
+            if scope_is_self(scope) {
+                continue;
+            }
+            if !in_scope(state, ability, host, subject, seen) {
+                continue;
+            }
+            found.push(pending_from(modification, condition, unless, reducer_of(state, modification, host).by));
+        }
+    }
+
+    for PassiveSourceRef { source, card, is_legend, unheld, rewritten } in passive_sources(state) {
+        // The subject reads its own text as printed (below), so without a printed
+        // passive it adds nothing to itself.
+        if source.card_id == subject.card_id && !prints_passive(card) {
+            continue;
+        }
+
+        // A source that has become a copy of something grants the *copied* rules
+        // text, so its abilities have to be read through the layers too — but only
+        // *that* source does. Reading every permanent's text through the pipeline
+        // made this mutually recursive across the whole board, which is a walk
+        // over every ordering of it: fine at four permanents, and it hung the
+        // process outright at nine.
+        let abilities: Cow<'_, [Ability]> = if is_legend || source.card_id == subject.card_id || !rewritten {
+            Cow::Borrowed(card.abilities.as_slice())
+        } else {
+            let bounded = one_level(state, seen, &source.card_id);
+            Cow::Owned(characteristics_of(state, &source.card_id, Some(&bounded)).abilities)
+        };
+
+        for ability in abilities.iter() {
+            let Ability::Passive { scope, condition, unless, modification, .. } = ability else { continue };
+            if unheld && !matches!(scope, PassiveScope::AllUnits { .. }) {
+                continue;
+            }
+            // R107.4.b — the Legend Zone is not a location, so a Legend has no
+            // "here" for an anthem to be confined to.
+            if is_legend && !scope_is_self(scope) && scope_here(scope) == Some(true) {
+                continue;
+            }
+            if !in_scope(state, ability, &source, subject, seen) {
+                continue;
+            }
+            // R190.6.d — an uncontrolled battlefield has no "you" to be reducing.
+            let by = if unheld { None } else { reducer_of(state, modification, &source).by };
+            found.push(pending_from(modification, condition, unless, by));
+        }
+    }
+
+    found
 }
 
+/// Takes the passive as an `Ability` (its `passive` variant) rather than the
+/// generated `PassiveAbility` (see port/PORT-LOG.md, layers). Anything that is
+/// not a passive is in no scope.
+///
 /// TypeScript: `engine/src/layers.ts:1148` (`inScope`).
-pub(crate) fn in_scope(state: &GameState, ability: &PassiveAbility, source: &PermanentState, subject: &PermanentState, seen: &PaidDeathChoiceNamed) -> bool {
-    todo!("port engine/src/layers.ts:1148 inScope")
+pub(crate) fn in_scope(state: &GameState, ability: &Ability, source: &PermanentState, subject: &PermanentState, seen: &Seen) -> bool {
+    let Ability::Passive { scope, source_at, source_empowered, .. } = ability else { return false };
+    if source_at.is_some() && !matches!(source.location, Location::Battlefield { .. }) {
+        return false;
+    }
+    // Rage Amplifier — "If I'm [Empowered], they have +2 [M] instead": a
+    // condition on the source, which `PassiveCondition` (asked of each subject)
+    // cannot say. R441.1.a — the status is binary.
+    if source_empowered.is_some() && source.empowered.is_none() {
+        return false;
+    }
+    if let PassiveScope::FriendlyUnits { name: Some(name), .. } = scope {
+        if state.cards.get(subject.card_id.as_str()).map(|c| &c.name) != Some(name) {
+            return false;
+        }
+    }
+    // R133.8 — every unit scope may be narrowed to a tag, and `seen` keeps the
+    // read safe inside the recursion the copy layer runs.
+    if let Some(tag) = scope_tag(scope) {
+        if !characteristics_of(state, &subject.card_id, Some(seen)).tags.contains(tag)
+            // Experimental Hexplate's "I am a Mech" comes from an attachment, which
+            // the `seen` guard above reads past (it hands back printed tags).
+            && !attached_tags(state, &subject.card_id).contains(tag)
+        {
+            return false;
+        }
+    }
+    // Black Flame Altar — "Units here **with [Temporary]**". Read through the
+    // pipeline, so a unit given the keyword qualifies as surely as one printing
+    // it; `seen` guards the recursion the copy layer can open.
+    if let PassiveScope::AllUnits { keyword: Some(keyword), .. } = scope {
+        if !characteristics_of(state, &subject.card_id, Some(seen)).keywords.contains(keyword) {
+            return false;
+        }
+    }
+
+    // A battlefield or a Legend is not a permanent, so `controllerOf` cannot
+    // place it and would fall back to p1; the stand-in carries its controller.
+    let source_controller = if !state.permanents.contains_key(source.card_id.as_str()) {
+        source.controller
+    } else {
+        controller_of(state, &source.card_id)
+    };
+
+    match scope {
+        PassiveScope::SelfRef {} => source.card_id == subject.card_id,
+
+        PassiveScope::EnemyUnits { here, weaker_than_source, .. } => {
+            if source_controller == controller_of(state, &subject.card_id) {
+                return false;
+            }
+            if !is_unit(state, &subject.card_id) {
+                return false;
+            }
+            if *here == Some(true) && !same_location(&source.location, &subject.location) {
+                return false;
+            }
+            if weaker_than_source.is_some() {
+                // Read through the pipeline on both sides, with `seen` guarding the
+                // recursion — Vilemaw asks about Might as it stands, not as printed.
+                let mine = characteristics_of(state, &source.card_id, Some(seen)).might;
+                let theirs = characteristics_of(state, &subject.card_id, Some(seen)).might;
+                if theirs >= mine {
+                    return false;
+                }
+            }
+            true
+        }
+
+        PassiveScope::AllUnits { here, champion, .. } => {
+            if !is_unit(state, &subject.card_id) {
+                return false;
+            }
+            // R133.7 — Champion is a supertype, printed (nothing grants it).
+            if champion.is_some()
+                && !state
+                    .cards
+                    .get(subject.card_id.as_str())
+                    .and_then(|c| c.supertypes.as_ref())
+                    .is_some_and(|s| s.contains(&Supertype::Champion))
+            {
+                return false;
+            }
+            if *here == Some(true) {
+                return same_location(&source.location, &subject.location);
+            }
+            true
+        }
+
+        PassiveScope::OtherFriendlyUnits { .. } | PassiveScope::FriendlyUnits { .. } => {
+            // The only difference between the two: "*other* friendly units" excludes
+            // the source, "your Mechs" does not.
+            if matches!(scope, PassiveScope::OtherFriendlyUnits { .. }) && source.card_id == subject.card_id {
+                return false;
+            }
+            if source_controller != controller_of(state, &subject.card_id) {
+                return false;
+            }
+            if !is_unit(state, &subject.card_id) {
+                return false;
+            }
+            if let PassiveScope::FriendlyUnits { token, weaker_than_source, .. } = scope {
+                if token.is_some() && state.cards.get(subject.card_id.as_str()).and_then(|c| c.is_token).is_none() {
+                    return false;
+                }
+                if weaker_than_source.is_some() {
+                    if source.card_id == subject.card_id {
+                        return false;
+                    }
+                    let mine = characteristics_of(state, &source.card_id, Some(seen)).might;
+                    let theirs = characteristics_of(state, &subject.card_id, Some(seen)).might;
+                    if theirs >= mine {
+                        return false;
+                    }
+                }
+            }
+            // "here" restricts the anthem to the source's own location.
+            if scope_here(scope) == Some(true) {
+                return same_location(&source.location, &subject.location);
+            }
+            true
+        }
+
+        // Watchful Curator — "Your gear": the printed type, as the unit scopes
+        // read it. An Equipment attached to a unit is still a gear its controller
+        // controls (R718), so it is reached where it sits.
+        PassiveScope::FriendlyGear { here, .. } => {
+            if source_controller != controller_of(state, &subject.card_id) {
+                return false;
+            }
+            if state.cards.get(subject.card_id.as_str()).map(|c| c.r#type) != Some(CardType::Gear) {
+                return false;
+            }
+            if *here == Some(true) {
+                return same_location(&source.location, &subject.location);
+            }
+            true
+        }
+    }
 }
 
+/// When a passive applies. `mighty` is R708 (Might 5+) and is deliberately
+/// evaluated against the *current* pass, not printed Might — that is the
+/// dependency R476.2's recursion exists to resolve.
+///
 /// TypeScript: `engine/src/layers.ts:1280` (`holds`).
 pub(crate) fn holds(state: &GameState, condition: Option<&PassiveCondition>, subject: &PermanentState, might: i64) -> bool {
-    todo!("port engine/src/layers.ts:1280 holds")
+    let Some(condition) = condition else { return true };
+    let others_here = |mine: PlayerId| -> usize {
+        state
+            .permanents
+            .values()
+            .filter(|p| {
+                p.card_id != subject.card_id
+                    && is_unit(state, &p.card_id)
+                    && same_location(&p.location, &subject.location)
+                    && controller_of(state, &p.card_id) == mine
+            })
+            .count()
+    };
+
+    match condition {
+        // R441.1.a — "Empowered is a binary state."
+        PassiveCondition::Empowered {} => subject.empowered.is_some(),
+        PassiveCondition::RunesAtLeast { amount } => {
+            seat_of(state, &controller_of(state, &subject.card_id)).runes.len() as i64 >= *amount
+        }
+        PassiveCondition::PowerSpentAtLeast { amount } => {
+            state.players.get(pid_str(subject.controller)).and_then(|p| p.power_spent_this_turn).unwrap_or(0) >= *amount
+        }
+        PassiveCondition::SpellEnergySpentAtLeast { amount } => {
+            state
+                .players
+                .get(pid_str(controller_of(state, &subject.card_id)))
+                .and_then(|p| p.spell_energy_peak_this_turn)
+                .unwrap_or(0)
+                >= *amount
+        }
+        PassiveCondition::MovedAtLeast { amount } => subject.moves_this_turn.unwrap_or(0) >= *amount,
+        PassiveCondition::OthersHereExactly { count } => {
+            if !matches!(subject.location, Location::Battlefield { .. }) {
+                return false;
+            }
+            let mine = controller_of(state, &subject.card_id);
+            others_here(mine) as i64 == *count
+        }
+        PassiveCondition::OthersHereAtLeast { count } => {
+            let mine = controller_of(state, &subject.card_id);
+            others_here(mine) as i64 >= *count
+        }
+        // R824.1.c.1 — read against whoever controls it *now*.
+        PassiveCondition::XpAtLeast { amount } => seat_of(state, &controller_of(state, &subject.card_id)).xp >= *amount,
+        // R807.1.d.1 / R814.1.d.1 — tied to the designation, not to being in combat.
+        PassiveCondition::Attacking {} => subject.designation == Some(Designation::Attacker),
+        PassiveCondition::Defending {} => subject.designation == Some(Designation::Defender),
+        PassiveCondition::InCombat {} => subject.designation.is_some(),
+        PassiveCondition::AttackingWithAnother {} => {
+            if subject.designation != Some(Designation::Attacker) {
+                return false;
+            }
+            let side = controller_of(state, &subject.card_id);
+            state.permanents.values().any(|other| {
+                other.card_id != subject.card_id
+                    && other.designation == Some(Designation::Attacker)
+                    && is_unit(state, &other.card_id)
+                    && same_location(&other.location, &subject.location)
+                    && controller_of(state, &other.card_id) == side
+            })
+        }
+        PassiveCondition::InCombatAlone {} | PassiveCondition::DefendingAlone {} => {
+            let out = if matches!(condition, PassiveCondition::DefendingAlone {}) {
+                subject.designation != Some(Designation::Defender)
+            } else {
+                subject.designation.is_none()
+            };
+            if out {
+                return false;
+            }
+            let mine = controller_of(state, &subject.card_id);
+            !state.permanents.values().any(|other| {
+                other.card_id != subject.card_id
+                    && is_unit(state, &other.card_id)
+                    && same_location(&other.location, &subject.location)
+                    && controller_of(state, &other.card_id) == mine
+            })
+        }
+        // R708 — Mighty is Might 5 or greater, read from the current pass.
+        PassiveCondition::Mighty {} => might >= 5,
+        // R426 — a buff is a status on the permanent.
+        PassiveCondition::Buffed {} => subject.buffed.is_some(),
+        PassiveCondition::GainedXPThisTurn {} => {
+            let key = format!("xpGained:{}", pid_str(controller_of(state, &subject.card_id)));
+            state.triggered_this_turn.get(&key).copied().unwrap_or(0) > 0
+        }
+        PassiveCondition::Stunned {} => subject.stunned.is_some(),
+        // Raging Soul — "If you've discarded a card this turn" (tallied in tasks.ts).
+        PassiveCondition::DiscardedThisTurn {} => {
+            let key = format!("discarded:{}", pid_str(controller_of(state, &subject.card_id)));
+            state.triggered_this_turn.get(&key).copied().unwrap_or(0) > 0
+        }
+        PassiveCondition::EmpoweredAtLeast { count } => {
+            (if subject.empowered.is_some() { subject.empower_count.unwrap_or(1) } else { 0 }) >= *count
+        }
+        PassiveCondition::StunnedEnemyHere {} => {
+            if !matches!(subject.location, Location::Battlefield { .. }) {
+                return false;
+            }
+            let mine = controller_of(state, &subject.card_id);
+            state.permanents.values().any(|p| {
+                p.stunned.is_some()
+                    && is_unit(state, &p.card_id)
+                    && same_location(&p.location, &subject.location)
+                    && controller_of(state, &p.card_id) != mine
+            })
+        }
+        PassiveCondition::FriendlyHere { card_types, at_least, with_keyword, at_battlefield } => {
+            if at_battlefield.is_some() && !matches!(subject.location, Location::Battlefield { .. }) {
+                return false;
+            }
+            let mine = controller_of(state, &subject.card_id);
+            let mut found = 0i64;
+            for p in state.permanents.values() {
+                if p.card_id == subject.card_id {
+                    continue;
+                }
+                let Some(card) = state.cards.get(p.card_id.as_str()) else { continue };
+                if !card_types.contains(&card.r#type) {
+                    continue;
+                }
+                if !same_location(&p.location, &subject.location) {
+                    continue;
+                }
+                if controller_of(state, &p.card_id) != mine {
+                    continue;
+                }
+                if let Some(keyword) = with_keyword {
+                    if !card.keywords.contains(keyword) {
+                        continue;
+                    }
+                }
+                found += 1;
+            }
+            found >= *at_least
+        }
+    }
 }
 
 /// How many permanents match, for the "for each" Might modifications.
@@ -100,8 +796,87 @@ pub(crate) fn holds(state: &GameState, condition: Option<&PassiveCondition>, sub
 /// inside the copy layer's recursion.
 ///
 /// TypeScript: `engine/src/layers.ts:1422` (`countMatching`).
-pub(crate) fn count_matching(state: &GameState, subject: &PermanentState, count: &ModificationGrantKeywordPer, seen: &PaidDeathChoiceNamed) -> i64 {
-    todo!("port engine/src/layers.ts:1422 countMatching")
+pub(crate) fn count_matching(state: &GameState, subject: &PermanentState, count: &ModificationGrantKeywordPer, seen: &Seen) -> i64 {
+    let mine = controller_of(state, &subject.card_id);
+    // Draven, Showboat — "My Might is increased by your points": the counting
+    // permanent's controller's score (R194), not a board count.
+    if count.points.is_some() {
+        return seat_of(state, &mine).points;
+    }
+    // Dr. Mundo, Expert — the controller's trash, every card in it.
+    if count.trash_cards.is_some() {
+        return seat_of(state, &mine).trash.len() as i64;
+    }
+
+    state
+        .permanents
+        .values()
+        .filter(|permanent| {
+            if count.exclude_self.is_some() && permanent.card_id == subject.card_id {
+                return false;
+            }
+            if count.here.is_some() && !same_location(&subject.location, &permanent.location) {
+                return false;
+            }
+            let its = controller_of(state, &permanent.card_id);
+            if count.controller == Some(ConditionAloneThereUnits::Friendly) && its != mine {
+                return false;
+            }
+            if count.controller == Some(ConditionAloneThereUnits::Enemy) && its == mine {
+                return false;
+            }
+            if count.buffed.is_some() && permanent.buffed.is_none() {
+                return false;
+            }
+            // "For each (other) unit": a count naming no other card type counts units,
+            // a unit gear (Lady of Clockwork, R152.2) included and an enemy [Deploy]
+            // gear or an Equipment standing there excluded (Ancient Warmonger's "the
+            // number of enemy units here").
+            match count.card_type {
+                None | Some(CardType::Unit) => {
+                    if !is_unit(state, &permanent.card_id) {
+                        return false;
+                    }
+                }
+                Some(card_type) => {
+                    if state.cards.get(permanent.card_id.as_str()).map(|c| c.r#type) != Some(card_type) {
+                        return false;
+                    }
+                }
+            }
+            if count.exhausted.is_some() && !permanent.exhausted {
+                return false;
+            }
+            if count.token_unit.is_some()
+                && (state.cards.get(permanent.card_id.as_str()).and_then(|c| c.is_token).is_none()
+                    || !is_unit(state, &permanent.card_id))
+            {
+                return false;
+            }
+            if count.same_name.is_some() {
+                let Some(theirs) = state.cards.get(permanent.card_id.as_str()) else { return false };
+                if theirs.r#type != CardType::Unit {
+                    return false;
+                }
+                if Some(&theirs.name) != state.cards.get(subject.card_id.as_str()).map(|c| &c.name) {
+                    return false;
+                }
+            }
+            if let Some(keyword) = count.keyword {
+                // The counted object's *own* characteristics, guarded against a cycle:
+                // counting a unit whose Might depends on this count would not terminate.
+                let theirs: Vec<Keyword> = if seen.contains(permanent.card_id.as_str()) {
+                    state.cards.get(permanent.card_id.as_str()).map(|c| c.keywords.clone()).unwrap_or_default()
+                } else {
+                    characteristics_of(state, &permanent.card_id, Some(seen)).keywords
+                };
+                if !theirs.contains(&keyword) {
+                    return false;
+                }
+            }
+            true
+        })
+        .count() as i64
 }
 
 /// R477.3.e — increases are applied before decreases.
@@ -116,7 +891,30 @@ pub(crate) fn count_matching(state: &GameState, subject: &PermanentState, count:
 ///
 /// TypeScript: `engine/src/layers.ts:1487` (`runArithmetic`).
 pub(crate) fn run_arithmetic(base: i64, steps: &[ArithmeticStep]) -> i64 {
-    todo!("port engine/src/layers.ts:1487 runArithmetic")
+    let mut value = base;
+    for step in steps {
+        if let ArithmeticStep::AddMight { amount, .. } = step {
+            if *amount > 0 {
+                value += *amount;
+            }
+        }
+    }
+    for step in steps {
+        if let ArithmeticStep::IncreaseMightTo { target, .. } = step {
+            value = value.max(*target);
+        }
+    }
+    for step in steps {
+        if let ArithmeticStep::AddMight { amount, floor, .. } = step {
+            if *amount < 0 {
+                value = match floor {
+                    None => value + amount,
+                    Some(floor) => value.min(*floor).max(value + amount),
+                };
+            }
+        }
+    }
+    value
 }
 
 /// Who currently controls a permanent (R477.1.a). Deliberately not the full
@@ -129,7 +927,23 @@ pub(crate) fn run_arithmetic(base: i64, steps: &[ArithmeticStep]) -> i64 {
 ///
 /// TypeScript: `engine/src/layers.ts:1519` (`controllerOf`).
 pub fn controller_of(state: &GameState, card_id: &str) -> PlayerId {
-    todo!("port engine/src/layers.ts:1519 controllerOf")
+    let mut controller: Option<PlayerId> = state.permanents.get(card_id).map(|p| p.controller);
+
+    for modifier in &state.modifiers {
+        if modifier.target_id != card_id {
+            continue;
+        }
+        let Modification::SetController { player, .. } = &modifier.modification else { continue };
+        // Akshan's "until I leave the board": over the moment its card is gone.
+        if let Some(until_leaves) = &modifier.until_leaves {
+            if !state.permanents.contains_key(until_leaves.as_str()) {
+                continue;
+            }
+        }
+        controller = Some(*player);
+    }
+
+    controller.unwrap_or(PlayerId::P1)
 }
 
 /// Whether some game action is forbidden for `cardId` right now.
@@ -143,15 +957,59 @@ pub fn controller_of(state: &GameState, card_id: &str) -> PlayerId {
 ///
 /// TypeScript: `engine/src/layers.ts:1544` (`restricted`).
 pub fn restricted(state: &GameState, card_id: &str, what: &RestrictedAction, context: Option<&RestrictedContext>) -> bool {
-    todo!("port engine/src/layers.ts:1544 restricted")
+    let empty = RestrictedContext { actor: None, to: None, by_spell_or_ability: None, awaken: None };
+    let context = context.unwrap_or(&empty);
+    characteristics_of(state, card_id, None).restrictions.iter().any(|restriction| {
+        if restriction.what != *what {
+            return false;
+        }
+        // Firebrand Raider — "don't ready during the Awaken Phase" bites there only.
+        if restriction.source == Some(RestrictionSource::Awaken) && context.awaken != Some(true) {
+            return false;
+        }
+        // Unqualified restrictions bite whoever asks, including the controller.
+        if restriction.by == Some(RestrictionBy::Enemy) {
+            let Some(actor) = context.actor else { return false };
+            if controller_of(state, card_id) == actor {
+                return false;
+            }
+        }
+        // A restriction naming a destination only bites on that destination. With
+        // no destination in hand the question is "is it restricted at all", which
+        // a narrower restriction does not answer yes to.
+        if restriction.to.is_some() {
+            match &context.to {
+                None => return false,
+                Some(to) => {
+                    if !matches!(to, Location::Base { .. }) {
+                        return false;
+                    }
+                }
+            }
+        }
+        if restriction.source == Some(RestrictionSource::Effect) && context.by_spell_or_ability != Some(true) {
+            return false;
+        }
+        true
+    })
 }
 
 /// Vex, Apathetic — "They can't move it this turn." Determined Sentry — "I
 /// can't move to base."
 ///
+/// `by_effect_of` — Jagged Cutlass, "I can't be moved by **enemy spells and
+/// abilities**": the controller of the spell or ability doing the moving.
+/// Absent for a Standard Move, which no spell or ability makes.
+///
 /// TypeScript: `engine/src/layers.ts:1591` (`movementRestricted`).
 pub fn movement_restricted(state: &GameState, card_id: &str, destination: Option<&Location>, by_effect_of: Option<&PlayerId>) -> bool {
-    todo!("port engine/src/layers.ts:1591 movementRestricted")
+    let context = RestrictedContext {
+        actor: by_effect_of.copied(),
+        to: destination.cloned(),
+        by_spell_or_ability: by_effect_of.map(|_| true),
+        awaken: None,
+    };
+    restricted(state, card_id, &RestrictedAction::Move, Some(&context))
 }
 
 /// Whether `chooser` may choose `cardId` at all (R355.5). Read through the
@@ -160,7 +1018,8 @@ pub fn movement_restricted(state: &GameState, card_id: &str, destination: Option
 ///
 /// TypeScript: `engine/src/layers.ts:1613` (`targetingRestricted`).
 pub fn targeting_restricted(state: &GameState, card_id: &str, chooser: &PlayerId) -> bool {
-    todo!("port engine/src/layers.ts:1613 targetingRestricted")
+    let context = RestrictedContext { actor: Some(*chooser), to: None, by_spell_or_ability: None, awaken: None };
+    restricted(state, card_id, &RestrictedAction::BeChosen, Some(&context))
 }
 
 /// Experimental Hexplate — tags an attached card's effect text gives its unit
@@ -170,21 +1029,59 @@ pub fn targeting_restricted(state: &GameState, card_id: &str, chooser: &PlayerId
 ///
 /// TypeScript: `engine/src/layers.ts:1627` (`attachedTags`).
 pub(crate) fn attached_tags(state: &GameState, card_id: &str) -> Vec<String> {
-    todo!("port engine/src/layers.ts:1627 attachedTags")
+    let mut out: Vec<String> = Vec::new();
+    // A stored "gains the tag" modifier is the same answer by another route.
+    for modifier in &state.modifiers {
+        if modifier.target_id == card_id {
+            if let Modification::AddTag { tag, .. } = &modifier.modification {
+                out.push(tag.clone());
+            }
+        }
+    }
+    for attached in state.permanents.values() {
+        if attached.attached_to.as_deref() != Some(card_id) {
+            continue;
+        }
+        for ability in attachment_abilities(state, &attached.card_id) {
+            if let Ability::Passive { scope: PassiveScope::SelfRef {}, modification, .. } = ability {
+                if let Modification::AddTag { tag, .. } = &**modification {
+                    out.push(tag.clone());
+                }
+            }
+        }
+    }
+    out
+}
+
+/// `attachmentsTo` without the copies.
+fn attachments_iter<'a>(state: &'a GameState, card_id: &'a str) -> impl Iterator<Item = &'a PermanentState> + 'a {
+    state.permanents.values().filter(move |permanent| permanent.attached_to.as_deref() == Some(card_id))
 }
 
 /// R719 — every card Attached to `cardId`, which is its Top-Most Card.
 ///
 /// TypeScript: `engine/src/layers.ts:1645` (`attachmentsTo`).
 pub fn attachments_to(state: &GameState, card_id: &str) -> Vec<PermanentState> {
-    todo!("port engine/src/layers.ts:1645 attachmentsTo")
+    attachments_iter(state, card_id).cloned().collect()
 }
 
 /// R317.2.c / R466.7.c — drop every modifier whose lifetime has ended.
 ///
 /// TypeScript: `engine/src/layers.ts:1655` (`expireModifiers`).
 pub fn expire_modifiers(state: &GameState, duration: &Duration) -> GameState {
-    todo!("port engine/src/layers.ts:1655 expireModifiers")
+    let modifiers: Vec<Modifier> = state.modifiers.iter().filter(|modifier| modifier.duration != *duration).cloned().collect();
+    // R369's damage replacements carry the same lifetimes, so they end here too
+    // — Lotus Trap's doubling and Unyielding Spirit's prevention are both
+    // "this turn".
+    let replacements: Vec<DamageReplacement> =
+        state.damage_replacements.iter().filter(|entry| entry.duration != *duration).cloned().collect();
+    if modifiers.len() == state.modifiers.len() && replacements.len() == state.damage_replacements.len() {
+        return state.clone();
+    }
+    let mut next = state.clone();
+    next.modifiers = modifiers;
+    next.damage_replacements = replacements;
+    next
 }
 
 /// The cost-valued keywords a card prints. Authored as ability entries rather
@@ -193,15 +1090,39 @@ pub fn expire_modifiers(state: &GameState, duration: &Duration) -> GameState {
 ///
 /// TypeScript: `engine/src/layers.ts:1693` (`printedCostKeywords`).
 pub(crate) fn printed_cost_keywords(card: Option<&CardInstance>) -> Vec<CostKeyword> {
-    todo!("port engine/src/layers.ts:1693 printedCostKeywords")
+    let mut out: Vec<CostKeyword> = Vec::new();
+    let Some(card) = card else { return out };
+    for ability in &card.abilities {
+        match ability {
+            Ability::Repeat { costs } => {
+                out.push(CostKeyword { keyword: ModificationGrantCostKeywordKeyword::Repeat, costs: costs.clone(), up_to: None })
+            }
+            Ability::Flow { costs } => {
+                out.push(CostKeyword { keyword: ModificationGrantCostKeywordKeyword::Flow, costs: costs.clone(), up_to: None })
+            }
+            Ability::Empower { costs, up_to } => out.push(CostKeyword {
+                keyword: ModificationGrantCostKeywordKeyword::Empower,
+                costs: costs.clone(),
+                up_to: *up_to,
+            }),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// `printOf`, borrowing the card.
+fn print_of_ref<'a>(state: &'a GameState, card_id: &str, seen: Option<&Seen>) -> Option<&'a CardInstance> {
+    state.cards.get(copy_root_of(state, card_id, seen).as_str())
 }
 
 /// R477.1.b.1.b — the print a copy of `cardId` takes its printed keywords from:
 /// the card itself, or, where it is a copy in its turn, the print behind that.
 ///
 /// TypeScript: `engine/src/layers.ts:1715` (`printOf`).
-pub(crate) fn print_of(state: &GameState, card_id: &str, seen: Option<&PaidDeathChoiceNamed>) -> Option<CardInstance> {
-    todo!("port engine/src/layers.ts:1715 printOf")
+#[allow(dead_code)] // ported for parity; no Rust caller yet
+pub(crate) fn print_of(state: &GameState, card_id: &str, seen: Option<&Seen>) -> Option<CardInstance> {
+    print_of_ref(state, card_id, seen).cloned()
 }
 
 /// R477.1.b.1.b — "When a Game Object becomes a copy of something, its
@@ -220,51 +1141,686 @@ pub(crate) fn print_of(state: &GameState, card_id: &str, seen: Option<&PaidDeath
 /// is off the board as printed and the middle of the chain was a token.
 ///
 /// TypeScript: `engine/src/layers.ts:1739` (`copyRootOf`).
-pub fn copy_root_of(state: &GameState, card_id: &str, seen: Option<&PaidDeathChoiceNamed>) -> String {
-    todo!("port engine/src/layers.ts:1739 copyRootOf")
+pub fn copy_root_of(state: &GameState, card_id: &str, seen: Option<&Seen>) -> String {
+    // R711 — off the board a card is its own print; `seen` stops a copy cycle.
+    if !state.permanents.contains_key(card_id) || seen.is_some_and(|s| s.contains(card_id)) {
+        return card_id.to_owned();
+    }
+    let stored = state
+        .modifiers
+        .iter()
+        .find(|modifier| modifier.target_id == card_id && matches!(modifier.modification, Modification::CopyOf { .. }));
+    let linked = state.permanents.values().find(|other| {
+        other.attached_to.as_deref() == Some(card_id)
+            && other.linked_copy.as_ref().is_some_and(|l| l.host == card_id)
+            && state
+                .cards
+                .get(other.card_id.as_str())
+                .and_then(|c| c.attachment.as_ref())
+                .is_some_and(|a| a.copies_linked_unit.is_some())
+    });
+    let next: Option<&String> = match stored.map(|s| &s.modification) {
+        Some(Modification::CopyOf { source_id, .. }) => Some(source_id),
+        _ => linked.and_then(|l| l.linked_copy.as_ref()).map(|l| &l.of),
+    };
+    match next {
+        None => card_id.to_owned(),
+        Some(next) => {
+            let mut nested: Seen = seen.cloned().unwrap_or_default();
+            nested.insert(card_id.to_owned());
+            copy_root_of(state, next, Some(&nested))
+        }
+    }
 }
 
 /// R802 — one instance of each printed keyword to start with.
 ///
 /// TypeScript: `engine/src/layers.ts:1763` (`printedCounts`).
 pub(crate) fn printed_counts(keywords: &[Keyword]) -> IndexMap<String, i64> {
-    todo!("port engine/src/layers.ts:1763 printedCounts")
+    let mut counts: IndexMap<String, i64> = IndexMap::new();
+    for keyword in keywords {
+        *counts.entry(kw_str(*keyword).to_owned()).or_insert(0) += 1;
+    }
+    counts
 }
 
+/// R819.1.b — "Cards with Quick-Draw have Reaction inherently." Derived rather
+/// than printed, and applied to the printed list as well as the layered one:
+/// the keyword does its work while the card is still in hand, where R711 leaves
+/// nothing but printed values to read.
+///
 /// TypeScript: `engine/src/layers.ts:1771` (`withDerivedKeywords`).
 pub(crate) fn with_derived_keywords(keywords: &[Keyword]) -> Vec<Keyword> {
-    todo!("port engine/src/layers.ts:1771 withDerivedKeywords")
+    let mut out = keywords.to_vec();
+    if keywords.contains(&Keyword::QuickDraw) && !keywords.contains(&Keyword::Reaction) {
+        out.push(Keyword::Reaction);
+    }
+    out
 }
 
-// TODO(port): `sharedMemo` (engine/src/layers.ts:1821): SharedMemoResultClear: function type; SharedMemoResultDelete: function type; SharedMemoResultForEach: function type; SharedMemoResultGet: function type; SharedMemoResultHas: function type; SharedMemoResultSet: function type; SharedMemoResultEntries: function type; SharedMemoResultKeys: function type; SharedMemoResultValues: function type; SharedMemoResultIterator11: function type. Write its Rust signature by hand.
+// `sharedMemo` (engine/src/layers.ts:1821) is not ported: the memo is dropped
+// in Rust (port/DETERMINISM.md section 2), so there is nothing to share.
 
+/// The cache key for a `seen` set. Kept for parity; nothing reads it now that
+/// the memo is gone.
+///
 /// TypeScript: `engine/src/layers.ts:1850` (`seenKeyOf`).
-pub(crate) fn seen_key_of(seen: &PaidDeathChoiceNamed) -> String {
-    todo!("port engine/src/layers.ts:1850 seenKeyOf")
+#[allow(dead_code)] // ported for parity; no Rust caller yet
+pub(crate) fn seen_key_of(seen: &Seen) -> String {
+    if seen.is_empty() {
+        return String::new();
+    }
+    let mut ids: Vec<&String> = seen.iter().collect();
+    ids.sort();
+    ids.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(",")
 }
 
+/// The current characteristics of a permanent, with every applicable layer
+/// effect applied. For anything not on the board, R711 says printed values
+/// stand — a unit in the trash is Mighty on its printed Might alone.
+///
 /// TypeScript: `engine/src/layers.ts:1860` (`characteristicsOf`).
-pub fn characteristics_of(state: &GameState, card_id: &str, seen: Option<&PaidDeathChoiceNamed>) -> Characteristics {
-    todo!("port engine/src/layers.ts:1860 characteristicsOf")
+pub fn characteristics_of(state: &GameState, card_id: &str, seen: Option<&Seen>) -> Characteristics {
+    match seen {
+        Some(seen) => compute_characteristics(state, card_id, seen),
+        None => compute_characteristics(state, card_id, &Seen::new()),
+    }
+}
+
+/// R477.1.b.1.a's copyable traits, which a copy effect replaces wholesale.
+struct Copyable {
+    name: String,
+    r#type: CardType,
+    cost: Cost,
+    domain: Option<Domain>,
+    tags: Vec<String>,
+    abilities: Vec<Ability>,
 }
 
 /// TypeScript: `engine/src/layers.ts:1883` (`computeCharacteristics`).
-pub(crate) fn compute_characteristics(state: &GameState, card_id: &str, seen: &PaidDeathChoiceNamed) -> Characteristics {
-    todo!("port engine/src/layers.ts:1883 computeCharacteristics")
+pub(crate) fn compute_characteristics(state: &GameState, card_id: &str, seen: &Seen) -> Characteristics {
+    let card = state.cards.get(card_id);
+    let printed_might = card.and_then(|c| c.might).unwrap_or(0);
+    let printed_keywords: Vec<Keyword> = card.map(|c| c.keywords.clone()).unwrap_or_default();
+
+    let subject = state.permanents.get(card_id);
+    // R711 — anything off the board is read on printed values alone. The `seen`
+    // guard stops a copy cycle (A copies B, B copies A) recurring forever.
+    let (Some(card), Some(subject), false) = (card, subject, seen.contains(card_id)) else {
+        // R711 reads anything off the board on printed values, and that is right for
+        // *modification* — a unit in the trash is Mighty on printed Might alone. An
+        // explicit grant aimed at a card where it lies is a different thing, and
+        // cards do it: Kennen, Storm of Shuriken gives "a spell in your trash [Flow]
+        // equal to its cost this turn", which is worthless if the trash cannot hold
+        // it. Only cost keywords, because only they are granted that way.
+        let stored_cost_keywords: Vec<CostKeyword> = state
+            .modifiers
+            .iter()
+            .filter(|modifier| modifier.target_id == card_id)
+            .filter_map(|modifier| match &modifier.modification {
+                Modification::GrantCostKeyword { keyword, costs, .. } => {
+                    Some(CostKeyword { keyword: *keyword, costs: costs.clone(), up_to: None })
+                }
+                _ => None,
+            })
+            .collect();
+
+        // Jax, Unmatched — "Each Equipment in your hand has [Quick-Draw]": the one
+        // grant that reaches a card off the board, read where R711's printed values
+        // are handed back.
+        let mut from_hand = hand_keywords_for(state, card_id);
+        from_hand.extend(off_hand_keywords_for(state, card_id));
+        from_hand.extend(next_unit_grants_for(state, card_id));
+
+        let mut combined = printed_keywords.clone();
+        combined.extend(from_hand.iter().filter(|k| !printed_keywords.contains(k)).copied());
+        let mut cost_keywords = printed_cost_keywords(card);
+        cost_keywords.extend(stored_cost_keywords);
+        return Characteristics {
+            might: printed_might,
+            base_might: printed_might,
+            keywords: with_derived_keywords(&combined),
+            keyword_counts: printed_counts(&combined),
+            cost_keywords,
+            assault: 0,
+            shield: 0,
+            deflect: 0,
+            hunt: 0,
+            disarm: 0,
+            reduced_by: None,
+            restrictions: Vec::new(),
+            name: card.map_or_else(|| card_id.to_owned(), |c| c.name.clone()),
+            r#type: card.map_or(CardType::Unit, |c| c.r#type),
+            cost: card.map_or_else(|| Cost { energy: 0, power: IndexMap::new(), any_power: 0 }, |c| c.cost.clone()),
+            domain: card.and_then(|c| c.domain),
+            tags: card.and_then(|c| c.tags.clone()).unwrap_or_default(),
+            abilities: card.map(|c| c.abilities.clone()).unwrap_or_default(),
+            silenced: false,
+        };
+    };
+    let mut nested: Seen = seen.clone();
+    nested.insert(card_id.to_owned());
+
+    let mut pending: Vec<PendingModification> = Vec::new();
+    // Jax, Unmatched (erratad) — "Your Equipment everywhere", the board included.
+    for keyword in hand_grants_from(state, &subject.controller, card_id) {
+        pending.push(pending_plain(grant_keyword(keyword, None)));
+    }
+    pending.extend(passives_for(state, subject, &nested));
+    // R434.1.c/d — every Attached card appends its Effect Text to this card's
+    // Rules Text and modulates its Might by its Might Bonus.
+    for attached in attachments_iter(state, card_id) {
+        let Some(gear) = state.cards.get(attached.card_id.as_str()).and_then(|c| c.attachment.as_ref()) else { continue };
+        pending.extend(equipment_grants_from(state, &attached.card_id));
+        // Shady Spectacles — "The equipped unit becomes a copy of that unit for
+        // as long as this is attached to it": R477.1.b's copy, lasting exactly
+        // as long as this attachment does (and only on the unit it was for).
+        if gear.copies_linked_unit.is_some() {
+            if let Some(linked) = &attached.linked_copy {
+                if linked.host == card_id {
+                    pending.push(pending_plain(Modification::CopyOf {
+                        layer: ModificationSetMightLayer::Trait,
+                        source_id: linked.of.clone(),
+                    }));
+                }
+            }
+        }
+        if let Some(bonus) = gear.bonus_if_attached_this_turn {
+            if attached.attached_this_turn.is_some() {
+                pending.push(pending_plain(Modification::AddMight {
+                    layer: ModificationAddMightLayer::Arithmetic,
+                    amount: bonus,
+                    floor: None,
+                }));
+            }
+        }
+        if let Some(might_bonus) = gear.might_bonus {
+            if might_bonus != 0 {
+                // Gearhead — "Each Equipment attached to me gives double its base
+                // Might bonus": the printed bonus, counted twice.
+                let doubled = card_has_tag(state.cards.get(attached.card_id.as_str()), "Equipment")
+                    && card.abilities.iter().any(|ability| {
+                        matches!(ability, Ability::Passive { modification, .. } if matches!(**modification, Modification::DoubleEquipmentBonus { .. }))
+                    });
+                pending.push(pending_plain(Modification::AddMight {
+                    layer: ModificationAddMightLayer::Arithmetic,
+                    amount: if doubled { might_bonus * 2 } else { might_bonus },
+                    floor: None,
+                }));
+            }
+        }
+        for keyword in gear.keywords.iter().flatten() {
+            pending.push(pending_plain(grant_keyword(*keyword, None)));
+        }
+        // R434.1.c — the appended text's own passives about "me" are the
+        // unit's now (Soul Sword: "[Level 3] I have an additional +1 [M]").
+        // Svellsongur's appended text is the unit's own, so its passives
+        // about "me" apply a second time.
+        let own_text: &[Ability] = if gear.copies_host_text.is_some() { &card.abilities } else { EMPTY_ABILITIES };
+        for ability in gear.abilities.iter().flatten().chain(own_text.iter()) {
+            let Ability::Passive { scope: PassiveScope::SelfRef {}, condition, unless, modification, .. } = ability else {
+                continue;
+            };
+            pending.push(pending_from(modification, condition, unless, None));
+        }
+    }
+    // Stored modifiers carry an already-snapshotted amount (R477.3.b), so they
+    // have no condition to re-evaluate — only a lifetime.
+    for modifier in &state.modifiers {
+        if modifier.target_id == card_id {
+            pending.push(pending_plain(modifier.modification.clone()));
+        }
+    }
+
+    let mut base_might = printed_might;
+    let mut keywords: Vec<Keyword> = printed_keywords.clone();
+    let mut keyword_counts = printed_counts(&printed_keywords);
+    let mut cost_keywords = printed_cost_keywords(Some(card));
+    // The print whose keywords this card currently stands on: its own, until a
+    // copy effect swaps another's in (`copyOf`).
+    let mut print_now: &CardInstance = card;
+    let mut granted: Vec<Ability> = Vec::new();
+    let mut copyable = Copyable {
+        name: card.name.clone(),
+        r#type: card.r#type,
+        cost: card.cost.clone(),
+        domain: card.domain,
+        tags: card.tags.clone().unwrap_or_default(),
+        abilities: card.abilities.clone(),
+    };
+    // Printed Assault/Shield seed the totals that granted copies add to (R807.2).
+    let mut assault = if printed_keywords.contains(&Keyword::Assault) { card.assault.unwrap_or(1) } else { 0 };
+    let mut shield = if printed_keywords.contains(&Keyword::Shield) { card.shield.unwrap_or(1) } else { 0 };
+    // R809.1.b.3 — "If X is omitted, it is presumed to be 1."
+    let mut deflect = if printed_keywords.contains(&Keyword::Deflect) { card.deflect.unwrap_or(1) } else { 0 };
+    // Heisho, Shell of the World — Deflect ignored while paying, here.
+    let mut deflect_ignored = false;
+    // R823.1.c.2 — "If X is omitted, it is presumed to be 1."
+    let mut hunt = if printed_keywords.contains(&Keyword::Hunt) { card.hunt.unwrap_or(1) } else { 0 };
+    // R831.1.c.3 (2026-10-09) — "If X is omitted, it is presumed to be 1."
+    let mut disarm = if printed_keywords.contains(&Keyword::Disarm) { card.disarm.unwrap_or(1) } else { 0 };
+    let mut restrictions: Vec<Restriction> = Vec::new();
+    let mut arithmetic: Vec<ArithmeticStep> = Vec::new();
+    // Ahri, Confident — who controls the static passive behind each arithmetic
+    // step, kept beside `arithmetic` (same positions); undefined for the rest.
+    let mut arithmetic_by: Vec<Option<PlayerId>> = Vec::new();
+    let mut silenced = false;
+    // Pride of Nazumah — instances of "[Assault] equal to my [Shield]".
+    let mut assault_from_shield: i64 = 0;
+    let assault_now = |assault: i64, assault_from_shield: i64, shield: i64| -> i64 { assault + assault_from_shield * shield };
+
+    // R703 — "Each Buff individually contributes +1 Might to a Unit." A counter
+    // rather than a modifier, so it is read off the permanent like a designation.
+    // Lee Sin's extra buffs count too, and Stand United's player-wide bonus
+    // raises what each one is worth to its controller's units this turn.
+    let buff_count = i64::from(subject.buffed.is_some()) + subject.extra_buffs.unwrap_or(0);
+    let buff_owner = if buff_count > 0 { Some(controller_of(state, &subject.card_id)) } else { None };
+    let per_buff = 1 + match buff_owner {
+        None => 0,
+        Some(owner) => state.modifiers.iter().fold(0, |sum, m| match &m.modification {
+            Modification::BuffBonus { amount, .. } if m.target_id == pid_str(owner) => sum + amount,
+            _ => sum,
+        }),
+    };
+    let buff_bonus = buff_count * per_buff;
+
+    let designation_bonus = |assault: i64, assault_from_shield: i64, shield: i64| -> i64 {
+        match subject.designation {
+            Some(Designation::Attacker) => assault_now(assault, assault_from_shield, shield),
+            Some(Designation::Defender) => shield,
+            None => 0,
+        }
+    };
+    macro_rules! current_might {
+        () => {
+            run_arithmetic(base_might + designation_bonus(assault, assault_from_shield, shield) + buff_bonus, &arithmetic)
+        };
+    }
+
+    // R476 — recur over the layers until a full pass changes nothing. The bound
+    // is a safety net: each effect applies at most once (R476.1), so the loop
+    // cannot run longer than the number of effects plus one settling pass.
+    let mut pass = 0usize;
+    while pass <= pending.len() {
+        let mut changed = false;
+        for layer in [Layer::Trait, Layer::Ability, Layer::Arithmetic] {
+            // Entries pushed during the pass are visited too, as a JS `for…of`
+            // over a growing array visits them.
+            let mut index = 0usize;
+            while index < pending.len() {
+                let entry = &pending[index];
+                if entry.applied || layer_of(&entry.modification) != layer {
+                    index += 1;
+                    continue;
+                }
+                if !holds(state, entry.condition.as_ref(), subject, current_might!()) {
+                    index += 1;
+                    continue;
+                }
+                // "unless X" is the exception half, so the modification applies only
+                // while X does *not* hold.
+                if let Some(unless) = &entry.unless {
+                    if holds(state, Some(unless), subject, current_might!()) {
+                        index += 1;
+                        continue;
+                    }
+                }
+                let modification = entry.modification.clone();
+                let entry_by = entry.by;
+
+                match modification {
+                    Modification::SetMight { amount, .. } => base_might = amount,
+                    // Lady of Clockwork — a unit gear's base Might (R143.2.a).
+                    Modification::BecomeUnit { might, .. } => base_might = might,
+
+                    // R477.1.b.1.b — a copy takes the source's *current* copyable traits,
+                    // so copying a Reflection that is already a copy of Honest Broker
+                    // yields a third Honest Broker. Those traits are fixed as the copy
+                    // is made: the effect recorded the card whose print they are.
+                    Modification::CopyOf { source_id, .. } => {
+                        // "By default, those are the printed traits": the recorded card
+                        // is the end of the copy chain (`copyRootOf`), so its print is
+                        // what was received. Naming it in `seen` reads it as printed
+                        // (R711's path) whether or not it is still on the board, so the
+                        // copy neither loses its traits when that card leaves nor picks
+                        // up what is granted to it later.
+                        let mut with_source = nested.clone();
+                        with_source.insert(source_id.clone());
+                        let source = characteristics_of(state, &source_id, Some(&with_source));
+                        copyable = Copyable {
+                            name: source.name.clone(),
+                            r#type: source.r#type,
+                            cost: source.cost.clone(),
+                            domain: source.domain,
+                            tags: source.tags.clone(),
+                            abilities: source.abilities.clone(),
+                        };
+                        // Printed-or-copied Might, not the source's current Might: a copy
+                        // enters clean, without the original's buffs or gear bonuses.
+                        base_might = source.base_might;
+                        // R477.1.b.1.a — Rules Text is copyable, and printed keywords are
+                        // Rules Text: the copy trades the keywords of the print it stood
+                        // on for the source's print's (a [Tank] copied is a [Tank]).
+                        // Keywords granted to either unit are not printed and stay put.
+                        if let Some(print) = print_of_ref(state, &source_id, None) {
+                            for (from, sign) in [(print_now, -1i64), (print, 1i64)] {
+                                for keyword in &from.keywords {
+                                    let key = kw_str(*keyword);
+                                    let count = keyword_counts.get(key).copied().unwrap_or(0) + sign;
+                                    if count > 0 {
+                                        keyword_counts.insert(key.to_owned(), count);
+                                    } else {
+                                        keyword_counts.shift_remove(key);
+                                    }
+                                    if count <= 0 {
+                                        keywords.retain(|k| k != keyword);
+                                    } else if !keywords.contains(keyword) {
+                                        keywords.push(*keyword);
+                                    }
+                                }
+                                if from.keywords.contains(&Keyword::Assault) {
+                                    assault += sign * from.assault.unwrap_or(1);
+                                }
+                                if from.keywords.contains(&Keyword::Shield) {
+                                    shield += sign * from.shield.unwrap_or(1);
+                                }
+                                if from.keywords.contains(&Keyword::Deflect) {
+                                    deflect += sign * from.deflect.unwrap_or(1);
+                                }
+                                if from.keywords.contains(&Keyword::Hunt) {
+                                    hunt += sign * from.hunt.unwrap_or(1);
+                                }
+                                if from.keywords.contains(&Keyword::Disarm) {
+                                    disarm += sign * from.disarm.unwrap_or(1);
+                                }
+                            }
+                            let skip = printed_cost_keywords(Some(print_now)).len();
+                            let mut next = printed_cost_keywords(Some(print));
+                            next.extend(cost_keywords.get(skip..).unwrap_or(&[]).iter().cloned());
+                            cost_keywords = next;
+                            print_now = print;
+                        }
+                        // Rules text came across, so any passives in it now apply too.
+                        for ability in &source.abilities {
+                            let Ability::Passive { scope, condition, unless, modification, .. } = ability else { continue };
+                            if !scope_is_self(scope) {
+                                continue;
+                            }
+                            pending.push(pending_from(modification, condition, unless, None));
+                        }
+                    }
+                    Modification::SilenceCombatDamage { .. } => silenced = true,
+                    Modification::AssaultEqualsShield { .. } => assault_from_shield += 1,
+                    // Experimental Hexplate — "I am a Mech": one more tag, kept beside
+                    // whatever the copy layer left (R477.1).
+                    Modification::AddTag { tag, .. } => {
+                        if !copyable.tags.contains(&tag) {
+                            copyable.tags.push(tag);
+                        }
+                    }
+
+                    // Collected rather than merged. Two restrictions on one object are
+                    // both true at once, and a narrower one never loosens a wider one:
+                    // "can't be chosen by enemies" beside "can't be chosen" is still
+                    // "can't be chosen", which falls out of asking whether *any* of them
+                    // bites rather than out of a precedence rule.
+                    Modification::Restrict { restriction, .. } => restrictions.push(restriction),
+                    Modification::IgnoreDeflect { .. } => deflect_ignored = true,
+                    // R828.1.c — "As long as the Game Object has the Empowered status,
+                    // the Dependent Ability will be active." Appended rather than
+                    // replacing: R828.1.b.1's "this card *gains*" is additive, and the
+                    // card keeps everything it printed.
+                    Modification::GrantAbility { ability, .. } => {
+                        let gained = *ability;
+                        // A granted passive that modifies *this* permanent has to join the
+                        // pending list by hand. `passivesFor` ran before the grant existed,
+                        // and it could not have seen a self-scoped one in any case: R711's
+                        // `seen` guard hands back printed values for the very permanent
+                        // being derived. R476.2's loop then runs it like any other.
+                        if let Ability::Passive { condition, unless, modification, .. } = &gained {
+                            if in_scope(state, &gained, subject, subject, &nested) {
+                                pending.push(pending_from(modification, condition, unless, None));
+                            }
+                        }
+                        granted.push(gained);
+                    }
+
+                    Modification::GrantCostKeyword { keyword, costs, .. } => {
+                        cost_keywords.push(CostKeyword { keyword, costs, up_to: None });
+                    }
+
+                    Modification::GrantKeyword { keyword, value, per, .. } => {
+                        let times = match &per {
+                            None => 1,
+                            Some(per) => count_matching(state, subject, per, &nested),
+                        };
+                        // Repair Specialist with no gear has no [Assault] at all.
+                        if times != 0 {
+                            let value = if per.is_none() { value } else { Some(value.unwrap_or(1) * times) };
+                            if !keywords.contains(&keyword) {
+                                keywords.push(keyword);
+                            }
+                            // R817.2 / R821.1.c.7 — a *second* instance is not redundant for
+                            // every keyword, so the tally is kept whether or not the set grew.
+                            *keyword_counts.entry(kw_str(keyword).to_owned()).or_insert(0) += 1;
+                            match keyword {
+                                Keyword::Assault => assault += value.unwrap_or(1),
+                                Keyword::Shield => shield += value.unwrap_or(1),
+                                Keyword::Deflect => deflect += value.unwrap_or(1),
+                                Keyword::Hunt => hunt += value.unwrap_or(1),
+                                // R831.2 (2026-10-09) — granted Disarm Values are summed.
+                                Keyword::Disarm => disarm += value.unwrap_or(1),
+                                _ => {}
+                            }
+                        }
+                    }
+                    Modification::AddMight { layer, amount, floor } => {
+                        arithmetic.push(ArithmeticStep::AddMight { layer, amount, floor });
+                        arithmetic_by.push(entry_by);
+                    }
+                    Modification::IncreaseMightTo { layer, target } => {
+                        arithmetic.push(ArithmeticStep::IncreaseMightTo { layer, target });
+                        arithmetic_by.push(entry_by);
+                    }
+                    // "…+1 Might **for each** …". The count is resolved here, where the
+                    // board and the counting permanent are both in hand, and becomes an
+                    // ordinary `addMight`. R476.2's fixpoint re-runs the whole
+                    // collection, so the number moves the moment the board does.
+                    Modification::AddMightPer { amount, count, .. } => {
+                        let found = count_matching(state, subject, &count, &nested);
+                        arithmetic.push(ArithmeticStep::AddMight {
+                            layer: ModificationAddMightLayer::Arithmetic,
+                            amount: amount * found,
+                            floor: None,
+                        });
+                        arithmetic_by.push(entry_by);
+                    }
+
+                    // Read where attachments are gathered, on a player, or elsewhere;
+                    // nothing here (`setController` is `controllerOf`'s).
+                    _ => {}
+                }
+
+                pending[index].applied = true;
+                changed = true;
+                index += 1;
+            }
+        }
+
+        if !changed {
+            break;
+        }
+        pass += 1;
+    }
+
+    // R718.3 — an Attached card's Effect Text is appended to the Top-Most Card's
+    // Rules Text; R718.2 makes its own printed text Inactive while it is there.
+    let mut appended: Vec<Ability> = Vec::new();
+    for attached in attachments_iter(state, card_id) {
+        let gear = state.cards.get(attached.card_id.as_str()).and_then(|c| c.attachment.as_ref());
+        // Svellsongur — the unit's own text, copied to the Equipment's effect
+        // text and so appended back onto the unit a second time.
+        appended.extend(gear.and_then(|g| g.abilities.as_ref()).into_iter().flatten().cloned());
+        if gear.is_some_and(|g| g.copies_host_text.is_some()) {
+            appended.extend(copyable.abilities.iter().cloned());
+        }
+    }
+
+    let might = current_might!();
+    let final_assault = assault_now(assault, assault_from_shield, shield);
+    // Derived after the fixpoint, so a *granted* Quick-Draw brings its
+    // Reaction with it.
+    // Pride of Nazumah — a unit with Shield then has [Assault] too (R807.3).
+    let mut final_keywords = keywords;
+    if assault_from_shield > 0 && shield > 0 && !final_keywords.contains(&Keyword::Assault) {
+        final_keywords.push(Keyword::Assault);
+    }
+    let reduced_by = if arithmetic_by.iter().any(|by| by.is_some()) {
+        reductions_by(base_might + designation_bonus(assault, assault_from_shield, shield) + buff_bonus, &arithmetic, &arithmetic_by)
+            .reduced_by
+    } else {
+        None
+    };
+    let abilities = if subject.attached_to.is_some() {
+        // R718.2 — an Attached card's own Rules Text is Inactive while it is
+        // attached, so it contributes nothing, granted or otherwise.
+        Vec::new()
+    } else {
+        let mut all = copyable.abilities.clone();
+        all.extend(appended);
+        all.extend(granted);
+        all
+    };
+
+    Characteristics {
+        might,
+        base_might,
+        keywords: with_derived_keywords(&final_keywords),
+        keyword_counts,
+        cost_keywords,
+        assault: final_assault,
+        shield,
+        deflect: if deflect_ignored { 0 } else { deflect },
+        hunt,
+        disarm,
+        reduced_by,
+        restrictions,
+        silenced,
+        name: copyable.name,
+        r#type: copyable.r#type,
+        cost: copyable.cost,
+        domain: copyable.domain,
+        tags: copyable.tags,
+        abilities,
+    }
 }
 
 /// Vilemaw — whether this unit contributes its Might to combat damage.
 ///
 /// TypeScript: `engine/src/layers.ts:2398` (`dealsCombatDamage`).
 pub fn deals_combat_damage(state: &GameState, card_id: &str) -> bool {
-    todo!("port engine/src/layers.ts:2398 dealsCombatDamage")
+    // R423.1.b — a Stunned unit contributes nothing either; both answers meet
+    // here so `combatSides` has one question to ask.
+    if state.permanents.get(card_id).is_some_and(|p| p.stunned.is_some()) {
+        return false;
+    }
+    !characteristics_of(state, card_id, None).silenced
 }
 
 /// A unit's Might right now, after every layer effect (R710).
 ///
 /// TypeScript: `engine/src/layers.ts:2406` (`mightOf`).
 pub fn might_of(state: &GameState, card_id: &str) -> i64 {
-    todo!("port engine/src/layers.ts:2406 mightOf")
+    characteristics_of(state, card_id, None).might
+}
+
+/// An `Ability` from its TypeScript literal.
+fn ability_from(value: serde_json::Value) -> Ability {
+    serde_json::from_value(value).expect("a derived ability matches the Ability type")
+}
+
+/// R816.1.b — Temporary is "functionally short for" this triggered ability, so
+/// the keyword is expanded into one rather than special-cased at every reader.
+/// R816.2 makes multiple instances redundant, which one expansion gives us.
+fn temporary() -> &'static Ability {
+    static TEMPORARY: OnceLock<Ability> = OnceLock::new();
+    TEMPORARY.get_or_init(|| {
+        ability_from(json!({
+            "kind": "triggered",
+            "trigger": { "on": "phaseBegan", "phase": "beginning", "subject": "controller" },
+            "effect": { "op": "killSelf" },
+        }))
+    })
+}
+
+/// R830.1.b (2026-10-09) — the Triggered Ability half of [Deploy]: "When an
+/// opponent holds here, kill this." A hold is R315.2.b's, reported as a
+/// `battlefieldScored` at the battlefield this stands on; `by: "opponent"`
+/// turns the usual "when **you** hold here" round. R830.2 makes several
+/// instances redundant, which one expansion gives us.
+fn deploy() -> &'static Ability {
+    static DEPLOY: OnceLock<Ability> = OnceLock::new();
+    DEPLOY.get_or_init(|| {
+        ability_from(json!({
+            "kind": "triggered",
+            "trigger": { "on": "battlefieldScored", "subject": "here", "method": "hold", "by": "opponent" },
+            "effect": { "op": "killSelf" },
+        }))
+    })
+}
+
+/// R819.1.d's second half — "When you play this, attach it to a Unit you
+/// control." The first half, [Reaction], is a keyword rather than an ability
+/// and is derived in `characteristicsOf`.
+fn quick_draw() -> &'static Ability {
+    static QUICK_DRAW: OnceLock<Ability> = OnceLock::new();
+    QUICK_DRAW.get_or_init(|| {
+        ability_from(json!({
+            "kind": "triggered",
+            "trigger": { "on": "unitPlayed", "subject": "self" },
+            "targeting": { "filters": [{ "type": "unit", "controller": "friendly" }] },
+            "effect": { "op": "attachSelf", "targetIndex": 0 },
+        }))
+    })
+}
+
+/// R821.1.c — "When you play me, you may choose a Card you control with the
+/// Equipment tag … Pay the cost of its Equip ability, reduced by [A], to attach
+/// it to this unit."
+///
+/// `optional` is the "you may" (R383.3.a), asked before targets. The [A] is
+/// R821.1.c's flat reduction, floored at zero by R821.1.c.3 for an Equip cost
+/// that has no [A] in it.
+fn weaponmaster() -> &'static Ability {
+    static WEAPONMASTER: OnceLock<Ability> = OnceLock::new();
+    WEAPONMASTER.get_or_init(|| {
+        ability_from(json!({
+            "kind": "triggered",
+            "trigger": { "on": "unitPlayed", "subject": "self" },
+            "optional": true,
+            // R150 — "Gear can have the Equipment tag", and R821.1.c chooses by it.
+            "targeting": { "filters": [{ "type": "gear", "controller": "friendly", "tag": "Equipment" }] },
+            "effect": {
+                "op": "equipChosen",
+                "targetIndex": 0,
+                "reduce": { "energy": 0, "power": {}, "anyPower": 1 },
+            },
+        }))
+    })
+}
+
+/// R817.1.b — "When this is played, Predict 1." R817.1.c makes the trigger the
+/// permanent entering the Board, which is what `unitPlayed` reports for gear as
+/// well as units.
+fn vision() -> &'static Ability {
+    static VISION: OnceLock<Ability> = OnceLock::new();
+    VISION.get_or_init(|| {
+        ability_from(json!({
+            "kind": "triggered",
+            "trigger": { "on": "unitPlayed", "subject": "self" },
+            "effect": { "op": "predict", "count": 1 },
+        }))
+    })
 }
 
 /// A permanent's rules text as it currently stands: copied text rather than
@@ -272,7 +1828,113 @@ pub fn might_of(state: &GameState, card_id: &str) -> i64 {
 ///
 /// TypeScript: `engine/src/layers.ts:2485` (`abilitiesOf`).
 pub fn abilities_of(state: &GameState, card_id: &str) -> Vec<Ability> {
-    todo!("port engine/src/layers.ts:2485 abilitiesOf")
+    let now = characteristics_of(state, card_id, None);
+    let mut derived: Vec<Ability> = Vec::new();
+
+    // R827.1.c.1 — "[Empower] [Cost]" is short for "[Cost]: Empower this. Play
+    // only if not Empowered." R827.3 makes several instances "equivalent to
+    // multiple activated abilities", so each expands on its own.
+    for each in &now.cost_keywords {
+        if each.keyword != ModificationGrantCostKeywordKeyword::Empower {
+            continue;
+        }
+        let costs = serde_json::to_value(&each.costs).expect("costs serialize");
+        // Kayle, Justified — "I can be [Empowered] up to three times" replaces
+        // R441.1.b's gate with a count.
+        if let Some(up_to) = each.up_to {
+            derived.push(ability_from(json!({
+                "kind": "activated",
+                "timing": "default",
+                "costs": costs,
+                "effect": { "op": "empowerSelf", "upTo": up_to },
+                "when": { "kind": "empoweredFewerThan", "count": up_to },
+            })));
+            continue;
+        }
+        derived.push(ability_from(json!({
+            "kind": "activated",
+            "timing": "default",
+            "costs": costs,
+            "effect": { "op": "empowerSelf" },
+            // R441.1.b — "an Empowered Game Object can not be Empowered", which is
+            // a legality gate on playing the ability rather than a no-op on
+            // resolution.
+            "when": { "kind": "notEmpowered" },
+        })));
+    }
+    // LeBlanc, Everywhere at Once — "Your [Temporary] effects at my battlefield
+    // don't trigger." Asked here rather than in the trigger collector because it
+    // is the *ability* that is absent, not the event that is ignored: nothing
+    // downstream should see a Temporary trigger it then has to skip.
+    let silenced = |keyword: Keyword| -> bool {
+        now.restrictions
+            .iter()
+            .any(|restriction| restriction.what == RestrictedAction::KeywordTrigger && restriction.keyword == Some(keyword))
+    };
+
+    if now.keywords.contains(&Keyword::Temporary) && !silenced(Keyword::Temporary) {
+        derived.push(temporary().clone());
+    }
+    // R830.1.b (2026-10-09) — [Deploy]'s "When an opponent holds here, kill
+    // this." R718.2: an Attached card's rules text is Inactive, so one that is
+    // attached to something watches nothing.
+    if now.keywords.contains(&Keyword::Deploy) && state.permanents.get(card_id).and_then(|p| p.attached_to.as_ref()).is_none() {
+        derived.push(deploy().clone());
+    }
+    // R817.2 — "Multiple instances of Vision trigger separately", unlike
+    // R819.2's Quick-Draw and R816.2's Temporary, which are redundant. The tally
+    // is what tells the three apart.
+    for _ in 0..now.keyword_counts.get("vision").copied().unwrap_or(0) {
+        derived.push(vision().clone());
+    }
+    // R819.2 — "Multiple instances of Quick-Draw do not trigger separately", so
+    // asking whether the keyword is present is the whole of it.
+    if now.keywords.contains(&Keyword::QuickDraw) {
+        derived.push(quick_draw().clone());
+    }
+    // R821.1.c.7 — "Multiple instances of Weaponmaster trigger separately, and
+    // can choose different targets."
+    for _ in 0..now.keyword_counts.get("weaponmaster").copied().unwrap_or(0) {
+        derived.push(weaponmaster().clone());
+    }
+    // R823.1.c.1 — "When I Conquer or Hold, my controller gains X XP." R823.1.b
+    // makes it both a Conquer and a Hold effect, which is what omitting `method`
+    // says. The value is read here rather than baked into a constant, because
+    // R823.2 sums granted Hunt Values onto the printed one.
+    if now.hunt > 0 {
+        derived.push(ability_from(json!({
+            "kind": "triggered",
+            "trigger": { "on": "battlefieldScored", "subject": "here" },
+            "effect": { "op": "gainXP", "amount": now.hunt },
+        })));
+    }
+    // R831.1.d (2026-10-09) — "When I attack, give an enemy unit here -X [M]
+    // this turn." R831.1.d.1: however many instances the unit has, it triggers
+    // once, with the total Disarm Value (R831.2 sums them). The enemy unit is
+    // chosen as the trigger finalizes (R355.5); with none to choose the trigger
+    // never reaches the chain (R355.8). No floor of its own: Might under 0 is
+    // read as 0 wherever it is referenced (R143.2.c).
+    if now.disarm > 0 {
+        derived.push(ability_from(json!({
+            "kind": "triggered",
+            "trigger": { "on": "designated", "subject": "self", "designation": "attacker" },
+            "targeting": { "filters": [{ "type": "unit", "controller": "enemy", "atSource": true }] },
+            "effect": { "op": "modifyMight", "amount": -now.disarm, "duration": "thisTurn", "targetIndex": 0 },
+        })));
+    }
+    // Heimerdinger, Inventor — the [Exhaust] abilities of every friendly legend,
+    // unit and gear, appended after his own. Gathered without this step, so two
+    // of him never chase each other's copies round.
+    if copies_exhaust_abilities(&now.abilities) {
+        derived.extend(exhaust_abilities_around(state, card_id));
+    }
+    derived.extend(legend_grants_for(state, card_id));
+    if derived.is_empty() {
+        return now.abilities;
+    }
+    let mut all = now.abilities;
+    all.extend(derived);
+    all
 }
 
 /// Forge of the Fluft — "While you control this battlefield, friendly legends
@@ -282,33 +1944,102 @@ pub fn abilities_of(state: &GameState, card_id: &str) -> Vec<Ability> {
 ///
 /// TypeScript: `engine/src/layers.ts:2591` (`legendGrantsFor`).
 pub(crate) fn legend_grants_for(state: &GameState, card_id: &str) -> Vec<Ability> {
-    todo!("port engine/src/layers.ts:2591 legendGrantsFor")
+    // Any legend in a Legend Zone, one Neeko added included (R107.4.d.1, 2026-10-09).
+    let Some(owner) = legend_seat(state, Some(card_id)) else { return Vec::new() };
+    let mut out: Vec<Ability> = Vec::new();
+    for battlefield_id in &state.battlefield_order {
+        if state.battlefields.get(battlefield_id.as_str()).and_then(|b| b.controller) != Some(owner) {
+            continue;
+        }
+        for ability in card_abilities(state, battlefield_id) {
+            let Ability::Passive { modification, .. } = ability else { continue };
+            if let Modification::GrantLegendAbility { ability, .. } = &**modification {
+                out.push((**ability).clone());
+            }
+        }
+    }
+    // Heartening Soul — "Friendly legends have '…'", printed on a unit: the same
+    // grant from a permanent its player controls, for as long as it is on the
+    // board. Read through the layers, so a copy of it grants what it copied
+    // (R477.1.b) and an Attached card's Inactive text grants nothing (R718.2).
+    // `passiveSources` is the list of everything that prints a passive or has
+    // had its text rewritten, so this is no walk over the whole board.
+    for PassiveSourceRef { source: permanent, card: printed, rewritten, .. } in passive_sources(state) {
+        if !state.permanents.contains_key(permanent.card_id.as_str()) {
+            continue;
+        }
+        if controller_of(state, &permanent.card_id) != owner {
+            continue;
+        }
+        let abilities: Cow<'_, [Ability]> = if rewritten {
+            Cow::Owned(characteristics_of(state, &permanent.card_id, None).abilities)
+        } else if permanent.attached_to.is_some() {
+            Cow::Borrowed(EMPTY_ABILITIES)
+        } else {
+            Cow::Borrowed(printed.abilities.as_slice())
+        };
+        for ability in abilities.iter() {
+            let Ability::Passive { modification, .. } = ability else { continue };
+            if let Modification::GrantLegendAbility { ability, .. } = &**modification {
+                out.push((**ability).clone());
+            }
+        }
+    }
+    out
 }
 
 /// TypeScript: `engine/src/layers.ts:2625` (`copiesExhaustAbilities`).
 pub(crate) fn copies_exhaust_abilities(abilities: &[Ability]) -> bool {
-    todo!("port engine/src/layers.ts:2625 copiesExhaustAbilities")
+    abilities.iter().any(|ability| {
+        matches!(ability, Ability::Passive { modification, .. } if matches!(**modification, Modification::CopyExhaustAbilities { .. }))
+    })
 }
 
 /// What Heimerdinger copies: other friendly objects' activated abilities that cost "exhaust me".
 ///
 /// TypeScript: `engine/src/layers.ts:2632` (`exhaustAbilitiesAround`).
 pub(crate) fn exhaust_abilities_around(state: &GameState, card_id: &str) -> Vec<Ability> {
-    todo!("port engine/src/layers.ts:2632 exhaustAbilitiesAround")
+    let mine = controller_of(state, card_id);
+    // Every legend in the Legend Zone, one Neeko added included (R107.4.d.1).
+    let legends = legends_of(state, &mine);
+    let mut sources: Vec<String> = legends.clone();
+    sources.extend(
+        state
+            .permanents
+            .values()
+            .filter(|permanent| permanent.card_id != card_id && controller_of(state, &permanent.card_id) == mine)
+            .filter(|permanent| {
+                let card_type = state.cards.get(permanent.card_id.as_str()).map(|c| c.r#type);
+                card_type == Some(CardType::Unit) || card_type == Some(CardType::Gear)
+            })
+            .map(|permanent| permanent.card_id.clone()),
+    );
+    let mut out: Vec<Ability> = Vec::new();
+    for source_id in &sources {
+        let theirs: Vec<Ability> = if legends.contains(source_id) {
+            card_abilities(state, source_id).to_vec()
+        } else {
+            characteristics_of(state, source_id, None).abilities
+        };
+        out.extend(theirs.into_iter().filter(|ability| {
+            matches!(ability, Ability::Activated { costs, .. } if costs.iter().any(|cost| matches!(cost, AbilityCost::ExhaustSelf {})))
+        }));
+    }
+    out
 }
 
 /// A card's tags right now — printed, or the ones it is currently copying.
 ///
 /// TypeScript: `engine/src/layers.ts:2656` (`tagsOf`).
 pub fn tags_of(state: &GameState, card_id: &str) -> Vec<String> {
-    todo!("port engine/src/layers.ts:2656 tagsOf")
+    characteristics_of(state, card_id, None).tags
 }
 
 /// A unit's keywords right now, printed plus granted (R477.2).
 ///
 /// TypeScript: `engine/src/layers.ts:2661` (`keywordsOf`).
 pub fn keywords_of(state: &GameState, card_id: &str) -> Vec<Keyword> {
-    todo!("port engine/src/layers.ts:2661 keywordsOf")
+    characteristics_of(state, card_id, None).keywords
 }
 
 /// Purifier — "Your Equipment each give [Assault]": each Equipment attached to a
@@ -317,7 +2048,20 @@ pub fn keywords_of(state: &GameState, card_id: &str) -> Vec<Keyword> {
 ///
 /// TypeScript: `engine/src/layers.ts:2670` (`equipmentGrantsFrom`).
 pub(crate) fn equipment_grants_from(state: &GameState, gear_id: &str) -> Vec<PendingModification> {
-    todo!("port engine/src/layers.ts:2670 equipmentGrantsFrom")
+    if !card_has_tag(state.cards.get(gear_id), "Equipment") {
+        return Vec::new();
+    }
+    let Some(owner) = state.permanents.get(gear_id).map(|p| p.controller) else { return Vec::new() };
+    let mut steps: Vec<PendingModification> = Vec::new();
+    // Every legend in the Legend Zone, one Neeko added included (R107.4.d.1).
+    for legend_id in legends_of(state, &owner) {
+        for ability in card_abilities(state, &legend_id) {
+            let Ability::Passive { modification, .. } = ability else { continue };
+            let Modification::EquipmentGrants { keyword, value, .. } = &**modification else { continue };
+            steps.push(pending_plain(grant_keyword(*keyword, *value)));
+        }
+    }
+    steps
 }
 
 /// Jax, Unmatched — keywords granted to a card in its holder's hand by their
@@ -326,15 +2070,45 @@ pub(crate) fn equipment_grants_from(state: &GameState, gear_id: &str) -> Vec<Pen
 ///
 /// TypeScript: `engine/src/layers.ts:2693` (`handKeywordsFor`).
 pub(crate) fn hand_keywords_for(state: &GameState, card_id: &str) -> Vec<Keyword> {
-    todo!("port engine/src/layers.ts:2693 handKeywordsFor")
+    let Some(holder) = state.players.values().find(|p| p.hand.iter().any(|id| id == card_id)) else { return Vec::new() };
+    hand_grants_from(state, &holder.id, card_id)
 }
 
 /// Rek'Sai, Breacher — keywords `playerId`'s permanents grant a card of theirs
 /// that is played from anywhere other than a hand. The caller says it is.
 ///
+/// `type_of`: for a token not yet made (R185.2.a: it is played like a card of
+/// its type).
+///
 /// TypeScript: `engine/src/layers.ts:2703` (`offHandGrantsFrom`).
 pub fn off_hand_grants_from(state: &GameState, player_id: &PlayerId, card_id: &str, type_of: Option<&CardType>) -> Vec<Keyword> {
-    todo!("port engine/src/layers.ts:2703 offHandGrantsFrom")
+    let card_type: Option<CardType> = type_of.copied().or_else(|| state.cards.get(card_id).map(|c| c.r#type));
+    let mut out: Vec<Keyword> = Vec::new();
+    for permanent in state.permanents.values() {
+        if permanent.controller != *player_id {
+            continue;
+        }
+        for ability in card_abilities(state, &permanent.card_id) {
+            let Ability::Passive { modification, .. } = ability else { continue };
+            let Modification::OffHandKeyword { keyword, card_type: wanted, .. } = &**modification else { continue };
+            if wanted.is_some() && *wanted != card_type {
+                continue;
+            }
+            out.push(*keyword);
+        }
+    }
+    out
+}
+
+/// Who holds `cardId` in a Facedown Zone, every card of a zone included (one
+/// hidden beside the first: Bushwhack Trap, `facedownExtra`, R107.3.b.1).
+fn facedown_holder(state: &GameState, card_id: &str) -> Option<PlayerId> {
+    state
+        .facedown
+        .values()
+        .chain(state.facedown_extra.iter().flat_map(|extra| extra.values().flatten()))
+        .find(|entry| entry.card_id == card_id)
+        .map(|entry| entry.controller)
 }
 
 /// Firelights' Hideout — "the next unit you play this turn has [Accelerate]":
@@ -345,14 +2119,47 @@ pub fn off_hand_grants_from(state: &GameState, player_id: &PlayerId, card_id: &s
 ///
 /// TypeScript: `engine/src/layers.ts:2730` (`nextUnitGrantsFor`).
 pub(crate) fn next_unit_grants_for(state: &GameState, card_id: &str) -> Vec<Keyword> {
-    todo!("port engine/src/layers.ts:2730 nextUnitGrantsFor")
+    if state.permanents.contains_key(card_id) || state.cards.get(card_id).map(|c| c.r#type) != Some(CardType::Unit) {
+        return Vec::new();
+    }
+    if !state.modifiers.iter().any(|m| matches!(m.modification, Modification::NextUnitKeyword { .. })) {
+        return Vec::new();
+    }
+    let mut holder: Option<PlayerId> = None;
+    for id in &state.turn_order {
+        let Some(seat) = state.players.get(pid_str(*id)) else { continue };
+        if seat.hand.iter().any(|c| c == card_id)
+            || seat.champion.as_deref() == Some(card_id)
+            || seat.trash.iter().any(|c| c == card_id)
+            || seat.banished.iter().any(|c| c == card_id)
+            || seat.main_deck.iter().any(|c| c == card_id)
+        {
+            holder = Some(*id);
+        }
+    }
+    if holder.is_none() {
+        // Every card of a zone, one hidden beside the first included (Bushwhack
+        // Trap, `facedownExtra`, R107.3.b.1, 2026-10-09).
+        holder = facedown_holder(state, card_id);
+    }
+    match holder {
+        None => Vec::new(),
+        Some(holder) => next_unit_keywords(state, &holder),
+    }
 }
 
 /// The keywords `playerId`'s next unit played this turn will have (Firelights' Hideout).
 ///
 /// TypeScript: `engine/src/layers.ts:2758` (`nextUnitKeywords`).
 pub fn next_unit_keywords(state: &GameState, player_id: &PlayerId) -> Vec<Keyword> {
-    todo!("port engine/src/layers.ts:2758 nextUnitKeywords")
+    state
+        .modifiers
+        .iter()
+        .filter_map(|m| match &m.modification {
+            Modification::NextUnitKeyword { keyword, .. } if m.target_id == pid_str(*player_id) => Some(*keyword),
+            _ => None,
+        })
+        .collect()
 }
 
 /// A card that is neither on the board nor in a hand — in a Champion Zone, a
@@ -361,14 +2168,70 @@ pub fn next_unit_keywords(state: &GameState, player_id: &PlayerId) -> Vec<Keywor
 ///
 /// TypeScript: `engine/src/layers.ts:2769` (`offHandKeywordsFor`).
 pub(crate) fn off_hand_keywords_for(state: &GameState, card_id: &str) -> Vec<Keyword> {
-    todo!("port engine/src/layers.ts:2769 offHandKeywordsFor")
+    if state.permanents.contains_key(card_id) {
+        return Vec::new();
+    }
+    let mut holder: Option<PlayerId> = None;
+    for id in &state.turn_order {
+        let Some(seat) = state.players.get(pid_str(*id)) else { continue };
+        if seat.hand.iter().any(|c| c == card_id) {
+            return Vec::new();
+        }
+        if seat.champion.as_deref() == Some(card_id)
+            || seat.trash.iter().any(|c| c == card_id)
+            || seat.banished.iter().any(|c| c == card_id)
+            || seat.main_deck.iter().any(|c| c == card_id)
+        {
+            holder = Some(*id);
+        }
+    }
+    if holder.is_none() {
+        // Every card of a zone: a Bushwhack Trap lets one hold a second
+        // (`facedownExtra`, R107.3.b.1, 2026-10-09).
+        holder = facedown_holder(state, card_id);
+    }
+    match holder {
+        None => Vec::new(),
+        Some(holder) => off_hand_grants_from(state, &holder, card_id, None),
+    }
 }
 
 /// What `playerId`'s permanents grant `cardId` while it is in their hand.
 ///
 /// TypeScript: `engine/src/layers.ts:2791` (`handGrantsFrom`).
 pub fn hand_grants_from(state: &GameState, player_id: &PlayerId, card_id: &str) -> Vec<Keyword> {
-    todo!("port engine/src/layers.ts:2791 handGrantsFrom")
+    let card = state.cards.get(card_id);
+    let tags: &[String] = card.and_then(|c| c.tags.as_deref()).unwrap_or(&[]);
+    let mut out: Vec<Keyword> = Vec::new();
+    for permanent in state.permanents.values() {
+        if permanent.controller != *player_id {
+            continue;
+        }
+        for ability in card_abilities(state, &permanent.card_id) {
+            let Ability::Passive { modification, .. } = ability else { continue };
+            let Modification::HandKeyword { keyword, tag, card_type, with_keyword, .. } = &**modification else { continue };
+            // A grant that names nothing reaches nothing, rather than everything.
+            if tag.is_none() && card_type.is_none() && with_keyword.is_none() {
+                continue;
+            }
+            if let Some(tag) = tag {
+                if !tags.contains(tag) {
+                    continue;
+                }
+            }
+            if card_type.is_some() && card.map(|c| c.r#type) != *card_type {
+                continue;
+            }
+            // Jarvan IV, Martial Paragon — "gear **with [Deploy]**": printed (R711).
+            if let Some(with_keyword) = with_keyword {
+                if !card.is_some_and(|c| c.keywords.contains(with_keyword)) {
+                    continue;
+                }
+            }
+            out.push(*keyword);
+        }
+    }
+    out
 }
 
 /// Whether a permanent is a Unit right now. The one place the Radiance
@@ -380,10 +2243,31 @@ pub fn hand_grants_from(state: &GameState, player_id: &PlayerId, card_id: &str) 
 ///
 /// TypeScript: `engine/src/layers.ts:2820` (`isUnit`).
 pub fn is_unit(state: &GameState, card_id: &str) -> bool {
-    todo!("port engine/src/layers.ts:2820 isUnit")
+    let Some(card) = state.cards.get(card_id) else { return false };
+    if card.r#type == CardType::Unit {
+        return true;
+    }
+    // Lady of Clockwork — a gear on the board that has become a unit gear
+    // (`becomeUnit`). Off the board it is its printed self again (R711, R124.1).
+    if card.r#type != CardType::Gear || !state.permanents.contains_key(card_id) {
+        return false;
+    }
+    // `unitGearsOf(state).has(cardId)`, without building the set.
+    state
+        .modifiers
+        .iter()
+        .any(|m| m.target_id == card_id && matches!(m.modification, Modification::BecomeUnit { .. }))
 }
 
+/// The gear that are units right now: every `becomeUnit` target.
+///
 /// TypeScript: `engine/src/layers.ts:2836` (`unitGearsOf`).
-pub(crate) fn unit_gears_of(state: &GameState) -> PaidDeathChoiceNamed {
-    todo!("port engine/src/layers.ts:2836 unitGearsOf")
+#[allow(dead_code)] // ported for parity; no Rust caller yet
+pub(crate) fn unit_gears_of(state: &GameState) -> Seen {
+    state
+        .modifiers
+        .iter()
+        .filter(|m| matches!(m.modification, Modification::BecomeUnit { .. }))
+        .map(|m| m.target_id.clone())
+        .collect()
 }
