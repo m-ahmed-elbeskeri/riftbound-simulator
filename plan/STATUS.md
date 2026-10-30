@@ -67,7 +67,7 @@ Same 30 recorded games, one core, nothing hashed (`rb-bench`,
 | Rust, straight port | 9 | every clone deep-copied every card's abilities; no layer memo |
 | + copy-on-write fields (`Shared<T>`) | 196 | |
 | + layer memo keyed by field identity | 265 | key wider than TypeScript's, so a hit equals computing afresh |
-| + legality probe (`tasks::Probing`) | 468 | `legal_actions` skips the task queue, which never decides acceptance |
+| + legality probe (`tasks::Probing`), shared characteristics | 475 | `legal_actions` skips the task queue, which never decides acceptance |
 
 Each step is rechecked against the recordings. The plan's target is 1,000
 random games/s per core; today's 468 decisions/s is about 3 games/s. Cost is
