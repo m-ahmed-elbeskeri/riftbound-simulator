@@ -389,3 +389,88 @@ describe("playRevealedHere: a revealed card that has left the Main Deck", () => 
     expect(after.mainDeck).toEqual(["d1", "other"]);
   });
 });
+
+describe("R651.3: a player who concedes names nothing that is still to come", () => {
+  /** Three seats on p1's turn, with whatever the test adds. */
+  const table = (extra: Partial<GameState> = {}): GameState => ({
+    ...makeState({
+      p1: { mainDeck: ["d1", "d2"] },
+      p2: { mainDeck: ["d3", "d4"] },
+      p3: { mainDeck: ["d5", "d6"] },
+      cards: ["d1", "d2", "d3", "d4", "d5", "d6"].map((id) => unit(id)),
+    }),
+    ...extra,
+  });
+
+  it("an Additional Turn queued for them is dropped (R652.5.a.1)", () => {
+    const left = take(table({ extraTurns: ["p2"] }), { type: "concede", playerId: "p2" }).state;
+    expect(left.extraTurns).toEqual([]);
+    const next = settle(take(left, { type: "endTurn", playerId: "p1" })).state;
+    expect(next.turn.player).toBe("p3");
+  });
+
+  it("another player's Additional Turn stays in the queue", () => {
+    const left = take(table({ extraTurns: ["p2", "p1"] }), { type: "concede", playerId: "p2" }).state;
+    expect(left.extraTurns).toEqual(["p1"]);
+    expect(settle(take(left, { type: "endTurn", playerId: "p1" })).state.turn.player).toBe("p1");
+  });
+
+  it("the Turn Order resuming at them resumes at the next seat", () => {
+    const left = take(table({ extraTurns: [], resumeAfterExtraTurns: "p2" }), { type: "concede", playerId: "p2" }).state;
+    expect(left.resumeAfterExtraTurns).toBe("p3");
+    expect(settle(take(left, { type: "endTurn", playerId: "p1" })).state.turn.player).toBe("p3");
+  });
+
+  it("a battlefield they contested and had a showdown staged at is no longer contested", () => {
+    // A contest waits while the chain resolves (`openStagedShowdown`), so it
+    // can outlast them. Opened afterwards, the showdown's focus would be theirs.
+    const base = makeState({
+      p1: { hand: ["ping"], runePool: RICH, mainDeck: ["d1", "d2"] },
+      p2: { mainDeck: ["d3", "d4"] },
+      p3: { mainDeck: ["d5", "d6"] },
+      cards: [...["d1", "d2", "d3", "d4", "d5", "d6"].map((id) => unit(id)), unit("mine", { might: 2 }), unit("theirs", { might: 2 }), { ...unit("ping"), type: "spell" as const, abilities: [] }],
+      permanents: [{ cardId: "mine", location: NORTH }, { cardId: "theirs", controller: "p2", location: NORTH }],
+      battlefields: [["bf-north", "p1"]],
+    });
+    const contested: GameState = {
+      ...base,
+      battlefields: { "bf-north": { ...base.battlefields["bf-north"]!, contestedBy: "p2" } },
+    };
+    const left = take(contested, { type: "concede", playerId: "p2" }).state;
+    expect(left.battlefields["bf-north"]?.contestedBy).toBeNull();
+    const after = settle(play(left, "ping")).state;
+    expect(after.showdown).toBeNull();
+    expect(after.battlefields["bf-north"]?.controller).toBe("p1");
+  });
+
+  it("an open showdown they attacked in closes without them (R652.5.b)", () => {
+    const base = makeState({
+      p1: { mainDeck: ["d1", "d2"] },
+      p2: { mainDeck: ["d3", "d4"] },
+      p3: { mainDeck: ["d5", "d6"] },
+      cards: [...["d1", "d2", "d3", "d4", "d5", "d6"].map((id) => unit(id)), unit("mine", { might: 2 }), unit("theirs", { might: 2 })],
+      permanents: [{ cardId: "mine", location: NORTH }, { cardId: "theirs", controller: "p2" }],
+      battlefields: [["bf-north", "p1"]],
+    });
+    const state: GameState = { ...base, turn: { player: "p2", phase: "main", number: 2 } };
+    const moved = take(state, { type: "standardMove", playerId: "p2", cardId: "theirs", destination: NORTH }).state;
+    expect(moved.showdown?.attacker).toBe("p2");
+    const left = settle(take(moved, { type: "concede", playerId: "p2" })).state;
+    expect(left.showdown).toBeNull();
+    expect(left.battlefields["bf-north"]).toMatchObject({ controller: "p1", contestedBy: null });
+    expect(left.turnOrder).toEqual(["p1", "p3"]);
+  });
+
+  it("a battlefield they controlled is controlled by nobody (R190.6.d)", () => {
+    const base = makeState({
+      p1: { mainDeck: ["d1", "d2"] },
+      p2: { mainDeck: ["d3", "d4"] },
+      p3: { mainDeck: ["d5", "d6"] },
+      cards: [...["d1", "d2", "d3", "d4", "d5", "d6"].map((id) => unit(id)), unit("theirs", { might: 2 })],
+      permanents: [{ cardId: "theirs", controller: "p2", location: NORTH }],
+      battlefields: [["bf-north", "p2"]],
+    });
+    const left = take(base, { type: "concede", playerId: "p2" }).state;
+    expect(left.battlefields["bf-north"]?.controller).toBeNull();
+  });
+});

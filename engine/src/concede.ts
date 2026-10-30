@@ -137,6 +137,11 @@ export function removePlayer(state: GameState, gone: PlayerId): Progress {
     battlefields[battlefieldId] = rest;
     events.push({ type: "battlefieldReplaced", battlefieldId });
   }
+  // R651.3 — a contest of theirs is over: their units are gone (R652.1), and a
+  // showdown staged at it would hand them Focus (R345), which they cannot use.
+  for (const [battlefieldId, battlefield] of Object.entries(battlefields)) {
+    if (battlefield.contestedBy === gone) battlefields[battlefieldId] = { ...battlefield, contestedBy: null };
+  }
 
   // R652.3 — "Remove all cards they own from the game." Their zones go with
   // their seat; this is the registry, which outlives any zone.
@@ -215,6 +220,15 @@ export function removePlayer(state: GameState, gone: PlayerId): Progress {
   if (current.turn.player === gone) {
     current = { ...current, turn: { ...current.turn, player: next } };
     events.push({ type: "turnBegan", playerId: next, turn: current.turn.number });
+  }
+
+  // R651.3 — an Additional Turn queued for them is not taken, and R652.5.a.1's
+  // "next available player" is where the Turn Order resumes if it was to be them.
+  if (current.extraTurns !== undefined) {
+    current = { ...current, extraTurns: current.extraTurns.filter((id) => id !== gone) };
+  }
+  if (current.resumeAfterExtraTurns === gone) {
+    current = { ...current, resumeAfterExtraTurns: next };
   }
 
   // R652.5.b — Focus. R652.5.b.2: if their leaving means everyone has passed,

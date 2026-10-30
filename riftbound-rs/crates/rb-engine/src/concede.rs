@@ -162,6 +162,13 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
         battlefields.insert(battlefield_id.clone(), rest);
         events.push(GameEvent::BattlefieldReplaced { battlefield_id });
     }
+    // R651.3 — a contest of theirs is over: their units are gone (R652.1), and a
+    // showdown staged at it would hand them Focus (R345), which they cannot use.
+    for battlefield in battlefields.values_mut() {
+        if battlefield.contested_by == Some(*gone) {
+            battlefield.contested_by = None;
+        }
+    }
 
     // R652.3 — "Remove all cards they own from the game." Their zones go with
     // their seat; this is the registry, which outlives any zone.
@@ -255,6 +262,15 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
         let next = next_or_throw();
         current.turn.player = next;
         events.push(GameEvent::TurnBegan { player_id: next, turn: current.turn.number });
+    }
+
+    // R651.3 — an Additional Turn queued for them is not taken, and R652.5.a.1's
+    // "next available player" is where the Turn Order resumes if it was to be them.
+    if let Some(queue) = &mut current.extra_turns {
+        queue.retain(|id| id != gone);
+    }
+    if current.resume_after_extra_turns == Some(*gone) {
+        current.resume_after_extra_turns = Some(next_or_throw());
     }
 
     // R652.5.b — Focus. R652.5.b.2: if their leaving means everyone has passed,
