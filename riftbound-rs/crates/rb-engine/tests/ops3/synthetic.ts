@@ -60,8 +60,8 @@ function makeBoard(golden: Json): Json {
   s.cards = Object.fromEntries(list.map((c) => [c.id, c]));
   s.battlefieldOrder = ["bf-a", "bf-b"];
   s.battlefields = {
-    "bf-a": { cardId: "bf-a", controller: null },
-    "bf-b": { cardId: "bf-b", controller: null },
+    "bf-a": { cardId: "bf-a", controller: null, contestedBy: null },
+    "bf-b": { cardId: "bf-b", controller: null, contestedBy: null },
   };
   s.permanents = Object.fromEntries(
     [
