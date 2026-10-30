@@ -129,3 +129,51 @@ difference (the Rust ports the TypeScript behaviour as it is).
 - **Proposed fix.** Dedupe `fromHand` before appending (keeping the count
   in `keywordCounts` if a multiple matters). Harmless today as far as seen:
   nothing found that reads a hand card's `keywords` by position or length.
+
+### 2026-10-30, combat port: combat reads the stored controller where the layered one is meant
+
+Found reading the code while porting `combat.ts`, `showdown.ts` and
+`turn.ts`, not from a harness difference (the Rust ports the TypeScript
+behaviour as it is). The same family as the layers entry above.
+
+- **What the TypeScript does.** Several combat readers ask
+  `permanent.controller` (the stored field) instead of `controllerOf`
+  (stored field plus `setController` modifiers):
+  - `isCombatAt` (combat.ts:105-110) counts `unit.controller`, so a unit
+    taken with Hostile Takeover (`takeControl`, `contest: true`) at a
+    battlefield where only its previous controller's units stand is not a
+    combat: `openShowdown` opens a plain showdown, `closeShowdown` takes the
+    non-combat path, and `unitsAtByController` (layered) then finds two
+    holders and only lifts Contested. The comment at abilities.ts
+    `takeControl` says the cleanup "stages a combat if enemies are there".
+  - `resolveCombatAftermath`'s `holders` (combat.ts:1003) is
+    `unit.controller`, while its sides and the result above it use
+    `controllerOf`: a stolen survivor can make a sole holder of the wrong
+    player, or two holders where there is one.
+  - `killOutright`'s `alone` (combat.ts:702-707, Lonely Poro's "died
+    alone") compares stored controllers.
+  - Smaller: the `designated` and `damageDealt` events' `playerId`
+    (combat.ts:278, 433), the cleanup's gear recall to
+    `permanent.controller`'s base (showdown.ts:444-451) and a detached gear
+    sent home in `killOutright` (`loose.controller`, combat.ts:676), and
+    `skipsDrawPhase` (turn.ts:192).
+- **What the rules say.** R477.1.a makes Controller a trait changed through
+  the layers; R462 has combat "between Units controlled by exactly two
+  players", R466.5 gives control to whoever controls the units left, and
+  R149.3 recalls gear to "its controller's Base".
+- **Proposed fix.** Read `controllerOf(state, unit.cardId)` at those sites,
+  with a test that steals a unit standing beside its previous controller's
+  units and runs the cleanup and a combat.
+
+### 2026-10-30, combat port: a "this combat" damage replacement ends with no event
+
+- **What the TypeScript does.** `resolveCombatAftermath` (combat.ts:1049-1052)
+  reports `modifiersExpired` (`thisCombat`) only when
+  `ended.modifiers.length` changed, though `expireModifiers` also drops
+  damage replacements of that duration. The Expiration Step
+  (turn.ts:421-430) compares the whole state and reports either.
+- **What the rules say.** Nothing requires the event; it is the engine's
+  own notice. Low priority: no card in the pool appears to make a
+  `thisCombat` damage replacement.
+- **Proposed fix.** Compare `ended !== current` (or both lengths), as
+  turn.ts does.
