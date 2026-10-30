@@ -316,3 +316,31 @@ behaviour as it is). The same family as the layers entry above.
   reach it (a [Temporary] unit holding two death replacements, say).
 - **Proposed fix.** Use `killUnitsUnasked` here, as the op's own later branch does,
   or ask the question. Ported as written.
+
+### 2026-10-30, ops-2 port: Threshold of the Gray pays p1 and p2, not the attacker and defender
+
+- **Where.** `abilities.ts:6039` (`addEnergyToEach`) loops over the literal
+  `["p1", "p2"]`.
+- **What TypeScript does.** Both of those seats get the Energy, whoever is fighting.
+  Per the code, a combat between p3 and p4 pays p1 and p2, and a game with no p1 or
+  p2 seat throws in `seatOf` (`withPool`).
+- **What the card says.** "When combat starts here, the attacker and defender each
+  [Add] [1]." It is the only card using this op.
+- **Not shown.** From reading the code; not run on a multiplayer board. In a Duel
+  with both seats present the result is right.
+- **Proposed fix.** Pay the combat's two participants, if a person agrees. Ported as
+  written.
+
+### 2026-10-30, ops-2 port: a burn out's point ignores Tianna Crownguard
+
+- **Where.** `abilities.ts:7323` (`burnOutPoint`) has no `cannotGainPoints` check.
+  `scorePoint` (line 7367) has one and is its only caller.
+- **What TypeScript does.** If Tianna's controller burns out, the opponent still
+  gains the point while Tianna is at a battlefield.
+- **What the card says.** "While I'm at a battlefield, opponents can't gain points."
+  The doc comment on `cannotGainPoints` says "from any source". R431.2.c is the point
+  being gained.
+- **Not shown.** From reading the code; not run on a board with Tianna, and I found
+  no ruling on this interaction.
+- **Proposed fix.** Check `cannotGainPoints` in `burnOutPoint`, if a person agrees.
+  Ported as written.
