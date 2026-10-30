@@ -19,10 +19,7 @@ use crate::show_off::show_off_choices;
 use crate::state::{legend_exhausted, legends_in, player_key, seat_ref};
 use crate::zones::{hidden_battlefield_of, play_zones_for};
 
-/// `NO_TARGET` (`engine/src/decisions.ts:514`): what an optional filter is
-/// answered with when it is declined. A private copy until `decisions.rs`
-/// exports it.
-const NO_TARGET: &str = "none";
+use crate::decisions::NO_TARGET;
 
 /// `MULLIGAN_MAX` (`engine/src/tasks.ts:47`): R117.1 — a player may set aside
 /// up to two cards. A private copy until `tasks.rs` exports it.
