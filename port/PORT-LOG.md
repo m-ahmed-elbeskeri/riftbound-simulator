@@ -18,7 +18,7 @@ Cargo target directory).
 | costs | 1 | `costing.ts`, `cost.ts`, `pay-now.ts`, `decisions.ts` | `costing.rs`, `cost.rs`, `pay_now.rs`, `decisions.rs` | 2,588 | ported |
 | triggers | 2 | `triggers.ts`, `events.ts`, `tasks.ts` | `triggers.rs`, `events.rs`, `tasks.rs` | 3,015 | |
 | board | 2 | `zones.ts`, `enter.ts`, `leave.ts`, `hidden.ts`, `show-off.ts`, `builders.ts` | `zones.rs`, `enter.rs`, `leave.rs`, `hidden.rs`, `show_off.rs`, `builders.rs` | 2,577 | |
-| combat | 2 | `combat.ts`, `showdown.ts`, `mighty.ts`, `scoring.ts`, `turn.ts`, `channel.ts`, `draw.ts`, `trash.ts` | the same names `.rs` | 2,643 | |
+| combat | 2 | `combat.ts`, `showdown.ts`, `mighty.ts`, `scoring.ts`, `turn.ts`, `channel.ts`, `draw.ts`, `trash.ts` | the same names `.rs` | 2,643 | ported: golden 26 pass / 3,334 unported / 0 mismatch (was 0 / 3,360 / 0; `withMightSeen` no longer blocks); oracle fixture 1,334 pass / 393 unported / 0 mismatch; see `## combat` |
 | play | 2 | `legal.ts`, `replacements.ts`, `chain.ts`, `play.ts`, `deck.ts`, `concede.ts`, `match.ts`, `modes-of-play.ts` | `legal.rs`, `replacements.rs`, `chain.rs`, `play.rs`, `deck.rs`, `concede.rs`, `match.rs`, `modes_of_play.rs` | 3,243 | |
 | ops-1 | 3 | `abilities.ts` `executeEffect` cases, lines 3603-5710 | `abilities_ops_1.rs` | 2,108 | |
 | ops-2 | 3 | lines 5711-7816 | `abilities_ops_2.rs` | 2,106 | |
@@ -426,3 +426,118 @@ should be, this is why.
 Two suspected TypeScript bugs are in `port/MISMATCHES.md`: `payNow` ignores
 the pool once it falls back to runes, and a second waiting "next spell" or
 "next card" grant goes to the following play.
+
+## combat
+
+Every function of `combat.ts`, `showdown.ts`, `mighty.ts`, `scoring.ts`,
+`turn.ts`, `channel.ts`, `draw.ts` and `trash.ts` is ported, in source order,
+with no `todo!()` left; `cargo build -p rb-engine` shows no warnings.
+
+**Harness** (built with this part's own profiles, `combat` / `combat-rel`,
+as the coordinator asked):
+
+- golden, before: 3,360 scenarios, 0 pass / 3,360 unported / 0 mismatch
+  (`withMightSeen` 2,853, `legalActions` 507). After: **26 pass / 3,334
+  unported / 0 mismatch**. First stubs reached now: `zones.ts:97
+  playZonesFor` 1,643, `legal.ts:40 legalActions` 509, `chain.ts:299
+  chainExists` 507, `tasks.ts:672 enqueueNext` 462, `costing.ts:422
+  additionalCostsOf` 61, `show-off.ts:71 showOffChoices` 32, `hidden.ts:144
+  hide` 31, `tasks.ts:497 applyMulligan` 21, `costing.ts:920
+  gearAbilityTally` 20, then a few each in costing, cost, concede and the ops.
+  Nothing of `turn.rs`, `showdown.rs`'s cleanup or the combat steps is on a
+  golden path until `tasks.rs` (`runTask`, `thenCleanup` through
+  `enqueueNext`) lands.
+- states: **2,643 / 2,643 pass, 0 mismatch** (unchanged).
+- traces: 30, 0 pass / 30 unported / 0 mismatch, all at `legal.ts:40
+  legalActions` (unchanged).
+
+**Oracle fixture.** Because so little of this part is reachable through the
+harness yet, `rb-engine/tests/combat/` checks it directly, the way
+`tests/abilities_core/` does: `gen-fixture.ts` runs the TypeScript functions
+(the internal ones exported from a temporary copy of `engine/src`) on 82
+states, golden states and variants made from them (damage marked at a
+battlefield, a showdown or combat showdown opened, Contested applied,
+`mightSeen` lowered with one unit unseen and a departed one remembered, an
+empty Main Deck, a player at 8 points); `oracle.rs`, a test module of
+`combat.rs`, replays the 1,727 cases.
+`cargo test -p rb-engine --lib -- combat_part_matches --nocapture`:
+**1,334 pass, 393 unported, 0 mismatch**. The unported cases stop at
+`modeById` (221), `case burnOutPoint` (50), `deathReplacementsFor` (50),
+`forgetObjects` (24), `replaceDamage` (18), `ambiguousDamage` (7),
+`everyFacedown` (6). With throwaway stand-ins for `modeById`, `burnOutPoint`,
+`forgetObjects` (no chain), `everyFacedown`, `sweepFacedown` (nothing to
+trash), `answerOf`, `ambiguousDamage`, `replaceDamage` (no replacement) and
+`deathReplacementsFor` (none on the board), not committed: **1,711 / 1,725
+pass, 0 mismatch** (fixture before the last regeneration, which added the
+death-replacement states). Rerun the test after merging; regenerate from
+the main checkout with
+`npx tsx riftbound-rs/crates/rb-engine/tests/combat/gen-fixture.ts`.
+The abilities-core oracle gains from this part too: 1,398 pass (was 1,294),
+135 unported, 0 mismatch.
+
+**Signatures written by hand** (port/STUBS.md):
+
+- `combat::assign_damage(state, total, targets: &[PermanentState]) -> IndexMap<String, i64>`
+  (TypeScript's `Map<CardId, number>`, insertion order).
+- `combat::paid_death_choice(state, card_id, named: Option<&Seen>) -> Option<PaidDeathChoiceResult>`
+  (`named` is TypeScript's `ReadonlySet`, defaulting to empty; the result
+  is the generated `{ legal, kills }`).
+- `combat::payers_named(state, chosen: &IndexMap<String, String>) -> Seen`
+  (`layers::Seen`, an `IndexSet<String>`).
+- `showdown::units_at_by_controller(state, battlefield_id) -> IndexMap<PlayerId, i64>`
+  (`Map<PlayerId, number>`, keyed in first-unit order).
+
+No generated signature changed.
+
+**Outside this part's files:** `abilities.rs` `death_question` now calls
+`combat::payers_named` and `combat::paid_death_choice`; the private copies
+(`payers_named`, `paid_death_choice`, `DECLINE`) and the imports only they
+used (`IndexSet`, `answer_of`, `death_replacements_for`,
+`combat::replacement_choices`) are gone.
+
+**Shared helpers added:** `combat::DECLINE` (`pub(crate)`, the
+`"none"` answer) and `combat::plain_context(controller, source_id, targets)`
+(an `EffectContext` with only those three fields, TypeScript's
+`{ controller, sourceId, targets }`), used by `draw.rs` and `turn.rs`.
+
+**Identity checks (TypeScript `===` on objects):**
+
+- `runTurnStep` "expiration": `expired !== progress.state` is compared as
+  "`modifiers` or `damageReplacements` got shorter", exactly what
+  `expireModifiers` filters (it returns its input when neither changes).
+- `releaseUntilLeaves`: `!expired.includes(modifier)` (by object) keeps the
+  modifiers the expiry predicate rejects; the predicate reads only the
+  modifier's value, so the result is the same.
+- `observeMight`: the `JSON.stringify(reducedNow) === JSON.stringify(reducedBefore)`
+  test compares both records in key order (`same_in_order`), not with
+  `IndexMap`'s order-blind `==`. Returning `state` itself or `seen` itself is
+  a clone.
+- No other `===` on objects.
+
+**JavaScript semantics kept by hand:**
+
+- `score`'s `ownTurn` uses floor division (`div_euclid`) and `indexOf`'s -1
+  for a seat not in the turn order; `Infinity` (not the scorer's turn) is
+  `None`. An empty turn order would divide by zero (JS: `NaN`); not reachable
+  in a game.
+- `checkForWinner`: `Math.max()` of no opponents is `-Infinity`, so a lone
+  seat at the Victory Score wins (`best.is_none_or`).
+- `channelRunes` / `drawCards` with a negative count do nothing, as the JS
+  `for` loops do.
+
+**Ported as is, though odd** (callers rely on it):
+
+- `runCleanup` and `resolveCombatAftermath` drop a `KillOutcome`'s `choice`
+  (`killLethalUnits(...).choice`), as TypeScript does: the task asks
+  `ambiguousDeath` first and passes the answer in `chosen`.
+- `closeShowdown` builds the conquered battlefield on `cleared.battlefields`
+  rather than `ended.battlefields` (the same record).
+- `applyDeathReplacement` returns the rest of the batch's `choice` with the
+  replacement already applied, as the TypeScript spread does.
+- Several readers use the stored `permanent.controller` rather than
+  `controllerOf` (`isCombatAt`, `resolveCombatAftermath`'s holders,
+  `killOutright`'s `alone`, a few event `playerId`s, gear recall,
+  `skipsDrawPhase`): ported as they are, and reported in
+  `port/MISMATCHES.md` (2026-10-30, combat port).
+
+Suspected TypeScript bugs: `port/MISMATCHES.md`, 2026-10-30 (combat port).

@@ -1,11 +1,9 @@
 //! Port of `engine/src/trash.ts` (plan A3/A4; conventions in `port/BRIEF.md`).
-//!
-//! Generated as a skeleton by `sim/cli/gen-rust-stubs.ts`: every exported
-//! function with its signature and a `todo!()` body. Fill in the bodies; keep
-//! the signatures, which other modules call, unless `port/PORT-LOG.md` says why.
-#![allow(unused_variables, unused_imports, dead_code, clippy::too_many_arguments)]
+#![allow(clippy::too_many_arguments)]
 
 use crate::prelude::*;
+
+use crate::layers::controller_of;
 
 /// Endless Riches — "If a card would go to your trash from anywhere other than
 /// your Main Deck, banish it instead." A replacement effect (R367) on the move
@@ -13,7 +11,14 @@ use crate::prelude::*;
 ///
 /// TypeScript: `engine/src/trash.ts:10` (`banishesInsteadOfTrash`).
 pub fn banishes_instead_of_trash(state: &GameState, player_id: &PlayerId) -> bool {
-    todo!("port engine/src/trash.ts:10 banishesInsteadOfTrash")
+    state.permanents.values().any(|permanent| {
+        controller_of(state, &permanent.card_id) == *player_id
+            && state.cards.get(&permanent.card_id).is_some_and(|card| {
+                card.abilities.iter().any(|ability| {
+                    matches!(ability, Ability::Passive { modification, .. } if matches!(**modification, Modification::TrashToBanishment { .. }))
+                })
+            })
+    })
 }
 
 /// Where `cardIds` land when they go to `player`'s trash from anywhere but
@@ -24,7 +29,14 @@ pub fn banishes_instead_of_trash(state: &GameState, player_id: &PlayerId) -> boo
 ///
 /// TypeScript: `engine/src/trash.ts:27` (`intoTrash`).
 pub fn into_trash(state: &GameState, player: &PlayerState, card_ids: &[String]) -> IntoTrashResult {
-    todo!("port engine/src/trash.ts:27 intoTrash")
+    if !card_ids.is_empty() && banishes_instead_of_trash(state, &player.id) {
+        let mut banished = player.banished.clone();
+        banished.extend(card_ids.iter().cloned());
+        return IntoTrashResult { trash: player.trash.clone(), banished };
+    }
+    let mut trash = player.trash.clone();
+    trash.extend(card_ids.iter().cloned());
+    IntoTrashResult { trash, banished: player.banished.clone() }
 }
 
 /// The other half of `intoTrash`: the events of the move it replaced. While
@@ -35,5 +47,8 @@ pub fn into_trash(state: &GameState, player: &PlayerState, card_ids: &[String]) 
 ///
 /// TypeScript: `engine/src/trash.ts:45` (`banishedInsteadOfTrash`).
 pub fn banished_instead_of_trash(state: &GameState, player_id: &PlayerId, card_ids: &[String]) -> Vec<GameEvent> {
-    todo!("port engine/src/trash.ts:45 banishedInsteadOfTrash")
+    if card_ids.is_empty() || !banishes_instead_of_trash(state, player_id) {
+        return Vec::new();
+    }
+    card_ids.iter().map(|card_id| GameEvent::Banished { player_id: *player_id, card_id: card_id.clone() }).collect()
 }

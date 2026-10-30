@@ -7,12 +7,11 @@
 // (wave 3): until they land, most of this module is unused.
 #![allow(dead_code, clippy::too_many_arguments)]
 
-use indexmap::IndexSet;
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::combat::{kill_units, replacement_choices, with_dealer};
+use crate::combat::{kill_units, paid_death_choice, payers_named, with_dealer};
 use crate::cost::spend;
 use crate::costing::{additional_costs_of, consume_discount, total_cost_of};
 use crate::enter::enter_board;
@@ -20,7 +19,7 @@ use crate::layers::{abilities_of, controller_of, is_unit, might_of};
 use crate::leave::forget_departed;
 use crate::pay_now::pay_now;
 use crate::prelude::*;
-use crate::replacements::{ambiguous_damage, answer_of, death_replacements_for, replace_damage};
+use crate::replacements::{ambiguous_damage, replace_damage};
 use crate::restrictions::cannot_play;
 use crate::state::{is_seated, legends_of, opponents_of, parse_player, player_key, same_location, seat_ref, turn_order_from};
 use crate::tokens::token_card;
@@ -1220,57 +1219,6 @@ pub(crate) fn keep_one_each(state: &GameState, context: &EffectContext, kept: &[
     EffectOutcome { state: killed.state, events: killed.events, pause: None }
 }
 
-/// The answer that applies no replacement to a death (`combat.ts` `DECLINE`).
-const DECLINE: &str = "none";
-
-/// Mordekaiser, Twice Slain — the units R372's answers in `chosen` name as what
-/// a death's replacement kills to apply. R373.1 applies the replacements of
-/// simultaneous deaths one after another, so once one has killed that unit a
-/// later one cannot kill it again (R203.3): it is not offered twice. Empty
-/// when no answer names a payer, which is every death without a Mordekaiser.
-///
-/// A private copy of `combat.ts:810` (`payersNamed`): the combat part writes
-/// that one's Rust signature by hand (port/STUBS.md) in a later wave. Once it
-/// lands, `death_question` should call it instead (port/PORT-LOG.md).
-fn payers_named(state: &GameState, chosen: &IndexMap<String, String>) -> IndexSet<String> {
-    let mut named: IndexSet<String> = IndexSet::new();
-    for (dying, answer) in chosen {
-        if answer == DECLINE {
-            continue;
-        }
-        if death_replacements_for(state, dying).iter().any(|option| option.pays_with.as_deref() == Some(answer.as_str())) {
-            named.insert(answer.clone());
-        }
-    }
-    named
-}
-
-/// Mordekaiser, Twice Slain — a death `cardId`'s controller has to be asked
-/// about because a replacement on offer names a unit to kill for it: the
-/// answers (R372's prompt, "none" first) and which of them are such kills.
-/// Undefined when nothing on offer pays that way, which is every other card.
-///
-/// A private copy of `combat.ts:788` (`paidDeathChoice`), for the same reason
-/// as `payers_named`. Returns `(legal, kills)`.
-fn paid_death_choice(state: &GameState, card_id: &str, named: &IndexSet<String>) -> Option<(Vec<String>, Vec<String>)> {
-    if !state.permanents.contains_key(card_id) {
-        return None;
-    }
-    let options: Vec<ApplicableReplacement> = replacement_choices(state, card_id, &[card_id.to_owned()])
-        .into_iter()
-        .filter(|option| match &option.pays_with {
-            None => true,
-            Some(payer) => !named.contains(payer),
-        })
-        .collect();
-    if !options.iter().any(|option| option.pays_with.is_some()) {
-        return None;
-    }
-    let legal = options.iter().map(answer_of).collect();
-    let kills = options.iter().filter_map(|option| option.pays_with.clone()).collect();
-    Some((legal, kills))
-}
-
 /// Mordekaiser, Twice Slain — the next death among `ids` (dying together)
 /// whose controller is to be asked whether to apply "you may kill a friendly
 /// unit to … instead" (R371.2.a; R372's prompt, `orderReplacements`), given
@@ -1285,7 +1233,7 @@ pub(crate) fn death_question(state: &GameState, ids: &[String], picks: &IndexMap
         if picks.contains_key(card_id) || named.contains(card_id) {
             continue;
         }
-        let Some((legal, kills)) = paid_death_choice(state, card_id, &named) else { continue };
+        let Some(PaidDeathChoiceResult { legal, kills }) = paid_death_choice(state, card_id, Some(&named)) else { continue };
         return Some(DeathQuestionResult {
             card_id: card_id.clone(),
             decision: PendingDecision {
