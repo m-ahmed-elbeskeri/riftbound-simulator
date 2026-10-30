@@ -9,7 +9,7 @@ use serde_json::json;
 
 use crate::abilities::{
     arrived_at, ask_play_extra, controlled_plays_for, death_question, energy_payable, execute, extra_chosen, mode_of, offer_hand_play, pay_chosen_extra,
-    play_out_of_hand, play_out_of_trash, pool_energy_payable, power_pips, purpose_of_source, recycle_out_of_trash,
+    play_out_of_hand, play_out_of_trash, pool_energy_payable, power_pips, purpose_of_source, recycle_out_of_trash, run_steps,
 };
 use crate::conditions::tags_among_units;
 use crate::cost::{add_universal_power, spend};
@@ -1769,26 +1769,23 @@ pub fn op_each_unit_here(state: &GameState, effect: &Effect, context: &EffectCon
         .filter(|p| except_target_index.is_none() || Some(&p.card_id) != except)
         .map(|p| p.card_id.clone())
         .collect();
-    let mut current = state.clone();
-    let mut events: Vec<GameEvent> = Vec::new();
     let clean = without_answer(context);
     // Mordekaiser, Twice Slain — "kill all damaged enemy units here" (Warwick,
     // Hunter) is one kill of them all (R370.1.a.2); with his controller to
-    // ask, it is made as one and asks first (`killBatch`). The loop below
-    // drops a paused step, which left him alive and unasked.
+    // ask, it is made as one and asks first (`killBatch`).
     if let Effect::Kill { target_index: 0, controller_draws: None, controller_then: None, replacement_asked: None } = **inner {
         if death_question(state, &units, &IndexMap::new()).is_some() {
             return execute(state, &Effect::KillBatch { ids: units, picks: None, asking: None, mark_spell_kills: Some(True), first_offered: None }, &clean);
         }
     }
-    for unit_id in units {
-        let step = execute(&current, inner, &with_targets(&clean, vec![unit_id]));
-        current = step.state;
-        events.extend(step.events);
-    }
+    // R372 — a step may stop to ask (`dealAfterReplacement`), and the rest waits.
+    let said: Vec<EffectRunStepsSteps> =
+        units.into_iter().map(|unit_id| EffectRunStepsSteps { effect: (**inner).clone(), context: with_targets(&clean, vec![unit_id]) }).collect();
+    let mut run = run_steps(state, &said);
     // One instruction over all of them: units it exhausts are exhausted at
     // the same time (Seraphine, Inspiring), so they are one `exhausted`.
-    outcome(current, exhausted_together(&events))
+    run.events = exhausted_together(&run.events);
+    run
 }
 
 /// `case "recycleFromTrash"`: TypeScript `engine/src/abilities.ts:11126-11142`.
@@ -2208,10 +2205,22 @@ pub fn op_each_opponent_chooses(state: &GameState, effect: &Effect, context: &Ef
         Effect::OpponentChose { options, chooser, rest } => {
             let picked = first_answer(context).and_then(|answer| options.iter().find(|o| o.name == *answer));
             if let Some(picked) = picked {
-                let chosen = with_targets(&without_answer(context), vec![player_key(chooser).to_owned()]);
+                let clean = without_answer(context);
+                let chosen = with_targets(&clean, vec![player_key(chooser).to_owned()]);
                 let step = execute(&current, &picked.effect, &chosen);
                 current = step.state;
                 events.extend(step.events);
+                // R372 — the option stopped to ask. Its question comes first, and the
+                // next opponent's after it, in a context with this answer gone.
+                if let Some(mut pause) = step.pause {
+                    if !rest.is_empty() {
+                        let next = Effect::OpponentChose { options: options.clone(), chooser: *chooser, rest: rest.clone() };
+                        pause.resume = Effect::Seq {
+                            steps: vec![pause.resume, Effect::RunSteps { steps: vec![EffectRunStepsSteps { effect: next, context: clean }] }],
+                        };
+                    }
+                    return EffectOutcome { state: current, events, pause: Some(pause) };
+                }
             }
             (options.clone(), rest.clone())
         }

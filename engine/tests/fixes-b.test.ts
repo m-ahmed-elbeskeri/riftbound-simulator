@@ -14,6 +14,7 @@ import { cataclysmicDuel } from "../src/decks/body-ven.js";
 import { sorakaWanderer } from "../src/decks/order-sfd.js";
 import { bulletTime, twistedFateGambler } from "../src/decks/chaos-ogn.js";
 import { dealDamage } from "../src/builders.js";
+import { firestorm } from "../src/decks/fury-ogn.js";
 import { lotusTrap } from "../src/decks/fury-unl.js";
 import type { Effect } from "../src/abilities.js";
 import { makeState, pool, runeCard, unit } from "./fixtures.js";
@@ -119,7 +120,7 @@ describe("'Kill me' with two contending death replacements (R372)", () => {
  * controller order them. The answer cannot change the number here (2 becomes 8
  * either way), but the question must be asked and the deal must happen.
  */
-const trapped = (extra: { hand?: string[]; cards?: CardInstance[]; p1?: Parameters<typeof makeState>[0]["p1"] } = {}) => {
+const trapped = (extra: { hand?: string[]; cards?: CardInstance[]; p1?: Partial<GameState["players"]["p1"]> } = {}) => {
   const base = makeState({
     p1: { hand: ["trap1", "trap2", ...(extra.hand ?? [])], runePool: RICH, mainDeck: ["d1"], ...extra.p1 },
     p2: { mainDeck: ["d2"] },
@@ -161,6 +162,53 @@ const spellDoing = (id: string, effect: Effect, filters: { type: "unit" }[] = [{
 });
 
 describe("a step that stops to ask keeps its question (R372)", () => {
+  it("eachUnitHere (Firestorm): asked about the doubled unit, and every unit there is dealt to", () => {
+    const state = trapped({ hand: ["storm"], cards: [as(firestorm, "storm")] });
+    const log: { player: PlayerId; subject: CardId }[] = [];
+    const done = settle(play(state, "storm", "p1", { targets: ["bf-north"] }), noting(log)).state;
+    expect(log).toEqual([{ player: "p2", subject: "theirs" }]);
+    expect(done.permanents.first?.damage).toBe(3);
+    expect(done.permanents.theirs?.damage).toBe(12);
+    expect(done.permanents.last?.damage).toBe(3);
+  });
+
+  it("opponentChose: the option's question is asked, and then the next opponent chooses", () => {
+    // Three seats, because the next opponent is what a dropped pause strands.
+    // No printed option asks today (Draw, Channel, a Gold), so the option is made here.
+    const choice = spellDoing(
+      "choice",
+      {
+        op: "eachOpponentChooses",
+        options: [
+          { name: "Burn", effect: { op: "eachUnitHere", controller: "enemy", anywhere: true, effect: dealDamage(2, 0) } },
+          { name: "Decline", effect: { op: "seq", steps: [] } },
+        ],
+      },
+      [],
+    );
+    const start = trapped({ hand: ["choice"], cards: [choice] });
+    const state: GameState = {
+      ...start,
+      players: { ...start.players, p3: { ...start.players.p2!, id: "p3", mainDeck: [] } },
+      turnOrder: ["p1", "p2", "p3"],
+    };
+    const log: { player: PlayerId; subject: CardId }[] = [];
+    const asked: PlayerId[] = [];
+    const done = settle(
+      play(state, "choice"),
+      noting(log, (options, s) => {
+        if (s.pending?.prompt.kind !== "chooseOne") return undefined;
+        asked.push(s.pending.player);
+        return naming(s.pending.player === "p2" ? "Burn" : "Decline")(options);
+      }),
+    ).state;
+    expect(asked).toEqual(["p2", "p3"]);
+    expect(log).toEqual([{ player: "p2", subject: "theirs" }]);
+    expect(done.permanents.first?.damage).toBe(2);
+    expect(done.permanents.theirs?.damage).toBe(8);
+    expect(done.permanents.last?.damage).toBe(2);
+  });
+
   it("Bullet Time: the unit's controller is asked, it takes the damage, and the units after it do too", () => {
     const state = trapped({ hand: ["bullet"], cards: [as(bulletTime, "bullet")] });
     const log: { player: PlayerId; subject: CardId }[] = [];
@@ -193,7 +241,7 @@ describe("a step that stops to ask keeps its question (R372)", () => {
 
   it("a 'then' that asks, after a reveal or a banishment from the trash, is asked too", () => {
     const deal: Effect = dealDamage(2, 0);
-    const reveal = spellDoing("reveal", { op: "revealTopDrawIf", cardType: "unit", otherwise: { then: deal } });
+    const reveal = spellDoing("reveal", { op: "revealTopDrawIf", cardType: "unit", otherwise: { trash: true, then: deal } });
     const banish = spellDoing("banish", { op: "banishFromTrashThen", keepTargets: true, then: deal });
     const state = trapped({
       hand: ["reveal", "banish"],

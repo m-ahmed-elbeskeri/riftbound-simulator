@@ -11131,13 +11131,10 @@ function executeEffect(
         // Crescent Strike — "each other enemy unit there": not the one already chosen.
         .filter((p) => effect.exceptTargetIndex === undefined || p.cardId !== context.targets[effect.exceptTargetIndex])
         .map((p) => p.cardId);
-      let current = state;
-      const events: GameEvent[] = [];
       const { answer: _none, ...clean } = context;
       // Mordekaiser, Twice Slain — "kill all damaged enemy units here" (Warwick,
       // Hunter) is one kill of them all (R370.1.a.2); with his controller to
-      // ask, it is made as one and asks first (`killBatch`). The loop below
-      // drops a paused step, which left him alive and unasked.
+      // ask, it is made as one and asks first (`killBatch`).
       const inner = effect.effect;
       if (
         inner.op === "kill" &&
@@ -11149,14 +11146,11 @@ function executeEffect(
       ) {
         return execute(state, { op: "killBatch", ids: units, markSpellKills: true }, clean);
       }
-      for (const unitId of units) {
-        const outcome = execute(current, effect.effect, { ...clean, targets: [unitId] });
-        current = outcome.state;
-        events.push(...outcome.events);
-      }
+      // R372 — a step may stop to ask (`dealAfterReplacement`), and the rest waits.
+      const run = runSteps(state, units.map((unitId) => ({ effect: effect.effect, context: { ...clean, targets: [unitId] } })));
       // One instruction over all of them: units it exhausts are exhausted at
       // the same time (Seraphine, Inspiring), so they are one `exhausted`.
-      return { state: current, events: exhaustedTogether(events) };
+      return { ...run, events: exhaustedTogether(run.events) };
     }
 
     case "recycleFromTrash": {
@@ -11506,6 +11500,22 @@ function executeEffect(
           const outcome = execute(current, picked.effect, { ...clean, targets: [effect.chooser] });
           current = outcome.state;
           events.push(...outcome.events);
+          // R372 — the option stopped to ask. Its question comes first, and the
+          // next opponent's after it, in a context with this answer gone.
+          if (outcome.pause !== undefined) {
+            const rest: Effect = { op: "opponentChose", options: effect.options, chooser: effect.chooser, rest: queue };
+            return {
+              state: current,
+              events,
+              pause:
+                queue.length === 0
+                  ? outcome.pause
+                  : {
+                      ...outcome.pause,
+                      resume: { op: "seq", steps: [outcome.pause.resume, { op: "runSteps", steps: [{ effect: rest, context: clean }] }] },
+                    },
+            };
+          }
         }
       }
       const next = queue[0];
