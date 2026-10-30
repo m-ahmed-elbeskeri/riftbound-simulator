@@ -13,3 +13,4 @@ license = "MIT"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 indexmap = { version = "2", features = ["serde"] }
+mimalloc = { version = "0.1", default-features = false }

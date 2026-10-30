@@ -22,6 +22,11 @@ use serde::{Deserialize, Serialize};
 pub use generated::*;
 pub use support::{False, Shared, True};
 
+/// Half of a legal-move list's time went to the Windows heap (plan A7). Every
+/// crate of the engine links this one, so every binary gets this allocator.
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 /// `port/cards.json`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
