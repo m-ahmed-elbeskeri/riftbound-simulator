@@ -473,3 +473,10 @@ pub fn leave_zone(state: &GameState, player_id: &PlayerId, card_id: &str, zone: 
         }
     }
 }
+
+/// Checked against the TypeScript oracle: `tests/board/` holds the cases
+/// (`fixture.json`, made by `gen-fixture.ts`) and this test module, kept there
+/// beside its data. It covers zones, enter, leave, hidden, show-off and builders.
+#[cfg(test)]
+#[path = "../tests/board/oracle.rs"]
+mod oracle;
