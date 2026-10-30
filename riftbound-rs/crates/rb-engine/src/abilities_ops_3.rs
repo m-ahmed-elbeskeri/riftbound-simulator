@@ -9,7 +9,7 @@ use serde_json::json;
 
 use crate::abilities::{
     any_power_available, arrived_at, ask_play_extra, bonus_damage_at, bonus_damage_for, chosen_opponent, death_question, execute, extra_chosen,
-    keep_one_each, move_tax_owed, pay_any_power, pay_chosen_extra, pay_move_tax, play_out_of_trash, recycle_revealed_rest, return_to_owners,
+    keep_one_each, move_tax_owed, pay_any_power, pay_chosen_extra, pay_move_tax, play_out_of_trash, recycle_revealed_rest, return_to_owners, run_steps,
     revealed_from_deck, DECLINE_MOVE_TAX, GUESS_OPTIONS, PAY_MOVE_TAX,
 };
 use crate::combat::{any_damage_is_lethal, kill_units};
@@ -807,7 +807,7 @@ pub fn op_reveal_top_draw_if(state: &GameState, effect: &Effect, context: &Effec
         let Some(then) = &otherwise.then else { return EffectOutcome { state: trashed, events, pause: None } };
         let then = execute(&trashed, then, context);
         events.extend(then.events);
-        return EffectOutcome { state: then.state, events, pause: None };
+        return EffectOutcome { state: then.state, events, pause: then.pause };
     }
     // R416.1 — recycled to the bottom.
     seat.main_deck = rest;
@@ -1378,7 +1378,7 @@ pub fn op_banish_trash_chosen(state: &GameState, effect: &Effect, context: &Effe
     let then = execute(&banished, then, &then_context);
     let mut events = vec![GameEvent::Banished { player_id: *holder, card_id: picked.clone() }];
     events.extend(then.events);
-    EffectOutcome { state: then.state, events, pause: None }
+    EffectOutcome { state: then.state, events, pause: then.pause }
 }
 
 /// `case "grantDeathChannel"`: TypeScript `engine/src/abilities.ts:8767-8791`.
@@ -2193,9 +2193,8 @@ pub fn op_fate_rune(state: &GameState, effect: &Effect, context: &EffectContext)
     let mut next_seat = seat.clone();
     next_seat.rune_deck.remove(0);
     next_seat.rune_deck.push(top.clone());
-    let mut current = state.clone();
-    set_seat(&mut current, &context.controller, next_seat);
-    let mut events = vec![GameEvent::CardRevealed { player_id: context.controller, card_id: top }];
+    let mut recycled = state.clone();
+    set_seat(&mut recycled, &context.controller, next_seat);
     let chosen = target_at(context, *target_index);
     let steps: Vec<Effect> = match domain {
         Some(Domain::Fury) => vec![
@@ -2209,12 +2208,11 @@ pub fn op_fate_rune(state: &GameState, effect: &Effect, context: &EffectContext)
         Some(Domain::Order) => vec![Effect::Stun { target_index: *target_index }],
         _ => Vec::new(),
     };
-    for step in &steps {
-        let out = execute(&current, step, context);
-        current = out.state;
-        events.extend(out.events);
-    }
-    EffectOutcome { state: current, events, pause: None }
+    // R372 — a deal may stop to ask (`dealAfterReplacement`), and the rest waits.
+    let said: Vec<EffectRunStepsSteps> = steps.into_iter().map(|step| EffectRunStepsSteps { effect: step, context: context.clone() }).collect();
+    let mut run = run_steps(&recycled, &said);
+    run.events.insert(0, GameEvent::CardRevealed { player_id: context.controller, card_id: top });
+    run
 }
 
 /// `case "payXAddEnergy"`: TypeScript `engine/src/abilities.ts:9534-9550`.
@@ -2674,12 +2672,13 @@ pub fn op_deal_xat(state: &GameState, effect: &Effect, context: &EffectContext) 
         .map(|p| p.card_id.clone())
         .collect();
     let clean = without_answer(context);
-    for unit_id in targets {
-        let out = execute(&current, &deal_damage(x, 0), &with_targets(&clean, vec![unit_id]));
-        current = out.state;
-        events.extend(out.events);
-    }
-    EffectOutcome { state: current, events, pause: None }
+    // R372 — a deal may stop to ask (`dealAfterReplacement`), and the rest waits.
+    let said: Vec<EffectRunStepsSteps> =
+        targets.into_iter().map(|unit_id| EffectRunStepsSteps { effect: deal_damage(x, 0), context: with_targets(&clean, vec![unit_id]) }).collect();
+    let mut run = run_steps(&current, &said);
+    events.append(&mut run.events);
+    run.events = events;
+    run
 }
 
 /// Checked against the TypeScript oracle: `tests/ops3/` holds the cases

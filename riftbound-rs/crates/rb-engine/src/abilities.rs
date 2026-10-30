@@ -460,6 +460,28 @@ pub(crate) fn each_in_turn(state: &GameState, each: &Effect, context: &EffectCon
     EffectOutcome { state: current, events, pause: None }
 }
 
+/// Steps in order, each in its own context, and able to stop and ask: the
+/// engine-wide form of `seq`'s fold, for an effect whose steps differ in their
+/// targets ("deal X to each enemy unit there"). When a step pauses, its question
+/// is the effect's, and the steps after it run once it has been answered.
+pub(crate) fn run_steps(state: &GameState, steps: &[EffectRunStepsSteps]) -> EffectOutcome {
+    let mut current = state.clone();
+    let mut events: Vec<GameEvent> = Vec::new();
+    for (index, step) in steps.iter().enumerate() {
+        let outcome = execute(&current, &step.effect, &step.context);
+        current = outcome.state;
+        events.extend(outcome.events);
+        if let Some(mut pause) = outcome.pause {
+            let rest = &steps[index + 1..];
+            if !rest.is_empty() {
+                pause.resume = Effect::Seq { steps: vec![pause.resume, Effect::RunSteps { steps: rest.to_vec() }] };
+            }
+            return EffectOutcome { state: current, events, pause: Some(pause) };
+        }
+    }
+    EffectOutcome { state: current, events, pause: None }
+}
+
 /// `before.permanents === after.permanents`, as values. Every producer of a
 /// state builds a new record when it changes one, so the TypeScript identity
 /// test differs from this only for a record rebuilt with the same entries in

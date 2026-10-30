@@ -12,7 +12,11 @@ import type { CardId, CardInstance, GameState, Location, PlayerId } from "../src
 import { zhonyasHourglass } from "../src/decks/akali.js";
 import { cataclysmicDuel } from "../src/decks/body-ven.js";
 import { sorakaWanderer } from "../src/decks/order-sfd.js";
-import { makeState, pool, unit } from "./fixtures.js";
+import { bulletTime, twistedFateGambler } from "../src/decks/chaos-ogn.js";
+import { dealDamage } from "../src/builders.js";
+import { lotusTrap } from "../src/decks/fury-unl.js";
+import type { Effect } from "../src/abilities.js";
+import { makeState, pool, runeCard, unit } from "./fixtures.js";
 
 const NORTH: Location = { kind: "battlefield", id: "bf-north" };
 const RICH = pool({ energy: 30, power: { body: 9, mind: 9, fury: 9, calm: 9, chaos: 9, order: 9 }, universalPower: 9 });
@@ -107,5 +111,101 @@ describe("'Kill me' with two contending death replacements (R372)", () => {
     expect(step.state.permanents.hourglass).toBeUndefined();
     expect(step.state.permanents.temp).toMatchObject({ location: { kind: "base", player: "p1" } });
     expect(step.events.some((e) => e.type === "eventReplaced" && e.subject === "temp")).toBe(true);
+  });
+});
+
+/**
+ * A unit doubled by two Lotus Traps: two copies, two sources, so R372 has its
+ * controller order them. The answer cannot change the number here (2 becomes 8
+ * either way), but the question must be asked and the deal must happen.
+ */
+const trapped = (extra: { hand?: string[]; cards?: CardInstance[]; p1?: Parameters<typeof makeState>[0]["p1"] } = {}) => {
+  const base = makeState({
+    p1: { hand: ["trap1", "trap2", ...(extra.hand ?? [])], runePool: RICH, mainDeck: ["d1"], ...extra.p1 },
+    p2: { mainDeck: ["d2"] },
+    cards: [
+      as(lotusTrap, "trap1"),
+      as(lotusTrap, "trap2"),
+      unit("first", { might: 30 }),
+      unit("theirs", { might: 30 }),
+      unit("last", { might: 30 }),
+      unit("d1"),
+      unit("d2"),
+      ...(extra.cards ?? []),
+    ],
+    permanents: [
+      { cardId: "first", controller: "p2", location: NORTH },
+      { cardId: "theirs", controller: "p2", location: NORTH },
+      { cardId: "last", controller: "p2", location: NORTH },
+    ],
+    battlefields: [["bf-north", "p2"]],
+  });
+  const one = settle(play(base, "trap1", "p1", { targets: ["theirs"] })).state;
+  return settle(play(one, "trap2", "p1", { targets: ["theirs"] })).state;
+};
+
+/** Answers as `prefer` says, noting every `orderDamage` question and who it went to. */
+const noting = (log: { player: PlayerId; subject: CardId }[], prefer: (options: Action[], state: GameState) => Action | undefined = () => undefined) =>
+  (options: Action[], state: GameState) => {
+    const prompt = state.pending?.prompt;
+    if (prompt?.kind === "orderDamage") log.push({ player: state.pending!.player, subject: prompt.subject });
+    return prefer(options, state);
+  };
+
+const dealtTo = (events: GameEvent[], id: CardId) =>
+  events.flatMap((e) => (e.type === "damageDealt" && e.cardId === id ? [e.amount] : []));
+
+const spellDoing = (id: string, effect: Effect, filters: { type: "unit" }[] = [{ type: "unit" }]): CardInstance => ({
+  ...unit(id, { type: "spell" }),
+  abilities: [{ kind: "activated", timing: "action", costs: [], effect, ...(filters.length > 0 ? { targeting: { filters } } : {}) }],
+});
+
+describe("a step that stops to ask keeps its question (R372)", () => {
+  it("Bullet Time: the unit's controller is asked, it takes the damage, and the units after it do too", () => {
+    const state = trapped({ hand: ["bullet"], cards: [as(bulletTime, "bullet")] });
+    const log: { player: PlayerId; subject: CardId }[] = [];
+    const done = settle(
+      play(state, "bullet", "p1", { targets: ["bf-north"] }),
+      noting(log, (options, s) => (s.pending?.prompt.kind === "chooseOne" ? naming("2")(options) : undefined)),
+    ).state;
+    expect(log).toEqual([{ player: "p2", subject: "theirs" }]);
+    expect(done.permanents.first?.damage).toBe(2);
+    expect(done.permanents.theirs?.damage).toBe(8);
+    expect(done.permanents.last?.damage).toBe(2);
+  });
+
+  it("Twisted Fate's Fury: asked about the chosen unit, then 1 to all the others", () => {
+    const start = trapped({ cards: [as(twistedFateGambler, "tf"), runeCard("top", "fury")], p1: { runeDeck: ["top"] } });
+    const state: GameState = {
+      ...start,
+      permanents: { ...start.permanents, tf: { cardId: "tf", controller: "p1", exhausted: false, location: { kind: "base", player: "p1" }, damage: 0 } },
+    };
+    const log: { player: PlayerId; subject: CardId }[] = [];
+    const { events } = settle(
+      take(state, { type: "standardMove", playerId: "p1", cardId: "tf", destination: NORTH }),
+      noting(log, naming("theirs")),
+    );
+    expect(log[0]).toEqual({ player: "p2", subject: "theirs" });
+    expect(dealtTo(events, "theirs")[0]).toBe(8);
+    expect(dealtTo(events, "first")[0]).toBe(1);
+    expect(dealtTo(events, "last")[0]).toBe(1);
+  });
+
+  it("a 'then' that asks, after a reveal or a banishment from the trash, is asked too", () => {
+    const deal: Effect = dealDamage(2, 0);
+    const reveal = spellDoing("reveal", { op: "revealTopDrawIf", cardType: "unit", otherwise: { then: deal } });
+    const banish = spellDoing("banish", { op: "banishFromTrashThen", keepTargets: true, then: deal });
+    const state = trapped({
+      hand: ["reveal", "banish"],
+      cards: [reveal, banish, unit("old"), { ...unit("topSpell"), type: "spell" }],
+      p1: { mainDeck: ["topSpell", "d1"], trash: ["old"] },
+    });
+    const log: { player: PlayerId; subject: CardId }[] = [];
+    const revealed = settle(play(state, "reveal", "p1", { targets: ["theirs"] }), noting(log)).state;
+    expect(log).toEqual([{ player: "p2", subject: "theirs" }]);
+    expect(revealed.permanents.theirs?.damage).toBe(8);
+    const banished = settle(play(revealed, "banish", "p1", { targets: ["theirs"] }), noting(log, naming("old"))).state;
+    expect(log.length).toBe(2);
+    expect(banished.permanents.theirs?.damage).toBe(16);
   });
 });

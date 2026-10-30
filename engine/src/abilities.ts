@@ -1710,6 +1710,13 @@ export type Effect =
   | { op: "moveToAllyLocation"; targetIndex: number; locationIndex: number }
   /** Twisted Fate's "1 to all **other** enemy units here": deal unless it is `unless`. */
   | { op: "dealDamageUnless"; amount: number; targetIndex: number; unless: CardId }
+  /**
+   * What is left of an effect made of steps, each with its own context, after
+   * one of them stopped to ask (`runSteps`). Carrying the contexts is the
+   * point: the answer belongs to the step that asked, and the steps after it
+   * run as they were going to (each unit its own target).
+   */
+  | { op: "runSteps"; steps: { effect: Effect; context: EffectContext }[] }
   /** Super Mega Death Rocket! — "return this from your trash to your hand". */
   | { op: "returnSourceFromTrash" }
   /**
@@ -3543,6 +3550,34 @@ function eachInTurn(
     };
   }
 
+  return { state: current, events };
+}
+
+/**
+ * Steps in order, each in its own context, and able to stop and ask: the
+ * engine-wide form of `seq`'s fold, for an effect whose steps differ in their
+ * targets ("deal X to each enemy unit there"). When a step pauses, its question
+ * is the effect's, and the steps after it run once it has been answered.
+ */
+function runSteps(state: GameState, steps: { effect: Effect; context: EffectContext }[]): EffectOutcome {
+  let current = state;
+  const events: GameEvent[] = [];
+  for (const [index, step] of steps.entries()) {
+    const outcome = execute(current, step.effect, step.context);
+    current = outcome.state;
+    events.push(...outcome.events);
+    if (outcome.pause !== undefined) {
+      const rest = steps.slice(index + 1);
+      return {
+        state: current,
+        events,
+        pause:
+          rest.length === 0
+            ? outcome.pause
+            : { ...outcome.pause, resume: { op: "seq", steps: [outcome.pause.resume, { op: "runSteps", steps: rest }] } },
+      };
+    }
+  }
   return { state: current, events };
 }
 
@@ -8270,7 +8305,7 @@ function executeEffect(
         const events: GameEvent[] = [shown, ...lifted.events, { type: "cardBurned", playerId: context.controller, cardId: top }];
         if (effect.otherwise.then === undefined) return { state: trashed, events };
         const then = execute(trashed, effect.otherwise.then, context);
-        return { state: then.state, events: [...events, ...then.events] };
+        return { ...then, events: [...events, ...then.events] };
       }
       // R416.1 — recycled to the bottom.
       return {
@@ -8763,7 +8798,7 @@ function executeEffect(
       };
       const { answer: _used, ...clean } = context;
       const then = execute(banished, effect.then, effect.keepTargets === true ? clean : { ...clean, targets: [context.sourceId] });
-      return { state: then.state, events: [{ type: "banished", playerId: holder, cardId: picked }, ...then.events] };
+      return { ...then, events: [{ type: "banished", playerId: holder, cardId: picked }, ...then.events] };
     }
 
     case "grantDeathChannel": {
@@ -9511,26 +9546,25 @@ function executeEffect(
       if (top === undefined) return { state, events: [] };
       const domain = state.cards[top]?.domain;
       // "then recycle it": to the bottom of the rune deck.
-      let current: GameState = {
+      const recycled: GameState = {
         ...state,
         players: { ...state.players, [context.controller]: { ...seat, runeDeck: [...seat.runeDeck.slice(1), top] } },
       };
-      const events: GameEvent[] = [{ type: "cardRevealed", playerId: context.controller, cardId: top }];
-      const run = (effect2: Effect): void => {
-        const out = execute(current, effect2, context);
-        current = out.state;
-        events.push(...out.events);
-      };
       const chosen = context.targets[effect.targetIndex];
-      if (domain === "fury") {
-        run({ op: "dealDamage", amount: 2, targetIndex: effect.targetIndex });
-        run({ op: "eachUnitHere", controller: "enemy", effect: { op: "dealDamageUnless", amount: 1, targetIndex: 0, unless: chosen ?? "" } });
-      } else if (domain === "mind") {
-        run({ op: "draw", count: 1 });
-      } else if (domain === "order") {
-        run({ op: "stun", targetIndex: effect.targetIndex });
-      }
-      return { state: current, events };
+      const said: Effect[] =
+        domain === "fury"
+          ? [
+              { op: "dealDamage", amount: 2, targetIndex: effect.targetIndex },
+              { op: "eachUnitHere", controller: "enemy", effect: { op: "dealDamageUnless", amount: 1, targetIndex: 0, unless: chosen ?? "" } },
+            ]
+          : domain === "mind"
+            ? [{ op: "draw", count: 1 }]
+            : domain === "order"
+              ? [{ op: "stun", targetIndex: effect.targetIndex }]
+              : [];
+      // R372 — a deal may stop to ask (`dealAfterReplacement`), and the rest waits.
+      const run = runSteps(recycled, said.map((step) => ({ effect: step, context })));
+      return { ...run, events: [{ type: "cardRevealed", playerId: context.controller, cardId: top }, ...run.events] };
     }
 
     case "payXAddEnergy": {
@@ -9923,12 +9957,12 @@ function executeEffect(
         )
         .map((p) => p.cardId);
       const { answer: _used, ...clean } = context;
-      for (const unitId of targets) {
-        const out = execute(current, { op: "dealDamage", amount: x, targetIndex: 0 }, { ...clean, targets: [unitId] });
-        current = out.state;
-        events.push(...out.events);
-      }
-      return { state: current, events };
+      // R372 — a deal may stop to ask (`dealAfterReplacement`), and the rest waits.
+      const run = runSteps(
+        current,
+        targets.map((unitId) => ({ effect: { op: "dealDamage", amount: x, targetIndex: 0 }, context: { ...clean, targets: [unitId] } })),
+      );
+      return { ...run, events: [...events, ...run.events] };
     }
 
     case "moveSourceWithUnit": {
@@ -11820,6 +11854,9 @@ function executeEffect(
         ],
       };
     }
+
+    case "runSteps":
+      return runSteps(state, effect.steps);
 
     case "seq": {
       let current = state;

@@ -3959,6 +3959,14 @@ pub enum Effect {
         target_index: i64,
         unless: String,
     },
+    /// What is left of an effect made of steps, each with its own context, after
+    /// one of them stopped to ask (`runSteps`). Carrying the contexts is the
+    /// point: the answer belongs to the step that asked, and the steps after it
+    /// run as they were going to (each unit its own target).
+    #[serde(rename = "runSteps")]
+    RunSteps {
+        steps: Vec<EffectRunStepsSteps>,
+    },
     ///  Super Mega Death Rocket! — "return this from your trash to your hand".
     #[serde(rename = "returnSourceFromTrash")]
     ReturnSourceFromTrash {},
@@ -5948,6 +5956,114 @@ pub enum EffectPickUnitsWithinThen {
     ReturnToHand,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EffectRunStepsSteps {
+    pub effect: Effect,
+    pub context: EffectContext,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EffectContext {
+    pub controller: PlayerId,
+    #[serde(rename = "sourceId")]
+    pub source_id: String,
+    /// Targets chosen while playing (R355.5). Empty for most abilities.
+    pub targets: Vec<String>,
+    /// Where the source is — or, if it has since died, where it was when the
+    /// ability triggered (R323.4). This is what "here" resolves against.
+    #[serde(rename = "sourceLocation", default, skip_serializing_if = "Option::is_none")]
+    pub source_location: Option<Location>,
+    /// Where the *inciting event* happened, which is not always where the source
+    /// is. Deceiver's "when you conquer or hold … play a Reflection token
+    /// *there**" is triggered by a Legend, and R107.4.b makes the Legend Zone no
+    /// location at all — so "there" can only mean the battlefield the event
+    /// named. `sourceLocation` answers "here"; this answers "there".
+    #[serde(rename = "eventLocation", default, skip_serializing_if = "Option::is_none")]
+    pub event_location: Option<Location>,
+    /// Where the move that incited a trigger started (R359.3.f.3 notes it when
+    /// the condition is fulfilled). Lillia, Fae Fawn's "play a Sprite there".
+    #[serde(rename = "moveOrigin", default, skip_serializing_if = "Option::is_none")]
+    pub move_origin: Option<Location>,
+    /// R356.2.b — whether this play's optional additional cost was paid.
+    #[serde(rename = "paidAdditionalCost", default, skip_serializing_if = "Option::is_none")]
+    pub paid_additional_cost: Option<bool>,
+    /// What this play's chosen costs named (Heedless Resurrection's killed unit).
+    #[serde(rename = "paidWith", default, skip_serializing_if = "Option::is_none")]
+    pub paid_with: Option<Vec<String>>,
+    /// Which zone a resolving spell was played from (R811.3).
+    #[serde(rename = "playedFrom", default, skip_serializing_if = "Option::is_none")]
+    pub played_from: Option<PlaySource>,
+    /// R811.1.d.3 — the battlefield a resolving spell was played from Hidden at.
+    #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
+    pub hidden_at: Option<String>,
+    /// Void Hatchling — this reveal has already had its look at the top card.
+    #[serde(rename = "deckPeeked", default, skip_serializing_if = "Option::is_none")]
+    pub deck_peeked: Option<True>,
+    /// R355.1.a — for each card this resolution is playing (R419.3), whether its
+    /// controller chose to pay its optional additional cost. Asked once per card
+    /// by `askPlayExtra`; absent, the question has not been put.
+    #[serde(rename = "playExtras", default, skip_serializing_if = "Option::is_none")]
+    pub play_extras: Option<IndexMap<String, bool>>,
+    /// R832.1.d (2026-10-09) — what this play showed off, as it was when shown:
+    /// a resolving spell's own, or that of the unit whose trigger this is.
+    #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
+    pub shown_off: Option<ShownOff>,
+    /// Chronobreak — how much Power its "pay any amount of Power" additional cost paid.
+    #[serde(rename = "paidX", default, skip_serializing_if = "Option::is_none")]
+    pub paid_x: Option<i64>,
+    /// Gravity Field — "Opponents must pay [1][A] to move **one or more units**
+    /// to this battlefield." R204.4 applies the cost to the Move game action, so
+    /// an instruction that moves several units there pays it once: set for the
+    /// units after the first that it moves, which `moveUnit` then does not tax.
+    #[serde(rename = "tollPaid", default, skip_serializing_if = "Option::is_none")]
+    pub toll_paid: Option<True>,
+    /// The answer to the decision that paused this effect. Set by the queue when
+    /// the resumed effect runs, and read by the continuation op that asked.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answer: Option<Vec<String>>,
+    /// Not declared on `EffectContext` in TypeScript, but passed to `execute` when
+    /// a trigger resolves (actions.ts:2653) and read by conditions through
+    /// `ConditionContext.sourceAlone` (conditions.ts:358, 443): whether a source
+    /// that has died had no other friendly unit beside it then.
+    #[serde(rename = "sourceAlone", default, skip_serializing_if = "Option::is_none")]
+    pub source_alone: Option<bool>,
+}
+
+/// R832.1.d.1 (2026-10-09) — "The information referenced in this way is
+/// checked when the card/s in question are shown off during finalization. Any
+/// later changes to the shown off objects will not be considered." So what a
+/// [Show Off] showed is kept as a snapshot of its characteristics at that
+/// moment, not as a pointer to the object: Primordial Roar deals the Might the
+/// unit had then, whatever became of it since.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ShownOff {
+    #[serde(rename = "cardId")]
+    pub card_id: String,
+    /// Revealed from the hand (R425), or picked among friendly objects on the board.
+    pub from: ShownOffFrom,
+    pub name: String,
+    pub r#type: CardType,
+    /// Might as it stood (R710 on the board, printed in hand); absent for a non-unit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub might: Option<i64>,
+    /// Energy cost, and Power cost as a count of pips of any Domain, [A] included.
+    pub energy: i64,
+    pub power: i64,
+    pub tags: Vec<String>,
+    pub keywords: Vec<Keyword>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum ShownOffFrom {
+    #[serde(rename = "hand")]
+    Hand,
+    #[serde(rename = "board")]
+    Board,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum EffectBanishZonesZones {
     #[serde(rename = "hand")]
@@ -7925,107 +8041,6 @@ pub struct FacedownCapacityAbility {
 pub enum FacedownCapacityAbilityKind {
     #[serde(rename = "facedownCapacity")]
     FacedownCapacity,
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct EffectContext {
-    pub controller: PlayerId,
-    #[serde(rename = "sourceId")]
-    pub source_id: String,
-    /// Targets chosen while playing (R355.5). Empty for most abilities.
-    pub targets: Vec<String>,
-    /// Where the source is — or, if it has since died, where it was when the
-    /// ability triggered (R323.4). This is what "here" resolves against.
-    #[serde(rename = "sourceLocation", default, skip_serializing_if = "Option::is_none")]
-    pub source_location: Option<Location>,
-    /// Where the *inciting event* happened, which is not always where the source
-    /// is. Deceiver's "when you conquer or hold … play a Reflection token
-    /// *there**" is triggered by a Legend, and R107.4.b makes the Legend Zone no
-    /// location at all — so "there" can only mean the battlefield the event
-    /// named. `sourceLocation` answers "here"; this answers "there".
-    #[serde(rename = "eventLocation", default, skip_serializing_if = "Option::is_none")]
-    pub event_location: Option<Location>,
-    /// Where the move that incited a trigger started (R359.3.f.3 notes it when
-    /// the condition is fulfilled). Lillia, Fae Fawn's "play a Sprite there".
-    #[serde(rename = "moveOrigin", default, skip_serializing_if = "Option::is_none")]
-    pub move_origin: Option<Location>,
-    /// R356.2.b — whether this play's optional additional cost was paid.
-    #[serde(rename = "paidAdditionalCost", default, skip_serializing_if = "Option::is_none")]
-    pub paid_additional_cost: Option<bool>,
-    /// What this play's chosen costs named (Heedless Resurrection's killed unit).
-    #[serde(rename = "paidWith", default, skip_serializing_if = "Option::is_none")]
-    pub paid_with: Option<Vec<String>>,
-    /// Which zone a resolving spell was played from (R811.3).
-    #[serde(rename = "playedFrom", default, skip_serializing_if = "Option::is_none")]
-    pub played_from: Option<PlaySource>,
-    /// R811.1.d.3 — the battlefield a resolving spell was played from Hidden at.
-    #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
-    pub hidden_at: Option<String>,
-    /// Void Hatchling — this reveal has already had its look at the top card.
-    #[serde(rename = "deckPeeked", default, skip_serializing_if = "Option::is_none")]
-    pub deck_peeked: Option<True>,
-    /// R355.1.a — for each card this resolution is playing (R419.3), whether its
-    /// controller chose to pay its optional additional cost. Asked once per card
-    /// by `askPlayExtra`; absent, the question has not been put.
-    #[serde(rename = "playExtras", default, skip_serializing_if = "Option::is_none")]
-    pub play_extras: Option<IndexMap<String, bool>>,
-    /// R832.1.d (2026-10-09) — what this play showed off, as it was when shown:
-    /// a resolving spell's own, or that of the unit whose trigger this is.
-    #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
-    pub shown_off: Option<ShownOff>,
-    /// Chronobreak — how much Power its "pay any amount of Power" additional cost paid.
-    #[serde(rename = "paidX", default, skip_serializing_if = "Option::is_none")]
-    pub paid_x: Option<i64>,
-    /// Gravity Field — "Opponents must pay [1][A] to move **one or more units**
-    /// to this battlefield." R204.4 applies the cost to the Move game action, so
-    /// an instruction that moves several units there pays it once: set for the
-    /// units after the first that it moves, which `moveUnit` then does not tax.
-    #[serde(rename = "tollPaid", default, skip_serializing_if = "Option::is_none")]
-    pub toll_paid: Option<True>,
-    /// The answer to the decision that paused this effect. Set by the queue when
-    /// the resumed effect runs, and read by the continuation op that asked.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub answer: Option<Vec<String>>,
-    /// Not declared on `EffectContext` in TypeScript, but passed to `execute` when
-    /// a trigger resolves (actions.ts:2653) and read by conditions through
-    /// `ConditionContext.sourceAlone` (conditions.ts:358, 443): whether a source
-    /// that has died had no other friendly unit beside it then.
-    #[serde(rename = "sourceAlone", default, skip_serializing_if = "Option::is_none")]
-    pub source_alone: Option<bool>,
-}
-
-/// R832.1.d.1 (2026-10-09) — "The information referenced in this way is
-/// checked when the card/s in question are shown off during finalization. Any
-/// later changes to the shown off objects will not be considered." So what a
-/// [Show Off] showed is kept as a snapshot of its characteristics at that
-/// moment, not as a pointer to the object: Primordial Roar deals the Might the
-/// unit had then, whatever became of it since.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ShownOff {
-    #[serde(rename = "cardId")]
-    pub card_id: String,
-    /// Revealed from the hand (R425), or picked among friendly objects on the board.
-    pub from: ShownOffFrom,
-    pub name: String,
-    pub r#type: CardType,
-    /// Might as it stood (R710 on the board, printed in hand); absent for a non-unit.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub might: Option<i64>,
-    /// Energy cost, and Power cost as a count of pips of any Domain, [A] included.
-    pub energy: i64,
-    pub power: i64,
-    pub tags: Vec<String>,
-    pub keywords: Vec<Keyword>,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum ShownOffFrom {
-    #[serde(rename = "hand")]
-    Hand,
-    #[serde(rename = "board")]
-    Board,
 }
 
 /// R321 — a chain item resolves in one go, but some of what it does is a choice
@@ -11122,6 +11137,13 @@ pub enum ResolveDomainResult {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct RunStepsSteps {
+    pub effect: Effect,
+    pub context: EffectContext,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct TrashCandidatesEffect {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub keyword: Option<Keyword>,
@@ -12026,8 +12048,8 @@ pub struct AssignDamageResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: AssignDamageResultIterator11,
-    #[serde(rename = "__@toStringTag@4662")]
-    pub ___to_string_tag_4662: String,
+    #[serde(rename = "__@toStringTag@4674")]
+    pub ___to_string_tag_4674: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12188,8 +12210,8 @@ pub struct PayersNamedResult {
     /// Iterates over values in the set.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: PayersNamedResultIterator11,
-    #[serde(rename = "__@toStringTag@4662")]
-    pub ___to_string_tag_4662: String,
+    #[serde(rename = "__@toStringTag@4674")]
+    pub ___to_string_tag_4674: String,
 }
 
 /// Appends a new element with a specified value to the end of the Set.
@@ -12553,8 +12575,8 @@ pub struct SharedMemoResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: SharedMemoResultIterator11,
-    #[serde(rename = "__@toStringTag@4662")]
-    pub ___to_string_tag_4662: String,
+    #[serde(rename = "__@toStringTag@4674")]
+    pub ___to_string_tag_4674: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12738,8 +12760,8 @@ pub struct UnitsAtByControllerResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: UnitsAtByControllerResultIterator11,
-    #[serde(rename = "__@toStringTag@4662")]
-    pub ___to_string_tag_4662: String,
+    #[serde(rename = "__@toStringTag@4674")]
+    pub ___to_string_tag_4674: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
