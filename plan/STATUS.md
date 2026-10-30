@@ -200,3 +200,9 @@ viewer. Nothing like it exists yet: decks come from `randomDeck`, `evolve`
 and `coach` on the command line. C10a (the page) and C10b (first build,
 complete and doctor jobs on `evolve`/`coach`) do not need the Rust engine and
 can start now; their verdicts stay rough until the network pilot exists.
+
+Plan v2.1 also moved the deck builder into training (C7): once the play
+network passes B5's gate, a share of training games use the builder's fresh
+decks, the builder learns from their results, and opponents' decks come from
+a league of decks with a Nash metagame mix (PSRO applied to decks). Today's
+training (`exit.ts`, `ci.ts`) only draws from fixed lists or `randomDeck`.

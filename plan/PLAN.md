@@ -7,6 +7,7 @@
 
 **What changed in v2.1 (30 October 2026):**
 - The bot also learns the **match decisions** around each game: **which battlefield to present**, **whether to go first or second**, and **how to sideboard** between games of a best-of-three. They get their own section, [B8](#b8-match-decisions-battlefield-turn-order-sideboarding), and the network, deck AI, milestones and risks are updated to match. Sideboard plans range from no change to all 10 cards in.
+- The **deck builder trains inside the main training loop** ([C7](#c7-deck-building-inside-training)): a share of training games use its fresh decks, it learns from their results, and opponents' decks come from a league of decks with a Nash metagame mix. The pilot and the decks improve together.
 - Phase C ends in a **proper deck builder** ([C10](#c10-the-deck-builder)): it builds a complete registration from a Legend (champion, 40 cards, runes, battlefields, sideboard and its guide) with the evidence for each choice, and has its own page in the viewer.
 
 **What changed from v1:**
@@ -49,7 +50,7 @@ The plan has three phases:
 | **B. Play AI** | A bot that plays any deck at expert level, and makes the match decisions around the games | Deck-conditioned transformer → warm start from your champion → PPO self-play with a league → play-time search. Battlefield, turn order and sideboarding are learned in best-of-three episodes, with simulation targets (B8). |
 | **C. Deck AI** | Find the best decks, explain the metagame, prepare for tournaments, and build any deck you ask for | Use the play AI as pilot for quality-diversity search (MAP-Elites) with a learned surrogate model, plus metagame analysis (matchup matrix, equilibrium, best response). It co-evolves with the play AI. It ends in a deck builder with its own page (C10). |
 
-**Order:** A → B → C, with C's simpler tools (your existing `evolve` and `coach`) switched onto the new engine and pilot as soon as each is ready.
+**Order:** A → B → C, with C's simpler tools (your existing `evolve` and `coach`) switched onto the new engine and pilot as soon as each is ready. *(v2.1)* B and C do not run one after the other: once the play network passes its first gate (B5), the deck builder trains inside the same loop (C7), so the pilot and the decks improve together.
 
 ---
 
@@ -211,7 +212,7 @@ The README lists **"Units skip the chain"** (R354: played units and gear should 
 │                            │   │  best response, tournament sims  │
 └────────────────────────────┘   └──────────────────────────────────┘
         ▲                                  │
-        └──── new strong decks join the training pool (co-evolution)
+        └──── the deck builder trains in the same loop; its decks are dealt in training (C7)
 ```
 
 ---
@@ -429,7 +430,7 @@ Using **both** a learned name embedding **and** the card's stats helps the netwo
 
 **Decks:**
 - Each game draws both decks at random from the training pool, mirrors included.
-- Later, Phase C adds decks to the pool (section 8.7).
+- *(v2.1)* Once the network passes this section's gate, the deck builder joins training (C7): a share of games use its fresh lists, a share use random legal decks, and opponents' decks come from the metagame mix.
 - *(v2.1)* Episodes start as single games. The match decisions and best-of-three episodes join in the order B8 gives.
 
 **Starting hyperparameters** *(standard PPO defaults, not from mikumiku or Jaxcalibur; tune them):*
@@ -600,7 +601,7 @@ A deck can look bad because the pilot has never seen it, or look good because it
 
 Zhang et al. (2022) showed this cuts the number of real simulations sharply. In your setup, the surrogate can reuse the play network's card embeddings, so it starts out knowing what cards do.
 
-**5. A learned deck builder.** A policy that builds a deck card by card, rewarded by the surrogate's or simulator's verdict. Nobody has shown it beating search-based deck building at this level, so *(v2.1)* it is used as the **proposer** in the deck builder (C10): it supplies good starting decks for the search, and the search and real games still decide.
+**5. A learned deck builder.** A policy that builds a deck card by card, rewarded by the surrogate's or simulator's verdict. Nobody has shown it beating search-based deck building at this level, so *(v2.1)* it is used as the **proposer** in the deck builder (C10): it supplies good starting decks for the search, and the search and real games still decide. It is trained inside the main training loop (C7), not as a separate experiment.
 
 ### C5. Metagame analysis
 
@@ -621,23 +622,56 @@ Some "deck" choices are made during play, and they belong to the play network:
 
 The deck AI and the play AI meet here: the deck AI chooses which three battlefields and which ten sideboard cards to register, and the play AI decides how to use them in each match.
 
-### C7. The co-evolution loop
+### C7. Deck building inside training
+
+*(Rewritten in v2.1. v2 ran a deck-search round every few days and added its winners to the pool. Now the deck builder learns inside the training loop, from the same games.)*
 
 ```
- ┌──► Phase B: train the play network on the deck pool
- │          │
- │          ▼
- │    Phase C: MAP-Elites + surrogate, pilot = current network
- │          │   (verify finalists: several pilot snapshots, fine-tune check)
- │          ▼
- │    New decks that are strong AND robust
- │          │
- └── add to the training pool (keep a "hall of fame" of past bests)
+              one stream of games (thousands in parallel, B2)
+   ┌───────────────────────────┼──────────────────────────────┐
+   ▼                           ▼                              ▼
+ play network (PPO, B5)     deck builder (C7)             surrogate (C4)
+ learns to play every       learns to build decks         predicts a deck's
+ deck it is dealt           that win against the field    win rate vs the field
+   ▲                           │                              │
+   │                           ▼                              │
+   └──── decks dealt ◄──── deck population ◄──────────────────┘
+         in training        (hall of fame, archive, metagame mix)
 ```
 
-- **Schedule:** e.g. every few days of training, run a deck-search round; add the top new decks from each archive cell (not just the overall top) to the pool.
-- **Hall of fame:** keep past top decks in the pool so neither the pilot nor the deck search forgets how to beat them. This is the deck-level version of the PFSP league.
-- **Stopping cycles:** if the top deck keeps flipping between a few lists (rock-paper-scissors), that's the metagame. The equilibrium in C5 describes it properly.
+**Three learners, one stream of games:**
+1. **The play network** (B5) learns to play every deck it is dealt.
+2. **The deck builder**, a network that builds a whole registration: champion, the 40 cards one at a time, runes, battlefields and, once B8 runs, the sideboard. It is conditioned on the Legend, a style target and a summary of the current field, and it reuses the play network's card embeddings, so it starts out knowing what cards do. It is the same network as C10's proposer.
+3. **The surrogate** (C4 method 4) predicts a deck's win rate against the field, and learns from every game played.
+
+**Where each training game's decks come from** (starting shares, to tune):
+- **About 40% from the training pool:** tournament lists and the hall of fame, so the pilot stays good at real decks. The exam set never enters training.
+- **About 40% from the builder:** fresh lists, sampled with some randomness.
+- **About 20% random legal decks** (`randomDeck`), so the pilot keeps seeing unusual lists.
+- **Opponents** draw their decks from the metagame mix (below).
+
+**How the builder learns:**
+- **Warm start:** first it learns to reproduce tournament lists and the archive's elites, so its first decks make sense.
+- **Reward:** each built deck plays a batch of games (64 to 256, both seats, against the field mix) before it is scored. Its reward is its win rate (best-of-three once B8 runs) minus the field's average. Each deck is one sequence of build decisions with one reward, which PPO handles like any other episode.
+- **Less noise:** the surrogate's prediction is combined with the measured rate. Between real evaluations the builder can also practise against the surrogate, while real games keep the surrogate honest.
+- **Diversity:** style targets (the archive's dimensions: curve, card types, aggression, interaction) make it build aggro, midrange and control for every Legend, rewarded for beating the best deck of its own style. Together with an entropy bonus, this stops it collapsing onto one archetype. Its decks also update the archive.
+
+**The field is a league of decks**, the deck-level version of the play network's PFSP league:
+- The population is the hall of fame plus the archive's elites.
+- From the games already being played (topped up where a pairing is thin), keep the matchup matrix current and recompute its Nash equilibrium (C5) on a schedule. Opponents' decks are drawn from that mix, plus some uniform and PFSP weight toward decks the current builder loses to.
+- The builder then learns a best response to the current metagame, its best decks join the population, and the mix is recomputed. This is the PSRO idea (and AlphaStar's league) applied to decks: it heads toward a metagame no single deck exploits, instead of chasing rock-paper-scissors cycles.
+
+**Why inside training:**
+- **Almost free:** the games are played anyway, so deck evaluation rides on PPO's games. The builder's own update is tiny next to the play network's.
+- **A tougher pilot:** the builder hunts for decks that beat the current pilot, and the pilot then trains against exactly those decks, so its blind spots get found and fixed.
+- **No stale pilot:** the pilot learns new decks as they appear, so most of C3's pilot problem goes away.
+
+**Guards:**
+- **Pilot first:** the builder joins only after the network passes B5's gate, at about 10% of games, growing as the training numbers stay stable. A weak pilot would give the builder misleading rewards.
+- **Held-out tests:** the promotion gate measures the pilot on the exam set, on held-out tournament lists, and on recent builder decks it has not trained on.
+- **No exploit decks in the hall of fame:** a builder deck enters it only after scoring well against several pilot snapshots and older opponents (C3).
+- **Engine gaps:** builder decks with surprising win rates get their play-by-plays reviewed (C9).
+- **Deep searches still run:** MAP-Elites with the surrogate (C4) every week or so, seeded with the builder's current decks, for anything the builder's sampling misses; their elites join the population.
 
 ### C8. Tools this gives you
 
@@ -681,7 +715,7 @@ The deck AI and the play AI meet here: the deck AI chooses which three battlefie
 **Constraints you can set:** cards that must be in or must stay out; the cards you own (a collection); the field to beat (the meta lists, tournament results or your own guess); best-of-one or best-of-three; a style (aggro, midrange, control: a region of the archive).
 
 **How it builds a deck:**
-1. **Propose.** Many complete candidates, fast, from three sources: the archive's elites for that Legend (C4), your own list if you gave one, and a **learned deck builder**, a policy that adds cards one at a time conditioned on the Legend, the field and the constraints. It is trained to reproduce the archive's elites and then rewarded by the surrogate (C4 method 4). It does not have to beat search, only to give the search good places to start. This is what C4 method 5 becomes.
+1. **Propose.** Many complete candidates, fast, from three sources: the archive's elites for that Legend (C4), your own list if you gave one, and the **learned deck builder** trained inside the training loop (C7), conditioned on the Legend, the field, a style and your constraints (cards it must use or avoid are masked in or out as it builds). It does not have to beat search, only to give the search good places to start.
 2. **Refine.** Surrogate-assisted search and local search over the whole registration: main deck, runes, champion, battlefields and sideboard together.
 3. **Verify.** Real games: a best-of-one screen, then best-of-three with the network-plus-search pilot, fresh seeds, and several pilot snapshots (C3).
 4. **Explain.** Per-card impact, the curve, the matchup table, the flex slots and the sideboard guide, so every choice comes with a reason you can check in a replay.
@@ -762,7 +796,9 @@ The deck AI and the play AI meet here: the deck AI chooses which three battlefie
 | C4b | DSA-ME | Surrogate cuts real simulations needed for the same archive quality | 2–3 weeks |
 | C5 | Metagame | Matchup matrix, equilibrium, best response, Bo3 tournament simulation | 1–2 weeks |
 | C-match | Whole registration | Deck search picks the three battlefields and the sideboard too, scored in best-of-three (after B8) | 1–2 weeks |
-| C7 | Co-evolution | Several loops of B ↔ C; pool and pilot both improving on held-out tests | ongoing |
+| C7a | Builder warm start | The deck builder reproduces tournament lists and archive elites; its sampled decks are legal and sensible | ~1 week |
+| C7b | Builder in training | Builder decks dealt in training (after B5's gate); deck league with the Nash mix running; the pilot's exam and held-out results do not drop | 1–2 weeks, then ongoing |
+| C7c | Builder pays off | Builder decks earn weight in the metagame equilibrium, and the pilot trained with them beats the pilot trained without them on held-out decks | ongoing |
 | C-human | Validation | A bot-found deck or tech choice holds up in human play | ongoing |
 | C10a | Deck builder page | Viewer page: legal pool with filters, live legality, curve and rune split, import/export, "Test it" jobs (TypeScript engine, today's pilots) | 1–2 weeks, can start now |
 | C10b | First builder | "Build", "complete" and "doctor" jobs on today's `evolve`/`coach`; results saved to `decks/` with reports | ~1 week, can start now |
@@ -793,6 +829,8 @@ Real cost of evaluating one candidate ≈ *(field size) × (games per pairing) �
 
 Example: a field of 20 decks × 200 games each = **4,000 games per candidate**. Screening 1,000 candidates this way is 4 million games. That's very manageable with a fast engine and batched inference, and the surrogate (C4b) cuts the number of candidates that need real games by a large factor. Spend the most games on finalists (network + search pilot, fresh seeds).
 
+*(v2.1)* With the deck builder inside training (C7), most deck evaluation rides on games PPO plays anyway. At 250 games/s, a 40% builder share with 128 games per deck scores about 2,800 built decks an hour. The separate deep searches (C4) are what still cost extra.
+
 *(v2.1)* Match decisions add little: a battlefield table is 9 setups and turn order 2, so a few thousand games per matchup. A sideboard guide for one pairing, say 500 plans screened at 40 games and the best 20 confirmed at 1,000, is 40,000 games, about 800,000 for a field of 20. A best-of-three match costs about 2.5 games.
 
 ### 11.3 Hardware
@@ -820,6 +858,8 @@ Example: a field of 20 decks × 200 games each = **4,000 games per candidate**. 
 | **Stalling** | Bot drags games out | Move-limit games scored as draw/loss; watch game length |
 | **Match decisions learn too little** *(v2.1)* | Two or three choices per game and one noisy match result: battlefield, turn order and sideboard stay near random | Simulation targets and sideboard guides (B8); the match value head; measure regret directly instead of trusting PPO alone |
 | **Sideboard plans that only beat the pilot** *(v2.1)* | A plan wins because the pilot misplays against it | The same checks as exploit decks (C3): several snapshots, older opponents, humans |
+| **Builder and pilot feed each other's mistakes** *(v2.1)* | Training inside one loop, the builder learns decks the pilot misplays and the pilot drifts toward builder decks; both look better than they are | Builder joins only after B5's gate; exam set and held-out tournament lists never trained on; hall-of-fame entry needs several pilot snapshots; random and tournament decks keep their share |
+| **Builder collapses or cycles** *(v2.1)* | Every Legend converges to one list, or the top deck keeps flipping | Style targets and the archive; entropy bonus; opponents from the Nash mix of the deck league (C7) |
 | **Policy collapse** | Bot stops exploring | Entropy bonus; monitor entropy |
 | **Search leaks hidden information** | Strong in tests, weak in real play | Proper world sampling; cut off after surprising actions; compare with cheating search |
 | **Evaluation noise** | Promoting lucky candidates (bots or decks) | Paired seeds, intervals, adaptive game budgets, fresh-seed re-tests |
@@ -846,6 +886,7 @@ Example: a field of 20 decks × 200 games each = **4,000 games per candidate**. 
 - **Surrogate model:** a fast network that predicts what an expensive simulation would say.
 - **Matchup matrix:** every deck's win rate against every other deck.
 - **Nash equilibrium (metagame):** a mix of decks that no single deck choice can exploit.
+- **PSRO (league of decks)** *(v2.1)*: keep a population, solve for its Nash mix, train a best response to that mix, add it to the population, repeat. C7 does this with decks.
 - **Best response:** the best deck against a specific expected field.
 - **Elo / GXE / Glicko:** ratings; GXE is roughly the chance of beating a random ladder opponent.
 
@@ -864,6 +905,10 @@ Example: a field of 20 decks × 200 games each = **4,000 games per candidate**. 
 **Deck building research**
 - Fontaine et al., *Mapping Hearthstone Deck Spaces through MAP-Elites with Sliding Boundaries* (GECCO 2019): https://arxiv.org/abs/1904.10656
 - Zhang et al., *Deep Surrogate Assisted MAP-Elites for Automated Hearthstone Deckbuilding* (2022): https://arxiv.org/abs/2112.03534. Code: https://github.com/icaros-usc/EvoStone2
+
+**Leagues and metagames** *(v2.1)*
+- Lanctot et al., *A Unified Game-Theoretic Approach to Multiagent Reinforcement Learning* (PSRO, NeurIPS 2017): https://arxiv.org/abs/1711.00832
+- Vinyals et al., *Grandmaster level in StarCraft II using multi-agent reinforcement learning* (AlphaStar's league, Nature 2019)
 
 **Earlier Pokémon AI work**
 - PokéChamp: https://arxiv.org/html/2503.04094v1
