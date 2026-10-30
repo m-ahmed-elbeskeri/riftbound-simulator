@@ -550,3 +550,21 @@ describe("combat reads the current controller", () => {
     });
   });
 });
+
+describe("Endless Riches: \"You may play cards from your trash\" is its current controller's", () => {
+  const board = () =>
+    makeState({
+      p1: { hand: ["ak"], trash: ["back"], runePool: RICH },
+      p2: { trash: ["back2"], runePool: RICH },
+      cards: [AKSHAN, as(endlessRiches, "riches"), unit("back"), unit("back2")],
+      permanents: [{ cardId: "riches", controller: "p2" }],
+    });
+
+  it("R477.1.a: Akshan takes it, and the permission goes with it", () => {
+    const state = board();
+    expect(legalActions(onTurn(state, "p2"), "p2").some((a) => a.type === "playUnitFromHand" && a.cardId === "back2")).toBe(true);
+    const taken = akshanTakes(state, "riches");
+    expect(legalActions(taken, "p1").some((a) => a.type === "playUnitFromHand" && a.cardId === "back")).toBe(true);
+    expect(legalActions(onTurn(taken, "p2"), "p2").some((a) => a.type === "playUnitFromHand" && a.cardId === "back2")).toBe(false);
+  });
+});

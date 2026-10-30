@@ -2,7 +2,7 @@ import { seatOf } from "./state.js";
 import type { AbilityCost } from "./abilities.js";
 import type { GameEvent } from "./events.js";
 import { flowCostsOf } from "./costing.js";
-import { resourcePartOf } from "./layers.js";
+import { controllerOf, resourcePartOf } from "./layers.js";
 import { holds } from "./conditions.js";
 import {
   clearFacedown,
@@ -241,10 +241,11 @@ function grantedTrashPlays(
   // other step of play, costs included, is as normal.
   const fromBoard = Object.values(state.permanents).some(
     (permanent) =>
-      permanent.controller === playerId &&
       (state.cards[permanent.cardId]?.abilities ?? []).some(
         (ability) => ability.kind === "passive" && ability.modification.op === "playFromTrash" && ability.scope.target === "self",
-      ),
+      ) &&
+      // R477.1.a — "your" is whoever controls it now: Akshan can take this gear.
+      controllerOf(state, permanent.cardId) === playerId,
   );
   if (fromBoard) out.push({ source: "trash" });
   return out;

@@ -16,7 +16,7 @@
 use crate::conditions::holds;
 use crate::costing::flow_costs_of;
 use crate::hidden::{clear_facedown, facedown_at, playable_from_facedown, reveal_facedown};
-use crate::layers::resource_part_of;
+use crate::layers::{controller_of, resource_part_of};
 use crate::prelude::*;
 use crate::state::{player_key, seat_ref};
 
@@ -280,16 +280,17 @@ pub(crate) fn granted_trash_plays(state: &GameState, player_id: &PlayerId, card_
     // its controller keeps it, and playing through it spends nothing. Every
     // other step of play, costs included, is as normal.
     let from_board = state.permanents.values().any(|permanent| {
-        permanent.controller == *player_id
-            && state.cards.get(&permanent.card_id).is_some_and(|card| {
-                card.abilities.iter().any(|ability| {
-                    matches!(
-                        ability,
-                        Ability::Passive { modification, scope: PassiveScope::SelfRef {}, .. }
-                            if matches!(**modification, Modification::PlayFromTrash { .. })
-                    )
-                })
+        state.cards.get(&permanent.card_id).is_some_and(|card| {
+            card.abilities.iter().any(|ability| {
+                matches!(
+                    ability,
+                    Ability::Passive { modification, scope: PassiveScope::SelfRef {}, .. }
+                        if matches!(**modification, Modification::PlayFromTrash { .. })
+                )
             })
+        })
+            // R477.1.a — "your" is whoever controls it now: Akshan can take this gear.
+            && controller_of(state, &permanent.card_id) == *player_id
     });
     if from_board {
         out.push(zone(PlaySource::Trash));
