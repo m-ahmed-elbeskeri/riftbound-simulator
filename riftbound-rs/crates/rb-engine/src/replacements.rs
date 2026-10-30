@@ -576,12 +576,11 @@ fn from_covers(entry: &DamageReplacement, from: &DamageReplacementsForFrom) -> b
 ///
 /// TypeScript: `engine/src/replacements.ts:625` (`damageReplacementsFor`).
 pub fn damage_replacements_for(state: &GameState, card_id: &str, from: &DamageReplacementsForFrom) -> Vec<DamageReplacement> {
-    state
-        .damage_replacements
-        .iter()
-        .filter(|entry| entry.target_id.as_deref().map_or(true, |target| target == card_id) && from_covers(entry, from))
-        .cloned()
-        .collect()
+    state.damage_replacements.iter().filter(|entry| damage_replacement_covers(entry, card_id, from)).cloned().collect()
+}
+
+fn damage_replacement_covers(entry: &DamageReplacement, card_id: &str, from: &DamageReplacementsForFrom) -> bool {
+    entry.target_id.as_deref().map_or(true, |target| target == card_id) && from_covers(entry, from)
 }
 
 /// R372's question: do several replacements apply to this damage, so that the
@@ -640,7 +639,11 @@ pub fn replace_damage(
         return ReplaceDamageResult { state: state.clone(), amount: 0, events: Vec::new() };
     }
 
-    let applicable = damage_replacements_for(state, card_id, from);
+    // Each with its position in the list: an id is built from the list's length,
+    // so it repeats once an earlier entry has gone (R438.3 reduces each Prevent
+    // Value by what that one prevented).
+    let applicable: Vec<(usize, &DamageReplacement)> =
+        state.damage_replacements.iter().enumerate().filter(|(_, entry)| damage_replacement_covers(entry, card_id, from)).collect();
     if applicable.is_empty() {
         return ReplaceDamageResult { state: state.clone(), amount, events: Vec::new() };
     }
@@ -648,7 +651,7 @@ pub fn replace_damage(
     let position = |source_id: &str| order.iter().position(|id| id == source_id);
     let mut ranked = applicable;
     // Stable, as `Array.prototype.sort` is: unlisted ones keep creation order, last.
-    ranked.sort_by(|a, b| match (position(&a.source_id), position(&b.source_id)) {
+    ranked.sort_by(|(_, a), (_, b)| match (position(&a.source_id), position(&b.source_id)) {
         (None, None) => std::cmp::Ordering::Equal,
         (None, Some(_)) => std::cmp::Ordering::Greater,
         (Some(_), None) => std::cmp::Ordering::Less,
@@ -657,9 +660,9 @@ pub fn replace_damage(
 
     let mut running = amount;
     let mut events: Vec<GameEvent> = Vec::new();
-    let mut spent: IndexMap<String, DamageReplacement> = IndexMap::new();
+    let mut spent: IndexMap<usize, DamageReplacement> = IndexMap::new();
 
-    for entry in &ranked {
+    for &(at, entry) in &ranked {
         if running == 0 && matches!(entry.op, DamageReplacementOp::Prevent { .. }) {
             continue;
         }
@@ -680,11 +683,11 @@ pub fn replace_damage(
                 if entry.once.is_some() {
                     let mut used = entry.clone();
                     used.op = prevent(0);
-                    spent.insert(entry.id.clone(), used);
+                    spent.insert(at, used);
                 } else if let EffectPreventDamageAmount::Number(n) = shield_amount {
                     let mut used = entry.clone();
                     used.op = prevent(n - stopped);
-                    spent.insert(entry.id.clone(), used);
+                    spent.insert(at, used);
                 }
             }
         }
@@ -698,7 +701,8 @@ pub fn replace_damage(
     let remaining: Vec<DamageReplacement> = state
         .damage_replacements
         .iter()
-        .map(|entry| spent.get(&entry.id).cloned().unwrap_or_else(|| entry.clone()))
+        .enumerate()
+        .map(|(at, entry)| spent.get(&at).cloned().unwrap_or_else(|| entry.clone()))
         .filter(|entry| !matches!(entry.op, DamageReplacementOp::Prevent { amount: EffectPreventDamageAmount::Number(0) }))
         .collect();
 

@@ -15,6 +15,7 @@ import { cataclysmicDuel } from "../src/decks/body-ven.js";
 import { sorakaWanderer } from "../src/decks/order-sfd.js";
 import { bulletTime, twistedFateGambler } from "../src/decks/chaos-ogn.js";
 import { dealDamage } from "../src/builders.js";
+import { kiBarrier } from "../src/decks/order-ven.js";
 import { firestorm } from "../src/decks/fury-ogn.js";
 import { dancingGrenade, lotusTrap } from "../src/decks/fury-unl.js";
 import { counterStrike } from "../src/decks/calm-sfd.js";
@@ -472,5 +473,43 @@ describe("R651.3: a player who concedes names nothing that is still to come", ()
     });
     const left = take(base, { type: "concede", playerId: "p2" }).state;
     expect(left.battlefields["bf-north"]?.controller).toBeNull();
+  });
+});
+
+describe("two damage shields that came to share an id (R438.3)", () => {
+  it("each Prevent Value is reduced by what it prevented, and no other", () => {
+    // Counter Strike and a Ki Barrier make ids 0 and 1. The Counter Strike is
+    // spent, so the list is one long and the next Ki Barrier is id 1 again.
+    const base = makeState({
+      p1: { hand: ["strike", "seven1", "seven2", "ping1", "ping2", "big"], runePool: RICH, mainDeck: ["d1", "d2"] },
+      cards: [
+        as(counterStrike, "strike"),
+        as(kiBarrier, "seven1"),
+        as(kiBarrier, "seven2"),
+        spellDoing("ping1", dealDamage(1, 0)),
+        spellDoing("ping2", dealDamage(1, 0)),
+        spellDoing("big", dealDamage(13, 0)),
+        unit("theirs", { might: 99 }),
+        unit("d1"),
+        unit("d2"),
+      ],
+      permanents: [{ cardId: "theirs", controller: "p2" }],
+    });
+    const on = (state: GameState, id: string, order: CardId[] = []) =>
+      settle(play(state, id, "p1", { targets: ["theirs"] }), (options) =>
+        options.find((a) => a.type === "decide" && a.targets?.join() === order.join()),
+      ).state;
+    let state = on(on(base, "strike"), "seven1");
+    state = on(state, "ping1", ["strike", "seven1"]);
+    state = on(state, "seven2");
+    expect(state.damageReplacements.map((entry) => entry.id)).toEqual(["prevent-1-theirs", "prevent-1-theirs"]);
+    state = on(state, "ping2", ["seven1", "seven2"]);
+    expect(state.damageReplacements.map((entry) => entry.op)).toEqual([
+      { kind: "prevent", amount: 6 },
+      { kind: "prevent", amount: 7 },
+    ]);
+    state = on(state, "big", ["seven1", "seven2"]);
+    expect(state.permanents.theirs?.damage).toBe(0);
+    expect(state.damageReplacements).toEqual([]);
   });
 });
