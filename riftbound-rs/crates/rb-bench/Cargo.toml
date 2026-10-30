@@ -1,0 +1,11 @@
+[package]
+name = "rb-bench"
+version = "0.1.0"
+description = "Speed of the Rust engine: replays recorded games with nothing hashed, timing apply_action and legal_actions"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rb-data = { path = "../rb-data" }
+rb-engine = { path = "../rb-engine" }
+serde_json.workspace = true

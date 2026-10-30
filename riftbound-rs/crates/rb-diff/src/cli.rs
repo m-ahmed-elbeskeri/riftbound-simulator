@@ -15,6 +15,9 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
+use std::time::Instant;
 
 use crate::golden::{run_file, ScenarioResult};
 use crate::traces::run_trace;
@@ -37,6 +40,30 @@ fn jsonl(dir: &Path) -> Vec<PathBuf> {
 /// The stub a `todo!()` message names, without the boilerplate.
 fn stub_of(at: &str) -> String {
     at.trim_start_matches("not yet implemented: ").trim_start_matches("port ").to_owned()
+}
+
+/// `run` on every file, on `jobs` threads, results in file order. Each file's
+/// time goes to stderr as it finishes, so a slow one shows itself. Threads get
+/// a large stack: the engine recurses as the TypeScript does.
+fn in_parallel<T: Send>(files: &[PathBuf], jobs: usize, run: fn(&Path) -> T) -> Vec<T> {
+    let next = AtomicUsize::new(0);
+    let slots: Vec<Mutex<Option<T>>> = files.iter().map(|_| Mutex::new(None)).collect();
+    std::thread::scope(|scope| {
+        for _ in 0..jobs.max(1) {
+            std::thread::Builder::new()
+                .stack_size(256 * 1024 * 1024)
+                .spawn_scoped(scope, || loop {
+                    let i = next.fetch_add(1, Ordering::SeqCst);
+                    let Some(file) = files.get(i) else { break };
+                    let t0 = Instant::now();
+                    let result = run(file);
+                    eprintln!("{:>8.1}s  {}", t0.elapsed().as_secs_f64(), file.file_name().unwrap().to_string_lossy());
+                    *slots[i].lock().unwrap() = Some(result);
+                })
+                .expect("spawn a harness thread");
+        }
+    });
+    slots.into_iter().map(|slot| slot.into_inner().unwrap().expect("every file ran")).collect()
 }
 
 fn print_outcome(label: &str, o: &Outcome) {
@@ -65,13 +92,13 @@ pub fn run(args: Vec<String>) {
             let dir = PathBuf::from(arg(&args, "--dir").unwrap_or_else(|| "../port/golden".into()));
             let only = arg(&args, "--file");
             let mut all: Vec<ScenarioResult> = Vec::new();
-            for file in jsonl(&dir) {
-                if let Some(name) = &only {
-                    if !file.file_name().unwrap().to_string_lossy().starts_with(name.as_str()) {
-                        continue;
-                    }
-                }
-                all.extend(run_file(&file));
+            let files: Vec<PathBuf> = jsonl(&dir)
+                .into_iter()
+                .filter(|file| only.as_ref().is_none_or(|name| file.file_name().unwrap().to_string_lossy().starts_with(name.as_str())))
+                .collect();
+            let jobs: usize = arg(&args, "--jobs").and_then(|s| s.parse().ok()).unwrap_or(1);
+            for results in in_parallel(&files, jobs, run_file) {
+                all.extend(results);
             }
             let mut by_module: BTreeMap<String, [usize; 3]> = BTreeMap::new();
             for r in &all {
@@ -104,9 +131,10 @@ pub fn run(args: Vec<String>) {
         "traces" => {
             let dir = PathBuf::from(arg(&args, "--dir").unwrap_or_else(|| "../port/traces".into()));
             let mut all = Vec::new();
-            for file in jsonl(&dir) {
+            let files = jsonl(&dir);
+            let jobs: usize = arg(&args, "--jobs").and_then(|s| s.parse().ok()).unwrap_or(1);
+            for (file, o) in files.iter().zip(in_parallel(&files, jobs, run_trace)) {
                 let name = file.file_name().unwrap().to_string_lossy().to_string();
-                let o = run_trace(&file);
                 *counts.entry(o.label()).or_default() += 1;
                 if let Outcome::Unported { at, .. } = &o {
                     *blocking.entry(stub_of(at)).or_default() += 1;

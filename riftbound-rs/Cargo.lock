@@ -57,6 +57,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "rb-bench"
+version = "0.1.0"
+dependencies = [
+ "rb-data",
+ "rb-engine",
+ "serde_json",
+]
+
+[[package]]
 name = "rb-core"
 version = "0.1.0"
 dependencies = [
