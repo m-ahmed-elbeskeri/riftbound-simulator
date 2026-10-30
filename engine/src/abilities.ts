@@ -12594,7 +12594,11 @@ function keepOneEach(state: GameState, context: EffectContext, kept: CardId[], p
   // unit they kept may be what he kills to pay); `killUnits` alone would
   // hand back the question and kill nobody.
   if (deathQuestion(state, doomed, {}) !== undefined) return execute(state, { op: "killBatch", ids: doomed }, context);
-  return killUnits(state, doomed);
+  // R412 kills "the rest"; a death with a replacement to order (R372, R373:
+  // one Zhonya's Hourglass and two units dying) takes the first offered, this
+  // kill's deviation, as `kill` does. `killUnits` alone would hand back the
+  // question and kill nobody.
+  return killUnitsUnasked(state, doomed);
 }
 
 /**
