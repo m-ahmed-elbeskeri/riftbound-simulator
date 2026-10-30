@@ -27,3 +27,5 @@ riftbound-rs/target/
 port/traces/
 # Shared Cargo target directory for porting agents (port/PORT-LOG.md).
 riftbound-rs/target-shared/
+# Claude Code local state and agent worktrees.
+.claude/
