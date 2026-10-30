@@ -285,8 +285,8 @@ behaviour as it is). The same family as the layers entry above.
   replacements that name a unit to pay with.
 - **What the rules say.** R372 has the unit's controller order the replacements;
   it does not cancel the death.
-- **Not shown.** No golden scenario keeps a case of this, and I did not check
-  whether a real card pair can reach it (a [Temporary] unit holding two death
-  replacements, say).
+- **Not shown.** No golden scenario reaches this: across all 3,360, none of this
+  part's ops returned a `choice`. I did not check whether a real card pair can
+  reach it (a [Temporary] unit holding two death replacements, say).
 - **Proposed fix.** Use `killUnitsUnasked` here, as the op's own later branch does,
   or ask the question. Ported as written.
