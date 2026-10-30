@@ -160,8 +160,15 @@ function propsOf(t: ts.Type, owner: string, skip?: string): Field[] {
 /** A union type made of these members (to hand the remainder of a union back to `rust`). */
 function unionOf(ms: ts.Type[], whole: ts.Type): ts.Type {
   if (ms.length === members(whole).length) return whole;
+  // `PlayerId | null` without its null is `PlayerId`: reuse the named union
+  // with exactly these members rather than inventing a twin of it.
+  const named = namedUnions.get(membersKey(ms));
+  if (named !== undefined) return named;
   return { ...whole, types: ms, isUnion: () => true, flags: ts.TypeFlags.Union, aliasSymbol: undefined, getSymbol: () => undefined } as unknown as ts.Type;
 }
+const membersKey = (ms: readonly ts.Type[]): string => ms.map(typeId).sort((a, b) => a - b).join(",");
+/** Every exported union type alias, by its members: what `unionOf` looks a remainder up in. */
+const namedUnions = new Map<string, ts.Type>();
 
 function rust(t: ts.Type, hint: string): RType {
   let ms = withoutUndefined(t);
@@ -318,8 +325,18 @@ function union(ms: ts.Type[], whole: ts.Type, hint: string): RType {
   defs.set(name, def);
   const required = (o: ts.Type): number => checker.getPropertiesOfType(o).filter((p) => (p.flags & ts.SymbolFlags.Optional) === 0).length;
   const sorted = [...objs].sort((a, b) => required(b) - required(a) || checker.getPropertiesOfType(b).length - checker.getPropertiesOfType(a).length);
+  // A result tagged by a boolean (`{ ok: true, ... } | { ok: false, reason }`)
+  // names its halves after the tag: `ActionResult::Ok`, `ActionResult::Rejected`.
+  const boolTag = (o: ts.Type): string | undefined => {
+    for (const p of checker.getPropertiesOfType(o)) {
+      const t = checker.getTypeOfSymbol(p);
+      if (isTrue(t)) return p.name === "ok" ? "Ok" : `${pascal(p.name)}True`;
+      if (isFalse(t)) return p.name === "ok" ? "Rejected" : `${pascal(p.name)}False`;
+    }
+    return undefined;
+  };
   sorted.forEach((o, i) => {
-    const type = rust(o, `${name}Obj${sorted.length > 1 ? i + 1 : ""}`);
+    const type = rust(o, `${name}${boolTag(o) ?? `Obj${sorted.length > 1 ? i + 1 : ""}`}`);
     def.variants.push({ variant: type.k === "ref" ? type.name.replace(name, "") || `Obj${i + 1}` : `Obj${i + 1}`, type });
   });
   if (lits.length > 0) {
@@ -453,11 +470,132 @@ function defOut(d: Def): string {
 
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Function signatures, for the engine skeleton (`sim/cli/gen-rust-stubs.ts`).
+
+/** One exported function of a rules module, as a Rust stub. */
+export interface FnStub {
+  module: string;
+  tsName: string;
+  name: string;
+  line: number;
+  doc: string[];
+  /** The Rust signature, when one could be written; otherwise why not. */
+  sig?: string;
+  unsupported?: string;
+}
+
+/** A parameter type as a Rust function takes it: borrowed where it is not Copy. */
+function borrowed(t: RType): string {
+  switch (t.k) {
+    case "prim":
+      return t.s === "String" ? "&str" : t.s === "serde_json::Value" ? "&serde_json::Value" : t.s;
+    case "vec":
+      return `&[${render(t.of)}]`;
+    case "opt":
+      return `Option<${borrowed(t.of)}>`;
+    default:
+      return `&${render(t)}`;
+  }
+}
+
+/** A type as a Rust function returns it: owned; `undefined` or `void` in it becomes `Option` or `()`. */
+function owned(t: ts.Type, hint: string): string {
+  const ms = members(t);
+  const empty = (m: ts.Type): boolean => isUndefined(m) || (m.flags & ts.TypeFlags.Never) !== 0;
+  const rest = ms.filter((m) => !empty(m));
+  if (rest.length === 0) return "()";
+  const inner = render(rust(rest.length === 1 ? rest[0]! : unionOf(rest, t), hint));
+  return rest.length < ms.length && ms.some(isUndefined) ? `Option<${inner}>` : inner;
+}
+
+function paramType(t: ts.Type, hint: string, optional: boolean): string {
+  const ms = members(t);
+  const callable = ms.length === 1 && ms[0]!.getCallSignatures().length > 0 && checker.getPropertiesOfType(ms[0]!).length === 0;
+  if (callable) {
+    const sig = ms[0]!.getCallSignatures()[0]!;
+    const args = sig.getParameters().map((p, i) => paramType(checker.getTypeOfSymbol(p), `${hint}Arg${i}`, false));
+    return `&dyn Fn(${args.join(", ")}) -> ${owned(sig.getReturnType(), `${hint}Return`)}`;
+  }
+  const rest = ms.filter((m) => !isUndefined(m));
+  const base = borrowed(rust(rest.length === 1 ? rest[0]! : unionOf(rest, t), hint));
+  return optional || rest.length < ms.length ? (base.startsWith("Option<") ? base : `Option<${base}>`) : base;
+}
+
+function moduleOf(file: string): string {
+  return file.replace(`${ENGINE_DIR}/`, "").replace(/\.ts$/, "").replace(/-/g, "_");
+}
+
+function stubsFor(program: ts.Program, files: string[]): FnStub[] {
+  const out: FnStub[] = [];
+  for (const file of files) {
+    const sf = program.getSourceFile(file)!;
+    const moduleSym = checker.getSymbolAtLocation(sf);
+    if (moduleSym === undefined) continue;
+    for (const sym of checker.getExportsOfModule(moduleSym)) {
+      const decl = sym.valueDeclaration;
+      if (decl === undefined || decl.getSourceFile() !== sf) continue;
+      const sigs = checker.getTypeOfSymbolAtLocation(sym, decl).getCallSignatures();
+      if (sigs.length === 0) continue;
+      const line = sf.getLineAndCharacterOfPosition(decl.getStart()).line + 1;
+      const stub: FnStub = { module: moduleOf(file), tsName: sym.name, name: snake(sym.name), line, doc: symbolDoc(sym) };
+      out.push(stub);
+      if (sigs.length > 1) {
+        stub.unsupported = "it has several overloads";
+        continue;
+      }
+      const sig = sigs[0]!;
+      if ((sig.getTypeParameters()?.length ?? 0) > 0) {
+        stub.unsupported = "it is generic";
+        continue;
+      }
+      const before = problems.length;
+      const fnHint = pascal(sym.name);
+      const params = sig.getParameters().map((p) => {
+        const pd = p.valueDeclaration as ts.ParameterDeclaration | undefined;
+        const pt = pd !== undefined ? checker.getTypeOfSymbolAtLocation(p, pd) : checker.getTypeOfSymbol(p);
+        const optional = pd !== undefined && (pd.questionToken !== undefined || pd.initializer !== undefined);
+        if (pd?.dotDotDotToken !== undefined) {
+          const elem = checker.getTypeArguments(pt as ts.TypeReference)[0]!;
+          return `${snake(p.name)}: &[${render(rust(elem, fnHint + pascal(p.name)))}]`;
+        }
+        return `${snake(p.name)}: ${paramType(pt, fnHint + pascal(p.name), optional)}`;
+      });
+      const ret = owned(sig.getReturnType(), `${fnHint}Result`);
+      if (problems.length > before) {
+        stub.unsupported = problems.splice(before).join("; ");
+        continue;
+      }
+      stub.sig = `pub fn ${stub.name}(${params.join(", ")})${ret === "()" ? "" : ` -> ${ret}`}`;
+    }
+  }
+  return out;
+}
+
+interface Generated {
+  types: { text: string; summary: string; merged: string[] };
+  stubs: FnStub[];
+  constants: { module: string; name: string; line: number }[];
+}
+
+/** The Rust source for the engine's types (`generated.rs`). */
+export function generateRustTypes(): Generated["types"] {
+  return generate().types;
+}
+
+/** Every exported function of the rules modules as a Rust stub, and the exported constants to port by hand. */
+export function generateRustStubs(): { stubs: FnStub[]; constants: Generated["constants"] } {
+  const { stubs, constants } = generate();
+  return { stubs, constants };
+}
+
 /**
- * The Rust source for the card types, from the engine as it is on disk.
- * Throws if any reachable type has no Rust shape (a function, `any`, ...).
+ * One pass over the rules modules: every exported non-generic type, then
+ * every exported function's signature (which can add types of its own), so
+ * the types file and the engine skeleton share every name.
+ * Throws if any exported type has no Rust shape (a function, `any`, ...).
  */
-export function generateRustTypes(): { text: string; summary: string; merged: string[] } {
+function generate(): Generated {
   const files = readdirSync(ENGINE_DIR)
     .filter((f) => f.endsWith(".ts") && !NOT_RULES.has(f))
     .sort()
@@ -483,30 +621,42 @@ export function generateRustTypes(): { text: string; summary: string; merged: st
   // when it was the only entry; then every other exported, non-generic type
   // alias or interface of the rules modules, file by file.
   const entries: { file: string; sym: ts.Symbol }[] = [];
+  const constants: Generated["constants"] = [];
   for (const file of files) {
     const sf = program.getSourceFile(file);
     if (sf === undefined) throw new Error(`cannot read ${file}`);
     const moduleSym = checker.getSymbolAtLocation(sf);
     if (moduleSym === undefined) continue;
     for (const sym of checker.getExportsOfModule(moduleSym)) {
-      if ((sym.flags & (ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Interface)) === 0) continue;
       const decl = sym.declarations?.[0];
       if (decl === undefined || decl.getSourceFile() !== sf) continue; // a re-export
+      const value = sym.valueDeclaration;
+      if (sym.flags & ts.SymbolFlags.Variable && value !== undefined && checker.getTypeOfSymbolAtLocation(sym, value).getCallSignatures().length === 0) {
+        constants.push({ module: moduleOf(file), name: sym.name, line: sf.getLineAndCharacterOfPosition(decl.getStart()).line + 1 });
+      }
+      if ((sym.flags & (ts.SymbolFlags.TypeAlias | ts.SymbolFlags.Interface)) === 0) continue;
       if ((ts.isTypeAliasDeclaration(decl) || ts.isInterfaceDeclaration(decl)) && (decl.typeParameters?.length ?? 0) > 0) continue;
       if (SKIP_TYPES.has(sym.name)) continue;
       entries.push({ file, sym });
     }
   }
   entries.sort((a, b) => (a.sym.name === "CardInstance" ? -1 : b.sym.name === "CardInstance" ? 1 : 0));
+  namedUnions.clear();
+  for (const { sym } of entries) {
+    const declared = checker.getDeclaredTypeOfSymbol(sym);
+    if (declared.isUnion()) namedUnions.set(membersKey(declared.types), declared);
+  }
   for (const { file, sym } of entries) {
     const before = problems.length;
     rust(checker.getDeclaredTypeOfSymbol(sym), sym.name);
     for (let i = before; i < problems.length; i += 1) problems[i] = `${file.replace(`${ENGINE_DIR}/`, "")} ${sym.name}: ${problems[i]}`;
   }
   if (problems.length > 0) throw new Error(`${problems.length} types have no Rust shape:\n  ${problems.join("\n  ")}`);
+  const stubs = stubsFor(program, files);
 
   const header = `// @generated by sim/cli/gen-rust-types.ts from engine/src: every exported
-// non-generic type of the rules modules (${entries.length} entries, CardInstance first).
+// non-generic type of the rules modules (${entries.length} entries, CardInstance first),
+// and the types their exported functions' signatures use.
 // Do not edit by hand: change the TypeScript types and run
 //   npx tsx sim/cli/gen-rust-types.ts
 #![allow(clippy::large_enum_variant, clippy::enum_variant_names)]
@@ -520,8 +670,12 @@ use crate::support::{False, True};
   const count = (k: Def["kind"]) => [...defs.values()].filter((d) => d.kind === k).length;
   const variants = [...defs.values()].reduce((n, d) => n + (d.kind === "tagged" ? d.variants.length : 0), 0);
   return {
-    text: `${header}\n${body}`,
-    summary: `${defs.size} types (${count("struct")} structs, ${count("tagged")} tagged enums, ${count("strEnum")} string enums, ${count("untagged")} untagged enums), ${variants} tagged variants`,
-    merged: [...duplicates],
+    types: {
+      text: `${header}\n${body}`,
+      summary: `${defs.size} types (${count("struct")} structs, ${count("tagged")} tagged enums, ${count("strEnum")} string enums, ${count("untagged")} untagged enums), ${variants} tagged variants`,
+      merged: [...duplicates],
+    },
+    stubs,
+    constants,
   };
 }

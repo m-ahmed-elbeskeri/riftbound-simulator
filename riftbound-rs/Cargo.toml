@@ -2,7 +2,7 @@
 # TypeScript engine in engine/ is the oracle; port/README.md explains how
 # this is checked against it.
 [workspace]
-members = ["crates/rb-data", "crates/rb-core"]
+members = ["crates/rb-data", "crates/rb-core", "crates/rb-engine", "crates/rb-diff"]
 resolver = "2"
 
 [workspace.package]
@@ -11,5 +11,5 @@ license = "MIT"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["float_roundtrip"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 indexmap = { version = "2", features = ["serde"] }
