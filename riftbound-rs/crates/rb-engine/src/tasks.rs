@@ -944,6 +944,11 @@ thread_local! {
 /// `run_tasks` has already decided that by then, so running the queue and
 /// throwing its result away is most of the cost of a legal-move list (plan A7).
 /// `rb-diff` compares every legal list with the TypeScript's, set and order.
+pub(crate) fn probing() -> bool {
+    PROBING.with(std::cell::Cell::get)
+}
+
+/// The guard that sets it.
 pub(crate) struct Probing(bool);
 
 impl Probing {

@@ -1226,10 +1226,17 @@ pub fn characteristics_of(state: &GameState, card_id: &str, seen: Option<&Seen>)
     if let Some(seen) = seen.filter(|seen| !seen.is_empty()) {
         return compute_characteristics(state, card_id, seen);
     }
+    (*memoized_characteristics(state, card_id)).clone()
+}
+
+/// `characteristicsOf` with no `seen`, shared rather than copied: most readers
+/// want one field, and copying every ability to read a Might was a large part
+/// of a legal-move list (plan A7).
+fn memoized_characteristics(state: &GameState, card_id: &str) -> std::rc::Rc<Characteristics> {
     if let Some(found) = MEMO.with(|memo| memo.borrow().iter().find(|entry| entry.matches(state)).and_then(|entry| entry.values.get(card_id).cloned())) {
         return found;
     }
-    let computed = compute_characteristics(state, card_id, &Seen::new());
+    let computed = std::rc::Rc::new(compute_characteristics(state, card_id, &Seen::new()));
     MEMO.with(|memo| {
         let mut memo = memo.borrow_mut();
         let at = match memo.iter().position(|entry| entry.matches(state)) {
@@ -1280,7 +1287,7 @@ struct MemoEntry {
     facedown_extra: Option<IndexMap<String, Vec<FacedownCard>>>,
     victory_score_bonus: Option<i64>,
     mode: ModeId,
-    values: std::collections::HashMap<String, Characteristics>,
+    values: std::collections::HashMap<String, std::rc::Rc<Characteristics>>,
 }
 
 impl MemoEntry {
@@ -1834,7 +1841,7 @@ pub fn deals_combat_damage(state: &GameState, card_id: &str) -> bool {
 ///
 /// TypeScript: `engine/src/layers.ts:2406` (`mightOf`).
 pub fn might_of(state: &GameState, card_id: &str) -> i64 {
-    characteristics_of(state, card_id, None).might
+    memoized_characteristics(state, card_id).might
 }
 
 /// An `Ability` from its TypeScript literal.
@@ -1931,7 +1938,7 @@ fn vision() -> &'static Ability {
 ///
 /// TypeScript: `engine/src/layers.ts:2485` (`abilitiesOf`).
 pub fn abilities_of(state: &GameState, card_id: &str) -> Vec<Ability> {
-    let now = characteristics_of(state, card_id, None);
+    let now = memoized_characteristics(state, card_id);
     let mut derived: Vec<Ability> = Vec::new();
 
     // R827.1.c.1 — "[Empower] [Cost]" is short for "[Cost]: Empower this. Play
@@ -2033,9 +2040,9 @@ pub fn abilities_of(state: &GameState, card_id: &str) -> Vec<Ability> {
     }
     derived.extend(legend_grants_for(state, card_id));
     if derived.is_empty() {
-        return now.abilities;
+        return now.abilities.clone();
     }
-    let mut all = now.abilities;
+    let mut all = now.abilities.clone();
     all.extend(derived);
     all
 }
@@ -2142,7 +2149,7 @@ pub fn tags_of(state: &GameState, card_id: &str) -> Vec<String> {
 ///
 /// TypeScript: `engine/src/layers.ts:2661` (`keywordsOf`).
 pub fn keywords_of(state: &GameState, card_id: &str) -> Vec<Keyword> {
-    characteristics_of(state, card_id, None).keywords
+    memoized_characteristics(state, card_id).keywords.clone()
 }
 
 /// Purifier — "Your Equipment each give [Assault]": each Equipment attached to a

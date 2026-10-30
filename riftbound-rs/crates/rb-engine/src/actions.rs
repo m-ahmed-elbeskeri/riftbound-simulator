@@ -227,6 +227,10 @@ pub(crate) fn with_choices(before: &GameState, player_id: &PlayerId, source_id: 
 /// TypeScript: `engine/src/actions.ts:443` (`thenCleanup`).
 pub(crate) fn then_cleanup(result: &ActionResult, __1: Option<&ThenCleanupN1>) -> ActionResult {
     let ActionResult::Ok(ok) = result else { return result.clone() };
+    // A legality probe stops here: the action is already accepted (`tasks::Probing`).
+    if crate::tasks::probing() {
+        return result.clone();
+    }
     let scanned = __1.and_then(|options| options.scanned).unwrap_or(false);
     let seed: &[GameEvent] = if scanned { &[] } else { &ok.events };
     let worked = run_tasks(&enqueue_next(&ok.state, &[Task::Cleanup { chosen: None }]), Some(seed));
@@ -925,6 +929,10 @@ pub(crate) fn pay_trigger_costs(state: &GameState) -> Option<PayTriggerCostsResu
 /// TypeScript: `engine/src/actions.ts:1083` (`awaitDecisions`).
 pub(crate) fn await_decisions(result: &ActionResult) -> ActionResult {
     let ActionResult::Ok(ok) = result else { return result.clone() };
+    // It never refuses, only asks: a legality probe has its answer (`tasks::Probing`).
+    if crate::tasks::probing() {
+        return result.clone();
+    }
 
     // R194.2 — with a winner decided there is nothing left to decide. Asking
     // anyway leaves a prompt nobody can answer: every action is refused once the
