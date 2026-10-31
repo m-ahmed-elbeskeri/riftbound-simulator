@@ -18,7 +18,7 @@ import numpy as np
 import torch
 
 from .bc_checkpoint import load_network
-from .env import load_rb_py, observation_tensors
+from .env import load_rb_py
 
 BENCHMARK = "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json"
 PROPER = ["yi", "vex", "kennen", "irelia"]
@@ -58,16 +58,15 @@ def schedule(decks, deals, first_seed):
     return plan
 
 
-def play(env, net, device, chunk, sample, rng, amp):
+def play(env, net, device, chunk, sample, amp):
     """To the end of the list: {plan index: finished dict}."""
     results = {row["plan"]: row for row in env.start()}
     decisions = 0
     while not env.done:
         obs = env.observe()
         games = np.nonzero(obs["awaiting"])[0]
-        tensors = observation_tensors(obs, device, games)
-        with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16, enabled=amp):
-            policy, _ = net.act(tensors, chunk=chunk)
+        with torch.no_grad():
+            policy, _ = net.act_arrays(obs, games, chunk=chunk, device=device, amp=amp)
         policy = policy.float()
         if sample:
             picks = torch.distributions.Categorical(logits=policy).sample()
@@ -134,7 +133,7 @@ def main():
     net, state = load_network(args.checkpoint, rb_py, device)
     net.eval()
     amp = device == "cuda"
-    rng = np.random.default_rng(args.seed)
+    torch.manual_seed(args.seed)
     out = dict(checkpoint=args.checkpoint, spec=args.spec, deals=args.deals, seed=args.seed, step=state.get("step"), sample=args.sample)
     print(f"network: {args.checkpoint}, step {state.get('step')}\nbot: {args.spec}")
     for name in args.sets.split(","):
@@ -142,7 +141,7 @@ def main():
         plan = schedule(decks, args.deals, args.seed)
         env = rb_py.DuelEnv(args.slots, [row[:4] for row in plan], args.spec, threads=args.threads)
         began = time.perf_counter()
-        results, decisions = play(env, net, device, args.chunk, args.sample, rng, amp)
+        results, decisions = play(env, net, device, args.chunk, args.sample, amp)
         seconds = time.perf_counter() - began
         out[name] = report(name, decks, plan, results)
         out[name]["seconds"] = seconds
