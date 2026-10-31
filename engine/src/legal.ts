@@ -96,6 +96,16 @@ function targetTuples(
   const filters = filtersOf(state, cardId, mode);
   if (filters.length === 0) return [[]];
 
+  // Icathian Rain — the same choice six times over is n^6 answers.
+  if (filters.length > 2 && filters.slice(1).every((filter) => filter.again === true)) {
+    const units = narrowToHiddenBattlefield(
+      state,
+      legalTargets(state, playerId, filters[0]!, cardId),
+      zone === undefined ? undefined : hiddenBattlefieldOf(zone),
+    );
+    return spreadTuples(state, playerId, units, filters.length);
+  }
+
   let tuples: CardId[][] = [[]];
   for (const filter of filters) {
     // R811.1.d.2 — played from facedown, each filter chooses at the
@@ -125,6 +135,60 @@ function targetTuples(
     if (tuples.length === 0) break;
   }
   return tuples;
+}
+
+/** How many ways of spreading a repeated choice over enemy units are offered. */
+const SPREAD_TUPLE_MAX = 64;
+
+/**
+ * Icathian Rain's offered answers. The order of the choices changes nothing, so
+ * only how many fall on each unit is enumerated: first every even split over
+ * each set of enemy units, fewest units first, then the uneven splits while
+ * under the bound, then every friendly unit taking all of them. Like a repeated
+ * spell's bound (`REPEAT_TUPLE_MAX`), this keeps the card discoverable without
+ * listing every answer; `applyAction` accepts any legal combination.
+ */
+function spreadTuples(state: GameState, playerId: PlayerId, units: readonly CardId[], choices: number): CardId[][] {
+  const foes = units.filter((id) => controllerOf(state, id) !== playerId);
+  const friends = units.filter((id) => controllerOf(state, id) === playerId);
+  const sets = (size: number): CardId[][] => {
+    const out: CardId[][] = [];
+    const walk = (start: number, picked: CardId[]): void => {
+      if (picked.length === size) {
+        out.push(picked);
+        return;
+      }
+      for (let index = start; index < foes.length; index += 1) walk(index + 1, [...picked, foes[index]!]);
+    };
+    walk(0, []);
+    return out;
+  };
+  const widest = Math.min(choices, foes.length);
+  const offered: CardId[][] = [];
+  const seen = new Set<string>();
+  const offer = (tuple: CardId[]): void => {
+    const key = tuple.join("\u0000");
+    if (offered.length >= SPREAD_TUPLE_MAX || seen.has(key)) return;
+    seen.add(key);
+    offered.push(tuple);
+  };
+  // Even splits: the earlier units take any remainder.
+  for (let size = 1; size <= widest; size += 1) {
+    for (const set of sets(size)) {
+      offer(set.flatMap((id, index) => Array.from({ length: Math.floor(choices / size) + (index < choices % size ? 1 : 0) }, () => id)));
+    }
+  }
+  // Uneven splits, with `choices` shared out over the set in every way.
+  const shares = (parts: number, total: number): number[][] =>
+    parts === 1 ? [[total]] : Array.from({ length: total - parts + 1 }, (_, n) => n + 1).flatMap((first) => shares(parts - 1, total - first).map((rest) => [first, ...rest]));
+  for (let size = 2; size <= widest && offered.length < SPREAD_TUPLE_MAX; size += 1) {
+    for (const set of sets(size)) {
+      for (const share of shares(size, choices)) {
+        offer(set.flatMap((id, index) => Array.from({ length: share[index]! }, () => id)));
+      }
+    }
+  }
+  return [...offered, ...friends.map((id) => Array.from({ length: choices }, () => id))];
 }
 
 /**

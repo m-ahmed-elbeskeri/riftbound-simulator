@@ -59,7 +59,7 @@ import { cannotBeCountered, cannotGainPoints, cannotPlay } from "./restrictions.
 import type { PendingDecision } from "./decisions.js";
 import type { Condition } from "./conditions.js";
 import { channelRunes } from "./channel.js";
-import { trimFacedown } from "./hidden.js";
+import { clearFacedown, everyFacedown, revealFacedown, trimFacedown } from "./hidden.js";
 import { payNow } from "./pay-now.js";
 import { banishedInsteadOfTrash, intoTrash } from "./trash.js";
 
@@ -991,6 +991,12 @@ export type Effect =
       destinationIndex?: number;
       /** Portal Rescue — "then play it **to base**": its owner's base, whatever was chosen. */
       toBase?: true;
+      /**
+       * Ekko, Revolutionary — "Banish me, then play me to **your** base": the
+       * ability's controller plays it, and controls it when it comes back,
+       * owner or not (Radiance FAQ, 2026-10-26, item 14; R378, R191.2).
+       */
+      byController?: true;
     }
   /** R434 / R818.1.c.2 — "[Cost]: Attach this gear to a unit you control." */
   | { op: "attachSelf"; targetIndex: number }
@@ -2258,6 +2264,13 @@ export type Effect =
   | { op: "moveFriendlyTokensHere" }
   /** Its answer. */
   | { op: "moveChosenTo"; legal: CardId[]; battlefieldId: CardId }
+  /**
+   * Riven, Broken Blade — "Spend my buff to ..." that is not the first part of
+   * the ability's effect: a cost within instructions, paid as it resolves
+   * (R383.3.b; Radiance FAQ, 2026-10-26, item 8). With no buff by then, `then`
+   * does not happen.
+   */
+  | { op: "spendOwnBuffThen"; then: Effect }
   /**
    * Guards! — "You may pay [Order] to ready it." A payment offered while the
    * effect resolves, rather than a cost of playing it. R444.2.c lets the
@@ -4991,6 +5004,19 @@ function executeEffect(
           ],
         };
       }
+      // Pack of Wonders — a facedown card returned to its owner's hand. R421.4:
+      // it is revealed as it changes zones (`ownFacedown` has already ruled out
+      // one that cannot be).
+      const hidden = targetId === undefined ? undefined : everyFacedown(state).find((entry) => entry.cardId === targetId);
+      if (targetId !== undefined && hidden !== undefined) {
+        const shown = revealFacedown(state, targetId, hidden.battlefieldId, hidden.controller);
+        const out = clearFacedown(shown.state, hidden.battlefieldId, targetId);
+        const seat = seatOf(out, hidden.controller);
+        return {
+          state: { ...out, players: { ...out.players, [hidden.controller]: { ...seat, hand: [...seat.hand, targetId] } } },
+          events: [...shown.events, { type: "returnedToHand", playerId: hidden.controller, cardId: targetId }],
+        };
+      }
       if (targetId === undefined || permanent === undefined) {
         return { state, events: [] };
       }
@@ -7620,19 +7646,23 @@ function executeEffect(
       // choice being a fight two other people were already having. Found by a
       // soak of 520 games — once, in a three-seat game, and unreachable in a
       // Duel where there is no third side to be.
+      // Ekko, Revolutionary — "play me to your base": whoever activated him
+      // plays him (Radiance FAQ, 2026-10-26, item 14). Everywhere else the card
+      // says "its owner plays it".
+      const player = effect.byController === true ? context.controller : owner;
       const destination: Location =
         effect.toBase === true ||
         battlefieldId === undefined ||
         state.battlefields[battlefieldId] === undefined ||
-        closedToOutsiders(state, battlefieldId, owner)
-          ? { kind: "base", player: owner }
+        closedToOutsiders(state, battlefieldId, player)
+          ? { kind: "base", player }
           : { kind: "battlefield", id: battlefieldId };
-      // R419.3.b / R355.1.a — it is played again, so its owner is offered its
-      // optional additional cost again ([Accelerate]); what was paid the
+      // R419.3.b / R355.1.a — it is played again, so whoever plays it is offered
+      // its optional additional cost again ([Accelerate]); what was paid the
       // first time belongs to that play, not this one.
-      const ask = askPlayExtra(state, context, effect, targetId, owner);
+      const ask = askPlayExtra(state, context, effect, targetId, player);
       if (ask !== undefined) return ask;
-      const extra = payChosenExtra(state, context, targetId, "banished", owner);
+      const extra = payChosenExtra(state, context, targetId, "banished", player);
       state = extra.state;
       // R124 — Banishment is a Non-Board Zone (R56.1), so what comes back is
       // a new object: R124.1 ends its damage, its buff, its statuses and every
@@ -7654,12 +7684,18 @@ function executeEffect(
       // into a showdown or a combat (R323.8, R323.9). It comes back from
       // Banishment, which is none of R811.3's play sources, so a "when I'm
       // played from [Hidden]" does not fire again.
-      const entered = enterBoard(off, owner, targetId, destination, {
+      const entered = enterBoard(off, player, targetId, destination, {
         playedFrom: "banished",
         ...(extra.paid ? { paidAdditionalCost: true } : {}),
       });
+      // R56 — still its owner's card, wherever it goes when it leaves.
+      const placed = entered.state.permanents[targetId];
+      const owned =
+        player !== owner && placed !== undefined
+          ? { ...entered.state, permanents: { ...entered.state.permanents, [targetId]: { ...placed, owner } } }
+          : entered.state;
       return {
-        state: entered.state,
+        state: owned,
         events: [
           ...extra.events,
           { type: "banished", playerId: owner, cardId: targetId },
@@ -8290,11 +8326,12 @@ function executeEffect(
       // the duration is over before it begins, and nothing is created.
       const source = state.permanents[context.sourceId];
       if (source === undefined) return { state, events: [] };
-      // "Those legends": the ones chosen for the deck this Neeko belongs to
-      // (R103.1; R440.3.c's choices "made by a Linked Ability during deck
-      // building"), so its owner's, even when another player played it
-      // (Kharox) and adds one to their own Legend Zone.
-      const choices = seatOf(state, ownerOf(source)).chosenLegends ?? [];
+      // "Those legends": the ones its controller chose for their own deck
+      // (R103.1). Radiance FAQ (2026-10-26), item 1: a player who plays an
+      // opponent's Neeko through Kharox adds a legend *they* chose, as if the
+      // Neeko were their own, and none of its owner's; with no Neeko in their
+      // own deck they chose nothing, and the instruction is ignored.
+      const choices = seat.chosenLegends ?? [];
       const open = choices.filter((legendId) => !inPlay.has(legendId) && state.cards[legendId]?.type === "legend");
       const named = effect.chosen === true ? (context.answer ?? [])[0] : open.length === 1 ? open[0] : undefined;
       if (named === undefined || !open.includes(named)) {
@@ -12008,6 +12045,17 @@ function executeEffect(
           resume: { op: "moveChosenTo", legal, battlefieldId: here.id },
           context,
         },
+      };
+    }
+
+    case "spendOwnBuffThen": {
+      if (state.permanents[context.sourceId]?.buffed !== true) return { state, events: [] };
+      const spent = execute(state, { op: "removeBuff", targetIndex: 0 }, { ...context, targets: [context.sourceId] });
+      const rest = execute(spent.state, effect.then, context);
+      return {
+        state: rest.state,
+        events: [...spent.events, ...rest.events],
+        ...(rest.pause === undefined ? {} : { pause: rest.pause }),
       };
     }
 

@@ -1343,6 +1343,16 @@ function holdEchoes(
   return echoes;
 }
 
+/**
+ * Where `inciting` falls among `events`. An `exhausted` event read one object
+ * at a time is a copy (`harvestTriggers`), so it is found by what it names.
+ */
+function eventOrder(events: GameEvent[], inciting: GameEvent): number {
+  const exact = events.indexOf(inciting);
+  if (exact >= 0 || inciting.type !== "exhausted") return exact;
+  return events.findIndex((event) => event.type === "exhausted" && event.cardIds.includes(inciting.cardIds[0]!));
+}
+
 export function collectTriggers(state: GameState, events: GameEvent[]): ChainItem[] {
   return harvestTriggers(state, events).items;
 }
@@ -1351,7 +1361,7 @@ export function harvestTriggers(
   state: GameState,
   events: GameEvent[],
 ): TriggerHarvest {
-  const found: { controller: PlayerId; item: ChainItem }[] = [];
+  const found: { controller: PlayerId; item: ChainItem; at: number }[] = [];
   // Copied only when a count changes: the layers' memo is keyed on this
   // object (layers.ts INPUTS), so a harvest that fires nothing keeps it.
   let counts = state.triggeredThisTurn;
@@ -1430,6 +1440,7 @@ export function harvestTriggers(
 
       found.push({
         controller: actor,
+        at: eventOrder(events, inciting),
         item: {
           kind: "trigger",
           sourceId,
@@ -1467,14 +1478,14 @@ export function harvestTriggers(
       if (inciting.type === "battlefieldScored" && inciting.method === "hold" && !theirHold) {
         const echoes = holdEchoes(state, actor, inciting.battlefieldId);
         const last = found[found.length - 1]!;
-        for (let n = 0; n < echoes; n += 1) found.push({ controller: last.controller, item: { ...last.item } });
+        for (let n = 0; n < echoes; n += 1) found.push({ ...last, item: { ...last.item } });
       }
       // Red Brambleback — "Your conquer effects for conquering here trigger an
       // additional time" (R383.3): the conquer form of the same echo.
       if (inciting.type === "battlefieldScored" && inciting.method === "conquer") {
         const echoes = holdEchoes(state, actor, inciting.battlefieldId, "conquerHere");
         const last = found[found.length - 1]!;
-        for (let n = 0; n < echoes; n += 1) found.push({ controller: last.controller, item: { ...last.item } });
+        for (let n = 0; n < echoes; n += 1) found.push({ ...last, item: { ...last.item } });
       }
       // Karthus, Eternal — "Your [Deathknell] effects trigger an additional
       // time". R808.1.c makes a Deathknell "when I die", so any trigger on its
@@ -1493,7 +1504,7 @@ export function harvestTriggers(
       ) {
         const echoes = inciting.deathknellEchoes ?? 0;
         const last = found[found.length - 1]!;
-        for (let n = 0; n < echoes; n += 1) found.push({ controller: last.controller, item: { ...last.item } });
+        for (let n = 0; n < echoes; n += 1) found.push({ ...last, item: { ...last.item } });
       }
     };
     (abilities ?? abilitiesOf(state, sourceId)).forEach((ability, index) => {
@@ -1537,11 +1548,16 @@ export function harvestTriggers(
     });
   }
 
+  // Radiance FAQ (2026-10-26), item 9 (R203) — triggers go on the chain in the
+  // order of the events that fired them: a Standard Move's exhaust triggers,
+  // from its cost, before its move triggers. Stable, so triggers of one event
+  // stay in source order.
+  const ordered = [...found].sort((a, b) => a.at - b.at);
   const turnPlayer = state.turn.player;
   return {
     items: [
-      ...found.filter((f) => f.controller === turnPlayer).map((f) => f.item),
-      ...found.filter((f) => f.controller !== turnPlayer).map((f) => f.item),
+      ...ordered.filter((f) => f.controller === turnPlayer).map((f) => f.item),
+      ...ordered.filter((f) => f.controller !== turnPlayer).map((f) => f.item),
     ],
     triggeredThisTurn: counts,
   };

@@ -1,4 +1,5 @@
 import { chainItemCardId } from "./chain.js";
+import { cannotBeRevealed } from "./restrictions.js";
 import {
   characteristicsOf,
   controllerOf,
@@ -238,6 +239,13 @@ export interface TargetFilter {
    * both.
    */
   orType?: "unit" | "gear";
+  /**
+   * Pack of Wonders — "another friendly gear, unit, **or facedown card**"
+   * (Origins errata). R108: a facedown card's presence is public, so it can be
+   * chosen, though its face cannot be read; it is named by its id, and only its
+   * controller's filter ever offers it.
+   */
+  orFacedown?: true;
   /**
    * Decree of Unity — "an enemy **Chaos** unit or gear". Printed domains, the
    * same reading `menacedByDomain` takes: nothing in the pool changes a
@@ -531,19 +539,39 @@ export function legalTargets(
    */
   chosenSoFar?: readonly CardId[],
 ): CardId[] {
-  const found = legalSubjects(
-    state,
-    controller,
-    filter,
-    sourceId,
-    eventLocation,
-    moveEndpoints,
-  )
+  const found = [
+    ...legalSubjects(
+      state,
+      controller,
+      filter,
+      sourceId,
+      eventLocation,
+      moveEndpoints,
+    ),
+    ...(filter.orFacedown === true ? ownFacedown(state, controller) : []),
+  ]
     .filter((id) => !(filter.excludeEventSubject === true && (eventSubjects ?? []).includes(id)))
     .filter((id) => relativeToEarlier(state, filter, id, chosenSoFar ?? []));
   // R355.8 — declining is one of the valid choices, so it belongs in the list
   // the prompt offers rather than being a separate question.
   return filter.optional === true ? [...found, NO_TARGET] : found;
+}
+
+/**
+ * Pack of Wonders — the facedown cards `controller` may choose. R421.4 makes
+ * the reveal a prerequisite of a facedown card changing zones, so one that
+ * cannot be revealed where it is (Noxus Saboteur) cannot be chosen to leave.
+ */
+function ownFacedown(state: GameState, controller: PlayerId): CardId[] {
+  const zones = Object.keys(state.facedown ?? {});
+  for (const id of Object.keys(state.facedownExtra ?? {})) {
+    if (!zones.includes(id)) zones.push(id);
+  }
+  return zones
+    .filter((battlefieldId) => !cannotBeRevealed(state, controller, battlefieldId))
+    .flatMap((battlefieldId) => [state.facedown?.[battlefieldId], ...(state.facedownExtra?.[battlefieldId] ?? [])])
+    .filter((entry) => entry !== undefined && entry.controller === controller)
+    .map((entry) => entry!.cardId);
 }
 
 /**

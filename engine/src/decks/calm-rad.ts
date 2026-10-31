@@ -508,10 +508,13 @@ export const rivenBrokenBlade: CardInstance = {
       modes: [
         // R426 — "[Buff] me".
         mode(onSource(buff(0))),
-        // R355.10.c.1, R383.3.b — "Spend my buff to …" is this arm's cost,
-        // paid as the ability finalizes; the enemy unit is its target.
-        { ...mode(stun(0), { filters: [{ type: "unit", controller: "enemy" }] }), costs: [{ kind: "spendBuff" }] },
-        { ...mode({ op: "readySelf" }), costs: [{ kind: "spendBuff" }] },
+        // R383.3.b — "Spend my buff to …" is a cost within instructions and
+        // not the first part of this effect ("Choose one" is), so it is paid as
+        // the ability resolves, not as it finalizes (Radiance FAQ, 2026-10-26,
+        // item 8). The enemy unit is still the arm's target. Without a buff by
+        // then, nothing happens, and the arm counts as chosen.
+        mode({ op: "spendOwnBuffThen", then: stun(0) }, { filters: [{ type: "unit", controller: "enemy" }] }),
+        mode({ op: "spendOwnBuffThen", then: { op: "readySelf" } }),
       ],
     },
   ],

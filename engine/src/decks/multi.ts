@@ -171,7 +171,10 @@ export const finalSpark: CardInstance = {
   abilities: [{ ...activated([], dealDamage(8), "action"), targeting: { filters: [{ type: "unit" }] } }],
 };
 
-const deal2: Effect = { op: "pickThen", among: { type: "unit" }, then: dealDamage(2) };
+// Six "Deal 2 to a unit." lines, each its own choice made as the spell is played.
+const rainTargets = Array.from({ length: 6 }, (_, index) =>
+  index === 0 ? { type: "unit" as const } : { type: "unit" as const, again: true as const },
+);
 
 export const icathianRain: CardInstance = {
   id: "icathian-rain",
@@ -184,8 +187,19 @@ export const icathianRain: CardInstance = {
   domains: ["fury", "mind"],
   keywords: [],
   // Six separate instructions, each its own choice; the same unit may answer
-  // several. Chosen as each one resolves (mechanic-survey.md).
-  abilities: [activated([], seq(deal2, deal2, deal2, deal2, deal2, deal2))],
+  // several (Spiritforged errata and FAQ, 2026-01-14: every target is picked up
+  // front, the opponent may react before any of it resolves, and [Deflect] is
+  // paid per choice, R735.1.c as revised there). `legalActions` offers a bounded
+  // spread of the choices (`spreadTuples`); `applyAction` takes any.
+  abilities: [
+    {
+      ...activated(
+        [],
+        seq(dealDamage(2, 0), dealDamage(2, 1), dealDamage(2, 2), dealDamage(2, 3), dealDamage(2, 4), dealDamage(2, 5)),
+      ),
+      targeting: { filters: rainTargets },
+    },
+  ],
 };
 
 export const stormbringer: CardInstance = {
@@ -392,7 +406,7 @@ export const relentlessPursuit: CardInstance = {
   name: "Relentless Pursuit",
   supertypes: ["signature"],
   tags: ["Lucian"],
-  text: "[Action] Move a friendly unit. You may attach an Equipment with the same controller to it. This turn, that unit has \"When I conquer, you may move me to my base.\"",
+  text: "[Action] Move a friendly unit. You may attach up to one Equipment with the same controller to it. This turn, that unit has \"When I conquer, you may move me to my base.\"",
   type: "spell",
   cost: anyPip(2),
   domains: ["fury", "body"],
