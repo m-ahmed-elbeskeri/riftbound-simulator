@@ -1,0 +1,455 @@
+"""PPO self-play with a league (plan/PLAN.md B5):
+
+    python -m rift.train --config rift/configs/local.yaml --run mine --dll <target dir>/<profile>/rb_py.dll
+    python -m rift.train --config rift/configs/local.yaml --run mine --dll ... --resume
+
+Run from `python/`. Everything goes under `runs/ppo/<run>/`: `latest.pt`, kept checkpoints,
+`snapshots/`, `log.jsonl`, and TensorBoard's `tb/`. Stops on its own at `run.updates` or
+`run.max_minutes`, when free RAM runs out, or on Ctrl-C, checkpointing first. See
+`README.md`.
+"""
+import argparse
+import json
+import os
+import signal
+import sys
+import time
+
+import numpy as np
+import psutil
+import torch
+
+from . import ppo as ppo_module
+from .checkpoint import atomic_save, check_identity, identity, load_file
+from .config import draw_value, entropy_at, load, lr_at
+from .env import load_rb_py, resolve_decks
+from .evaluate import net_config, play_pairs, summarize
+from .league import LIVE, League, NetworkOpponent, context, make_fixed, play_network, state_copy
+from .net import RiftNet
+from .rollout import DROPPED, Rollout
+
+MB = 1024 * 1024
+REPOSITORY = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+#: RNG streams, one per purpose, so that a new use of one leaves the others alone.
+STREAMS = ["act", "opponent", "league", "batches", "names"]
+
+
+class Log:
+    """One JSON line per record and the same numbers in TensorBoard."""
+
+    def __init__(self, run_dir, tensorboard=True):
+        self.file = open(os.path.join(run_dir, "log.jsonl"), "a", encoding="utf-8")
+        self.writer = None
+        if tensorboard:
+            from torch.utils.tensorboard import SummaryWriter
+
+            self.writer = SummaryWriter(os.path.join(run_dir, "tb"), flush_secs=30)
+
+    def record(self, kind, step, values):
+        self.file.write(json.dumps(dict(type=kind, update=step, time=round(time.time(), 1), **values)) + "\n")
+        self.file.flush()
+        if self.writer is not None:
+            for key, value in values.items():
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    self.writer.add_scalar(f"{kind}/{key}", value, step)
+
+    def close(self):
+        self.file.close()
+        if self.writer is not None:
+            self.writer.close()
+
+
+class Trainer:
+    def __init__(self, cfg, run_dir, dll=None, tensorboard=True, quiet=False):
+        self.cfg = cfg
+        self.run_dir = run_dir
+        self.quiet = quiet
+        os.makedirs(os.path.join(run_dir, "snapshots"), exist_ok=True)
+        self.rb_py = load_rb_py(dll)
+        self.schema, self.table = self.rb_py.obs_schema(), self.rb_py.card_table()
+        self.identity = identity(self.schema, self.table)
+        self.device = cfg.device
+        if cfg.deterministic:
+            if cfg.device != "cpu":
+                raise ValueError("deterministic runs are on the CPU")
+            torch.use_deterministic_algorithms(True)
+        torch.set_num_threads(1 if cfg.deterministic else cfg.torch_threads)
+        torch.manual_seed(cfg.seed)
+        self.amp = cfg.ppo.amp and self.device == "cuda"
+        self.net_cfg = net_config(cfg)
+        self.net = self.new_network()
+        self.optimizer = torch.optim.Adam(self.net.parameters(), lr=cfg.ppo.lr, eps=cfg.ppo.adam_eps)
+        self.scaler = torch.amp.GradScaler("cuda", enabled=self.amp)
+        self.rngs = {name: np.random.default_rng([cfg.seed, 11, i]) for i, name in enumerate(STREAMS)}
+        n = cfg.env.games
+        self.env = self.rb_py.VecEnv(n, seed=cfg.seed, decks=resolve_decks(cfg.env.decks, self.rb_py), threads=cfg.env.threads, max_steps=cfg.env.max_steps)
+        self.league = League(cfg.league, self.rb_py.VecEnv)
+        self.assign = np.zeros((n, 2), dtype=np.int32)
+        self.episode = np.zeros(n, dtype=np.int64)
+        # A game is its seed and its moves: what a checkpoint keeps of the environment.
+        self.journal = [[] for _ in range(n)]
+        self.rollout = Rollout(self.schema, n)
+        self.update = 0
+        self.seconds = 0.0
+        self.totals = dict(games=0, decisions=0, errors=0, no_winner=0, snapshots=0)
+        self.window_stats = self._fresh_stats()
+        self.log = Log(run_dir, tensorboard)
+        self.stop_reason = None
+        self.draw_score = draw_value(cfg.ppo.no_winner)
+
+    def new_network(self):
+        return RiftNet(self.schema, self.table, self.net_cfg).to(self.device).eval()
+
+    def say(self, text):
+        if not self.quiet:
+            print(text, flush=True)
+
+    @staticmethod
+    def _fresh_stats():
+        return dict(games=0, steps=0, turns=0, seat_wins=[0, 0], reasons={}, timers=dict(observe=0.0, labels=0.0, network=0.0, opponents=0.0, store=0.0, step=0.0, finish=0.0))
+
+    def start(self):
+        """A new run: the first games' seats, and the untrained network as the league's
+        first snapshot and the head-to-head's starting point."""
+        for g in range(self.cfg.env.games):
+            self.assign[g] = self.league.draw(self.rngs["league"])
+        self.take_snapshot()
+        self.save_checkpoint("u0.pt")
+
+    def take_snapshot(self):
+        weights = state_copy(self.net)
+        relative = os.path.join("snapshots", f"u{self.update}.pt")
+        atomic_save(weights, os.path.join(self.run_dir, relative))
+        self.league.add_snapshot(self.new_network, weights, self.update, relative)
+        self.totals["snapshots"] += 1
+
+    def draw_hidden_names(self):
+        """One set per window, for playing and for its update: `CardEncoder.hide_names`."""
+        chance = self.net_cfg.name_dropout
+        if chance > 0:
+            hidden = self.rngs["names"].random(self.net.cards.n_cards) < chance
+            self.net.cards.hide_names(torch.from_numpy(hidden).to(self.device))
+
+    def collect(self):
+        """Step every game `steps_per_update` times."""
+        cfg = self.cfg
+        env, rollout, stats = self.env, self.rollout, self.window_stats
+        timers = stats["timers"]
+        self.net.eval()
+        self.draw_hidden_names()
+        n = cfg.env.games
+        clock = time.perf_counter
+        for _ in range(cfg.ppo.steps_per_update):
+            t0 = clock()
+            obs = env.observe()
+            t1 = clock()
+            timers["observe"] += t1 - t0
+            labels = env.labels()
+            rollout.note_moves(labels["last_move"])
+            t2 = clock()
+            timers["labels"] += t2 - t1
+            waiting = np.nonzero(obs["awaiting"])[0]
+            seats = obs["actor"][waiting].astype(np.int64)
+            who = self.assign[waiting, seats]
+            picks = np.zeros(len(waiting), dtype=np.int64)
+            live = who == LIVE
+            if live.any():
+                games = waiting[live]
+                ctx = context(env, obs, self.rngs["act"], self.device, self.amp, cfg.ppo.chunk)
+                t3 = clock()
+                chosen, logp, value = play_network(self.net, obs, games, ctx)
+                t4 = clock()
+                timers["network"] += t4 - t3
+                legal = obs["action_mask"][games].sum(1)
+                rollout.add(obs, labels, games, seats[live], self.episode[games], chosen, logp, 1.0 / (1.0 + np.exp(-value)), legal)
+                timers["store"] += clock() - t4
+                picks[live] = chosen
+            t3 = clock()
+            ctx = context(env, obs, self.rngs["opponent"], self.device, self.amp, cfg.ppo.chunk)
+            for id in np.unique(who[~live]).tolist():
+                chosen = who == id
+                picks[chosen] = self.league.entries[id].opponent.act(ctx, waiting[chosen])
+            t4 = clock()
+            timers["opponents"] += t4 - t3
+            answer = picks.tolist() if len(waiting) == n else dict(zip(waiting.tolist(), picks.tolist()))
+            finished = env.step(answer)
+            t5 = clock()
+            timers["step"] += t5 - t4
+            for g, pick in zip(waiting.tolist(), picks.tolist()):
+                self.journal[g].append(pick)
+            self.totals["decisions"] += len(waiting)
+            for game in finished:
+                self.finish_game(game)
+            timers["finish"] += clock() - t5
+            if self.cfg.run.ram_stop_mb and psutil.virtual_memory().available < self.cfg.run.ram_stop_mb * MB:
+                self.stop_reason = self.stop_reason or f"free RAM under {self.cfg.run.ram_stop_mb} MB"
+
+    def finish_game(self, game):
+        g = game["game"]
+        episode = int(self.episode[g])
+        reason = game["reason"]
+        stats = self.window_stats
+        stats["reasons"][reason] = stats["reasons"].get(reason, 0) + 1
+        if reason == "error":
+            # Not trained on: its rows go when the window closes.
+            self.rollout.end_game(g, episode, DROPPED)
+            self.totals["errors"] += 1
+            self.log.record("engine_error", self.update, dict(game=g, episode=episode, seed=game["seed"], legends=game["legends"], error=game["error"]))
+        else:
+            winner = game["winner"]
+            if winner is None:
+                scores = (self.draw_score, self.draw_score)
+                self.totals["no_winner"] += 1
+            else:
+                scores = (1.0, 0.0) if winner == "p1" else (0.0, 1.0)
+                stats["seat_wins"][0 if winner == "p1" else 1] += 1
+            self.rollout.end_game(g, episode, scores)
+            self.league.record(self.assign[g], scores)
+            self.totals["games"] += 1
+            stats["games"] += 1
+            stats["steps"] += game["steps"]
+            stats["turns"] += game["turn"]
+        self.episode[g] = episode + 1
+        self.journal[g] = []
+        self.assign[g] = self.league.draw(self.rngs["league"])
+
+    def value_accuracy(self):
+        """Over rows of games the window saw end: did the value head call the winner?"""
+        f = self.rollout.fields
+        right = total = 0
+        for (game, episode), scores in self.rollout.ended.items():
+            if scores is DROPPED or scores[0] == scores[1]:
+                continue
+            rows = np.nonzero((f["game"][: self.rollout.size] == game) & (f["episode"][: self.rollout.size] == episode))[0]
+            won = np.array(scores)[f["seat"][rows]] > 0.5
+            right += int(((f["value"][rows] > 0.5) == won).sum())
+            total += len(rows)
+        return right / total if total else float("nan")
+
+    def one_update(self):
+        cfg = self.cfg
+        if self.device == "cuda":
+            torch.cuda.reset_peak_memory_stats()
+        t0 = time.perf_counter()
+        self.collect()
+        t1 = time.perf_counter()
+        accuracy = self.value_accuracy() if len(self.rollout.ended) <= 2000 else float("nan")
+        stored = dict(rollout_mb_used=self.rollout.nbytes_used / MB, rollout_mb_allocated=self.rollout.nbytes_allocated / MB, decisions_stored=self.rollout.size, bytes_per_decision=self.rollout.obs.nbytes_used / max(1, self.rollout.size))
+        window = self.rollout.close(cfg.ppo.gamma, cfg.ppo.lam)
+        returns = window.returns
+        values = self.rollout.fields["value"][window.index]
+        explained = 1.0 - float(np.var(returns - values)) / max(float(np.var(returns)), 1e-9) if len(returns) else float("nan")
+        total_updates = cfg.run.updates
+        lr = lr_at(cfg.ppo, self.update, total_updates)
+        for group in self.optimizer.param_groups:
+            group["lr"] = lr
+        entropy_weight = entropy_at(cfg.ppo, self.update, total_updates)
+        t2 = time.perf_counter()
+        metrics = ppo_module.update(self.net, self.optimizer, self.scaler, self.rollout, window, cfg, entropy_weight, self.rngs["batches"], self.device, self.amp)
+        t3 = time.perf_counter()
+        self.rollout.next_window()
+        self.update += 1
+        if self.update % cfg.league.snapshot_every == 0:
+            self.take_snapshot()
+        self.league.drop_unused(self.assign)
+        self.seconds += t3 - t0
+        self.report(metrics, stored, accuracy, explained, lr, entropy_weight, t1 - t0, t3 - t2, len(window.index))
+
+    def report(self, metrics, stored, accuracy, explained, lr, entropy_weight, collect_s, update_s, trained):
+        cfg = self.cfg
+        stats = self.window_stats
+        games = stats["games"]
+        process = psutil.Process().memory_info()
+        record = dict(
+            collect_seconds=collect_s,
+            update_seconds=update_s,
+            trained_rows=trained,
+            lr=lr,
+            entropy_weight=entropy_weight,
+            value_accuracy=accuracy,
+            explained_variance=explained,
+            games=games,
+            games_total=self.totals["games"],
+            decisions_total=self.totals["decisions"],
+            errors_total=self.totals["errors"],
+            no_winner_total=self.totals["no_winner"],
+            seconds_total=self.seconds,
+            games_per_second=games / max(collect_s + update_s, 1e-9),
+            decisions_per_second_playing=cfg.env.games * cfg.ppo.steps_per_update / max(collect_s, 1e-9),
+            seat0_win_rate=stats["seat_wins"][0] / games if games else float("nan"),
+            game_decisions=stats["steps"] / games if games else float("nan"),
+            game_turns=stats["turns"] / games if games else float("nan"),
+            ram_process_mb=process.rss / MB,
+            ram_private_mb=process.private / MB if hasattr(process, "private") else 0.0,
+            ram_free_mb=psutil.virtual_memory().available / MB,
+            **stored,
+            **metrics,
+        )
+        if self.device == "cuda":
+            record["gpu_peak_mb"] = torch.cuda.max_memory_allocated() / MB
+            record["gpu_reserved_mb"] = torch.cuda.max_memory_reserved() / MB
+        for name, value in stats["timers"].items():
+            record[f"time_{name}"] = value
+        for entry in self.league.entries.values():
+            if entry.kind != "live" and entry.total_games:
+                record[f"league_{entry.name}_win_rate"] = entry.win_rate()
+                record[f"league_{entry.name}_games"] = entry.total_games
+        if stats["reasons"]:
+            record["reasons"] = stats["reasons"]
+        self.log.record("update", self.update, record)
+        if self.update % cfg.run.log_every == 0:
+            fixed = " ".join(f"{e.name} {e.win_rate():.2f}" for e in self.league.fixed())
+            self.say(f"u{self.update:5} {collect_s:5.1f}s+{update_s:5.1f}s games {games:4} ({record['games_per_second']:.1f}/s) ent {metrics.get('entropy_choices', 0):.2f} kl {metrics.get('approx_kl', 0):+.4f} clip {metrics.get('clip_fraction', 0):.2f} value {metrics.get('value_loss', 0):.3f} acc {accuracy:.2f} ev {explained:.2f} hidden {metrics.get('hidden_accuracy', 0):.2f} league: {fixed} ram {record['ram_private_mb']:.0f}MB free {record['ram_free_mb']:.0f}MB gpu {record.get('gpu_peak_mb', 0):.0f}MB")
+        self.window_stats = self._fresh_stats()
+
+    def evaluate(self):
+        """Argmax and sampled, both seats, paired seeds, against each fixed opponent, on
+        each deck set. The same deals every time, so the curve's points are paired too.
+        This draws only on its own generator and touches nothing a resume needs."""
+        cfg = self.cfg
+        t0 = time.perf_counter()
+        self.net.cards.hide_names(None)
+        self.net.eval()
+        record = {}
+        for deck_set in cfg.eval.deck_sets:
+            decks = resolve_decks(deck_set, self.rb_py)
+            for mode in cfg.eval.modes:
+                for name in cfg.eval.opponents:
+                    rng = np.random.default_rng([cfg.eval.seed, self.update])
+                    agent = NetworkOpponent(self.net, "live", mode == "greedy")
+                    opponent = make_fixed(name, self.rb_py.VecEnv)
+                    result = summarize(play_pairs(self.rb_py, agent, opponent, decks, cfg.eval.deals, cfg.eval.seed, cfg.env.threads, self.device, self.amp, cfg.ppo.chunk, rng, cfg.env.max_steps))
+                    tag = f"{name}_{deck_set if isinstance(deck_set, str) else 'listed'}_{mode}"
+                    record[f"{tag}_win_rate"] = result["win_rate"]
+                    record[f"{tag}_ci_low"] = result["ci_low"]
+                    record[f"{tag}_ci_high"] = result["ci_high"]
+                    record[f"{tag}_p1"] = result["seats"]["p1"]["win_rate"]
+                    record[f"{tag}_p2"] = result["seats"]["p2"]["win_rate"]
+                    record[f"{tag}_decisions"] = result["mean_decisions"]
+                    record[f"{tag}_turns"] = result["mean_turns"]
+                    record[f"{tag}_errors"] = result["errors"]
+                    record[f"{tag}_no_winner"] = sum(v for k, v in result["reasons"].items() if k not in ("winner", "error"))
+                    self.say(f"  eval u{self.update} {tag}: {result['win_rate']:.3f} ({result['ci_low']:.3f}, {result['ci_high']:.3f}), p1 {result['seats']['p1']['win_rate']:.3f}, p2 {result['seats']['p2']['win_rate']:.3f}, {result['mean_decisions']:.0f} decisions")
+        record["seconds"] = time.perf_counter() - t0
+        self.log.record("eval", self.update, record)
+        return record
+
+    def save_checkpoint(self, name="latest.pt"):
+        cuda = torch.cuda.get_rng_state_all() if self.device == "cuda" else None
+        state = dict(
+            format="rift-ppo/1",
+            update=self.update,
+            seconds=self.seconds,
+            totals=self.totals,
+            config=self.cfg.raw,
+            identity=self.identity,
+            net=state_copy(self.net),
+            optimizer=self.optimizer.state_dict(),
+            scaler=self.scaler.state_dict(),
+            league=self.league.state_dict(),
+            assign=self.assign.copy(),
+            episode=self.episode.copy(),
+            journal=[np.array(moves, dtype=np.int16) for moves in self.journal],
+            held=self.rollout._select(np.arange(self.rollout.size)),
+            rng_numpy={name: rng.bit_generator.state for name, rng in self.rngs.items()},
+            rng_torch=torch.get_rng_state(),
+            rng_cuda=cuda,
+        )
+        atomic_save(state, os.path.join(self.run_dir, name))
+
+    def resume(self, path):
+        state = load_file(path)
+        check_identity(state["identity"], self.identity, path)
+        for section in ("seed", "env", "net"):
+            if state["config"][section] != self.cfg.raw[section]:
+                raise SystemExit(f"{path} was made with a different {section}: {state['config'][section]} there, {self.cfg.raw[section]} here")
+        self.update = state["update"]
+        self.seconds = state["seconds"]
+        self.totals = dict(state["totals"])
+        self.net.load_state_dict(state["net"])
+        self.optimizer.load_state_dict(state["optimizer"])
+        self.scaler.load_state_dict(state["scaler"])
+        self.league.load_state_dict(state["league"], self.run_dir, self.new_network, self.rb_py.VecEnv)
+        self.assign = state["assign"].copy()
+        self.episode = state["episode"].copy()
+        self.journal = [moves.tolist() for moves in state["journal"]]
+        self.env.restore([(g, int(self.episode[g]), moves) for g, moves in enumerate(self.journal)])
+        self.rollout.load_held(state["held"])
+        for name, value in state["rng_numpy"].items():
+            self.rngs[name].bit_generator.state = value
+        torch.set_rng_state(state["rng_torch"])
+        if state["rng_cuda"] is not None and self.device == "cuda":
+            torch.cuda.set_rng_state_all(state["rng_cuda"])
+        self.log.record("resume", self.update, dict(path=path))
+        self.say(f"resumed {path} at update {self.update}")
+
+    def run(self):
+        cfg = self.cfg
+        begun = time.perf_counter()
+        last_save = begun
+        self.say(f"network: {self.net.parameter_count() / 1e6:.2f}M parameters, on {self.device}; {cfg.env.games} games, {cfg.ppo.steps_per_update} steps per update, decks {cfg.env.decks if isinstance(cfg.env.decks, str) else '(listed)'}")
+        if self.update == 0 and cfg.eval.every:
+            self.evaluate()
+        while self.update < cfg.run.updates:
+            self.one_update()
+            if cfg.eval.every and self.update % cfg.eval.every == 0:
+                self.evaluate()
+            minutes = (time.perf_counter() - begun) / 60
+            if cfg.run.max_minutes and minutes >= cfg.run.max_minutes:
+                self.stop_reason = self.stop_reason or f"{cfg.run.max_minutes} minutes"
+            due = self.update % cfg.run.checkpoint_every == 0 or time.perf_counter() - last_save > cfg.run.checkpoint_minutes * 60
+            if due or self.stop_reason or self.update == cfg.run.updates:
+                self.save_checkpoint()
+                last_save = time.perf_counter()
+            if cfg.run.keep_every and self.update % cfg.run.keep_every == 0:
+                self.save_checkpoint(f"u{self.update}.pt")
+            if self.stop_reason:
+                self.say(f"stopping at update {self.update}: {self.stop_reason}")
+                break
+        self.log.record("end", self.update, dict(reason=self.stop_reason or "updates done", seconds_total=self.seconds, **{k: v for k, v in self.totals.items()}))
+        self.log.close()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", required=True)
+    ap.add_argument("--run", default=None, help="the run's name, under runs/ppo/; by default the config's file name")
+    ap.add_argument("--dll", default=None)
+    ap.add_argument("--resume", nargs="?", const="latest.pt", default=None, help="continue from this checkpoint in the run's folder, latest.pt by default")
+    ap.add_argument("--updates", type=int, default=None, help="overrides run.updates")
+    ap.add_argument("--max-minutes", type=float, default=None, help="overrides run.max_minutes")
+    args = ap.parse_args()
+    cfg = load(args.config)
+    if args.updates is not None:
+        cfg.run.updates = cfg.raw["run"]["updates"] = args.updates
+    if args.max_minutes is not None:
+        cfg.run.max_minutes = cfg.raw["run"]["max_minutes"] = args.max_minutes
+    name = args.run or os.path.splitext(os.path.basename(args.config))[0]
+    run_dir = os.path.join(REPOSITORY, "runs", "ppo", name)
+    latest = os.path.join(run_dir, "latest.pt")
+    if args.resume is None and (os.path.exists(latest) or os.path.exists(os.path.join(run_dir, "u0.pt"))):
+        raise SystemExit(f"{run_dir} already has a run: pass --resume, or another --run")
+    trainer = Trainer(cfg, run_dir, args.dll)
+    print(f"run: {run_dir}", flush=True)
+
+    def ask_to_stop(signum, _frame):
+        trainer.stop_reason = trainer.stop_reason or f"signal {signum}"
+        print("stopping at the end of this update, then a checkpoint; once more to kill", flush=True)
+        signal.signal(signum, signal.SIG_DFL)
+
+    signal.signal(signal.SIGINT, ask_to_stop)
+    if hasattr(signal, "SIGBREAK"):
+        signal.signal(signal.SIGBREAK, ask_to_stop)
+    signal.signal(signal.SIGTERM, ask_to_stop)
+    if args.resume is None:
+        with open(os.path.join(run_dir, "config.yaml"), "w", encoding="utf-8") as f, open(args.config, encoding="utf-8") as source:
+            f.write(source.read())
+        trainer.start()
+    else:
+        trainer.resume(args.resume if os.path.isabs(args.resume) else os.path.join(run_dir, args.resume))
+    trainer.run()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

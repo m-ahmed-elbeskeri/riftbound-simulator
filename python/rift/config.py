@@ -1,0 +1,157 @@
+"""Every setting of the trainer, with plan/PLAN.md B5's table as the defaults.
+
+A config file is YAML naming only what it changes. A key this file does not know is
+refused, so a typo can't quietly leave a default in place.
+"""
+import copy
+from types import SimpleNamespace
+
+import yaml
+
+DEFAULTS = {
+    "seed": 1,
+    # cuda or cpu. `deterministic` (CPU only) makes a run repeat exactly: the resume test.
+    "device": "cuda",
+    "deterministic": False,
+    "torch_threads": 2,
+    "env": {
+        "games": 256,
+        "threads": 8,
+        # pool, exam, proper, random, a list of aliases or deck JSON, or {p1: [...], p2: [...]}.
+        "decks": "pool",
+        "max_steps": 4000,
+    },
+    "net": {
+        "preset": "small",
+        # Any NetConfig field, on top of the preset.
+        "overrides": {},
+    },
+    "ppo": {
+        "steps_per_update": 48,
+        "gamma": 1.0,
+        "lam": 0.95,
+        "clip": 0.2,
+        "epochs": 3,
+        "minibatches": 4,
+        # Games per forward pass, playing and training, and a bound on games x tokens
+        # per training pass: what holds the GPU's memory down.
+        "chunk": 256,
+        "train_tokens": 40000,
+        "lr": 3.0e-4,
+        "lr_warmup_updates": 10,
+        "lr_final": 1.0e-4,
+        "entropy": 0.01,
+        "entropy_final": 0.001,
+        "value_weight": 0.5,
+        "grad_clip": 1.0,
+        "adam_eps": 1.0e-5,
+        # Stop an update's epochs early past this mean KL from the rollout's policy; null never.
+        "target_kl": None,
+        # Float16 on the GPU, playing and training.
+        "amp": True,
+        # `loss`: a game with no winner (the move limit, no legal move) scores 0 for both.
+        # `draw`: 0.5 for both. See `draw_value`.
+        "no_winner": "loss",
+    },
+    "aux": {
+        # The match value and battlefield heads wait for B8 and get no loss here.
+        "opp_verb": 0.1,
+        "opp_card": 0.1,
+        "hidden": 0.2,
+        "opp_deck": 0.1,
+        # net.cards.side_task(): an effect's cost, type and keywords (plan B3).
+        "side_task": 0.05,
+    },
+    "league": {
+        "live_share": 0.5,
+        "snapshot_share": 0.45,
+        "fixed_share": 0.05,
+        # Any name `make_fixed` knows: random now, greedy or policy@... when rb_py has them.
+        "fixed": ["random"],
+        "snapshot_every": 50,
+        "max_snapshots": 16,
+        "pfsp_power": 2.0,
+        # The share of old results kept per new one: 0.995 remembers about 200 games.
+        "pfsp_decay": 0.995,
+    },
+    "eval": {
+        # Updates between passes; 0 never.
+        "every": 25,
+        # Deals per deck set per mode; each is played twice, with the seats swapped.
+        "deals": 64,
+        "deck_sets": ["exam", "proper"],
+        "modes": ["greedy", "sampled"],
+        "opponents": ["random"],
+        "seed": 987654,
+    },
+    "run": {
+        "updates": 100,
+        # Stop, checkpointing, after this much wall-clock in this process; 0 never.
+        "max_minutes": 0,
+        "checkpoint_every": 25,
+        "checkpoint_minutes": 10,
+        # Every this many updates, keep a copy of the checkpoint; 0 never. u0 is always kept.
+        "keep_every": 100,
+        # Below this much free RAM, checkpoint and stop: a clean stop to resume beats
+        # Windows killing the process. 0 never.
+        "ram_stop_mb": 150,
+        "log_every": 1,
+    },
+}
+
+
+def _merge(base, extra, path=""):
+    out = copy.deepcopy(base)
+    for key, value in (extra or {}).items():
+        if key not in out:
+            raise ValueError(f"unknown setting {path}{key}")
+        if isinstance(out[key], dict) and path + key != "net.overrides":
+            if not isinstance(value, dict):
+                raise ValueError(f"{path}{key} is a section")
+            out[key] = _merge(out[key], value, path + key + ".")
+        else:
+            out[key] = value
+    return out
+
+
+def _namespace(value, path=""):
+    if isinstance(value, dict) and path not in ("net.overrides", "env.decks"):
+        return SimpleNamespace(**{k: _namespace(v, f"{path}.{k}" if path else k) for k, v in value.items()})
+    return value
+
+
+def from_dict(raw):
+    """The settings: `raw` over the defaults, read as attributes."""
+    merged = _merge(DEFAULTS, raw)
+    if merged["ppo"]["no_winner"] not in ("loss", "draw"):
+        raise ValueError("ppo.no_winner is loss or draw")
+    cfg = _namespace(merged)
+    cfg.raw = merged
+    return cfg
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return from_dict(yaml.safe_load(f))
+
+
+def draw_value(no_winner):
+    """What a game with no winner scores for each seat. The plan allows 0.5 or a loss
+    for both, "so stalling never pays". **The default is a loss**, because a draw does
+    pay a seat that is behind: a losing position is worth about 0, a stalled one 0.5.
+    At 0 a stall is worth exactly what losing is, and always less than winning."""
+    return 0.5 if no_winner == "draw" else 0.0
+
+
+def lr_at(ppo, update, total):
+    """Warm up linearly over the first updates, then decay linearly to `lr_final`."""
+    if update < ppo.lr_warmup_updates:
+        return ppo.lr * (update + 1) / ppo.lr_warmup_updates
+    span = max(1, total - ppo.lr_warmup_updates)
+    done = min(1.0, (update - ppo.lr_warmup_updates) / span)
+    return ppo.lr + (ppo.lr_final - ppo.lr) * done
+
+
+def entropy_at(ppo, update, total):
+    """Linear from `entropy` to `entropy_final` over the run."""
+    return ppo.entropy + (ppo.entropy_final - ppo.entropy) * min(1.0, update / max(1, total))

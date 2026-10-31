@@ -90,11 +90,18 @@ class EffectEncoder(nn.Module):
         nn.init.normal_(self.cls, std=0.02)
 
     def forward(self, packed):
-        # packed (N, L) int. A row of all padding reads as a vector of zeros.
-        ids = packed & ID_MASK
-        depth = packed >> ID_BITS
+        # packed (N, L) int. A row of all padding reads as a vector of zeros, and only
+        # rows and tokens in use go through the transformer: most cards have few tokens,
+        # and runes and tokens have none.
+        present = (packed & ID_MASK).ne(0).any(1)
+        if not present.any():
+            return self.cls.new_zeros(packed.shape[0], self.cls.shape[0]) + self.cls.sum() * 0.0
+        used = (packed[present] & ID_MASK).ne(0).any(0).nonzero().max().item() + 1
+        rows = packed[present][:, :used]
+        ids = rows & ID_MASK
+        depth = rows >> ID_BITS
         mask = ids != 0
-        at = torch.arange(packed.shape[1], device=packed.device)
+        at = torch.arange(used, device=packed.device)
         x = self.token(ids) + self.depth(depth) + self.position(at)
         x = torch.cat([self.cls.expand(x.shape[0], 1, -1), x], 1)
         keep = torch.cat([torch.ones(x.shape[0], 1, dtype=torch.bool, device=x.device), mask], 1)
@@ -102,7 +109,9 @@ class EffectEncoder(nn.Module):
         counts = mask.sum(1, keepdim=True).clamp(min=1)
         mean = (y[:, 1:] * mask.unsqueeze(-1)).sum(1) / counts
         vector = self.out(torch.cat([y[:, 0], mean], 1))
-        return vector * mask.any(1, keepdim=True)
+        out = vector.new_zeros(packed.shape[0], vector.shape[1])
+        out[present] = vector
+        return out
 
 
 class CardEncoder(nn.Module):
@@ -133,6 +142,8 @@ class CardEncoder(nn.Module):
         nn.init.normal_(self.name.weight, std=0.02)
         nn.init.normal_(self.unknown_name, std=0.02)
         self._cache = None
+        self._batch = None
+        self._hidden_names = None
 
     @staticmethod
     def _bits(lo, hi):
@@ -151,14 +162,36 @@ class CardEncoder(nn.Module):
 
     def encode(self, rows):
         names = self.name(rows)
-        if self.training and self.cfg.name_dropout > 0:
+        if self._hidden_names is not None:
+            names = torch.where(self._hidden_names[rows].unsqueeze(-1), self.unknown_name.expand_as(names), names)
+        elif self.training and self.cfg.name_dropout > 0:
             hide = torch.rand(rows.shape[0], device=rows.device) < self.cfg.name_dropout
             names = torch.where(hide.unsqueeze(-1), self.unknown_name.expand_as(names), names)
         tags = self.tag(self.tags[rows]).sum(-2)
         return self.norm(names + tags + self.stat_proj(self.stats[rows]) + self.effect_proj(self.effect(self.effects[rows])))
 
+    def hide_names(self, hidden):
+        """Hide these cards' names, playing and training alike, until told otherwise:
+        `hidden` is a bool per card of the table, or None to go back to drawing them per
+        batch while training. A PPO update has to score moves with the network that
+        played them or its policy ratio is noise, so a trainer draws one set per rollout
+        window and keeps it through that window's update."""
+        self._hidden_names = hidden
+        self._cache = None
+
     def clear_cache(self):
         self._cache = None
+
+    def begin_batch(self, rows):
+        """While training, encode each card of `rows` once, for every table of one forward
+        pass to read. Without this a pass runs the effect encoder once per card column."""
+        unique = torch.unique(rows)
+        position = torch.zeros(self.n_cards, dtype=torch.long, device=rows.device)
+        position[unique] = torch.arange(unique.shape[0], device=rows.device)
+        self._batch = (position, self.encode(unique))
+
+    def end_batch(self):
+        self._batch = None
 
     @torch.no_grad()
     def table_vectors(self):
@@ -179,6 +212,9 @@ class CardEncoder(nn.Module):
         """Vectors for `rows`, any shape."""
         if not self.training:
             return self.table_vectors()[rows]
+        if self._batch is not None:
+            position, vectors = self._batch
+            return vectors[position[rows]]
         unique, inverse = torch.unique(rows, return_inverse=True)
         return self.encode(unique)[inverse]
 
@@ -456,13 +492,30 @@ class RiftNet(nn.Module):
         `policy` (B, A) over action rows, `value` (B) win probability logit, and with
         `heads="all"`: `match_value` (B), `opp_next_verb` (B, verbs), `opp_next_card`
         (B, cards), `hidden` (B, H, cards) with H the hidden rows in use, `opp_deck`
-        (B, cards, 5) over copies 0..3 and 4+, `opp_battlefield` (B, cards)."""
+        (B, cards, 5) over copies 0..3 and 4+, `opp_battlefield` (B, cards).
+        `heads="ppo"` leaves out the two that wait for the match layer (plan B8)."""
+        if self.training:
+            self._begin_card_batch(obs)
+        try:
+            return self._heads(obs, heads)
+        finally:
+            self.cards.end_batch()
+
+    def _begin_card_batch(self, obs):
+        rows = []
+        for t, reader in list(self.readers.items()) + [("action", self.action_reader)]:
+            used = int(obs[f"{t}_mask"].sum(1).max().item())
+            if used and reader.cards:
+                rows.append(obs[t][:, :used][..., reader.cards].long().clamp(min=0).flatten())
+        if rows:
+            self.cards.begin_batch(torch.cat(rows))
+
+    def _heads(self, obs, heads):
         out, keep, layout, pooled = self.encode_board(obs)
         result = {"policy": self.score_actions(obs, out, keep, layout, pooled), "value": self.value(pooled).squeeze(-1)}
         if heads == "policy_value":
             return result
         keys = self._card_keys()
-        result["match_value"] = self.match_value(pooled).squeeze(-1)
         result["opp_next_verb"] = self.opp_verb(pooled)
         result["opp_next_card"] = self.opp_card(pooled) @ keys.T
         start, rows = layout["hidden"]
@@ -472,6 +525,9 @@ class RiftNet(nn.Module):
             result["hidden"] = out.new_zeros(out.shape[0], 0, keys.shape[0])
         guess = self.deck_guess(pooled).view(-1, COPY_CLASSES, self.cfg.width)
         result["opp_deck"] = (guess @ keys.T).transpose(1, 2)
+        if heads == "ppo":
+            return result
+        result["match_value"] = self.match_value(pooled).squeeze(-1)
         bf = self.battlefield_guess(pooled) @ keys.T
         allowed = self.battlefield_rows.unsqueeze(0).expand_as(bf)
         # In a match, the opponent's three battlefields are known once registered.

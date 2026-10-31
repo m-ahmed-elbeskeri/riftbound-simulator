@@ -1,0 +1,30 @@
+# The overfit test: a small network on one fixed matchup, Yi in the first seat and Vex in
+# the second, should beat random far better than untrained, in minutes.
+device: cuda
+env:
+  games: 128
+  threads: 8
+  decks: {p1: [yi], p2: [vex]}
+net:
+  preset: small
+  overrides: {name_dropout: 0.0}
+ppo:
+  steps_per_update: 48
+  epochs: 3
+  minibatches: 4
+  chunk: 256
+  lr: 1.0e-3
+  lr_final: 3.0e-4
+  lr_warmup_updates: 5
+aux: {side_task: 0.0}
+league:
+  snapshot_every: 25
+eval:
+  every: 10
+  deals: 64
+  deck_sets: [{p1: [yi], p2: [vex]}]
+  modes: [greedy, sampled]
+run:
+  updates: 60
+  checkpoint_every: 20
+  keep_every: 0
