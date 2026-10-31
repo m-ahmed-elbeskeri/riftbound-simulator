@@ -319,12 +319,20 @@ class Trainer:
 
     def out_of_time(self):
         cfg = self.cfg
-        now = self.seconds + (time.perf_counter() - self.tick)
+        gap = time.perf_counter() - self.tick
+        now = self.seconds + (gap if gap <= 900 else 0)
         return now >= cfg["max_minutes"] * 60 or (cfg["max_steps"] is not None and self.step >= cfg["max_steps"])
 
     def clock(self):
+        """A gap this long between two ticks is the PC stalling or asleep, not training:
+        it would eat the time limit and jump the learning rate."""
         now = time.perf_counter()
-        self.seconds += now - self.tick
+        gap = now - self.tick
+        if gap > 900:
+            self.say(f"the clock jumped {gap:.0f}s: not counted")
+            self.record("stall", gap=gap)
+        else:
+            self.seconds += gap
         self.tick = now
 
     @torch.no_grad()

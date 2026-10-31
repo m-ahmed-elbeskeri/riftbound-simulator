@@ -16,10 +16,10 @@ sources:
   - {name: expert, path: runs/bc/expert, shards_per_group: 1, val_every: 0, value_weight: 0.0}
 val_every: 12
 val_decisions: 20000
-# 384 and 40000 take about 1.15 GB of GPU, and the process about 1.4 GB of RAM. With a PPO
-# run holding about 2.9 GB of the GPU, 256 and 26000. `--resume` takes these from here.
-batch: 256
-tokens: 26000
+# About 1.15 GB of GPU, and the process about 1.4 GB of RAM. With a PPO run holding about
+# 2.9 GB of the GPU, use 256 and 26000. `--resume` takes these from here.
+batch: 384
+tokens: 40000
 torch_threads: 1
 lr: 3.0e-4
 lr_final: 2.0e-5
