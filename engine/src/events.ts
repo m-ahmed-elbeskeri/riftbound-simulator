@@ -364,6 +364,12 @@ export type GameEvent =
    * as it is played: Forgotten Library's "if you spent [4] or more".
    */
   | { type: "spellPlayed"; playerId: PlayerId; cardId: CardId; from?: PlaySource; spentEnergy?: number }
+  /**
+   * R420.4.a — the act of playing the spell has been completed by its resolution.
+   * "When you play a spell" reads this, with the spell's controller as it
+   * resolved (Vendetta FAQ, 2026-08-14); `spellPlayed` is its finalization.
+   */
+  | { type: "spellCompleted"; playerId: PlayerId; cardId: CardId; from?: PlaySource; spentEnergy?: number }
   | { type: "spellResolved"; playerId: PlayerId; cardId: CardId }
   | { type: "spellCountered"; playerId: PlayerId; cardId: CardId }
   /** R650 — a player concedes and is removed from the game in progress. */

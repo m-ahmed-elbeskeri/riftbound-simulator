@@ -215,7 +215,9 @@ export const riftHerald: CardInstance = {
       trigger: { on: "unitMoved", subject: "self", to: "battlefield" },
       effect: { op: "lookAtTop", count: 3, keep: 1, optional: true, onlyType: "unit" },
     },
-    { kind: "triggered", trigger: deathknell, effect: { op: "playFromHand", ignore: "energy", toBase: true } },
+    // R128.6 — "Play a unit from your hand" specifies a type of card in a private
+    // zone, so its controller cannot be made to; it may be ignored (no "may").
+    { kind: "triggered", trigger: deathknell, effect: { op: "playFromHand", ignore: "energy", toBase: true, optional: true } },
   ],
 };
 

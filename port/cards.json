@@ -1,6 +1,6 @@
 {
  "format": "riftbound-cards/1",
- "oracle": "engine-tree:668dc3d74b33ab4aab8afb6e34d6055bb4691a75",
+ "oracle": "engine-tree:ce1579d02ce8edc7a32b599ff8b49c5c6697df67+dirty",
  "counts": {
   "cards": 1085,
   "runes": 6,
@@ -2450,7 +2450,16 @@
      },
      "oncePerTurn": true,
      "requires": {
-      "kind": "sourceAtBattlefield"
+      "kind": "all",
+      "of": [
+       {
+        "kind": "cardsPlayedThisTurn",
+        "count": 1
+       },
+       {
+        "kind": "sourceAtBattlefield"
+       }
+      ]
      },
      "effect": {
       "op": "discountNextCard",
@@ -5346,7 +5355,7 @@
   {
    "id": "bone-skewer",
    "name": "Bone Skewer",
-   "text": "[Hidden] Choose a battlefield. An opponent reveals their hand. You may choose a unit from it. They play that unit to that battlefield, ignoring any and all costs. When they do, [Stun] it.",
+   "text": "[Hidden] Choose a battlefield. An opponent reveals their hand. You may choose a unit from it. They play that unit to that battlefield, ignoring any and all costs. If they do, then do this: [Stun] it.",
    "type": "spell",
    "cost": {
     "energy": 2,
@@ -9782,7 +9791,7 @@
    "tags": [
     "Pyke"
    ],
-   "text": "Kill a unit at a battlefield. Then, if it had 3 [M] or less, you may play this from your trash for [A].",
+   "text": "Kill a unit at a battlefield. Then, if it had 3 [M] or less, do this: You may play this from your trash for [A].",
    "type": "spell",
    "cost": {
     "energy": 4,
@@ -9947,7 +9956,7 @@
    "tags": [
     "LeBlanc"
    ],
-   "text": "When you conquer or hold, you may discard 1 and exhaust me to play a ready Reflection unit token there. It becomes a copy of another unit there. Give it [Temporary].",
+   "text": "When you conquer or hold, you may discard 1 and exhaust me to play a ready Reflection unit token there. Then do this: It becomes a copy of another unit there. Give it [Temporary].",
    "type": "legend",
    "cost": {
     "energy": 0,
@@ -12978,7 +12987,8 @@
       "effect": {
        "op": "banishThenPlay",
        "targetIndex": 0,
-       "toBase": true
+       "toBase": true,
+       "byController": true
       }
      }
     }
@@ -18203,7 +18213,7 @@
   {
    "id": "guards",
    "name": "Guards!",
-   "text": "[Hidden] Play a 2 [M] Sand Soldier unit token. You may pay [Order] to ready it.",
+   "text": "[Hidden] Play a 2 [M] Sand Soldier unit token. Then do this: You may pay [Order] to ready it.",
    "type": "spell",
    "cost": {
     "energy": 3,
@@ -20741,70 +20751,61 @@
       "op": "seq",
       "steps": [
        {
-        "op": "pickThen",
-        "among": {
-         "type": "unit"
-        },
-        "then": {
-         "op": "dealDamage",
-         "amount": 2,
-         "targetIndex": 0
-        }
+        "op": "dealDamage",
+        "amount": 2,
+        "targetIndex": 0
        },
        {
-        "op": "pickThen",
-        "among": {
-         "type": "unit"
-        },
-        "then": {
-         "op": "dealDamage",
-         "amount": 2,
-         "targetIndex": 0
-        }
+        "op": "dealDamage",
+        "amount": 2,
+        "targetIndex": 1
        },
        {
-        "op": "pickThen",
-        "among": {
-         "type": "unit"
-        },
-        "then": {
-         "op": "dealDamage",
-         "amount": 2,
-         "targetIndex": 0
-        }
+        "op": "dealDamage",
+        "amount": 2,
+        "targetIndex": 2
        },
        {
-        "op": "pickThen",
-        "among": {
-         "type": "unit"
-        },
-        "then": {
-         "op": "dealDamage",
-         "amount": 2,
-         "targetIndex": 0
-        }
+        "op": "dealDamage",
+        "amount": 2,
+        "targetIndex": 3
        },
        {
-        "op": "pickThen",
-        "among": {
-         "type": "unit"
-        },
-        "then": {
-         "op": "dealDamage",
-         "amount": 2,
-         "targetIndex": 0
-        }
+        "op": "dealDamage",
+        "amount": 2,
+        "targetIndex": 4
        },
        {
-        "op": "pickThen",
-        "among": {
-         "type": "unit"
-        },
-        "then": {
-         "op": "dealDamage",
-         "amount": 2,
-         "targetIndex": 0
-        }
+        "op": "dealDamage",
+        "amount": 2,
+        "targetIndex": 5
+       }
+      ]
+     },
+     "targeting": {
+      "filters": [
+       {
+        "type": "unit"
+       },
+       {
+        "type": "unit",
+        "again": true
+       },
+       {
+        "type": "unit",
+        "again": true
+       },
+       {
+        "type": "unit",
+        "again": true
+       },
+       {
+        "type": "unit",
+        "again": true
+       },
+       {
+        "type": "unit",
+        "again": true
        }
       ]
      }
@@ -23453,7 +23454,7 @@
    "tags": [
     "Ionia"
    ],
-   "text": "[Hidden] [Temporary] When you play me, play two Reflection unit tokens here. They become copies of me.",
+   "text": "[Hidden] [Temporary] When you play me, play two Reflection unit tokens here. Then do this: They become copies of me.",
    "type": "unit",
    "cost": {
     "energy": 2,
@@ -27530,7 +27531,7 @@
    "tags": [
     "LeBlanc"
    ],
-   "text": "Choose a unit. Play a ready Reflection unit token to your base. It becomes a copy of that unit. Give it [Temporary].",
+   "text": "Choose a unit. Play a ready Reflection unit token to your base. Then do this: It becomes a copy of that unit. Give it [Temporary].",
    "type": "spell",
    "cost": {
     "energy": 3,
@@ -30348,6 +30349,7 @@
        {
         "type": "unit",
         "orType": "gear",
+        "orFacedown": true,
         "controller": "friendly",
         "excludeSource": true
        }
@@ -30604,6 +30606,7 @@
    ],
    "text": "(I enter exhausted.) When you play me, if you control 3 or more other gear, draw 1.",
    "type": "unit",
+   "alsoType": "gear",
    "cost": {
     "energy": 2,
     "power": {},
@@ -30624,7 +30627,8 @@
      "requires": {
       "kind": "controlsCardType",
       "cardType": "gear",
-      "atLeast": 3
+      "atLeast": 3,
+      "other": true
      },
      "effect": {
       "op": "draw",
@@ -34184,7 +34188,7 @@
    "tags": [
     "Lucian"
    ],
-   "text": "[Action] Move a friendly unit. You may attach an Equipment with the same controller to it. This turn, that unit has \"When I conquer, you may move me to my base.\"",
+   "text": "[Action] Move a friendly unit. You may attach up to one Equipment with the same controller to it. This turn, that unit has \"When I conquer, you may move me to my base.\"",
    "type": "spell",
    "cost": {
     "energy": 2,
@@ -35263,7 +35267,8 @@
      "effect": {
       "op": "playFromHand",
       "ignore": "energy",
-      "toBase": true
+      "toBase": true,
+      "optional": true
      }
     }
    ]
@@ -35569,8 +35574,11 @@
       },
       {
        "effect": {
-        "op": "stun",
-        "targetIndex": 0
+        "op": "spendOwnBuffThen",
+        "then": {
+         "op": "stun",
+         "targetIndex": 0
+        }
        },
        "targeting": {
         "filters": [
@@ -35579,22 +35587,15 @@
           "controller": "enemy"
          }
         ]
-       },
-       "costs": [
-        {
-         "kind": "spendBuff"
-        }
-       ]
+       }
       },
       {
        "effect": {
-        "op": "readySelf"
-       },
-       "costs": [
-        {
-         "kind": "spendBuff"
+        "op": "spendOwnBuffThen",
+        "then": {
+         "op": "readySelf"
         }
-       ]
+       }
       }
      ]
     }
@@ -43504,8 +43505,7 @@
        {
         "type": "unit",
         "controller": "enemy",
-        "atSource": true,
-        "optional": true
+        "atSource": true
        }
       ]
      },

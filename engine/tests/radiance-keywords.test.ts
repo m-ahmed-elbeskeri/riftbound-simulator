@@ -907,14 +907,13 @@ describe("when you play a card with Energy cost [7] or more", () => {
       expect(fromTrash(other.state, "tech")).toEqual([]);
     });
 
-    it("it may be played while the card that triggered it is still on the chain", () => {
+    it("it triggers once the card has resolved (R420.4.a), and may then be played", () => {
       const start = board(["bigSpell"], [technique], { trash: ["tech"] });
-      // The big spell is played; the trigger above it resolves first.
       let step = take(start, { type: "playSpell", playerId: "p1", cardId: "bigSpell" });
-      for (let guard = 0; guard < 10 && step.state.chain.some((item) => item.kind === "trigger"); guard += 1) {
+      expect(fromTrash(step.state, "tech")).toEqual([]);
+      for (let guard = 0; guard < 10 && step.state.chain.length > 0; guard += 1) {
         step = take(step.state, { type: "passPriority", playerId: step.state.priority! });
       }
-      expect(step.state.chain.map((item) => item.kind)).toEqual(["spell"]);
       expect(fromTrash(step.state, "tech").length).toBeGreaterThan(0);
     });
 

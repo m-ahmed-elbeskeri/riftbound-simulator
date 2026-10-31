@@ -411,16 +411,24 @@ function targetsOf(state: GameState, m: Move): { targets: string[]; dest: string
  * how many points in total, how many are left, and where the rest went.
  */
 function splitInProgress(state: GameState): { source: string; remaining: number; assigned: Record<string, number>; enemies: { id: string; name: string; might: number; damage: number }[] } | null {
+  // A spell's effect is a sequence ending in R420.4.a's completion: the split is
+  // the first step of what is left.
+  const headOf = (effect: unknown): { op?: string; steps?: unknown[]; remaining?: number; assigned?: string[] } | undefined => {
+    let head = effect as { op?: string; steps?: unknown[]; remaining?: number; assigned?: string[] } | undefined;
+    while (head?.op === "seq" && head.steps?.[0] !== undefined) head = head.steps[0] as typeof head;
+    return head;
+  };
   const task = state.tasks.find(
-    (t) => (t as { kind: string }).kind === "resumeEffect" && (t as { effect?: { op?: string } }).effect?.op === "splitDamageRest",
-  ) as { effect: { remaining: number; assigned: string[] }; context: { sourceId: string } } | undefined;
+    (t) => (t as { kind: string }).kind === "resumeEffect" && headOf((t as { effect?: unknown }).effect)?.op === "splitDamageRest",
+  ) as { effect: unknown; context: { sourceId: string } } | undefined;
   if (task === undefined || state.pending?.prompt.kind !== "chooseFromRevealed") return null;
+  const split = headOf(task.effect) as { remaining: number; assigned: string[] };
   const assigned: Record<string, number> = {};
-  for (const id of task.effect.assigned) assigned[id] = (assigned[id] ?? 0) + 1;
+  for (const id of split.assigned) assigned[id] = (assigned[id] ?? 0) + 1;
   const legal = (state.pending.prompt as { legal: string[] }).legal;
   return {
     source: state.cards[task.context.sourceId]?.name ?? "",
-    remaining: task.effect.remaining,
+    remaining: split.remaining,
     assigned,
     enemies: legal.map((id) => ({ id, name: state.cards[id]?.name ?? id, might: mightOf(state, id), damage: state.permanents[id]?.damage ?? 0 })),
   };

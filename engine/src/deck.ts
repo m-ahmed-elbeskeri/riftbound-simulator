@@ -64,9 +64,9 @@ export const MAX_COPIES = 3;
 export const MAX_SIGNATURE_CARDS = 3;
 /**
  * The Standard Constructed ban list, by name, so every printing and every
- * copy is caught: the 31 Mar 2026 list, plus 24 Jul 2026 and 18 Sep 2026.
- * Battlefields are on it too. Master Yi, Wuju Bladesman is banned in 2v2
- * only, a format this engine does not play, so he is not listed.
+ * copy is caught: the 31 Mar 2026 list, plus 24 Jul 2026 and 18 Sep 2026
+ * (Rules Hub, "Constructed Format Legality", last updated 2026-09-18).
+ * Battlefields are on it too. Radiance added nothing.
  */
 export const BANNED_CARDS: readonly string[] = [
   // 31 March 2026.
@@ -85,6 +85,14 @@ export const BANNED_CARDS: readonly string[] = [
   "Ekko, Recurrent",
   "Stacked Deck",
 ];
+
+/**
+ * The 2v2 Constructed list is all of the above plus these (Rules Hub, "2v2
+ * Constructed Legality"; July Ban List Updates, effective 2026-07-24). Nothing
+ * reads it: this engine has no 2v2 (`modes-of-play.ts`, R489), and it must not
+ * touch 1v1 Standard, where he is legal. It is here for whoever builds 2v2.
+ */
+export const BANNED_IN_2V2_ONLY: readonly string[] = ["Master Yi, Wuju Bladesman"];
 
 /** R116 — "Players each draw 4." */
 export const OPENING_HAND = 4;

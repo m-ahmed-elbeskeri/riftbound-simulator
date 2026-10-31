@@ -9,13 +9,14 @@ import {
   keywordsOf,
   mightOf,
   resourcePartOf,
+  deflectIgnoredFor,
 } from "./layers.js";
 import { legalTargets } from "./decisions.js";
 import { holds, tagsAmongUnits } from "./conditions.js";
 import type { Condition } from "./conditions.js";
 import type { CardId, Cost, GameState, Location, PlayerId, PlaySource, PowerCount } from "./state.js";
 import { permissionSurcharge } from "./play.js";
-import { legendsIn, legendsOf, seatOf } from "./state.js";
+import { legendsIn, legendsOf, seatOf, cardIsType } from "./state.js";
 
 /**
  * R477.3 arithmetic applied to a Cost rather than to Might. Kept out of the
@@ -149,7 +150,7 @@ function discountReaches(
 ): boolean {
   if (entry.player !== playerId) return false;
   if (entry.cardType === undefined) return true;
-  return cardId !== undefined && state.cards[cardId]?.type === entry.cardType;
+  return cardId !== undefined && cardIsType(state.cards[cardId], entry.cardType);
 }
 
 /**
@@ -295,7 +296,7 @@ function applyDiscounts(
                 : ability.perFriendlyGear === true
                   ? Object.values(state.permanents).filter(
                       (permanent) =>
-                        state.cards[permanent.cardId]?.type === "gear" && controllerOf(state, permanent.cardId) === playerId,
+                        cardIsType(state.cards[permanent.cardId], "gear") && controllerOf(state, permanent.cardId) === playerId,
                     ).length
                   : ability.perHighestMight === true
                     ? highestFriendlyMight(state, playerId)
@@ -565,14 +566,14 @@ export function choicePoolFor(
     // Iron Revenant — "a unit or gear": either type answers (`orTrashType`).
     return cost.trashType === undefined
       ? [...trash]
-      : trash.filter((id) => state.cards[id]?.type === cost.trashType || (cost.orTrashType !== undefined && state.cards[id]?.type === cost.orTrashType));
+      : trash.filter((id) => cardIsType(state.cards[id], cost.trashType) || cardIsType(state.cards[id], cost.orTrashType));
   }
   // R422.1.a — a Discard chooses from the discarding player's hand, which is
   // not a board search and so has no filter to apply.
   if (cost.from === undefined) {
     const hand = seatOf(state, controller).hand;
     // Mel, Defiant Soul — "Discard **a spell**".
-    return cost.handType === undefined ? hand : hand.filter((id) => state.cards[id]?.type === cost.handType);
+    return cost.handType === undefined ? hand : hand.filter((id) => cardIsType(state.cards[id], cost.handType));
   }
 
   const pool = legalTargets(state, controller, cost.from, sourceId);
@@ -668,7 +669,7 @@ function costKeywordsOf(
       if (ability.affects === "enemy" && mine) continue;
 
       const match = ability.match;
-      if (match?.type !== undefined && card.type !== match.type) continue;
+      if (match?.type !== undefined && !cardIsType(card, match.type)) continue;
       if (match?.nonToken === true && card.isToken === true) continue;
 
       if (
@@ -709,7 +710,7 @@ export function timingGrantsFor(state: GameState, playerId: PlayerId, cardId: Ca
       const mine = controller === playerId;
       if (ability.affects === "friendly" && !mine) continue;
       if (ability.affects === "enemy" && mine) continue;
-      if (ability.match?.type !== undefined && card.type !== ability.match.type) continue;
+      if (ability.match?.type !== undefined && !cardIsType(card, ability.match.type)) continue;
       if (ability.when !== undefined && !holds(state, ability.when, { controller, sourceId, targets: [] })) continue;
       granted.push(ability.keyword);
     }
@@ -804,7 +805,7 @@ function costAuraEntriesFor(
           return (
             id !== cardId &&
             other !== undefined &&
-            (match.type === undefined || other.type === match.type) &&
+            (match.type === undefined || cardIsType(other, match.type)) &&
             !(match.nonToken === true && other.isToken === true)
           );
         })
@@ -1138,7 +1139,10 @@ export function totalCostOf(
   const ignoresDeflect = (state.cards[cardId]?.abilities ?? []).some(
     (ability) => ability.kind === "costModifier" && ability.ignoreDeflect === true,
   );
-  for (const targetId of ignoresDeflect ? [] : (options.targets ?? [])) {
+  // Vendetta FAQ (2026-08-14), Heisho, Shell of the World — while one target is
+  // there, every [Deflect] on this spell's targets is inactive, wherever they are.
+  const deflectIgnored = ignoresDeflect || deflectIgnoredFor(state, options.targets ?? []);
+  for (const targetId of deflectIgnored ? [] : (options.targets ?? [])) {
     if (state.permanents[targetId] === undefined) continue;
     if (controllerOf(state, targetId) === playerId) continue;
     const value = characteristicsOf(state, targetId).deflect;
@@ -1159,7 +1163,7 @@ export function totalCostOf(
     const { match, increase } = modifier.modification;
     const card = state.cards[cardId];
     if (card === undefined) continue;
-    if (match.type !== undefined && card.type !== match.type) continue;
+    if (match.type !== undefined && !cardIsType(card, match.type)) continue;
     if (match.nonToken === true && card.isToken === true) continue;
     total = addCosts(total, { ...FREE, ...increase });
   }

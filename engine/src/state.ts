@@ -139,6 +139,13 @@ export interface CardInstance {
    */
   supertypes?: Supertype[];
   /**
+   * R178 — a second printed type. Patched Porobot is a unit and a gear (Vendetta
+   * FAQ, 2026-08-14): R178.1.a.1 has it enter exhausted and move as a unit, and
+   * R178.3 lets anything that reads either type see it. Read through
+   * `cardIsType`, never by comparing `type`.
+   */
+  alsoType?: CardType;
+  /**
    * "Your deck can have any number of cards named Spiderling": a card that
    * sets aside R103.2.b's three-copy limit for its own name. Deck building
    * reads it; nothing in play does.
@@ -989,6 +996,11 @@ export function turnOrderFrom(
 }
 
 /** R56 / R183 — where a card goes when it leaves the board. */
+/** R178.3 — whether a card is of this type, as either of its types. */
+export function cardIsType(card: CardInstance | undefined, type: CardType | undefined): boolean {
+  return card !== undefined && type !== undefined && (card.type === type || card.alsoType === type);
+}
+
 export function ownerOf(permanent: PermanentState): PlayerId {
   return permanent.owner ?? permanent.controller;
 }

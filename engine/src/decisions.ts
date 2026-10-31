@@ -11,6 +11,7 @@ import {
 import { legendEmpowered, legendExhausted, legendsOf, opponentsOf, sameLocation, seatOf, turnOrderFrom } from "./state.js";
 import type {
   CardId,
+  CardInstance,
   Cost,
   Domain,
   GameState,
@@ -847,12 +848,15 @@ function legalSubjects(
     ? seatOf(state, controller).champion
     : null;
   // Decree of Unity's "unit or gear" — either type answers the same search.
-  const typeMatches = (type: string | undefined): boolean =>
-    type === filter.type || (filter.orType !== undefined && type === filter.orType);
+  // R178.3 — a card with two types answers to either.
+  const typeMatches = (card: CardInstance | undefined): boolean =>
+    card?.type === filter.type ||
+    card?.alsoType === filter.type ||
+    (filter.orType !== undefined && (card?.type === filter.orType || card?.alsoType === filter.orType));
   const champion =
     waiting !== null &&
     filter.controller !== "enemy" &&
-    typeMatches(state.cards[waiting]?.type) &&
+    typeMatches(state.cards[waiting]) &&
     (filter.tag === undefined ||
       (state.cards[waiting]?.tags ?? []).includes(filter.tag))
       ? [waiting]
@@ -861,7 +865,7 @@ function legalSubjects(
   return [...Object.values(state.permanents)
     .filter((permanent) => {
       if (
-        !typeMatches(state.cards[permanent.cardId]?.type) &&
+        !typeMatches(state.cards[permanent.cardId]) &&
         // Lady of Clockwork — a gear that is a unit as well answers "a unit".
         !((filter.type === "unit" || filter.orType === "unit") && isUnit(state, permanent.cardId))
       ) {

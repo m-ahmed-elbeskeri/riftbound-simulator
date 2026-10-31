@@ -145,7 +145,11 @@ describe("engine: multi-Empower (Kayle, Justified)", () => {
     expect(mightOf(state, "ky")).toBe(9);
     expect(keywordsOf(state, "ky")).toEqual(expect.arrayContaining(["deflect", "ganking"]));
     expect(characteristicsOf(state, "ky").deflect).toBe(3);
-    expect(tryActivate(state, "ky", index).ok).toBe(false);
+    // Vendetta FAQ (2026-08-14), Radiance rules update: it can still be
+    // activated at three, and then nothing happens.
+    const fourth = settle(activate(state, "ky", index)).state;
+    expect(mightOf(fourth, "ky")).toBe(9);
+    expect(characteristicsOf(fourth, "ky").deflect).toBe(3);
   });
   it("disempowering clears the count", () => {
     let state = board();

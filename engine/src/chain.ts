@@ -62,14 +62,10 @@ export type ChainItem =
        * play, so the item is what carries it.
        */
       recycleOnLeave?: true;
-      /**
-       * Virtuoso — "you may banish it": the spell is banished *with* this
-       * source as it leaves the chain after resolving, instead of going to
-       * the trash. Set by the trigger, so it belongs to this play.
-       */
-      banishWith?: { sourceId: CardId; controller: PlayerId };
       /** Which zone the spell was played from — Back Off asks (R811.1.b). */
       playedFrom?: PlaySource;
+      /** The Energy paid for it: Forgotten Library reads it as the spell completes. */
+      spentEnergy?: number;
       /**
        * R811.1.d — the battlefield this spell was hidden at, when it was
        * played from Hidden. R811.1.d.3: a unit it plays must go there.
@@ -161,6 +157,54 @@ export type ChainExit = "resolved" | "countered" | "itsOwnExecution";
  * A triggered ability has no card to move, so this is spells only; its source
  * stays wherever it is.
  */
+/**
+ * Virtuoso — "you may banish it. Then, if there are four spells banished with
+ * me, put each in its trash, channel 4 runes, and draw 1." R420.4.a: the trigger
+ * comes after the spell has resolved, so "it" is in its owner's trash by now, or
+ * already banished if Endless Riches sent it there instead.
+ */
+export function banishSpellWith(
+  state: GameState,
+  cardId: CardId,
+  sourceId: CardId,
+  controller: PlayerId,
+): { state: GameState; events: GameEvent[] } {
+  const owner = state.spellOwners?.[cardId] ?? controller;
+  const player = seatOf(state, owner);
+  const inTrash = player.trash.includes(cardId);
+  if (!inTrash && !player.banished.includes(cardId)) return { state, events: [] };
+  const pile = [...(state.banishedWith?.[sourceId] ?? []), cardId];
+  let next: GameState = {
+    ...state,
+    players: {
+      ...state.players,
+      [owner]: inTrash
+        ? { ...player, trash: player.trash.filter((id) => id !== cardId), banished: [...player.banished, cardId] }
+        : player,
+    },
+    banishedWith: { ...(state.banishedWith ?? {}), [sourceId]: pile },
+  };
+  const events: GameEvent[] = inTrash ? [{ type: "banished", playerId: owner, cardId }] : [];
+  if (pile.length < 4) return { state: next, events };
+  for (const each of pile) {
+    const holder = Object.values(next.players).find((p) => p !== undefined && p.banished.includes(each));
+    if (holder === undefined) continue;
+    next = {
+      ...next,
+      players: {
+        ...next.players,
+        // Endless Riches — bound for the trash from Banishment, so it is banished instead (`intoTrash`).
+        // It never leaves Banishment, so no new `banished` event: nothing was banished that was not already.
+        [holder.id]: { ...holder, ...intoTrash(next, { ...holder, banished: holder.banished.filter((id) => id !== each) }, [each]) },
+      },
+    };
+  }
+  next = { ...next, banishedWith: { ...(next.banishedWith ?? {}), [sourceId]: [] } };
+  const channelled = channelRunes(next, controller, 4);
+  const drawn = drawCards(channelled.state, controller, 1);
+  return { state: drawn.state, events: [...events, ...channelled.events, ...drawn.events] };
+}
+
 export function leaveChain(
   state: GameState,
   item: ChainItem,
@@ -189,38 +233,6 @@ export function leaveChain(
         { type: "cardRecycled", playerId: owner, cardId: item.cardId },
       ],
     };
-  }
-
-  // Virtuoso — banished once it has resolved; a countered spell goes to the
-  // trash as usual. "Then, if there are four spells banished with me, put
-  // each in its trash, channel 4 runes, and draw 1."
-  if (item.banishWith !== undefined && reason === "resolved") {
-    const { sourceId, controller } = item.banishWith;
-    const pile = [...(state.banishedWith?.[sourceId] ?? []), item.cardId];
-    let next: GameState = {
-      ...state,
-      players: { ...state.players, [owner]: { ...player, banished: [...player.banished, item.cardId] } },
-      banishedWith: { ...(state.banishedWith ?? {}), [sourceId]: pile },
-    };
-    const events: GameEvent[] = [{ type: "banished", playerId: owner, cardId: item.cardId }];
-    if (pile.length < 4) return { state: next, events };
-    for (const cardId of pile) {
-      const holder = Object.values(next.players).find((p) => p !== undefined && p.banished.includes(cardId));
-      if (holder === undefined) continue;
-      next = {
-        ...next,
-        players: {
-          ...next.players,
-          // Endless Riches — bound for the trash from Banishment, so it is banished instead (`intoTrash`).
-          // It never leaves Banishment, so no new `banished` event: nothing was banished that was not already.
-          [holder.id]: { ...holder, ...intoTrash(next, { ...holder, banished: holder.banished.filter((id) => id !== cardId) }, [cardId]) },
-        },
-      };
-    }
-    next = { ...next, banishedWith: { ...(next.banishedWith ?? {}), [sourceId]: [] } };
-    const channelled = channelRunes(next, controller, 4);
-    const drawn = drawCards(channelled.state, controller, 1);
-    return { state: drawn.state, events: [...events, ...channelled.events, ...drawn.events] };
   }
 
   if (item.banishOnLeave === true && reason !== "itsOwnExecution") {

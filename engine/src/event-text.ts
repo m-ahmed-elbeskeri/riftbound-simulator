@@ -157,6 +157,8 @@ export function renderEvent(
       return `${named(event.cardId)} takes ${event.amount} damage`;
     case "spellPlayed":
       return (`${event.playerId} plays ${named(event.cardId)} — it goes on the chain`);
+    case "spellCompleted":
+      return `${event.playerId} has played ${named(event.cardId)}`;
     case "spellResolved":
       return `${named(event.cardId)} resolves`;
     case "spellCountered":

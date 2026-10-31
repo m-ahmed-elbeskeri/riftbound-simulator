@@ -16,7 +16,7 @@ import { legalTargets } from "./decisions.js";
 import type { TargetFilter } from "./decisions.js";
 import type { GameEvent } from "./events.js";
 import type { Duration } from "./layers.js";
-import { legendExhausted, legendsIn, sameLocation } from "./state.js";
+import { legendExhausted, legendsIn, sameLocation, cardIsType } from "./state.js";
 import { spend } from "./cost.js";
 import { payNow } from "./pay-now.js";
 import type {
@@ -608,7 +608,7 @@ function replacementCovers(
     // a passive and a replacement share stay one list.
     case "friendlyGear": {
       if (controllerOf(state, source.cardId) !== controllerOf(state, dying.cardId)) return false;
-      if (state.cards[dying.cardId]?.type !== "gear") return false;
+      if (!cardIsType(state.cards[dying.cardId], "gear")) return false;
       if (scope.here === true) return sameLocation(source.location, dying.location);
       return true;
     }

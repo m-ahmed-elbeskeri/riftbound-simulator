@@ -924,14 +924,18 @@ function toMove(state: GameState, actions: Action[], next: GameState, events: Ga
       // countered. "[Sabotage]" against "[]" did not say which was which.
       // Bushwhack Trap gone (R107.3.b.2): the cards named go from the Facedown
       // Zone to the trash, which a bare "[name]" did not say.
-      const waiting = state.tasks.find((task) => task.kind === "resumeEffect" && task.answer === undefined);
-      if (prompt?.kind === "chooseFromRevealed" && waiting?.kind === "resumeEffect" && waiting.effect.op === "trimFacedown") {
+      const waitingTask = state.tasks.find((task) => task.kind === "resumeEffect" && task.answer === undefined);
+      // A spell's effect is a sequence ending in R420.4.a's completion: the
+      // question being asked is the first step of what is left.
+      let waiting = waitingTask?.kind === "resumeEffect" ? waitingTask.effect : undefined;
+      while (waiting?.op === "seq" && waiting.steps[0] !== undefined) waiting = waiting.steps[0];
+      if (prompt?.kind === "chooseFromRevealed" && waiting?.op === "trimFacedown") {
         return { actions, next, events, kind: "decide", label: `chooseFromRevealed trash from face down ${what}` };
       }
       // Gravity Field (R204.4.c): made to move a unit there, pay or let it stay. Say which unit and where.
-      if (prompt?.kind === "chooseOne" && waiting?.kind === "resumeEffect" && waiting.effect.op === "movePickedTo" && waiting.effect.picked !== undefined) {
-        const unit = name(state, waiting.effect.picked);
-        const there = name(state, waiting.effect.battlefieldId);
+      if (prompt?.kind === "chooseOne" && waiting?.op === "movePickedTo" && waiting.picked !== undefined) {
+        const unit = name(state, waiting.picked);
+        const there = name(state, waiting.battlefieldId);
         const paying = (a.targets ?? [])[0] === PAY_MOVE_TAX;
         return { actions, next, events, kind: "decide", label: paying ? `chooseOne pay to move ${unit} to ${there}` : `chooseOne don't pay (${unit} stays)` };
       }

@@ -250,6 +250,7 @@ function fireDelayed(progress: Progress, at: DelayedTiming, only?: PlayerId): Pr
         controller: entry.controller,
         sourceId: entry.sourceId,
         targets: entry.targets,
+        ...(entry.eventLocation === undefined ? {} : { eventLocation: entry.eventLocation }),
       }),
     );
     state = parked.state;
