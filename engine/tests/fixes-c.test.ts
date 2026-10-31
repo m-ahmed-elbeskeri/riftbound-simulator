@@ -201,3 +201,36 @@ describe("R369.3, R477.1.a: a stolen 'enter ready' is its taker's", () => {
   });
 });
 
+describe("R477.1.a: `detached` names the gear's current controller", () => {
+  const CLIP = spellDoing("clip", { op: "attachGear", gearIndex: 1, unitIndex: 0 }, [{ type: "unit" }, { type: "gear" }]);
+  const UNCLIP = spellDoing("unclip", { op: "detach", targetIndex: 0 }, [{ type: "gear" }]);
+  /** Akshan moves p2's blade to p1's base; p1 puts it on a unit of p1's. */
+  const armed = (): GameState => {
+    const state = makeState({
+      p1: { hand: ["ak", "clip", "unclip"], runePool: RICH },
+      p2: { hand: ["ak2"], runePool: RICH },
+      cards: [as(akshanMischievous, "ak"), as(akshanMischievous, "ak2"), as(doransBlade, "blade"), unit("pal"), CLIP, UNCLIP],
+      permanents: [{ cardId: "blade", controller: "p2" }, { cardId: "pal" }],
+      battlefields: ["bf-north"],
+    });
+    const taken = settle(take(state, { type: "playUnitFromHand", playerId: "p1", cardId: "ak", payOptional: true }), naming("blade")).state;
+    expect(controllerOf(taken, "blade")).toBe("p1");
+    const clipped = cast(taken, "clip", ["pal", "blade"]).state;
+    expect(clipped.permanents.blade?.attachedTo).toBe("pal");
+    return clipped;
+  };
+
+  it("the detach effect", () => {
+    const done = cast(armed(), "unclip", ["blade"]);
+    expect(done.events.find((e) => e.type === "detached")).toMatchObject({ playerId: "p1", cardId: "blade", fromCardId: "pal" });
+    // It is Akshan's taker's gear still, so it is already home.
+    expect(done.state.permanents.blade?.location).toEqual(P1_BASE);
+  });
+
+  it("Akshan taking a gear off a unit names who had it, not who first brought it", () => {
+    const done = settle(take(onTurn(armed(), "p2"), { type: "playUnitFromHand", playerId: "p2", cardId: "ak2", payOptional: true }), naming("blade"));
+    expect(done.events.find((e) => e.type === "detached")).toMatchObject({ playerId: "p1", cardId: "blade", fromCardId: "pal" });
+    expect(controllerOf(done.state, "blade")).toBe("p2");
+  });
+});
+
