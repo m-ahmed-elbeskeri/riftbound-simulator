@@ -3,8 +3,8 @@
 //! seed, the same `validateSpec` errors in the same order, the same `sideboarded`
 //! results. Also the pool order and the proper decks.
 
-use rb_core::Rng;
-use rb_sim::{random_deck, sideboarded, validate_spec, DeckSpec, Pool};
+use rb_core::{fnv64, Rng};
+use rb_sim::{crossover, deck_key, diff_decks, mutate, random_deck, sideboarded, validate_spec, DeckSpec, Pool};
 use serde_json::Value;
 
 fn strings(v: &Value) -> Vec<String> {
@@ -44,6 +44,73 @@ fn deck_oracle_agrees() {
     }
     println!("deck oracle: {randoms} random decks, {checks} verdicts, {swaps} sideboardings");
     assert!(randoms >= 98 && checks > 50 && swaps > 20);
+}
+
+fn spec_hash(spec: &DeckSpec) -> String {
+    fnv64(&serde_json::to_string(spec).unwrap())
+}
+
+/// `mutate` chains from a random deck of every Legend, `crossover`s of them, `deckKey`
+/// and `diffDecks`, against `tests/deck-ops.jsonl` (`sim-diff.ts deckops`).
+#[test]
+fn deck_operators_agree() {
+    let pool = Pool::standard();
+    let (mut mutations, mut crosses, mut kinds) = (0, 0, std::collections::BTreeMap::new());
+    for line in include_str!("deck-ops.jsonl").lines().filter(|l| !l.trim().is_empty()) {
+        let row: Value = serde_json::from_str(line).unwrap();
+        let seed = row["seed"].as_i64().unwrap();
+        let mut r = Rng::new(seed);
+        let mut first = random_deck(pool, &mut r, row["legend"].as_str());
+        if let Some(neeko) = row.get("neeko") {
+            let out = neeko["out"].as_str().unwrap();
+            let left = first.main[out] - 1;
+            if left > 0 {
+                first.main.insert(out.to_owned(), left);
+            } else {
+                first.main.shift_remove(out);
+            }
+            *first.main.entry(neeko["card"].as_str().unwrap().to_owned()).or_insert(0) += 1;
+        }
+        assert_eq!(spec_hash(&first), row["first"].as_str().unwrap(), "first deck, seed {seed}: {}", serde_json::to_string(&first).unwrap());
+        assert_eq!(deck_key(&first), row["firstKey"].as_str().unwrap(), "deckKey, seed {seed}");
+        let mut spec = first.clone();
+        for (k, step) in row["steps"].as_array().unwrap().iter().enumerate() {
+            let (next, mutation) = mutate(pool, &spec, &mut r);
+            assert_eq!(spec_hash(&next), step["h"].as_str().unwrap(), "mutate, seed {seed} step {k}: {} ({mutation:?})", serde_json::to_string(&next).unwrap());
+            assert_eq!(mutation.kind, step["mutation"]["kind"].as_str().unwrap(), "mutation kind, seed {seed} step {k}");
+            assert_eq!(mutation.detail, step["mutation"]["detail"].as_str().unwrap(), "mutation detail, seed {seed} step {k}");
+            assert_eq!(fnv64(&deck_key(&next)), step["key"].as_str().unwrap(), "deckKey, seed {seed} step {k}: {}", deck_key(&next));
+            assert_eq!(diff_decks(pool, &spec, &next), step["diff"].as_str().unwrap(), "diffDecks, seed {seed} step {k}");
+            assert_eq!(validate_spec(pool, &next), strings(&step["errors"]), "validateSpec, seed {seed} step {k}");
+            *kinds.entry(mutation.kind).or_insert(0) += 1;
+            mutations += 1;
+            spec = next;
+        }
+        let child = crossover(pool, &first, &spec, &mut r);
+        assert_eq!(spec_hash(&child), row["child"].as_str().unwrap(), "crossover, seed {seed}: {}", serde_json::to_string(&child).unwrap());
+        assert_eq!(fnv64(&deck_key(&child)), row["childKey"].as_str().unwrap(), "deckKey of a child, seed {seed}");
+        assert_eq!(diff_decks(pool, &first, &child), row["childDiff"].as_str().unwrap(), "diffDecks of a child, seed {seed}");
+        assert_eq!(validate_spec(pool, &child), strings(&row["childErrors"]), "validateSpec of a child, seed {seed}");
+        crosses += 1;
+        if let Some(legend) = row.get("otherLegend").and_then(Value::as_str) {
+            // Parents of different Legends: the child is one of them, unchanged.
+            let other = random_deck(pool, &mut r, Some(legend));
+            assert_eq!(spec_hash(&other), row["other"].as_str().unwrap(), "other deck, seed {seed}");
+            let foreign = crossover(pool, &child, &other, &mut r);
+            assert_eq!(spec_hash(&foreign), row["foreign"].as_str().unwrap(), "crossover across Legends, seed {seed}");
+            assert_eq!(fnv64(&deck_key(&foreign)), row["foreignKey"].as_str().unwrap(), "deckKey across Legends, seed {seed}");
+        }
+    }
+    println!("deck operators: {mutations} mutations {kinds:?}, {crosses} crossovers");
+    assert!(kinds.len() == 4 && crosses >= 78, "every kind of mutation is exercised: {kinds:?}");
+}
+
+/// `deckKey` sorts ids with `localeCompare`, which is byte order only for this alphabet.
+#[test]
+fn deck_ids_sort_as_bytes_under_locale_compare() {
+    for c in Pool::standard().cards() {
+        assert!(c.id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'), "{}", c.id);
+    }
 }
 
 #[test]

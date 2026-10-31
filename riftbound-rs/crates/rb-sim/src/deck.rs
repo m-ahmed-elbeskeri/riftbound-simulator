@@ -1,6 +1,6 @@
 //! `sim/deck.ts`: a deck as plain JSON by card id, one seat's copy of it,
-//! deck legality, sideboarding and the random deck. `mutate`, `crossover` and
-//! `deckKey` (the deck search, plan C) are not ported yet.
+//! deck legality, sideboarding, the random deck, and the deck search's operators
+//! (`mutate`, `crossover`, `deckKey`, `diffDecks`, plan C1).
 //!
 //! Key order is semantic: `main` and `runes` decide the shuffle
 //! (port/DETERMINISM.md section 5), so they are insertion-ordered maps, and a
@@ -438,4 +438,151 @@ pub fn random_deck(pool: &Pool, r: &mut Rng, legend_id: Option<&str>) -> DeckSpe
     // Neeko, Blending In in the list: choose its legends (R103.1, 2026-10-09).
     sync_extra_legends(pool, &mut spec, r);
     spec
+}
+
+/// `Mutation`: what changed, so a log can say why a lineage improved ("-1 Gust +1 Defy").
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Mutation {
+    pub kind: String,
+    pub detail: String,
+}
+
+/// One small legal edit (`mutate`). Returns the copy and what changed.
+pub fn mutate(pool: &Pool, parent: &DeckSpec, r: &mut Rng) -> (DeckSpec, Mutation) {
+    let (mut spec, mutation) = mutate_once(pool, parent, r);
+    // A swap that brings Neeko in chooses its legends; one that takes the last
+    // copy out drops them (R103.1, 2026-10-09).
+    sync_extra_legends(pool, &mut spec, r);
+    (spec, mutation)
+}
+
+fn mutate_once(pool: &Pool, parent: &DeckSpec, r: &mut Rng) -> (DeckSpec, Mutation) {
+    let mut spec = parent.clone();
+    let legend = pool.card(&spec.legend);
+    let roll = r.next_f64();
+    let done = |kind: &str, detail: String| Mutation { kind: kind.to_owned(), detail };
+
+    if roll < 0.72 {
+        let times = 1 + (r.next_f64() * r.next_f64() * 3.0).floor() as usize;
+        let mut changes = Vec::new();
+        for _ in 0..times {
+            let removable: Vec<String> = spec.main.iter().filter(|(id, &n)| **id != spec.champion || n > 1).map(|(id, _)| id.clone()).collect();
+            let out = pick(&removable, r).clone();
+            remove(&mut spec, &out);
+            let eligible = pool.eligible_main(legend);
+            let options: Vec<&&CardInstance> = eligible.iter().filter(|c| c.id != out.as_str() && can_add(pool, &spec, c)).collect();
+            if options.is_empty() {
+                add(&mut spec, &out);
+                continue;
+            }
+            let in_card = **pick(&options, r);
+            add(&mut spec, &in_card.id);
+            changes.push(format!("-{} +{}", pool.card(&out).name, in_card.name));
+        }
+        return (spec, done("swap", changes.join("; ")));
+    }
+    let identity = identity_of(legend);
+    if roll < 0.84 && identity.len() == 2 {
+        let a = rb_engine::state::domain_key(&identity[0]);
+        let b = rb_engine::state::domain_key(&identity[1]);
+        let delta = if r.next_f64() < 0.5 { 1 } else { -1 };
+        let na = (RUNES - 2).min(2.max(spec.runes.get(a).copied().unwrap_or(0) + delta));
+        let mut runes = IndexMap::new();
+        runes.insert(a.to_owned(), na);
+        runes.insert(b.to_owned(), RUNES - na);
+        spec.runes = runes;
+        return (spec, done("runes", format!("{a} {na} / {b} {}", RUNES - na)));
+    }
+    if roll < 0.94 {
+        let battlefields = pool.battlefields();
+        let unused: Vec<&&CardInstance> = battlefields.iter().filter(|b| !spec.battlefields.iter().any(|id| b.id == id.as_str())).collect();
+        let slot = r.below(3);
+        let before = pool.card(&spec.battlefields[slot]).name;
+        let after = **pick(&unused, r);
+        spec.battlefields[slot] = after.id.to_string();
+        return (spec, done("battlefield", format!("-{before} +{}", after.name)));
+    }
+    let eligible = pool.eligible_champions(legend);
+    let champions: Vec<&&CardInstance> = eligible.iter().filter(|c| c.id != spec.champion.as_str()).collect();
+    if !champions.is_empty() {
+        let next = **pick(&champions, r);
+        spec.champion = next.id.to_string();
+        if spec.main.get(next.id.as_str()).copied().unwrap_or(0) == 0 {
+            let others: Vec<String> = spec.main.keys().filter(|id| id.as_str() != next.id.as_str()).cloned().collect();
+            let out = pick(&others, r).clone();
+            remove(&mut spec, &out);
+            add(&mut spec, &next.id);
+        }
+        return (spec, done("champion", format!("champion -> {}", next.name)));
+    }
+    mutate_once(pool, parent, r)
+}
+
+/// `crossover`: uniform crossover of two same-Legend parents, repaired to 40.
+pub fn crossover(pool: &Pool, a: &DeckSpec, b: &DeckSpec, r: &mut Rng) -> DeckSpec {
+    let mut child = if r.next_f64() < 0.5 { a.clone() } else { b.clone() };
+    if a.legend != b.legend {
+        return child;
+    }
+    child.main = IndexMap::new();
+    child.main.insert(child.champion.clone(), 1);
+    let ids: IndexSet<&String> = a.main.keys().chain(b.main.keys()).collect();
+    let ids: Vec<&String> = ids.into_iter().collect();
+    for id in shuffle(&ids, r) {
+        let n = if r.next_f64() < 0.5 { a.main.get(id).copied().unwrap_or(0) } else { b.main.get(id).copied().unwrap_or(0) };
+        let mut i = 0;
+        while i < n && main_count(&child) < MAIN_SIZE {
+            if can_add(pool, &child, pool.card(id)) {
+                add(&mut child, id);
+            }
+            i += 1;
+        }
+    }
+    fill(pool, &mut child, r);
+    sync_extra_legends(pool, &mut child, r);
+    child
+}
+
+/// JavaScript's default sort: by UTF-16 code unit.
+fn js_cmp(a: &str, b: &str) -> std::cmp::Ordering {
+    a.encode_utf16().cmp(b.encode_utf16())
+}
+
+/// `deckKey`: a stable fingerprint, so identical decks found twice are recognised.
+/// Ids sort with `localeCompare`, which for the alphabet ids use (lower-case letters,
+/// digits, hyphens) is byte order; `tests/deck.rs` checks every id is in it.
+pub fn deck_key(spec: &DeckSpec) -> String {
+    let mut main: Vec<(&String, i64)> = spec.main.iter().filter(|(_, &n)| n > 0).map(|(id, &n)| (id, n)).collect();
+    main.sort_by(|x, y| x.0.cmp(y.0));
+    let main: Vec<String> = main.iter().map(|(id, n)| format!("{id}x{n}")).collect();
+    // `Object.entries(...).sort()` compares each pair as the text "key,count".
+    let mut runes: Vec<(String, String)> = spec.runes.iter().map(|(d, n)| (format!("{d},{n}"), format!("{d}{n}"))).collect();
+    runes.sort_by(|x, y| js_cmp(&x.0, &y.0));
+    let runes: Vec<String> = runes.into_iter().map(|(_, text)| text).collect();
+    let mut battlefields = spec.battlefields.clone();
+    battlefields.sort_by(|x, y| js_cmp(x, y));
+    // Neeko's chosen legends make a different list; a list without them keeps its old key.
+    let extra = match spec.extra_legends.as_ref().filter(|e| !e.is_empty()) {
+        Some(extra) => {
+            let mut sorted = extra.clone();
+            sorted.sort_by(|x, y| js_cmp(x, y));
+            format!("|legends:{}", sorted.join(","))
+        }
+        None => String::new(),
+    };
+    format!("{}|{}|{}|{}|{}{extra}", spec.legend, spec.champion, battlefields.join(","), runes.join(""), main.join(","))
+}
+
+/// `diffDecks`: the card-by-card difference between two lists, e.g. "+2 Defy, -1 Gust".
+pub fn diff_decks(pool: &Pool, from: &DeckSpec, to: &DeckSpec) -> String {
+    let ids: IndexSet<&String> = from.main.keys().chain(to.main.keys()).collect();
+    let mut parts = Vec::new();
+    for id in ids {
+        let d = to.main.get(id).copied().unwrap_or(0) - from.main.get(id).copied().unwrap_or(0);
+        if d != 0 {
+            parts.push(format!("{}{d} {}", if d > 0 { "+" } else { "" }, pool.card(id).name));
+        }
+    }
+    parts.sort_by(|x, y| js_cmp(x, y));
+    parts.join(", ")
 }
