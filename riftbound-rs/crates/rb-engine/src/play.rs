@@ -157,11 +157,12 @@ pub(crate) fn granted_permissions(state: &GameState, player_id: &PlayerId, card_
 }
 
 /// The permissions friendly permanents print `forFriendlyUnits`, in board order.
+/// R477.1.a — the permanent's current controller: a stolen Miss Fortune helps her taker.
 fn friendly_unit_permissions(state: &GameState, player_id: &PlayerId) -> Vec<PlayPermission> {
     state
         .permanents
         .values()
-        .filter(|permanent| permanent.controller == *player_id)
+        .filter(|permanent| controller_of(state, &permanent.card_id) == *player_id)
         .flat_map(|permanent| {
             printed_abilities(state, &permanent.card_id).iter().filter_map(|ability| match ability {
                 Ability::PlayPermission { permission, for_friendly_units: Some(True) } => Some(permission.clone()),

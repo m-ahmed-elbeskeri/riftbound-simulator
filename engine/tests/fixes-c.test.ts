@@ -1,0 +1,165 @@
+import { describe, expect, it } from "vitest";
+import { applyAction } from "../src/actions.js";
+import type { Action } from "../src/actions.js";
+import type { Effect } from "../src/abilities.js";
+import { activated, dealDamage, draw, kill } from "../src/builders.js";
+import type { TargetFilter } from "../src/decisions.js";
+import type { GameEvent } from "../src/events.js";
+import { controllerOf } from "../src/layers.js";
+import { legalActions } from "../src/legal.js";
+import { permissionSurcharge, validPlayLocations } from "../src/play.js";
+import type { CardId, CardInstance, GameState, Location, PlayerId } from "../src/state.js";
+import { seatOf } from "../src/state.js";
+import { akshanMischievous, doransBlade } from "../src/decks/body-sfd.js";
+import { arachnoidHorror } from "../src/decks/body-unl.js";
+import { missFortuneBuccaneer, possession } from "../src/decks/chaos-ogn.js";
+import { magmaWurm } from "../src/decks/fury-ogn.js";
+import { hostileTakeover } from "../src/decks/multi.js";
+import { dragonRoost } from "../src/decks/neutral.js";
+import { makeState, pool, unit } from "./fixtures.js";
+
+/**
+ * The rest of the stored-controller family (port/MISMATCHES.md, "fixes-a: more
+ * stored-controller reads"). A take-control effect adds a `setController`
+ * modifier and never writes `permanent.controller` (R477.1.a). Each block plays
+ * its board through `applyAction`, so the golden export (port/GOLDEN.md)
+ * carries it to the Rust port.
+ */
+
+const NORTH: Location = { kind: "battlefield", id: "bf-north" };
+const P1_BASE: Location = { kind: "base", player: "p1" };
+const P2_BASE: Location = { kind: "base", player: "p2" };
+const P3_BASE: Location = { kind: "base", player: "p3" };
+const RICH = pool({ energy: 40, power: { fury: 9, calm: 9, mind: 9, body: 9, chaos: 9, order: 9 }, universalPower: 9 });
+
+function take(state: GameState, action: Action): { state: GameState; events: GameEvent[] } {
+  const result = applyAction(state, action);
+  if (!result.ok) throw new Error(`refused ${action.type}: ${result.reason}`);
+  return { state: result.state, events: result.events };
+}
+
+/** Plays out answers, priority and focus, `prefer` picking an answer where wanted. */
+function settle(
+  from: { state: GameState; events: GameEvent[] },
+  prefer: (options: Action[], state: GameState) => Action | undefined = () => undefined,
+): { state: GameState; events: GameEvent[] } {
+  let state = from.state;
+  const events = [...from.events];
+  for (let guard = 0; guard < 80; guard += 1) {
+    let next: Action | undefined;
+    if (state.pending !== null) {
+      const options = legalActions(state, state.pending.player).filter((a) => a.type === "decide");
+      next = prefer(options, state) ?? options[0];
+    } else if (state.chain.length > 0 && state.priority !== null) {
+      next = { type: "passPriority", playerId: state.priority };
+    } else if (state.showdown !== null) {
+      next = { type: "passFocus", playerId: state.showdown.focus };
+    }
+    if (next === undefined) break;
+    const step = take(state, next);
+    state = step.state;
+    events.push(...step.events);
+  }
+  return { state, events };
+}
+
+const naming = (id: CardId) => (options: Action[]) =>
+  options.find((a) => a.type === "decide" && a.targets?.includes(id));
+
+const as = (card: CardInstance, id: string): CardInstance => ({ ...card, id });
+const spellDoing = (id: string, effect: Effect, filters: TargetFilter[] = [{ type: "unit" }]): CardInstance => ({
+  ...unit(id, { type: "spell" }),
+  abilities: [{ ...activated([], effect), ...(filters.length > 0 ? { targeting: { filters } } : {}) }],
+});
+
+const cast = (state: GameState, cardId: string, targets: CardId[] = [], playerId: PlayerId = "p1") =>
+  settle(take(state, { type: "playSpell", playerId, cardId, targets }));
+const onTurn = (state: GameState, player: PlayerId): GameState => ({
+  ...state,
+  turn: { player, phase: "main", number: state.turn.number + 1 },
+});
+const playUnit = (state: GameState, playerId: PlayerId, cardId: CardId, destination?: Location) =>
+  settle(take(state, { type: "playUnitFromHand", playerId, cardId, ...(destination === undefined ? {} : { destination }) }));
+const refused = (state: GameState, action: Action) => applyAction(state, action).ok === false;
+
+const POSSESSION = as(possession, "pos");
+const NOOP = spellDoing("noop", draw(0), []);
+
+describe("R355.2.b, R477.1.a: a stolen permanent's play permission is its taker's", () => {
+  const SOUTH: Location = { kind: "battlefield", id: "bf-south" };
+  const board = (granter: CardInstance, north: PlayerId | null = "p2") =>
+    makeState({
+      p1: { hand: ["pos", "mine"], runePool: RICH },
+      p2: { hand: ["theirs"], runePool: RICH },
+      cards: [POSSESSION, granter, unit("mine"), unit("theirs"), unit("guard")],
+      permanents: [
+        { cardId: granter.id, controller: "p2", location: NORTH },
+        { cardId: "guard", controller: "p2", location: NORTH },
+      ],
+      battlefields: [["bf-north", north as PlayerId], "bf-south"],
+    });
+
+  it("a stolen Miss Fortune, Buccaneer: the taker's units may go to an open battlefield, her previous controller's may not", () => {
+    const state = board(as(missFortuneBuccaneer, "mf"));
+    expect(validPlayLocations(state, "p2", "theirs")).toContainEqual(SOUTH);
+    expect(validPlayLocations(state, "p1", "mine")).not.toContainEqual(SOUTH);
+
+    const taken = settle(take(state, { type: "playSpell", playerId: "p1", cardId: "pos", targets: ["mf"] })).state;
+    expect(controllerOf(taken, "mf")).toBe("p1");
+    expect(validPlayLocations(taken, "p1", "mine")).toContainEqual(SOUTH);
+    expect(validPlayLocations(taken, "p2", "theirs")).not.toContainEqual(SOUTH);
+
+    const played = playUnit(taken, "p1", "mine", SOUTH).state;
+    expect(played.permanents.mine?.location).toEqual(SOUTH);
+    const open = { ...onTurn(taken, "p2") };
+    expect(refused(open, { type: "playUnitFromHand", playerId: "p2", cardId: "theirs", destination: SOUTH })).toBe(true);
+  });
+
+  it("a stolen Arachnoid Horror: 'enemyAlone' answers to the taker", () => {
+    const horror = as(arachnoidHorror, "horror");
+    const state = makeState({
+      p1: { hand: ["pos", "mine"], runePool: RICH },
+      p2: { hand: ["theirs"], runePool: RICH },
+      cards: [POSSESSION, horror, unit("mine"), unit("theirs"), unit("guard"), unit("alone1"), unit("alone2")],
+      permanents: [
+        { cardId: "horror", controller: "p2", location: NORTH },
+        { cardId: "guard", controller: "p2", location: NORTH },
+        { cardId: "alone1", controller: "p2", location: SOUTH },
+        { cardId: "alone2", controller: "p1", location: { kind: "battlefield", id: "bf-east" } },
+      ],
+      battlefields: [["bf-north", "p2"], ["bf-south", "p2"], ["bf-east", "p1"]],
+    });
+    const taken = settle(take(state, { type: "playSpell", playerId: "p1", cardId: "pos", targets: ["horror"] })).state;
+    expect(validPlayLocations(taken, "p1", "mine")).toContainEqual(SOUTH);
+    expect(validPlayLocations(taken, "p2", "theirs")).not.toContainEqual({ kind: "battlefield", id: "bf-east" });
+  });
+
+  it("Dragon Roost's surcharge is waived by the taker's permission, not by her previous controller's (R356.2)", () => {
+    const roost = as(dragonRoost, "bf-south");
+    const drake = unit("drake", { tags: ["Dragon"] });
+    const drake2 = unit("drake2", { tags: ["Dragon"] });
+    const state = makeState({
+      p1: { hand: ["pos", "drake"], runePool: pool({ energy: 40, power: { chaos: 9 } }) },
+      p2: { hand: ["drake2"], runePool: pool({ energy: 40 }) },
+      cards: [POSSESSION, as(missFortuneBuccaneer, "mf"), unit("guard"), drake, drake2, roost],
+      permanents: [
+        { cardId: "mf", controller: "p2", location: NORTH },
+        { cardId: "guard", controller: "p2", location: NORTH },
+      ],
+      battlefields: [["bf-north", "p2"], "bf-south"],
+    });
+    expect(permissionSurcharge(state, "p2", "drake2", SOUTH)).toBeUndefined();
+
+    const taken = settle(take(state, { type: "playSpell", playerId: "p1", cardId: "pos", targets: ["mf"] })).state;
+    expect(permissionSurcharge(taken, "p1", "drake", SOUTH)).toBeUndefined();
+    expect(permissionSurcharge(taken, "p2", "drake2", SOUTH)).toEqual({ energy: 0, power: {}, anyPower: 2 });
+
+    const dry: GameState = {
+      ...taken,
+      players: { ...taken.players, p1: { ...seatOf(taken, "p1"), runePool: pool({ energy: 40 }) } },
+    };
+    expect(playUnit(dry, "p1", "drake", SOUTH).state.permanents.drake?.location).toEqual(SOUTH);
+    expect(refused(onTurn(taken, "p2"), { type: "playUnitFromHand", playerId: "p2", cardId: "drake2", destination: SOUTH })).toBe(true);
+  });
+});
+
