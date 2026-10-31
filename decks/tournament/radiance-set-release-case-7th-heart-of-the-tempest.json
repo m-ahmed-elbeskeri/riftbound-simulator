@@ -1,0 +1,54 @@
+{
+  "name": "Radiance Set Release Case Tournament, Runes & Rift 7th (runesandrift.com, Zombro)",
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "ride-the-wind": 3,
+    "traveling-merchant": 3,
+    "rhasa-the-sunderer": 3,
+    "seal-of-discord": 3,
+    "lightning-rush": 3,
+    "trifarian-captain": 3,
+    "gust": 2,
+    "switcheroo": 2,
+    "last-rites": 2,
+    "star-crossed": 2,
+    "tail-cloaked-matriarch": 2,
+    "rebuke": 1,
+    "tideturner": 1,
+    "flash": 1,
+    "hard-bargain": 1,
+    "tornado-warrior": 1,
+    "an-offer-you-cant-refuse": 1,
+    "bedeviling-stranger": 1,
+    "nocturne-horrifying": 3,
+    "fizz-trickster": 1
+  },
+  "battlefields": [
+    "the-candlelit-sanctum",
+    "zaun-warrens",
+    "minefield"
+  ],
+  "runes": {
+    "chaos": 9,
+    "order": 3
+  },
+  "sideboard": {
+    "up-from-the-deep": 2,
+    "ravenbloom-prefect": 2,
+    "decree-of-unity": 2,
+    "rebuke": 1,
+    "hard-bargain": 1,
+    "fizz-trickster": 1,
+    "an-offer-you-cant-refuse": 1
+  },
+  "source": "https://runesandrift.com/radiance-set-release-tournament-top-8-decklists/",
+  "event": "Radiance Set Release Case Tournament, Runes & Rift",
+  "date": "2026-10-25",
+  "players": 105,
+  "placing": "7th",
+  "player": "Zombro",
+  "tier": 1,
+  "field": true
+}

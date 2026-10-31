@@ -1,0 +1,55 @@
+{
+  "name": "One False Move (Devin's Tempo Jinx) (piltoverarchive.com, deuceishiphop)",
+  "legend": "loose-cannon",
+  "champion": "jinx-rebel",
+  "main": {
+    "jinx-rebel": 1,
+    "seal-of-rage": 2,
+    "cleave": 2,
+    "gust": 2,
+    "overzealous-fan": 2,
+    "punching-poro": 3,
+    "tideturner": 1,
+    "traveling-merchant": 3,
+    "unlicensed-armory": 1,
+    "long-sword": 2,
+    "falling-star": 2,
+    "rebuke": 1,
+    "bilgewater-tracker": 2,
+    "reckless-innovator": 3,
+    "lost-to-the-sands": 1,
+    "perfect-execution": 1,
+    "rengar-pouncing": 1,
+    "star-crossed": 2,
+    "vex-apathetic": 2,
+    "super-mega-death-rocket": 3,
+    "ekko-revolutionary": 2,
+    "dunebreaker": 1
+  },
+  "battlefields": [
+    "zaun-warrens",
+    "rockfall-path",
+    "ruined-monastery"
+  ],
+  "runes": {
+    "fury": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "decree-of-rage": 2,
+    "abandon": 1,
+    "an-offer-you-cant-refuse": 1,
+    "hard-bargain": 1,
+    "rebuke": 1,
+    "ravenbloom-prefect": 2,
+    "jinx-demolitionist": 1,
+    "thermo-beam": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/653feb68-93c1-4949-84ee-f1bd72b69753",
+  "event": "Piltover Archive, most viewed list with Radiance cards",
+  "date": "2026-10-31",
+  "placing": "41.2k views",
+  "player": "deuceishiphop",
+  "tier": 2,
+  "field": false
+}

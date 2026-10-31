@@ -1,0 +1,48 @@
+{
+  "name": "杰斯 (riftdecks.com, 阿达)",
+  "legend": "defender-of-tomorrow",
+  "champion": "jayce-brilliant-inventor",
+  "main": {
+    "jayce-brilliant-inventor": 1,
+    "elder-dragon": 3,
+    "garbage-grabber": 2,
+    "platewyrm-egg": 3,
+    "gutter-palace": 2,
+    "dazzling-aurora": 3,
+    "bellows-breath": 3,
+    "flurry-of-blades": 3,
+    "sabotage": 2,
+    "dredge-up": 3,
+    "mobilize": 3,
+    "temporal-breach": 1,
+    "catalyst-of-aeons": 3,
+    "deadly-flourish": 2,
+    "rocket-barrage": 1,
+    "promising-future": 2,
+    "clairvoyance": 3
+  },
+  "battlefields": [
+    "dragon-roost",
+    "forgotten-monument",
+    "sigil-of-the-storm"
+  ],
+  "runes": {
+    "body": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "disposal-order": 2,
+    "turn-to-dust": 2,
+    "rocket-barrage": 2,
+    "sprite-burst": 2
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-jie-si-336776",
+  "event": "Riftbound Radiance Practice Tournament, 沈阳新蜂卡牌",
+  "date": "2026-10-24",
+  "players": 12,
+  "placing": "Top4",
+  "player": "阿达",
+  "tier": 1,
+  "field": false
+}

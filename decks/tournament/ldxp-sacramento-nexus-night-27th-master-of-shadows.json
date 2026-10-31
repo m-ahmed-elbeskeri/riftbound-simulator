@@ -1,0 +1,60 @@
+{
+  "name": "Nexus Night Constructed, LDXP Sacramento 27th (riftdecks.com, ryan ochart)",
+  "legend": "master-of-shadows",
+  "champion": "zed-from-the-shadows",
+  "main": {
+    "zed-from-the-shadows": 1,
+    "evelynn": 1,
+    "shadow-order-disciple": 3,
+    "tideturner": 1,
+    "traveling-merchant": 3,
+    "fizz-trickster": 1,
+    "pyke-returned": 1,
+    "khazix": 1,
+    "noxus-hopeful": 3,
+    "vex-apathetic": 2,
+    "brynhir-thundersong": 1,
+    "ferrous-forerunner": 2,
+    "rhasa-the-sunderer": 3,
+    "blighted-battleaxe": 1,
+    "blood-rush": 1,
+    "cleave": 2,
+    "gust": 1,
+    "brittle-steel": 1,
+    "death-mark": 3,
+    "falling-star": 1,
+    "flash": 1,
+    "switcheroo": 2,
+    "perfect-execution": 1,
+    "star-crossed": 1,
+    "up-from-the-deep": 2
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "minefield",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "chaos": 7,
+    "fury": 5
+  },
+  "sideboard": {
+    "gust": 1,
+    "against-the-odds": 1,
+    "hard-bargain": 1,
+    "rebuke": 1,
+    "perfect-execution": 1,
+    "kaisa": 2,
+    "khazix": 1,
+    "thermo-beam": 1,
+    "illaoi-prophet-of-the-great-kraken": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-zed-master-of-shadows-336860",
+  "event": "Nexus Night Constructed, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 64,
+  "placing": "27th",
+  "player": "ryan ochart",
+  "tier": 1,
+  "field": false
+}

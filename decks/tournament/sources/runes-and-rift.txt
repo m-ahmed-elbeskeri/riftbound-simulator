@@ -1,0 +1,175 @@
+# Read from the pages' deck tables (card codes), 2026-10-31.
+# Runes & Rift prints a card's code beside each entry, so these lists are by code.
+
+event: Riftbound Showdown 25k, LDXP Sacramento
+slug: ldxp-sacramento-showdown
+date: 2026-10-24
+players: 755
+source: https://runesandrift.com/riftbound-showdown-sacramento-top-8-decklists/
+checks: https://riftdecks.com/riftbound-tournaments/riftbound-showdown-25k-ldxp-sacramento-final-standings-tournament-decks-18559
+
+list: 1st | Nam Dang
+L: 1 RAD-149
+C: Riven, Broken Blade
+R: 5 Calm Rune, 7 Chaos Rune
+B: 1 SFD-207, 1 RAD-165, 1 UNL-215
+M: 1 RAD-043, 3 VEN-044, 2 RAD-032, 2 RAD-107, 3 RAD-150, 2 OGN-067, 3 OGN-045, 3 OGN-058, 2 OGN-169, 1 SFD-045, 1 OGN-172, 2 RAD-105, 3 UNL-053, 1 UNL-128, 3 SFD-048, 2 SFD-145, 3 OGN-199, 3 OGN-077
+S: 2 RAD-101, 1 UNL-147, 2 VEN-040, 1 RAD-041, 1 SFD-045, 1 OGN-172, 1 UNL-128, 1 VEN-037
+
+list: 2nd | Calvin Jin
+L: 1 OGN-265
+C: Viktor, Leader
+R: 5 Mind Rune, 7 Order Rune
+B: 1 UNL-210, 1 SFD-215, 1 SFD-216
+M: 1 OGN-246, 1 SFD-161, 3 SFD-080, 1 SFD-162, 3 UNL-153, 3 RAD-116, 3 OGN-209, 1 OGN-220, 3 OGN-213, 3 OGN-221, 1 VEN-135, 1 OGN-224, 3 UNL-165, 3 UNL-069, 3 UNL-078, 3 OGN-095, 1 OGN-116, 3 SFD-070
+S: 3 VEN-061, 1 VEN-131, 3 SFD-074, 1 UNL-164, 2 OGN-224
+
+list: 3rd | Alex Gorica
+L: 1 VEN-139
+C: Akali, Deadly Weapon
+R: 5 Calm Rune, 7 Fury Rune
+B: 1 SFD-209, 1 OGN-287, 1 OGN-296
+M: 1 VEN-021, 3 VEN-044, 2 UNL-042, 2 OGN-067, 1 OGN-057, 3 OGN-045, 3 OGN-058, 3 OGN-029, 3 OGN-039, 3 SFD-022, 1 UNL-003, 3 VEN-028, 1 SFD-045, 1 OGN-012, 3 VEN-140, 3 SFD-048, 1 VEN-037, 3 OGN-077
+S: 1 VEN-038, 1 VEN-040, 2 VEN-015, 1 SFD-021, 2 SFD-057, 1 SFD-045, 1 OGN-022, 1 VEN-037
+
+list: 4th | Bo Su
+L: 1 RAD-149
+C: Riven, Broken Blade
+R: 5 Calm Rune, 7 Chaos Rune
+B: 1 SFD-207, 1 RAD-163, 1 UNL-215
+M: 1 RAD-043, 3 VEN-044, 1 UNL-147, 3 RAD-107, 3 RAD-150, 2 OGN-067, 3 OGN-045, 3 OGN-058, 2 UNL-141, 2 OGN-169, 1 RAD-028, 2 OGN-172, 3 RAD-105, 2 UNL-128, 3 SFD-048, 3 OGN-199, 3 OGN-077
+S: 1 VEN-038, 2 RAD-101, 1 UNL-147, 2 VEN-040, 1 RAD-041, 1 VEN-037, 1 VEN-100, 1 UNL-150
+
+list: 5th | Capt.Dewgong
+L: 1 RAD-149
+C: Riven, Broken Blade
+R: 5 Calm Rune, 7 Chaos Rune
+B: 1 SFD-207, 1 RAD-163, 1 UNL-215
+M: 1 RAD-043, 3 VEN-044, 1 UNL-147, 3 RAD-107, 3 RAD-150, 1 OGN-043, 3 OGN-045, 3 OGN-058, 1 OGN-169, 1 SFD-045, 1 OGN-172, 2 RAD-105, 1 OGN-173, 2 UNL-053, 1 UNL-128, 3 SFD-048, 2 SFD-145, 2 OGN-199, 1 VEN-031, 1 UNL-150, 1 UNL-060, 3 OGN-077
+S: 1 VEN-038, 2 RAD-101, 1 VEN-040, 1 OGN-169, 1 RAD-041, 1 SFD-045, 1 UNL-128, 1 VEN-037, 1 UNL-150
+
+list: 6th | Dylan Sumner
+L: 1 VEN-155
+C: Kennen, Storm of Shuriken
+R: 9 Chaos Rune, 3 Order Rune
+B: 1 SFD-212, 1 RAD-166, 1 OGN-298
+M: 1 VEN-113, 1 RAD-101, 1 UNL-153, 1 SFD-139, 1 SFD-140, 1 OGS-011, 2 OGN-169, 1 SFD-136, 2 SFD-150, 3 VEN-156, 3 OGN-194, 3 RAD-105, 3 OGN-195, 3 OGN-173, 3 OGN-204, 1 VEN-095, 1 UNL-128, 2 SFD-145, 1 OGN-199, 3 OGN-185, 3 RAD-129
+S: 1 UNL-131, 1 RAD-101, 2 VEN-131, 1 SFD-140, 1 OGN-221, 1 VEN-102, 1 OGN-172, 1 UNL-128, 1 VEN-104
+
+list: 7th | Arnon
+L: 1 RAD-149
+C: Riven, Broken Blade
+R: 5 Calm Rune, 7 Chaos Rune
+B: 1 SFD-207, 1 RAD-165, 1 UNL-215
+M: 1 RAD-043, 3 VEN-044, 2 RAD-032, 2 RAD-107, 3 RAD-150, 2 OGN-067, 3 OGN-045, 3 OGN-058, 2 OGN-169, 1 SFD-045, 1 OGN-172, 2 RAD-105, 3 UNL-053, 1 UNL-128, 3 SFD-048, 2 SFD-145, 3 OGN-199, 3 OGN-077
+S: 2 RAD-101, 1 UNL-147, 2 VEN-040, 1 RAD-041, 1 SFD-045, 1 OGN-172, 1 UNL-128, 1 VEN-037
+
+list: 8th | Daniel Vu
+L: 1 UNL-183
+C: Rengar, Trophy Hunter
+R: 8 Body Rune, 4 Fury Rune
+B: 1 SFD-207, 1 SFD-217, 1 UNL-215
+M: 1 UNL-120, 2 RAD-081, 1 SFD-021, 2 OGN-132, 2 UNL-021, 3 UNL-002, 3 UNL-112, 3 OGN-039, 3 UNL-097, 2 UNL-114, 3 OGN-012, 3 OGN-136, 3 SFD-097, 2 UNL-028, 2 VEN-083, 2 OGN-156, 3 UNL-184
+S: 1 RAD-003, 1 VEN-003, 1 OGN-026, 1 VEN-085, 1 SFD-021, 1 RAD-085, 1 RAD-013, 1 VEN-080, 1 VEN-083, 1 OGN-156
+
+event: Radiance Set Release Case Tournament, Runes & Rift
+slug: radiance-set-release-case
+date: 2026-10-25
+players: 105
+source: https://runesandrift.com/radiance-set-release-tournament-top-8-decklists/
+checks: https://riftdecks.com/riftbound-tournaments/radiance-set-release-tournament-1-case-tournament-decks-18573
+
+list: 1st | Lks10
+L: 1 UNL-189
+C: Lillia, Fae Fawn
+R: 7 Calm Rune, 5 Mind Rune
+B: 1 SFD-217, 1 UNL-205, 1 UNL-209
+M: 1 UNL-082, 3 OGN-043, 3 OGN-045, 3 OGN-058, 3 OGN-060, 3 OGN-095, 3 OGN-103, 3 UNL-069, 3 UNL-078, 3 UNL-083, 2 OGN-046, 2 SFD-042, 2 RAD-032, 1 OGN-092, 1 OGN-093, 1 OGN-097, 1 OGN-123, 1 SFD-036, 1 SFD-053
+S: 2 OGN-092, 2 SFD-032, 2 VEN-061, 1 SFD-074, 1 UNL-042, 1 VEN-038, 1 RAD-041
+
+list: 2nd | IcrazyFool
+L: 1 OGN-247
+C: Kai'Sa, Survivor
+R: 7 Fury Rune, 5 Mind Rune
+B: 1 OGN-296, 1 SFD-216, 1 UNL-212
+M: 1 OGN-039, 3 OGN-012, 3 OGN-026, 3 OGN-029, 3 OGN-095, 3 OGN-096, 3 OGN-116, 3 SFD-069, 3 VEN-066, 3 RAD-003, 2 OGN-009, 2 OGN-087, 2 OGN-093, 2 RAD-060, 1 OGN-090, 1 OGN-122, 1 SFD-080, 1 RAD-013
+S: 2 SFD-021, 2 VEN-015, 1 OGN-104, 1 OGN-105, 1 OGN-248, 1 SFD-074, 1 VEN-003, 1 VEN-061
+
+list: 3rd | MVG KhủngLongXinhXắn
+L: 1 SFD-189
+C: Ornn, Blacksmith
+R: 9 Calm Rune, 3 Mind Rune
+B: 1 SFD-217, 1 SFD-221, 1 UNL-209
+M: 1 SFD-058, 3 OGN-091, 3 SFD-036, 3 SFD-042, 3 SFD-046, 3 SFD-056, 3 OGN-081, 3 UNL-053, 3 UNL-078, 3 VEN-058, 2 OGN-043, 2 OGN-045, 2 SFD-051, 2 SFD-061, 1 SFD-064, 1 RAD-032, 1 RAD-033, 1 RAD-041
+S: 3 SFD-032, 2 VEN-040, 1 OGN-043, 1 OGN-045, 1 SFD-190, 1 VEN-031, 1 VEN-061
+
+list: 4th | Redik
+L: 1 VEN-155
+C: Kennen, Storm of Shuriken
+R: 9 Chaos Rune, 3 Order Rune
+B: 1 OGN-298, 1 SFD-212, 1 VEN-164
+M: 1 VEN-113, 3 OGN-173, 3 OGN-185, 3 OGN-195, 3 OGN-204, 3 VEN-156, 3 RAD-129, 2 OGN-169, 2 OGN-199, 2 SFD-150, 2 RAD-105, 1 OGN-172, 1 OGS-011, 1 SFD-145, 1 UNL-128, 1 UNL-131, 1 VEN-131, 1 RAD-107, 3 OGN-194, 2 SFD-140, 1 SFD-149
+S: 2 RAD-101, 1 SFD-136, 1 SFD-145, 1 UNL-128, 1 UNL-142, 1 UNL-150, 1 UNL-176, 1 VEN-102, 1 VEN-131
+
+list: 5th | Alex Shans
+L: 1 RAD-149
+C: Riven, Broken Blade
+R: 7 Chaos Rune, 5 Calm Rune
+B: 1 OGN-297, 1 SFD-207, 1 UNL-215
+M: 1 RAD-043, 3 OGN-045, 3 OGN-058, 3 OGN-185, 3 SFD-048, 3 VEN-044, 3 RAD-150, 2 OGN-077, 2 OGN-169, 2 SFD-145, 2 UNL-128, 2 RAD-105, 2 RAD-107, 1 OGN-046, 1 OGN-172, 1 OGN-199, 1 SFD-045, 1 UNL-053, 1 RAD-028, 2 UNL-141, 1 OGN-067
+S: 3 SFD-032, 1 OGN-067, 1 SFD-140, 1 UNL-150, 1 VEN-038, 1 VEN-040, 1 RAD-041, 1 RAD-105
+
+list: 6th | Sna1L
+L: 1 UNL-199
+C: LeBlanc, Fragmented
+R: 8 Order Rune, 4 Mind Rune
+B: 1 OGN-297, 1 UNL-209, 1 UNL-215
+M: 1 UNL-172, 3 OGN-216, 3 OGN-234, 3 OGN-242, 3 SFD-165, 3 UNL-067, 3 UNL-152, 3 UNL-173, 2 OGN-096, 2 SFD-155, 2 SFD-163, 2 UNL-179, 2 UNL-200, 1 UNL-071, 1 UNL-170, 3 OGN-236, 3 UNL-176
+S: 3 VEN-131, 2 OGN-116, 2 OGN-224, 1 UNL-090, 1 UNL-170, 1 UNL-200
+
+list: 7th | Zombro
+L: 1 VEN-155
+C: Kennen, Storm of Shuriken
+R: 9 Chaos Rune, 3 Order Rune
+B: 1 OGN-291, 1 OGN-298, 1 SFD-212
+M: 1 VEN-113, 3 OGN-173, 3 OGN-185, 3 OGN-195, 3 OGN-204, 3 VEN-156, 3 RAD-129, 2 OGN-169, 2 SFD-145, 2 SFD-150, 2 UNL-128, 2 VEN-104, 1 OGN-172, 1 OGN-199, 1 OGS-011, 1 SFD-136, 1 VEN-099, 1 RAD-101, 1 RAD-107, 3 OGN-194, 1 SFD-140
+S: 2 VEN-100, 2 VEN-102, 2 VEN-131, 1 OGN-172, 1 SFD-136, 1 SFD-140, 1 RAD-101
+
+list: 8th | AdriDC
+L: 1 SFD-189
+C: Ornn, Blacksmith
+R: 9 Calm Rune, 3 Mind Rune
+B: 1 SFD-213, 1 SFD-217, 1 SFD-221
+M: 1 SFD-058, 3 OGN-044, 3 OGN-045, 3 OGN-081, 3 OGN-091, 3 SFD-042, 3 SFD-046, 3 SFD-056, 3 UNL-053, 3 UNL-078, 3 VEN-058, 2 OGN-043, 2 RAD-035, 1 OGN-060, 1 OGN-087, 1 SFD-051, 1 SFD-061, 1 SFD-064
+S: 3 VEN-040, 2 SFD-032, 2 VEN-061, 1 OGN-043, 1 VEN-031, 1 RAD-041
+
+# 22 players: only the top few count as a placing (first Radiance event on this site).
+event: Runes & Rift Open 25
+slug: runes-rift-open-25
+date: 2026-10-18
+players: 22
+source: https://runesandrift.com/riftbound-top-8-decklists-rro-25/
+
+list: 1st | Simple
+L: 1 VEN-155
+C: Kennen, Storm of Shuriken
+R: 9 Chaos Rune, 3 Order Rune
+B: 1 OGN-298, 1 SFD-212, 1 RAD-166
+M: 1 VEN-113, 3 OGN-185, 3 OGN-195, 3 OGN-204, 3 VEN-104, 3 VEN-156, 3 RAD-129, 2 OGN-169, 2 OGN-173, 2 SFD-150, 2 VEN-099, 2 RAD-107, 1 OGS-011, 1 SFD-145, 1 UNL-128, 1 VEN-103, 1 RAD-101, 3 OGN-194, 2 SFD-140, 1 SFD-149
+S: 2 UNL-150, 2 VEN-131, 1 OGN-172, 1 SFD-145, 1 UNL-128, 1 UNL-131, 1 VEN-102, 1 RAD-101
+
+list: 2nd | Art3mis
+L: 1 OGN-247
+C: Kai'Sa, Survivor
+R: 7 Fury Rune, 5 Mind Rune
+B: 1 OGN-296, 1 SFD-216, 1 UNL-212
+M: 1 OGN-039, 3 OGN-009, 3 OGN-012, 3 OGN-026, 3 OGN-029, 3 OGN-095, 3 OGN-096, 3 OGN-116, 3 SFD-069, 3 VEN-066, 2 OGN-087, 2 OGN-093, 2 RAD-003, 2 RAD-060, 1 OGN-090, 1 OGN-122, 1 SFD-080, 1 RAD-013
+S: 3 VEN-015, 2 SFD-074, 1 OGN-022, 1 OGN-109, 1 SFD-021, 1 VEN-003, 1 VEN-061
+
+list: 3rd | AA Romomo
+L: 1 RAD-149
+C: Riven, Broken Blade
+R: 7 Chaos Rune, 5 Calm Rune
+B: 1 UNL-215, 1 UNL-218, 1 RAD-163
+M: 1 RAD-043, 3 OGN-045, 3 OGN-058, 3 OGN-077, 3 SFD-048, 3 VEN-044, 3 RAD-105, 3 RAD-107, 3 RAD-150, 2 OGN-048, 2 OGN-199, 2 UNL-053, 2 RAD-032, 1 OGN-169, 1 OGN-172, 1 UNL-128, 1 UNL-131, 1 UNL-147, 1 RAD-028, 1 RAD-098
+S: 2 RAD-034, 2 RAD-101, 1 OGN-169, 1 OGN-172, 1 SFD-045, 1 UNL-128, 1 VEN-040, 1 RAD-041

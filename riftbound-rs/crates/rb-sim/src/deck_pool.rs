@@ -9,7 +9,9 @@
 //! The exam set stays exactly `decks/exam`: changing it restarts the promotion
 //! gate's comparison. A list that fails `validate_spec` is never dropped
 //! silently: it is written under `illegal` with its errors, and [`load`] refuses
-//! a manifest whose `train` or `exam` holds an illegal list.
+//! a manifest whose `train`, `exam` or `heldout` holds an illegal list. `archive`
+//! holds the older lists for whoever names them; nothing samples it, so a card
+//! change that makes one illegal is reported by `rb-deck-pool`, not by [`load`].
 
 use std::sync::OnceLock;
 
@@ -34,13 +36,25 @@ pub struct PoolDeck {
     pub has_sideboard: bool,
     #[serde(rename = "sideboardCards")]
     pub sideboard_cards: i64,
+    /// 1 a Radiance-format tournament list, 2 a Radiance-era community list, 3 an
+    /// older tournament list still legal (`decks/tournament/README.md`). Train and
+    /// heldout only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tier: Option<i64>,
+    /// Placed well enough to speak for the field, by the rule in that README.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub field: bool,
+    /// How many `train` lists play this Legend. `train` keeps the field's duplicates,
+    /// so a sampler that wants Legends evenly can weight a list by the inverse of this.
+    #[serde(rename = "legendLists", default, skip_serializing_if = "Option::is_none")]
+    pub legend_lists: Option<i64>,
     pub deck: DeckSpec,
 }
 
 impl PoolDeck {
     pub fn new(id: String, source: String, deck: DeckSpec) -> PoolDeck {
         let sideboard_cards = sideboard_count(&deck);
-        PoolDeck { id, source, legend: deck.legend.clone(), has_sideboard: sideboard_cards > 0, sideboard_cards, deck }
+        PoolDeck { id, source, legend: deck.legend.clone(), has_sideboard: sideboard_cards > 0, sideboard_cards, tier: None, field: false, legend_lists: None, deck }
     }
 }
 
@@ -63,6 +77,10 @@ pub struct DeckPool {
     pub format: String,
     pub train: Vec<PoolDeck>,
     pub exam: Vec<PoolDeck>,
+    /// Real lists the network never trains on (plan B1, B7), chosen by `rb-deck-pool`.
+    pub heldout: Vec<PoolDeck>,
+    /// Older lists, out of training. Nothing samples these.
+    pub archive: Vec<PoolDeck>,
     pub illegal: Vec<IllegalDeck>,
     pub skipped: Vec<Skipped>,
     /// Legends a deck can be built around that no list in `train` plays.
@@ -75,6 +93,8 @@ pub struct DeckPool {
 pub enum Split {
     Train,
     Exam,
+    Heldout,
+    Archive,
 }
 
 impl DeckPool {
@@ -90,6 +110,8 @@ impl DeckPool {
         match split {
             Split::Train => &self.train,
             Split::Exam => &self.exam,
+            Split::Heldout => &self.heldout,
+            Split::Archive => &self.archive,
         }
     }
 
@@ -120,6 +142,7 @@ pub fn load() -> Result<&'static DeckPool, String> {
             let cards = Pool::standard();
             let mut bad = pool.invalid(cards, Split::Train);
             bad.extend(pool.invalid(cards, Split::Exam));
+            bad.extend(pool.invalid(cards, Split::Heldout));
             if !bad.is_empty() {
                 let text: Vec<String> = bad.iter().map(|b| format!("{}: {}", b.source, b.errors.join(", "))).collect();
                 return Err(format!("illegal decks in decks/pool/manifest.json (run rb-deck-pool): {}", text.join("; ")));

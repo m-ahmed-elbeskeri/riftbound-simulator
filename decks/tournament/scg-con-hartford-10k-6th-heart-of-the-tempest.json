@@ -1,0 +1,52 @@
+{
+  "name": "Riftbound $10K, SCG CON Hartford 6th 5-1-0 (riftdecks.com, Klymb)",
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "bedeviling-stranger": 2,
+    "tideturner": 1,
+    "traveling-merchant": 3,
+    "trifarian-captain": 3,
+    "fizz-trickster": 1,
+    "nocturne-horrifying": 3,
+    "baron-nashor": 2,
+    "rhasa-the-sunderer": 3,
+    "seal-of-discord": 3,
+    "last-rites": 2,
+    "gust": 2,
+    "lightning-rush": 3,
+    "an-offer-you-cant-refuse": 1,
+    "hard-bargain": 1,
+    "ride-the-wind": 3,
+    "switcheroo": 2,
+    "star-crossed": 2,
+    "the-harrowing": 2
+  },
+  "battlefields": [
+    "minefield",
+    "shadow-temple",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "chaos": 12
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 1,
+    "hard-bargain": 1,
+    "rebuke": 1,
+    "fizz-trickster": 1,
+    "ravenbloom-prefect": 2,
+    "star-crossed": 1,
+    "up-from-the-deep": 1,
+    "vex-apathetic": 2
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-kennen-heart-of-the-tempest-338000",
+  "event": "Riftbound $10K, SCG CON Hartford",
+  "date": "2026-10-24",
+  "players": 106,
+  "placing": "6th 5-1-0",
+  "player": "Klymb",
+  "tier": 1,
+  "field": true
+}

@@ -1,0 +1,49 @@
+{
+  "name": "LDXP Sacramento, Riftbound Challenge Top16 (riftdecks.com, Divyae)",
+  "legend": "exemplar-of-demacia",
+  "champion": "jarvan-iv-martial-paragon",
+  "main": {
+    "jarvan-iv-martial-paragon": 1,
+    "irresistible-faefolk": 3,
+    "pit-rookie": 2,
+    "trifarian-captain": 3,
+    "nidalee": 3,
+    "graves-blasting-through": 2,
+    "skystrike-squadron": 3,
+    "vi-peacekeeper": 2,
+    "yone-blademaster": 2,
+    "concert-poster": 2,
+    "pillaged-armory": 3,
+    "demacian-standard": 3,
+    "portable-portal": 2,
+    "punch-first": 2,
+    "call-to-glory": 3,
+    "rampage": 3,
+    "imperial-decree": 1
+  },
+  "battlefields": [
+    "hunters-circle",
+    "monastery-of-hirana",
+    "sunken-temple"
+  ],
+  "runes": {
+    "body": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "sabotage": 2,
+    "unyielding-spirit": 1,
+    "decree-of-unity": 2,
+    "salvage": 2,
+    "imperial-decree": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-jarvaniv-exemplar-of-demacia-339715",
+  "event": "LDXP Sacramento, Riftbound Challenge",
+  "date": "2026-10-25",
+  "players": 38,
+  "placing": "Top16",
+  "player": "Divyae",
+  "tier": 1,
+  "field": false
+}

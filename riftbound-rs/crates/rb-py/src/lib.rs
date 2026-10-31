@@ -156,8 +156,8 @@ fn give_agent(spec: &str, agent: PooledAgent) {
 
 /// N games stepped together.
 ///
-/// `decks`: `"random"` for a random legal deck per seat, `"pool"` or `"exam"` for
-/// `decks/pool/manifest.json`'s lists, a list where each item is a proper deck alias
+/// `decks`: `"random"` for a random legal deck per seat, `"pool"`, `"exam"` or `"heldout"`
+/// for `decks/pool/manifest.json`'s lists, a list where each item is a proper deck alias
 /// (`yi`, `vex`, `kennen`, `irelia`) or a deck's JSON text, or `{"p1": [...], "p2":
 /// [...]}` for each seat to draw from its own list. `threads`: worker threads for
 /// `step` and `observe`.
@@ -208,6 +208,8 @@ pub(crate) fn deck_source(decks: Option<Bound<'_, PyAny>>) -> PyResult<DeckSourc
                     DeckSource::Fixed(deck_pool::specs(Split::Train).map_err(PyValueError::new_err)?)
                 } else if text == "exam" {
                     DeckSource::Fixed(deck_pool::specs(Split::Exam).map_err(PyValueError::new_err)?)
+                } else if text == "heldout" {
+                    DeckSource::Fixed(deck_pool::specs(Split::Heldout).map_err(PyValueError::new_err)?)
                 } else {
                     DeckSource::Fixed(vec![resolve_deck(&text)?])
                 }

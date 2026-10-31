@@ -1,0 +1,52 @@
+{
+  "name": "js (riftdecks.com, DOOM)",
+  "legend": "wuju-master",
+  "champion": "master-yi-tempered",
+  "main": {
+    "master-yi-tempered": 1,
+    "gemhand-hunter": 3,
+    "scuttle-crab": 3,
+    "wuju-apprentice": 2,
+    "herald-of-spring": 3,
+    "arachnoid-horror": 2,
+    "vilemaw": 1,
+    "whiteflame-protector": 1,
+    "master-yi-unstoppable": 2,
+    "zhonyas-hourglass": 3,
+    "combat-experience": 2,
+    "defy": 3,
+    "repulse": 1,
+    "discipline": 3,
+    "grim-resolve": 2,
+    "skyward-strike": 2,
+    "alpha-strike": 1,
+    "back-off": 3,
+    "concentrate": 2
+  },
+  "battlefields": [
+    "amateur-recital",
+    "reckoners-arena",
+    "rockfall-path"
+  ],
+  "runes": {
+    "body": 5,
+    "calm": 7
+  },
+  "sideboard": {
+    "unyielding-spirit": 1,
+    "disposal-order": 1,
+    "stare-down": 1,
+    "alpha-strike": 1,
+    "disarming-rake": 2,
+    "akshan-mischievous": 1,
+    "flurry-of-feathers": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-js-336671",
+  "event": "Radiance First Match Set Release Tournament, Huage TCG",
+  "date": "2026-10-23",
+  "players": 12,
+  "placing": "2nd",
+  "player": "DOOM",
+  "tier": 1,
+  "field": false
+}

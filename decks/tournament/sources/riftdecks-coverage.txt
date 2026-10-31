@@ -1,0 +1,455 @@
+# A Legend with no list in the field: its best-placed Radiance-format list on riftdecks.com,
+# at any event size (lowest rank, then the bigger event; a "Top N" bracket of at least the
+# event's size says nothing and sorts last). Most of these are not good results: they are
+# here so the Legend is in the pool, and `inField` keeps them out of the field.
+
+event: Riftbound Showdown 25k, LDXP Sacramento
+slug: ldxp-sacramento-showdown
+date: 2026-10-24
+players: 755
+source: https://riftdecks.com/riftbound-tournaments/riftbound-showdown-25k-ldxp-sacramento-final-standings-tournament-decks-18559
+
+list: 27th 8-3-0 | Benji302080
+url: https://riftdecks.com/riftbound-metagame/deck-jhin-virtuoso-337319
+L: 1 Jhin, Virtuoso
+C: 1 Jhin, Meticulous Killer
+R: 5 Fury Rune; 7 Mind Rune
+B: 1 Frozen Fortress; 1 Rockfall Path; 1 Sigil of the Storm
+M: 3 Forecaster; 3 Plundering Poro; 3 Noxus Hopeful; 2 Ferrous Forerunner; 2 Thousand-Tailed Watcher; 1 Orb of Regret; 3 Stupefy; 1 Downstage Dramatics; 1 Falling Star; 1 Frigid Touch; 3 Consult the Past; 3 Curtain Call; 3 Deadly Flourish; 2 Rocket Barrage; 2 Sprite Burst; 1 Progress Day; 2 Singularity; 1 Unchecked Power; 2 Time Warp
+S: 1 Decree of Insight; 1 Decree of Rage; 2 Temporal Breach; 2 Bilgewater Tracker; 1 Lost to the Sands; 1 Thermo Beam; 2 Brynhir Thundersong
+
+event: Riftbound $10K, SCG CON Hartford
+slug: scg-con-hartford-10k
+date: 2026-10-24
+players: 106
+source: https://riftdecks.com/riftbound-tournaments/riftbound-10k-scg-con-hartford-tournament-decks-18560
+
+list: 11th 5-2-0 | hermesloki
+url: https://riftdecks.com/riftbound-metagame/deck-khazix-voidreaver-338003
+L: 1 Kha'Zix, Voidreaver
+C: 1 Kha'Zix, Mutating Horror
+R: 6 Body Rune; 6 Chaos Rune
+B: 1 Forbidding Waste; 1 Sandswept Tomb; 1 Star Spring
+M: 2 Gust Monk; 3 Irresistible Faefolk; 3 Traveling Merchant; 2 Fizz, Trickster; 2 Nidalee, Cat Form; 3 Reckless Innovator; 2 Tail-Cloaked Matriarch; 3 Vex, Apathetic; 2 Ruin Runner; 3 Punch First; 3 Sabotage; 3 Grim Resolve; 3 Void Assault; 2 Rampage; 3 Star-Crossed
+S: 1 An Offer You Can't Refuse; 2 Noxian Demolitionist; 1 Fizz, Trickster; 2 Ravenbloom Prefect; 2 Up from the Deep; 1 Angler Beast; 1 Graves, Blasting Through
+
+event: 401 Games Vaughan, Riftbound Radiance 5k
+slug: 401-games-vaughan-5k
+date: 2026-10-25
+players: 126
+source: https://riftdecks.com/riftbound-tournaments/401-games-vaughan-riftbound-radiance-5k-tournament-decks-18574
+
+list: 19th 5-2-0 | Foxlooo#NA1
+url: https://riftdecks.com/riftbound-metagame/deck-nasus-curator-of-the-sands-339818
+L: 1 Nasus, Curator of the Sands
+C: 1 Nasus, Ascended
+R: 6 Calm Rune; 6 Mind Rune
+B: 1 Rockfall Path; 1 Ruined Monastery; 1 Sigil of the Storm
+M: 3 Steel Paws; 3 Ravenbloom Student; 2 Scuttle Crab; 1 Tomb-Raider Barbara; 2 Astral Heron; 3 Thousand-Tailed Watcher; 1 The Empyrean; 1 Zhonya's Hourglass; 3 Bellows Breath; 3 Defy; 1 Retreat; 3 Stupefy; 3 Discipline; 1 Emperor's Divide; 1 Premonition; 2 Temporal Breach; 2 Back Off; 3 Find Your Center; 1 Singularity
+S: 1 Crumbling Sands; 1 Decree of Focus; 1 Decree of Insight; 1 Hush; 1 Not So Fast; 1 Temporal Breach; 1 Pickpocket; 1 Sterak's Gage; 1 Tomb-Raider Barbara; 1 Sprite Queen
+
+event: Radiance First Match Set Release Tournament, Huage TCG
+slug: huage-tcg-release
+date: 2026-10-23
+players: 12
+source: https://riftdecks.com/riftbound-metagame/deck-js-336671
+
+list: 2nd | DOOM
+name: js
+url: https://riftdecks.com/riftbound-metagame/deck-js-336671
+L: 1 Master Yi, Wuju Master
+C: 1 Master Yi, Tempered
+R: 5 Body Rune; 7 Calm Rune
+B: 1 Amateur Recital; 1 Reckoner's Arena; 1 Rockfall Path
+M: 3 Gemhand Hunter; 3 Scuttle Crab; 2 Wuju Apprentice; 3 Herald of Spring; 2 Arachnoid Horror; 1 Vilemaw; 1 Whiteflame Protector; 2 Master Yi, Unstoppable; 3 Zhonya's Hourglass; 2 Combat Experience; 3 Defy; 1 Repulse; 3 Discipline; 2 Grim Resolve; 2 Skyward Strike; 1 Alpha Strike; 3 Back Off; 2 Concentrate
+S: 1 Unyielding Spirit; 1 Disposal Order; 1 Stare Down; 1 Alpha Strike; 2 Disarming Rake; 1 Akshan, Mischievous; 1 Flurry of Feathers
+
+event: Nexus Night Constructed, LDXP Sacramento
+slug: ldxp-sacramento-nexus-night
+date: 2026-10-24
+players: 64
+source: https://riftdecks.com/riftbound-tournaments/nexus-night-constructed-tournament-decks-18550
+
+list: 13th | Jordan Neumayer
+url: https://riftdecks.com/riftbound-metagame/deck-vi-piltover-enforcer-336849
+L: 1 Vi, Piltover Enforcer
+C: 1 Vi, Peacekeeper
+R: 7 Fury Rune; 5 Order Rune
+B: 1 Forge of the Fluft; 1 Star Spring; 1 Vilemaw's Lair
+M: 3 Gem Jammer; 3 Inferna; 3 Trifarian Captain; 3 Bilgewater Tracker; 1 Grim Apothecary; 1 Kennen, Keeper of Balance; 1 Noxus Saboteur; 1 Pyke, Dockside Butcher; 2 Rek'Sai, Breacher; 1 Rengar, Pouncing; 3 Kai'Sa, Survivor; 2 Ferrous Forerunner; 1 Seal of Rage; 1 Long Sword; 3 Hextech Gauntlets; 2 Vault Breaker; 2 Deathgrip; 2 Falling Star; 2 Hidden Blade; 1 Tactical Retreat; 1 Perfect Execution
+S: 2 Decree of Unity; 1 Forge of the Future; 2 Salvage; 1 Vi, Destructive; 1 Grim Apothecary; 1 Solari Sunhawk; 2 Ashe, Focused
+
+event: Riftbound BO3 Tournament, 卡之域卡牌
+slug: ka-zhi-yu-bo3
+date: 2026-10-24
+players: 16
+source: https://riftdecks.com/riftbound-metagame/deck-ao-li-an-na-336818
+
+list: 3rd | 东东卡牌妙妙屋
+name: 奥利安娜
+url: https://riftdecks.com/riftbound-metagame/deck-ao-li-an-na-336818
+L: 1 Orianna, Lady of Clockwork
+C: 1 Orianna, Exquisite
+R: 6 Calm Rune; 6 Mind Rune
+B: 1 Ornn's Forge; 1 Targon's Peak; 1 Veiled Temple
+M: 3 Patched Porobot; 3 Stellacorn Herder; 3 Hwei, Brooding Painter; 2 Forgotten Signpost; 3 Frigid Jewel; 3 Zhonya's Hourglass; 1 Svellsongur; 3 The Ball; 3 Defy; 1 En Garde; 3 Stupefy; 3 Battle Preparations; 3 Discipline; 2 Emperor's Divide; 2 Resonating Strike; 1 Back Off
+S: 1 Bellows Breath; 1 Charm; 2 Decree of Focus; 2 Decree of Insight; 1 Not So Fast; 2 Tomb-Raider Barbara; 1 Unchecked Power
+
+event: Mint Meow Card Ranked Tournament, BO1
+slug: mint-meow-ranked
+date: 2026-10-28
+players: 10
+source: https://riftdecks.com/riftbound-tournaments/mint-meow-card-ranked-tournament-bo1-tournament-decks-18585
+
+list: 5th | E1egy
+name: 关门放狗V8.0
+url: https://riftdecks.com/riftbound-metagame/deck-guan-men-fang-gouv8-0-340176
+L: 1 Ivern, Green Father
+C: 1 Ivern, Friend to All
+R: 6 Calm Rune; 6 Order Rune
+B: 1 Forbidding Waste; 1 Vaults of Helia; 1 Vilemaw's Lair
+M: 3 Mutated Mouser; 3 Stalwart Poro; 3 Trusty Ramhound; 1 Affectionate Poro; 2 Kennen, Keeper of Balance; 2 Azir, Sovereign; 3 Frisky Hunter; 2 Blitzcrank, Impassive; 1 Vi, Peacekeeper; 2 Daisy!; 2 Blossoming Dreamroot; 3 Defy; 3 Discipline; 2 Hidden Blade; 2 Salvage; 3 Back Off; 2 For Demacia!
+S: 1 Hush; 1 Emperor's Divide; 1 Not So Fast; 1 Salvage; 1 Hunting Blind; 2 Ashe, Focused; 1 Vi, Peacekeeper; 2 Mordekaiser, Dominating
+
+event: Riftbound Showdown Melbourne 2026
+slug: melbourne-showdown
+date: 2026-10-23
+players: 251
+source: https://riftdecks.com/riftbound-tournaments/melbourne-showdown-2026-final-standings-tournament-decks-18554
+
+list: 49th 6-3-0 | LRDN
+url: https://riftdecks.com/riftbound-metagame/deck-renekton-butcher-of-the-sands-337081
+L: 1 Renekton, Butcher of the Sands
+C: 1 Renekton, Rage Fueled
+R: 6 Body Rune; 6 Fury Rune
+B: 1 Black Market; 1 Protective Sands; 1 Seat of Power
+M: 2 Gem Jammer; 3 Irresistible Faefolk; 3 Pit Rookie; 1 Bilgewater Tracker; 2 First Mate; 2 Kinkou Initiate; 1 Akshan, Mischievous; 3 Coalesced Energy; 3 Kai'Sa, Survivor; 3 Noxus Hopeful; 2 Rengar, Trophy Hunter; 2 Ferrous Forerunner; 2 Skyfall of Areion; 3 Trinity Force; 2 Punch First; 1 Sabotage; 2 Falling Star; 2 Dominus
+S: 1 Decree of Rage; 2 Decree of Strength; 2 Sabotage; 1 Brittle Steel; 1 Falling Star; 2 Brynhir Thundersong; 1 Ferrous Forerunner
+
+event: Nexus Night Constructed, LDXP Sacramento
+slug: ldxp-sacramento-nexus-night
+date: 2026-10-24
+players: 64
+source: https://riftdecks.com/riftbound-tournaments/nexus-night-constructed-tournament-decks-18550
+
+list: 27th | ryan ochart
+url: https://riftdecks.com/riftbound-metagame/deck-zed-master-of-shadows-336860
+L: 1 Zed, Master of Shadows
+C: 1 Zed, From the Shadows
+R: 7 Chaos Rune; 5 Fury Rune
+B: 1 Forbidding Waste; 1 Minefield; 1 Zaun Warrens
+M: 1 Evelynn, Entrancing; 3 Shadow Order Disciple; 1 Tideturner; 3 Traveling Merchant; 1 Fizz, Trickster; 1 Pyke, Returned; 1 Kha'Zix, Mutating Horror; 3 Noxus Hopeful; 2 Vex, Apathetic; 1 Brynhir Thundersong; 2 Ferrous Forerunner; 3 Rhasa the Sunderer; 1 Blighted Battleaxe; 1 Blood Rush; 2 Cleave; 1 Gust; 1 Brittle Steel; 3 Death Mark; 1 Falling Star; 1 Flash; 2 Switcheroo; 1 Perfect Execution; 1 Star-Crossed; 2 Up from the Deep
+S: 1 Gust; 1 Against the Odds; 1 Hard Bargain; 1 Rebuke; 1 Perfect Execution; 2 Kai'Sa, Survivor; 1 Kha'Zix, Mutating Horror; 1 Thermo Beam; 1 Illaoi, Prophet of the Great Kraken
+
+event: Riftbound Online Series Season 5 Week 1
+slug: online-series-s5w1
+date: 2026-10-25
+players: 52
+source: https://riftdecks.com/riftbound-tournaments/riftbound-online-series-season-5-week-1-tournament-decks-18446
+
+list: 19th 2-2-0 | crackl1ng
+url: https://riftdecks.com/riftbound-metagame/deck-ziggs-338122
+L: 1 Ziggs, Hexplosives Expert
+C: 1 Ziggs, Explosive
+R: 5 Chaos Rune; 7 Fury Rune
+B: 1 Forgotten Monument; 1 Rockfall Path; 1 Sigil of the Storm
+M: 3 Amateur Demolitionist; 3 Bewitching Spirit; 2 Bilgewater Tracker; 2 Fizz, Trickster; 3 Shimmering Swimmer; 2 Kai'Sa, Survivor; 2 Vex, Apathetic; 2 Seal of Rage; 2 Runeblade Anvil; 2 The List; 3 Pack of Wonders; 2 Treasure Trove; 2 Acceptable Losses; 3 Detonate; 3 Falling Star; 1 Lost to the Sands; 2 Star-Crossed
+S: 2 Gust; 1 Hard Bargain; 1 Bilgewater Tracker; 2 Whirlwind; 1 Kha'Zix, Mutating Horror; 2 Angler Beast; 1 Mindsplitter
+
+event: Riftbound BO3 Tournament, 沉淀桌游馆
+slug: chen-dian-bo3
+date: 2026-10-23
+players: 14
+source: https://riftdecks.com/riftbound-metagame/deck-jiang-bei-ban-hui-chen-dian-336745
+
+list: 2nd | 残暴香蕉大王
+name: 奖杯搬回沉淀
+url: https://riftdecks.com/riftbound-metagame/deck-jiang-bei-ban-hui-chen-dian-336745
+L: 1 Ezreal, Prodigal Explorer
+C: 1 Ezreal, Prodigy
+R: 7 Chaos Rune; 5 Mind Rune
+B: 1 Targon's Peak; 1 Treasure Hoard; 1 Zaun Warrens
+M: 3 Shadow Order Disciple; 2 Tideturner; 3 Traveling Merchant; 3 Fizz, Trickster; 1 Thousand-Tailed Watcher; 1 Dr. Mundo, Expert; 2 Ocean Drake; 2 Soulgorger; 1 Baron Nashor; 2 Bellows Breath; 3 Gust; 3 Stupefy; 2 Heedless Resurrection; 2 Ride the Wind; 3 Temporal Breach; 1 Arcane Shift; 2 Star-Crossed; 3 Wages of Pain
+S: 2 Acceptable Losses; 2 Decree of Insight; 1 Hard Bargain; 2 Turn to Dust; 1 Arcane Shift; 1 Thousand-Tailed Watcher; 1 Baron Nashor
+
+event: Riftbound Radiance Practice Tournament, 沈阳新蜂卡牌
+slug: shenyang-radiance-practice
+date: 2026-10-24
+players: 12
+source: https://riftdecks.com/riftbound-tournaments/riftbound-radiance-practice-tournament-tournament-decks-18545
+
+list: Top4 | 阿达
+name: 杰斯
+url: https://riftdecks.com/riftbound-metagame/deck-jie-si-336776
+L: 1 Jayce, Defender of Tomorrow
+C: 1 Jayce, Brilliant Inventor
+R: 7 Body Rune; 5 Mind Rune
+B: 1 Dragon Roost; 1 Forgotten Monument; 1 Sigil of the Storm
+M: 3 Elder Dragon; 2 Garbage Grabber; 3 Platewyrm Egg; 2 Gutter Palace; 3 Dazzling Aurora; 3 Bellows Breath; 3 Flurry of Blades; 2 Sabotage; 3 Dredge Up; 3 Mobilize; 1 Temporal Breach; 3 Catalyst of Aeons; 2 Deadly Flourish; 1 Rocket Barrage; 2 Promising Future; 3 Clairvoyance
+S: 2 Decree of Strength; 2 Disposal Order; 2 Turn to Dust; 2 Rocket Barrage; 2 Sprite Burst
+
+event: Riftbound BO3 Tournament, 沉淀桌游馆 (10 players)
+slug: chen-dian-bo3-1020
+date: 2026-10-20
+players: 10
+source: https://riftdecks.com/riftbound-metagame/deck-de-zi-336529
+
+list: Top4 | 波比
+name: 萨勒芬妮传奇今生
+url: https://riftdecks.com/riftbound-metagame/deck-sa-lei-fen-ni-chuan-qi-jin-sheng-336525
+L: 1 Seraphine, Starry-Eyed Songstress
+C: 1 Seraphine, Not Alone
+R: 7 Mind Rune; 5 Order Rune
+B: 1 Altar to Unity; 1 Black Rose Sanctum; 1 Trifarian War Camp
+M: 2 Strigian Oracle; 3 Kennen, Keeper of Balance; 2 Industrious Mechsmith; 2 Seraphine, Inspiring; 2 Soul Shepherd; 2 Party Crasher; 2 Scrutinizing Scope; 2 Sprite Fountain; 2 Vanguard Armory; 2 Stupefy; 2 Cull the Weak; 2 Hidden Blade; 2 Parallel Convergence; 2 Dragon Form; 2 Encore; 2 High Note; 2 Wages of Pain; 2 Rousing Display; 2 Raucous Anthem
+S: 2 Decree of Insight; 3 Decree of Unity; 2 Salvage; 1 Encore; 2 Sprite Burst
+
+list: Top8 | 贝蒂小熊猫
+name: 得子
+url: https://riftdecks.com/riftbound-metagame/deck-de-zi-336529
+L: 1 Draven, Glorious Executioner
+C: 1 Draven, Showboat
+R: 6 Chaos Rune; 6 Fury Rune
+B: 1 Amateur Recital; 1 Treasure Hoard; 1 Zaun Warrens
+M: 3 Evelynn, Entrancing; 2 Gust Monk; 2 Overzealous Fan; 2 Tideturner; 1 Pyke, Dockside Butcher; 2 Pyke, Returned; 2 Kai'Sa, Survivor; 1 Kha'Zix, Mutating Horror; 2 Noxus Hopeful; 3 Vex, Apathetic; 1 Brynhir Thundersong; 2 Ferrous Forerunner; 3 Spinning Axe; 2 Edge of Night; 1 Cleave; 2 Falling Star; 2 Rebuke; 3 Ride the Wind; 2 Switcheroo; 1 Perfect Execution
+S: 3 Decree of Rage; 2 Hard Bargain; 3 Ravenbloom Prefect; 1 Brynhir Thundersong; 1 Ferrous Forerunner
+
+event: LDXP Sacramento, Riftbound Challenge
+slug: ldxp-sacramento-challenge
+date: 2026-10-25
+players: 38
+source: https://riftdecks.com/riftbound-tournaments/ldxp-sacramento-riftbound-challenge-tournament-decks-18571
+
+list: Top16 | Divyae
+url: https://riftdecks.com/riftbound-metagame/deck-jarvaniv-exemplar-of-demacia-339715
+L: 1 Jarvan IV, Exemplar of Demacia
+C: 1 Jarvan IV, Martial Paragon
+R: 7 Body Rune; 5 Order Rune
+B: 1 Hunters' Circle; 1 Monastery of Hirana; 1 Sunken Temple
+M: 3 Irresistible Faefolk; 2 Pit Rookie; 3 Trifarian Captain; 3 Nidalee, Cat Form; 2 Graves, Blasting Through; 3 Skystrike Squadron; 2 Vi, Peacekeeper; 2 Yone, Blademaster; 2 Concert Poster; 3 Pillaged Armory; 3 Demacian Standard; 2 Portable Portal; 2 Punch First; 3 Call to Glory; 3 Rampage; 1 Imperial Decree
+S: 2 Decree of Strength; 2 Sabotage; 1 Unyielding Spirit; 2 Decree of Unity; 2 Salvage; 1 Imperial Decree
+
+event: Radiance First Match Set Release Tournament, Huage TCG
+slug: huage-tcg-release
+date: 2026-10-23
+players: 12
+source: https://riftdecks.com/riftbound-metagame/deck-lang-mu-336672
+
+list: 3rd | 猫猫大加农
+name: 朗姆
+url: https://riftdecks.com/riftbound-metagame/deck-lang-mu-336672
+L: 1 Ambessa, Matriarch of War
+C: 1 Ambessa, The Wolf
+R: 6 Body Rune; 6 Order Rune
+B: 1 Risen Altar; 1 Sandswept Tomb; 1 Sunken Temple
+M: 3 Legion Marauder; 3 Pit Rookie; 2 First Mate; 3 Kayle, Justified; 2 Kinkou Initiate; 1 Nidalee, Cat Form; 3 Solari Sunhawk; 2 Profiteer; 2 Vi, Peacekeeper; 2 Ruin Runner; 3 Punch First; 2 Guttural Roar; 3 Hidden Blade; 1 Lacerate; 3 Public Execution; 1 Salvage; 3 Rampage
+S: 2 Decree of Strength; 2 Sabotage; 2 Disposal Order; 2 Akshan, Mischievous; 2 Ashe, Focused
+
+event: Mint Meow Card Ranked Tournament, BO1
+slug: mint-meow-ranked
+date: 2026-10-28
+players: 10
+source: https://riftdecks.com/riftbound-tournaments/mint-meow-card-ranked-tournament-bo1-tournament-decks-18585
+
+list: 6th | 壹色
+name: 奎
+url: https://riftdecks.com/riftbound-metagame/deck-kui-340177
+L: 1 K'Sante, Pride of Nazumah
+C: 1 K'Sante, Dauntless
+R: 6 Body Rune; 6 Calm Rune
+B: 1 Grove of the God-Willow; 1 Packed Amphitheater; 1 Sandswept Tomb
+M: 3 Lonely Poro; 3 Mutated Mouser; 2 Scuttle Crab; 2 Stalwart Goatherd; 3 Stellacorn Herder; 3 Graves, Blasting Through; 2 Rengar, Trophy Hunter; 2 Nazuman Ntofo; 2 Zhonya's Hourglass; 3 Defy; 2 En Garde; 2 Punch First; 3 Discipline; 3 Ntofo Strikes; 2 Resonating Strike; 2 Back Off
+S: 2 Sabotage; 2 Unyielding Spirit; 2 Stoic Ferryman; 1 K'Sante, Courageous; 3 Ruin Runner
+
+event: Riftbound $10K, SCG CON Hartford
+slug: scg-con-hartford-10k
+date: 2026-10-24
+players: 106
+source: https://riftdecks.com/riftbound-tournaments/riftbound-10k-scg-con-hartford-tournament-decks-18560
+
+list: 61st 2-3-0 | Andrew_Letourneau
+url: https://riftdecks.com/riftbound-metagame/deck-darius-hand-of-noxus-338029
+L: 1 Darius, Hand of Noxus
+C: 1 Darius, Trifarian
+R: 4 Fury Rune; 8 Order Rune
+B: 1 Seat of Power; 1 Trifarian War Camp; 1 Zaun Warrens
+M: 3 Honest Broker; 3 Trifarian Captain; 3 Trifarian Gloryseeker; 1 Kennen, Keeper of Balance; 3 Vanguard Captain; 3 Xin Zhao, Vigilant; 3 Noxus Hopeful; 3 Spectral Matron; 3 Safety Inspector; 3 Seal of Unity; 3 Baited Hook; 2 Falling Star; 3 Rally the Troops; 3 Imperial Decree
+S: 2 Cleave; 2 Decree of Unity; 2 Salvage; 2 Bilgewater Tracker; 2 Antagonistic Apparatus
+
+event: Fast Cup Radiance #2, Circle TCG
+slug: fast-cup-radiance-2
+date: 2026-10-20
+players: 21
+source: https://riftdecks.com/riftbound-metagame/deck-teemo-swift-scout-336509
+
+list: Top8 | FlashShad0w
+url: https://riftdecks.com/riftbound-metagame/deck-teemo-swift-scout-336509
+L: 1 Teemo, Swift Scout
+C: 1 Teemo, Strategist
+R: 6 Chaos Rune; 6 Mind Rune
+B: 1 Bandle Scouts' Academy; 1 Grove of the God-Willow; 1 Startipped Peak
+M: 3 Bedeviling Stranger; 1 Evelynn, Entrancing; 1 Teemo, Scout; 2 Teemo, Strategist; 3 Tideturner; 1 Windsinger; 2 Sneaky Deckhand; 2 Momentary Companion; 3 Nocturne, Horrifying; 1 Vex, Apathetic; 1 Thousand-Tailed Watcher; 1 Baron Nashor; 3 Sprite Fountain; 1 Existential Dread; 2 Guerilla Warfare; 3 Switcheroo; 1 Temporal Breach; 3 Sprite Call; 1 Star-Crossed; 3 Consult the Past; 1 Downwell
+S: 3 Acceptable Losses; 1 Decree of Insight; 1 Existential Dread; 1 Temporal Breach; 2 Ravenbloom Prefect; 1 Vex, Apathetic; 1 Singularity
+
+event: Riftbound Showdown 25k, LDXP Sacramento
+slug: ldxp-sacramento-showdown
+date: 2026-10-24
+players: 755
+source: https://riftdecks.com/riftbound-tournaments/riftbound-showdown-25k-ldxp-sacramento-final-standings-tournament-decks-18559
+
+list: 121st 6-5-0 | GLORP etani
+url: https://riftdecks.com/riftbound-metagame/deck-mel-soul-s-reflection-339033
+L: 1 Mel, Soul's Reflection
+C: 1 Mel, Defiant Soul
+R: 5 Chaos Rune; 7 Mind Rune
+B: 1 Forbidding Waste; 1 Ravenbloom Conservatory; 1 Threshold of the Gray
+M: 3 Ravenbloom Student; 3 Traveling Merchant; 1 Lecturing Yordle; 3 Applied Researchers; 2 Vex, Apathetic; 2 Thousand-Tailed Watcher; 1 Bellows Breath; 1 Gust; 3 Rebuttal; 3 Stupefy; 3 Dredge Up; 1 Smoke Screen; 1 Switcheroo; 3 Shock Blast; 1 Star-Crossed; 3 Up from the Deep; 2 Singularity; 3 Time Warp
+S: 1 Acceptable Losses; 1 Bellows Breath; 2 Decree of Insight; 1 Gust; 1 An Offer You Can't Refuse; 1 Fizz, Trickster; 1 Star-Crossed; 1 Mel, Newly Awakened; 1 Unchecked Power
+
+list: 284th 4-3-0 | Herman Cosie
+url: https://riftdecks.com/riftbound-metagame/deck-poppy-keeper-of-the-hammer-337549
+L: 1 Poppy, Keeper of the Hammer
+C: 1 Poppy, Paragon
+R: 8 Body Rune; 4 Order Rune
+B: 1 Forgotten Monument; 1 Frozen Fortress; 1 The Papertree
+M: 1 Mordekaiser, Dominating; 3 Elder Dragon; 3 Forge of the Future; 3 Platewyrm Egg; 3 Dazzling Aurora; 3 Flurry of Blades; 3 Blood Money; 3 Confront; 3 Mobilize; 1 Salvage; 2 Rampage; 3 Catalyst of Aeons; 3 Avalanche; 3 Wild Claw; 2 The Ruination
+S: 1 Decree of Strength; 2 Repulse; 2 Sabotage; 2 Decree of Unity; 2 Salvage; 1 Mordekaiser, Dominating
+
+event: Riftbound Release Tournament, BO1, POPBEES
+slug: popbees-release
+date: 2026-10-25
+players: 12
+source: https://riftdecks.com/riftbound-metagame/deck-shu-guang-ce-shi-337243
+
+list: Top4 | 小星星
+name: 曙光测试
+url: https://riftdecks.com/riftbound-metagame/deck-shu-guang-ce-shi-337243
+L: 1 Leona, Radiant Dawn
+C: 1 Leona, Zealot
+R: 6 Calm Rune; 6 Order Rune
+B: 1 Bandle Tree; 1 Monastery of Hirana; 1 Targon's Peak
+M: 2 Entrenched Boar; 3 Mutated Mouser; 3 Scuttle Crab; 1 Kennen, Keeper of Balance; 2 Solari Shieldbearer; 1 Riven, Broken Blade; 1 Solari Chief; 2 Vi, Peacekeeper; 1 Monch; 3 Storm Raptor; 2 Eclipse Herald; 2 Blossoming Dreamroot; 2 Spirit's Refuge; 2 Ki Burst; 2 Life from Stone; 1 Thwonk!; 2 Back Off; 3 Call to Glory; 2 One-Two Punch; 2 Zenith Blade
+S: 1 Charm; 1 Decree of Focus; 1 Defy; 2 Decree of Unity; 2 Ki Barrier; 1 Not So Fast; 2 Salvage
+
+event: Riftbound Online Series Season 5 Week 1
+slug: online-series-s5w1
+date: 2026-10-25
+players: 52
+source: https://riftdecks.com/riftbound-tournaments/riftbound-online-series-season-5-week-1-tournament-decks-18446
+
+list: Top16 3-1-0 | itsshippai
+name: SETT alles ein Week1
+url: https://riftdecks.com/riftbound-metagame/deck-sett-alles-ein-week1-338113
+L: 1 Sett, The Boss
+C: 1 Sett, Kingpin
+R: 8 Body Rune; 4 Order Rune
+B: 1 Monastery of Hirana; 1 Risen Altar; 1 Sunken Temple
+M: 3 Irresistible Faefolk; 2 Pit Rookie; 3 Trifarian Captain; 3 First Mate; 1 Kayle, Justified; 2 Kinkou Initiate; 1 Nidalee, Cat Form; 3 Rengar, Trophy Hunter; 2 Ruin Runner; 3 Pillaged Armory; 1 Shepherd's Heirloom; 3 Punch First; 1 Repulse; 1 Sabotage; 3 Showstopper; 1 Challenge; 3 Call to Glory; 3 Rampage
+S: 1 Repulse; 1 Sabotage; 1 Challenge; 2 Decree of Unity; 2 Salvage; 2 Kayle, Justified; 1 Zaun Punk
+
+event: Nexus Night Constructed, LDXP Sacramento
+slug: ldxp-sacramento-nexus-night
+date: 2026-10-24
+players: 64
+source: https://riftdecks.com/riftbound-tournaments/nexus-night-constructed-tournament-decks-18550
+
+list: 46th | Jared Lively
+url: https://riftdecks.com/riftbound-metagame/deck-shen-eye-of-twilight-336870
+L: 1 Shen, Eye of Twilight
+C: 1 Shen, Kinkou
+R: 6 Calm Rune; 6 Order Rune
+B: 1 Durand Memorial; 1 Grove of the God-Willow; 1 Startipped Peak
+M: 3 Carrion Dredger; 2 Scuttle Crab; 2 Stalwart Poro; 2 Allay, Eager Admirer; 1 Hunting Dog; 1 Janna, Savior; 1 Soulspinner; 1 Trevor Snoozebottom; 2 Sona, Harmonious; 1 Blitzcrank, Impassive; 2 Astral Heron; 1 Vilemaw; 2 Blossoming Dreamroot; 2 Honeyfruit; 2 Charm; 3 Defy; 3 Discipline; 2 Emperor's Divide; 2 Hidden Blade; 1 Ki Barrier; 1 Shadow Dash; 2 Back Off
+S: 1 Concert Poster; 1 Emperor's Divide; 1 Not So Fast; 2 Salvage; 1 Adaptatron; 1 Akali, Silent; 1 Mageseeker Investigator; 1 Mageseeker Warden; 1 Vilemaw
+
+event: Riftbound $10K, SCG CON Hartford
+slug: scg-con-hartford-10k
+date: 2026-10-24
+players: 106
+source: https://riftdecks.com/riftbound-tournaments/riftbound-10k-scg-con-hartford-tournament-decks-18560
+
+list: 72nd 2-3-0 | Shrek2onVHS
+url: https://riftdecks.com/riftbound-metagame/deck-lucian-purifier-338034
+L: 1 Lucian, Purifier
+C: 1 Lucian, Merciless
+R: 7 Body Rune; 5 Fury Rune
+B: 1 Forbidding Waste; 1 Forge of the Fluft; 1 Zaun Warrens
+M: 1 Gem Jammer; 3 Irresistible Faefolk; 2 Pit Rookie; 3 First Mate; 3 Kinkou Initiate; 1 Akshan, Mischievous; 3 Kai'Sa, Survivor; 3 Graves, Blasting Through; 3 Doran's Blade; 3 Long Sword; 1 Portable Portal; 2 Blighted Battleaxe; 3 Punch First; 2 Repulse; 2 Sabotage; 2 Relentless Pursuit; 2 Rampage
+S: 1 Decree of Strength; 1 Repulse; 1 Brittle Steel; 1 Relentless Pursuit; 1 Akshan, Mischievous; 1 Trinity Force; 1 Brynhir Thundersong; 1 Ferrous Forerunner; 2 Ruin Runner
+
+event: Nexus Night Constructed, LDXP Sacramento
+slug: ldxp-sacramento-nexus-night
+date: 2026-10-24
+players: 64
+source: https://riftdecks.com/riftbound-tournaments/nexus-night-constructed-tournament-decks-18550
+
+list: 49th | Ranga
+url: https://riftdecks.com/riftbound-metagame/deck-jax-grandmaster-at-arms-336872
+L: 1 Jax, Grandmaster at Arms
+C: 1 Jax, Unmatched
+R: 7 Body Rune; 5 Calm Rune
+B: 1 Ornn's Forge; 1 Star Spring; 1 Sunken Temple
+M: 2 Scuttle Crab; 3 First Mate; 3 Lucian, Merciless; 2 Nidalee, Cat Form; 2 Stellacorn Herder; 1 Rengar, Trophy Hunter; 1 Ruin Runner; 3 Brutalizer; 3 Guardian Angel; 3 Defy; 1 Hunker Down; 1 Ki Burst; 2 Punch First; 2 Battle Preparations; 3 Counter Strike; 3 Discipline; 1 Hold 'Em; 3 Rampage
+S: 1 Charm; 1 Sabotage; 1 Twilight Shroud; 2 Not So Fast; 1 Disarming Rake; 1 Akshan, Mischievous; 1 Onslaught; 1 Avalanche; 1 Gangplank, Naval
+
+event: Fast Cup Radiance #2, Circle TCG
+slug: fast-cup-radiance-2
+date: 2026-10-20
+players: 21
+source: https://riftdecks.com/riftbound-metagame/deck-sivir-battle-mistress-336513
+
+list: Top16 | Nera
+url: https://riftdecks.com/riftbound-metagame/deck-sivir-battle-mistress-336513
+L: 1 Sivir, Battle Mistress
+C: 1 Sivir, Mercenary
+R: 6 Body Rune; 6 Chaos Rune
+B: 1 Forgotten Monument; 1 Sigil of the Storm; 1 Sunken Temple
+M: 2 Mindsplitter; 3 Seraphic Wyvern; 2 Stormclaw Ursine; 3 Ocean Drake; 1 Baron Nashor; 2 Corrupted Dragon; 3 Elder Dragon; 2 Volibear, Imposing; 3 The Good Stuff; 3 Dazzling Aurora; 3 Flurry of Blades; 3 Mobilize; 3 Ride the Wind; 3 Satchel Charge; 3 Catalyst of Aeons
+S: 1 Anivia, Primal
+
+event: Robo Hunters Weekly Tuesday Nexus Night
+slug: robo-hunters-nexus-night
+date: 2026-10-27
+players: 14
+source: https://riftdecks.com/riftbound-tournaments/robo-hunters-weekly-tuesday-nexus-night-tournament-decks-18595
+
+list: 2nd 3-0-0 | Oh hey guys
+url: https://riftdecks.com/riftbound-metagame/deck-renata-glasc-chem-baroness-340301
+L: 1 Renata Glasc, Chem-Baroness
+C: 1 Renata Glasc, Mastermind
+R: 6 Mind Rune; 6 Order Rune
+B: 1 Forbidding Waste; 1 Power Nexus; 1 Treasure Hoard
+M: 3 Carrion Dredger; 3 Plundering Poro; 3 Lecturing Yordle; 2 Dropboarder; 2 Thousand-Tailed Watcher; 3 Concert Poster; 2 Resource Extractor; 3 Sprite Fountain; 2 Bellows Breath; 3 Stupefy; 2 Cull the Weak; 3 Hidden Blade; 1 Premonition; 3 Wages of Pain; 2 Singularity; 2 Time Warp
+S: 1 Decree of Insight; 1 Decree of Unity; 1 Forge of the Future; 2 Salvage; 2 Pickpocket; 1 Ashe, Focused; 1 Unchecked Power; 1 The Ruination
+
+event: LDXP Sacramento, Riftbound Challenge
+slug: ldxp-sacramento-challenge
+date: 2026-10-25
+players: 38
+source: https://riftdecks.com/riftbound-tournaments/ldxp-sacramento-riftbound-challenge-tournament-decks-18571
+
+list: Top16 | Tingfeng Wan
+url: https://riftdecks.com/riftbound-metagame/deck-lux-lady-of-luminosity-339712
+L: 1 Lux, Lady of Luminosity
+C: 1 Lux, Crownguard
+R: 7 Mind Rune; 5 Order Rune
+B: 1 Rockfall Path; 1 Sigil of the Storm; 1 Vilemaw's Lair
+M: 3 Honest Broker; 2 Plundering Poro; 3 Trifarian Captain; 1 Pickpocket; 1 Zaun Punk; 3 The Empyrean; 3 Seal of Insight; 2 Sprite Fountain; 3 Stupefy; 3 Hidden Blade; 1 Temporal Breach; 3 Wages of Pain; 3 Sprite Burst; 1 Progress Day; 2 Singularity; 2 The Ruination; 3 Time Warp
+S: 2 Cull the Weak; 1 Salvage; 1 Temporal Breach; 2 Pickpocket; 1 Zaun Punk; 1 Deadly Flourish; 1 Drag Under; 1 Unchecked Power
+
+# The only Radiance-format Ahri list dated after 2026-10-16: last of 32, and the Legend's
+# other lists are from preview events. It is tier 1 by the rule, and a poor result.
+event: Riftbound $5K, SCG CON Hartford, Sunday
+slug: scg-con-hartford-5k-sunday
+date: 2026-10-25
+players: 32
+source: https://riftdecks.com/riftbound-tournaments/riftbound-5k-scg-con-hartford-sunday-tournament-decks-18569
+
+list: 32nd 0-2-0 | Spiteful
+url: https://riftdecks.com/riftbound-metagame/deck-ahri-nine-tailed-fox-339665
+L: 1 Ahri, Nine-Tailed Fox
+C: 1 Ahri, Confident
+R: 7 Calm Rune; 5 Mind Rune
+B: 1 Grove of the God-Willow; 1 Packed Amphitheater; 1 Startipped Peak
+M: 3 Mournful Witness; 3 Mutated Mouser; 3 Ahri, Inquisitive; 1 Janna, Savior; 2 Ahri, Confident; 2 Mel, Newly Awakened; 2 Riptide Mage; 1 Blitzcrank, Impassive; 1 Thousand-Tailed Watcher; 1 Vilemaw; 3 Svellsongur; 2 Charm; 2 Defy; 3 Stupefy; 3 Frigid Touch; 1 Not So Fast; 2 Back Off; 2 Fox-Fire; 2 Tricksy Tentacles
+S: 1 Defy; 2 Hush; 1 Not So Fast; 1 Disarming Rake; 1 Heart of Dark Ice; 1 Akali, Silent; 2 Mageseeker Warden; 1 Singularity

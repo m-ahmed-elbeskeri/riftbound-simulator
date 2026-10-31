@@ -1,0 +1,58 @@
+{
+  "name": "Nexus Night Constructed, LDXP Sacramento 46th (riftdecks.com, Jared Lively)",
+  "legend": "eye-of-twilight",
+  "champion": "shen-kinkou",
+  "main": {
+    "shen-kinkou": 1,
+    "carrion-dredger": 3,
+    "scuttle-crab": 2,
+    "stalwart-poro": 2,
+    "allay-eager-admirer": 2,
+    "hunting-dog": 1,
+    "janna-savior": 1,
+    "soulspinner": 1,
+    "trevor-snoozebottom": 1,
+    "sona-harmonious": 2,
+    "blitzcrank-impassive": 1,
+    "astral-heron": 2,
+    "vilemaw": 1,
+    "blossoming-dreamroot": 2,
+    "honeyfruit": 2,
+    "charm": 2,
+    "defy": 3,
+    "discipline": 3,
+    "emperors-divide": 2,
+    "hidden-blade": 2,
+    "ki-barrier": 1,
+    "shadow-dash": 1,
+    "back-off": 2
+  },
+  "battlefields": [
+    "durand-memorial",
+    "grove-of-the-god-willow",
+    "startipped-peak"
+  ],
+  "runes": {
+    "calm": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "concert-poster": 1,
+    "emperors-divide": 1,
+    "not-so-fast": 1,
+    "salvage": 2,
+    "adaptatron": 1,
+    "akali-silent": 1,
+    "mageseeker-investigator": 1,
+    "mageseeker-warden": 1,
+    "vilemaw": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-shen-eye-of-twilight-336870",
+  "event": "Nexus Night Constructed, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 64,
+  "placing": "46th",
+  "player": "Jared Lively",
+  "tier": 1,
+  "field": false
+}

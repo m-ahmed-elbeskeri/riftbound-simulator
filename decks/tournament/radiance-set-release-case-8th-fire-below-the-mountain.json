@@ -1,0 +1,50 @@
+{
+  "name": "Radiance Set Release Case Tournament, Runes & Rift 8th (runesandrift.com, AdriDC)",
+  "legend": "fire-below-the-mountain",
+  "champion": "ornn-blacksmith",
+  "main": {
+    "ornn-blacksmith": 1,
+    "clockwork-keeper": 3,
+    "defy": 3,
+    "seal-of-focus": 3,
+    "pit-crew": 3,
+    "brutalizer": 3,
+    "poro-snax": 3,
+    "steraks-gage": 3,
+    "scuttle-crab": 3,
+    "sprite-fountain": 3,
+    "patched-porobot": 3,
+    "charm": 2,
+    "invigorating-bloom": 2,
+    "mask-of-foresight": 1,
+    "lecturing-yordle": 1,
+    "guardian-angel": 1,
+    "aspiring-engineer": 1,
+    "cloth-armor": 1
+  },
+  "battlefields": [
+    "ornns-forge",
+    "seat-of-power",
+    "veiled-temple"
+  ],
+  "runes": {
+    "calm": 9,
+    "mind": 3
+  },
+  "sideboard": {
+    "decree-of-focus": 3,
+    "disarming-rake": 2,
+    "decree-of-insight": 2,
+    "charm": 1,
+    "twilight-shroud": 1,
+    "hush": 1
+  },
+  "source": "https://runesandrift.com/radiance-set-release-tournament-top-8-decklists/",
+  "event": "Radiance Set Release Case Tournament, Runes & Rift",
+  "date": "2026-10-25",
+  "players": 105,
+  "placing": "8th",
+  "player": "AdriDC",
+  "tier": 1,
+  "field": true
+}

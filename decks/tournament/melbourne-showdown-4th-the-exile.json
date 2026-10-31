@@ -1,0 +1,57 @@
+{
+  "name": "Riven Top 4 (riftdecks.com, dunkMATTic)",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "bedeviling-stranger": 3,
+    "evelynn": 1,
+    "tideturner": 3,
+    "reckless-innovator": 3,
+    "stellacorn-herder": 3,
+    "blitzcrank-impassive": 1,
+    "astral-heron": 3,
+    "baron-nashor": 1,
+    "zhonyas-hourglass": 3,
+    "blade-of-the-exile": 3,
+    "edge-of-night": 1,
+    "the-good-stuff": 1,
+    "defy": 2,
+    "gust": 1,
+    "ki-burst": 1,
+    "battle-preparations": 1,
+    "discipline": 3,
+    "flash": 1,
+    "not-so-fast": 1,
+    "rebuke": 1,
+    "ride-the-wind": 1,
+    "star-crossed": 1
+  },
+  "battlefields": [
+    "emperors-dais",
+    "hunters-circle",
+    "star-spring"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "decree-of-focus": 2,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 1,
+    "block": 1,
+    "ravenbloom-prefect": 2,
+    "steraks-gage": 1,
+    "akali-silent": 1,
+    "vex-apathetic": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-top-4-340018",
+  "event": "Riftbound Showdown Melbourne 2026",
+  "date": "2026-10-23",
+  "players": 251,
+  "placing": "4th",
+  "player": "dunkMATTic",
+  "tier": 1,
+  "field": true
+}

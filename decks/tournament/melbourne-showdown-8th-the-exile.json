@@ -1,0 +1,55 @@
+{
+  "name": "Riven! (riftdecks.com, Yecob)",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "bedeviling-stranger": 3,
+    "evelynn": 1,
+    "scuttle-crab": 2,
+    "tideturner": 2,
+    "reckless-innovator": 3,
+    "stellacorn-herder": 3,
+    "blitzcrank-impassive": 1,
+    "astral-heron": 3,
+    "zhonyas-hourglass": 3,
+    "blade-of-the-exile": 3,
+    "the-good-stuff": 1,
+    "defy": 3,
+    "gust": 1,
+    "ki-burst": 1,
+    "twilight-shroud": 1,
+    "discipline": 3,
+    "rebuke": 2,
+    "ride-the-wind": 1,
+    "switcheroo": 1,
+    "star-crossed": 1
+  },
+  "battlefields": [
+    "emperors-dais",
+    "hunters-circle",
+    "star-spring"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "gust": 1,
+    "abandon": 1,
+    "an-offer-you-cant-refuse": 2,
+    "ravenbloom-prefect": 2,
+    "star-crossed": 1,
+    "akali-silent": 1,
+    "angler-beast": 1,
+    "baron-nashor": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-336962",
+  "event": "Riftbound Showdown Melbourne 2026",
+  "date": "2026-10-23",
+  "players": 251,
+  "placing": "8th 7-2-1",
+  "player": "Yecob",
+  "tier": 1,
+  "field": true
+}

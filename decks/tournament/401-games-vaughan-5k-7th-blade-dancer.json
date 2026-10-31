@@ -1,0 +1,54 @@
+{
+  "name": "401 Games Vaughan, Riftbound Radiance 5k 7th 5-0-2 (riftdecks.com, limlimlim#柠檬栓栓的)",
+  "legend": "blade-dancer",
+  "champion": "irelia-fervent",
+  "main": {
+    "irelia-fervent": 1,
+    "scuttle-crab": 3,
+    "tideturner": 2,
+    "stellacorn-herder": 3,
+    "draven-audacious": 2,
+    "guardian-angel": 3,
+    "boots": 3,
+    "the-good-stuff": 2,
+    "charm": 2,
+    "defiant-dance": 3,
+    "defy": 3,
+    "hunker-down": 2,
+    "life-from-stone": 1,
+    "twilight-shroud": 1,
+    "battle-preparations": 2,
+    "discipline": 3,
+    "not-so-fast": 1,
+    "ride-the-wind": 1,
+    "sirens-song": 1,
+    "star-crossed": 1
+  },
+  "battlefields": [
+    "abandoned-hall",
+    "sunken-temple",
+    "targons-peak"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "decree-of-focus": 2,
+    "gust": 2,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 1,
+    "not-so-fast": 1,
+    "rebuke": 1,
+    "sirens-song": 1,
+    "star-crossed": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-irelia-blade-dancer-339806",
+  "event": "401 Games Vaughan, Riftbound Radiance 5k",
+  "date": "2026-10-25",
+  "players": 126,
+  "placing": "7th 5-0-2",
+  "player": "limlimlim#柠檬栓栓的",
+  "tier": 1,
+  "field": true
+}
