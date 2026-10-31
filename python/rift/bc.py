@@ -32,7 +32,8 @@ DEFAULTS = {
     "device": "cuda",
     "seed": 1,
     "net": {"preset": "small"},
-    # Each: name, path, shards a group takes from it, and how much its decisions count.
+    # Each: name, path, shards_per_group, keep (the share of its decisions a group reads),
+    # value_weight, policy_weight, val_every.
     "sources": [],
     # Every Nth shard of each source (the first, then N on) is validation.
     "val_every": 10,
@@ -222,11 +223,23 @@ class Trainer:
         return self.source_index[os.path.normpath(os.path.dirname(path))]
 
     def load_group(self):
-        """Shards from every source, ready to batch."""
+        """Many games, a few decisions each. Every decision of a game shares its winner, and
+        a group with few games and all their decisions teaches the value head who won those
+        games: it scored 0.19 in training and 1.09 on validation, against 0.69 for a constant,
+        and read what it had memorised as confidence. So `keep` of each source's decisions."""
         paths = []
+        share = {}
         for s, source in enumerate(self.cfg["sources"]):
-            paths.extend(self.cycles[s].take(source.get("shards_per_group", 1)))
-        return Decisions(paths, self.source_of)
+            taken = self.cycles[s].take(source.get("shards_per_group", 1))
+            paths.extend(taken)
+            share[s] = source.get("keep", 1.0)
+        forced = self.cfg["forced_keep"]
+
+        def select(path, legal):
+            chance = share[self.source_of(path)] * np.where(legal > 1, 1.0, forced)
+            return self.rng.random(len(legal)) < chance
+
+        return Decisions(paths, self.source_of, select)
 
     def save(self, name, keep_trainer=True):
         extra = dict(step=self.step, samples=self.samples, seconds=self.seconds, config=self.cfg, best=self.best, value_mean=self.value_mean)
@@ -469,9 +482,7 @@ class Trainer:
             if self.value_mean is None:
                 counted = value_weight > 0
                 self.value_mean = float(wins[counted].mean()) if counted.any() else 0.5
-            legal = data.column("legal")
-            keep = (legal > 1) | (self.rng.random(len(data)) < cfg["forced_keep"])
-            order = self.rng.permutation(np.nonzero(keep)[0])
+            order = self.rng.permutation(len(data))
             plan = batches_of(data.sizes, order, self.batch, self.tokens, cfg["bucket"], self.rng)
             for at in plan:
                 if self.out_of_time():

@@ -81,12 +81,15 @@ with `RB_PY_DLL` set. `DEFAULTS` in `bc.py` is every setting; another key is ref
 
 - **Validation is whole shards**, every `val_every`th of each source, and a shard holds whole
   games. The trainer refuses a game on both sides.
-- **Streaming.** A group of `shards_per_group` from each source is in RAM at a time, shuffled
-  within the group, then sorted by size within each `bucket` and cut into batches of at most
-  `batch` decisions and `tokens` decisions x longest decision.
+- **Streaming.** A group reads `shards_per_group` from each source and keeps `keep` of their
+  decisions, chosen at random, so it is many games and a few decisions of each. It is shuffled,
+  then sorted by size within each `bucket` and cut into batches of at most `batch` decisions and
+  `tokens` decisions x longest decision. **Few games with all their decisions does not work:**
+  every decision of a game shares its winner, and the value head learned who won those games, 0.19
+  in training and 1.09 on validation, against 0.69 for a constant. Watch the two together.
 - **Targets.** Policy: cross-entropy over legal rows toward `label`, on decisions with a real
   choice and `label` under the cap. Value: the seat deciding won, 0.5 if nobody did. `forced_keep`
-  keeps a share of one-move decisions for the value.
+  keeps a share of one-move decisions, on top of `keep`, for the value.
 - **Out of memory:** the batch splits and the limits drop by a fifth. At 32 decisions it waits
   and tries again until `max_minutes`.
 - **Checkpoints:** `latest.pt` with the optimizer and streams for `--resume`, `best.pt` by policy

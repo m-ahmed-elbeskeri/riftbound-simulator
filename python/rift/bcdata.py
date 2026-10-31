@@ -39,38 +39,64 @@ class Decisions:
     """Shards in memory, end to end: per-decision columns, `counts (n, tables)`, each
     table's rows in use, and `offsets (n, tables)` where each decision's rows start."""
 
-    def __init__(self, paths, source_of=None):
-        """`paths` in order. `source_of(path)` gives a small integer kept per decision."""
+    def __init__(self, paths, source_of=None, select=None):
+        """`paths` in order. `source_of(path)` gives a small integer kept per decision.
+        `select(path, legal)` gives a bool per decision of a shard: only those are kept in
+        memory, so many games can be read a few decisions each."""
         headers = [read_header(p) for p in paths]
         first = headers[0][0]
         self.table_names = [t["name"] for t in first["tables"]]
         self.widths = {t["name"]: len(t["columns"]) for t in first["tables"]}
-        self.games = []
-        self.values = {}
-        total = {}
-        for header, _ in headers:
-            for item in header["arrays"]:
-                shape = item["shape"]
-                total[item["name"]] = (total[item["name"]][0] + shape[0], *shape[1:]) if item["name"] in total else tuple(shape)
-        for item in first["arrays"]:
-            self.values[item["name"]] = np.empty(total[item["name"]], dtype=np.dtype(item["dtype"]))
-        at = {name: 0 for name in total}
-        decisions = sum(h["decisions"] for h, _ in headers)
-        self.source = np.zeros(decisions, dtype=np.uint8)
-        done_games = 0
+        tables = self.table_names
+        keep = []
+        decisions = 0
+        rows = np.zeros(len(tables), dtype=np.int64)
         for path, (header, start) in zip(paths, headers):
-            for item in header["arrays"]:
-                name = item["name"]
+            items = {item["name"]: item for item in header["arrays"]}
+            if select is None:
+                mask = np.ones(header["decisions"], dtype=bool)
+                rows += np.array([items[t]["shape"][0] for t in tables], dtype=np.int64)
+            else:
+                mask = select(path, read_array(path, start, items["legal"]))
+                rows += read_array(path, start, items["counts"])[mask].astype(np.int64).sum(0)
+            keep.append(mask)
+            decisions += int(mask.sum())
+        self.values = {}
+        at = {}
+        for item in first["arrays"]:
+            name = item["name"]
+            if name in tables:
+                count = rows[tables.index(name)]
+            elif name == "ability_effect":
+                count = rows[tables.index("ability")]
+            elif name == "gained_effect":
+                count = rows[tables.index("gained")]
+            else:
+                count = decisions
+            self.values[name] = np.empty((int(count), *item["shape"][1:]), dtype=np.dtype(item["dtype"]))
+            at[name] = 0
+        self.source = np.zeros(decisions, dtype=np.uint8)
+        self.games = []
+        done_games = 0
+        for path, (header, start), mask in zip(paths, headers, keep):
+            items = {item["name"]: item for item in header["arrays"]}
+            counts = read_array(path, start, items["counts"])
+            everything = mask.all()
+            for name, item in items.items():
                 part = read_array(path, start, item)
+                if not everything:
+                    if name in tables or name in ("ability_effect", "gained_effect"):
+                        owner = {"ability_effect": "ability", "gained_effect": "gained"}.get(name, name)
+                        part = part[np.repeat(mask, counts[:, tables.index(owner)])]
+                    else:
+                        part = part[mask]
                 if name == "game_index":
                     part = part + done_games
                 self.values[name][at[name]:at[name] + part.shape[0]] = part
                 at[name] += part.shape[0]
                 del part
             if source_of is not None:
-                n = header["decisions"]
-                begin = at["game_index"] - n
-                self.source[begin:at["game_index"]] = source_of(path)
+                self.source[at["game_index"] - int(mask.sum()):at["game_index"]] = source_of(path)
             for game in header["games"]:
                 self.games.append(dict(game, decks=[header["decks"][d] for d in game["decks"]], shard=path))
             done_games += len(header["games"])

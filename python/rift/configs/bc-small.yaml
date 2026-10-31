@@ -6,12 +6,12 @@ net:
   preset: small
 sources:
   # The bot the check compares with, and most of the data.
-  - {name: policy, path: runs/bc/policy, shards_per_group: 2}
+  - {name: policy, path: runs/bc/policy, shards_per_group: 24, keep: 0.167}
   # With 5% random moves: places the network reaches once it has made a mistake. The winner
   # of such a game says less about the position, so it counts for less there.
-  - {name: noisy, path: runs/bc/noisy, shards_per_group: 1, val_every: 6, value_weight: 0.5}
+  - {name: noisy, path: runs/bc/noisy, shards_per_group: 6, keep: 0.167, val_every: 6, value_weight: 0.5}
   # The search on top of the same networks: 25 games a shard.
-  - {name: gumbel, path: runs/bc/gumbel, shards_per_group: 1, val_every: 6}
+  - {name: gumbel, path: runs/bc/gumbel, shards_per_group: 3, keep: 0.5, val_every: 4}
   # Only the human's moves, and they won every game: nothing to learn about the value.
   - {name: expert, path: runs/bc/expert, shards_per_group: 1, val_every: 0, value_weight: 0.0}
 val_every: 12
