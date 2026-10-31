@@ -417,12 +417,19 @@ pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContex
             state.permanents.get(context.source_id.as_str()).and_then(|p| p.moves_this_turn).unwrap_or(0) == *count
         }
 
-        Condition::RunesAtMost { count } => seat_of(state, &context.controller).runes.len() as i64 <= *count,
+        Condition::RunesAtMost { count } => {
+            crate::layers::note_rune_count_read();
+            seat_of(state, &context.controller).runes.len() as i64 <= *count
+        }
 
-        Condition::RuneDeckEmpty {} => seat_of(state, &context.controller).rune_deck.is_empty(),
+        Condition::RuneDeckEmpty {} => {
+            crate::layers::note_rune_count_read();
+            seat_of(state, &context.controller).rune_deck.is_empty()
+        }
 
         // R161 — runes on the board are the ones a player controls.
         Condition::FewerRunesThanOpponent {} => {
+            crate::layers::note_rune_count_read();
             let mine = seat_of(state, &context.controller).runes.len();
             opponents_of(state, &context.controller).iter().any(|opponent| seat_of(state, opponent).runes.len() > mine)
         }
@@ -438,7 +445,10 @@ pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContex
 
         Condition::OpponentsTurn {} => state.turn.player != context.controller,
 
-        Condition::RunesAtLeast { count } => seat_of(state, &context.controller).runes.len() as i64 >= *count,
+        Condition::RunesAtLeast { count } => {
+            crate::layers::note_rune_count_read();
+            seat_of(state, &context.controller).runes.len() as i64 >= *count
+        }
 
         Condition::FriendlyOthersHere { count } => {
             let Some(here) = location_of(state, &context.source_id, context) else { return false };

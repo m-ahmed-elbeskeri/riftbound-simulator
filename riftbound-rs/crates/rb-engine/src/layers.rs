@@ -679,6 +679,7 @@ pub(crate) fn holds(state: &GameState, condition: Option<&PassiveCondition>, sub
         // R441.1.a — "Empowered is a binary state."
         PassiveCondition::Empowered {} => subject.empowered.is_some(),
         PassiveCondition::RunesAtLeast { amount } => {
+            note_rune_count_read();
             seat_of(state, &controller_of(state, &subject.card_id)).runes.len() as i64 >= *amount
         }
         PassiveCondition::PowerSpentAtLeast { amount } => {
@@ -1254,13 +1255,26 @@ pub(crate) fn chars(state: &GameState, card_id: &str) -> std::rc::Rc<Characteris
     if let Some(found) = found {
         return found;
     }
+    let reads = RUNE_COUNT_READS.with(std::cell::Cell::get);
     let computed = std::rc::Rc::new(compute_characteristics(state, card_id, &Seen::default()));
     MEMO.with(|memo| {
         let mut memo = memo.borrow_mut();
-        let at = memo.entry(state);
+        let at = memo.storing(state, reads);
         memo.entries[at].values.insert(card_id.into(), computed.clone());
     });
     computed
+}
+
+thread_local! {
+    /// How many times a seat's rune count has been read (`note_rune_count_read`).
+    static RUNE_COUNT_READS: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+}
+
+/// Says that what is being worked out depends on how many runes a seat has. Only
+/// a few conditions read that, and a recycled rune changes it, so a memo entry
+/// leaves it out of its key until something read through the entry has asked.
+pub(crate) fn note_rune_count_read() {
+    RUNE_COUNT_READS.with(|reads| reads.set(reads.get() + 1));
 }
 
 /// The entries, and the one the last read landed on, which is usually the next's.
@@ -1284,6 +1298,25 @@ impl Memo {
         // Equal fields with new identities: the next read need not compare them.
         self.entries[at].refresh(state);
         Some(at)
+    }
+
+    /// The entry to keep something worked out on this state, given how many rune
+    /// count reads there were before the work began. A read makes the entry the
+    /// state matches ask about rune counts from now on. `find` has just made that
+    /// entry take on this state's seats, so what it held before (which read no
+    /// rune count) and what it gets now (which read this state's) both stand.
+    fn storing(&mut self, state: &GameState, reads_before: u64) -> usize {
+        let read = RUNE_COUNT_READS.with(std::cell::Cell::get) != reads_before;
+        if read {
+            if let Some(at) = self.find(state) {
+                self.entries[at].rune_counts_read = true;
+            }
+        }
+        let at = self.entry(state);
+        if read {
+            self.entries[at].rune_counts_read = true;
+        }
+        at
     }
 
     fn entry(&mut self, state: &GameState) -> usize {
@@ -1344,10 +1377,11 @@ pub(crate) fn memo_slot<T: Clone>(state: &GameState, slot: fn(&mut MemoEntry) ->
     if let Some(found) = found {
         return found;
     }
+    let reads = RUNE_COUNT_READS.with(std::cell::Cell::get);
     let made = make();
     MEMO.with(|memo| {
         let mut memo = memo.borrow_mut();
-        let at = memo.entry(state);
+        let at = memo.storing(state, reads);
         *slot(&mut memo.entries[at]) = Some(made.clone());
     });
     made
@@ -1391,6 +1425,7 @@ pub(crate) struct MemoEntry {
     mode: ModeId,
     values: std::collections::HashMap<Str, std::rc::Rc<Characteristics>, FxBuild>,
     used: u64,
+    rune_counts_read: bool,
     abilities: std::collections::HashMap<Str, Shared<Vec<Ability>>, FxBuild>,
     passive: Option<std::rc::Rc<Vec<PassiveSource>>>,
     /// The board sources printing a keyword aura or a timing aura (`costing.rs`).
@@ -1406,8 +1441,9 @@ pub(crate) struct MemoEntry {
 }
 
 /// Two seats alike in everything `compute_characteristics` can read. Every field
-/// is named, so a new one has to be decided on here.
-fn same_seat(a: &PlayerState, b: &PlayerState) -> bool {
+/// is named, so a new one has to be decided on here. Of `runes` and `runeDeck`
+/// only how many are read, and only by a few conditions (`note_rune_count_read`).
+fn same_seat(a: &PlayerState, b: &PlayerState, rune_counts_read: bool) -> bool {
     let PlayerState {
         id,
         main_deck,
@@ -1432,12 +1468,11 @@ fn same_seat(a: &PlayerState, b: &PlayerState) -> bool {
         added_legends,
     } = a;
     *id == b.id
+        && (!rune_counts_read || (runes.len() == b.runes.len() && rune_deck.is_empty() == b.rune_deck.is_empty()))
         && *hand == b.hand
         && *trash == b.trash
-        && *runes == b.runes
         && *banished == b.banished
         && *main_deck == b.main_deck
-        && *rune_deck == b.rune_deck
         && *points == b.points
         && *scored_this_turn == b.scored_this_turn
         && *xp == b.xp
@@ -1453,14 +1488,15 @@ fn same_seat(a: &PlayerState, b: &PlayerState) -> bool {
         && *added_legends == b.added_legends
 }
 
-fn same_seats(a: &Shared<IndexMap<Str, PlayerState>>, b: &Shared<IndexMap<Str, PlayerState>>) -> bool {
-    Shared::ptr_eq(a, b) || (a.len() == b.len() && a.iter().zip(b.iter()).all(|((ka, va), (kb, vb))| ka == kb && same_seat(va, vb)))
+fn same_seats(a: &Shared<IndexMap<Str, PlayerState>>, b: &Shared<IndexMap<Str, PlayerState>>, rune_counts_read: bool) -> bool {
+    Shared::ptr_eq(a, b) || (a.len() == b.len() && a.iter().zip(b.iter()).all(|((ka, va), (kb, vb))| ka == kb && same_seat(va, vb, rune_counts_read)))
 }
 
 impl MemoEntry {
     fn of(state: &GameState, used: u64) -> Self {
         MemoEntry {
             used,
+            rune_counts_read: false,
             permanents: state.permanents.clone(),
             cards: state.cards.clone(),
             modifiers: state.modifiers.clone(),
@@ -1494,7 +1530,7 @@ impl MemoEntry {
         // `permanents` and `cards` first and by identity: most entries fail here.
         Shared::ptr_eq(&self.permanents, &state.permanents)
             && Shared::ptr_eq(&self.cards, &state.cards)
-            && same_seats(&self.players, &state.players)
+            && same_seats(&self.players, &state.players, self.rune_counts_read)
             && Shared::ptr_eq(&self.facedown, &state.facedown)
             // None of these is read in key order on this path, so `==` (which does
             // not see key order) tells apart everything the path can.
@@ -2144,10 +2180,11 @@ pub fn abilities_of(state: &GameState, card_id: &str) -> Shared<Vec<Ability>> {
     if let Some(found) = found {
         return found;
     }
+    let reads = RUNE_COUNT_READS.with(std::cell::Cell::get);
     let computed = compute_abilities_of(state, card_id);
     MEMO.with(|memo| {
         let mut memo = memo.borrow_mut();
-        let at = memo.entry(state);
+        let at = memo.storing(state, reads);
         memo.entries[at].abilities.insert(card_id.into(), computed.clone());
     });
     computed
