@@ -133,14 +133,11 @@ export function consumeDiscount(
 ): GameState {
   const bonusSpent = nextSpellBonusSpent(state, playerId, cardId);
   const played = cardId === undefined ? bonusSpent : spendOncePerTurnAuras(bonusSpent, playerId, cardId, declined);
-  const index = played.pendingDiscounts.findIndex((entry) =>
-    discountReaches(played, entry, playerId, cardId),
-  );
-  if (index === -1) return played;
-  return {
-    ...played,
-    pendingDiscounts: played.pendingDiscounts.filter((_, i) => i !== index),
-  };
+  // R392 — each waiting discount names the same next card, so all that reach it
+  // are spent on it (R356.4.d.1: applied in any order).
+  const left = played.pendingDiscounts.filter((entry) => !discountReaches(played, entry, playerId, cardId));
+  if (left.length === played.pendingDiscounts.length) return played;
+  return { ...played, pendingDiscounts: left };
 }
 
 /** Whether a waiting "your next card costs less" is for this player and card. */
@@ -159,6 +156,8 @@ function discountReaches(
  * Ravenborn Tome — "The next spell you play this turn deals 1 Bonus Damage."
  * The player's waiting grant becomes the played spell's own (R712), so it is
  * that spell's damage alone that grows, wherever it is when it resolves.
+ * R392 — "the next spell" is the same spell for every grant waiting, so all of
+ * them land on it, and R714 sums them.
  */
 function nextSpellBonusSpent(
   state: GameState,
@@ -166,20 +165,24 @@ function nextSpellBonusSpent(
   cardId: CardId | undefined,
 ): GameState {
   if (cardId === undefined || state.cards[cardId]?.type !== "spell") return state;
-  const grant = state.modifiers.find(
+  const grants = state.modifiers.filter(
     (m) => m.targetId === playerId && m.modification.op === "nextSpellBonusDamage",
   );
-  if (grant === undefined || grant.modification.op !== "nextSpellBonusDamage") return state;
+  if (grants.length === 0) return state;
   return {
     ...state,
     modifiers: [
-      ...state.modifiers.filter((m) => m.id !== grant.id),
-      {
+      ...state.modifiers.filter((m) => !grants.includes(m)),
+      ...grants.map((grant) => ({
         id: `spellBonus-${grant.id}-${cardId}`,
         targetId: cardId,
-        modification: { layer: "ability", op: "bonusDamage", amount: grant.modification.amount },
-        duration: "thisTurn",
-      },
+        modification: {
+          layer: "ability" as const,
+          op: "bonusDamage" as const,
+          amount: grant.modification.op === "nextSpellBonusDamage" ? grant.modification.amount : 0,
+        },
+        duration: "thisTurn" as const,
+      })),
     ],
   };
 }
@@ -1188,10 +1191,9 @@ export function totalCostOf(
     legendCost?.reduce === undefined
       ? earned
       : subtract(earned, { ...FREE, ...legendCost.reduce, power: legendCost.reduce.power ?? {} });
-  const waiting = state.pendingDiscounts.find((entry) =>
-    discountReaches(state, entry, playerId, cardId),
-  );
-  return waiting === undefined
-    ? discounted
-    : subtract(discounted, waiting.reduce);
+  // R392 — every discount waiting for the next card names this one, and
+  // R356.4.d.1 applies them in any order.
+  return state.pendingDiscounts
+    .filter((entry) => discountReaches(state, entry, playerId, cardId))
+    .reduce((owed, waiting) => subtract(owed, waiting.reduce), discounted);
 }

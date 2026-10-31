@@ -18,6 +18,8 @@ import { dealDamage } from "../src/builders.js";
 import { kiBarrier } from "../src/decks/order-ven.js";
 import { viktorLeader } from "../src/decks/order-ogn.js";
 import { gravityField } from "../src/decks/mind-rad.js";
+import { ravenbornTome } from "../src/decks/fury-ogn.js";
+import { astralHeron } from "../src/decks/vex.js";
 import { cost } from "./fixtures.js";
 import { firestorm } from "../src/decks/fury-ogn.js";
 import { dancingGrenade, lotusTrap } from "../src/decks/fury-unl.js";
@@ -625,5 +627,54 @@ describe("a price paid mid-effect combines the pool with the runes (R357.1, R357
     expect(seatOf(done, "p1").hand).toEqual(["d1"]);
     expect(energy(done, "p1")).toBe(0);
     expect(done.runes.rr?.exhausted).toBe(true);
+  });
+});
+
+describe("two grants waiting on the same next play both land on it (R392, R356.4.d.1)", () => {
+  it("two Ravenborn Tomes: the next spell deals 2 Bonus Damage, the one after none", () => {
+    const state = makeState({
+      p1: { hand: ["one", "two"], runePool: RICH, mainDeck: ["d1"] },
+      cards: [as(ravenbornTome, "tome1"), as(ravenbornTome, "tome2"), spellDoing("one", dealDamage(1, 0)), spellDoing("two", dealDamage(1, 0)), unit("theirs", { might: 99 }), unit("d1")],
+      permanents: [{ cardId: "tome1" }, { cardId: "tome2" }, { cardId: "theirs", controller: "p2" }],
+    });
+    const exhaust = (from: GameState, id: string) => take(from, { type: "activateAbility", playerId: "p1", sourceId: id, abilityIndex: 0 }).state;
+    const armed = exhaust(exhaust(state, "tome1"), "tome2");
+    const first = settle(play(armed, "one", "p1", { targets: ["theirs"] })).state;
+    expect(first.permanents.theirs?.damage).toBe(3);
+    const second = settle(play(first, "two", "p1", { targets: ["theirs"] })).state;
+    expect(second.permanents.theirs?.damage).toBe(4);
+  });
+
+  it("two Astral Herons: the next card costs [4][A][A][A][A] less, and the one after full price", () => {
+    const priced = (id: string) => ({ ...spellDoing(id, { op: "seq", steps: [] }, []), cost: { energy: 5, power: {}, anyPower: 5 } });
+    const state = makeState({
+      p1: { hand: ["free", "next", "after"], runePool: pool({ energy: 1, universalPower: 1 }), mainDeck: ["d1"] },
+      cards: [as(astralHeron, "heron1"), as(astralHeron, "heron2"), spellDoing("free", { op: "seq", steps: [] }, []), priced("next"), priced("after"), unit("d1")],
+      permanents: [{ cardId: "heron1", location: NORTH }, { cardId: "heron2", location: NORTH }],
+      battlefields: [["bf-north", "p1"]],
+    });
+    const waiting = settle(play(state, "free")).state;
+    expect(waiting.pendingDiscounts).toHaveLength(2);
+    const paid = settle(play(waiting, "next")).state;
+    expect(seatOf(paid, "p1").trash).toContain("next");
+    expect(paid.pendingDiscounts).toEqual([]);
+    expect(paid.players.p1!.runePool.buckets.every((b) => b.energy === 0 && b.universalPower === 0)).toBe(true);
+    expect(applyAction({ ...paid, players: { ...paid.players, p1: { ...paid.players.p1!, runePool: pool({ energy: 1, universalPower: 1 }) } } }, { type: "playSpell", playerId: "p1", cardId: "after" }).ok).toBe(false);
+  });
+
+  it("a discount for a different type keeps waiting", () => {
+    const state = makeState({
+      p1: { hand: ["play"], runePool: RICH, mainDeck: ["d1"] },
+      cards: [spellDoing("play", { op: "seq", steps: [] }, []), unit("d1")],
+    });
+    const waiting: GameState = {
+      ...state,
+      pendingDiscounts: [
+        { player: "p1", reduce: cost({ energy: 1 }), cardType: "unit" },
+        { player: "p1", reduce: cost({ energy: 1 }), cardType: "spell" },
+      ],
+    };
+    const done = settle(play(waiting, "play")).state;
+    expect(done.pendingDiscounts).toEqual([{ player: "p1", reduce: cost({ energy: 1 }), cardType: "unit" }]);
   });
 });

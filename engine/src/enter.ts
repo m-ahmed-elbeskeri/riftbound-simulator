@@ -232,12 +232,12 @@ export function enterBoard(
 export function takeNextUnitRiders(given: GameState, playerId: PlayerId, unitId: CardId): GameState {
   const state = takeNextUnitKeywords(given, playerId, unitId);
   const riders = state.modifiers.filter((m) => m.targetId === playerId && m.modification.op === "nextUnitPlayed");
-  const discount = state.pendingDiscounts.findIndex((entry) => entry.player === playerId && entry.cardType === "unit");
-  if (riders.length === 0 && discount === -1) return state;
+  const spent = (entry: GameState["pendingDiscounts"][number]): boolean => entry.player === playerId && entry.cardType === "unit";
+  if (riders.length === 0 && !state.pendingDiscounts.some(spent)) return state;
   const grants: Ability[] = riders.flatMap((m) => (m.modification.op === "nextUnitPlayed" ? (m.modification.grants ?? []) : []));
   return {
     ...state,
-    pendingDiscounts: discount === -1 ? state.pendingDiscounts : state.pendingDiscounts.filter((_, i) => i !== discount),
+    pendingDiscounts: state.pendingDiscounts.filter((entry) => !spent(entry)),
     modifiers: [
       ...state.modifiers.filter((m) => !riders.includes(m)),
       ...grants.map((ability, n) => ({

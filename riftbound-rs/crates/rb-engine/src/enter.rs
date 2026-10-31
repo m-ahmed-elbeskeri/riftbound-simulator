@@ -233,8 +233,8 @@ pub fn take_next_unit_riders(given: &GameState, player_id: &PlayerId, unit_id: &
     let key = player_key(player_id);
     let is_rider = |m: &Modifier| m.target_id == key && matches!(m.modification, Modification::NextUnitPlayed { .. });
     let riders: Vec<&Modifier> = state.modifiers.iter().filter(|m| is_rider(m)).collect();
-    let discount = state.pending_discounts.iter().position(|entry| entry.player == *player_id && entry.card_type == Some(CardType::Unit));
-    if riders.is_empty() && discount.is_none() {
+    let spent = |entry: &GameStatePendingDiscounts| entry.player == *player_id && entry.card_type == Some(CardType::Unit);
+    if riders.is_empty() && !state.pending_discounts.iter().any(spent) {
         return state;
     }
     let grants: Vec<Ability> = riders
@@ -246,9 +246,7 @@ pub fn take_next_unit_riders(given: &GameState, player_id: &PlayerId, unit_id: &
         .collect();
     let count = state.modifiers.len();
     let mut next = state.clone();
-    if let Some(discount) = discount {
-        next.pending_discounts.remove(discount);
-    }
+    next.pending_discounts = state.pending_discounts.iter().filter(|entry| !spent(entry)).cloned().collect::<Vec<_>>().into();
     // `!riders.includes(m)`: the riders are the modifiers the test picked out,
     // so keeping the rest is keeping what the test rejects.
     let mut modifiers: Vec<Modifier> = state.modifiers.iter().filter(|m| !is_rider(m)).cloned().collect();
