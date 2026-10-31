@@ -11,7 +11,7 @@ use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::combat::{kill_units, paid_death_choice, payers_named, with_dealer};
+use crate::combat::{kill_units, kill_units_unasked, paid_death_choice, payers_named, with_dealer};
 use crate::cost::spend;
 use crate::costing::{additional_costs_of, consume_discount, total_cost_of};
 use crate::enter::enter_board;
@@ -457,6 +457,28 @@ pub(crate) fn each_in_turn(state: &GameState, each: &Effect, context: &EffectCon
         };
     }
 
+    EffectOutcome { state: current, events, pause: None }
+}
+
+/// Steps in order, each in its own context, and able to stop and ask: the
+/// engine-wide form of `seq`'s fold, for an effect whose steps differ in their
+/// targets ("deal X to each enemy unit there"). When a step pauses, its question
+/// is the effect's, and the steps after it run once it has been answered.
+pub(crate) fn run_steps(state: &GameState, steps: &[EffectRunStepsSteps]) -> EffectOutcome {
+    let mut current = state.clone();
+    let mut events: Vec<GameEvent> = Vec::new();
+    for (index, step) in steps.iter().enumerate() {
+        let outcome = execute(&current, &step.effect, &step.context);
+        current = outcome.state;
+        events.extend(outcome.events);
+        if let Some(mut pause) = outcome.pause {
+            let rest = &steps[index + 1..];
+            if !rest.is_empty() {
+                pause.resume = Effect::Seq { steps: vec![pause.resume, Effect::RunSteps { steps: rest.to_vec() }] };
+            }
+            return EffectOutcome { state: current, events, pause: Some(pause) };
+        }
+    }
     EffectOutcome { state: current, events, pause: None }
 }
 
@@ -1213,9 +1235,11 @@ pub(crate) fn keep_one_each(state: &GameState, context: &EffectContext, kept: &[
         let kill = Effect::KillBatch { ids: doomed, picks: None, asking: None, mark_spell_kills: None, first_offered: None };
         return execute(state, &kill, context);
     }
-    // A `KillOutcome` returned as an `EffectOutcome`: a `choice` it carries is
-    // not part of that type, and nothing reads it from there.
-    let killed = kill_units(state, &doomed, None);
+    // R412 kills "the rest"; a death with a replacement to order (R372, R373:
+    // one Zhonya's Hourglass and two units dying) takes the first offered, this
+    // kill's deviation, as `kill` does. `killUnits` alone would hand back the
+    // question and kill nobody.
+    let killed = kill_units_unasked(state, &doomed, None);
     EffectOutcome { state: killed.state, events: killed.events, pause: None }
 }
 

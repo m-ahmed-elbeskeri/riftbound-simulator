@@ -1187,6 +1187,12 @@ interface TriggerSource {
   /** A source that has left the board alive: only its triggers on this watch. */
   only?: TriggerCondition["on"];
   /**
+   * A source that has died: only its own death is watched (R428.1.a.1.b,
+   * R383.2.c.3). Anything else in the same scan is not, even another unit dying
+   * beside it: R383.2.c.2's Viktor, Leader "does not trigger" then.
+   */
+  killed?: true;
+  /**
    * Fanfare — "the next three times": a granted trigger that stops after
    * `most` triggers, counted in `triggeredThisTurn` under `key`.
    */
@@ -1241,6 +1247,7 @@ function triggerSources(state: GameState, events: GameEvent[]): TriggerSource[] 
         might: event.might,
         ...(event.alone !== undefined ? { alone: event.alone } : {}),
         abilities: event.abilities,
+        killed: true,
       });
     }
     // Runeblade Anvil — "when this leaves the board", for a way out that is
@@ -1358,6 +1365,7 @@ export function harvestTriggers(
     abilities,
     unheld,
     only,
+    killed,
     uses,
   } of triggerSources(state, events)) {
     // A killed source uses the rules text noted before it left the board;
@@ -1504,7 +1512,11 @@ export function harvestTriggers(
               : [event],
           )
         : events;
-      const matching = scanned.filter((event) => matches(state, ability.trigger, event, sourceId, controller, events));
+      const matching = scanned.filter(
+        (event) =>
+          (killed !== true || (event.type === "unitKilled" && event.cardId === sourceId)) &&
+          matches(state, ability.trigger, event, sourceId, controller, events),
+      );
       // Imperial Decree — "When any unit takes damage": one trigger for each
       // matching event rather than one for the batch (`eachEvent`).
       // Each play is its own event (R350.1), so "when you play a unit"

@@ -9,7 +9,7 @@ use serde_json::json;
 
 use crate::abilities::{
     arrived_at, ask_play_extra, controlled_plays_for, death_question, energy_payable, execute, extra_chosen, mode_of, offer_hand_play, pay_chosen_extra,
-    play_out_of_hand, play_out_of_trash, pool_energy_payable, power_pips, purpose_of_source, recycle_out_of_trash,
+    play_out_of_hand, play_out_of_trash, pool_energy_payable, power_pips, purpose_of_source, recycle_out_of_trash, run_steps,
 };
 use crate::conditions::tags_among_units;
 use crate::cost::{add_universal_power, spend};
@@ -783,6 +783,12 @@ pub fn op_play_banished_target(state: &GameState, effect: &Effect, context: &Eff
                 && !matches!(place, Location::Battlefield { id } if card_type != Some(CardType::Gear) && closed_to_outsiders(state, id, &context.controller))
         })
         .collect();
+    // Nowhere it may be played (R419.3.c): it stays banished. Read before
+    // Baron Nashor's replacement: R358.3.a negates a forbidden play, and the
+    // pit is only where he would enter (as `banishOpponentRevealedToPlay`).
+    if places.is_empty() {
+        return unchanged(state);
+    }
     // Baron Nashor's replacement decides where he enters; base stands in.
     let goes_to_pit = card_type == Some(CardType::Unit)
         && entry_replacements_of(state, card_id).iter().any(|r| r.enter_at == Some(AbilityEntryReplacementEnterAt::BaronPit));
@@ -797,10 +803,6 @@ pub fn op_play_banished_target(state: &GameState, effect: &Effect, context: &Eff
             })
             .collect()
     };
-    // Nowhere it may be played (R419.3.c): it stays banished.
-    if legal.is_empty() {
-        return unchanged(state);
-    }
     let clean = without_answer(context);
     let named: Option<String> = if asked_places.is_some() {
         first_answer(context).cloned()
@@ -1769,26 +1771,23 @@ pub fn op_each_unit_here(state: &GameState, effect: &Effect, context: &EffectCon
         .filter(|p| except_target_index.is_none() || Some(&p.card_id) != except)
         .map(|p| p.card_id.clone())
         .collect();
-    let mut current = state.clone();
-    let mut events: Vec<GameEvent> = Vec::new();
     let clean = without_answer(context);
     // Mordekaiser, Twice Slain — "kill all damaged enemy units here" (Warwick,
     // Hunter) is one kill of them all (R370.1.a.2); with his controller to
-    // ask, it is made as one and asks first (`killBatch`). The loop below
-    // drops a paused step, which left him alive and unasked.
+    // ask, it is made as one and asks first (`killBatch`).
     if let Effect::Kill { target_index: 0, controller_draws: None, controller_then: None, replacement_asked: None } = **inner {
         if death_question(state, &units, &IndexMap::new()).is_some() {
             return execute(state, &Effect::KillBatch { ids: units, picks: None, asking: None, mark_spell_kills: Some(True), first_offered: None }, &clean);
         }
     }
-    for unit_id in units {
-        let step = execute(&current, inner, &with_targets(&clean, vec![unit_id]));
-        current = step.state;
-        events.extend(step.events);
-    }
+    // R372 — a step may stop to ask (`dealAfterReplacement`), and the rest waits.
+    let said: Vec<EffectRunStepsSteps> =
+        units.into_iter().map(|unit_id| EffectRunStepsSteps { effect: (**inner).clone(), context: with_targets(&clean, vec![unit_id]) }).collect();
+    let mut run = run_steps(state, &said);
     // One instruction over all of them: units it exhausts are exhausted at
     // the same time (Seraphine, Inspiring), so they are one `exhausted`.
-    outcome(current, exhausted_together(&events))
+    run.events = exhausted_together(&run.events);
+    run
 }
 
 /// `case "recycleFromTrash"`: TypeScript `engine/src/abilities.ts:11126-11142`.
@@ -2208,10 +2207,22 @@ pub fn op_each_opponent_chooses(state: &GameState, effect: &Effect, context: &Ef
         Effect::OpponentChose { options, chooser, rest } => {
             let picked = first_answer(context).and_then(|answer| options.iter().find(|o| o.name == *answer));
             if let Some(picked) = picked {
-                let chosen = with_targets(&without_answer(context), vec![player_key(chooser).to_owned()]);
+                let clean = without_answer(context);
+                let chosen = with_targets(&clean, vec![player_key(chooser).to_owned()]);
                 let step = execute(&current, &picked.effect, &chosen);
                 current = step.state;
                 events.extend(step.events);
+                // R372 — the option stopped to ask. Its question comes first, and the
+                // next opponent's after it, in a context with this answer gone.
+                if let Some(mut pause) = step.pause {
+                    if !rest.is_empty() {
+                        let next = Effect::OpponentChose { options: options.clone(), chooser: *chooser, rest: rest.clone() };
+                        pause.resume = Effect::Seq {
+                            steps: vec![pause.resume, Effect::RunSteps { steps: vec![EffectRunStepsSteps { effect: next, context: clean }] }],
+                        };
+                    }
+                    return EffectOutcome { state: current, events, pause: Some(pause) };
+                }
             }
             (options.clone(), rest.clone())
         }
@@ -2554,25 +2565,40 @@ pub fn op_dancing_grenade(state: &GameState, effect: &Effect, context: &EffectCo
     }
     // "Its controller" — read before the damage, which may kill it.
     let unit_controller = controller_of(state, target_id);
-    // "…for each time this spell has dealt damage this turn", kept on the
-    // turn's own tally so it lapses with the turn (R317.2.c).
-    let tally = format!("grenadeHits:{}", context.source_id);
-    let hits = state.triggered_this_turn.get(&tally).copied().unwrap_or(0);
+    let hits = state.triggered_this_turn.get(&grenade_tally(context)).copied().unwrap_or(0);
     let total = *amount + if again.is_some() { hits } else { 0 };
     let dealt = execute(state, &deal_damage(total, *target_index), context);
-    let hit = dealt.pause.is_some()
-        || dealt.events.iter().any(|e| matches!(e, GameEvent::DamageDealt { card_id, amount, .. } if card_id == target_id && *amount > 0));
+    grenade_hit(dealt, context, target_id, *amount, unit_controller)
+}
+
+/// `case "grenadeDealt"`: a deal of Dancing Grenade's that stopped to ask (R372).
+pub fn op_grenade_dealt(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
+    let Effect::GrenadeDealt { resumed, target_id, amount, player } = effect else { unreachable!() };
+    grenade_hit(execute(state, resumed, context), &without_answer(context), target_id, *amount, *player)
+}
+
+/// "…for each time this spell has dealt damage this turn", kept on the turn's
+/// own tally so it lapses with the turn (R317.2.c).
+fn grenade_tally(context: &EffectContext) -> String {
+    format!("grenadeHits:{}", context.source_id)
+}
+
+/// Dancing Grenade, after its deal: the hit is counted, and the replay offered
+/// to the unit's controller. A deal that stopped to ask (R372) has done neither
+/// yet: replacements may still bring it to 0, which R438.4 says was never dealt.
+fn grenade_hit(dealt: EffectOutcome, context: &EffectContext, target_id: &str, amount: i64, player: PlayerId) -> EffectOutcome {
+    if let Some(mut pause) = dealt.pause {
+        pause.resume = Effect::GrenadeDealt { resumed: Box::new(pause.resume), target_id: target_id.to_owned(), amount, player };
+        return EffectOutcome { state: dealt.state, events: dealt.events, pause: Some(pause) };
+    }
+    let tally = grenade_tally(context);
+    let hit = dealt.events.iter().any(|e| matches!(e, GameEvent::DamageDealt { card_id, amount, .. } if card_id == target_id && *amount > 0));
     let mut tallied = dealt.state;
     if hit {
+        let hits = tallied.triggered_this_turn.get(&tally).copied().unwrap_or(0);
         tallied.triggered_this_turn.insert(tally, hits + 1);
     }
-    let offer = Effect::GrenadeAgain { amount: *amount, player: unit_controller, legal: Vec::new() };
-    if let Some(mut pause) = dealt.pause {
-        let resume = pause.resume.clone();
-        pause.resume = Effect::Seq { steps: vec![resume, offer] };
-        return EffectOutcome { state: tallied, events: dealt.events, pause: Some(pause) };
-    }
-    let mut offered = execute(&tallied, &offer, context);
+    let mut offered = execute(&tallied, &Effect::GrenadeAgain { amount, player, legal: Vec::new() }, context);
     let mut events = dealt.events;
     events.append(&mut offered.events);
     offered.events = events;

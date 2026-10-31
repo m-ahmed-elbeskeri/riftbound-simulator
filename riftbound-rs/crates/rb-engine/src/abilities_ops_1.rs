@@ -12,7 +12,7 @@ use crate::abilities::{
     token_swap_for, with_count, with_pool, EXTRA_TOKEN_COPY, TOKEN_SWAP,
 };
 use crate::chain::leave_chain;
-use crate::combat::{kill_units, kill_units_unasked, paid_death_choice};
+use crate::combat::{kill_units_unasked, paid_death_choice};
 use crate::cost::{add_energy as credit_energy, add_power as credit_power, add_universal_power as credit_universal_power, spend};
 use crate::decisions::{legal_targets, location_named_by};
 use crate::draw::{burn_out, draw_cards};
@@ -432,7 +432,7 @@ pub fn op_banish_top_to_play(state: &GameState, effect: &Effect, context: &Effec
     // first: the trash is recycled, an opponent gains a point, and the
     // instruction then completes with whatever that gave the deck.
     if seat_ref(&current, &context.controller).main_deck.is_empty() {
-        let burned = burn_out(&current, &context.controller);
+        let burned = burn_out(&current, &context.controller, false);
         current = burned.state;
         events.extend(burned.events);
     }
@@ -1689,7 +1689,9 @@ pub fn op_kill_self(state: &GameState, effect: &Effect, context: &EffectContext)
                 pause: Some(EffectPause { decision: asked.decision, resume: Effect::KillSelf { replacement_asked: Some(True) }, context: context.clone() }),
             };
         }
-        return killed_outcome(kill_units(state, ids, None));
+        // R372 orders the replacements; it does not cancel the death. Nobody
+        // can be asked here, so the first offered is taken, as `kill` does.
+        return killed_outcome(kill_units_unasked(state, ids, None));
     }
     let mut picks: IndexMap<String, String> = IndexMap::new();
     if let Some(answered) = first_answer(context) {

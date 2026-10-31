@@ -3029,3 +3029,28 @@ built when a card asks for it.
   settles control: no `combatResolved`, so nothing that watches a combat's
   result sees one. The same for a last enemy killed, moved or (since
   `isCombatAt` reads the current controller) taken during the showdown.
+
+- **Readings and limits from the fixes found while porting to Rust
+  (port/MISMATCHES.md).**
+  - *Cataclysmic Duel and "Kill me" do not ask R372's question.* Two death
+    replacements contending take the first offered, as every kill made
+    mid-resolution does (`killUnitsUnasked`). Only a replacement that names a
+    unit to pay with is asked (`deathQuestion`).
+  - *Some effects still run a step and ignore its pause, because the step has
+    no way to pause:* `moveChosenHome`, `moveChosenTo`, `moveChosenWithin`
+    (`moveUnit`), `pairBonus` and `burnThenPump`'s pump (`modifyMight`),
+    `soldiersPerEquipment`'s ready steps (`ready`), `addXEnergy` (`addEnergy`),
+    `readyChosenSpendingBuffs`, `lendKeywordsAndMight`, `opponentPlaysChosen`'s
+    stun, `investigatePick`'s steps. If one of those ops learns to ask, these
+    must go through `runSteps`.
+  - *Units an `eachUnitHere` exhausts after a step stopped to ask* report their
+    own `exhausted` event rather than one with the units before the pause. No
+    card mixes the two.
+  - *R432.3.b's "after the first Burn Out being processed in sequence"* is read
+    as a later Burn Out of the same instruction (`again` in `drawCards` and the
+    `burn` op). R432.3.a's repeating until someone wins is still not built: an
+    empty deck and an empty trash stop after one.
+  - *Threshold of the Gray's "the attacker and defender"* are the players whose
+    units carry a designation at that battlefield as its trigger resolves
+    (R323.2, R464.2.c.3). It resolves at once (R430.2), so that is the moment
+    combat starts.

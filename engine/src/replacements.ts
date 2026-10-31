@@ -697,7 +697,10 @@ export function replaceDamage(
 
   let running = amount;
   const events: GameEvent[] = [];
-  const spent = new Map<string, DamageReplacement>();
+  // By position in the list, not by id: an id is built from the list's length,
+  // so it repeats once an earlier entry has gone (R438.3 reduces each Prevent
+  // Value by what that one prevented).
+  const spent = new Map<number, DamageReplacement>();
 
   for (const entry of ranked) {
     if (running === 0 && entry.op.kind === "prevent") continue;
@@ -710,10 +713,11 @@ export function replaceDamage(
       const stopped = Math.min(shield, running);
       running -= stopped;
       // R437.3 — "reduce the Prevent Value ... by the prevented amount."
+      const at = state.damageReplacements.indexOf(entry);
       if (entry.once === true) {
-        spent.set(entry.id, { ...entry, op: { kind: "prevent", amount: 0 } });
+        spent.set(at, { ...entry, op: { kind: "prevent", amount: 0 } });
       } else if (entry.op.amount !== "all") {
-        spent.set(entry.id, {
+        spent.set(at, {
           ...entry,
           op: { kind: "prevent", amount: entry.op.amount - stopped },
         });
@@ -732,7 +736,7 @@ export function replaceDamage(
 
   // R437.3.a — a Prevent Value down to zero stops being tracked.
   const remaining = state.damageReplacements
-    .map((entry) => spent.get(entry.id) ?? entry)
+    .map((entry, at) => spent.get(at) ?? entry)
     .filter((entry) => entry.op.kind !== "prevent" || entry.op.amount !== 0);
 
   return {

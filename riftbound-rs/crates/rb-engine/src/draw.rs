@@ -16,7 +16,7 @@ use crate::state::{player_key, seat_ref};
 /// appended in order; a caller wanting randomness shuffles.
 ///
 /// TypeScript: `engine/src/draw.ts:18` (`burnOut`).
-pub(crate) fn burn_out(state: &GameState, player_id: &PlayerId) -> Progress {
+pub(crate) fn burn_out(state: &GameState, player_id: &PlayerId, again: bool) -> Progress {
     let player = seat_ref(state, player_id);
     // R431.2.b — the recycle happens whoever ends up with the point.
     let mut seat = player.clone();
@@ -31,7 +31,8 @@ pub(crate) fn burn_out(state: &GameState, player_id: &PlayerId) -> Progress {
     // The effect names no card. `PlayerId` is structurally a `CardId`, and
     // this is only ever read back as "whose burn out is this".
     let context = plain_context(player_id, player_key(player_id), Vec::new());
-    let outcome = execute(&recycled, &Effect::BurnOutPoint {}, &context);
+    // R432.3.b — an earlier Burn Out of this same instruction came first (`again`).
+    let outcome = execute(&recycled, &Effect::BurnOutPoint { unpreventable: again.then_some(True) }, &context);
     let Some(pause) = outcome.pause else {
         let mut events = vec![burned];
         events.extend(outcome.events);
@@ -57,11 +58,13 @@ pub(crate) fn burn_out(state: &GameState, player_id: &PlayerId) -> Progress {
 pub fn draw_cards(state: &GameState, player_id: &PlayerId, count: i64) -> Progress {
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
+    let mut again = false;
 
     let mut i = 0;
     while i < count {
         if seat_ref(&current, player_id).main_deck.is_empty() {
-            let burned = burn_out(&current, player_id);
+            let burned = burn_out(&current, player_id, again);
+            again = true;
             current = burned.state;
             events.extend(burned.events);
             // R431.2.d completes the draw afterwards — but only if the recycled

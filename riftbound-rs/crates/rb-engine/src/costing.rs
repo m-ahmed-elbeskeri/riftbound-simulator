@@ -138,15 +138,15 @@ pub fn consume_discount(state: &GameState, player_id: &PlayerId, card_id: Option
         None => bonus_spent,
         Some(card_id) => spend_once_per_turn_auras(&bonus_spent, player_id, card_id, Some(declined)),
     };
-    let index = played
-        .pending_discounts
-        .iter()
-        .position(|entry| discount_reaches(&played, entry, player_id, card_id));
-    let Some(index) = index else {
+    // R392 — each waiting discount names the same next card, so all that reach it
+    // are spent on it (R356.4.d.1: applied in any order).
+    let left: Vec<GameStatePendingDiscounts> =
+        played.pending_discounts.iter().filter(|entry| !discount_reaches(&played, entry, player_id, card_id)).cloned().collect();
+    if left.len() == played.pending_discounts.len() {
         return played;
-    };
+    }
     let mut next = played;
-    next.pending_discounts.remove(index);
+    next.pending_discounts = left.into();
     next
 }
 
@@ -178,28 +178,26 @@ pub(crate) fn next_spell_bonus_spent(state: &GameState, player_id: &PlayerId, ca
     if state.cards.get(card_id).map(|card| card.r#type) != Some(CardType::Spell) {
         return state.clone();
     }
-    let grant = state.modifiers.iter().find(|m| {
-        m.target_id == player_key(player_id) && matches!(m.modification, Modification::NextSpellBonusDamage { .. })
-    });
-    let Some(grant) = grant else {
+    let is_grant = |m: &Modifier| m.target_id == player_key(player_id) && matches!(m.modification, Modification::NextSpellBonusDamage { .. });
+    if !state.modifiers.iter().any(is_grant) {
         return state.clone();
-    };
-    let Modification::NextSpellBonusDamage { amount, .. } = &grant.modification else {
-        return state.clone();
-    };
-    let mut modifiers: Vec<Modifier> = state.modifiers.iter().filter(|m| m.id != grant.id).cloned().collect();
-    modifiers.push(Modifier {
-        id: format!("spellBonus-{}-{}", grant.id, card_id),
-        target_id: card_id.to_string(),
-        modification: Modification::BonusDamage {
-            layer: ModificationGrantKeywordLayer::Ability,
-            amount: *amount,
-            gear_abilities: None,
-        },
-        duration: Duration::ThisTurn,
-        until_leaves: None,
-        until_ending_phase_of: None,
-    });
+    }
+    let mut modifiers: Vec<Modifier> = state.modifiers.iter().filter(|m| !is_grant(m)).cloned().collect();
+    for grant in state.modifiers.iter().filter(|m| is_grant(m)) {
+        let Modification::NextSpellBonusDamage { amount, .. } = &grant.modification else { continue };
+        modifiers.push(Modifier {
+            id: format!("spellBonus-{}-{}", grant.id, card_id),
+            target_id: card_id.to_string(),
+            modification: Modification::BonusDamage {
+                layer: ModificationGrantKeywordLayer::Ability,
+                amount: *amount,
+                gear_abilities: None,
+            },
+            duration: Duration::ThisTurn,
+            until_leaves: None,
+            until_ending_phase_of: None,
+        });
+    }
     let mut next = state.clone();
     next.modifiers = modifiers.into();
     next
@@ -1494,12 +1492,11 @@ pub fn total_cost_of(state: &GameState, player_id: &PlayerId, card_id: &str, opt
         None => earned,
         Some(reduce) => subtract(&earned, &whole_cost(reduce)),
     };
-    let waiting = state
+    // R392 — every discount waiting for the next card names this one, and
+    // R356.4.d.1 applies them in any order.
+    state
         .pending_discounts
         .iter()
-        .find(|entry| discount_reaches(state, entry, player_id, Some(card_id)));
-    match waiting {
-        None => discounted,
-        Some(waiting) => subtract(&discounted, &waiting.reduce),
-    }
+        .filter(|entry| discount_reaches(state, entry, player_id, Some(card_id)))
+        .fold(discounted, |owed, waiting| subtract(&owed, &waiting.reduce))
 }

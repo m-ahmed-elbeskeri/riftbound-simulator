@@ -1240,7 +1240,11 @@ export type Effect =
    * engine writes it when a deck runs dry, and the burned-out player's answer
    * says which opponent gains it. With one opponent it never has to ask.
    */
-  | { op: "burnOutPoint" }
+  | {
+      op: "burnOutPoint";
+      /** R432.3.b — not the first Burn Out in this sequence, so nothing can prevent its point. */
+      unpreventable?: true;
+    }
   /**
    * R194.3.a — "Some game modes or card effects may alter the Victory Score."
    * Aspirant's Climb: "Increase the points needed to win the game by 1."
@@ -1710,6 +1714,13 @@ export type Effect =
   | { op: "moveToAllyLocation"; targetIndex: number; locationIndex: number }
   /** Twisted Fate's "1 to all **other** enemy units here": deal unless it is `unless`. */
   | { op: "dealDamageUnless"; amount: number; targetIndex: number; unless: CardId }
+  /**
+   * What is left of an effect made of steps, each with its own context, after
+   * one of them stopped to ask (`runSteps`). Carrying the contexts is the
+   * point: the answer belongs to the step that asked, and the steps after it
+   * run as they were going to (each unit its own target).
+   */
+  | { op: "runSteps"; steps: { effect: Effect; context: EffectContext }[] }
   /** Super Mega Death Rocket! — "return this from your trash to your hand". */
   | { op: "returnSourceFromTrash" }
   /**
@@ -2188,6 +2199,8 @@ export type Effect =
   | { op: "dancingGrenade"; amount: number; targetIndex: number; again?: true }
   /** Its answer: `player` named a unit to replay it at, or declined. */
   | { op: "grenadeAgain"; amount: number; player: PlayerId; legal: CardId[] }
+  /** A deal of Dancing Grenade's that stopped to ask (R372): `resumed`, and then whether it hit. */
+  | { op: "grenadeDealt"; resumed: Effect; targetId: CardId; amount: number; player: PlayerId }
   /** The resumed half of `eachOpponentChooses`: `chooser` has answered. */
   /**
    * Albus Ferros — "spend any number of buffs. For each buff spent, `each`."
@@ -3543,6 +3556,60 @@ function eachInTurn(
     };
   }
 
+  return { state: current, events };
+}
+
+/**
+ * "…for each time this spell has dealt damage this turn", kept on the turn's
+ * own tally so it lapses with the turn (R317.2.c).
+ */
+function grenadeTally(context: EffectContext): string {
+  return `grenadeHits:${context.sourceId}`;
+}
+
+/**
+ * Dancing Grenade, after its deal: the hit is counted, and the replay offered
+ * to the unit's controller. A deal that stopped to ask (R372) has done neither
+ * yet: replacements may still bring it to 0, which R438.4 says was never dealt.
+ */
+function grenadeHit(dealt: EffectOutcome, context: EffectContext, targetId: CardId, amount: number, player: PlayerId): EffectOutcome {
+  if (dealt.pause !== undefined) {
+    return { ...dealt, pause: { ...dealt.pause, resume: { op: "grenadeDealt", resumed: dealt.pause.resume, targetId, amount, player } } };
+  }
+  const tally = grenadeTally(context);
+  const hit = dealt.events.some((e) => e.type === "damageDealt" && e.cardId === targetId && e.amount > 0);
+  const tallied: GameState = hit
+    ? { ...dealt.state, triggeredThisTurn: { ...dealt.state.triggeredThisTurn, [tally]: (dealt.state.triggeredThisTurn[tally] ?? 0) + 1 } }
+    : dealt.state;
+  const offered = execute(tallied, { op: "grenadeAgain", amount, player, legal: [] }, context);
+  return { ...offered, events: [...dealt.events, ...offered.events] };
+}
+
+/**
+ * Steps in order, each in its own context, and able to stop and ask: the
+ * engine-wide form of `seq`'s fold, for an effect whose steps differ in their
+ * targets ("deal X to each enemy unit there"). When a step pauses, its question
+ * is the effect's, and the steps after it run once it has been answered.
+ */
+function runSteps(state: GameState, steps: { effect: Effect; context: EffectContext }[]): EffectOutcome {
+  let current = state;
+  const events: GameEvent[] = [];
+  for (const [index, step] of steps.entries()) {
+    const outcome = execute(current, step.effect, step.context);
+    current = outcome.state;
+    events.push(...outcome.events);
+    if (outcome.pause !== undefined) {
+      const rest = steps.slice(index + 1);
+      return {
+        state: current,
+        events,
+        pause:
+          rest.length === 0
+            ? outcome.pause
+            : { ...outcome.pause, resume: { op: "seq", steps: [outcome.pause.resume, { op: "runSteps", steps: rest }] } },
+      };
+    }
+  }
   return { state: current, events };
 }
 
@@ -5338,7 +5405,9 @@ function executeEffect(
         if (asked !== undefined) {
           return { state, events: [], pause: { decision: asked.decision, resume: { op: "killSelf", replacementAsked: true }, context } };
         }
-        return killUnits(state, [context.sourceId]);
+        // R372 orders the replacements; it does not cancel the death. Nobody
+        // can be asked here, so the first offered is taken, as `kill` does.
+        return killUnitsUnasked(state, [context.sourceId]);
       }
       const answeredSelf = (context.answer ?? [])[0];
       return killUnitsUnasked(state, [context.sourceId], answeredSelf === undefined ? {} : { [context.sourceId]: answeredSelf });
@@ -6036,7 +6105,14 @@ function executeEffect(
     case "addEnergyToEach": {
       let current = state;
       const events: GameEvent[] = [];
-      for (const playerId of ["p1", "p2"] as const) {
+      // Threshold of the Gray — "the attacker and defender each": the players
+      // whose units are designated at the battlefield combat started at (R323.2,
+      // R464.2.c.3), in turn order.
+      const where = context.eventLocation;
+      const fighting = Object.values(state.permanents)
+        .filter((p) => where !== undefined && sameLocation(p.location, where) && p.designation !== undefined)
+        .map((p) => controllerOf(state, p.cardId));
+      for (const playerId of state.turnOrder.filter((id) => fighting.includes(id))) {
         current = withPool(current, playerId, (pool) =>
           creditEnergy(pool, effect.amount),
         );
@@ -6692,6 +6768,7 @@ function executeEffect(
       // rest." So the burn out does not consume one of the burns: the count is
       // of cards actually burned, and the loop goes round again after it.
       let burned = 0;
+      let again = false;
       while (burned < effect.count) {
         const player = seatOf(current, chosen);
         const [top, ...rest] = player.mainDeck;
@@ -6701,7 +6778,8 @@ function executeEffect(
           // nothing to recycle and no progress to be made, so this stops
           // rather than burning out forever for a point a time.
           if (player.trash.length === 0) break;
-          const out = burnOut(current, chosen);
+          const out = burnOut(current, chosen, again);
+          again = true;
           current = out.state;
           events.push(...out.events);
           continue;
@@ -7337,11 +7415,15 @@ function executeEffect(
               player: context.controller,
               prompt: { kind: "chooseOpponent", legal: opponents },
             },
-            resume: { op: "burnOutPoint" },
+            resume: effect,
             context,
           },
         };
       }
+
+      // Tianna Crownguard — "opponents can't gain points". R432.3.b leaves the
+      // first Burn Out's point open to prevention; those after it are not.
+      if (effect.unpreventable !== true && cannotGainPoints(state, chosen)) return { state, events: [] };
 
       const them = seatOf(state, chosen);
       return {
@@ -8268,7 +8350,7 @@ function executeEffect(
         const events: GameEvent[] = [shown, ...lifted.events, { type: "cardBurned", playerId: context.controller, cardId: top }];
         if (effect.otherwise.then === undefined) return { state: trashed, events };
         const then = execute(trashed, effect.otherwise.then, context);
-        return { state: then.state, events: [...events, ...then.events] };
+        return { ...then, events: [...events, ...then.events] };
       }
       // R416.1 — recycled to the bottom.
       return {
@@ -8591,6 +8673,10 @@ function executeEffect(
       const player = seatOf(state, context.controller);
       const chosenCard = (context.answer ?? []).find((id) => effect.revealed.includes(id));
       if (chosenCard !== undefined && state.cards[chosenCard]?.type !== "unit") {
+        // R432.1.c.1 — revealed cards are still in the Main Deck. One that has
+        // left it while this was asked (`mayFund`) is not there to banish, and
+        // goes as a unit that left does below.
+        if (!player.mainDeck.includes(chosenCard)) return recycleRevealedRest(state, context.controller, effect.revealed);
         // Not a unit: banished, then played through the permission.
         const rest = effect.revealed.filter((id) => id !== chosenCard && player.mainDeck.includes(id));
         return {
@@ -8761,7 +8847,7 @@ function executeEffect(
       };
       const { answer: _used, ...clean } = context;
       const then = execute(banished, effect.then, effect.keepTargets === true ? clean : { ...clean, targets: [context.sourceId] });
-      return { state: then.state, events: [{ type: "banished", playerId: holder, cardId: picked }, ...then.events] };
+      return { ...then, events: [{ type: "banished", playerId: holder, cardId: picked }, ...then.events] };
     }
 
     case "grantDeathChannel": {
@@ -9509,26 +9595,25 @@ function executeEffect(
       if (top === undefined) return { state, events: [] };
       const domain = state.cards[top]?.domain;
       // "then recycle it": to the bottom of the rune deck.
-      let current: GameState = {
+      const recycled: GameState = {
         ...state,
         players: { ...state.players, [context.controller]: { ...seat, runeDeck: [...seat.runeDeck.slice(1), top] } },
       };
-      const events: GameEvent[] = [{ type: "cardRevealed", playerId: context.controller, cardId: top }];
-      const run = (effect2: Effect): void => {
-        const out = execute(current, effect2, context);
-        current = out.state;
-        events.push(...out.events);
-      };
       const chosen = context.targets[effect.targetIndex];
-      if (domain === "fury") {
-        run({ op: "dealDamage", amount: 2, targetIndex: effect.targetIndex });
-        run({ op: "eachUnitHere", controller: "enemy", effect: { op: "dealDamageUnless", amount: 1, targetIndex: 0, unless: chosen ?? "" } });
-      } else if (domain === "mind") {
-        run({ op: "draw", count: 1 });
-      } else if (domain === "order") {
-        run({ op: "stun", targetIndex: effect.targetIndex });
-      }
-      return { state: current, events };
+      const said: Effect[] =
+        domain === "fury"
+          ? [
+              { op: "dealDamage", amount: 2, targetIndex: effect.targetIndex },
+              { op: "eachUnitHere", controller: "enemy", effect: { op: "dealDamageUnless", amount: 1, targetIndex: 0, unless: chosen ?? "" } },
+            ]
+          : domain === "mind"
+            ? [{ op: "draw", count: 1 }]
+            : domain === "order"
+              ? [{ op: "stun", targetIndex: effect.targetIndex }]
+              : [];
+      // R372 — a deal may stop to ask (`dealAfterReplacement`), and the rest waits.
+      const run = runSteps(recycled, said.map((step) => ({ effect: step, context })));
+      return { ...run, events: [{ type: "cardRevealed", playerId: context.controller, cardId: top }, ...run.events] };
     }
 
     case "payXAddEnergy": {
@@ -9921,12 +10006,12 @@ function executeEffect(
         )
         .map((p) => p.cardId);
       const { answer: _used, ...clean } = context;
-      for (const unitId of targets) {
-        const out = execute(current, { op: "dealDamage", amount: x, targetIndex: 0 }, { ...clean, targets: [unitId] });
-        current = out.state;
-        events.push(...out.events);
-      }
-      return { state: current, events };
+      // R372 — a deal may stop to ask (`dealAfterReplacement`), and the rest waits.
+      const run = runSteps(
+        current,
+        targets.map((unitId) => ({ effect: { op: "dealDamage", amount: x, targetIndex: 0 }, context: { ...clean, targets: [unitId] } })),
+      );
+      return { ...run, events: [...events, ...run.events] };
     }
 
     case "moveSourceWithUnit": {
@@ -10281,13 +10366,15 @@ function executeEffect(
           !cannotPlay(state, context.controller, cardId, place) &&
           !(place.kind === "battlefield" && type !== "gear" && closedToOutsiders(state, place.id, context.controller)),
       );
+      // Nowhere it may be played (R419.3.c): it stays banished. Read before
+      // Baron Nashor's replacement: R358.3.a negates a forbidden play, and the
+      // pit is only where he would enter (as `banishOpponentRevealedToPlay`).
+      if (places.length === 0) return { state, events: [] };
       // Baron Nashor's replacement decides where he enters; base stands in.
       const goesToPit = type === "unit" && entryReplacementsOf(state, cardId).some((r) => r.enterAt === "baronPit");
       const legal: CardId[] = goesToPit
         ? [context.controller]
         : places.map((place) => (place.kind === "base" ? context.controller : place.id));
-      // Nowhere it may be played (R419.3.c): it stays banished.
-      if (legal.length === 0) return { state, events: [] };
       const { answer, ...clean } = context;
       const named = effect.places !== undefined ? answer?.[0] : legal.length === 1 ? legal[0] : undefined;
       if (named === undefined) {
@@ -11095,13 +11182,10 @@ function executeEffect(
         // Crescent Strike — "each other enemy unit there": not the one already chosen.
         .filter((p) => effect.exceptTargetIndex === undefined || p.cardId !== context.targets[effect.exceptTargetIndex])
         .map((p) => p.cardId);
-      let current = state;
-      const events: GameEvent[] = [];
       const { answer: _none, ...clean } = context;
       // Mordekaiser, Twice Slain — "kill all damaged enemy units here" (Warwick,
       // Hunter) is one kill of them all (R370.1.a.2); with his controller to
-      // ask, it is made as one and asks first (`killBatch`). The loop below
-      // drops a paused step, which left him alive and unasked.
+      // ask, it is made as one and asks first (`killBatch`).
       const inner = effect.effect;
       if (
         inner.op === "kill" &&
@@ -11113,14 +11197,11 @@ function executeEffect(
       ) {
         return execute(state, { op: "killBatch", ids: units, markSpellKills: true }, clean);
       }
-      for (const unitId of units) {
-        const outcome = execute(current, effect.effect, { ...clean, targets: [unitId] });
-        current = outcome.state;
-        events.push(...outcome.events);
-      }
+      // R372 — a step may stop to ask (`dealAfterReplacement`), and the rest waits.
+      const run = runSteps(state, units.map((unitId) => ({ effect: effect.effect, context: { ...clean, targets: [unitId] } })));
       // One instruction over all of them: units it exhausts are exhausted at
       // the same time (Seraphine, Inspiring), so they are one `exhausted`.
-      return { state: current, events: exhaustedTogether(events) };
+      return { ...run, events: exhaustedTogether(run.events) };
     }
 
     case "recycleFromTrash": {
@@ -11470,6 +11551,22 @@ function executeEffect(
           const outcome = execute(current, picked.effect, { ...clean, targets: [effect.chooser] });
           current = outcome.state;
           events.push(...outcome.events);
+          // R372 — the option stopped to ask. Its question comes first, and the
+          // next opponent's after it, in a context with this answer gone.
+          if (outcome.pause !== undefined) {
+            const rest: Effect = { op: "opponentChose", options: effect.options, chooser: effect.chooser, rest: queue };
+            return {
+              state: current,
+              events,
+              pause:
+                queue.length === 0
+                  ? outcome.pause
+                  : {
+                      ...outcome.pause,
+                      resume: { op: "seq", steps: [outcome.pause.resume, { op: "runSteps", steps: [{ effect: rest, context: clean }] }] },
+                    },
+            };
+          }
         }
       }
       const next = queue[0];
@@ -11731,28 +11828,15 @@ function executeEffect(
       if (targetId === undefined || state.permanents[targetId] === undefined) return { state, events: [] };
       // "Its controller" — read before the damage, which may kill it.
       const unitController = controllerOf(state, targetId);
-      // "…for each time this spell has dealt damage this turn", kept on the
-      // turn's own tally so it lapses with the turn (R317.2.c).
-      const tally = `grenadeHits:${context.sourceId}`;
-      const hits = state.triggeredThisTurn[tally] ?? 0;
+      const hits = state.triggeredThisTurn[grenadeTally(context)] ?? 0;
       const amount = effect.amount + (effect.again === true ? hits : 0);
       const dealt = execute(state, { op: "dealDamage", amount, targetIndex: effect.targetIndex }, context);
-      const hit =
-        dealt.pause !== undefined ||
-        dealt.events.some((e) => e.type === "damageDealt" && e.cardId === targetId && e.amount > 0);
-      const tallied: GameState = hit
-        ? { ...dealt.state, triggeredThisTurn: { ...dealt.state.triggeredThisTurn, [tally]: hits + 1 } }
-        : dealt.state;
-      const offer: Effect = { op: "grenadeAgain", amount: effect.amount, player: unitController, legal: [] };
-      if (dealt.pause !== undefined) {
-        return {
-          state: tallied,
-          events: dealt.events,
-          pause: { ...dealt.pause, resume: { op: "seq", steps: [dealt.pause.resume, offer] } },
-        };
-      }
-      const offered = execute(tallied, offer, context);
-      return { ...offered, events: [...dealt.events, ...offered.events] };
+      return grenadeHit(dealt, context, targetId, effect.amount, unitController);
+    }
+
+    case "grenadeDealt": {
+      const { answer: _used, ...clean } = context;
+      return grenadeHit(execute(state, effect.resumed, context), clean, effect.targetId, effect.amount, effect.player);
     }
 
     case "grenadeAgain": {
@@ -11818,6 +11902,9 @@ function executeEffect(
         ],
       };
     }
+
+    case "runSteps":
+      return runSteps(state, effect.steps);
 
     case "seq": {
       let current = state;
@@ -12594,7 +12681,11 @@ function keepOneEach(state: GameState, context: EffectContext, kept: CardId[], p
   // unit they kept may be what he kills to pay); `killUnits` alone would
   // hand back the question and kill nobody.
   if (deathQuestion(state, doomed, {}) !== undefined) return execute(state, { op: "killBatch", ids: doomed }, context);
-  return killUnits(state, doomed);
+  // R412 kills "the rest"; a death with a replacement to order (R372, R373:
+  // one Zhonya's Hourglass and two units dying) takes the first offered, this
+  // kill's deviation, as `kill` does. `killUnits` alone would hand back the
+  // question and kill nobody.
+  return killUnitsUnasked(state, doomed);
 }
 
 /**
