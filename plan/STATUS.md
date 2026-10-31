@@ -336,7 +336,47 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
-Not started. Plan v2.1 (2026-10-30) added B8, the match decisions: which
+### B1 to B3. Deck pool, observations, network (2026-10-31)
+
+**Built** (`port/OBS.md` is the format, for whoever writes the trainer):
+- **B1:** `decks/pool/manifest.json`: 57 real lists in `train` (`decks/meta`, the proper
+  decks, the Piltover Archive Yasuo lists), 51 with a sideboard, every one through
+  `validate_spec`; none illegal; exam is exactly `decks/exam`. `VecEnv(decks="pool")`.
+  9 Legends have no list. **The exam decks are random legal decks, not real lists**, and
+  no real list is held out of `train`.
+- **B2:** `rb-sim/src/obs`: one decision for the acting seat as 16 fixed tables of `int16`
+  with masks, 15.7 KB per game allocated and about 2.1 KB in use. `env.observe()` fills
+  NumPy arrays on the worker threads, interpreter released, no JSON.
+- **B3:** all of B3's tokens, with match, sideboard and seen-before present and masked; the
+  effect encoding (941-token vocabulary, longest card 77 tokens, none cut); gained abilities
+  and chain triggers as tokens of their own; action tokens. `python/rift/net.py`: effect
+  encoder, transformer, all seven heads, name dropout, side task. Default 9.7M parameters.
+- **No hidden information:** `rb-sim/tests/obs_hidden.rs`, byte-identical arrays on real games
+  when only hidden things change, through whole games too, and different arrays when public
+  things do. Turning off either privacy rule fails it. What it does not cover is in `port/OBS.md`.
+
+**Measured**, with other agents' builds running at 55 to 100% CPU, so noisy:
+
+| Games | Steps/s with observations, random agent | Decisions/s |
+|---|---|---|
+| 64 | 52.6 | 3,366 |
+| 512 | 9.8 | 5,003 |
+| 4,096 | 1.26 | 5,147 |
+
+**4,096 games fit in RAM: about 1.1 GB, 210 KB a game, plus Python.** Measured over only about
+80 steps at that size; 512 games stayed flat over about 590. Training there does not fit: a padded
+rollout of 64 steps is 4 GB, and `import torch` is another 850 MB. Only rows in use, 550 MB, might.
+
+An untrained network playing real games: **4.6 games/s at 256 games, 6.9 at 1,024** (second half of
+the run, inference included, 438 and 452 MB of GPU at chunks of 256), about 1,000 decisions/s
+either way, with the network the bottleneck. A game runs about 150 decisions.
+
+**Not done or not verified:** the trainer (B5); the side task only computed, not trained; 5 decisions
+in 6,628 of random play had more than the 96 action rows, and moves past that are not offered.
+
+### Before B1
+
+Plan v2.1 (2026-10-30) added B8, the match decisions: which
 battlefield to present, whether to go first or second, and sideboarding
 between games. Today none of them is made by the bot: training and arena
 games use `duelSetup` (random battlefield by seed, first deck seated first),

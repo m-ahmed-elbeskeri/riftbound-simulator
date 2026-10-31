@@ -1,0 +1,487 @@
+"""The deck-conditioned play network: plan/PLAN.md B3.
+
+    tokens per table   a linear read of each table's columns, plus the card vector
+                       of every column that names a card
+    card vector        name embedding (sometimes dropped) + printed stats + effect
+                       encoding: a small transformer over the card's flattened
+                       ability tree, cached per card once it is not training
+    transformer        pre-LayerNorm, over everything but the action tokens
+    policy             each action token attends to the board and gets a score
+    the other six      value, opponent's next action, hidden cards, opponent's
+                       decklist, match value, opponent's battlefield
+
+No head reads an input a seat could not see: the arrays carry none (port/OBS.md,
+riftbound-rs/crates/rb-sim/tests/obs_hidden.rs).
+"""
+import math
+from dataclasses import asdict, dataclass
+
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+ID_BITS = 12
+ID_MASK = (1 << ID_BITS) - 1
+DEPTHS = 8
+#: Copies a decklist guess can name: 0, 1, 2, 3, and 4 or more (a Spiderling list).
+COPY_CLASSES = 5
+
+#: Columns read as categories rather than numbers, with how many values they take.
+#: Anything naming a list in the schema is sized from it below.
+CATEGORIES = {
+    "zone": "zones",
+    "verb": "verbs",
+    "kind": "events",
+    "phase": "phases",
+    "pending_kind": "prompts",
+}
+SMALL_CATEGORIES = {"dest_kind": 3, "perform": 3, "designation": 3, "controller": 3, "owner": 3, "contested_by": 3, "showdown": 3, "attacker": 3, "player": 3, "pay_optional": 3, "pay_legend": 3, "optional_answered": 3, "played_from": 8}
+
+
+@dataclass
+class NetConfig:
+    width: int = 256
+    layers: int = 6
+    heads: int = 8
+    ff_mult: int = 4
+    dropout: float = 0.0
+    effect_width: int = 128
+    effect_layers: int = 2
+    effect_heads: int = 4
+    policy_heads: int = 4
+    #: Chance, per card and batch, of hiding its name embedding while training.
+    name_dropout: float = 0.15
+
+    @staticmethod
+    def preset(name):
+        """`default` is 9.7M parameters, the top of the plan's 5-10M. `small` is 1.9M,
+        for this PC's 4 GB GPU while debugging. `large` is 15M, past the plan's range,
+        for a bigger GPU."""
+        if name == "default":
+            return NetConfig()
+        if name == "large":
+            return NetConfig(width=320, layers=6, heads=8, effect_width=160, effect_layers=3)
+        if name == "small":
+            return NetConfig(width=128, layers=3, heads=4, effect_width=64, effect_layers=1, effect_heads=2, policy_heads=2)
+        raise ValueError(f"no preset {name}")
+
+
+def symlog(x):
+    return torch.sign(x) * torch.log1p(torch.abs(x))
+
+
+def transformer(width, layers, heads, ff_mult, dropout):
+    layer = nn.TransformerEncoderLayer(width, heads, width * ff_mult, dropout=dropout, activation="gelu", batch_first=True, norm_first=True)
+    return nn.TransformerEncoder(layer, layers, norm=nn.LayerNorm(width), enable_nested_tensor=False)
+
+
+class EffectEncoder(nn.Module):
+    """Reads a flattened ability tree: packed tokens to one vector."""
+
+    def __init__(self, vocab, cfg, max_len):
+        super().__init__()
+        w = cfg.effect_width
+        self.token = nn.Embedding(vocab, w, padding_idx=0)
+        self.depth = nn.Embedding(DEPTHS, w)
+        self.position = nn.Embedding(max_len, w)
+        self.cls = nn.Parameter(torch.zeros(w))
+        self.body = transformer(w, cfg.effect_layers, cfg.effect_heads, 2, cfg.dropout)
+        self.out = nn.Linear(2 * w, w)
+        nn.init.normal_(self.cls, std=0.02)
+
+    def forward(self, packed):
+        # packed (N, L) int. A row of all padding reads as a vector of zeros.
+        ids = packed & ID_MASK
+        depth = packed >> ID_BITS
+        mask = ids != 0
+        at = torch.arange(packed.shape[1], device=packed.device)
+        x = self.token(ids) + self.depth(depth) + self.position(at)
+        x = torch.cat([self.cls.expand(x.shape[0], 1, -1), x], 1)
+        keep = torch.cat([torch.ones(x.shape[0], 1, dtype=torch.bool, device=x.device), mask], 1)
+        y = self.body(x, src_key_padding_mask=~keep)
+        counts = mask.sum(1, keepdim=True).clamp(min=1)
+        mean = (y[:, 1:] * mask.unsqueeze(-1)).sum(1) / counts
+        vector = self.out(torch.cat([y[:, 0], mean], 1))
+        return vector * mask.any(1, keepdim=True)
+
+
+class CardEncoder(nn.Module):
+    """A vector per card of the static table: name + stats + effect. Computed once
+    per card and cached outside training (plan B3)."""
+
+    def __init__(self, table, vocab_size, cfg):
+        super().__init__()
+        self.cfg = cfg
+        stats = torch.from_numpy(table["stats"].copy()).long()
+        columns = {name: i for i, name in enumerate(table["stat_columns"])}
+        self.register_buffer("effects", torch.from_numpy(table["effects"].copy()).long(), persistent=False)
+        self.register_buffer("stats", self._stat_features(stats, columns), persistent=False)
+        self.register_buffer("types", stats[:, columns["type"]], persistent=False)
+        self.register_buffer("energy", stats[:, columns["energy"]], persistent=False)
+        self.register_buffer("power", stats[:, columns["power"]], persistent=False)
+        self.register_buffer("keywords", self._bits(stats[:, columns["keyword_lo"]], stats[:, columns["keyword_hi"]]), persistent=False)
+        self.register_buffer("tags", torch.from_numpy(table["tags"].copy()).long(), persistent=False)
+        n = stats.shape[0]
+        self.n_cards = n
+        self.name = nn.Embedding(n, cfg.width)
+        self.tag = nn.Embedding(int(self.tags.max().item()) + 1, cfg.width, padding_idx=0)
+        self.unknown_name = nn.Parameter(torch.zeros(cfg.width))
+        self.stat_proj = nn.Linear(self.stats.shape[1], cfg.width)
+        self.effect = EffectEncoder(vocab_size, cfg, table["effects"].shape[1])
+        self.effect_proj = nn.Linear(cfg.effect_width, cfg.width)
+        self.norm = nn.LayerNorm(cfg.width)
+        nn.init.normal_(self.name.weight, std=0.02)
+        nn.init.normal_(self.unknown_name, std=0.02)
+        self._cache = None
+
+    @staticmethod
+    def _bits(lo, hi):
+        mask = (lo & 0xffff) | ((hi & 0xffff) << 16)
+        return ((mask.unsqueeze(-1) >> torch.arange(20, device=mask.device)) & 1).float()
+
+    def _stat_features(self, stats, columns):
+        numeric = [c for c in ["energy", "power", "any_power", "power_fury", "power_calm", "power_mind", "power_body", "power_chaos", "power_order", "might", "assault", "shield", "deflect", "hunt", "disarm", "attach_might", "n_abilities", "effect_len"] if c in columns]
+        parts = [symlog(stats[:, [columns[c] for c in numeric]].float()) / 2]
+        parts.append(F.one_hot(stats[:, columns["type"]].clamp(0, 6), 7).float())
+        domains = (stats[:, columns["domain_mask"]].unsqueeze(-1) >> torch.arange(6)) & 1
+        parts.append(domains.float())
+        parts.append(stats[:, [columns["champion"], columns["signature"], columns["token"]]].float())
+        parts.append(self._bits(stats[:, columns["keyword_lo"]], stats[:, columns["keyword_hi"]]))
+        return torch.cat(parts, 1)
+
+    def encode(self, rows):
+        names = self.name(rows)
+        if self.training and self.cfg.name_dropout > 0:
+            hide = torch.rand(rows.shape[0], device=rows.device) < self.cfg.name_dropout
+            names = torch.where(hide.unsqueeze(-1), self.unknown_name.expand_as(names), names)
+        tags = self.tag(self.tags[rows]).sum(-2)
+        return self.norm(names + tags + self.stat_proj(self.stats[rows]) + self.effect_proj(self.effect(self.effects[rows])))
+
+    def clear_cache(self):
+        self._cache = None
+
+    @torch.no_grad()
+    def table_vectors(self):
+        """Every card's vector, kept until `clear_cache`. Used while not training, and by
+        the heads that score the whole table: a trainer refreshes it now and then."""
+        if self._cache is None or self._cache.device != self.effects.device:
+            was_training = self.training
+            self.eval()
+            vectors = []
+            all_rows = torch.arange(self.n_cards, device=self.effects.device)
+            for start in range(0, self.n_cards, 256):
+                vectors.append(self.encode(all_rows[start:start + 256]))
+            self._cache = torch.cat(vectors).detach()
+            self.train(was_training)
+        return self._cache
+
+    def forward(self, rows):
+        """Vectors for `rows`, any shape."""
+        if not self.training:
+            return self.table_vectors()[rows]
+        unique, inverse = torch.unique(rows, return_inverse=True)
+        return self.encode(unique)[inverse]
+
+    def side_task(self, rows=None, max_rows=128):
+        """The head start plan B3 asks for: predict a card's cost, keywords and type
+        from its effect alone. Returns (loss, {name: loss}). Cards with no abilities
+        say nothing, so only those with effect tokens are asked."""
+        with_text = (self.effects != 0).any(1).nonzero().squeeze(1)
+        if rows is None:
+            rows = with_text[torch.randperm(with_text.shape[0], device=with_text.device)[:max_rows]]
+        z = self.effect(self.effects[rows])
+        if not hasattr(self, "side"):
+            raise RuntimeError("build the network with RiftNet, which adds the side task's head")
+        out = self.side(z)
+        cost_logits, power_logits, type_logits, kw_logits = torch.split(out, [13, 6, 7, 20], 1)
+        losses = {
+            "energy": F.cross_entropy(cost_logits, self.energy[rows].clamp(0, 12)),
+            "power": F.cross_entropy(power_logits, self.power[rows].clamp(0, 5)),
+            "type": F.cross_entropy(type_logits, self.types[rows].clamp(0, 6)),
+            "keywords": F.binary_cross_entropy_with_logits(kw_logits, self.keywords[rows]),
+        }
+        return sum(losses.values()), losses
+
+
+class TableReader(nn.Module):
+    """One table's columns to one token per row. Each kind of column is told apart by
+    its name, so a column added to the schema is read without a change here."""
+
+    def __init__(self, schema, name, cfg):
+        super().__init__()
+        columns = schema["tables"][name]["columns"]
+        self.cards, self.keyword_pairs, self.numeric = [], [], []
+        self.category_columns = []
+        self.categories = nn.ModuleList()
+        lo = {c: i for i, c in enumerate(columns)}
+        for i, c in enumerate(columns):
+            if c.endswith("_idx"):
+                self.cards.append(i)
+            elif c.endswith("_ref"):
+                self.numeric.append(("present", i))
+            elif c == "keyword_lo":
+                self.keyword_pairs.append((i, lo["keyword_hi"]))
+            elif c == "keyword_hi":
+                continue
+            elif c in CATEGORIES or c in SMALL_CATEGORIES:
+                size = len(schema[CATEGORIES[c]]) if c in CATEGORIES else SMALL_CATEGORIES[c]
+                self.category_columns.append(i)
+                self.categories.append(nn.Embedding(size + 1, cfg.width))
+            else:
+                self.numeric.append(("value", i))
+        n_numeric = len(self.numeric) + 20 * len(self.keyword_pairs)
+        self.value_columns = [i for kind, i in self.numeric if kind == "value"]
+        self.present_columns = [i for kind, i in self.numeric if kind == "present"]
+        self.numeric_proj = nn.Linear(n_numeric, cfg.width) if n_numeric else None
+        self.card_proj = nn.ModuleList(nn.Linear(cfg.width, cfg.width) for _ in self.cards)
+        self.type_token = nn.Parameter(torch.zeros(cfg.width))
+        nn.init.normal_(self.type_token, std=0.02)
+
+    def forward(self, x, card_encoder):
+        # x (B, N, C) int. Returns (B, N, W).
+        token = self.type_token.expand(*x.shape[:2], -1)
+        if self.numeric_proj is not None:
+            parts = []
+            if self.value_columns:
+                parts.append(symlog(x[..., self.value_columns].float()))
+            if self.present_columns:
+                parts.append((x[..., self.present_columns] >= 0).float())
+            for lo, hi in self.keyword_pairs:
+                mask = (x[..., lo].long() & 0xffff) | ((x[..., hi].long() & 0xffff) << 16)
+                parts.append(((mask.unsqueeze(-1) >> torch.arange(20, device=x.device)) & 1).float())
+            token = token + self.numeric_proj(torch.cat(parts, -1))
+        for c, embedding in zip(self.category_columns, self.categories):
+            token = token + embedding(x[..., c].long().clamp(0, embedding.num_embeddings - 1))
+        for c, proj in zip(self.cards, self.card_proj):
+            token = token + proj(card_encoder(x[..., c].long().clamp(min=0)))
+        return token
+
+
+class ScaledAttention(nn.Module):
+    """One head count's worth of attention from queries to a key padding masked memory."""
+
+    def __init__(self, width, heads, dropout):
+        super().__init__()
+        self.norm_q = nn.LayerNorm(width)
+        self.norm_m = nn.LayerNorm(width)
+        self.attention = nn.MultiheadAttention(width, heads, dropout=dropout, batch_first=True)
+        self.ff = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, width * 2), nn.GELU(), nn.Linear(width * 2, width))
+
+    def forward(self, query, memory, key_padding_mask):
+        attended, _ = self.attention(self.norm_q(query), self.norm_m(memory), self.norm_m(memory), key_padding_mask=key_padding_mask, need_weights=False)
+        query = query + attended
+        return query + self.ff(query)
+
+
+class RiftNet(nn.Module):
+    """See the module's first paragraph. `heads="policy_value"` in `forward` computes
+    only what choosing a move needs; `heads="all"` adds the auxiliary heads."""
+
+    #: In transformer order, with `action` handled apart.
+    BOARD_TABLES = ["game", "player", "opp_legend", "legend", "champion", "battlefield", "card", "hidden", "ability", "gained", "deck", "event", "match", "sideboard", "seen"]
+
+    def __init__(self, schema, table, cfg=None):
+        super().__init__()
+        cfg = cfg or NetConfig()
+        self.cfg = cfg
+        self.schema = schema
+        w = cfg.width
+        self.cards = CardEncoder(table, len(schema["effect_vocab"]), cfg)
+        self.cards.side = nn.Linear(cfg.effect_width, 13 + 6 + 7 + 20)
+        self.readers = nn.ModuleDict({t: TableReader(schema, t, cfg) for t in self.BOARD_TABLES})
+        self.action_reader = TableReader(schema, "action", cfg)
+        self.effect_proj = nn.Linear(cfg.effect_width, w)
+        self.cls = nn.Parameter(torch.zeros(w))
+        nn.init.normal_(self.cls, std=0.02)
+        self.archetype = ScaledAttention(w, cfg.policy_heads, cfg.dropout)
+        self.body = transformer(w, cfg.layers, cfg.heads, cfg.ff_mult, cfg.dropout)
+        # Pointer columns of the action token: the transformer's output of what they name.
+        columns = schema["tables"]["action"]["columns"]
+        self.action_refs = [columns.index(c) for c in ["source_ref", "target_ref0", "target_ref1", "target_ref2", "target_ref3", "cost_ref0", "show_off_ref"]]
+        self.ref_proj = nn.ModuleList(nn.Linear(w, w) for _ in self.action_refs)
+        self.dest_slot = columns.index("dest_slot")
+        self.dest_proj = nn.Linear(w, w)
+        self.action_board = ScaledAttention(w, cfg.policy_heads, cfg.dropout)
+        self.policy = nn.Sequential(nn.LayerNorm(w * 2), nn.Linear(w * 2, w), nn.GELU(), nn.Linear(w, 1))
+
+        pool = w * 2
+        self.pool_norm = nn.LayerNorm(pool)
+        self.value = nn.Sequential(nn.Linear(pool, w), nn.GELU(), nn.Linear(w, 1))
+        self.match_value = nn.Sequential(nn.Linear(pool, w), nn.GELU(), nn.Linear(w, 1))
+        # What the auxiliary heads score: a key per card of the table. The effect
+        # encoding is in it, so a card never played still means something (C8).
+        self.card_key = nn.Linear(w, w)
+        self.opp_verb = nn.Sequential(nn.Linear(pool, w), nn.GELU(), nn.Linear(w, len(schema["verbs"])))
+        self.opp_card = nn.Sequential(nn.Linear(pool, w), nn.GELU(), nn.Linear(w, w))
+        self.hidden_card = nn.Sequential(nn.Linear(w, w), nn.GELU(), nn.Linear(w, w))
+        self.deck_guess = nn.Sequential(nn.Linear(pool, w), nn.GELU(), nn.Linear(w, COPY_CLASSES * w))
+        self.battlefield_guess = nn.Sequential(nn.Linear(pool, w), nn.GELU(), nn.Linear(w, w))
+        battlefield_type = schema["card_types"].index("battlefield") + 1
+        self.register_buffer("battlefield_rows", self.cards.types == battlefield_type, persistent=False)
+        match_columns = schema["tables"]["match"]["columns"]
+        self.opp_bf_columns = [match_columns.index(c) for c in ["opp_bf0", "opp_bf1", "opp_bf2"]]
+        self.key_scale = math.sqrt(w)
+
+        # Where a pointer lands: positions of the ref tables laid end to end.
+        offset = 0
+        self.ref_layout = []
+        for t in schema["ref_tables"]:
+            self.ref_layout.append((t, offset, schema["tables"][t]["capacity"]))
+            offset += schema["tables"][t]["capacity"]
+        self.ref_total = offset
+
+    def parameter_count(self):
+        return sum(p.numel() for p in self.parameters())
+
+    def config_dict(self):
+        return asdict(self.cfg)
+
+    def clear_cache(self):
+        """After changing the weights: the cached card vectors are stale."""
+        self.cards.clear_cache()
+
+    def train(self, mode=True):
+        if mode != self.training:
+            self.cards._cache = None
+        return super().train(mode)
+
+    def _effects(self, tokens, mask):
+        """(B, N, L) packed tokens to (B, N, W), reading only rows in use."""
+        if not mask.any():
+            return torch.zeros(*mask.shape, self.cfg.width, device=mask.device)
+        vectors = self.effect_proj(self.cards.effect(tokens[mask].long()))
+        out = vectors.new_zeros(*mask.shape, self.cfg.width)
+        out[mask] = vectors
+        return out
+
+    def encode_board(self, obs):
+        """Everything up to the transformer's output. Each table is cut to the rows some
+        game of the batch uses, so a padded table costs nothing."""
+        parts, masks, layout = [], [], {}
+        batch = obs["game"].shape[0]
+        device = obs["game"].device
+        at = 1
+        for t in self.BOARD_TABLES:
+            mask = obs[f"{t}_mask"]
+            rows = int(mask.sum(1).max().item())
+            layout[t] = (at, rows)
+            if rows == 0:
+                continue
+            tokens = self.readers[t](obs[t][:, :rows], self.cards)
+            if t == "ability":
+                tokens = tokens + self._effects(obs["ability_effect"][:, :rows], mask[:, :rows])
+            elif t == "gained":
+                tokens = tokens + self._effects(obs["gained_effect"][:, :rows], mask[:, :rows])
+            parts.append(tokens)
+            masks.append(mask[:, :rows])
+            at += rows
+        # The opponent's legend, plus a guess at their archetype from what they've shown.
+        at_legend, n_legend = layout["opp_legend"]
+        card_at, n_cards_used = layout["card"]
+        if n_legend and n_cards_used:
+            index = [t for t in self.BOARD_TABLES if layout[t][1]]
+            legend_tokens = parts[index.index("opp_legend")]
+            card_tokens = parts[index.index("card")]
+            mine = self.schema["tables"]["card"]["columns"].index("mine")
+            theirs = obs["card_mask"][:, :n_cards_used] & (obs["card"][:, :n_cards_used, mine] == 0)
+            memory = torch.cat([legend_tokens, card_tokens], 1)
+            ignore = torch.cat([torch.zeros(batch, 1, dtype=torch.bool, device=device), ~theirs], 1)
+            parts[index.index("opp_legend")] = self.archetype(legend_tokens, memory, ignore)
+        tokens = torch.cat([self.cls.expand(batch, 1, -1)] + parts, 1)
+        keep = torch.cat([torch.ones(batch, 1, dtype=torch.bool, device=device)] + masks, 1)
+        out = self.body(tokens, src_key_padding_mask=~keep)
+        counts = keep[:, 1:].sum(1, keepdim=True).clamp(min=1)
+        pooled = torch.cat([out[:, 0], (out[:, 1:] * keep[:, 1:].unsqueeze(-1)).sum(1) / counts], 1)
+        return out, keep, layout, self.pool_norm(pooled)
+
+    def _pointers(self, values, layout, device):
+        """`*_ref` values to positions in the transformer's output; -1 stays -1."""
+        table = torch.full((self.ref_total + 1,), -1, dtype=torch.long, device=device)
+        for t, offset, capacity in self.ref_layout:
+            start, rows = layout[t]
+            if rows:
+                table[1 + offset:1 + offset + rows] = torch.arange(start, start + rows, device=device)
+        return table[values.long() + 1]
+
+    def score_actions(self, obs, out, keep, layout, pooled):
+        """Policy head: a logit per legal action, -inf elsewhere."""
+        mask = obs["action_mask"]
+        rows = max(1, int(mask.sum(1).max().item()))
+        x = obs["action"][:, :rows]
+        mask = mask[:, :rows]
+        q = self.action_reader(x, self.cards)
+        batch = torch.arange(x.shape[0], device=x.device).unsqueeze(1)
+        for column, proj in zip(self.action_refs, self.ref_proj):
+            where = self._pointers(x[..., column], layout, x.device)
+            got = where >= 0
+            if got.any():
+                picked = proj(out[batch, where.clamp(min=0)])
+                q = q + picked * got.unsqueeze(-1)
+        # Where a move goes reads the battlefield's token.
+        slot = x[..., self.dest_slot].long()
+        bf_start, bf_rows = layout["battlefield"]
+        if bf_rows:
+            at = bf_start + (slot - 1).clamp(0, bf_rows - 1)
+            q = q + self.dest_proj(out[batch, at]) * (slot > 0).unsqueeze(-1)
+        q = self.action_board(q, out, ~keep)
+        logits = self.policy(torch.cat([q, pooled[:, : self.cfg.width].unsqueeze(1).expand_as(q)], -1)).squeeze(-1)
+        return logits.masked_fill(~mask, float("-inf"))
+
+    def _card_keys(self):
+        return self.card_key(self.cards.table_vectors()) / self.key_scale
+
+    def act(self, obs, chunk=256):
+        """Policy and value for a large batch, in chunks of games of about the same
+        size. One game with 96 legal moves would otherwise pad every other game of the
+        batch to 96, when the average is about 4, so this is far cheaper than a single
+        pass and bounds the GPU memory. Returns (policy (B, A), value (B))."""
+        batch = obs["game"].shape[0]
+        sizes = sum(obs[f"{t}_mask"].sum(1) for t in self.BOARD_TABLES) + 4 * obs["action_mask"].sum(1)
+        order = sizes.argsort()
+        rows = max(1, int(obs["action_mask"].sum(1).max().item()))
+        policy = None
+        value = None
+        for start in range(0, batch, chunk):
+            games = order[start:start + chunk]
+            out = self({k: v[games] for k, v in obs.items()}, heads="policy_value")
+            if policy is None:
+                policy = out["policy"].new_full((batch, rows), float("-inf"))
+                value = out["value"].new_zeros(batch)
+            policy[games, : out["policy"].shape[1]] = out["policy"]
+            value[games] = out["value"]
+        return policy, value
+
+    def forward(self, obs, heads="all"):
+        """`obs`: `rift.env.observation_tensors`. Returns a dict of logits:
+        `policy` (B, A) over action rows, `value` (B) win probability logit, and with
+        `heads="all"`: `match_value` (B), `opp_next_verb` (B, verbs), `opp_next_card`
+        (B, cards), `hidden` (B, H, cards) with H the hidden rows in use, `opp_deck`
+        (B, cards, 5) over copies 0..3 and 4+, `opp_battlefield` (B, cards)."""
+        out, keep, layout, pooled = self.encode_board(obs)
+        result = {"policy": self.score_actions(obs, out, keep, layout, pooled), "value": self.value(pooled).squeeze(-1)}
+        if heads == "policy_value":
+            return result
+        keys = self._card_keys()
+        result["match_value"] = self.match_value(pooled).squeeze(-1)
+        result["opp_next_verb"] = self.opp_verb(pooled)
+        result["opp_next_card"] = self.opp_card(pooled) @ keys.T
+        start, rows = layout["hidden"]
+        if rows:
+            result["hidden"] = self.hidden_card(out[:, start:start + rows]) @ keys.T
+        else:
+            result["hidden"] = out.new_zeros(out.shape[0], 0, keys.shape[0])
+        guess = self.deck_guess(pooled).view(-1, COPY_CLASSES, self.cfg.width)
+        result["opp_deck"] = (guess @ keys.T).transpose(1, 2)
+        bf = self.battlefield_guess(pooled) @ keys.T
+        allowed = self.battlefield_rows.unsqueeze(0).expand_as(bf)
+        # In a match, the opponent's three battlefields are known once registered.
+        if obs["match_mask"].any():
+            named = obs["match"][:, 0][:, self.opp_bf_columns].long()
+            known = named.gt(0).any(1) & obs["match_mask"][:, 0]
+            if known.any():
+                rows_allowed = torch.zeros_like(allowed)
+                rows_allowed.scatter_(1, named.clamp(min=0), True)
+                rows_allowed[:, 0] = False
+                allowed = torch.where(known.unsqueeze(1), rows_allowed, allowed)
+        result["opp_battlefield"] = bf.masked_fill(~allowed, float("-inf"))
+        return result

@@ -4,9 +4,11 @@
 //! Python reads the decisions, answers them, and `step` applies the answers on
 //! CPU threads with the interpreter released.
 //!
-//! Observations as numpy arrays come with the network design (plan B3). For now
-//! a state is its JSON text and a move a small dict: `port/SIM.md` has what that
-//! costs. Build and smoke test: `port/SIM.md`.
+//! Observations are NumPy arrays (`obs.rs`, `port/OBS.md`), filled on the same
+//! threads. A state as JSON text and a move as a small dict remain for looking at:
+//! `port/SIM.md` has what those cost. Build and smoke test: `port/SIM.md`.
+
+mod obs;
 
 use std::collections::HashSet;
 use std::sync::Mutex;
@@ -16,7 +18,9 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 use rb_core::{mix, Rng};
 use rb_engine::state::player_key;
+use rb_sim::deck_pool::{self, Split};
 use rb_sim::game::{panic_text, EndReason};
+use rb_sim::obs::{ObsCards, ObsMemory};
 use rb_sim::{on_big_stack, random_deck, validate_spec, Agent, DeckSpec, Game, Pool, RandomAgent, BIG_STACK, MAX_STEPS};
 
 mod match_env;
@@ -56,6 +60,10 @@ struct Slot {
     decks: [DeckSpec; 2],
     /// The random agent's stream for this episode (`step_random`).
     rng: Rng,
+    /// What the observation remembers of this game.
+    memory: ObsMemory,
+    /// The last move: (seat, verb, card row), for the opponent's-next-action label.
+    last_move: Option<(i16, i16, i16)>,
 }
 
 /// A finished game, until `step` hands it to Python.
@@ -77,7 +85,8 @@ fn deal_slot(slot_index: usize, episode: i64, base_seed: i64, source: &DeckSourc
     let decks = source.deal(seed);
     let state = rb_sim::deal(Pool::standard(), &decks[0], &decks[1], seed, [None, None])?;
     let game = Game::new(state, max_steps);
-    Ok(Slot { game, seed, episode, decks, rng: Game::agent_rng(seed) })
+    let memory = ObsMemory::new(ObsCards::standard(), &game.state);
+    Ok(Slot { game, seed, episode, decks, rng: Game::agent_rng(seed), memory, last_move: None })
 }
 
 pub(crate) fn run_on_threads<T: Send>(threads: usize, items: Vec<T>, work: impl Fn(T) + Sync) {
@@ -99,11 +108,15 @@ pub(crate) fn run_on_threads<T: Send>(threads: usize, items: Vec<T>, work: impl 
     });
 }
 
+/// Games a worker takes from the queue at once while observing.
+const OBSERVE_CHUNK: usize = 16;
+
 /// N games stepped together.
 ///
-/// `decks`: `"random"` for a random legal deck per seat, or a list where each
-/// item is a proper deck alias (`yi`, `vex`, `kennen`, `irelia`) or a deck's
-/// JSON text. `threads`: worker threads for `step`.
+/// `decks`: `"random"` for a random legal deck per seat, `"pool"` or `"exam"` for
+/// `decks/pool/manifest.json`'s lists, or a list where each item is a proper deck
+/// alias (`yi`, `vex`, `kennen`, `irelia`) or a deck's JSON text. `threads`: worker
+/// threads for `step` and `observe`.
 #[pyclass]
 struct VecEnv {
     slots: Vec<Slot>,
@@ -112,6 +125,8 @@ struct VecEnv {
     threads: usize,
     max_steps: usize,
     finished_total: usize,
+    /// Made by the first `observe`, overwritten by every one after it.
+    buffers: Option<obs::ObsBuffers>,
 }
 
 pub(crate) fn resolve_deck(text: &str) -> PyResult<DeckSpec> {
@@ -133,6 +148,10 @@ pub(crate) fn deck_source(decks: Option<Bound<'_, PyAny>>) -> PyResult<DeckSourc
             if let Ok(text) = value.extract::<String>() {
                 if text == "random" {
                     DeckSource::Random
+                } else if text == "pool" {
+                    DeckSource::Fixed(deck_pool::specs(Split::Train).map_err(PyValueError::new_err)?)
+                } else if text == "exam" {
+                    DeckSource::Fixed(deck_pool::specs(Split::Exam).map_err(PyValueError::new_err)?)
                 } else {
                     DeckSource::Fixed(vec![resolve_deck(&text)?])
                 }
@@ -172,7 +191,17 @@ impl VecEnv {
                         RandomAgent.choose(&slot.game.state, decision.actor, &decision.moves, &mut slot.rng)
                     }
                 };
+                let table = ObsCards::standard();
+                let prev = slot.game.state.clone();
+                if let Some(decision) = slot.game.decision.as_ref() {
+                    if let Some(chosen) = decision.moves.get(pick).or(decision.moves.first()) {
+                        let (verb, card) = rb_sim::obs::move_summary(table, &prev, chosen);
+                        slot.last_move = Some((i16::from(decision.actor != rb_data::PlayerId::P1), verb, card));
+                    }
+                }
                 slot.game.apply(pick);
+                let events = std::mem::take(&mut slot.game.last_events);
+                slot.memory.record(table, &prev, &events, &slot.game.state);
                 let Some(end) = slot.game.end.clone() else { return };
                 let result = Finished {
                     slot: slot_index,
@@ -238,7 +267,7 @@ impl VecEnv {
         let mut dealt = dealt.into_inner().expect("no worker panicked");
         dealt.sort_by_key(|row| row.0);
         let slots = dealt.into_iter().map(|(_, slot)| slot.map_err(PyValueError::new_err)).collect::<PyResult<Vec<_>>>()?;
-        Ok(VecEnv { slots, source, base_seed: seed, threads, max_steps, finished_total: 0 })
+        Ok(VecEnv { slots, source, base_seed: seed, threads, max_steps, finished_total: 0, buffers: None })
     }
 
     fn __len__(&self) -> usize {
@@ -339,6 +368,78 @@ impl VecEnv {
         result
     }
 
+    /// One decision per game, as NumPy arrays, for the seat that makes it: a dict
+    /// of arrays with the games as their first dimension (`port/OBS.md`). Filled on
+    /// the worker threads with the interpreter released. **The same arrays come
+    /// back from every call, overwritten**: copy what you keep.
+    fn observe<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        if self.buffers.is_none() {
+            self.buffers = Some(obs::ObsBuffers::allocate(py, self.slots.len())?);
+        }
+        let threads = self.threads;
+        let buffers = self.buffers.as_ref().expect("just made");
+        let failed: Mutex<Option<String>> = Mutex::new(None);
+        let chunks: Vec<(usize, &mut [Slot])> = self.slots.chunks_mut(OBSERVE_CHUNK).enumerate().map(|(i, c)| (i * OBSERVE_CHUNK, c)).collect();
+        py.detach(|| {
+            run_on_threads(threads, chunks, |(first, slots)| {
+                for (offset, slot) in slots.iter_mut().enumerate() {
+                    let game = first + offset;
+                    // SAFETY: `game` is in range for the arrays, which the dict keeps
+                    // alive, and each game belongs to one chunk and so to one thread.
+                    unsafe {
+                        let mut view = buffers.view(game);
+                        match slot.game.decision.as_ref() {
+                            None => {
+                                view.clear();
+                                buffers.set_decision(game, None);
+                            }
+                            Some(decision) => {
+                                let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                    rb_sim::obs::encode(ObsCards::standard(), &slot.game.state, decision.actor, &decision.moves, &slot.memory, None, &mut view);
+                                }));
+                                if let Err(payload) = done {
+                                    *failed.lock().expect("a worker never panics holding the error") = Some(format!("observe, game {game}: {}", panic_text(&*payload)));
+                                }
+                                buffers.set_decision(game, Some(usize::from(decision.actor != rb_data::PlayerId::P1)));
+                            }
+                        }
+                    }
+                }
+            });
+        });
+        if let Some(message) = failed.into_inner().expect("no worker panicked") {
+            return Err(PyValueError::new_err(message));
+        }
+        Ok(self.buffers.as_ref().expect("just made").dict.bind(py).clone())
+    }
+
+    /// Training labels for the auxiliary heads, as fresh arrays. **Never give these
+    /// to the network as inputs**: `hidden_truth` is what each hidden row really
+    /// is, and `opp_deck` the opponent's real list as (card row, copies) rows.
+    /// `last_move` is each game's last move as (seat + 1, verb, card row), or zeros.
+    fn labels<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let buffers = obs::LabelBuffers::allocate(py, self.slots.len())?;
+        let table = ObsCards::standard();
+        for (game, slot) in self.slots.iter().enumerate() {
+            // SAFETY: `game` is in range and this is the only thread writing.
+            unsafe {
+                if let Some(decision) = slot.game.decision.as_ref() {
+                    rb_sim::obs::hidden_truth(table, &slot.game.state, decision.actor, &slot.memory, buffers.hidden(game));
+                    let opp = if decision.actor == rb_data::PlayerId::P1 { rb_data::PlayerId::P2 } else { rb_data::PlayerId::P1 };
+                    let rows = buffers.opp_deck(game);
+                    for (i, &(row, copies)) in slot.memory.decklist(opp).iter().enumerate().take(rb_sim::obs::DECK_CAP) {
+                        rows[i * 2] = row;
+                        rows[i * 2 + 1] = copies;
+                    }
+                }
+                if let Some((seat, verb, card)) = slot.last_move {
+                    buffers.last(game).copy_from_slice(&[seat + 1, verb, card]);
+                }
+            }
+        }
+        Ok(buffers.dict.bind(py).clone())
+    }
+
     /// Every waiting game takes the random agent's move, drawn from that game's
     /// own stream, as `sim/agents` does: a baseline, and a way to run the
     /// environment with no network. Returns the games that finished.
@@ -420,6 +521,8 @@ fn play_random<'py>(py: Python<'py>, seed: i64, deck_a: &str, deck_b: &str) -> P
 fn rb_py(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<VecEnv>()?;
     m.add_class::<match_env::MatchEnv>()?;
+    m.add_function(wrap_pyfunction!(obs::obs_schema, m)?)?;
+    m.add_function(wrap_pyfunction!(obs::card_table, m)?)?;
     m.add_function(wrap_pyfunction!(proper_deck, m)?)?;
     m.add_function(wrap_pyfunction!(mix_seed, m)?)?;
     m.add_function(wrap_pyfunction!(random_deck_json, m)?)?;

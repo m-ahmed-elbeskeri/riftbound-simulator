@@ -1,0 +1,246 @@
+# Observations (plan B2, B3)
+
+What the play network reads. Written for whoever builds the PPO trainer (B5) and
+the match layer (B8).
+
+| Where | What |
+|---|---|
+| `decks/pool/manifest.json`, `rb-sim/src/deck_pool.rs`, `bin/rb-deck-pool.rs` | the deck pool (B1) |
+| `rb-sim/src/obs/mod.rs` | the tables, and `encode`: one decision for one seat |
+| `rb-sim/src/obs/cards.rs` | the static card table and the effect encoding |
+| `rb-sim/src/obs/memory.rs` | `ObsMemory`: the last events, how long cards were held, what was seen go to a hand; which events are private |
+| `rb-py/src/obs.rs`, `rb-py/src/lib.rs` | NumPy arrays filled from the worker threads |
+| `python/rift/` | `net.py` the network, `env.py` loading and tensors, `smoke.py`, `bench.py`, `check.py` |
+| `rb-sim/tests/obs.rs`, `obs_hidden.rs`, `deck_pool.rs` | the checks |
+
+## The deck pool
+
+`VecEnv(n, decks="pool")` draws both seats' lists from `train`, mirrors included;
+`decks="exam"` from `exam`, which is exactly `decks/exam`. Every list went through
+`validate_spec`, and `deck_pool::load` refuses the manifest if one stops passing.
+
+`train` holds 57 lists: `decks/meta` (50), the proper decks (4), the Piltover Archive
+Yasuo lists (3). 51 have a registered sideboard. Each entry says `legend`,
+`hasSideboard` and `sideboardCards`. Left out, listed in `skipped` with the reason:
+`decks/evolved`, the LLM-tuned `decks/yasuo/yasuo-v*`, `decks/custom`, and files that
+are the same list as another. `illegal` is empty today: a list that fails would be
+written there with its errors, and `rb-deck-pool` prints it. `legendsMissing` names
+the 9 Legends with no list (agonys-embrace, boy-who-shattered-time, exemplar-of-demacia,
+hexplosives-expert, iron-revenant, lady-of-clockwork, pride-of-nazumah,
+starry-eyed-songstress, the-exile).
+
+**The exam set is three random legal decks, not tournament lists** (`sim/cli/exam-decks.ts`).
+The plan's "held-out decks" would be better served by real lists held out of `train`;
+none are held out yet, because changing `decks/exam` restarts the gate's comparison.
+
+After changing a list: `cargo run -p rb-sim --bin rb-deck-pool --profile <yours> -- <repository root>`.
+`tests/deck_pool.rs` fails if a manifest entry and its source file disagree.
+
+## Using it
+
+```python
+import torch
+from rift.env import load_rb_py, observation_tensors
+from rift.net import NetConfig, RiftNet
+
+rb_py = load_rb_py("<target dir>/<profile>/rb_py.dll")      # or set RB_PY_DLL
+net = RiftNet(rb_py.obs_schema(), rb_py.card_table(), NetConfig.preset("default")).cuda()
+env = rb_py.VecEnv(1024, seed=1, decks="pool", threads=8)
+
+obs = env.observe()                                  # dict of arrays, first dimension the games
+games = obs["awaiting"].nonzero()[0]                 # normally all of them
+t = observation_tensors(obs, "cuda", games)          # copies: env overwrites obs next call
+policy, value = net.act(t, chunk=256)                # policy (B, A) logits, -inf where illegal
+picks = torch.distributions.Categorical(logits=policy.float()).sample()
+finished = env.step(dict(zip(games.tolist(), picks.tolist())))   # dicts with winner, reason, ...
+```
+
+- **`observe()` returns the same arrays every call, overwritten.** Copy what you keep.
+- **An action row is a move index.** Row `i` of `action` is `env.moves(g)[i]`, in
+  `legalMoves` order, and `env.step` takes that index. Rows past `ACTION_CAP` are not
+  offered (see below).
+- **`obs["actor"]`** is 0 or 1, the seat deciding in each game, for a league where a
+  snapshot plays one seat. Tokens are relative to that seat: `mine`, player row 0 is them.
+- **A finished game is dealt again inside `step`**, and its `ObsMemory` starts fresh, so
+  a slot's next `observe` is a new game. `step`'s return says which slots finished.
+- **`env.labels()`** gives targets for the auxiliary heads, as fresh arrays. **Never
+  inputs.** `hidden_truth (B, HIDDEN_CAP)`: what each hidden row really is, as a table
+  row. `opp_deck (B, 40, 2)`: the opponent's list as (table row, copies). `last_move
+  (B, 3)`: (seat + 1, verb, card row) of each game's last move, the target of the
+  opponent's-next-action head when the seat changes. Read them before stepping.
+- **`rb_py.obs_schema()`** names everything: tables, columns, enums, vocabularies. Index
+  columns by name. Do not hard-code numbers.
+
+## The arrays
+
+Every table is `int16 (games, capacity, columns)`, with a `<name>_mask` `bool (games,
+capacity)`. Rows fill from the top with no holes. Everything is relative to the deciding
+seat. The whole observation is **15.7 KB per game** as allocated, and about **2.1 KB in
+use** on average.
+
+| Table | Rows | Per plan B3 | Mean rows in use |
+|---|---|---|---|
+| `deck` | 40 | Your decklist: `copies_total`, `copies_in_deck`, `copies_in_hand` | 18 |
+| `card` | 96 | Every card you can see, by `zone`: hand, base, battlefield, trash (newest 24 per side), banished (newest 8 per side), chain, revealed, facedown (your own, or both while `see_facedown`) | 21 |
+| `hidden` | 24 | Opponent's unseen hand cards, oldest first, then their facedown cards: `zone`, `slot`, `turns_held`, nothing else | 3.3 |
+| `battlefield` | 4 | Identity, controller, owner, contested, showdown, who scored, might, units, facedown counts | 2 |
+| `legend` | 8 | Each Legend, Neeko's added ones included: exhausted, empowered, `used_this_turn` | 2 |
+| `champion` | 2 | A chosen champion while it is in the Champion Zone | 0.9 |
+| `ability` | 12 | Triggers on the chain: source, controller, targets, plus `ability_effect (games, 12, 48)` | 0.4 |
+| `gained` | 8 | An ability a permanent has that it does not print: its row, plus `gained_effect (games, 8, 48)` | 0.7 |
+| `player` | 2 | You, then them: score, runes by domain, pool, deck and hand sizes, counters | 2 |
+| `opp_legend` | 1 | Their Legend, and how much of their list has shown; the network adds its archetype guess | 1 |
+| `game` | 1 | Turn, phase, chain depth, showdown, the pending prompt, and how much was cut | 1 |
+| `event` | 16 | Newest first: kind, player, two cards, amount, slot, age | 16 |
+| `match` | 1 | **Masked out.** Game number, wins, who went first, battlefields | 0 |
+| `sideboard` | 10 | **Masked out.** Copies out and in | 0 |
+| `seen` | 32 | **Masked out.** Opponent cards seen in earlier games | 0 |
+| `action` | 96 | One per legal move | 3.8 |
+
+**Column kinds, by name.** `*_idx` is a row of the static table: 0 nothing, 1 hidden, 2
+unknown, 3 on a card. `*_ref` is a pointer: a token's place in `card`, `hidden`,
+`battlefield`, `legend`, `champion` laid end to end, -1 for nothing. Slots are 0-based on
+`card` and `battlefield`, 1-based (0 is none) on `action.dest_slot`, `event.slot`,
+`game.showdown_slot`. `keyword_lo`, `keyword_hi` are the two halves of a bit mask in
+`schema["keywords"]` order, current on the board and printed elsewhere. Relations
+(`controller`, `owner`, `contested_by`, `attacker`) are 0 nobody, 1 you, 2 them.
+
+**An action token** is `verb` (`schema["verbs"]`; the last five are reserved for B8),
+source, destination, targets, the payment summary (`pay_tap`, `pay_recycle` and its
+domain mask, optional costs, repeats, X, cost choices), `mode`, `perform` for yes or no,
+`legal_pos` for where a decision's answer stands in the prompt's list. Rune payment is
+automatic, as the plan says: tapping is part of the move, never a move.
+
+**Caps and what overflows.** `game.cards_cut`, `hidden_cut`, `actions_cut`,
+`abilities_cut`, `gained_cut` say so per game. Over 6,628 decisions of random play
+(`tests/obs.rs`) the most rows seen were 66 cards, 8 hidden, 6 abilities, 7 gained. **The
+most moves were 230, and 5 decisions in 6,628 had over 96.** Those moves past 96 are not
+offered to the network; a decision that loses its best option there loses it silently
+except for `actions_cut`. Raising `ACTION_CAP` costs 68 bytes per row per game. `card`
+overflows the oldest trash first.
+
+## The static table
+
+`rb_py.card_table()`: 1,106 rows (all cards, runes, tokens, Baron Pit and Brush, sorted by
+id), `stats` (columns in `stat_columns`), `effects (cards, 96)`, `tags (cards, 4)`, `ids`,
+`names`.
+
+**The effect encoding** walks each ability's JSON form, the same data as
+`port/cards.json`, and emits `key=value` for a string, `key` then a number bucket (`#0` to
+`#10`, then `#11+`, `#16+`, `#31+`, `#101+`) for a number, `key` for `true`, `key:` for an
+object with its fields a level deeper, `<ab>` before each ability, `<attach>` before a
+gear's attachment. Defy reads:
+
+```
+<ab> kind=activated timing=reaction effect: op=counterSpell targetIndex #0 targeting: filters: type=spellOnChain maxEnergy #4 maxPower #1
+```
+
+A token packs its vocabulary id in the low 12 bits and depth (capped at 7) in the 3 above.
+The vocabulary (941 tokens) is every token in the data, sorted, so **ids change when a
+card adds a token**: a checkpoint has to store `schema["effect_vocab"]` and the names, and
+remap by string on load, as `python/entity_net.py`'s `widen_embedding` does. No card is
+cut today: the longest is 77 of 96 tokens. On the chain or gained in play an ability has
+48 tokens, and 5 of 1,352 printed abilities are longer (the longest is 69), so those read cut.
+
+## Hidden information
+
+The rule is `engine/src/view.ts`. No array holds the opponent's hand, facedown cards,
+either deck's order, or the opponent's list. Things worth knowing:
+
+- Your own deck's **contents** are yours (`copies_in_deck`), its **order** is not read anywhere.
+- A card you saw go to their hand (returned from the board, revealed) stays a `card` row,
+  `revealed=1`, until it leaves the hand: `ObsMemory.known`. Not tracked: a seen card
+  shuffled back into a deck, or which copy they mulliganed.
+- **Events** are recorded with who may read their cards (`record_of`). `cardDrawn`,
+  `cardHidden`, `cardRecycled`, `cardsSeen` are private to their player, and anything else
+  naming a card now in a private zone is too: paying for a Hide names the card hidden,
+  and `tests/obs_hidden.rs` fails without that rule.
+- What your own prompt offers you is shown (`zone=revealed`), a peek at your deck included.
+- A chain item's source is public, as in `viewOf`.
+
+`tests/obs_hidden.rs`, on real games between pool lists: reverse both decks; swap an unseen
+hand card or a facedown card with one from the deck; make those ids other cards entirely;
+then, through the whole game (the state and every event since the deal rewritten), exchange
+two cards in their hand, facedown, either main deck or a rune deck. Moves are generated
+again each time, and the arrays have to be byte-identical. Public changes (points, hand
+size, a card in the trash, your own hand, a permanent's state) have to change them. An
+optimized run checks about 2,200 states and 350 whole-game twins. Switching off either
+privacy rule in `memory.rs` makes it fail, which was tried.
+
+**Not covered:** a target pointing at an unrevealed hand card reads as nothing rather than
+as a hidden row. `Scuttle Crab`'s look and a second facedown card are checked on one
+hand-built board, not in played games. Random agents reach only part of the card pool, so a
+leak only certain cards trigger could be missed. `record_of`'s Rust `match` over event kinds
+is exhaustive, so a new event kind will not compile until someone judges it.
+
+**Not encoded at all** (public, but left out so far): the details of delayed effects and of
+damage replacements (a count and a `temporary` flag), `lastCombatExcess`, what a modifier
+does beyond its effect on might and keywords, a seat's own chosen legends before they are
+added, the composition of a rune deck.
+
+## The network
+
+`python/rift/net.py`. `NetConfig.preset`: `default` 9.7M parameters (width 256, 6 layers),
+`small` 2.0M (width 128, 3 layers), `large` 15M (width 320, past the plan's 5-10M). All sizes
+are `NetConfig` fields.
+
+Card vector = name embedding + tags + printed stats + effect encoding. **Name dropout**
+(`name_dropout`, training only) replaces the name with a learned unknown. The effect
+encoder is a small transformer over the packed tokens; outside training the whole table is
+encoded once and cached. **While training the cache goes stale for the heads that score the
+whole table: call `net.clear_cache()` after an optimizer step you want them to see.** The
+table's vectors for the input tokens are computed per batch, with gradients.
+
+| Head | Output | Train with |
+|---|---|---|
+| Policy | `policy (B, A)` logits, -inf on illegal rows | PPO |
+| Value | `value (B)` logit | win or loss; a draw at the move cap is 0.5 |
+| Opponent's next action | `opp_next_verb (B, verbs)`, `opp_next_card (B, cards)` | `labels()["last_move"]` |
+| Hidden cards | `hidden (B, H, cards)`, H the rows in use in that batch | `hidden_truth`, masked by `hidden_mask` |
+| Opponent's decklist | `opp_deck (B, cards, 5)`, copies 0, 1, 2, 3, 4+ | `opp_deck` |
+| Match value | `match_value (B)` logit | the match layer |
+| Opponent's battlefield | `opp_battlefield (B, cards)`, -inf off battlefields, and off the three the `match` token names when it does | the match layer |
+
+The **side task** is `net.cards.side_task()`: predict a card's Energy, Power, type and
+keywords from its effect alone, returning `(loss, parts)`. Not yet tried to convergence.
+
+`net(obs, heads="all")` computes all seven, `heads="policy_value"` the first two. Tables
+are cut to the rows the batch uses, which one outlier defeats: `net.act(obs, chunk)` sorts
+games by size and runs chunks, which took a batch of 1,024 from 291 to about 1,000
+decisions/s. A PPO update will want the same sorting.
+
+## Measurements
+
+On this PC (7.7 GB, 16 logical cores, RTX 3050 Ti 4 GB) on `obs-rel`, **with other agents' builds
+running at 55 to 100% CPU, so these are noisy and low**. Bench: `python -m rift.bench`, random
+agent, one step being `observe()` then `step_random()`, 8 threads.
+
+| Games | Steps/s | Decisions/s | `observe` ms/step | engine ms/step | Arrays | Process private bytes, after the deal |
+|---|---|---|---|---|---|---|
+| 64 | 52.6 | 3,366 | 3.6 | 15.4 | 1 MB | +76 MB (mostly the card tables, once) |
+| 512 | 9.8 | 5,003 | 13.3 | 89.0 | 7.9 MB | +109 MB on top |
+| 4,096 | 1.26 | 5,147 | 82.2 | 714 | 63 MB | **+900 MB; 1,571 MB in all** |
+
+**4,096 games fit in RAM here: about 1.1 GB with the arrays, about 210 KB a game**, 0.87 GB
+working set after a short run. That is the environment alone. It was measured over about 80 steps
+at 4,096, so a long run's mix of late-game states is inferred from 512 games, where memory
+stayed flat over about 590 steps (games turn over at about 150 decisions). It is not room to train:
+
+- **A rollout buffer does not fit padded.** 15.7 KB × 4,096 games × 64 steps is 4 GB. Keep only rows
+  in use (2.1 KB, so 550 MB) or fewer games.
+- `import torch` adds 850 MB of private bytes before any tensor.
+- With the other agents running, this PC had between 100 MB and 1.8 GB free, so 4,096 games
+  ran only when the free memory came and went at the right moment.
+
+**With the network** (`python -m rift.smoke`), real games from `decks="pool"`, untrained network
+choosing every move, `default` preset, float16, one forward pass per chunk of 256:
+
+| Games | Games/s, second half | Decisions/s | Network ms/step | Peak GPU |
+|---|---|---|---|---|
+| 256 | 4.6 | 884 | 184 | 438 MB |
+| 1,024 | 6.9 | 975 | 655 | 452 MB |
+
+An untrained game runs about 150 decisions and 17 turns; every game ended with a winner. **The
+network is the bottleneck, not the environment**, and the GPU's memory is not: a laptop GPU
+under load gives about 1,000 decisions/s. The plan's 1,000 games/s would need about
+150,000 decisions/s, and neither side is near it (`plan/STATUS.md` A7 on the engine).
