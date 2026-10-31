@@ -232,7 +232,7 @@ class Trainer:
         extra = dict(step=self.step, samples=self.samples, seconds=self.seconds, config=self.cfg, best=self.best, value_mean=self.value_mean)
         if keep_trainer:
             cuda = torch.cuda.get_rng_state_all() if self.device == "cuda" else None
-            extra.update(optimizer=self.optimizer.state_dict(), scaler=self.scaler.state_dict(), rng_numpy=self.rng.bit_generator.state, rng_torch=torch.get_rng_state(), rng_cuda=cuda, cycles={s: dict(order=c.order, passes=c.passes) for s, c in self.cycles.items()}, tokens=self.tokens, batch=self.batch)
+            extra.update(optimizer=self.optimizer.state_dict(), scaler=self.scaler.state_dict(), rng_numpy=self.rng.bit_generator.state, rng_torch=torch.get_rng_state(), rng_cuda=cuda, cycles={s: dict(order=c.order, passes=c.passes) for s, c in self.cycles.items()})
         atomic_save(network_state(self.net, self.schema, self.table, **extra), os.path.join(self.run_dir, name))
 
     def load(self, path):
@@ -249,7 +249,6 @@ class Trainer:
             self.cycles[s].passes = saved["passes"]
         self.step, self.samples, self.seconds = state["step"], state["samples"], state["seconds"]
         self.best, self.value_mean = state["best"], state["value_mean"]
-        self.tokens, self.batch = state["tokens"], state["batch"]
         self.say(f"resumed {path} at step {self.step}, {self.seconds / 60:.1f} minutes in")
 
     def yield_ram(self):
