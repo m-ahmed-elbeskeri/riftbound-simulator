@@ -1,4 +1,4 @@
-import { applyAction, isUnit, keywordsOf, mightOf, renderEvent, startGame } from "../engine.js";
+import { applyAction, controllerOf, isUnit, keywordsOf, mightOf, renderEvent, startGame } from "../engine.js";
 import type { GameEvent, GameState, PlayerId } from "../engine.js";
 import type { GameRecord } from "../game.js";
 import { baseId, copyNumber } from "../moves.js";
@@ -192,7 +192,7 @@ function unit(state: GameState, id: string): UnitView {
     might: isUnit(state, id) ? mightOf(state, id) : 0,
     damage: perm.damage,
     exhausted: perm.exhausted,
-    owner: perm.controller,
+    owner: controllerOf(state, perm.cardId),
     type: card?.type ?? "?",
     keywords: keywordsOf(state, id).filter((k) => k !== "action" && k !== "reaction"),
     text: card?.text ?? "",
@@ -272,7 +272,7 @@ export function boardView(state: GameState, deckNames: string[], hideHandOf?: Pl
         { energy: 0, power: {} as Record<string, number>, universal: 0 },
       ),
       base: Object.entries(state.permanents)
-        .filter(([, perm]) => perm.location.kind === "base" && perm.controller === pid)
+        .filter(([, perm]) => perm.location.kind === "base" && controllerOf(state, perm.cardId) === pid)
         .map(([id]) => unit(state, id)),
     };
   });

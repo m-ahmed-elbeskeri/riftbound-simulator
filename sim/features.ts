@@ -1,4 +1,4 @@
-import { everyFacedown, isUnit, legendsOf, mightOf, opponentsOf, victoryScore } from "./engine.js";
+import { controllerOf, everyFacedown, isUnit, legendsOf, mightOf, opponentsOf, victoryScore } from "./engine.js";
 import { expireModifiers } from "../engine/src/layers.js";
 import type { GameState, PlayerId } from "./engine.js";
 
@@ -115,7 +115,7 @@ export function features(live: GameState, me: PlayerId): Float64Array {
     [opp]: { ub: 0, mb: 0, ubase: 0, mbase: 0, ready: 0, gear: 0, damaged: 0 },
   } as Record<string, { ub: number; mb: number; ubase: number; mbase: number; ready: number; gear: number; damaged: number }>;
   for (const [id, perm] of Object.entries(state.permanents)) {
-    const side = acc[perm.controller];
+    const side = acc[controllerOf(state, perm.cardId)];
     if (side === undefined) continue;
     const type = state.cards[id]?.type;
     if (type === "gear") side.gear += 1;
@@ -149,7 +149,7 @@ export function features(live: GameState, me: PlayerId): Float64Array {
       if (perm.location.kind !== "battlefield" || perm.location.id !== bid) continue;
       if (!isUnit(state, id)) continue;
       const might = mightOf(state, id);
-      if (perm.controller === me) m += might;
+      if (controllerOf(state, perm.cardId) === me) m += might;
       else o += might;
     }
     if (m === 0 && o === 0) empty += 1;
@@ -160,7 +160,7 @@ export function features(live: GameState, me: PlayerId): Float64Array {
   for (const [id, perm] of Object.entries(state.permanents)) {
     if (!isUnit(state, id)) continue;
     const might = mightOf(state, id);
-    if (perm.controller === me) maxMe = Math.max(maxMe, might);
+    if (controllerOf(state, perm.cardId) === me) maxMe = Math.max(maxMe, might);
     else maxOpp = Math.max(maxOpp, might);
   }
   const runesMe = pm.runes.length;
@@ -283,8 +283,8 @@ function holdsOf(state: GameState, p: PlayerId, q: PlayerId): { lone: number; sa
   const at = new Map<string, { n: number; might: number }>();
   for (const [id, perm] of Object.entries(state.permanents)) {
     if (!isUnit(state, id)) continue;
-    if (perm.controller === q && perm.location.kind === "base" && !perm.exhausted) threat += mightOf(state, id);
-    if (perm.controller === p && perm.location.kind === "battlefield") {
+    if (controllerOf(state, perm.cardId) === q && perm.location.kind === "base" && !perm.exhausted) threat += mightOf(state, id);
+    if (controllerOf(state, perm.cardId) === p && perm.location.kind === "battlefield") {
       const cur = at.get(perm.location.id) ?? { n: 0, might: 0 };
       cur.n += 1;
       cur.might += mightOf(state, id);

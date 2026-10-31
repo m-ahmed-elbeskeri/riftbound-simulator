@@ -15,7 +15,7 @@ export { modeFor } from "../engine/src/modes-of-play.js";
 export { viewOf } from "../engine/src/view.js";
 export { renderEvent } from "../engine/src/event-text.js";
 export { victoryScore } from "../engine/src/scoring.js";
-export { abilitiesOf, isUnit, keywordsOf, mightOf } from "../engine/src/layers.js";
+export { abilitiesOf, controllerOf, isUnit, keywordsOf, mightOf } from "../engine/src/layers.js";
 export { totalCostOf } from "../engine/src/costing.js";
 // Gravity Field's answers to "pay to move it there?" (R204.4.c), for move labels.
 export { PAY_MOVE_TAX } from "../engine/src/abilities.js";

@@ -52,6 +52,12 @@ checkout writes the same `rb-diff.exe`. Modes: `states` (recorded states:
 summary and layers), `golden` (scenarios from the engine tests), `traces`
 (`--dir .../port/traces`, whole games).
 
+**Never junction or symlink `node_modules` into a worktree.** `git worktree remove --force`
+deletes through a junction: on 2026-10-31 it emptied the main checkout's `node_modules`
+and `engine/node_modules` (reinstalled with `npm ci --legacy-peer-deps`). Run that same
+`npm ci` inside the worktree instead. The root test suite also needs the git-ignored
+`runs/human/games.jsonl`: copy that file in, it is only read.
+
 ## Decisions and notes
 
 (each part adds a section here: changed signatures, type problems, identity

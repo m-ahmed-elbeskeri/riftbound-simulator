@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { settle } from "./agents/settle.js";
+import { controllerOf } from "./engine.js";
 import type { GameState, PlayerId } from "./engine.js";
 import { FEATURE_NAMES, N_FEATURES, features } from "./features.js";
 import type { Move, MoveKind } from "./moves.js";
@@ -123,7 +124,7 @@ export function isOwnGoal(state: GameState, me: PlayerId, move: Move): boolean {
     const sign = signs.get(prompt.index ?? 0);
     const perm = state.permanents[a.targets[0]!];
     if (sign === undefined || perm === undefined) return false;
-    const friendly = perm.controller === me;
+    const friendly = controllerOf(state, perm.cardId) === me;
     return (sign > 0 && !friendly) || (sign < 0 && friendly);
   }
   let ability: { effect?: unknown; modes?: { effect?: unknown }[] } | undefined;
@@ -144,7 +145,7 @@ export function isOwnGoal(state: GameState, me: PlayerId, move: Move): boolean {
     const target = a.targets[i];
     const perm = target === undefined ? undefined : state.permanents[target];
     if (perm === undefined) continue;
-    const friendly = perm.controller === me;
+    const friendly = controllerOf(state, perm.cardId) === me;
     if ((sign > 0 && !friendly) || (sign < 0 && friendly)) return true;
   }
   return isDeadBuff(state, me, effect as EffectNode & { duration?: string }, a.targets);
@@ -164,7 +165,7 @@ function isDeadBuff(state: GameState, me: PlayerId, effect: (EffectNode & { dura
   if (effect.duration === undefined || effect.duration === "permanent") return false;
   const target = targets[effect.targetIndex];
   const perm = target === undefined ? undefined : state.permanents[target];
-  if (perm === undefined || perm.controller !== me) return false;
+  if (perm === undefined || controllerOf(state, perm.cardId) !== me) return false;
   // R807 — Assault adds Might only while attacking: on a defender, or a unit
   // that can't attack this turn, it does nothing even with a fight on (Heart
   // of the Tempest on a defending Kennen).

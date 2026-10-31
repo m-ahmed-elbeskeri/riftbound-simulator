@@ -27,7 +27,7 @@ use indexmap::IndexMap;
 use rb_data::{Ability, AbilityCost, AbilityTiming, Action, ActionResult, ChainItem, CostOptions, DecisionPrompt, Effect, GameEvent, GameState, Keyword, PlayerId, RejectionReason};
 use rb_engine::actions::apply_action;
 use rb_engine::costing::total_cost_of;
-use rb_engine::layers::{abilities_of, keywords_of};
+use rb_engine::layers::{abilities_of, controller_of, keywords_of};
 use rb_engine::legal::candidates;
 use rb_engine::state::{domain_key, player_key};
 
@@ -327,7 +327,7 @@ pub fn legal_moves(state: &GameState, player: PlayerId) -> Vec<Move> {
         // A standard move is always of your own unit; skipping the rest before
         // asking the engine is the single largest saving here.
         if let Action::StandardMove { card_id, .. } = &a {
-            if state.permanents.get(card_id).map(|p| p.controller) != Some(player) {
+            if state.permanents.get(card_id).map(|_| controller_of(state, card_id)) != Some(player) {
                 continue;
             }
         }
@@ -640,7 +640,7 @@ fn apply_all(state: &GameState, actions: &[Action]) -> Option<GameState> {
 fn resource_permanents(state: &GameState, payer: PlayerId) -> Vec<Action> {
     let mut out = Vec::new();
     for permanent in state.permanents.values() {
-        if permanent.controller != payer || permanent.exhausted {
+        if controller_of(state, &permanent.card_id) != payer || permanent.exhausted {
             continue;
         }
         for (index, ability) in abilities_of(state, &permanent.card_id).iter().enumerate() {
@@ -1071,7 +1071,7 @@ fn pay_for(gen: &Gen<'_>, player: PlayerId, wanted: &[Action], rune_acts: &[Acti
         let mut taxed: Vec<&String> = targets_of(target)
             .into_iter()
             .flatten()
-            .filter(|id| state.permanents.get(*id).is_some_and(|p| p.controller != player) && keywords_of(state, id).contains(&Keyword::Deflect))
+            .filter(|id| state.permanents.get(*id).is_some_and(|_| controller_of(state, id) != player) && keywords_of(state, id).contains(&Keyword::Deflect))
             .collect();
         taxed.sort();
         let taxed_text = taxed.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(",");
@@ -1134,7 +1134,7 @@ fn power_needs(state: &GameState, player: PlayerId) -> HashMap<String, i64> {
         .legend
         .iter()
         .chain(p.added_legends.iter().flatten().map(|l| &l.card_id))
-        .chain(state.permanents.values().filter(|x| x.controller == player).map(|x| &x.card_id));
+        .chain(state.permanents.values().filter(|x| controller_of(state, &x.card_id) == player).map(|x| &x.card_id));
     for id in sources {
         if state.runes.contains_key(id) {
             continue;

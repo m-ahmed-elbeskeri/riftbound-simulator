@@ -500,3 +500,11 @@ Found while fixing the family above; each reads the stored field where the entri
 - R149.3, R323.6 (both 2026-10-09): **fixed in 848c599.** `runCleanup` recalls any unattached permanent in a base other than its controller's, as `gearRecalled` or `unitRecalled`. Attached gear stays (R107.1.c.1); [Deploy]'s exception is for battlefields only (R830.1.b.3). The gear case is reachable as the entry says; a unit is a fixture only, since every take-control effect recalls it or targets a battlefield and every printed swap is between units of one controller. `tests/mind-rad.test.ts` had a fixture swap across controllers and now expects the recall. R323.6's runes are not built, nothing moves one (`engine/reference/mechanic-survey.md`).
 - `damageDealt.playerId`: **fixed in 19f7292.** It is now always the damaged unit's controller, R477.1.a; `damagedBy` still holds the dealer. Readers checked in both engines: only `subjectMatches` for a `damaged` trigger uses the player, the rest read the card and amount. `self` and `any`, all the pool has, ignore it, so no game changes.
 - **Others:** none in `engine/src`. Every remaining `.controller` read is a chain item, a facedown entry, a battlefield, an effect or filter field, an aura stand-in, or `controllerOf` itself; `ownerOf` falling back to the stored field is right (R56). Outside `engine/src`, not changed: `sim/` reads the stored field in `entities.ts`, `features.ts`, `moves.ts`, `policy.ts` and `viewer/frames.ts`, so the bot's inputs and the viewer see a stolen unit on its old side. Changing `entities.ts` or `features.ts` changes what trained models read.
+
+### 2026-10-31, coordinator: the simulator read the stored controller too
+
+Group C noted these and left them, as they are outside `engine/src`. A stolen unit was not offered
+its standard move (`sim/moves.ts:71`), could not pay costs for its taker, and the bot's inputs and the
+board view put it on its old side. **Fixed:** `moves.ts`, `features.ts`, `entities.ts`, `policy.ts`,
+`viewer/frames.ts`, and `rb-sim/src/moves.rs` read `controllerOf` for a permanent (R477.1.a); tests in
+`sim/controller.test.ts`. Reads of a battlefield's or facedown card's `controller` are right as they are.

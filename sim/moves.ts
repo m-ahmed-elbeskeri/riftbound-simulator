@@ -1,4 +1,4 @@
-import { abilitiesOf, applyAction, candidates, keywordsOf, PAY_MOVE_TAX, totalCostOf } from "./engine.js";
+import { abilitiesOf, applyAction, candidates, controllerOf, keywordsOf, PAY_MOVE_TAX, totalCostOf } from "./engine.js";
 import type { Action, CardId, GameEvent, GameState, PlayerId } from "./engine.js";
 
 /**
@@ -68,7 +68,7 @@ export function legalMoves(state: GameState, player: PlayerId): Move[] {
     }
     // A standard move is always of your own unit; skipping the rest before
     // asking the engine is the single largest saving here.
-    if (a.type === "standardMove" && state.permanents[a.cardId]?.controller !== player) continue;
+    if (a.type === "standardMove" && (state.permanents[a.cardId] === undefined || controllerOf(state, a.cardId) !== player)) continue;
     const res = applyAction(state, a);
     if (res.ok) direct.push(toMove(state, [a], res.state, res.events));
     else if (UNAFFORDABLE.has(res.reason)) unaffordable.push(a);
@@ -284,7 +284,7 @@ function trimmed(state: GameState, uses: Action[], answer: Action): Move | undef
 function resourcePermanents(state: GameState, payer: PlayerId): Action[] {
   const out: Action[] = [];
   for (const permanent of Object.values(state.permanents)) {
-    if (permanent.controller !== payer || permanent.exhausted) continue;
+    if (controllerOf(state, permanent.cardId) !== payer || permanent.exhausted) continue;
     abilitiesOf(state, permanent.cardId).forEach((ability, abilityIndex) => {
       if (ability.kind !== "activated" || ability.timing !== "reaction") return;
       if (ability.effect.op !== "addEnergy" && ability.effect.op !== "addPower") return;
@@ -588,7 +588,7 @@ function payFor(state: GameState, player: PlayerId, wanted: Action[], runeActs: 
     // plan per card used to make every option after a Deflect one overpay a
     // rune, and dropped them all when the Deflect one couldn't be paid.
     const taxed = ((target as { targets?: CardId[] }).targets ?? [])
-      .filter((id) => state.permanents[id] !== undefined && state.permanents[id]!.controller !== player && keywordsOf(state, id).includes("deflect"))
+      .filter((id) => state.permanents[id] !== undefined && controllerOf(state, id) !== player && keywordsOf(state, id).includes("deflect"))
       .sort();
     // A cost aura can also price by what is chosen (Sandswept Tomb: a spell
     // choosing a friendly unit there costs [A] less), so the card's cost for
@@ -658,7 +658,7 @@ function powerNeeds(state: GameState, player: PlayerId): Map<string, number> {
     ...(p.legend !== null ? [p.legend] : []),
     // A legend Neeko, Blending In added (R107.4.d.1, 2026-10-09).
     ...(p.addedLegends ?? []).map((l) => l.cardId),
-    ...Object.values(state.permanents).filter((x) => x.controller === player).map((x) => x.cardId),
+    ...Object.values(state.permanents).filter((x) => controllerOf(state, x.cardId) === player).map((x) => x.cardId),
   ];
   for (const id of sources) {
     if (state.runes[id] !== undefined) continue;

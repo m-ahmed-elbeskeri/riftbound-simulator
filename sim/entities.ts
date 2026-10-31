@@ -1,4 +1,4 @@
-import { everyFacedown, isUnit, keywordsOf, mightOf, opponentsOf } from "./engine.js";
+import { controllerOf, everyFacedown, isUnit, keywordsOf, mightOf, opponentsOf } from "./engine.js";
 import type { CardId, GameState, PlayerId } from "./engine.js";
 
 /**
@@ -127,7 +127,7 @@ export function entities(state: GameState, me: PlayerId): EntitySet {
     const c = state.cards[id];
     if (c === undefined || c.type === "battlefield") continue;
     add(c.name, (row) => {
-      side(row, perm.controller);
+      side(row, controllerOf(state, perm.cardId));
       const at = perm.location.kind === "battlefield" ? slotOf.get(perm.location.id) : undefined;
       set(row, at !== undefined ? "zone:battlefield" : "zone:base");
       if (at !== undefined) set(row, `slot${at}`);
