@@ -141,6 +141,23 @@ def main():
     assert (labels["last_move"][:, 0] > 0).all()
     print("labels: one per hidden row, the whole opposing list, each game's last move")
 
+    # After-state: the same network with where each move leads in view (rift/after.py).
+    torch.manual_seed(1)
+    cfg_after = NetConfig.preset("small")
+    cfg_after.after_state = True
+    net_after = RiftNet(schema, table, cfg_after).to(device).eval()
+    env_after = rb_py.VecEnv(24, seed=5, decks="pool", threads=4, after=True)
+    for _ in range(40):
+        env_after.step_random()
+    obs_after = env_after.observe()
+    t_after = observation_tensors(obs_after, device)
+    with torch.no_grad():
+        scored = net_after(t_after, heads="policy_value")["policy"]
+        one_game = net_after(observation_tensors(obs_after, device, np.array([3])), heads="policy_value")["policy"]
+    n_after = int(t_after["action_mask"][3].sum().item())
+    assert torch.allclose(one_game[0, :n_after], scored[3, :n_after], atol=2e-3, rtol=1e-3)
+    print(f"after-state: {net_after.parameter_count() / 1e6:.2f}M parameters, scores a game the same alone as in a batch")
+
     # Sampling: a move chosen from the policy is always legal, and env takes it.
     net.eval()
     with torch.no_grad():

@@ -87,6 +87,8 @@ def generate(cfg, rb_py):
             for key, flag in (("noise", "--noise"), ("max_seconds", "--max-seconds")):
                 if plan.get(key) is not None:
                     command += [flag, plan[key]]
+            if plan.get("after"):
+                command.append("--after")
         run(command)
         wanted["done"] = True
         with open(marker, "w", encoding="utf8") as f:

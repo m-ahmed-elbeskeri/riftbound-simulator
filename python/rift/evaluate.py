@@ -37,9 +37,10 @@ def wilson(wins, games):
     return (mid - half, mid + half)
 
 
-def play_pairs(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng, max_steps=4000):
+def play_pairs(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng, max_steps=4000, after=False):
     """Every deal twice: `a` in seat 0 and `b` in seat 1, then swapped. Returns the
-    dict `summarize` reads: `a`'s score per (deal, side), NaN for an engine error."""
+    dict `summarize` reads: `a`'s score per (deal, side), NaN for an engine error. `after`: the
+    environment fills the after-state tables, for a network that reads them."""
     scores = np.full((deals, 2), np.nan)
     reasons = {}
     steps = []
@@ -47,7 +48,7 @@ def play_pairs(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng
     errors = []
     agent_errors = 0
     for side in (0, 1):
-        env = rb_py.VecEnv(deals, seed=seed, decks=decks, threads=threads, max_steps=max_steps)
+        env = rb_py.VecEnv(deals, seed=seed, decks=decks, threads=threads, max_steps=max_steps, after=after)
         done = np.zeros(deals, dtype=bool)
         while not done.all():
             obs = env.observe()
@@ -156,6 +157,7 @@ def main():
         net_b, state_b = network_from_checkpoint(args.b, rb_py, args.device)
         print(f"b: {args.b}, update {state_b.get('update')}")
     results = []
+    after = net_a.cfg.after_state or (net_b is not None and net_b.cfg.after_state)
     for deck_set in args.decks.split(","):
         decks = resolve_decks(deck_set, rb_py)
         for mode in args.modes.split(","):
@@ -163,7 +165,7 @@ def main():
             a = NetworkOpponent(net_a, "a", greedy)
             b = NetworkOpponent(net_b, "b", greedy) if net_b is not None else make_fixed(args.b)
             rng = np.random.default_rng([args.seed, 1])
-            result = summarize(play_pairs(rb_py, a, b, decks, args.deals, args.seed, args.threads, args.device, amp, args.chunk, rng))
+            result = summarize(play_pairs(rb_py, a, b, decks, args.deals, args.seed, args.threads, args.device, amp, args.chunk, rng, after=after))
             result.update(decks=deck_set, mode=mode)
             results.append(result)
             print(f"{deck_set:7} {mode:8} a wins {result['win_rate']:.3f} ({result['ci_low']:.3f}, {result['ci_high']:.3f}) over {result['pairs']} pairs; as p1 {result['seats']['p1']['win_rate']:.3f}, as p2 {result['seats']['p2']['win_rate']:.3f}; both {result['pairs_won_both']}, split {result['pairs_split']}, neither {result['pairs_lost_both']}; {result['mean_decisions']:.0f} decisions, {result['mean_turns']:.1f} turns; {result['reasons']}")

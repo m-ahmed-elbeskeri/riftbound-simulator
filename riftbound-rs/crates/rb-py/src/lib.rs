@@ -174,6 +174,8 @@ struct VecEnv {
     buffers: Option<obs::ObsBuffers>,
     agent_errors: usize,
     agent_error_text: Option<String>,
+    /// Fill the after-state tables in `observe` (`port/OBS.md`). Otherwise they stay masked out.
+    after: bool,
 }
 
 pub(crate) fn resolve_deck(text: &str) -> PyResult<DeckSpec> {
@@ -302,8 +304,8 @@ impl VecEnv {
 #[pymethods]
 impl VecEnv {
     #[new]
-    #[pyo3(signature = (n_games, seed=1, decks=None, threads=4, max_steps=MAX_STEPS))]
-    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, threads: usize, max_steps: usize) -> PyResult<Self> {
+    #[pyo3(signature = (n_games, seed=1, decks=None, threads=4, max_steps=MAX_STEPS, after=false))]
+    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, threads: usize, max_steps: usize, after: bool) -> PyResult<Self> {
         let source = deck_source(decks)?;
         let threads = threads.max(1);
         let dealt: Mutex<Vec<(usize, Result<Slot, String>)>> = Mutex::new(Vec::with_capacity(n_games));
@@ -316,7 +318,7 @@ impl VecEnv {
         let mut dealt = dealt.into_inner().expect("no worker panicked");
         dealt.sort_by_key(|row| row.0);
         let slots = dealt.into_iter().map(|(_, slot)| slot.map_err(PyValueError::new_err)).collect::<PyResult<Vec<_>>>()?;
-        Ok(VecEnv { slots, source, base_seed: seed, threads, max_steps, finished_total: 0, buffers: None, agent_errors: 0, agent_error_text: None })
+        Ok(VecEnv { slots, source, base_seed: seed, threads, max_steps, finished_total: 0, buffers: None, agent_errors: 0, agent_error_text: None, after })
     }
 
     fn __len__(&self) -> usize {
@@ -426,6 +428,7 @@ impl VecEnv {
             self.buffers = Some(obs::ObsBuffers::allocate(py, self.slots.len())?);
         }
         let threads = self.threads;
+        let with_after = self.after;
         let buffers = self.buffers.as_ref().expect("just made");
         let failed: Mutex<Option<String>> = Mutex::new(None);
         let chunks: Vec<(usize, &mut [Slot])> = self.slots.chunks_mut(OBSERVE_CHUNK).enumerate().map(|(i, c)| (i * OBSERVE_CHUNK, c)).collect();
@@ -444,7 +447,7 @@ impl VecEnv {
                             }
                             Some(decision) => {
                                 let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                    rb_sim::obs::encode(ObsCards::standard(), &slot.game.state, decision.actor, &decision.moves, &slot.memory, None, &mut view);
+                                    rb_sim::obs::encode_with(ObsCards::standard(), &slot.game.state, decision.actor, &decision.moves, &slot.memory, None, with_after, &mut view);
                                 }));
                                 if let Err(payload) = done {
                                     *failed.lock().expect("a worker never panics holding the error") = Some(format!("observe, game {game}: {}", panic_text(&*payload)));

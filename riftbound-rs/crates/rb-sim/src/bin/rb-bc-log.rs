@@ -55,6 +55,7 @@ fn main() {
                 max_steps: DEFAULT_MAX_STEPS,
                 noise: arg("--noise").and_then(|v| v.parse().ok()).unwrap_or(0.0),
                 max_seconds: arg("--max-seconds").and_then(|v| v.parse().ok()),
+                after: argv.iter().any(|a| a == "--after"),
             };
             let list = decks_named(arg("--decks").unwrap_or("pool")).unwrap_or_else(|e| die(e));
             let summary = log_games(&config, |seed| draw_pair(&list, seed)).unwrap_or_else(|e| die(e));

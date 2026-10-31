@@ -14,11 +14,11 @@ use crate::deck_source;
 /// directory that already holds some of them goes on from there. Returns what was
 /// written. Run from the repository root: paths in a spec are relative.
 #[pyfunction]
-#[pyo3(signature = (out, spec, n_games, seed=1, decks=None, first=0, threads=4, shard_games=250, source=None, noise=0.0, max_seconds=None, max_steps=MAX_STEPS))]
+#[pyo3(signature = (out, spec, n_games, seed=1, decks=None, first=0, threads=4, shard_games=250, source=None, noise=0.0, max_seconds=None, max_steps=MAX_STEPS, after=false))]
 #[allow(clippy::too_many_arguments)]
-pub fn log_games<'py>(py: Python<'py>, out: &str, spec: &str, n_games: usize, seed: i64, decks: Option<Bound<'py, PyAny>>, first: usize, threads: usize, shard_games: usize, source: Option<String>, noise: f64, max_seconds: Option<f64>, max_steps: usize) -> PyResult<Bound<'py, PyDict>> {
+pub fn log_games<'py>(py: Python<'py>, out: &str, spec: &str, n_games: usize, seed: i64, decks: Option<Bound<'py, PyAny>>, first: usize, threads: usize, shard_games: usize, source: Option<String>, noise: f64, max_seconds: Option<f64>, max_steps: usize, after: bool) -> PyResult<Bound<'py, PyDict>> {
     let draw = deck_source(decks)?;
-    let config = LogConfig { out: out.into(), source: source.unwrap_or_else(|| spec.split(['@', ':']).next().unwrap_or("bot").to_owned()), spec: spec.to_owned(), base_seed: seed, first, games: n_games, threads, shard_games, max_steps, noise, max_seconds };
+    let config = LogConfig { out: out.into(), source: source.unwrap_or_else(|| spec.split(['@', ':']).next().unwrap_or("bot").to_owned()), spec: spec.to_owned(), base_seed: seed, first, games: n_games, threads, shard_games, max_steps, noise, max_seconds, after };
     let summary = py.detach(|| bc_log::log_games(&config, |game_seed| draw.deal(game_seed))).map_err(PyValueError::new_err)?;
     let d = PyDict::new(py);
     d.set_item("played", summary.played)?;

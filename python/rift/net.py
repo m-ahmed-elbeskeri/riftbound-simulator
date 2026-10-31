@@ -35,6 +35,8 @@ CATEGORIES = {
     "kind": "events",
     "phase": "phases",
     "pending_kind": "prompts",
+    "zone_from": "zones",
+    "zone_to": "zones",
 }
 SMALL_CATEGORIES = {"dest_kind": 3, "perform": 3, "designation": 3, "controller": 3, "owner": 3, "contested_by": 3, "showdown": 3, "attacker": 3, "player": 3, "pay_optional": 3, "pay_legend": 3, "optional_answered": 3, "played_from": 8}
 
@@ -52,6 +54,9 @@ class NetConfig:
     policy_heads: int = 4
     #: Chance, per card and batch, of hiding its name embedding while training.
     name_dropout: float = 0.15
+    #: Read the position each legal move leads to (rift/after.py). The environment has to
+    #: fill those tables: `VecEnv(after=True)`, or shards logged with `after`.
+    after_state: bool = False
 
     @staticmethod
     def preset(name):
@@ -339,7 +344,13 @@ class RiftNet(nn.Module):
         self.dest_slot = columns.index("dest_slot")
         self.dest_proj = nn.Linear(w, w)
         self.action_board = ScaledAttention(w, cfg.policy_heads, cfg.dropout)
-        self.policy = nn.Sequential(nn.LayerNorm(w * 2), nn.Linear(w * 2, w), nn.GELU(), nn.Linear(w, 1))
+        policy_in = w * 3 if cfg.after_state else w * 2
+        self.policy = nn.Sequential(nn.LayerNorm(policy_in), nn.Linear(policy_in, w), nn.GELU(), nn.Linear(w, 1))
+        self.after = None
+        if cfg.after_state:
+            from .after import AfterEncoder  # Here: it reads this module's TableReader.
+
+            self.after = AfterEncoder(schema, cfg)
 
         pool = w * 2
         self.pool_norm = nn.LayerNorm(pool)
@@ -461,8 +472,15 @@ class RiftNet(nn.Module):
         if bf_rows:
             at = bf_start + (slot - 1).clamp(0, bf_rows - 1)
             q = q + self.dest_proj(out[batch, at]) * (slot > 0).unsqueeze(-1)
+        leads_to = None
+        if self.after is not None:
+            leads_to = self.after(obs, rows, self._rows_used(obs["after_card_mask"]), out, layout, self._pointers, self.cards)
+            q = q + leads_to
         q = self.action_board(q, out, ~keep)
-        logits = self.policy(torch.cat([q, pooled[:, : self.cfg.width].unsqueeze(1).expand_as(q)], -1)).squeeze(-1)
+        reads = [q, pooled[:, : self.cfg.width].unsqueeze(1).expand_as(q)]
+        if leads_to is not None:
+            reads.append(leads_to)
+        logits = self.policy(torch.cat(reads, -1)).squeeze(-1)
         return logits.masked_fill(~mask, float("-inf"))
 
     def _card_keys(self):
@@ -479,6 +497,11 @@ class RiftNet(nn.Module):
         the GPU how long a table is. Returns (policy (B, A), value (B)) on the device."""
         counts = {t: obs[f"{t}_mask"][games].sum(1) for t in self.BOARD_TABLES}
         actions = obs["action_mask"][games].sum(1)
+        extra = []
+        if self.after is not None:
+            if actions.any() and not obs["after_mask"][games].any():
+                raise ValueError("this network reads after-state, and these observations have none: VecEnv(after=True)")
+            extra = [("after", actions), ("after_now", obs["after_now_mask"][games].sum(1)), ("after_card", obs["after_card_mask"][games].sum(1))]
         order = np.argsort(sum(counts.values()) + 4 * actions, kind="stable")
         batch = len(games)
         columns = max(1, int(actions.max()))
@@ -488,7 +511,7 @@ class RiftNet(nn.Module):
             at = order[start:start + chunk]
             part = games[at]
             t = {"game": torch.from_numpy(obs["game"][part]).to(device)}
-            for name, used in list(counts.items()) + [("action", actions)]:
+            for name, used in list(counts.items()) + [("action", actions)] + extra:
                 if name == "game":
                     continue
                 rows = int(used[at].max())
@@ -553,6 +576,10 @@ class RiftNet(nn.Module):
             used = self._rows_used(obs[f"{t}_mask"])
             if used and reader.cards:
                 rows.append(obs[t][:, :used][..., reader.cards].long().clamp(min=0).flatten())
+        if self.after is not None:
+            used = self._rows_used(obs["after_card_mask"])
+            if used:
+                rows.append(obs["after_card"][:, :used][..., self.after.reader.cards].long().clamp(min=0).flatten())
         if rows:
             self.cards.begin_batch(torch.cat(rows))
 

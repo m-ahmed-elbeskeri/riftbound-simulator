@@ -30,19 +30,22 @@ def main():
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--no-amp", action="store_true")
     ap.add_argument("--chunk", type=int, default=256, help="games per forward pass (RiftNet.act)")
+    ap.add_argument("--after", action="store_true", help="the network reads after-state, and the environment fills it")
     args = ap.parse_args()
 
     rb_py = load_rb_py(args.dll)
     schema, table = rb_py.obs_schema(), rb_py.card_table()
     torch.manual_seed(args.seed)
     device = args.device
-    net = RiftNet(schema, table, NetConfig.preset(args.preset)).to(device).eval()
+    cfg = NetConfig.preset(args.preset)
+    cfg.after_state = args.after
+    net = RiftNet(schema, table, cfg).to(device).eval()
     print(f"network: preset {args.preset}, {net.parameter_count() / 1e6:.2f}M parameters, on {device}")
     if device == "cuda":
         torch.cuda.reset_peak_memory_stats()
     use_amp = device == "cuda" and not args.no_amp
 
-    env = rb_py.VecEnv(args.games, seed=args.seed, decks=args.decks, threads=args.threads)
+    env = rb_py.VecEnv(args.games, seed=args.seed, decks=args.decks, threads=args.threads, after=args.after)
     times = dict(observe=0.0, tensors=0.0, network=0.0, step=0.0)
     decisions = 0
     finished = 0

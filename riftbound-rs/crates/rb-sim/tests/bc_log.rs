@@ -13,7 +13,7 @@ fn root() -> std::path::PathBuf {
 }
 
 fn config(out: &std::path::Path, spec: &str, games: usize, max_steps: usize, noise: f64) -> LogConfig {
-    LogConfig { out: out.to_owned(), source: "test".to_owned(), spec: spec.to_owned(), base_seed: 7, first: 0, games, threads: 2, shard_games: 2, max_steps, noise, max_seconds: None }
+    LogConfig { out: out.to_owned(), source: "test".to_owned(), spec: spec.to_owned(), base_seed: 7, first: 0, games, threads: 2, shard_games: 2, max_steps, noise, max_seconds: None, after: false }
 }
 
 /// Replay every game of a directory from its shard, comparing everything. Returns decisions.

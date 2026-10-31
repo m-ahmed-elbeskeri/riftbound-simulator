@@ -9,6 +9,7 @@ the match layer (B8).
 | `rb-sim/src/obs/mod.rs` | the tables, and `encode`: one decision for one seat |
 | `rb-sim/src/obs/cards.rs` | the static card table and the effect encoding |
 | `rb-sim/src/obs/memory.rs` | `ObsMemory`: the last events, how long cards were held, what was seen go to a hand; which events are private |
+| `rb-sim/src/obs/after.rs`, `python/rift/after.py` | where each legal move leads: the view it is played on, the arrays, and how the network reads them |
 | `rb-py/src/obs.rs`, `rb-py/src/lib.rs` | NumPy arrays filled from the worker threads |
 | `python/rift/` | `net.py` the network, `env.py` loading and tensors, `smoke.py`, `bench.py`, `check.py` |
 | `rb-sim/tests/obs.rs`, `obs_hidden.rs`, `deck_pool.rs` | the checks |
@@ -105,6 +106,9 @@ use** on average.
 | `sideboard` | 10 | **Masked out.** Copies out and in | 0 |
 | `seen` | 32 | **Masked out.** Opponent cards seen in earlier games | 0 |
 | `action` | 96 | One per legal move | 3.8 |
+| `after` | 96 | **Empty unless asked for.** Where each legal move leads, row for row with `action` | 3.8 |
+| `after_now` | 1 | **Empty unless asked for.** The same columns for the position now | 0.55 |
+| `after_card` | 240 | **Empty unless asked for.** The cards a move changes, each naming its `action_row` | |
 
 **Column kinds, by name.** `*_idx` is a row of the static table: 0 nothing, 1 hidden, 2
 unknown, 3 on a card. `*_ref` is a pointer: a token's place in `card`, `hidden`,
@@ -127,6 +131,57 @@ most moves were 230, and 5 decisions in 6,628 had over 96.** Those moves past 96
 offered to the network; a decision that loses its best option there loses it silently
 except for `actions_cut`. Raising `ACTION_CAP` costs 68 bytes per row per game. `card`
 overflows the oldest trash first.
+
+## After-state
+
+`VecEnv(n, after=True)` or a shard logged with `after` fills three tables, for a network with
+`after_state: true`. It costs playing time (`plan/STATUS.md`, "After-state inputs"), so the tables stay
+empty otherwise, and a network that reads them refuses an environment that does not fill them.
+
+**The rule: no move is resolved on the real state.** A next state computed there knows what the seat
+does not: it draws the true top card and reveals the true deck order. `after::public_view` makes every
+card the seat cannot read a blank, under its own id and in its own place: both main decks, both rune
+decks (order and contents: which of your list comes next is not known), their hand, their facedown cards,
+the legends they chose. What it has been shown stays named: a reveal, its own prompt's options, a
+card it saw go to their hand, a chain item's source, facedown cards while Scuttle Crab lets it look.
+Moves are then played on the view, so the result depends on nothing else, and the engine holds no random
+stream past the deal that a move could read ahead on.
+
+- A card a move draws is a blank in hand: `hand_unknown`. It costs too much to count as `affordable`, and
+  is neither a unit nor a spell.
+- **An effect that asks what is in a deck finds blanks.** "Reveal the top card; if it is a unit..." reads
+  no, and a search finds nothing. The arrays understate such a card, and the action token still names it.
+- A blank has no abilities, so their hand and facedown cards do nothing on their own, and nobody responds.
+- A move the view refuses or panics on reads `resolved` 0 and all zeros: a move can name a card that is a
+  blank here. Nothing is said about that move, and that it was refused is public too.
+- One legal move is not looked into: its row is all zeros, because nobody asks.
+
+**Settling is the old bot's** (`settle.rs`): after the move, chain and showdown resolve as if nobody
+responds, stopping at a prompt or a winner. `wins_next` and `loses_next` are before settling, `wins` and
+`loses` after.
+
+**`after` columns:** `resolved`; what the position is (`pending_kind`, `pending_mine`, `turn_mine`, `phase`,
+`chain_depth`, `showdown`, `showdown_slot`, `priority_mine`); both seats' points, hands, decks, trash, runes;
+my ready runes by domain and my pool; `left_*`, units and Might that left the board; `cards_cut`; for each
+of four battlefields `bf<i>_*`: who controls it, who contests it, showdown, scored, units, ready units,
+facedown cards, and Might both **at rest** (this turn's effects worn off, as the old features judge it) and
+**live**; and `f_*`, **the old bot's 59 features themselves**, computed by `features.rs` on the settled view, as
+`round(x * 512)`. `after_now` is the same columns on the view now, so the network reads each as a difference too.
+
+**`after_card` columns:** `action_row`, `card_idx`, `card_ref` into the board's tokens, `mine`, `zone_from`,
+`zone_to`, `slot_to`, `might`, `might_delta`, `damage`, `exhausted`, `stunned`, the keywords. A row for each
+visible card the move changes: what left the board first, 12 at most per move and 240 per decision, and
+`cards_cut` says when some did not fit. A blank that turns up reads as `CARD_UNKNOWN`.
+
+**The network** (`rift/after.py`, `NetConfig.after_state`): the numbers and their differences through a
+small network, the changed cards as tokens summed over their action, both added to the action's token before
+it attends to the board, and read again by the policy head. Value and auxiliary heads do not read it. **Why not a
+full set of after-state tokens per move:** a decision's board is about 70 tokens and has 3.8 moves on average, so
+that is one more body pass per move, about 5x the network's cost, and this PC trains on a time budget. The
+vector holds all the old bot reads and the card list holds what it does not, what changes and to which card. The rest
+of the position is the same as now, and the board's tokens are in view of the action already.
+
+**What a checkpoint's identity says:** the schema changed, so every checkpoint from before this is refused.
 
 ## The static table
 
@@ -175,6 +230,12 @@ again each time, and the arrays have to be byte-identical. Public changes (point
 size, a card in the trash, your own hand, a permanent's state) have to change them. An
 optimized run checks about 2,200 states and 350 whole-game twins. Switching off either
 privacy rule in `memory.rs` makes it fail, which was tried.
+
+**The after-state tables are in every one of those arrays.** Past that, `every_card_played_against_swapped_hidden_cards`
+puts every card of the pool, free, in the seat's hand on one real board and repeats the swaps: both decks' order,
+their hand and facedown cards being other cards, every card of both decks being another. The same test resolves
+the moves on the real state as well and requires that to change the bytes, so it proves it can see the leak it
+looks for. `the_old_bots_rows_read_the_real_top_card` writes down that the frozen bot does read it.
 
 **Not covered:** a target pointing at an unrevealed hand card reads as nothing rather than
 as a hidden row. `Scuttle Crab`'s look and a second facedown card are checked on one

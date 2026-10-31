@@ -87,7 +87,7 @@ def read_config(path):
     return {**DEFAULTS, **given}
 
 
-def split_shards(cfg, fingerprint=None):
+def split_shards(cfg, fingerprint=None, after=False):
     """Per source: training shards and validation shards. Refuses a game on both sides, and a
     shard stamped with another observation or card table: its numbers would mean other cards.
     A shard with no stamp is from before stamps, and only warned about."""
@@ -105,6 +105,8 @@ def split_shards(cfg, fingerprint=None):
         for path in paths:
             side = path in held
             header = read_header(path)[0]
+            if after and not header.get("after"):
+                raise SystemExit(f"{path} was logged without after-state, and this network reads it: `after: true` in its `generate`")
             stamp = header.get("obs_fingerprint")
             if stamp is None:
                 unstamped += 1
@@ -199,7 +201,8 @@ class Trainer:
         self.net = RiftNet(self.schema, self.table, net_cfg)
         self.say(f"network: {self.net.parameter_count() / 1e6:.2f}M parameters, on {self.device}")
         fingerprint = self.rb_py.obs_fingerprint() if hasattr(self.rb_py, "obs_fingerprint") else None
-        self.train_shards, self.val_shards = split_shards(cfg, fingerprint)
+        self.after = net_cfg.after_state
+        self.train_shards, self.val_shards = split_shards(cfg, fingerprint, self.after)
         for s, source in enumerate(cfg["sources"]):
             self.say(f"{source['name']}: {len(self.train_shards[s])} training shards, {len(self.val_shards[s])} validation shards")
         self.cycles = {s: ShardCycle(p, self.rng) for s, p in self.train_shards.items()}
@@ -267,7 +270,7 @@ class Trainer:
             chance = share[self.source_of(path)] * np.where(legal > 1, 1.0, forced)
             return self.rng.random(len(legal)) < chance
 
-        return Decisions(paths, self.source_of, select)
+        return Decisions(paths, self.source_of, select, after=self.after)
 
     def save(self, name, keep_trainer=True):
         extra = dict(step=self.step, samples=self.samples, seconds=self.seconds, bc_config=self.cfg, best=self.best, value_mean=self.value_mean)
@@ -457,7 +460,7 @@ class Trainer:
             paths = []
             for s in self.val_shards:
                 paths.extend(self.val_shards[s][:1])
-            data = Decisions(paths, self.source_of)
+            data = Decisions(paths, self.source_of, after=self.after)
             rng = np.random.default_rng(12345)
             keep = np.nonzero(data.column("legal") > 1)[0]
             sample = np.sort(rng.permutation(keep)[: self.cfg["val_decisions"]])
@@ -478,7 +481,7 @@ class Trainer:
         began = time.perf_counter()
         share = cfg["value_refit_keep"]
         forced = cfg["forced_keep"]
-        data = Decisions(paths, self.source_of, lambda path, legal: self.rng.random(len(legal)) < share * np.where(legal > 1, 1.0, forced))
+        data = Decisions(paths, self.source_of, lambda path, legal: self.rng.random(len(legal)) < share * np.where(legal > 1, 1.0, forced), after=self.after)
         wins = data.seat_won()
         features = np.zeros((len(data), self.net.value[0].in_features), dtype=np.float32)
         captured = []
@@ -530,7 +533,7 @@ class Trainer:
         for s, source in enumerate(self.cfg["sources"]):
             paths = self.val_shards[s]
             for at in range(0, len(paths), 4):
-                data = Decisions(paths[at:at + 4], self.source_of)
+                data = Decisions(paths[at:at + 4], self.source_of, after=self.after)
                 result = self.evaluate(data, np.arange(len(data)), f"final {source['name']} {at // 4}")
                 row = result[source["name"]]
                 out.setdefault(source["name"], []).append(row)

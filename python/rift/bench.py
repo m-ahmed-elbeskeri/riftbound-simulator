@@ -26,14 +26,14 @@ def memory():
     return dict(private_mb=round(info.private / MB), working_set_mb=round(info.rss / MB))
 
 
-def one_size(rb_py, games, threads, steps, seconds, seed, decks, per_game_guess_mb, reserve_gb):
+def one_size(rb_py, games, threads, steps, seconds, seed, decks, per_game_guess_mb, reserve_gb, after=False):
     free = psutil.virtual_memory().available / MB
     if free - games * per_game_guess_mb < reserve_gb * 1024:
         return dict(games=games, skipped=f"would leave under {reserve_gb} GB free: {free:.0f} MB free now, {per_game_guess_mb} MB per game assumed")
     gc.collect()
     before = memory()
     t0 = time.perf_counter()
-    env = rb_py.VecEnv(games, seed=seed, decks=decks, threads=threads)
+    env = rb_py.VecEnv(games, seed=seed, decks=decks, threads=threads, after=after)
     deal_seconds = time.perf_counter() - t0
     after_deal = memory()
     obs = env.observe()
@@ -99,12 +99,13 @@ def main():
     ap.add_argument("--decks", default="pool")
     ap.add_argument("--per-game-mb", type=float, default=0.3)
     ap.add_argument("--reserve-gb", type=float, default=1.0)
+    ap.add_argument("--after", action="store_true", help="fill the after-state tables")
     args = ap.parse_args()
     rb_py = load_rb_py(args.dll)
     virtual = psutil.virtual_memory()
     print(f"RAM: {virtual.total / MB:.0f} MB in all, {virtual.available / MB:.0f} MB free at the start")
     for games in (int(g) for g in args.games.split(",")):
-        result = one_size(rb_py, games, args.threads, args.steps, args.seconds, args.seed, args.decks, args.per_game_mb, args.reserve_gb)
+        result = one_size(rb_py, games, args.threads, args.steps, args.seconds, args.seed, args.decks, args.per_game_mb, args.reserve_gb, after=args.after)
         print(json.dumps(result, indent=1), flush=True)
         gc.collect()
 
