@@ -125,7 +125,13 @@ class Trainer:
 
     def start(self):
         """A new run: the first games' seats, and the untrained network as the league's
-        first snapshot and the head-to-head's starting point."""
+        first snapshot and the head-to-head's starting point. `init_from` starts instead
+        from another run's network: behaviour cloning's (plan B4), say."""
+        if self.cfg.init_from:
+            state = load_file(self.cfg.init_from)
+            check_identity(state["identity"], self.identity, self.cfg.init_from)
+            self.net.load_state_dict(state["net"])
+            self.say(f"network from {self.cfg.init_from}")
         self.take_snapshot()
         self.league.rotate(self.rngs["league"])
         for g in range(self.cfg.env.games):

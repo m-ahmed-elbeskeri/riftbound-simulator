@@ -14,6 +14,9 @@ DEFAULTS = {
     "device": "cuda",
     "deterministic": False,
     "torch_threads": 2,
+    # A checkpoint whose network a new run starts from, with its own optimizer and league.
+    # It needs `net`, `identity` and the same `net` settings as this config.
+    "init_from": None,
     "env": {
         "games": 256,
         "threads": 8,

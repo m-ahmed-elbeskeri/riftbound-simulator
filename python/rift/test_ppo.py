@@ -736,6 +736,21 @@ class Training(unittest.TestCase):
             self.assertTrue(np.array_equal(one.assign, two.assign))
             self.assertEqual(one.journal, two.journal)
 
+    def test_a_new_run_can_start_from_another_runs_network(self):
+        with tempfile.TemporaryDirectory() as folder:
+            one = trainer_at(folder)
+            one.start()
+            one.one_update()
+            one.save_checkpoint("trained.pt")
+            one.log.close()
+            with tempfile.TemporaryDirectory() as other_folder:
+                two = trainer_at(other_folder, tiny_config(init_from=os.path.join(folder, "trained.pt")))
+                two.start()
+                for key, value in one.net.state_dict().items():
+                    self.assertTrue(torch.equal(value, two.net.state_dict()[key]), key)
+                self.assertEqual(two.update, 0)
+                two.log.close()
+
     def test_a_checkpoint_from_other_cards_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
             trainer = trainer_at(folder)
