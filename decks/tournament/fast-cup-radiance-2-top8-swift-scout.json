@@ -1,0 +1,54 @@
+{
+  "name": "Fast Cup Radiance #2, Circle TCG Top8 (riftdecks.com, FlashShad0w)",
+  "legend": "swift-scout",
+  "champion": "teemo-strategist",
+  "main": {
+    "teemo-strategist": 3,
+    "bedeviling-stranger": 3,
+    "evelynn": 1,
+    "teemo-scout": 1,
+    "tideturner": 3,
+    "windsinger": 1,
+    "sneaky-deckhand": 2,
+    "momentary-companion": 2,
+    "nocturne-horrifying": 3,
+    "vex-apathetic": 1,
+    "thousand-tailed-watcher": 1,
+    "baron-nashor": 1,
+    "sprite-fountain": 3,
+    "existential-dread": 1,
+    "guerilla-warfare": 2,
+    "switcheroo": 3,
+    "temporal-breach": 1,
+    "sprite-call": 3,
+    "star-crossed": 1,
+    "consult-the-past": 3,
+    "downwell": 1
+  },
+  "battlefields": [
+    "bandle-scouts-academy",
+    "grove-of-the-god-willow",
+    "startipped-peak"
+  ],
+  "runes": {
+    "chaos": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "acceptable-losses": 3,
+    "decree-of-insight": 1,
+    "existential-dread": 1,
+    "temporal-breach": 1,
+    "ravenbloom-prefect": 2,
+    "vex-apathetic": 1,
+    "singularity": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-teemo-swift-scout-336509",
+  "event": "Fast Cup Radiance #2, Circle TCG",
+  "date": "2026-10-20",
+  "players": 21,
+  "placing": "Top8",
+  "player": "FlashShad0w",
+  "tier": 1,
+  "field": false
+}

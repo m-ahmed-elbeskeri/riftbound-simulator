@@ -1,0 +1,52 @@
+{
+  "name": "NovaRiftbound's $2,000 Online Showdown 5 4th (riftdecks.com, Connor Morganfield)",
+  "legend": "rogue-assassin",
+  "champion": "akali-deadly-weapon",
+  "main": {
+    "akali-deadly-weapon": 1,
+    "mischievous-marai": 2,
+    "scuttle-crab": 3,
+    "kaisa": 2,
+    "stellacorn-herder": 3,
+    "tomb-raider-barbara": 1,
+    "blitzcrank-impassive": 2,
+    "irelia-fervent": 2,
+    "astral-heron": 3,
+    "long-sword": 2,
+    "zhonyas-hourglass": 3,
+    "steraks-gage": 1,
+    "defy": 3,
+    "shuriken-flip": 3,
+    "discipline": 3,
+    "falling-star": 3,
+    "not-so-fast": 1,
+    "back-off": 2
+  },
+  "battlefields": [
+    "forgotten-monument",
+    "sigil-of-the-storm",
+    "void-gate"
+  ],
+  "runes": {
+    "calm": 6,
+    "fury": 6
+  },
+  "sideboard": {
+    "hush": 1,
+    "against-the-odds": 2,
+    "brittle-steel": 1,
+    "not-so-fast": 1,
+    "janna-savior": 1,
+    "akali-silent": 1,
+    "thermo-beam": 1,
+    "ferrous-forerunner": 2
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-akali-rogue-assassin-336287",
+  "event": "NovaRiftbound's $2,000 Online Showdown 5",
+  "date": "2026-10-18",
+  "players": 74,
+  "placing": "4th",
+  "player": "Connor Morganfield",
+  "tier": 1,
+  "field": true
+}

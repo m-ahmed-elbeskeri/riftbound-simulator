@@ -1,0 +1,48 @@
+{
+  "name": "Riftbound $10K, SCG CON Hartford 3rd 7-2-0 (riftdecks.com, St0neForged)",
+  "legend": "bashful-bloom",
+  "champion": "lillia-fae-fawn",
+  "main": {
+    "lillia-fae-fawn": 1,
+    "lonely-poro": 3,
+    "ravenbloom-student": 3,
+    "scuttle-crab": 3,
+    "akali-silent": 2,
+    "brutalizer": 3,
+    "mask-of-foresight": 3,
+    "sprite-fountain": 3,
+    "charm": 2,
+    "defy": 3,
+    "stupefy": 3,
+    "battle-preparations": 3,
+    "discipline": 3,
+    "smoke-and-mirrors": 2,
+    "sprite-burst": 3
+  },
+  "battlefields": [
+    "black-rose-sanctum",
+    "dusk-rose-lab",
+    "seat-of-power"
+  ],
+  "runes": {
+    "calm": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "charm": 1,
+    "decree-of-focus": 1,
+    "decree-of-insight": 2,
+    "lilting-lullaby": 1,
+    "smoke-and-mirrors": 1,
+    "tomb-raider-barbara": 2,
+    "unchecked-power": 2
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-lillia-bashful-bloom-337998",
+  "event": "Riftbound $10K, SCG CON Hartford",
+  "date": "2026-10-24",
+  "players": 106,
+  "placing": "3rd 7-2-0",
+  "player": "St0neForged",
+  "tier": 1,
+  "field": true
+}

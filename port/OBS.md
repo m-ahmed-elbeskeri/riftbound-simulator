@@ -16,22 +16,31 @@ the match layer (B8).
 ## The deck pool
 
 `VecEnv(n, decks="pool")` draws both seats' lists from `train`, mirrors included;
-`decks="exam"` from `exam`, which is exactly `decks/exam`. Every list went through
-`validate_spec`, and `deck_pool::load` refuses the manifest if one stops passing.
+`decks="exam"` from `exam`, which is exactly `decks/exam`; `decks="heldout"` from `heldout`.
+Every list went through `validate_spec`, and `deck_pool::load` refuses the manifest if
+one in those three stops passing.
 
-`train` holds 57 lists: `decks/meta` (50), the proper decks (4), the Piltover Archive
-Yasuo lists (3). 51 have a registered sideboard. Each entry says `legend`,
-`hasSideboard` and `sideboardCards`. Left out, listed in `skipped` with the reason:
+`train` holds 80 lists from `decks/tournament` (`decks/tournament/README.md`: events,
+tiers, the coverage table and how to add a tournament): 74 Radiance-format tournament
+lists, 45 of them placed well enough to speak for the field (`field`), and 6 community
+lists for Legends with no such list. All 58 Legends have one: `legendsMissing` is empty.
+Each entry says `legend`, `hasSideboard`, `sideboardCards`, `tier` and `legendLists`, how
+many `train` lists play that Legend. The field's duplicates stay as they are (Riven has
+16 lists and 53 Legends have one), so a sampler can weight a list by `1 / legendLists`
+to see Legends evenly; nothing does yet, and `VecEnv` draws lists uniformly.
+
+`heldout` holds 11 real lists the network never trains on (about one in eight, fixed by a
+seed in `rb-deck-pool`): spread a Legend at a time, never a Legend's only list, never more
+than half of a Legend's, never one with a twin in `train`. `archive` holds the older lists
+(`decks/meta`, `decks/proper`, the Piltover Archive Yasuo lists): nothing samples it. The proper decks
+stay named deck sets for playtests by their aliases. Left out, listed in `skipped` with the reason:
 `decks/evolved`, the LLM-tuned `decks/yasuo/yasuo-v*`, `decks/custom`, and files that
 are the same list as another. `illegal` is empty today: a list that fails would be
-written there with its errors, and `rb-deck-pool` prints it. `legendsMissing` names
-the 9 Legends with no list (agonys-embrace, boy-who-shattered-time, exemplar-of-demacia,
-hexplosives-expert, iron-revenant, lady-of-clockwork, pride-of-nazumah,
-starry-eyed-songstress, the-exile).
+written there with its errors, and `rb-deck-pool` prints it.
 
 **The exam set is three random legal decks, not tournament lists** (`sim/cli/exam-decks.ts`).
-The plan's "held-out decks" would be better served by real lists held out of `train`;
-none are held out yet, because changing `decks/exam` restarts the gate's comparison.
+It stays that way because changing `decks/exam` restarts the gate's comparison; `heldout`
+is the real-list check.
 
 After changing a list: `cargo run -p rb-sim --bin rb-deck-pool --profile <yours> -- <repository root>`.
 `tests/deck_pool.rs` fails if a manifest entry and its source file disagree.
@@ -204,10 +213,24 @@ table's vectors for the input tokens are computed per batch, with gradients.
 The **side task** is `net.cards.side_task()`: predict a card's Energy, Power, type and
 keywords from its effect alone, returning `(loss, parts)`. Not yet tried to convergence.
 
-`net(obs, heads="all")` computes all seven, `heads="policy_value"` the first two. Tables
-are cut to the rows the batch uses, which one outlier defeats: `net.act(obs, chunk)` sorts
-games by size and runs chunks, which took a batch of 1,024 from 291 to about 1,000
-decisions/s. A PPO update will want the same sorting.
+`net(obs, heads="all")` computes all seven, `heads="policy_value"` the first two,
+`heads="ppo"` all but the two that wait for B8. Tables are cut to the rows the batch uses,
+which one outlier defeats: `net.act(obs, chunk)` sorts games by size and runs chunks, which
+took a batch of 1,024 from 291 to about 1,000 decisions/s. `net.act_arrays(obs, games,
+chunk, device, amp)` does that from the NumPy arrays, cutting on the CPU, so a pass moves
+only rows in use and never waits on the GPU to learn a table's length: that is what the
+trainer uses. A PPO update sorts each minibatch the same way (`rift/ppo.py`, `chunks_of`).
+
+**A forward pass has a fixed cost:** on the small preset with the GPU idle, about 50 ms at
+128 games and 116 ms at 1,024, so 2,600 and 8,800 decisions/s. That is why local training
+uses hundreds of games and long chunks, and why a league can ask only a few snapshots per
+step.
+
+**While training, name dropout is fixed for a window:** `net.cards.hide_names(mask)` holds
+through playing and that window's update, because PPO has to score a move with the network
+that played it (`rift/test_ppo.py` checks the ratio is 1). `begin_batch` encodes each card
+once per forward pass; before it, a training pass ran the effect encoder once per card
+column.
 
 ## Measurements
 

@@ -1,0 +1,51 @@
+{
+  "name": "Radiance Set Release Case Tournament, Runes & Rift 3rd (runesandrift.com, MVG KhủngLongXinhXắn)",
+  "legend": "fire-below-the-mountain",
+  "champion": "ornn-blacksmith",
+  "main": {
+    "ornn-blacksmith": 1,
+    "pit-crew": 3,
+    "lonely-poro": 3,
+    "brutalizer": 3,
+    "poro-snax": 3,
+    "steraks-gage": 3,
+    "seal-of-focus": 3,
+    "scuttle-crab": 3,
+    "sprite-fountain": 3,
+    "patched-porobot": 3,
+    "charm": 2,
+    "defy": 2,
+    "guardian-angel": 2,
+    "aspiring-engineer": 2,
+    "cloth-armor": 1,
+    "battle-preparations": 1,
+    "command-attack": 1,
+    "hush": 1
+  },
+  "battlefields": [
+    "seat-of-power",
+    "veiled-temple",
+    "dusk-rose-lab"
+  ],
+  "runes": {
+    "calm": 9,
+    "mind": 3
+  },
+  "sideboard": {
+    "disarming-rake": 3,
+    "decree-of-focus": 2,
+    "charm": 1,
+    "defy": 1,
+    "forgefire-cape": 1,
+    "twilight-shroud": 1,
+    "decree-of-insight": 1
+  },
+  "source": "https://runesandrift.com/radiance-set-release-tournament-top-8-decklists/",
+  "event": "Radiance Set Release Case Tournament, Runes & Rift",
+  "date": "2026-10-25",
+  "players": 105,
+  "placing": "3rd",
+  "player": "MVG KhủngLongXinhXắn",
+  "tier": 1,
+  "field": true
+}

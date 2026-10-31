@@ -1,0 +1,53 @@
+{
+  "name": "NovaRiftbound's $2,000 Online Showdown 5 8th (riftdecks.com, 쓰레기캔)",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "bedeviling-stranger": 3,
+    "scuttle-crab": 3,
+    "tideturner": 2,
+    "reckless-innovator": 3,
+    "stellacorn-herder": 3,
+    "blitzcrank-impassive": 1,
+    "astral-heron": 3,
+    "baron-nashor": 1,
+    "zhonyas-hourglass": 3,
+    "blade-of-the-exile": 3,
+    "the-good-stuff": 1,
+    "charm": 2,
+    "defy": 2,
+    "abandon": 1,
+    "battle-preparations": 2,
+    "discipline": 3,
+    "rebuke": 2,
+    "star-crossed": 1
+  },
+  "battlefields": [
+    "emperors-dais",
+    "forbidding-waste",
+    "star-spring"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "sideboard": {
+    "defy": 1,
+    "hush": 1,
+    "not-so-fast": 1,
+    "ravenbloom-prefect": 2,
+    "tomb-raider-barbara": 2,
+    "vex-apathetic": 1,
+    "whiteflame-protector": 1,
+    "baron-nashor": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-336291",
+  "event": "NovaRiftbound's $2,000 Online Showdown 5",
+  "date": "2026-10-18",
+  "players": 74,
+  "placing": "8th",
+  "player": "쓰레기캔",
+  "tier": 1,
+  "field": true
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Robo Hunters Weekly Tuesday Nexus Night 2nd 3-0-0 (riftdecks.com, Oh hey guys)",
+  "legend": "chem-baroness",
+  "champion": "renata-glasc-mastermind",
+  "main": {
+    "renata-glasc-mastermind": 1,
+    "carrion-dredger": 3,
+    "plundering-poro": 3,
+    "lecturing-yordle": 3,
+    "dropboarder": 2,
+    "thousand-tailed-watcher": 2,
+    "concert-poster": 3,
+    "resource-extractor": 2,
+    "sprite-fountain": 3,
+    "bellows-breath": 2,
+    "stupefy": 3,
+    "cull-the-weak": 2,
+    "hidden-blade": 3,
+    "premonition": 1,
+    "wages-of-pain": 3,
+    "singularity": 2,
+    "time-warp": 2
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "power-nexus",
+    "treasure-hoard"
+  ],
+  "runes": {
+    "mind": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "decree-of-insight": 1,
+    "decree-of-unity": 1,
+    "forge-of-the-future": 1,
+    "salvage": 2,
+    "pickpocket": 2,
+    "ashe-focused": 1,
+    "unchecked-power": 1,
+    "the-ruination": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-renata-glasc-chem-baroness-340301",
+  "event": "Robo Hunters Weekly Tuesday Nexus Night",
+  "date": "2026-10-27",
+  "players": 14,
+  "placing": "2nd 3-0-0",
+  "player": "Oh hey guys",
+  "tier": 1,
+  "field": false
+}

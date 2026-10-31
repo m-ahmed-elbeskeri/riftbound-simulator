@@ -1,0 +1,55 @@
+{
+  "name": "Radiance Set Release Case Tournament, Runes & Rift 5th (runesandrift.com, Alex Shans)",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "defy": 3,
+    "discipline": 3,
+    "traveling-merchant": 3,
+    "stellacorn-herder": 3,
+    "astral-heron": 3,
+    "blade-of-the-exile": 3,
+    "zhonyas-hourglass": 2,
+    "gust": 2,
+    "switcheroo": 2,
+    "star-crossed": 2,
+    "reckless-innovator": 2,
+    "bedeviling-stranger": 2,
+    "en-garde": 1,
+    "rebuke": 1,
+    "tideturner": 1,
+    "not-so-fast": 1,
+    "scuttle-crab": 1,
+    "ki-burst": 1,
+    "evelynn": 2,
+    "blitzcrank-impassive": 1
+  },
+  "battlefields": [
+    "windswept-hillock",
+    "emperors-dais",
+    "star-spring"
+  ],
+  "runes": {
+    "chaos": 7,
+    "calm": 5
+  },
+  "sideboard": {
+    "disarming-rake": 3,
+    "blitzcrank-impassive": 1,
+    "fizz-trickster": 1,
+    "vex-apathetic": 1,
+    "akali-silent": 1,
+    "decree-of-focus": 1,
+    "hush": 1,
+    "reckless-innovator": 1
+  },
+  "source": "https://runesandrift.com/radiance-set-release-tournament-top-8-decklists/",
+  "event": "Radiance Set Release Case Tournament, Runes & Rift",
+  "date": "2026-10-25",
+  "players": 105,
+  "placing": "5th",
+  "player": "Alex Shans",
+  "tier": 1,
+  "field": true
+}

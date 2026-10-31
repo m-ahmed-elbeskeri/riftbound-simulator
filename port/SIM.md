@@ -28,6 +28,7 @@ is that from Python (plan B2). The TypeScript stays the oracle, as for
 | `rb-sim/src/obs/` | none | one decision as fixed tables of integers (plan B2, B3): `port/OBS.md` |
 | `rb-py/src/lib.rs`, `obs.rs` | none | `VecEnv`, and `play_random`, `random_deck_json`, `validate_deck_json`, `proper_deck`, `mix`, `obs_schema`, `card_table` |
 | `rb-py/src/match_env.rs` | none | `MatchEnv`: single games with a battlefield and turn-order choice, or best-of-three episodes |
+| `rb-sim/src/bc_log.rs`, `bc_expert.rs`, `bin/rb-bc-log.rs`, `rb-py/src/bc.rs` | none | games a bot plays, written to shards for behaviour cloning (plan B4): `port/BC.md` |
 
 **Not ported yet:** `describe` (a deck as text), `runeMoves` (for people), the
 `mcts`, `expert`, `tree` and `oracle` agents (`make_agent` refuses them by name),
@@ -231,7 +232,7 @@ temporary folder under that name. A training script would do the same or use
 maturin.
 
 ```python
-env = rb_py.VecEnv(4096, seed=1, decks="pool", threads=8)   # or "random", "exam", a list of aliases or deck JSON
+env = rb_py.VecEnv(4096, seed=1, decks="pool", threads=8)   # or "random", "exam", a list of aliases or deck JSON, {"p1": [...], "p2": [...]}
 env.observe()             # every decision as NumPy arrays, port/OBS.md: what training reads
 env.labels()              # training labels for the auxiliary heads, never inputs
 env.awaiting()            # the games waiting on a decision: normally all of them
@@ -242,6 +243,8 @@ env.state_json(g)         # the whole state as JSON text
 env.info(g)               # seed, episode, steps, turn, both decks as JSON
 finished = env.step({g: move_index, ...})   # or a list with one index per awaiting game
 finished = env.step_random()                # every game takes the random agent's move
+env.restore([(g, episode, moves), ...])     # deal that episode again and replay its moves: a resumed trainer's games
+picks = env.agent_picks(spec, games)        # a make_agent spec's move per game, on the threads, to send to step
 ```
 
 `step` releases the interpreter and works on `threads` scoped threads, each on a

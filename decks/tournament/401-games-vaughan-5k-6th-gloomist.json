@@ -1,0 +1,53 @@
+{
+  "name": "401 Games Vaughan, Riftbound Radiance 5k 6th 6-1-0 (riftdecks.com, Feynman F#NA1)",
+  "legend": "gloomist",
+  "champion": "vex-apathetic",
+  "main": {
+    "vex-apathetic": 3,
+    "steel-paws": 3,
+    "bedeviling-stranger": 2,
+    "evelynn": 1,
+    "mutated-mouser": 2,
+    "sneaky-deckhand": 3,
+    "tornado-warrior": 2,
+    "astral-heron": 3,
+    "zhonyas-hourglass": 3,
+    "boots": 3,
+    "the-good-stuff": 2,
+    "defy": 3,
+    "hush": 1,
+    "ki-burst": 2,
+    "an-offer-you-cant-refuse": 1,
+    "rebuke": 1,
+    "sirens-song": 1,
+    "switcheroo": 2,
+    "back-off": 1,
+    "star-crossed": 1
+  },
+  "battlefields": [
+    "bandle-scouts-academy",
+    "hunters-circle",
+    "startipped-peak"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "sideboard": {
+    "hush": 1,
+    "an-offer-you-cant-refuse": 1,
+    "not-so-fast": 1,
+    "rebuke": 1,
+    "ravenbloom-prefect": 2,
+    "star-crossed": 2,
+    "tomb-raider-barbara": 2
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-vex-gloomist-339805",
+  "event": "401 Games Vaughan, Riftbound Radiance 5k",
+  "date": "2026-10-25",
+  "players": 126,
+  "placing": "6th 6-1-0",
+  "player": "Feynman F#NA1",
+  "tier": 1,
+  "field": true
+}

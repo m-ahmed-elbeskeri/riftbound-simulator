@@ -1,0 +1,50 @@
+{
+  "name": "奥利安娜 (riftdecks.com, 东东卡牌妙妙屋)",
+  "legend": "lady-of-clockwork",
+  "champion": "orianna-exquisite",
+  "main": {
+    "orianna-exquisite": 1,
+    "patched-porobot": 3,
+    "stellacorn-herder": 3,
+    "hwei-brooding-painter": 3,
+    "forgotten-signpost": 2,
+    "frigid-jewel": 3,
+    "zhonyas-hourglass": 3,
+    "svellsongur": 1,
+    "the-ball": 3,
+    "defy": 3,
+    "en-garde": 1,
+    "stupefy": 3,
+    "battle-preparations": 3,
+    "discipline": 3,
+    "emperors-divide": 2,
+    "resonating-strike": 2,
+    "back-off": 1
+  },
+  "battlefields": [
+    "ornns-forge",
+    "targons-peak",
+    "veiled-temple"
+  ],
+  "runes": {
+    "calm": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "bellows-breath": 1,
+    "charm": 1,
+    "decree-of-focus": 2,
+    "decree-of-insight": 2,
+    "not-so-fast": 1,
+    "tomb-raider-barbara": 2,
+    "unchecked-power": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-ao-li-an-na-336818",
+  "event": "Riftbound BO3 Tournament, 卡之域卡牌",
+  "date": "2026-10-24",
+  "players": 16,
+  "placing": "3rd",
+  "player": "东东卡牌妙妙屋",
+  "tier": 1,
+  "field": true
+}

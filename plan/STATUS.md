@@ -381,11 +381,15 @@ the chain" limit misread R354 and is removed. No engine change.
 ### B1 to B3. Deck pool, observations, network (2026-10-31)
 
 **Built** (`port/OBS.md` is the format, for whoever writes the trainer):
-- **B1:** `decks/pool/manifest.json`: 57 real lists in `train` (`decks/meta`, the proper
-  decks, the Piltover Archive Yasuo lists), 51 with a sideboard, every one through
-  `validate_spec`; none illegal; exam is exactly `decks/exam`. `VecEnv(decks="pool")`.
-  9 Legends have no list. **The exam decks are random legal decks, not real lists**, and
-  no real list is held out of `train`.
+- **B1:** `decks/pool/manifest.json`: `train` is now 80 real lists from `decks/tournament`
+  (Radiance-format results, 2026-10-18 to 10-30), every one through `validate_spec`; none
+  illegal; all 58 Legends have a list (52 from a tournament, 6 from Piltover Archive).
+  `heldout` is 11 real lists the network never trains on, `decks="heldout"`. The older
+  lists (`decks/meta`, `decks/proper`, the Yasuo lists) moved to `archive`, which nothing samples. Exam is
+  exactly `decks/exam`: **still random legal decks, not real lists.** Riven is 16 of the 80
+  and 53 Legends have one list each: drawn uniformly, a game sees one of those Legends at
+  under 2% a seat. The trainer can weight by `legendLists`. `decks/tournament/README.md` has
+  the events and tiers.
 - **B2:** `rb-sim/src/obs`: one decision for the acting seat as 16 fixed tables of `int16`
   with masks, 15.7 KB per game allocated and about 2.1 KB in use. `env.observe()` fills
   NumPy arrays on the worker threads, interpreter released, no JSON.
@@ -415,6 +419,205 @@ either way, with the network the bottleneck. A game runs about 150 decisions.
 
 **Not done or not verified:** the trainer (B5); the side task only computed, not trained; 5 decisions
 in 6,628 of random play had more than the 96 action rows, and moves past that are not offered.
+
+### B5. PPO with a league (2026-10-31)
+
+**Built:** `python -m rift.train`, `rift.evaluate`, `rift.curve`, under `python/rift/`
+(`README.md` there). PPO and GAE over each seat's own decisions, compact rollouts, a league
+with PFSP and fixed opponents, auxiliary heads, exact resume on the CPU, and all of it in
+one config. **Does not pass the gate:** after 150 updates the small network beats random and
+is close to greedy, and loses to benchmark-v9's networks about 30% to 70%.
+
+```
+cd python; export RB_PY_DLL=<target dir>/ppo-fast/rb_py.dll
+python -m unittest rift.test_ppo                                   # 45 tests, about a minute
+python -m rift.train --config rift/configs/overfit.yaml --run o    # is it learning? 10 minutes
+python -m rift.train --config rift/configs/local.yaml --run mine   # add --resume to continue
+python -m rift.curve ../runs/ppo/mine/log.jsonl
+python -m rift.evaluate --a ../runs/ppo/mine/latest.pt --b benchmark
+```
+
+**Decided:**
+- **A game with no winner scores 0 for both** (`ppo.no_winner`). At 0.5 a stall pays whoever
+  is behind. It has not mattered yet: none in 18,260 games.
+- **A seat's last decision in a window is held over**, not dropped, since dropping it would
+  drop most often the decisions followed by the longest gaps.
+- **A move with one legal option is not a row** (`ppo.skip_forced`). About half of all moves
+  are like that, so this halves playing and training. The value head never trains there, and
+  nothing reads it there. B6's search will want to check that.
+- **Name dropout is drawn per window, not per batch.** Otherwise the update scores moves with
+  a different network from the one that played them.
+- **New games draw from 3 snapshots at a time**, because a network costs a forward pass per
+  step. So PFSP chooses the set, every 8 updates, as well as the game.
+- **`random` is `rb_sim::RandomAgent`** (`env.agent_picks`), which passes less than uniform
+  picks do. Uniform picks are `uniform`, and much easier: the last checkpoint scores 0.96
+  against them and 0.90 against `random`, on the proper decks.
+
+**The overfit test** (`configs/overfit.yaml`, Yi in the first seat and Vex in the second, 2M
+parameters): against `random`, argmax from **0.00 to 0.85** and sampled from **0.36 to 0.81**,
+in 40 updates and 12 minutes.
+
+**The real run** (`configs/local.yaml`, `runs/ppo/local/`): `pool`, 512 games, small network
+(2M), 150 of a planned 300 updates, 18,260 games, 2.46M moves. Against the paired deals of the
+training's own passes (40 deals, both seats, so about 10 points either way), argmax then sampled:
+
+| Update | Random, exam | Random, proper | Benchmark, exam | Benchmark, proper |
+|---:|---|---|---|---|
+| 0 | 0.00 / 0.39 | 0.00 / 0.41 | 0.00 / 0.05 | 0.00 / 0.00 |
+| 50 | 0.75 / 0.73 | 0.81 / 0.76 | 0.35 / 0.24 | 0.13 / 0.09 |
+| 100 | 0.78 / 0.71 | 0.91 / 0.95 | 0.38 / 0.33 | 0.19 / 0.24 |
+| 150 | 0.81 / 0.71 | 0.90 / 0.93 | 0.28 / 0.26 | 0.21 / 0.26 |
+
+The last checkpoint with more games (`rift.evaluate`, 160 deals, both seats, argmax then
+sampled, 95% about 4 points either way):
+
+| Against | Exam | As p1 / p2 (sampled) | Proper | As p1 / p2 (sampled) |
+|---|---|---|---|---|
+| Untrained (u0) | 1.00 / 0.84 | 0.81 / 0.86 | 1.00 / 0.94 | 0.95 / 0.94 |
+| u100 | 0.51 / 0.52 | 0.62 / 0.43 | 0.56 / 0.53 | 0.61 / 0.45 |
+| `uniform` | 0.88 / 0.87 | 0.86 / 0.88 | 0.96 / 0.96 | 0.99 / 0.94 |
+| `random` | 0.76 / 0.78 | 0.78 / 0.78 | 0.90 / 0.91 | 0.91 / 0.90 |
+| `greedy` | 0.46 / 0.44 | 0.48 / 0.41 | 0.44 / 0.46 | 0.55 / 0.36 |
+| **`benchmark`** | 0.32 / 0.33 | 0.38 / 0.28 | 0.31 / 0.30 | 0.39 / 0.20 |
+
+The untrained network against `benchmark`, proper, sampled: 0.006.
+
+**What else moved:** the league's own ladder at update 150 reads u0 0.87, u25 0.75, u50 0.67,
+u75 0.54, u100 0.53, u125 0.48. Value head calling the winner over decisions of finished games
+0.88, explained variance 0.79. Hidden cards 0.13 (from about 0.00, of 1,106 classes), opponent's
+list, cards in it with the right copies 0.94, opponent's next verb 0.71, next card 0.40. Entropy
+per real choice 1.6 to 0.52 nats. KL at most 0.016, clip fraction at most 0.12. Mean game
+14 turns, down from 17.
+
+**The curve flattens** against `benchmark` between updates 100 and 150, and u150 beats u100 by
+only 0.51 to 0.56 on these numbers, with the intervals touching 0.5 on three of four. It may be a
+plateau for this network, or the learning rate and entropy schedules' doing, or too few games:
+this run cannot tell them apart, and no run has tried the default preset.
+
+**Measured on this PC**, with another agent's data generation at most of 16 cores for part of
+the run: a typical update 13 s playing and 14 s training, for 16,384 moves and 7,100 rows; best
+16 s. **4.4 games/s median, 9.0 at best.** 2.6 KB per row in use, 23 MB for a whole window, 30 MB
+allocated: at this size memory is not the problem. Peak GPU 1.6 GB allocated, 3.3 GB reserved of
+4. Process working set at most 1.0 GB, private bytes 6.1 GB. Traced in steps at 512 games: NumPy's
+OpenBLAS threads 500 MB (now turned off), `import torch` 850 MB, the first CUDA passes 1.2 GB, games
+and arrays 170 MB. The rest grew during training and is not traced. Free RAM had a median of 860 MB
+and a low of 170 MB.
+
+**What the machine did to the run:** wall-clock was **3 hours, over the 2 asked for.** The RAM guard
+stopped it cleanly at update 42 (free under 150 MB for 60 s, during another agent's run), and it
+resumed from `latest.pt`, a real test of the resume path on the GPU. One update took an hour, with
+memory paging or the machine asleep: the log cannot tell which. Evaluation passes took 3 to 8
+minutes. So 68 minutes of ordinary training, not the 154 `seconds_total` says.
+
+**Engine errors: none** in 18,260 games, nor any agent errors.
+
+**Checked** (`rift.test_ppo`): advantages by hand on interleaved seats, across a window's end and a
+redeal; rows held over; an errored game dropped; the opponent's-move labels; compact rows byte for
+byte, and the network reading them the same; masking, with no NaN through an illegal row; the ratio
+within 0.002 of 1 before any update, with names hidden; **a resumed run equal bit for bit to one
+that did not stop, on the CPU**, weights, optimizer, RNG streams and games; a snapshot unchanged
+while the live network trains; each game routed to its seat's controller; PFSP; atomic saves;
+`env.restore` byte-identical, labels too; agent picks repeating after a replay; refusing another
+vocabulary, card table, list of decks, `seed`, `env` or `net`.
+
+**Not done or not verified:**
+- **`configs/cloud.yaml` has never run.** The file lists what to check first.
+- Resume on the GPU works, but only the CPU is shown to repeat exactly.
+- The network's training has only ever been the small preset, so the plan's 5-10M is untried.
+- `net.cards.side_task` trains at weight 0.05 and its loss falls (5.5 to 0.8); what it adds to play is
+  not measured.
+- Rust agents in the league are at 5% in all, so `league_benchmark_win_rate` (0.29) rests on 292
+  games.
+- A trainer resuming after the pool or a card changes refuses to go on. `init_from` starts a new run
+  from the old network if the cards are the same. Remapping by name for changed cards is not built.
+- Promotion through `gate.ts`, and the exam decks being random lists rather than real ones held out,
+  as in B1 above.
+
+### B4. Warm start (2026-10-31)
+
+**The check is not passed, narrowly.** The small network alone (2.0M parameters) against the old
+network alone (`benchmark`, `policy@...`), favourite move, 200 deals each played in both seats on one
+seed, interval over pairs, from `rift.evaluate`:
+
+| Decks | New network's score | 95% interval | Won both / split / lost both | As seat 1 / seat 2 |
+|---|---:|---:|---:|---:|
+| proper | 45.5% | 41.4 to 49.6 | 26 / 130 / 44 | 54.0% / 37.0% |
+| exam | 44.8% | 41.0 to 48.5 | 19 / 141 / 40 | 50.0% / 39.5% |
+
+About 30 to 35 Elo short, and 50% is outside both intervals. No game lacked a winner. **The pool and an
+errata audit are changing: this run proves the machinery, and the warm start has to be rerun.**
+
+```
+python -m rift.bc_warmstart --config python/rift/configs/bc-small.yaml    # from the repository root
+```
+
+Build, generate, train, check, from one file, each step resumable (`port/BC.md`). The checkpoint is
+`runs/bc/run-small/final.pt`, also in the main checkout's `runs/bc/`; PPO starts from it with
+`init_from`, which ran one update from it. `configs/bc-cloud.yaml` is the rented GPU's, **never run**.
+
+**To rerun on a new pool or after a card changes:** all of it, with new paths. The shards hold card rows
+and effect token ids, and the network's identity includes the table, so neither carries over; `rift.bc`
+and `generate` refuse them, and `init_from` refuses the checkpoint. A change of lists alone leaves files
+readable but on the wrong decks. Not to rerun: the code and its tests. `benchmark-v9` is also a teacher
+that never trained on the new lists, so copying it there may teach less than these numbers suggest.
+
+**The dataset**, on `decks="pool"`, both seats, from `rb-bc-log` on `bc-fast`, other agents running:
+
+| Source | Why | Games | Decisions | Speed |
+|---|---|---:|---:|---|
+| `policy@` | what the check compares with, and cheap | 12,000 | 1,797,023 | 6.4 games/s on 8 threads |
+| `policy@`, 5% random moves, labelled with the bot's choice | positions the network reaches after a mistake | 3,000 | 449,527 | about the same |
+| `gumbel:sims=8@` | the bot as rated | 217 (an hour) | 31,429 | 0.057 games/s on 6 threads, about 90x slower |
+| Expert | plan step 2 | 44 listed | 254 kept of 6,056 moves | |
+| `policy@`, kept out of training | the value head, below | 3,000 | about 450,000 | |
+
+**A thousand games: 17 MB on disk, 355 MB unpacked** (2.4 KB a decision unpacked, about 113 bytes
+packed), so streaming costs little. No game ended in an engine error after the fix below.
+
+**Expert games are mostly left out, because the rules moved.** They replay from seed and actions, and 43
+of 44 stop on a rejected action, as early as move 3, in `sim/expert.ts` as in Rust. Rust keeps 334 decisions
+before a rejection with 10 unmatched, the TypeScript's totals over all 44; game by game 43 were compared and
+agree, one line being missed by the comparison. `rb-bc-log expert` keeps less, stopping at the first bot move
+whose option count differs from the log's: **254**. That is about 0.01% of the data, with no weight on the
+value because the human won every one. A person's own option count includes tapping runes by hand, so it says
+nothing and is not compared. No guess is made past those points.
+
+**Training:** `small` preset, 120 minutes, 5.04M decisions, 15,180 steps, 0 out of memory, peak GPU 1.2 GB,
+about 1,500 decisions/s with the GPU to itself and down to about 300 while builds took the RAM (it pauses under
+300 MB free, on the clock). Validation is whole shards, by game: 4 policy shards, 2 noisy, 3 Gumbel.
+
+| On validation | Top-1, real choices | Top-1, all | Policy loss | Value Brier | Log loss | Winner accuracy |
+|---|---:|---:|---:|---:|---:|---:|
+| `policy@` games | **79.2%** | 87.6% | 0.570 | 0.161 | 0.485 | 76.1% |
+| Noisy games | 78.9% | 87.8% | 0.582 | 0.174 | 0.514 | 73.2% |
+| Gumbel games | 63.9% | 79.5% | 1.143 | 0.168 | 0.504 | 74.1% |
+| Constant predictor | | | | 0.250 | 0.693 | |
+
+**The Gumbel row flatters a little:** the split moved when `val_every` changed on resuming, so 2 of its 3
+validation shards fed the first 21 minutes. The Gumbel bot is a different target too, which is why it is lower.
+
+**Two value problems, found by validation.** (1) Groups of few games with all their decisions taught the head
+who won those games: 0.19 in training, 1.09 on validation. Groups are now many games, a sixth of the decisions.
+(2) Even so 15,000 games are 15,000 labels: log loss fell to 0.53 at 35 minutes and rose to 1.22 by the end, Brier
+0.235, while policy kept improving. So training now ends by fitting a new value head, body frozen, on the 3,000
+unseen games (`final-before-refit.json` is the 1.22). **`best.pt` keeps the overfitted head: use `final.pt`.**
+The first 21 of the 120 minutes used the bad groups; that run was resumed, not restarted. The head has not been
+tried as a PPO critic beyond one update.
+
+**A bug in the observation, fixed:** `encode` panicked at 26 hidden cards (`at == HIDDEN_CAP`), which a pool game
+reached, and would have failed `VecEnv.observe()` too. Not a rules change. `tests/obs.rs` holds it.
+
+**Checks:** `cargo test -p rb-sim`, debug, all pass. `rb-py/bc_log_test.py`: 12,000-plus decisions across
+random, the benchmark network, off-policy moves and Gumbel byte-identical to `VecEnv.observe()`, picks reproducing
+winner, reason, steps, turn and points. Selecting a share of a shard gives the same arrays.
+
+**What I would change, in order:** the default preset and more games (top-1 was still rising at the time limit,
+and data is cheap); more noisy games or a real DAgger round, since the network is judged off the bot's path;
+the Gumbel bot's improved policy as a soft target. One gap may not close: the old policy reads each move's settled
+next position, and the new network sees only the current one and the action.
+
+**Not verified:** the `build` step inside the one command (cargo was run directly); `sampled` mode; per-matchup
+rates, which `rift.evaluate` does not give; a PPO run from this checkpoint past one update.
 
 ### Before B1
 

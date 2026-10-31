@@ -1,0 +1,56 @@
+{
+  "name": "Riftbound Showdown 25k, LDXP Sacramento 6th (runesandrift.com, Dylan Sumner)",
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "an-offer-you-cant-refuse": 1,
+    "carrion-dredger": 1,
+    "edge-of-night": 1,
+    "fizz-trickster": 1,
+    "flash": 1,
+    "gust": 2,
+    "hard-bargain": 1,
+    "last-rites": 2,
+    "lightning-rush": 3,
+    "nocturne-horrifying": 3,
+    "reckless-innovator": 3,
+    "rhasa-the-sunderer": 3,
+    "ride-the-wind": 3,
+    "seal-of-discord": 3,
+    "shadow-order-disciple": 1,
+    "star-crossed": 1,
+    "switcheroo": 2,
+    "tideturner": 1,
+    "traveling-merchant": 3,
+    "trifarian-captain": 3
+  },
+  "battlefields": [
+    "minefield",
+    "ruined-monastery",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "chaos": 9,
+    "order": 3
+  },
+  "sideboard": {
+    "abandon": 1,
+    "an-offer-you-cant-refuse": 1,
+    "decree-of-unity": 2,
+    "fizz-trickster": 1,
+    "imperial-decree": 1,
+    "ravenbloom-prefect": 1,
+    "rebuke": 1,
+    "star-crossed": 1,
+    "tail-cloaked-matriarch": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-sacramento-top-8-decklists/",
+  "event": "Riftbound Showdown 25k, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 755,
+  "placing": "6th",
+  "player": "Dylan Sumner",
+  "tier": 1,
+  "field": true
+}
