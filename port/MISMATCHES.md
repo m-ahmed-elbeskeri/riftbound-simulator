@@ -30,6 +30,8 @@ does, what the rules say (with the rule number), and the proposed fix.
   `killUnitsUnasked`, as the Mordekaiser branch's `killBatch` does).
 - **Rust:** ports the TypeScript as it is.
 
+**Outcome (2026-10-31).** Fixed in 35b806c: `killUnitsUnasked` (R412, R372, R373). Test: `engine/tests/fixes-b.test.ts`, on Zhonya's Hourglass with two doomed units.
+
 ### 2026-10-30, abilities-core: Bonus Damage and Mel's extra -1 follow a unit's original controller, not its current one
 
 - **Where:** `engine/src/abilities.ts` `bonusDamageFor` (line 12737) and
@@ -65,6 +67,8 @@ is part of that cost, so an ability that does not finalize should not have
 paid it. Proposed fix: `return declined(untaxed)` at actions.ts:1066 too. The
 Rust ports the TypeScript as written.
 
+**Outcome (2026-10-31).** Fixed in 958794d: `declined(untaxed)` (R383.3.b.1, R809.1.c).
+
 ### 2026-10-30, actions port: `owedOn`'s "for each friendly unit" ignores control changes
 
 Found while porting. `owedOn` (actions.ts:2948) counts `lessPerFriendly`
@@ -88,6 +92,8 @@ only the `exhaustLegend` half and silently ignores extra entries. Since
 the difference. Proposed fix, if wanted: the same `costChoices.length >
 choiceIndex` check after the cost loop. The Rust ports the TypeScript as
 written.
+
+**Outcome (2026-10-31).** Fixed in 63869ed: refused as `wrongCostChoiceCount` (R355.1).
 
 ### 2026-10-30, layers port: stored controller read where the layered one is meant
 
@@ -149,6 +155,8 @@ difference (the Rust ports the TypeScript behaviour as it is).
   from runes. Do this only if a person agrees: Unlicensed Armory's death
   replacement is the only caller today. Ported as written.
 
+**Outcome (2026-10-31).** Fixed in aa86a56: `spendWhatItCan` spends what the pool covers and the runes pay the rest (R357.1, R357.1.a), in `payNow` and in `payFromRunes`, which had the same flaw for a trigger's cost and is more often reached. A play from hand was never affected, because its runes are tapped into the pool first; the simulator's auto-payer taps before answering and needs no change.
+
 ### 2026-10-30, costs: a second waiting "next spell / next card" grant goes to the following play
 
 - **Where.** These were found while porting; no golden scenario shows them.
@@ -166,6 +174,8 @@ difference (the Rust ports the TypeScript behaviour as it is).
   the same next play.
 - **Proposed fix.** Apply and consume every reaching grant at once. This is
   a rules reading for a person to confirm. Ported as written.
+
+**Outcome (2026-10-31).** Fixed in 5ec3195: every grant that reaches the play applies to it and is spent (R392: "the next spell" is a specific time; R356.4.d.1), as `nextSpellRepeat` already did. Also `takeNextUnitRiders` for "the next unit".
 
 ### 2026-10-30, combat port: combat reads the stored controller where the layered one is meant
 
@@ -215,6 +225,8 @@ behaviour as it is). The same family as the layers entry above.
 - **Proposed fix.** Compare `ended !== current` (or both lengths), as
   turn.ts does.
 
+**Outcome (2026-10-31).** Fixed in e919e62: both lengths are compared (R466.7.c).
+
 ### 2026-10-30, play port: an Additional Turn queued for a player who concedes crashes the game
 
 - **Where:** `engine/src/concede.ts` `removePlayer` (line 84), which leaves
@@ -234,6 +246,8 @@ behaviour as it is). The same family as the layers entry above.
   still names the removed player after they leave (seen on the same probe);
   `showdown.attacker` is not reassigned either.
 
+**Outcome (2026-10-31).** Fixed in 4d5dd77 (R651.3, R652.5.a.1): dropped from `extraTurns`, `resumeAfterExtraTurns` moves to the next seat, and a `contestedBy` naming them is lifted (a showdown opened on it would hand them Focus). Not a bug: `showdown.attacker` naming them, since with their units banished no combat can close on it (R449.2 lets only one other player stand there); a test closes that showdown.
+
 ### 2026-10-30, play port: two damage shields sharing an id overwrite each other
 
 - **Where:** `engine/src/abilities.ts:6355` and `6383` build ids from the list's
@@ -248,6 +262,8 @@ behaviour as it is). The same family as the layers entry above.
 - **The rules:** R437.3, each Prevent Value is reduced by what it prevented.
 - **Proposed fix:** key `spent` by position in `state.damageReplacements`, or
   make the ids unique.
+
+**Outcome (2026-10-31).** Fixed in a9057eb: `spent` is keyed by position (R438.3, 2026-10-09). Reachable: Counter Strike, Ki Barrier, then a second Ki Barrier once the Counter Strike is spent, which is the test.
 
 ### 2026-10-30, triggers port: a dead unit's ordinary triggers still watch its batch
 
@@ -269,6 +285,8 @@ behaviour as it is). The same family as the layers entry above.
   "when another friendly unit dies" needs a ruling for units dying together.
   Ported as written.
 
+**Outcome (2026-10-31).** Fixed in 141c868: a killed source matches only its own `unitKilled`. R383.2.c.2 settles the question this entry left open, with this very case: Viktor, Leader dying beside another unit "does not trigger". It was firing in real games.
+
 ### 2026-10-30, ops-3 port: effects that drop the pause of a step they run
 
 - **Where.** `abilities.ts` `dealXAt` (9924-9928, Bullet Time), `fateRune` (9517-9521, Twisted Fate, Gambler),
@@ -285,6 +303,8 @@ behaviour as it is). The same family as the layers entry above.
   these effects, and I did not build a board for it. `eachInTurn` and `seq` show the fold that carries a pause on.
 - **Ported as written.**
 
+**Outcome (2026-10-31).** Fixed in 341df79 where a step can pause: `dealXAt`, `fateRune` through a new helper, `runSteps`; `revealTopDrawIf`'s `otherwise.then` and `banishTrashChosen`'s `then` hand back the pause (R372). Reachable: two Lotus Traps on one unit, then Bullet Time or Twisted Fate. Not a bug in `moveChosenHome`, `moveChosenTo`, `pairBonus`, `soldiersPerEquipment`'s `ready` and `addXEnergy`: `moveUnit`, `modifyMight`, `ready` and `addEnergy` have no way to pause, so nothing is lost (mechanic-survey.md lists them).
+
 ### 2026-10-30, ops-3 port: `playRevealedHere` banishes a non-unit without checking it is still in the deck
 
 - **Where.** `abilities.ts:8593-8606`. The unit path checks `player.mainDeck.includes(picked)` (8625), and
@@ -294,6 +314,8 @@ behaviour as it is). The same family as the layers entry above.
 - **How it could arise.** The prompt has `mayFund: true` (R444.2.c), so resource abilities can run between the reveal
   and the answer. I found no such ability that moves a card out of the Main Deck, so this may not be reachable.
 - **Not shown.** Reading only. Rek'Sai, Swarm Queen is the only card with this effect. Ported as written.
+
+**Outcome (2026-10-31).** Fixed in 9df2721: a card no longer in the Main Deck goes the way a unit's does (R432.1.c.1). Still a hand-edited board: no printed ability moves a card out of the deck during that prompt.
 
 ### 2026-10-30, ops-1 port: "Kill me" does nothing when two death replacements contend
 
@@ -317,6 +339,8 @@ behaviour as it is). The same family as the layers entry above.
 - **Proposed fix.** Use `killUnitsUnasked` here, as the op's own later branch does,
   or ask the question. Ported as written.
 
+**Outcome (2026-10-31).** Fixed in 2b5db7b: `killUnitsUnasked` (R372). Reachable: a [Temporary] unit beside Soraka, Wanderer with Zhonya's Hourglass, which is the test.
+
 ### 2026-10-30, ops-2 port: Threshold of the Gray pays p1 and p2, not the attacker and defender
 
 - **Where.** `abilities.ts:6039` (`addEnergyToEach`) loops over the literal
@@ -331,6 +355,8 @@ behaviour as it is). The same family as the layers entry above.
 - **Proposed fix.** Pay the combat's two participants, if a person agrees. Ported as
   written.
 
+**Outcome (2026-10-31).** Fixed in e4258c6: the players with units designated at that battlefield, in turn order (R323.2, R464.2.c.3). A Duel is unchanged.
+
 ### 2026-10-30, ops-2 port: a burn out's point ignores Tianna Crownguard
 
 - **Where.** `abilities.ts:7323` (`burnOutPoint`) has no `cannotGainPoints` check.
@@ -344,6 +370,8 @@ behaviour as it is). The same family as the layers entry above.
   no ruling on this interaction.
 - **Proposed fix.** Check `cannotGainPoints` in `burnOutPoint`, if a person agrees.
   Ported as written.
+
+**Outcome (2026-10-31).** Fixed in 99d6854: `cannotGainPoints` is read (R432.2.c), except on a later Burn Out of the same instruction, which R432.3.b says cannot be prevented.
 
 ### 2026-10-30, board port: Endless Riches' trash permission reads the stored controller
 
@@ -399,6 +427,8 @@ Found reading the code. I did not build a scenario, so this is a suspicion only.
 - **What the rules say.** R372: the controller of the object being acted on determines the order. Same family as the
   2026-10-30 ops-3 entry on dropped pauses. Ported as written.
 
+**Outcome (2026-10-31).** Fixed in 1fd17d2: `eachUnitHere` through `runSteps` (Firestorm on two Lotus Traps is the test); `opponentChose` asks the option's question, then the next opponent's. No printed option asks today, so that test makes one. Not a bug in `moveChosenWithin`, `readyChosenSpendingBuffs`, `lendKeywordsAndMight`, `burnThenPump`'s pump, `opponentPlaysChosen`'s stun and `investigatePick`: those steps have no way to pause.
+
 ### 2026-10-30, ops-4 port: `playBanishedTarget` plays a restricted unit that goes to the Baron Pit
 
 - **Where.** `abilities.ts:10286-10290`. `legal` is `[controller]` whenever `goesToPit`, and the "nowhere it may be played"
@@ -409,6 +439,8 @@ Found reading the code. I did not build a scenario, so this is a suspicion only.
 - **Reachability.** Hand-made board: the card data has the replacement on Baron Nashor only, and I did not look for a
   restriction that would stop him here. Ported as written.
 
+**Outcome (2026-10-31).** Fixed in 932b081: the places are read first (R358.3.a, R419.3.c), as the two sibling ops do. Still a hand-made board: no printed restriction forbids every place on a Dockside Lock-Up's hold.
+
 ### 2026-10-30, ops-4 port: `dancingGrenade` counts a paused deal as a hit before the damage is known
 
 - **Where.** `abilities.ts:11740-11745`. `hit` is true whenever `dealt.pause !== undefined`, and the tally
@@ -417,3 +449,5 @@ Found reading the code. I did not build a scenario, so this is a suspicion only.
   bring the damage to 0 (a prevention among them), the card text "for each time this spell has dealt damage this turn" is
   overcounted on the next replay. A synthetic oracle case shows the tally raised at the pause; **not shown:** a board where
   the damage then comes to 0. Ported as written.
+
+**Outcome (2026-10-31).** Fixed in 267c39f: a new op, `grenadeDealt`, finishes the deal, then counts the hit and makes the offer (R372, R438.4). Reachable: a Lotus Trap and a Counter Strike on one unit.
