@@ -19,6 +19,8 @@ use rb_engine::state::player_key;
 use rb_sim::game::{panic_text, EndReason};
 use rb_sim::{on_big_stack, random_deck, validate_spec, Agent, DeckSpec, Game, Pool, RandomAgent, BIG_STACK, MAX_STEPS};
 
+mod match_env;
+
 /// Salt for the deck pairing of a dealt game, apart from every salt `sim/` uses.
 const DECK_SALT: i64 = 0xd3c;
 /// Salt for a game's seed from the environment's seed, its slot and its episode.
@@ -26,7 +28,7 @@ const GAME_SALT: i64 = 0x9a3e;
 
 /// Where a game's decks come from.
 #[derive(Clone)]
-enum DeckSource {
+pub(crate) enum DeckSource {
     /// A random legal deck per seat, `rng(mix(seed, seat, 7))`, as the referee's `random`.
     Random,
     /// Two drawn from this list, by the game's seed.
@@ -34,7 +36,7 @@ enum DeckSource {
 }
 
 impl DeckSource {
-    fn deal(&self, seed: i64) -> [DeckSpec; 2] {
+    pub(crate) fn deal(&self, seed: i64) -> [DeckSpec; 2] {
         let pool = Pool::standard();
         match self {
             DeckSource::Random => [0i64, 1].map(|seat| random_deck(pool, &mut Rng::new(i64::from(mix(seed, &[seat, 7]))), None)),
@@ -78,7 +80,7 @@ fn deal_slot(slot_index: usize, episode: i64, base_seed: i64, source: &DeckSourc
     Ok(Slot { game, seed, episode, decks, rng: Game::agent_rng(seed) })
 }
 
-fn run_on_threads<T: Send>(threads: usize, items: Vec<T>, work: impl Fn(T) + Sync) {
+pub(crate) fn run_on_threads<T: Send>(threads: usize, items: Vec<T>, work: impl Fn(T) + Sync) {
     let threads = threads.min(items.len()).max(1);
     let queue = Mutex::new(items.into_iter());
     std::thread::scope(|scope| {
@@ -112,7 +114,7 @@ struct VecEnv {
     finished_total: usize,
 }
 
-fn resolve_deck(text: &str) -> PyResult<DeckSpec> {
+pub(crate) fn resolve_deck(text: &str) -> PyResult<DeckSpec> {
     let pool = Pool::standard();
     if let Some(spec) = pool.proper_deck(text) {
         return Ok(spec.clone());
@@ -121,6 +123,28 @@ fn resolve_deck(text: &str) -> PyResult<DeckSpec> {
         return DeckSpec::from_json(text).map_err(PyValueError::new_err);
     }
     Err(PyValueError::new_err(format!("can't resolve deck '{text}': use yi, vex, kennen, irelia or a deck's JSON text")))
+}
+
+/// `decks`: nothing for the proper decks, `"random"`, an alias or deck JSON, or a list of those.
+pub(crate) fn deck_source(decks: Option<Bound<'_, PyAny>>) -> PyResult<DeckSource> {
+    Ok(match decks {
+        None => DeckSource::Fixed(Pool::standard().proper_decks().values().cloned().collect()),
+        Some(value) => {
+            if let Ok(text) = value.extract::<String>() {
+                if text == "random" {
+                    DeckSource::Random
+                } else {
+                    DeckSource::Fixed(vec![resolve_deck(&text)?])
+                }
+            } else {
+                let items: Vec<String> = value.extract()?;
+                if items.is_empty() {
+                    return Err(PyValueError::new_err("decks is an empty list"));
+                }
+                DeckSource::Fixed(items.iter().map(|t| resolve_deck(t)).collect::<PyResult<_>>()?)
+            }
+        }
+    })
 }
 
 impl VecEnv {
@@ -202,24 +226,7 @@ impl VecEnv {
     #[new]
     #[pyo3(signature = (n_games, seed=1, decks=None, threads=4, max_steps=MAX_STEPS))]
     fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, threads: usize, max_steps: usize) -> PyResult<Self> {
-        let source = match decks {
-            None => DeckSource::Fixed(Pool::standard().proper_decks().values().cloned().collect()),
-            Some(value) => {
-                if let Ok(text) = value.extract::<String>() {
-                    if text == "random" {
-                        DeckSource::Random
-                    } else {
-                        DeckSource::Fixed(vec![resolve_deck(&text)?])
-                    }
-                } else {
-                    let items: Vec<String> = value.extract()?;
-                    if items.is_empty() {
-                        return Err(PyValueError::new_err("decks is an empty list"));
-                    }
-                    DeckSource::Fixed(items.iter().map(|t| resolve_deck(t)).collect::<PyResult<_>>()?)
-                }
-            }
-        };
+        let source = deck_source(decks)?;
         let threads = threads.max(1);
         let dealt: Mutex<Vec<(usize, Result<Slot, String>)>> = Mutex::new(Vec::with_capacity(n_games));
         py.detach(|| {
@@ -412,6 +419,7 @@ fn play_random<'py>(py: Python<'py>, seed: i64, deck_a: &str, deck_b: &str) -> P
 #[pymodule]
 fn rb_py(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<VecEnv>()?;
+    m.add_class::<match_env::MatchEnv>()?;
     m.add_function(wrap_pyfunction!(proper_deck, m)?)?;
     m.add_function(wrap_pyfunction!(mix_seed, m)?)?;
     m.add_function(wrap_pyfunction!(random_deck_json, m)?)?;

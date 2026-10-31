@@ -15,8 +15,10 @@ is that from Python (plan B2). The TypeScript stays the oracle, as for
 | `rb-sim/src/moves.rs`, `labels.rs` | `sim/moves.ts` | `who_acts`, `legal_moves`: rune payment, group moves, dedupe, same order; labels on request |
 | `rb-sim/src/agents.rs` | `sim/agents/index.ts` | the `Agent` trait and `RandomAgent` |
 | `rb-sim/src/game.rs` | `sim/game.ts`, `decisionAt` in `sim/referee/trace.ts` | `Game`: one game between decisions, `apply(pick)` or `play(agents, rng)`; the 4,000-decision cap; a throw ends the game as `error` |
+| `rb-sim/src/bo3.rs` | `sim/match-runner.ts` | a best-of-three Match (plan B8): `Match` (the rules), `run_match` (agents with `sideboard`, `battlefield` and `order` calls), `sideboard_options`, `RevealTracker`, and `Episode` (a question at a time) |
 | `rb-sim/src/bin/rb-sim-bench.rs` | `sim/cli/bench-engine.ts` | the same measure, one core |
 | `rb-py/src/lib.rs` | none | `VecEnv`, and `play_random`, `random_deck_json`, `validate_deck_json`, `proper_deck`, `mix` |
+| `rb-py/src/match_env.rs` | none | `MatchEnv`: single games with a battlefield and turn-order choice, or best-of-three episodes |
 
 **Not ported yet:** `mutate`, `crossover`, `deckKey`, `diffDecks`, `describe`
 (the deck search, plan C1), `runeMoves` (for people), and every agent but random
@@ -67,6 +69,7 @@ All in `cargo test -p rb-sim` (see below for what a debug build leaves out):
 | `tests/setup.rs` | `port/rng-vectors.json`'s `duelSetup`: both seats' shuffled decks, battlefields, start hash |
 | `tests/traces.rs` | `port/traces`, reproduced from seed and decks: start hash, every `lm`, the agent stream's pick for random seats (a greedy seat takes the recorded pick and draws nothing), kind, label, actions, the hash after each action, end hash |
 | `tests/fresh_games.rs` | `tests/fresh-games.jsonl` (`sim-diff.ts games`): random-agent games on random legal decks for every Legend, deck text, start and end hash, winner, points, and a hash of every decision |
+| `tests/bo3.rs` | `tests/bo3-matches.jsonl` (`sim-diff.ts matches`): whole Matches from their seeds, with the same seeded agents making the three calls. Every call, view and list of sideboard options; each game's seat order, lists, start and end hash and every decision; the winner, what was revealed, and which battlefields stay legal. Then the same Matches through `Episode`, a question at a time. It also fails if the fixture stops covering a sideboard size from 0 to 10, a champion change either way, matches of 2 and 3 games, a removal, or a game with no winner |
 
 `port/traces` lives only in the main checkout, and the tests look for it up the
 tree; they skip with a message if it is absent. When the oracle's behaviour
@@ -76,11 +79,13 @@ changes, re-record `port/traces` and regenerate both fixtures:
 npx tsx sim/cli/export-sim-data.ts
 npx tsx sim/cli/sim-diff.ts decks --seed 90000 --out riftbound-rs/crates/rb-sim/tests/deck-oracle.jsonl
 npx tsx sim/cli/sim-diff.ts games --games 464 --from 0 --seed 70000 --out riftbound-rs/crates/rb-sim/tests/fresh-games.jsonl
+npx tsx sim/cli/sim-diff.ts matches --seed 80000 --out riftbound-rs/crates/rb-sim/tests/bo3-matches.jsonl
 ```
 
 `games` takes `--from`, so several processes can split a run (concatenate their
 files in order), and `RB_SIM_FRESH=<file or folder>` points the test at another
-run. A game that disagrees can be recorded in full with
+run. `matches` takes `--from` and `--count`, and `RB_SIM_BO3=<file>` does the same
+for its test. A game that disagrees can be recorded in full with
 `trace-record.ts --seed S --decks random:A,random:B --agents random,random`.
 
 ## How to run it
@@ -138,6 +143,56 @@ the process down.
 at, not for training: read for 4,096 games at every step it would be about 250 MB
 and over a second per step on one core, under the interpreter lock. Plan B3
 replaces it with arrays filled in the worker threads.
+
+### Matches: `MatchEnv`
+
+```python
+env = rb_py.MatchEnv(1024, seed=1, decks=["yi", "irelia", deck_json], bo3_share=0.25, threads=8)
+env.awaiting()            # the slots waiting on a decision: normally all of them
+env.kinds()               # each slot's kind: "sideboard", "battlefield", "order", "game"
+env.move_counts()         # each slot's number of options
+env.actor(g)              # the side deciding: "a" or "b" (env.seat(g) is "p1" or "p2" in a game)
+env.moves(g)              # the options, in order, for every kind
+env.match_view(g, "a")    # what a side may see: wins, its list and plan, legal battlefields, seen_before
+env.seen_before(g, "a")   # base card id to copies: side a's seen-before tokens
+env.state_json(g)         # the game as JSON text, or None between games
+env.start(g, seed, a, b, bo3=True)   # put a chosen episode in a slot, for paired seeds and replays
+finished = env.step({g: option, ...})   # or a list with one option per awaiting slot
+finished = env.step_random()
+```
+
+`bo3_share` is the share of episodes that are whole Matches, the rest being one
+game with a battlefield and turn-order choice (plan B8's training order, step 2):
+0.0 is that alone, 1.0 is all Matches. Match decisions are ordinary decisions: the
+same `moves`, `step` and answer by index, with a `kind` to read. `done`, `exchange`
+and `champion` for sideboarding, `battlefield`, `first` and `last`.
+
+**Simultaneous picks.** A slot asks one question at a time: battlefields of side a
+and then side b, sideboards likewise. Python answers each like any other decision.
+The first answer is held back: nothing shown for side b (`moves`, `decision`,
+`match_view`) changes until both battlefields are in, when `picks.opponent` fills in
+for both at once. So score side b without side a's answer in its input, and it is
+as if they chose together. To score both in one batch, read both `match_view`s at
+side a's question, and send side b's answer on the next step.
+
+A list with no `sideboard` has no sideboard decisions. Sideboarding is steps: each
+`exchange` brings in one registered sideboard card (at most once, so 10 steps at
+most, and a card brought in stays) and `done` ends it. An exchange that takes out
+the champion's last copy names the new champion in `champion`, because the deck
+needs one at every step; the `champion` kind changes it alone, once. Any legal plan
+can be reached.
+
+`step` returns a dict per finished game (`type: "game"`, with `record` or
+`no_result`) and per finished episode (`type: "episode"`, with `winner`, `wins`,
+`games`, `kind`), and that slot is dealt again at once. A game with no winner, at
+the move limit, with no legal move or from an engine error, stops the Match with
+`winner: None`: no win, no battlefield removed (`sim/match-runner.ts`, top comment).
+
+A check: `python riftbound-rs/crates/rb-py/match_env_test.py <dll> [matches to replay]`
+replays recorded Matches through the environment and checks the hidden picks, R486.5
+and single games. **Not there yet:** generated sideboards for `decks="random"` (no
+random list has one, so no sideboard decisions), observations as arrays, and the
+learned policy and simulation targets (plan B8).
 
 **Threads:** the same 1,280 early-game decisions on 32 games took 3.8 to 5.5 s on 1
 thread, 1.4 to 2.3 s on 4 and 1.4 s on 8, with other agents' builds running. That

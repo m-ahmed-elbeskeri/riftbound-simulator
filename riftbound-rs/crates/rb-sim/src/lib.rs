@@ -7,6 +7,7 @@
 //! order, because a seeded agent indexes into it.
 
 pub mod agents;
+pub mod bo3;
 pub mod deck;
 pub mod game;
 mod labels;

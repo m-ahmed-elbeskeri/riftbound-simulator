@@ -21,7 +21,7 @@ import type { GameTask } from "../pool.js";
 import { num, parseArgs, progress, wilson } from "./args.js";
 
 const args = parseArgs();
-const decks: DeckSpec[] = (args.decks ?? "yi,vex,kennen").split(",").flatMap((ref) => {
+const decks: DeckSpec[] = (args.decks ?? "yi,vex,kennen,irelia").split(",").flatMap((ref) => {
   try {
     return [resolveDeck(ref)];
   } catch {

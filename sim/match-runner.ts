@@ -15,6 +15,10 @@
  * Match players are sides "a" and "b" for the whole Match. Which of them is
  * `p1` changes from game to game, because `p1` is whoever plays first.
  *
+ * R486 is the older rules file's number, which `engine/src/match.ts` keeps; the
+ * 2026-10-09 file has the same text as R488. The Tournament Rules are not in
+ * `engine/reference`: their numbers here are the ones the viewer and plan B8 cite.
+ *
  * **A game that ends without a winner** (the move limit, no legal moves, an
  * engine error) gives no game win and removes no battlefield, as in the viewer,
  * where such a game stays "playing" for ever: `recordResult` is never called
