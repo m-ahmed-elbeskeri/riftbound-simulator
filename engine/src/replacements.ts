@@ -190,7 +190,8 @@ export function entersReady(
             ability.forOtherUnits === true &&
             ability.ready === true &&
             (ability.when === undefined ||
-              holds(state, ability.when, { controller: permanent.controller, sourceId: permanent.cardId, targets: [] })),
+              // R477.1.a — "you" in its condition is whoever controls it now.
+              holds(state, ability.when, { controller: controllerOf(state, permanent.cardId), sourceId: permanent.cardId, targets: [] })),
         ),
     )
   ) {
@@ -199,8 +200,9 @@ export function entersReady(
   const seat = state.players[playerId];
   const granters = [
     ...(seat === undefined ? [] : legendsIn(seat)),
+    // R477.1.a — a stolen Magma Wurm readies its taker's units.
     ...Object.values(state.permanents)
-      .filter((permanent) => permanent.controller === playerId)
+      .filter((permanent) => controllerOf(state, permanent.cardId) === playerId)
       .map((permanent) => permanent.cardId),
   ];
   return granters.some((sourceId) =>

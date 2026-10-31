@@ -163,3 +163,41 @@ describe("R355.2.b, R477.1.a: a stolen permanent's play permission is its taker'
   });
 });
 
+describe("R369.3, R477.1.a: a stolen 'enter ready' is its taker's", () => {
+  it("a stolen Magma Wurm: the taker's units enter ready, her previous controller's do not", () => {
+    const state = makeState({
+      p1: { hand: ["pos", "mine"], runePool: RICH },
+      p2: { hand: ["theirs"], runePool: RICH },
+      cards: [POSSESSION, as(magmaWurm, "wurm"), unit("mine"), unit("theirs"), unit("guard")],
+      permanents: [
+        { cardId: "wurm", controller: "p2", location: NORTH },
+        { cardId: "guard", controller: "p2", location: NORTH },
+      ],
+      battlefields: [["bf-north", "p2"]],
+    });
+    const taken = settle(take(state, { type: "playSpell", playerId: "p1", cardId: "pos", targets: ["wurm"] })).state;
+    expect(playUnit(taken, "p1", "mine").state.permanents.mine?.exhausted).toBe(false);
+    expect(playUnit(onTurn(taken, "p2"), "p2", "theirs").state.permanents.theirs?.exhausted).toBe(true);
+  });
+
+  it("'other units enter ready' with a condition asks it of the source's current controller", () => {
+    // No printed card has both yet (Firebrand Raider has no condition), so this
+    // fixture is what shows the read: the XP asked about is the taker's.
+    const raider = unit("raider", {
+      abilities: [{ kind: "entryReplacement", ready: true, forOtherUnits: true, when: { kind: "hasXP", atLeast: 3 } }],
+    });
+    const state = makeState({
+      p1: { hand: ["pos", "mine"], runePool: RICH, xp: 5 },
+      p2: { runePool: RICH },
+      cards: [POSSESSION, raider, unit("mine"), unit("guard")],
+      permanents: [
+        { cardId: "raider", controller: "p2", location: NORTH },
+        { cardId: "guard", controller: "p2", location: NORTH },
+      ],
+      battlefields: [["bf-north", "p2"]],
+    });
+    const taken = settle(take(state, { type: "playSpell", playerId: "p1", cardId: "pos", targets: ["raider"] })).state;
+    expect(playUnit(taken, "p1", "mine").state.permanents.mine?.exhausted).toBe(false);
+  });
+});
+

@@ -146,7 +146,8 @@ pub fn enters_ready(state: &GameState, player_id: &PlayerId, card_id: &str, cont
         permanent.card_id != card_id
             && printed_abilities(state, &permanent.card_id).iter().any(|ability| match ability {
                 Ability::EntryReplacement { for_other_units: Some(True), ready: Some(True), when, .. } => {
-                    when.as_ref().map_or(true, |when| holds(state, when, &bare_context(permanent.controller, &permanent.card_id)))
+                    // R477.1.a — "you" in its condition is whoever controls it now.
+                    when.as_ref().map_or(true, |when| holds(state, when, &bare_context(controller_of(state, &permanent.card_id), &permanent.card_id)))
                 }
                 _ => false,
             })
@@ -155,7 +156,8 @@ pub fn enters_ready(state: &GameState, player_id: &PlayerId, card_id: &str, cont
     }
     let seat = state.players.get(player_key(player_id));
     let mut granters: Vec<String> = seat.map(legends_in).unwrap_or_default();
-    granters.extend(state.permanents.values().filter(|permanent| permanent.controller == *player_id).map(|permanent| permanent.card_id.clone()));
+    // R477.1.a — a stolen Magma Wurm readies its taker's units.
+    granters.extend(state.permanents.values().filter(|permanent| controller_of(state, &permanent.card_id) == *player_id).map(|permanent| permanent.card_id.clone()));
     granters.iter().any(|source_id| {
         printed_abilities(state, source_id).iter().any(|ability| match ability {
             Ability::EntryReplacement { for_friendly_units: Some(True), ready: Some(True), when, .. } => when.as_ref().map_or(true, |when| {
