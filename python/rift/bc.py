@@ -16,6 +16,7 @@ import sys
 import time
 
 import numpy as np
+import psutil
 import torch
 import torch.nn.functional as F
 import yaml
@@ -60,6 +61,9 @@ DEFAULTS = {
     "log_steps": 100,
     # While the GPU is full: how long to wait between tries.
     "oom_wait_seconds": 60,
+    # Below this much free RAM, stop touching memory until it comes back: the PC is shared,
+    # and a PPO run stops itself when free RAM runs out.
+    "ram_low_mb": 300,
     "torch_threads": 2,
 }
 
@@ -188,9 +192,24 @@ class Trainer:
         self.oom_count = 0
         self.log = open(os.path.join(self.run_dir, "log.jsonl"), "a", encoding="utf8")
         self.val_quick = None
-        self.net.to(self.device)
+        self.to_gpu_when_it_fits()
         if resume:
             self.load(resume)
+
+    def to_gpu_when_it_fits(self):
+        """The GPU may be full of someone else's run: wait for it, up to the time limit."""
+        began = time.perf_counter()
+        while True:
+            try:
+                self.net.to(self.device)
+                return
+            except torch.cuda.OutOfMemoryError:
+                gc.collect()
+                torch.cuda.empty_cache()
+                if time.perf_counter() - began > self.cfg["max_minutes"] * 60:
+                    raise
+                self.say(f"the GPU is full, waiting {self.cfg['oom_wait_seconds']}s")
+                time.sleep(self.cfg["oom_wait_seconds"])
 
     def say(self, message):
         print(time.strftime("%H:%M:%S"), message, flush=True)
@@ -232,6 +251,17 @@ class Trainer:
         self.best, self.value_mean = state["best"], state["value_mean"]
         self.tokens, self.batch = state["tokens"], state["batch"]
         self.say(f"resumed {path} at step {self.step}, {self.seconds / 60:.1f} minutes in")
+
+    def yield_ram(self):
+        """Wait, up to the time limit, while the PC is out of memory."""
+        waited = False
+        while psutil.virtual_memory().available < self.cfg["ram_low_mb"] * 1e6 and not self.out_of_time():
+            if not waited:
+                self.say(f"under {self.cfg['ram_low_mb']} MB of RAM free: waiting")
+                waited = True
+            time.sleep(15)
+        if waited:
+            self.say("RAM is back: going on")
 
     def run_batch(self, data, at, wins, policy_weight, value_weight, lr):
         """One optimizer step. Out of memory: smaller batches, then waiting. True if it ran."""
@@ -444,6 +474,7 @@ class Trainer:
                 if not self.run_batch(data, at, wins, policy_weight, value_weight, lr):
                     break
                 if self.step % cfg["log_steps"] == 0 and self.running["n"]:
+                    self.yield_ram()
                     self.clock()
                     now = time.perf_counter()
                     rate = (self.samples - samples_at_log) / max(now - last_log, 1e-6)

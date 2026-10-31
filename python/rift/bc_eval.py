@@ -65,8 +65,19 @@ def play(env, net, device, chunk, sample, amp):
     while not env.done:
         obs = env.observe()
         games = np.nonzero(obs["awaiting"])[0]
-        with torch.no_grad():
-            policy, _ = net.act_arrays(obs, games, chunk=chunk, device=device, amp=amp)
+        while True:
+            try:
+                with torch.no_grad():
+                    policy, _ = net.act_arrays(obs, games, chunk=chunk, device=device, amp=amp)
+                break
+            except torch.cuda.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                if chunk > 16:
+                    chunk //= 2
+                    print(f"out of memory: chunks of {chunk}", flush=True)
+                else:
+                    print("out of memory: the GPU is full, waiting 60s", flush=True)
+                    time.sleep(60)
         policy = policy.float()
         if sample:
             picks = torch.distributions.Categorical(logits=policy).sample()
@@ -76,6 +87,12 @@ def play(env, net, device, chunk, sample, amp):
         for row in env.step(dict(zip(games.tolist(), picks.tolist()))):
             results[row["plan"]] = row
     return results, decisions
+
+
+def elo(rate):
+    """Elo difference a win rate means, with the rate kept off 0 and 1."""
+    rate = min(max(rate, 1e-3), 1 - 1e-3)
+    return 400 * math.log10(rate / (1 - rate))
 
 
 def report(name, decks, plan, results):
@@ -109,8 +126,8 @@ def report(name, decks, plan, results):
         print(f"{label:<58} {w:>4.1f}/{n:<4} {100 * w / n:>6.1f}% {100 * cell_lo:>7.1f}% to {100 * cell_hi:>5.1f}%")
     print(f"{'all, games':<58} {wins:>4}/{decided:<4} {100 * wins / max(decided, 1):>6.1f}% {100 * lo:>7.1f}% to {100 * hi:>5.1f}%")
     print(f"{'all, paired deals (a deal is one unit)':<58} {'':>9} {100 * mean:>6.1f}% {100 * (mean - half):>7.1f}% to {100 * (mean + half):>5.1f}%")
-    print(f"network in seat 1: {seats[0][0]}/{seats[0][1]}, in seat 2: {seats[1][0]}/{seats[1][1]}; no winner {no_winner}, errors {errors}")
-    return dict(games=len(plan), decided=decided, wins=wins, no_winner=no_winner, errors=errors, rate=wins / max(decided, 1), wilson=[lo, hi], paired_rate=mean, paired_ci=[mean - half, mean + half], seat1=seats[0], seat2=seats[1], matchups=rows)
+    print(f"about {elo(mean):+.0f} Elo ({elo(mean - half):+.0f} to {elo(mean + half):+.0f}); network in seat 1: {seats[0][0]}/{seats[0][1]}, in seat 2: {seats[1][0]}/{seats[1][1]}; no winner {no_winner}, errors {errors}", flush=True)
+    return dict(games=len(plan), decided=decided, wins=wins, no_winner=no_winner, errors=errors, rate=wins / max(decided, 1), wilson=[lo, hi], paired_rate=mean, paired_ci=[mean - half, mean + half], elo=elo(mean), seat1=seats[0], seat2=seats[1], matchups=rows)
 
 
 def main():
