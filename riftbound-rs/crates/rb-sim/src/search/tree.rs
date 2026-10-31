@@ -107,6 +107,17 @@ struct Node {
     rows: Vec<u32>,
 }
 
+impl Node {
+    /// Regret matching reads a table of means, and on a cell or two of noise its answer is
+    /// noise: at 4 simulations per world it lost to plain pUCT, 0.44 to 0.48 at even
+    /// strength (`plan/STATUS.md`, B6). So pUCT over the rows until there are about two
+    /// visits per cell, and every row has been tried.
+    fn table_ready(&self) -> bool {
+        let rows = self.rows.len() as u32;
+        rows > 1 && self.n >= 2 * rows * rows && self.rows.iter().all(|&r| self.edges[r as usize].n > 0)
+    }
+}
+
 struct Parked {
     path: Vec<(u32, u32)>,
     node: u32,
@@ -484,27 +495,23 @@ impl WorldTree {
                 return Some((edge, None));
             }
         }
-        if !node.rows.is_empty() {
+        if node.table_ready() {
             let (columns, table) = self.payoff(at, ctx);
             let Solved { rows, columns: sigma, .. } = regret_match(&table, ctx.settings.rm_iterations);
-            // Every row once, best prior first, so the table has something in each.
-            let chosen = node.rows.iter().copied().find(|&r| node.edges[r as usize].n == 0).unwrap_or_else(|| {
-                let explore = 0.1 / node.rows.len() as f64;
-                let mut best = (node.rows[0], f64::NEG_INFINITY);
-                for (i, &r) in node.rows.iter().enumerate() {
-                    let score = (rows[i] + explore) / (1.0 + f64::from(node.edges[r as usize].n));
-                    if score > best.1 {
-                        best = (r, score);
-                    }
+            let explore = 0.1 / node.rows.len() as f64;
+            let mut best = (node.rows[0], f64::NEG_INFINITY);
+            for (i, &r) in node.rows.iter().enumerate() {
+                let score = (rows[i] + explore) / (1.0 + f64::from(node.edges[r as usize].n));
+                if score > best.1 {
+                    best = (r, score);
                 }
-                best.0
-            });
-            return Some((chosen, Some(Hint { actor: node.actor, columns, sigma })));
+            }
+            return Some((best.0, Some(Hint { actor: node.actor, columns, sigma })));
         }
         let c = ctx.settings.c_puct * f64::from(node.n.max(1)).sqrt();
         let fpu = Self::q_for(node.actor, ctx.me, node.net_me) - ctx.settings.fpu;
         let mut best: Option<(u32, f64)> = None;
-        for (i, e) in node.edges.iter().enumerate().filter(|(_, e)| !e.dead) {
+        for (i, e) in node.edges.iter().enumerate().filter(|(i, e)| !e.dead && (node.rows.is_empty() || node.rows.contains(&(*i as u32)))) {
             let q = if e.n > 0 { Self::q_for(node.actor, ctx.me, e.w / f64::from(e.n)) } else { fpu };
             let score = q + c * e.prior / (1.0 + f64::from(e.n));
             if best.is_none_or(|b| score > b.1) {
@@ -625,7 +632,7 @@ impl WorldTree {
     }
 
     /// What this world would play, per real move, summing to 1: the table's strategy at
-    /// a simultaneous moment once every row has been tried, otherwise the share of the
+    /// a simultaneous moment once it has the visits to mean something, otherwise the share of the
     /// visits, otherwise (no simulation at all) the network's priors.
     pub fn root_policy(&self, real_moves: usize, ctx: &Ctx<'_>) -> Vec<f64> {
         let node = &self.nodes[0];
@@ -635,8 +642,7 @@ impl WorldTree {
                 out[real as usize] += x;
             }
         };
-        let full_table = !node.rows.is_empty() && node.rows.iter().all(|&r| node.edges[r as usize].n > 0);
-        if full_table {
+        if node.table_ready() {
             let (_, table) = self.payoff(0, ctx);
             let solved = regret_match(&table, ctx.settings.rm_iterations.max(1) * 4);
             for (i, &r) in node.rows.iter().enumerate() {
