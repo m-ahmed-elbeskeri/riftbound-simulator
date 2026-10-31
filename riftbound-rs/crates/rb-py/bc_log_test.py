@@ -7,9 +7,7 @@ What was logged is what happened:
 - the logged picks reproduce the game: same winner, reason, steps, turn and points;
 - the same through `rift.bcdata`, as training reads them;
 - the same with off-policy moves in the game (`noise`): `pick` reproduces, and `label` is
-  the bot's own choice;
-- `DuelEnv`: answering one seat with the logged picks while the Rust bot plays the other
-  gives the logged game, and the arrays Python sees are the logged ones.
+  the bot's own choice.
 """
 import json
 import os
@@ -96,44 +94,6 @@ def check_against_vecenv(rb_py, folder, seed, decks, games_wanted):
     return checked
 
 
-def check_duel(rb_py, folder, spec):
-    """Both seats were `spec`, so one seat's logged picks from Python and the bot in the
-    other give the same game. Returns (games, Python's decisions)."""
-    data = Decisions(shards_in(folder))
-    game_column = data.column("game_index")
-    plan = []
-    for game in data.games:
-        for seat in (0, 1):
-            plan.append((game["seed"], game["decks"][0], game["decks"][1], seat))
-    asked = 0
-    for p, (seed, a, b, seat) in enumerate(plan):
-        g = p // 2
-        game = data.games[g]
-        env = rb_py.DuelEnv(1, [(seed, a, b, seat)], spec, threads=1)
-        finished = list(env.start())
-        mine = np.nonzero((game_column == g) & (data.column("actor") == seat))[0]
-        at = 0
-        while not env.done:
-            obs = env.observe()
-            assert int(obs["awaiting"][0]) == 1
-            assert int(obs["actor"][0]) == seat
-            d = int(mine[at])
-            rebuilt = data.arrays(np.array([d], dtype=np.int64))
-            for name in data.table_names + ["ability_effect", "gained_effect"]:
-                cut = rebuilt[name][0]
-                assert np.array_equal(obs[name][0][: cut.shape[0]], cut), f"plan {p} decision {d}: {name} differs"
-            assert env.move_counts()[0] == int(data.column("legal")[d])
-            finished += env.step({0: int(data.column("pick")[d])})
-            at += 1
-            asked += 1
-        assert at == len(mine), f"plan {p}: Python answered {at} of the {len(mine)} its seat logged"
-        assert len(finished) == 1
-        row = finished[0]
-        assert row["winner"] == game["winner"] and row["reason"] == game["reason"] and row["steps"] == game["steps"] and row["points"] == game["points"], f"plan {p}: {row} against {game}"
-        assert row["python_won"] == (None if game["winner"] is None else game["winner"] == seat)
-    return len(plan), asked
-
-
 def main():
     dll = sys.argv[1]
     games = int(sys.argv[2]) if len(sys.argv) > 2 else 8
@@ -151,8 +111,6 @@ def main():
                 differ = int((data.column("pick") != data.column("label")).sum())
                 assert differ > 0, "noise changed no move"
                 print(f"noisy: {differ} of {len(data)} moves played off the bot's choice")
-        played, asked = check_duel(rb_py, os.path.join(root, "policy"), POLICY)
-        print(f"DuelEnv: {played} games, each seat in turn answered from the log, {asked} decisions: same games, same arrays")
         # Starting again adds nothing, and goes on from where a shorter run stopped.
         folder = os.path.join(root, "policy")
         before = len(shards_in(folder))

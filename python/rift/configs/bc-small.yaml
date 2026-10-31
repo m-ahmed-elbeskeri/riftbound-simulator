@@ -37,6 +37,6 @@ checkpoint_minutes: 10
 check:
   checkpoint: final.pt
   sets: proper,exam
-  deals: 50
-  slots: 128
+  deals: 200
+  modes: greedy
   threads: 8

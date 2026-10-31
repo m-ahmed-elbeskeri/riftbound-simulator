@@ -9,7 +9,7 @@ from the repository root. Each step reads the same file, and each can be run aga
     generate   every source with a `generate` block, unless its directory says it is done. A run
                cut short goes on from the games it has.
     train      `rift.bc`: starts, or resumes `latest.pt`. Skipped once `final.pt` is there.
-    check      `rift.bc_eval` on the checkpoint, written to `check.json` in the run's directory.
+    check      `rift.evaluate` against the benchmark bot, written to `check.json` in the run's directory.
 
 A directory of shards belongs to one deck pool and one card table. `generate.json` in it records
 them, and this refuses to add to it if they changed: move the data or name other paths.
@@ -107,9 +107,7 @@ def train(cfg, path, env):
 def check(cfg, env):
     plan = cfg["check"]
     checkpoint = os.path.join(cfg["run_dir"], plan.get("checkpoint", "final.pt"))
-    command = [sys.executable, "-u", "-m", "rift.bc_eval", "--checkpoint", checkpoint, "--sets", plan.get("sets", "proper,exam"), "--deals", plan.get("deals", 50), "--slots", plan.get("slots", 128), "--threads", plan.get("threads", 8), "--out", os.path.join(cfg["run_dir"], "check.json")]
-    if plan.get("spec"):
-        command += ["--spec", plan["spec"]]
+    command = [sys.executable, "-u", "-m", "rift.evaluate", "--a", checkpoint, "--b", plan.get("spec", "benchmark"), "--decks", plan.get("sets", "proper,exam"), "--deals", plan.get("deals", 200), "--modes", plan.get("modes", "greedy"), "--threads", plan.get("threads", 8), "--json", os.path.join(cfg["run_dir"], "check.json")]
     run(command, env=env)
 
 

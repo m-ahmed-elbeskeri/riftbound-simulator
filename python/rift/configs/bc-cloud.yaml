@@ -37,6 +37,6 @@ ram_low_mb: 500
 check:
   checkpoint: final.pt
   sets: proper,exam
-  deals: 100
-  slots: 512
+  deals: 512
+  modes: greedy,sampled
   threads: 16

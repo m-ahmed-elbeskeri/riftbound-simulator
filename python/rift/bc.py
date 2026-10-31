@@ -21,7 +21,7 @@ import torch
 import torch.nn.functional as F
 import yaml
 
-from .bc_checkpoint import atomic_save, network_state
+from .checkpoint import atomic_save, identity
 from .bcdata import Decisions, batches_of, read_header, shards_in, to_device
 from .env import load_rb_py
 from .net import NetConfig, RiftNet
@@ -119,6 +119,13 @@ def split_shards(cfg, fingerprint=None):
     return train, val
 
 
+def network_state(net, schema, table, preset, overrides, **extra):
+    """The network as `rift.train` and `rift.evaluate` read it: `config`, `identity` and `net`.
+    So a warm start is `init_from: <this file>` in a PPO config with the same `net` section."""
+    weights = {name: value.detach().cpu().clone() for name, value in net.state_dict().items()}
+    return dict(format="rift-bc/1", config={"net": {"preset": preset, "overrides": overrides}}, identity=identity(schema, table), net=weights, **extra)
+
+
 class ShardCycle:
     """A source's shards, shuffled, again and again."""
 
@@ -184,10 +191,10 @@ class Trainer:
         torch.set_num_threads(cfg["torch_threads"])
         torch.manual_seed(cfg["seed"])
         self.rng = np.random.default_rng(cfg["seed"])
-        preset = cfg["net"].get("preset", "small")
-        overrides = {k: v for k, v in cfg["net"].items() if k != "preset"}
-        net_cfg = NetConfig.preset(preset)
-        for key, value in overrides.items():
+        self.preset = cfg["net"].get("preset", "small")
+        self.overrides = {k: v for k, v in cfg["net"].items() if k != "preset"}
+        net_cfg = NetConfig.preset(self.preset)
+        for key, value in self.overrides.items():
             setattr(net_cfg, key, value)
         self.net = RiftNet(self.schema, self.table, net_cfg)
         self.say(f"network: {self.net.parameter_count() / 1e6:.2f}M parameters, on {self.device}")
@@ -263,11 +270,11 @@ class Trainer:
         return Decisions(paths, self.source_of, select)
 
     def save(self, name, keep_trainer=True):
-        extra = dict(step=self.step, samples=self.samples, seconds=self.seconds, config=self.cfg, best=self.best, value_mean=self.value_mean)
+        extra = dict(step=self.step, samples=self.samples, seconds=self.seconds, bc_config=self.cfg, best=self.best, value_mean=self.value_mean)
         if keep_trainer:
             cuda = torch.cuda.get_rng_state_all() if self.device == "cuda" else None
             extra.update(optimizer=self.optimizer.state_dict(), scaler=self.scaler.state_dict(), rng_numpy=self.rng.bit_generator.state, rng_torch=torch.get_rng_state(), rng_cuda=cuda, cycles={s: dict(order=c.order, passes=c.passes) for s, c in self.cycles.items()})
-        atomic_save(network_state(self.net, self.schema, self.table, **extra), os.path.join(self.run_dir, name))
+        atomic_save(network_state(self.net, self.schema, self.table, self.preset, self.overrides, **extra), os.path.join(self.run_dir, name))
 
     def load(self, path):
         state = torch.load(path, map_location="cpu", weights_only=False)

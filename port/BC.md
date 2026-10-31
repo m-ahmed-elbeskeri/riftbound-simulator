@@ -21,7 +21,7 @@ not `riftbound-rs/target`.
 - A shard holds card rows and effect token ids, which change when a card adds a token. Shards are
   stamped with `obs_fingerprint` (tables, card table, vocabulary), and `rift.bc` refuses another
   build's. `generate` refuses to add to a directory made with another pool or card table.
-- A checkpoint is refused too (`bc_checkpoint.py`, `port/OBS.md`): loading does not remap yet.
+- A checkpoint is refused too (`checkpoint.py`, `port/OBS.md`): loading does not remap yet.
 - The expert games stop replaying further each time rules change, so their count may fall.
 
 | Where | What |
@@ -29,11 +29,9 @@ not `riftbound-rs/target`.
 | `python/rift/bc_warmstart.py`, `configs/bc-small.yaml`, `bc-cloud.yaml` | the whole run from one config |
 | `rb-sim/src/bc_log.rs`, `bin/rb-bc-log.rs` | playing and writing shards, and reading them in Rust |
 | `rb-sim/src/bc_expert.rs` | `models/expert/sources.json` replayed as observations |
-| `rb-py/src/bc.rs` | `rb_py.log_games`, and `rb_py.DuelEnv`: one seat a Rust bot, one seat Python |
+| `rb-py/src/bc.rs` | `rb_py.log_games`, `rb_py.obs_fingerprint` |
 | `python/rift/bcdata.py` | reading shards in Python, batches |
 | `python/rift/bc.py`, `configs/bc-small.yaml` | the trainer |
-| `python/rift/bc_checkpoint.py` | the checkpoint, in one function |
-| `python/rift/bc_eval.py` | the head-to-head |
 | `rb-sim/tests/bc_log.rs`, `rb-py/bc_log_test.py` | the checks |
 
 ## Logging
@@ -122,28 +120,18 @@ with `RB_PY_DLL` set. `DEFAULTS` in `bc.py` is every setting; another key is ref
 - **Checkpoints:** `latest.pt` with the optimizer and streams for `--resume`, `best.pt` by policy
   loss on the validation sample, `final.pt` with the refitted value head. `log.jsonl` has every line.
 
-**Starting PPO from one:** `network_state` in `bc_checkpoint.py` writes `identity` (schema, effect
-vocabulary, card ids and names, hash of the card table) and `net` (a `state_dict`), the same keys
-`rift.train` writes on the PPO branch. Check `identity`, then `net.load_state_dict(state["net"])`.
-`net_config` says the preset's sizes.
+**Starting PPO from one:** `init_from: runs/bc/run-small/final.pt` in a PPO config with the same
+`net` section. `network_state` in `bc.py` writes the three keys it reads: `config`, `identity`, `net`.
 
 ## The head-to-head
 
-```
-python -m rift.bc_eval --checkpoint runs/bc/run-small/best.pt --sets proper,exam --deals 25 --out runs/bc/h2h.json
-```
-
-The schedule is `arenaPlan`'s: every directed matchup, `--deals` deals each, and each deal on one
-seed with the network in each seat. So a deal is two games that share a shuffle, and the paired
-interval, which takes a deal as one unit, is the one to read.
-
-`rb_py.DuelEnv(slots, plan, spec, threads=4)`: `plan` is a list of `(seed, deck, deck, python seat)`.
-`env.start()`, then `env.observe()` and `env.step({slot: move})` as `VecEnv`'s until `env.done`.
-Finished games come back as dicts, with `plan`, `python_won`, `winner`, `reason`.
+`python -m rift.evaluate --a runs/bc/run-small/final.pt --b benchmark --decks proper,exam --deals 200
+--modes greedy`, from the repository root, because the benchmark's paths are relative. Each deal is played
+twice on one seed with the seats swapped, and the interval is over pairs (`rift/evaluate.py`).
 
 ## Checks
 
 `cargo test -p rb-sim --test bc_log`: from a shard alone, every decision's arrays byte for byte
 (padding included) and the end of the game. `python riftbound-rs/crates/rb-py/bc_log_test.py <dll>`:
 the same against `VecEnv.observe()` with the random agent, the benchmark network, off-policy moves
-and Gumbel; then `DuelEnv`, answering each seat in turn from the log, gives the same games and arrays.
+and Gumbel.
