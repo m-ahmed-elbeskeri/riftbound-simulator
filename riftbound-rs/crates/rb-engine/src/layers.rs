@@ -412,6 +412,10 @@ fn compute_passive_sources(state: &GameState) -> Vec<PassiveSource> {
     }
     let legends: Vec<Str> = legend_sources.iter().map(|source| source.card_id).collect();
 
+    // What can rewrite rules text (`rulesTextCanDiffer`) is rare; with none of it
+    // on the board only the printed half of the question is left.
+    let may_rewrite = state.modifiers.iter().any(|modifier| matches!(modifier.modification, Modification::CopyOf { .. } | Modification::GrantAbility { .. }))
+        || state.permanents.values().any(|permanent| permanent.linked_copy.is_some());
     let mut out: Vec<PassiveSource> = Vec::new();
     let all = state
         .permanents
@@ -422,6 +426,9 @@ fn compute_passive_sources(state: &GameState) -> Vec<PassiveSource> {
     for (at, source) in all.enumerate() {
         let on_board = at < state.permanents.len();
         let Some(card) = state.cards.get(source.card_id.as_str()) else { continue };
+        if !may_rewrite && !prints_passive(card) {
+            continue;
+        }
         let rewritten = rules_text_can_differ(state, &source, card);
         if !prints_passive(card) && !rewritten {
             continue;
@@ -1296,6 +1303,37 @@ impl Memo {
     }
 }
 
+/// Whether a look at the Might of this board against these records already found
+/// nothing: what it reads is all in the memo's key or in the records themselves.
+pub(crate) fn looked_quiet(state: &GameState) -> bool {
+    let Some(seen) = &state.might_seen else { return false };
+    MEMO.with(|memo| {
+        let mut memo = memo.borrow_mut();
+        let Some(at) = memo.find(state) else { return false };
+        match &memo.entries[at].quiet_for {
+            Some((mights, reductions)) => {
+                Shared::ptr_eq(mights, seen)
+                    && match (reductions, &state.reductions_seen) {
+                        (None, None) => true,
+                        (Some(a), Some(b)) => Shared::ptr_eq(a, b),
+                        _ => false,
+                    }
+            }
+            None => false,
+        }
+    })
+}
+
+/// Notes that a look at this state found nothing new.
+pub(crate) fn note_looked_quiet(state: &GameState) {
+    let Some(seen) = &state.might_seen else { return };
+    MEMO.with(|memo| {
+        let mut memo = memo.borrow_mut();
+        let at = memo.entry(state);
+        memo.entries[at].quiet_for = Some((seen.clone(), state.reductions_seen.clone()));
+    });
+}
+
 /// A value derived from this state's memo inputs: read from its slot, or made and kept.
 pub(crate) fn memo_slot<T: Clone>(state: &GameState, slot: fn(&mut MemoEntry) -> &mut Option<T>, make: impl FnOnce() -> T) -> T {
     let found = MEMO.with(|memo| {
@@ -1358,6 +1396,9 @@ pub(crate) struct MemoEntry {
     /// The board sources printing a keyword aura or a timing aura (`costing.rs`).
     pub(crate) keyword_auras: Option<std::rc::Rc<Vec<BoardAuraSourcesResult>>>,
     pub(crate) timing_auras: Option<std::rc::Rc<Vec<BoardAuraSourcesResult>>>,
+    /// The `mightSeen` and `reductionsSeen` a look at these inputs found nothing
+    /// new against (`observeMight`).
+    quiet_for: Option<(Shared<IndexMap<Str, i64>>, Option<Shared<IndexMap<Str, IndexMap<Str, i64>>>>)>,
     /// The board's sources with a triggered ability (`triggers.rs`).
     pub(crate) listeners: Option<std::rc::Rc<Vec<TriggerSource>>>,
     /// Sources printing a cost aura, and the uncontrolled battlefields (`costing.rs`).
@@ -1443,6 +1484,7 @@ impl MemoEntry {
             passive: None,
             keyword_auras: None,
             timing_auras: None,
+            quiet_for: None,
             listeners: None,
             cost_auras: None,
         }

@@ -56,6 +56,9 @@ pub(crate) fn observe_might_in_place(current: &mut GameState) -> Vec<GameEvent> 
         *current = with_might_seen(current);
         return Vec::new();
     };
+    if crate::layers::looked_quiet(state) {
+        return Vec::new();
+    }
 
     let mut next: Vec<(Str, i64)> = Vec::with_capacity(seen.len());
     let mut events: Vec<GameEvent> = Vec::new();
@@ -147,6 +150,9 @@ pub(crate) fn observe_might_in_place(current: &mut GameState) -> Vec<GameEvent> 
         }
     };
     if mights_same && reduced_same {
+        if events.is_empty() {
+            crate::layers::note_looked_quiet(state);
+        }
         return events;
     }
     current.reductions_seen = None;
