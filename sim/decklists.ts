@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { CARD_POOL } from "./cards.js";
 import type { DeckSpec } from "./deck.js";
-import { MAIN_SIZE, RUNES, validateSpec } from "./deck.js";
+import { MAIN_SIZE, RUNES, legendSlots, validateSpec } from "./deck.js";
 import type { Domain } from "./engine.js";
 
 /**
@@ -228,6 +228,11 @@ export function convert(event: SourceEvent, list: SourceList, index: CardIndex):
   const sideboard = Object.fromEntries(counted(list.sections.S, "the sideboard"));
   const extra = entries(list.sections.X).map((row) => row.what);
   const extraLegends = extra.map((what) => lookup(what, index.legends)).filter((id): id is string => id !== undefined);
+  // R103.1 (2026-10-09): Neeko's chosen legends are part of the list. "None" is legal,
+  // but a page that does not print them has not said none.
+  if (extra.length === 0 && legendSlots({ main, sideboard } as unknown as DeckSpec) > 0) {
+    problems.push("holds a card that chooses legends, and the source does not name them");
+  }
 
   if (problems.length > 0 || legend === undefined || champion === undefined) {
     return { skipped: problems.join("; "), errors: [] };

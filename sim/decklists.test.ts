@@ -142,10 +142,11 @@ M: 1 UNL-082, 3 OGN-043, 3 OGN-045, 3 OGN-058, 3 OGN-060, 3 OGN-095, 3 OGN-103, 
     expect(errors).toContain("tooManyCopies");
   });
 
-  it("records Neeko's chosen legends when a source names them", () => {
-    const { event, list } = only(KENNEN.replace("S: 1 Abandon", "X: 1 Rengar, Pridestalker; 1 Vex, Gloomist\nS: 1 Abandon"));
-    const { deck } = convert(event, list, index);
-    expect(deck!.extraLegends).toEqual(["pridestalker", "gloomist"]);
+  it("records Neeko's chosen legends when a source names them, and skips a Neeko list that does not", () => {
+    const named = only(KENNEN.replace("S: 1 Abandon", "X: 1 Rengar, Pridestalker; 1 Vex, Gloomist\nS: 1 Abandon"));
+    expect(convert(named.event, named.list, index).deck!.extraLegends).toEqual(["pridestalker", "gloomist"]);
+    const silent = only(KENNEN.replace("S: 1 Abandon", "S: 1 Neeko, Blending In; 1 Abandon"));
+    expect(convert(silent.event, silent.list, index).skipped).toMatch(/does not name them/);
   });
 
   it("names a file by event, place and Legend, and keeps two of a placing apart", () => {
