@@ -1,0 +1,52 @@
+{
+  "name": "奖杯搬回沉淀 (riftdecks.com, 残暴香蕉大王)",
+  "legend": "prodigal-explorer",
+  "champion": "ezreal-prodigy",
+  "main": {
+    "ezreal-prodigy": 1,
+    "shadow-order-disciple": 3,
+    "tideturner": 2,
+    "traveling-merchant": 3,
+    "fizz-trickster": 3,
+    "thousand-tailed-watcher": 1,
+    "dr-mundo-expert": 1,
+    "ocean-drake": 2,
+    "soulgorger": 2,
+    "baron-nashor": 1,
+    "bellows-breath": 2,
+    "gust": 3,
+    "stupefy": 3,
+    "heedless-resurrection": 2,
+    "ride-the-wind": 2,
+    "temporal-breach": 3,
+    "arcane-shift": 1,
+    "star-crossed": 2,
+    "wages-of-pain": 3
+  },
+  "battlefields": [
+    "targons-peak",
+    "treasure-hoard",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "chaos": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "acceptable-losses": 2,
+    "decree-of-insight": 2,
+    "hard-bargain": 1,
+    "turn-to-dust": 2,
+    "arcane-shift": 1,
+    "thousand-tailed-watcher": 1,
+    "baron-nashor": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-jiang-bei-ban-hui-chen-dian-336745",
+  "event": "Riftbound BO3 Tournament, 沉淀桌游馆",
+  "date": "2026-10-23",
+  "players": 14,
+  "placing": "2nd",
+  "player": "残暴香蕉大王",
+  "tier": 1,
+  "field": false
+}

@@ -151,8 +151,8 @@ export function entries(text: string | undefined): { n: number; what: string }[]
 
 /** "1st 12-0-2" and "Top8" to 1 and 8; anything else, such as a view count, is no placing. */
 export function rankOf(placing: string): number {
-  const m = placing.match(/^(?:top\s*)?(\d+)(?:st|nd|rd|th)?\b/i);
-  return m === null ? Number.POSITIVE_INFINITY : Number(m[1]);
+  const m = placing.match(/^(?:top\s*(\d+)|(\d+)(?:st|nd|rd|th))\b/i);
+  return m === null ? Number.POSITIVE_INFINITY : Number(m[1] ?? m[2]);
 }
 
 /**

@@ -1,0 +1,50 @@
+{
+  "name": "401 Games Vaughan, Riftbound Radiance 5k 2nd 6-1-0 (riftdecks.com, KZG Rowan#2300)",
+  "legend": "pridestalker",
+  "champion": "rengar-trophy-hunter",
+  "main": {
+    "rengar-trophy-hunter": 1,
+    "inferna": 3,
+    "irresistible-faefolk": 3,
+    "pit-rookie": 3,
+    "first-mate": 2,
+    "grim-apothecary": 3,
+    "kinkou-initiate": 3,
+    "nidalee": 2,
+    "pakaa-cub": 1,
+    "pyke": 1,
+    "kaisa": 3,
+    "noxus-hopeful": 3,
+    "darius-trifarian": 1,
+    "ferrous-forerunner": 1,
+    "punch-first": 3,
+    "sabotage": 3,
+    "thrill-of-the-hunt": 2,
+    "rampage": 2
+  },
+  "battlefields": [
+    "emperors-dais",
+    "seat-of-power",
+    "star-spring"
+  ],
+  "runes": {
+    "body": 8,
+    "fury": 4
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "brittle-steel": 2,
+    "noxian-demolitionist": 1,
+    "rampage": 1,
+    "brynhir-thundersong": 2,
+    "ferrous-forerunner": 2
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-rengar-pridestalker-339801",
+  "event": "401 Games Vaughan, Riftbound Radiance 5k",
+  "date": "2026-10-25",
+  "players": 126,
+  "placing": "2nd 6-1-0",
+  "player": "KZG Rowan#2300",
+  "tier": 1,
+  "field": true
+}

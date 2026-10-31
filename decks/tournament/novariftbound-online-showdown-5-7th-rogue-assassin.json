@@ -1,0 +1,54 @@
+{
+  "name": "NovaRiftbound's $2,000 Online Showdown 5 7th (riftdecks.com, SwiftDuelist)",
+  "legend": "rogue-assassin",
+  "champion": "akali-deadly-weapon",
+  "main": {
+    "akali-deadly-weapon": 1,
+    "mischievous-marai": 3,
+    "mournful-witness": 2,
+    "bilgewater-tracker": 2,
+    "kaisa": 2,
+    "riven-broken-blade": 2,
+    "stellacorn-herder": 3,
+    "astral-heron": 3,
+    "long-sword": 2,
+    "zhonyas-hourglass": 3,
+    "steraks-gage": 1,
+    "defy": 3,
+    "shuriken-flip": 3,
+    "battle-preparations": 2,
+    "discipline": 3,
+    "falling-star": 3,
+    "not-so-fast": 1,
+    "back-off": 1
+  },
+  "battlefields": [
+    "forgotten-monument",
+    "sigil-of-the-storm",
+    "void-gate"
+  ],
+  "runes": {
+    "calm": 6,
+    "fury": 6
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "hush": 1,
+    "against-the-odds": 1,
+    "not-so-fast": 1,
+    "smite": 1,
+    "lost-to-the-sands": 1,
+    "akali-silent": 1,
+    "tomb-raider-barbara": 1,
+    "thermo-beam": 1,
+    "brynhir-thundersong": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-akali-rogue-assassin-336290",
+  "event": "NovaRiftbound's $2,000 Online Showdown 5",
+  "date": "2026-10-18",
+  "players": 74,
+  "placing": "7th",
+  "player": "SwiftDuelist",
+  "tier": 1,
+  "field": true
+}

@@ -37,6 +37,8 @@ that trains and runs a game-playing bot on it (`sim/`).
   `node sim/playtest/rb.mjs`, and use only the proper decks: `yi`, `vex`,
   `kennen` and `irelia` (`decks/proper/`). The other built-in lists are
   starter decks, and `decks/evolved/` was grown from them.
+- **Training decks:** `decks/tournament/` holds real Radiance tournament lists and is now the
+  training pool (`VecEnv(decks="pool")`); its README says how to add an event.
 
 ## Matches between AI players, and the playbook
 

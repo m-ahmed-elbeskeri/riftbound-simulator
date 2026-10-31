@@ -1,0 +1,50 @@
+{
+  "name": "Riftbound $10K, SCG CON Hartford 1st 8-0-0 (riftdecks.com, NicT17)",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "bedeviling-stranger": 2,
+    "scuttle-crab": 3,
+    "tideturner": 3,
+    "reckless-innovator": 2,
+    "stellacorn-herder": 3,
+    "blitzcrank-impassive": 1,
+    "astral-heron": 3,
+    "zhonyas-hourglass": 3,
+    "blade-of-the-exile": 3,
+    "defy": 3,
+    "gust": 2,
+    "battle-preparations": 2,
+    "discipline": 3,
+    "rebuke": 2,
+    "switcheroo": 2,
+    "star-crossed": 2
+  },
+  "battlefields": [
+    "emperors-dais",
+    "hallowed-tomb",
+    "star-spring"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "sideboard": {
+    "decree-of-focus": 2,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 1,
+    "not-so-fast": 2,
+    "tomb-raider-barbara": 2,
+    "blitzcrank-impassive": 1,
+    "baron-nashor": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-337996",
+  "event": "Riftbound $10K, SCG CON Hartford",
+  "date": "2026-10-24",
+  "players": 106,
+  "placing": "1st 8-0-0",
+  "player": "NicT17",
+  "tier": 1,
+  "field": true
+}

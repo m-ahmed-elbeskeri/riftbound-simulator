@@ -1,0 +1,51 @@
+{
+  "name": "Riftbound Showdown Melbourne 2026 1st 10-1-1 (riftdecks.com, Soul)",
+  "legend": "scorn-of-the-moon",
+  "champion": "diana-lunari",
+  "main": {
+    "diana-lunari": 1,
+    "ravenbloom-student": 3,
+    "tideturner": 3,
+    "traveling-merchant": 2,
+    "fizz-trickster": 1,
+    "vex-apathetic": 3,
+    "hwei-brooding-painter": 3,
+    "sprite-fountain": 3,
+    "gust": 3,
+    "stupefy": 3,
+    "an-offer-you-cant-refuse": 1,
+    "hard-bargain": 2,
+    "rebuke": 1,
+    "ride-the-wind": 3,
+    "smoke-screen": 1,
+    "eclipse": 2,
+    "moonfall": 3,
+    "star-crossed": 2
+  },
+  "battlefields": [
+    "abandoned-hall",
+    "ravenbloom-conservatory",
+    "targons-peak"
+  ],
+  "runes": {
+    "chaos": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "decree-of-insight": 3,
+    "an-offer-you-cant-refuse": 2,
+    "fizz-trickster": 1,
+    "star-crossed": 1,
+    "up-from-the-deep": 1,
+    "tail-cloaked-matriarch": 1,
+    "singularity": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-diana-scorn-of-the-moon-336947",
+  "event": "Riftbound Showdown Melbourne 2026",
+  "date": "2026-10-23",
+  "players": 251,
+  "placing": "1st 10-1-1",
+  "player": "Soul",
+  "tier": 1,
+  "field": true
+}

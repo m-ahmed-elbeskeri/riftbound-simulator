@@ -1,0 +1,48 @@
+{
+  "name": "401 Games Vaughan, Riftbound Radiance 5k 4th 6-1-0 (riftdecks.com, buttöns#YGO)",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "scuttle-crab": 3,
+    "tideturner": 2,
+    "treasure-hunter": 3,
+    "reckless-innovator": 3,
+    "stellacorn-herder": 3,
+    "astral-heron": 3,
+    "zhonyas-hourglass": 3,
+    "blade-of-the-exile": 3,
+    "charm": 2,
+    "defy": 3,
+    "ki-burst": 1,
+    "discipline": 3,
+    "rebuke": 2,
+    "ride-the-wind": 2,
+    "switcheroo": 2,
+    "star-crossed": 1
+  },
+  "battlefields": [
+    "emperors-dais",
+    "rakelstake",
+    "star-spring"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "gust": 3,
+    "not-so-fast": 2,
+    "disarming-rake": 2,
+    "star-crossed": 1,
+    "vex-apathetic": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-339803",
+  "event": "401 Games Vaughan, Riftbound Radiance 5k",
+  "date": "2026-10-25",
+  "players": 126,
+  "placing": "4th 6-1-0",
+  "player": "buttöns#YGO",
+  "tier": 1,
+  "field": true
+}

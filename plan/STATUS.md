@@ -381,11 +381,15 @@ the chain" limit misread R354 and is removed. No engine change.
 ### B1 to B3. Deck pool, observations, network (2026-10-31)
 
 **Built** (`port/OBS.md` is the format, for whoever writes the trainer):
-- **B1:** `decks/pool/manifest.json`: 57 real lists in `train` (`decks/meta`, the proper
-  decks, the Piltover Archive Yasuo lists), 51 with a sideboard, every one through
-  `validate_spec`; none illegal; exam is exactly `decks/exam`. `VecEnv(decks="pool")`.
-  9 Legends have no list. **The exam decks are random legal decks, not real lists**, and
-  no real list is held out of `train`.
+- **B1:** `decks/pool/manifest.json`: `train` is now 80 real lists from `decks/tournament`
+  (Radiance-format results, 2026-10-18 to 10-30), every one through `validate_spec`; none
+  illegal; all 58 Legends have a list (52 from a tournament, 6 from Piltover Archive).
+  `heldout` is 11 real lists the network never trains on, `decks="heldout"`. The older
+  lists (`decks/meta`, `decks/proper`, the Yasuo lists) moved to `archive`, which nothing samples. Exam is
+  exactly `decks/exam`: **still random legal decks, not real lists.** Riven is 16 of the 80
+  and 53 Legends have one list each: drawn uniformly, a game sees one of those Legends at
+  under 2% a seat. The trainer can weight by `legendLists`. `decks/tournament/README.md` has
+  the events and tiers.
 - **B2:** `rb-sim/src/obs`: one decision for the acting seat as 16 fixed tables of `int16`
   with masks, 15.7 KB per game allocated and about 2.1 KB in use. `env.observe()` fills
   NumPy arrays on the worker threads, interpreter released, no JSON.

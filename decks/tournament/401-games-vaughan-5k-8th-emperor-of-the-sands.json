@@ -1,0 +1,48 @@
+{
+  "name": "401 Games Vaughan, Riftbound Radiance 5k 8th 5-1-1 (riftdecks.com, QiyanaMilkCarton#thigh)",
+  "legend": "emperor-of-the-sands",
+  "champion": "azir-sovereign",
+  "main": {
+    "azir-sovereign": 1,
+    "kennen-keeper-of-balance": 1,
+    "orianna-exquisite": 2,
+    "vi-peacekeeper": 2,
+    "dorans-shield": 3,
+    "eye-of-the-herald": 3,
+    "soul-sword": 3,
+    "brutalizer": 3,
+    "b-f-sword": 3,
+    "defy": 3,
+    "battle-preparations": 2,
+    "deathgrip": 3,
+    "discipline": 3,
+    "hidden-blade": 2,
+    "back-off": 1,
+    "guards": 2,
+    "arise": 3
+  },
+  "battlefields": [
+    "hall-of-legends",
+    "seat-of-power",
+    "trifarian-war-camp"
+  ],
+  "runes": {
+    "calm": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "charm": 2,
+    "decree-of-focus": 2,
+    "hush": 1,
+    "decree-of-unity": 3,
+    "salvage": 2
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-azir-emperor-of-the-sands-339807",
+  "event": "401 Games Vaughan, Riftbound Radiance 5k",
+  "date": "2026-10-25",
+  "players": 126,
+  "placing": "8th 5-1-1",
+  "player": "QiyanaMilkCarton#thigh",
+  "tier": 1,
+  "field": true
+}

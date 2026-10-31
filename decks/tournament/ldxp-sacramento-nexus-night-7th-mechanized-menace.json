@@ -1,0 +1,49 @@
+{
+  "name": "Nexus Night Constructed, LDXP Sacramento 7th (riftdecks.com, Evan M Nouchi)",
+  "legend": "mechanized-menace",
+  "champion": "rumble-hotheaded",
+  "main": {
+    "rumble-hotheaded": 3,
+    "forecaster": 3,
+    "gem-jammer": 3,
+    "bubble-bot": 3,
+    "clanging-sentry": 2,
+    "incorrigible-construct": 3,
+    "noxus-hopeful": 2,
+    "rumble-scrapper": 1,
+    "ferrous-forerunner": 3,
+    "thousand-tailed-watcher": 3,
+    "stupefy": 3,
+    "falling-star": 1,
+    "get-excited": 1,
+    "temporal-breach": 2,
+    "eclipse": 1,
+    "void-seeker": 2,
+    "rocket-barrage": 2,
+    "singularity": 2
+  },
+  "battlefields": [
+    "minefield",
+    "rockfall-path",
+    "ruined-monastery"
+  ],
+  "runes": {
+    "fury": 5,
+    "mind": 7
+  },
+  "sideboard": {
+    "decree-of-rage": 2,
+    "against-the-odds": 2,
+    "turn-to-dust": 2,
+    "thermo-beam": 2,
+    "supernova": 2
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-rumble-mechanized-menace-336847",
+  "event": "Nexus Night Constructed, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 64,
+  "placing": "7th",
+  "player": "Evan M Nouchi",
+  "tier": 1,
+  "field": true
+}
