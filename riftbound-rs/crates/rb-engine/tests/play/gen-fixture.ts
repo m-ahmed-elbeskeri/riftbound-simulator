@@ -181,8 +181,8 @@ if (damageBase !== undefined) {
   });
 }
 
-// Virtuoso: three spells already banished with it, so the fourth (`banishWith`,
-// which no golden state carries) puts them in the trash, channels 4 and draws 1.
+// Virtuoso: three spells already banished with it, so that a fourth (`banishSpellWith`)
+// would put them in the trash, channel 4 and draw 1.
 // Hand-built boards rarely have decks to draw and channel from, so any seat with
 // a hand will do (R430.3: "channel as many as possible"); the pile's ids are made
 // up, since nothing on this path looks them up.
@@ -510,7 +510,6 @@ states.forEach((state, s) => {
     items.push({ kind: "spell", cardId: card, controller: p, targets: [] });
     items.push({ kind: "spell", cardId: card, controller: p, targets: [], recycleOnLeave: true });
     items.push({ kind: "spell", cardId: card, controller: p, targets: [], banishOnLeave: true });
-    items.push({ kind: "spell", cardId: card, controller: p, targets: [], banishWith: { sourceId: "virtuoso", controller: p } });
   }
   items.push({ kind: "trigger", sourceId: "gone", ability: { kind: "triggered", trigger: { on: "spellPlayed", subject: "friendly" }, effect: { op: "draw", count: 1 } }, controller: seats[0], targets: [], sourceLocation: { kind: "base", player: seats[0] }, sourceMight: 4 });
   for (const item of items) {

@@ -513,7 +513,7 @@ fn mutate_once(pool: &Pool, parent: &DeckSpec, r: &mut Rng) -> (DeckSpec, Mutati
             remove(&mut spec, &out);
             add(&mut spec, &next.id);
         }
-        return (spec, done("champion", format!("champion -> {}", next.name)));
+        return (spec, done("champion", format!("champion {}", next.name)));
     }
     mutate_once(pool, parent, r)
 }

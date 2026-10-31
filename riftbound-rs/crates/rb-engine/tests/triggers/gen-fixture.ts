@@ -389,7 +389,7 @@ function probes(state: Json, events: Json[]): Json {
   }
   const perEvent = events.map((event: Json) => {
     const out: Json = { subjectOf: T.subjectOf(event), locationNamedBy: clean(T.locationNamedBy(event)) };
-    if (event.type === "unitPlayed" || event.type === "spellPlayed") {
+    if (event.type === "unitPlayed" || event.type === "spellCompleted") {
       out.playedFromFacedown = T.playedFromFacedown(state, event.cardId);
       out.playedFromZone = clean(T.playedFromZone(state, event));
       out.printedPowerPips = T.printedPowerPips(state, event.cardId);
