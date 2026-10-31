@@ -5,6 +5,7 @@ import {
   eligibleChampions,
   eligibleMain,
   isBanned,
+  isMainDeckCard,
   isSignature,
   isUnique,
   legends,
@@ -186,16 +187,21 @@ export function syncExtraLegends(spec: DeckSpec, r: Rng): void {
  */
 export function validateSpec(spec: DeckSpec): string[] {
   const errors: string[] = [];
-  for (const id of [spec.legend, spec.champion, ...Object.keys(spec.main), ...spec.battlefields, ...(spec.extraLegends ?? [])]) {
+  // A deck still being built has no champion yet: `championNotInMain` below says so.
+  for (const id of [spec.legend, ...(spec.champion ? [spec.champion] : []), ...Object.keys(spec.main), ...spec.battlefields, ...(spec.extraLegends ?? [])]) {
     if (!CARD_POOL.has(id)) errors.push(`unknownCard:${id}`);
   }
   if (errors.length > 0) return errors;
   const legend = card(spec.legend);
   const identity = legend.domains ?? [];
   for (const id of Object.keys(spec.main)) {
-    if ((spec.main[id] ?? 0) > 0 && !withinIdentity(card(id), identity)) {
-      errors.push(`outsideDomainIdentity:${id}`);
-    }
+    if ((spec.main[id] ?? 0) <= 0) continue;
+    if (!withinIdentity(card(id), identity)) errors.push(`outsideDomainIdentity:${id}`);
+    // R103.2: units, spells and gear only. Hand-edited JSON can name anything.
+    if (!isMainDeckCard(card(id))) errors.push(`notAMainDeckCard:${id}`);
+  }
+  for (const id of spec.battlefields) {
+    if (card(id).type !== "battlefield") errors.push(`notABattlefield:${id}`);
   }
   for (const [d, n] of Object.entries(spec.runes)) {
     if ((n ?? 0) > 0 && !identity.includes(d as Domain)) errors.push(`runeOutsideIdentity:${d}`);
@@ -284,8 +290,13 @@ function signatureCount(spec: DeckSpec): number {
 }
 
 function canAdd(spec: DeckSpec, c: CardInstance): boolean {
-  if ((spec.main[c.id] ?? 0) >= copyCap(c)) return false;
-  if (isSignature(c) && signatureCount(spec) >= 3) return false;
+  // 601.1.c.3: registered sideboard copies count against the same limits.
+  const side = spec.sideboard ?? {};
+  if ((spec.main[c.id] ?? 0) + (side[c.id] ?? 0) >= copyCap(c)) return false;
+  if (isSignature(c)) {
+    const sideSignatures = Object.entries(side).filter(([id]) => CARD_POOL.has(id) && isSignature(card(id))).reduce((a, [, n]) => a + n, 0);
+    if (signatureCount(spec) + sideSignatures >= 3) return false;
+  }
   return true;
 }
 
@@ -336,6 +347,124 @@ export function randomDeck(r: Rng, legendId?: string): DeckSpec {
   // Neeko, Blending In in the list: choose its legends (R103.1, 2026-10-09).
   syncExtraLegends(spec, r);
   return spec;
+}
+
+/**
+ * What a person pinned down when asking for a deck (plan C10). A search keeps
+ * to these by throwing away any candidate that breaks them (`satisfies`), so
+ * the mutation and crossover operators stay the same for everybody.
+ */
+export interface DeckConstraints {
+  /** At least this many copies in the main deck. */
+  include?: Record<string, number>;
+  /** Never in the main deck or the sideboard. */
+  exclude?: string[];
+  champion?: string;
+  runes?: Partial<Record<Domain, number>>;
+  /** These must be among the three battlefields. */
+  battlefields?: string[];
+}
+
+export function satisfies(spec: DeckSpec, c: DeckConstraints): boolean {
+  for (const [id, n] of Object.entries(c.include ?? {})) {
+    if ((spec.main[id] ?? 0) < n) return false;
+  }
+  for (const id of c.exclude ?? []) {
+    if ((spec.main[id] ?? 0) > 0 || (spec.sideboard?.[id] ?? 0) > 0) return false;
+  }
+  if (c.champion !== undefined && spec.champion !== c.champion) return false;
+  if (c.runes !== undefined) {
+    const domains = new Set([...Object.keys(c.runes), ...Object.keys(spec.runes)]) as Set<Domain>;
+    for (const d of domains) if ((spec.runes[d] ?? 0) !== (c.runes[d] ?? 0)) return false;
+  }
+  return (c.battlefields ?? []).every((b) => spec.battlefields.includes(b));
+}
+
+/** The part of a registration a person may already have when asking for the rest. */
+export interface DeckDraft {
+  name?: string;
+  legend: string;
+  champion?: string;
+  main?: Record<string, number>;
+  battlefields?: string[];
+  runes?: Partial<Record<Domain, number>>;
+  sideboard?: Record<string, number>;
+  extraLegends?: string[];
+}
+
+/**
+ * Fill a partial registration with random legal choices: `randomDeck` that
+ * starts from what is already chosen and stays inside the constraints. The
+ * result still goes through `validateSpec`, because a draft can ask for
+ * something no filling can make legal.
+ */
+export function completeDeck(draft: DeckDraft, r: Rng, c: DeckConstraints = {}): DeckSpec {
+  const legend = card(draft.legend);
+  const banned = new Set(c.exclude ?? []);
+  const identity = legend.domains ?? [];
+  const champions = eligibleChampions(legend).filter((x) => !banned.has(x.id));
+  const championId = c.champion ?? (draft.champion || (champions.length > 0 ? pick(champions, r).id : ""));
+  const spec: DeckSpec = {
+    name: draft.name ?? `${legend.name} (completed)`,
+    legend: legend.id,
+    champion: championId,
+    main: { ...(draft.main ?? {}) },
+    battlefields: fillBattlefields(draft.battlefields ?? [], c, r),
+    runes: fillRunes(c.runes ?? draft.runes ?? {}, identity, r),
+    ...(draft.sideboard !== undefined ? { sideboard: { ...draft.sideboard } } : {}),
+    ...(draft.extraLegends !== undefined ? { extraLegends: [...draft.extraLegends] } : {}),
+  };
+  for (const id of banned) delete spec.main[id];
+  for (const [id, n] of Object.entries(c.include ?? {})) spec.main[id] = Math.max(spec.main[id] ?? 0, n);
+  if (championId && (spec.main[championId] ?? 0) < 1) spec.main[championId] = 1;
+  // Too many cards: drop random ones the person did not pin down.
+  while (mainCount(spec) > MAIN_SIZE) {
+    const spare = Object.keys(spec.main).filter((id) => (spec.main[id] ?? 0) > (c.include?.[id] ?? (id === championId ? 1 : 0)));
+    if (spare.length === 0) break;
+    remove(spec, pick(spare, r));
+  }
+  const pool = eligibleMain(legend).filter((x) => !banned.has(x.id));
+  // Distinct names first, as in `randomDeck`, when the draft has little breadth.
+  for (const x of shuffle(pool, r).slice(0, Math.max(0, 12 - Object.keys(spec.main).length))) {
+    if (mainCount(spec) < MAIN_SIZE && canAdd(spec, x)) add(spec, x.id);
+  }
+  let guard = 0;
+  while (mainCount(spec) < MAIN_SIZE && guard++ < 2000) {
+    const inDeck = Object.keys(spec.main).map(card).filter((x) => !banned.has(x.id));
+    const x = pick(inDeck.length > 0 && r() < 0.5 ? inDeck : pool, r);
+    if (canAdd(spec, x)) add(spec, x.id);
+  }
+  syncExtraLegends(spec, r);
+  return spec;
+}
+
+function fillBattlefields(chosen: string[], c: DeckConstraints, r: Rng): [string, string, string] {
+  const out = [...new Set([...(c.battlefields ?? []), ...chosen])].slice(0, 3);
+  for (const b of shuffle(battlefields(), r)) {
+    if (out.length >= 3) break;
+    if (!out.includes(b.id) && !(c.exclude ?? []).includes(b.id)) out.push(b.id);
+  }
+  return out as [string, string, string];
+}
+
+function fillRunes(chosen: Partial<Record<Domain, number>>, identity: Domain[], r: Rng): Partial<Record<Domain, number>> {
+  const runes: Partial<Record<Domain, number>> = {};
+  let total = 0;
+  for (const d of identity) {
+    const n = Math.min(chosen[d] ?? 0, RUNES - total);
+    if (n > 0) runes[d] = n;
+    total += n;
+  }
+  if (total === 0 && identity.length > 0) {
+    const first = 4 + Math.floor(r() * 5);
+    return identity.length > 1 ? { [identity[0]!]: first, [identity[1]!]: RUNES - first } : { [identity[0]!]: RUNES };
+  }
+  // The rest go to whichever domain has fewest, so a half-set split evens out.
+  for (; total < RUNES && identity.length > 0; total += 1) {
+    const low = [...identity].sort((a, b) => (runes[a] ?? 0) - (runes[b] ?? 0))[0]!;
+    runes[low] = (runes[low] ?? 0) + 1;
+  }
+  return runes;
 }
 
 export interface Mutation {
@@ -404,7 +533,7 @@ function mutateOnce(parent: DeckSpec, r: Rng): { spec: DeckSpec; mutation: Mutat
       remove(spec, pick(Object.keys(spec.main).filter((id) => id !== next.id), r));
       add(spec, next.id);
     }
-    return { spec, mutation: { kind: "champion", detail: `champion -> ${next.name}` } };
+    return { spec, mutation: { kind: "champion", detail: `champion ${next.name}` } };
   }
   return mutateOnce(parent, r);
 }
@@ -455,7 +584,7 @@ export function describe(spec: DeckSpec): string {
     .sort(([x], [y]) => card(x).cost.energy - card(y).cost.energy || x.localeCompare(y))
     .map(([id, n]) => `  ${n}x ${card(id).name}${id === spec.champion ? " (champion)" : ""}`);
   return [
-    `${spec.name} — legend ${card(spec.legend).name}`,
+    `${spec.name}: legend ${card(spec.legend).name}`,
     `  battlefields: ${spec.battlefields.map((b) => card(b).name).join(", ")}`,
     `  runes: ${Object.entries(spec.runes).map(([d, n]) => `${n} ${d}`).join(", ")}`,
     ...((spec.extraLegends ?? []).length > 0 ? [`  extra legends: ${spec.extraLegends!.map((id) => card(id).name).join(", ")}`] : []),

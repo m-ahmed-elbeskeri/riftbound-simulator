@@ -34,6 +34,15 @@ def load_rb_py(dll=None):
     return _loaded
 
 
+def resolve_decks(decks, rb_py):
+    """A config's `decks` as `VecEnv` takes it: `proper` is the four proper decks by
+    alias, and everything else (`pool`, `exam`, `random`, a list, `{p1: [...], p2: [...]}`)
+    goes through as it is."""
+    if decks == "proper":
+        return list(rb_py.proper_deck())
+    return decks
+
+
 def observation_tensors(obs, device, games=None):
     """The arrays of `env.observe()` as tensors on `device`, integer columns as they
     are. A copy, so the environment may overwrite its arrays afterwards. `games`

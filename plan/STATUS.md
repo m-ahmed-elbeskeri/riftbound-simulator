@@ -416,6 +416,119 @@ either way, with the network the bottleneck. A game runs about 150 decisions.
 **Not done or not verified:** the trainer (B5); the side task only computed, not trained; 5 decisions
 in 6,628 of random play had more than the 96 action rows, and moves past that are not offered.
 
+### B5. PPO with a league (2026-10-31)
+
+**Built:** `python -m rift.train`, `rift.evaluate`, `rift.curve`, under `python/rift/`
+(`README.md` there). PPO and GAE over each seat's own decisions, compact rollouts, a league
+with PFSP and fixed opponents, auxiliary heads, exact resume on the CPU, and all of it in
+one config. **Does not pass the gate:** after 150 updates the small network beats random and
+is close to greedy, and loses to benchmark-v9's networks about 30% to 70%.
+
+```
+cd python; export RB_PY_DLL=<target dir>/ppo-fast/rb_py.dll
+python -m unittest rift.test_ppo                                   # 45 tests, about a minute
+python -m rift.train --config rift/configs/overfit.yaml --run o    # is it learning? 10 minutes
+python -m rift.train --config rift/configs/local.yaml --run mine   # add --resume to continue
+python -m rift.curve ../runs/ppo/mine/log.jsonl
+python -m rift.evaluate --a ../runs/ppo/mine/latest.pt --b benchmark
+```
+
+**Decided:**
+- **A game with no winner scores 0 for both** (`ppo.no_winner`). At 0.5 a stall pays whoever
+  is behind. It has not mattered yet: none in 18,260 games.
+- **A seat's last decision in a window is held over**, not dropped, since dropping it would
+  drop most often the decisions followed by the longest gaps.
+- **A move with one legal option is not a row** (`ppo.skip_forced`). About half of all moves
+  are like that, so this halves playing and training. The value head never trains there, and
+  nothing reads it there. B6's search will want to check that.
+- **Name dropout is drawn per window, not per batch.** Otherwise the update scores moves with
+  a different network from the one that played them.
+- **New games draw from 3 snapshots at a time**, because a network costs a forward pass per
+  step. So PFSP chooses the set, every 8 updates, as well as the game.
+- **`random` is `rb_sim::RandomAgent`** (`env.agent_picks`), which passes less than uniform
+  picks do. Uniform picks are `uniform`, and much easier: the last checkpoint scores 0.96
+  against them and 0.90 against `random`, on the proper decks.
+
+**The overfit test** (`configs/overfit.yaml`, Yi in the first seat and Vex in the second, 2M
+parameters): against `random`, argmax from **0.00 to 0.85** and sampled from **0.36 to 0.81**,
+in 40 updates and 12 minutes.
+
+**The real run** (`configs/local.yaml`, `runs/ppo/local/`): `pool`, 512 games, small network
+(2M), 150 of a planned 300 updates, 18,260 games, 2.46M moves. Against the paired deals of the
+training's own passes (40 deals, both seats, so about 10 points either way), argmax then sampled:
+
+| Update | Random, exam | Random, proper | Benchmark, exam | Benchmark, proper |
+|---:|---|---|---|---|
+| 0 | 0.00 / 0.39 | 0.00 / 0.41 | 0.00 / 0.05 | 0.00 / 0.00 |
+| 50 | 0.75 / 0.73 | 0.81 / 0.76 | 0.35 / 0.24 | 0.13 / 0.09 |
+| 100 | 0.78 / 0.71 | 0.91 / 0.95 | 0.38 / 0.33 | 0.19 / 0.24 |
+| 150 | 0.81 / 0.71 | 0.90 / 0.93 | 0.28 / 0.26 | 0.21 / 0.26 |
+
+The last checkpoint with more games (`rift.evaluate`, 160 deals, both seats, argmax then
+sampled, 95% about 4 points either way):
+
+| Against | Exam | As p1 / p2 (sampled) | Proper | As p1 / p2 (sampled) |
+|---|---|---|---|---|
+| Untrained (u0) | 1.00 / 0.84 | 0.81 / 0.86 | 1.00 / 0.94 | 0.95 / 0.94 |
+| u100 | 0.51 / 0.52 | 0.62 / 0.43 | 0.56 / 0.53 | 0.61 / 0.45 |
+| `uniform` | 0.88 / 0.87 | 0.86 / 0.88 | 0.96 / 0.96 | 0.99 / 0.94 |
+| `random` | 0.76 / 0.78 | 0.78 / 0.78 | 0.90 / 0.91 | 0.91 / 0.90 |
+| `greedy` | 0.46 / 0.44 | 0.48 / 0.41 | 0.44 / 0.46 | 0.55 / 0.36 |
+| **`benchmark`** | 0.32 / 0.33 | 0.38 / 0.28 | 0.31 / 0.30 | 0.39 / 0.20 |
+
+The untrained network against `benchmark`, proper, sampled: 0.006.
+
+**What else moved:** the league's own ladder at update 150 reads u0 0.87, u25 0.75, u50 0.67,
+u75 0.54, u100 0.53, u125 0.48. Value head calling the winner over decisions of finished games
+0.88, explained variance 0.79. Hidden cards 0.13 (from about 0.00, of 1,106 classes), opponent's
+list, cards in it with the right copies 0.94, opponent's next verb 0.71, next card 0.40. Entropy
+per real choice 1.6 to 0.52 nats. KL at most 0.016, clip fraction at most 0.12. Mean game
+14 turns, down from 17.
+
+**The curve flattens** against `benchmark` between updates 100 and 150, and u150 beats u100 by
+only 0.51 to 0.56 on these numbers, with the intervals touching 0.5 on three of four. It may be a
+plateau for this network, or the learning rate and entropy schedules' doing, or too few games:
+this run cannot tell them apart, and no run has tried the default preset.
+
+**Measured on this PC**, with another agent's data generation at most of 16 cores for part of
+the run: a typical update 13 s playing and 14 s training, for 16,384 moves and 7,100 rows; best
+16 s. **4.4 games/s median, 9.0 at best.** 2.6 KB per row in use, 23 MB for a whole window, 30 MB
+allocated: at this size memory is not the problem. Peak GPU 1.6 GB allocated, 3.3 GB reserved of
+4. Process working set at most 1.0 GB, private bytes 6.1 GB. Traced in steps at 512 games: NumPy's
+OpenBLAS threads 500 MB (now turned off), `import torch` 850 MB, the first CUDA passes 1.2 GB, games
+and arrays 170 MB. The rest grew during training and is not traced. Free RAM had a median of 860 MB
+and a low of 170 MB.
+
+**What the machine did to the run:** wall-clock was **3 hours, over the 2 asked for.** The RAM guard
+stopped it cleanly at update 42 (free under 150 MB for 60 s, during another agent's run), and it
+resumed from `latest.pt`, a real test of the resume path on the GPU. One update took an hour, with
+memory paging or the machine asleep: the log cannot tell which. Evaluation passes took 3 to 8
+minutes. So 68 minutes of ordinary training, not the 154 `seconds_total` says.
+
+**Engine errors: none** in 18,260 games, nor any agent errors.
+
+**Checked** (`rift.test_ppo`): advantages by hand on interleaved seats, across a window's end and a
+redeal; rows held over; an errored game dropped; the opponent's-move labels; compact rows byte for
+byte, and the network reading them the same; masking, with no NaN through an illegal row; the ratio
+within 0.002 of 1 before any update, with names hidden; **a resumed run equal bit for bit to one
+that did not stop, on the CPU**, weights, optimizer, RNG streams and games; a snapshot unchanged
+while the live network trains; each game routed to its seat's controller; PFSP; atomic saves;
+`env.restore` byte-identical, labels too; agent picks repeating after a replay; refusing another
+vocabulary, card table, list of decks, `seed`, `env` or `net`.
+
+**Not done or not verified:**
+- **`configs/cloud.yaml` has never run.** The file lists what to check first.
+- Resume on the GPU works, but only the CPU is shown to repeat exactly.
+- The network's training has only ever been the small preset, so the plan's 5-10M is untried.
+- `net.cards.side_task` trains at weight 0.05 and its loss falls (5.5 to 0.8); what it adds to play is
+  not measured.
+- Rust agents in the league are at 5% in all, so `league_benchmark_win_rate` (0.29) rests on 292
+  games.
+- A trainer resuming after the pool or a card changes refuses to go on. `init_from` starts a new run
+  from the old network if the cards are the same. Remapping by name for changed cards is not built.
+- Promotion through `gate.ts`, and the exam decks being random lists rather than real ones held out,
+  as in B1 above.
+
 ### Before B1
 
 Plan v2.1 (2026-10-30) added B8, the match decisions: which
@@ -504,13 +617,66 @@ the bot B8 will train, and it is a baseline, not a finding about the game.
 
 ## Phase C: Deck AI
 
+### C10a and C10b. The deck builder page and its first jobs (2026-10-31)
+
+Built on the TypeScript engine. Open `/builder` in the viewer (`npm run viewer`,
+or `PORT=5288 npm run viewer:fast`), from "Deck Builder" on the main menu or the
+dev tools' tab.
+
+**C10a, the page** (`sim/viewer/builder.html`, `builder.js`, `builder.css`):
+- Choose a Legend, then see its pool (`eligibleMain`, as `npm run cards` reports
+  it) with filters for domain, type, cost, keyword and text.
+- Build the whole registration: champion, 40 cards, 12 runes, 3 battlefields, a
+  sideboard of up to 10, and Neeko's chosen legends when the list holds Neeko.
+- Legality is live and server-side (`sim/viewer/builder-rules.ts`): every edit
+  goes through `validateSpec`, and a card's Main or Side button greys out when
+  `validateSpec` says one more copy breaks a new rule. Between-games exchanges
+  go through `sideboarded()`. The page holds no rule of its own. The curve and
+  the domain, power and rune splits are counted on the server too.
+- Import and export `DeckSpec` JSON. Save to `decks/custom/` only when legal,
+  because the other tools read that folder as real decks; an unfinished deck
+  stays in the browser's storage. Load any deck under `decks/`.
+- "Test it": a background job against the proper decks, `decks/meta` or picked
+  lists, with the greedy or tree search pilot. It shows progress and reports
+  win rate with 95% intervals per opponent and overall, with links to replays.
+  The first 10 games per opponent keep their moves, to bound the file size. Runs
+  are in `runs/builder-*/`, and show on the Runs tab.
+
+**C10b, the jobs** (`sim/viewer/jobs.ts`, one at a time, stoppable, remembered
+across a server restart):
+- "Build for me": `evolve`, seeded from `randomDeck`.
+- "Complete my deck": keeps locked cards (optionally champion, runes and
+  battlefields), seeds from the draft through `completeDeck`, and evolves the rest.
+- "Deck doctor": `coach`. Its first round needs at least 2 games per opponent per
+  change, and a deck has thousands of one-step changes, so the job screens a
+  random sample that fits the budget and says how many it tried.
+- Must-include and must-exclude apply to all three, and impossible ones are
+  refused before the job starts.
+- Each saves a legal deck and its report to `decks/built/`.
+
+`evolve` and `coach` moved into `sim/builder/` as library functions with
+constraints, progress and stopping, and `sim/cli/evolve.ts` and `coach.ts` call
+them, so the command line and the page run the same search. Measured on this PC
+with the greedy pilot on the proper decks: about 2.7 games a second, so a Quick
+build (704 games) took 4.4 minutes.
+
+**Rough, and said so on the page and in each report:** verdicts use today's
+pilots. The sideboard a build returns is the cards that nearly made the deck,
+untested. There are no sideboard packages, guide, or best-of-three numbers yet
+(B8, C4). Not built: pasted text decklists, a collection constraint, a style
+constraint, "Sideboard for me" (C10c).
+
+`validateSpec` gained two checks the page exposed: a main-deck entry must be a
+main-deck card and a battlefield entry a battlefield (hand-edited JSON could name
+anything). A blank champion now reads `championNotInMain` rather than
+`unknownCard:`, so an unfinished deck gets its other errors too.
+
+### The rest of Phase C
+
 Not started. Plan v2.1 (2026-10-30) added C10, the deck builder: a whole
 registration from a Legend (champion, 40 cards, runes, battlefields, 10-card
-sideboard and its guide) with the evidence for each choice, and a page in the
-viewer. Nothing like it exists yet: decks come from `randomDeck`, `evolve`
-and `coach` on the command line. C10a (the page) and C10b (first build,
-complete and doctor jobs on `evolve`/`coach`) do not need the Rust engine and
-can start now; their verdicts stay rough until the network pilot exists.
+sideboard and its guide) with the evidence for each choice. C10c, the full
+builder, needs the Rust engine, the network pilot and C4.
 
 Plan v2.1 also moved the deck builder into training (C7): once the play
 network passes B5's gate, a share of training games use the builder's fresh

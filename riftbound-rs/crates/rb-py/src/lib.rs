@@ -10,8 +10,8 @@
 
 mod obs;
 
-use std::collections::HashSet;
-use std::sync::Mutex;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Mutex, OnceLock};
 
 use pyo3::exceptions::{PyIndexError, PyValueError};
 use pyo3::prelude::*;
@@ -21,7 +21,7 @@ use rb_engine::state::player_key;
 use rb_sim::deck_pool::{self, Split};
 use rb_sim::game::{panic_text, EndReason};
 use rb_sim::obs::{ObsCards, ObsMemory};
-use rb_sim::{on_big_stack, random_deck, validate_spec, Agent, DeckSpec, Game, Pool, RandomAgent, BIG_STACK, MAX_STEPS};
+use rb_sim::{make_agent, on_big_stack, random_deck, validate_spec, Agent, DeckSpec, Game, Pool, RandomAgent, BIG_STACK, MAX_STEPS};
 
 mod bc;
 mod match_env;
@@ -38,6 +38,8 @@ pub(crate) enum DeckSource {
     Random,
     /// Two drawn from this list, by the game's seed.
     Fixed(Vec<DeckSpec>),
+    /// Each seat draws from its own list, by the game's seed: one fixed matchup, for one.
+    Seats([Vec<DeckSpec>; 2]),
 }
 
 impl DeckSource {
@@ -48,6 +50,10 @@ impl DeckSource {
             DeckSource::Fixed(list) => {
                 let mut r = Rng::new(i64::from(mix(seed, &[DECK_SALT])));
                 [list[r.below(list.len())].clone(), list[r.below(list.len())].clone()]
+            }
+            DeckSource::Seats([one, two]) => {
+                let mut r = Rng::new(i64::from(mix(seed, &[DECK_SALT])));
+                [one[r.below(one.len())].clone(), two[r.below(two.len())].clone()]
             }
         }
     }
@@ -90,6 +96,21 @@ fn deal_slot(slot_index: usize, episode: i64, base_seed: i64, source: &DeckSourc
     Ok(Slot { game, seed, episode, decks, rng: Game::agent_rng(seed), memory, last_move: None })
 }
 
+/// Take a move in a slot, keeping what its observation and labels remember.
+fn apply_to_slot(slot: &mut Slot, pick: usize) {
+    let table = ObsCards::standard();
+    let prev = slot.game.state.clone();
+    if let Some(decision) = slot.game.decision.as_ref() {
+        if let Some(chosen) = decision.moves.get(pick).or(decision.moves.first()) {
+            let (verb, card) = rb_sim::obs::move_summary(table, &prev, chosen);
+            slot.last_move = Some((i16::from(decision.actor != rb_data::PlayerId::P1), verb, card));
+        }
+    }
+    slot.game.apply(pick);
+    let events = std::mem::take(&mut slot.game.last_events);
+    slot.memory.record(table, &prev, &events, &slot.game.state);
+}
+
 pub(crate) fn run_on_threads<T: Send>(threads: usize, items: Vec<T>, work: impl Fn(T) + Sync) {
     let threads = threads.min(items.len()).max(1);
     let queue = Mutex::new(items.into_iter());
@@ -111,13 +132,36 @@ pub(crate) fn run_on_threads<T: Send>(threads: usize, items: Vec<T>, work: impl 
 
 /// Games a worker takes from the queue at once while observing.
 const OBSERVE_CHUNK: usize = 16;
+/// Games a worker takes from the queue at once for an agent's picks.
+const AGENT_CHUNK: usize = 4;
+/// Salt for an agent's stream at one decision, apart from `rb_sim::AGENT_SALT`.
+const AGENT_SALT: i64 = 0xa6e7;
+
+type PooledAgent = Box<dyn Agent + Send>;
+
+/// Agents made so far by spec, shared by every environment in the process, since a model
+/// is slow to read and an agent is used by one thread at a time.
+static AGENTS: OnceLock<Mutex<HashMap<String, Vec<PooledAgent>>>> = OnceLock::new();
+
+fn take_agent(spec: &str) -> Result<PooledAgent, String> {
+    let pool = AGENTS.get_or_init(Default::default);
+    if let Some(agent) = pool.lock().expect("no worker panics holding the pool").get_mut(spec).and_then(Vec::pop) {
+        return Ok(agent);
+    }
+    make_agent(spec, None)
+}
+
+fn give_agent(spec: &str, agent: PooledAgent) {
+    AGENTS.get_or_init(Default::default).lock().expect("no worker panics holding the pool").entry(spec.to_owned()).or_default().push(agent);
+}
 
 /// N games stepped together.
 ///
 /// `decks`: `"random"` for a random legal deck per seat, `"pool"` or `"exam"` for
-/// `decks/pool/manifest.json`'s lists, or a list where each item is a proper deck
-/// alias (`yi`, `vex`, `kennen`, `irelia`) or a deck's JSON text. `threads`: worker
-/// threads for `step` and `observe`.
+/// `decks/pool/manifest.json`'s lists, a list where each item is a proper deck alias
+/// (`yi`, `vex`, `kennen`, `irelia`) or a deck's JSON text, or `{"p1": [...], "p2":
+/// [...]}` for each seat to draw from its own list. `threads`: worker threads for
+/// `step` and `observe`.
 #[pyclass]
 struct VecEnv {
     slots: Vec<Slot>,
@@ -128,6 +172,8 @@ struct VecEnv {
     finished_total: usize,
     /// Made by the first `observe`, overwritten by every one after it.
     buffers: Option<obs::ObsBuffers>,
+    agent_errors: usize,
+    agent_error_text: Option<String>,
 }
 
 pub(crate) fn resolve_deck(text: &str) -> PyResult<DeckSpec> {
@@ -146,7 +192,17 @@ pub(crate) fn deck_source(decks: Option<Bound<'_, PyAny>>) -> PyResult<DeckSourc
     Ok(match decks {
         None => DeckSource::Fixed(Pool::standard().proper_decks().values().cloned().collect()),
         Some(value) => {
-            if let Ok(text) = value.extract::<String>() {
+            if let Ok(seats) = value.cast::<PyDict>() {
+                let seat = |name: &str| -> PyResult<Vec<DeckSpec>> {
+                    let Some(items) = seats.get_item(name)? else { return Err(PyValueError::new_err(format!("decks as a dict names p1 and p2: no {name}"))) };
+                    let items: Vec<String> = items.extract()?;
+                    if items.is_empty() {
+                        return Err(PyValueError::new_err(format!("decks[{name}] is an empty list")));
+                    }
+                    items.iter().map(|t| resolve_deck(t)).collect()
+                };
+                DeckSource::Seats([seat("p1")?, seat("p2")?])
+            } else if let Ok(text) = value.extract::<String>() {
                 if text == "random" {
                     DeckSource::Random
                 } else if text == "pool" {
@@ -192,17 +248,7 @@ impl VecEnv {
                         RandomAgent.choose(&slot.game.state, decision.actor, &decision.moves, &mut slot.rng)
                     }
                 };
-                let table = ObsCards::standard();
-                let prev = slot.game.state.clone();
-                if let Some(decision) = slot.game.decision.as_ref() {
-                    if let Some(chosen) = decision.moves.get(pick).or(decision.moves.first()) {
-                        let (verb, card) = rb_sim::obs::move_summary(table, &prev, chosen);
-                        slot.last_move = Some((i16::from(decision.actor != rb_data::PlayerId::P1), verb, card));
-                    }
-                }
-                slot.game.apply(pick);
-                let events = std::mem::take(&mut slot.game.last_events);
-                slot.memory.record(table, &prev, &events, &slot.game.state);
+                apply_to_slot(slot, pick);
                 let Some(end) = slot.game.end.clone() else { return };
                 let result = Finished {
                     slot: slot_index,
@@ -268,7 +314,7 @@ impl VecEnv {
         let mut dealt = dealt.into_inner().expect("no worker panicked");
         dealt.sort_by_key(|row| row.0);
         let slots = dealt.into_iter().map(|(_, slot)| slot.map_err(PyValueError::new_err)).collect::<PyResult<Vec<_>>>()?;
-        Ok(VecEnv { slots, source, base_seed: seed, threads, max_steps, finished_total: 0, buffers: None })
+        Ok(VecEnv { slots, source, base_seed: seed, threads, max_steps, finished_total: 0, buffers: None, agent_errors: 0, agent_error_text: None })
     }
 
     fn __len__(&self) -> usize {
@@ -439,6 +485,124 @@ impl VecEnv {
             }
         }
         Ok(buffers.dict.bind(py).clone())
+    }
+
+    /// Put slots back where they were: each `(game, episode, moves)` deals that
+    /// episode again and replays its moves. An environment holds no state to save,
+    /// and this needs none: a game is its seed and its moves, so a trainer resuming
+    /// from a checkpoint gets the same games, memory and labels back. The environment
+    /// must have this one's seed, decks and `max_steps`. A move the game does not
+    /// have, or a game that ends during the replay, is an error: it is not the game
+    /// that was saved.
+    fn restore(&mut self, py: Python<'_>, games: Vec<(usize, i64, Vec<usize>)>) -> PyResult<()> {
+        let mut wanted: std::collections::HashMap<usize, (i64, Vec<usize>)> = std::collections::HashMap::new();
+        for (game, episode, moves) in games {
+            self.slot(game)?;
+            if wanted.insert(game, (episode, moves)).is_some() {
+                return Err(PyValueError::new_err(format!("game {game} restored twice")));
+            }
+        }
+        let base_seed = self.base_seed;
+        let max_steps = self.max_steps;
+        let source = self.source.clone();
+        let threads = self.threads;
+        let failed: Mutex<Option<String>> = Mutex::new(None);
+        let work: Vec<(usize, &mut Slot, i64, Vec<usize>)> = self.slots.iter_mut().enumerate().filter_map(|(i, s)| wanted.remove(&i).map(|(e, m)| (i, s, e, m))).collect();
+        py.detach(|| {
+            run_on_threads(threads, work, |(index, slot, episode, moves)| {
+                let result = deal_slot(index, episode, base_seed, &source, max_steps).and_then(|mut next| {
+                    for (at, &pick) in moves.iter().enumerate() {
+                        let count = next.game.decision.as_ref().map_or(0, |d| d.moves.len());
+                        if pick >= count {
+                            return Err(format!("game {index} episode {episode}: move {at} is {pick} of {count}"));
+                        }
+                        apply_to_slot(&mut next, pick);
+                    }
+                    if next.game.decision.is_none() {
+                        return Err(format!("game {index} episode {episode}: over after its {} moves", moves.len()));
+                    }
+                    Ok(next)
+                });
+                match result {
+                    Ok(next) => *slot = next,
+                    Err(message) => *failed.lock().expect("a worker never panics holding the error") = Some(message),
+                }
+            });
+        });
+        match failed.into_inner().expect("no worker panicked") {
+            Some(message) => Err(PyValueError::new_err(message)),
+            None => Ok(()),
+        }
+    }
+
+    /// A Rust agent's move for each of `games`, on the worker threads, without taking
+    /// them: answer with `step`, like any other pick. `spec` is `rb_sim::make_agent`'s:
+    /// `random`, `greedy`, `policy@value=...;policy=...`, `gumbel:...@...`. Paths are
+    /// relative to the working directory, and with no `value=` the agent reads
+    /// `models/value.json` from there, whatever its kind. Each pick draws from a stream
+    /// named by the game's seed and step, so a game replayed by `restore` goes on the
+    /// same way. A panic picks move 0 and counts in `agent_errors`.
+    fn agent_picks(&mut self, py: Python<'_>, spec: &str, games: Vec<usize>) -> PyResult<Vec<usize>> {
+        for &game in &games {
+            self.slot(game)?;
+        }
+        give_agent(spec, take_agent(spec).map_err(PyValueError::new_err)?);
+        let mut position = vec![usize::MAX; self.slots.len()];
+        for (at, &game) in games.iter().enumerate() {
+            if position[game] != usize::MAX {
+                return Err(PyValueError::new_err(format!("game {game} named twice")));
+            }
+            position[game] = at;
+        }
+        let mut wanted: Vec<(usize, &Slot)> = self.slots.iter().enumerate().filter(|(i, _)| position[*i] != usize::MAX).map(|(i, s)| (position[i], s)).collect();
+        let mut work: Vec<Vec<(usize, &Slot)>> = Vec::new();
+        while !wanted.is_empty() {
+            let rest = wanted.split_off(wanted.len().min(AGENT_CHUNK));
+            work.push(std::mem::replace(&mut wanted, rest));
+        }
+        let picks: Mutex<Vec<usize>> = Mutex::new(vec![0; games.len()]);
+        let errors: Mutex<Vec<String>> = Mutex::new(Vec::new());
+        let threads = self.threads;
+        py.detach(|| {
+            run_on_threads(threads, work, |chunk| {
+                let mut agent = match take_agent(spec) {
+                    Ok(agent) => agent,
+                    Err(message) => {
+                        errors.lock().expect("a worker never panics holding the list").push(message);
+                        return;
+                    }
+                };
+                for (at, slot) in chunk {
+                    let Some(decision) = slot.game.decision.as_ref() else { continue };
+                    let mut r = Rng::new(i64::from(mix(slot.seed, &[AGENT_SALT, slot.game.steps as i64])));
+                    let chosen = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| agent.choose(&slot.game.state, decision.actor, &decision.moves, &mut r)));
+                    match chosen {
+                        Ok(pick) if pick < decision.moves.len() => picks.lock().expect("a worker never panics holding the list")[at] = pick,
+                        Ok(pick) => errors.lock().expect("a worker never panics holding the list").push(format!("{spec}: move {pick} of {}", decision.moves.len())),
+                        Err(payload) => errors.lock().expect("a worker never panics holding the list").push(format!("{spec}: {}", panic_text(&*payload))),
+                    }
+                }
+                give_agent(spec, agent);
+            });
+        });
+        let errors = errors.into_inner().expect("no worker panicked");
+        self.agent_errors += errors.len();
+        if self.agent_error_text.is_none() {
+            self.agent_error_text = errors.into_iter().next();
+        }
+        Ok(picks.into_inner().expect("no worker panicked"))
+    }
+
+    /// Agent choices that panicked or named no move, and so took move 0.
+    #[getter]
+    fn agent_errors(&self) -> usize {
+        self.agent_errors
+    }
+
+    /// The first of those.
+    #[getter]
+    fn agent_error_text(&self) -> Option<String> {
+        self.agent_error_text.clone()
     }
 
     /// Every waiting game takes the random agent's move, drawn from that game's
