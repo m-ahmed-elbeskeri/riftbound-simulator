@@ -16,12 +16,14 @@ is that from Python (plan B2). The TypeScript stays the oracle, as for
 | `rb-sim/src/agents.rs` | `sim/agents/index.ts` | the `Agent` trait and `RandomAgent` |
 | `rb-sim/src/game.rs` | `sim/game.ts`, `decisionAt` in `sim/referee/trace.ts` | `Game`: one game between decisions, `apply(pick)` or `play(agents, rng)`; the 4,000-decision cap; a throw ends the game as `error` |
 | `rb-sim/src/bin/rb-sim-bench.rs` | `sim/cli/bench-engine.ts` | the same measure, one core |
-| `rb-py/src/lib.rs` | none | `VecEnv`, and `play_random`, `random_deck_json`, `validate_deck_json`, `proper_deck`, `mix` |
+| `rb-sim/src/deck_pool.rs`, `bin/rb-deck-pool.rs` | none | the training pool and exam set (plan B1), `decks/pool/manifest.json`: `port/OBS.md` |
+| `rb-sim/src/obs/` | none | one decision as fixed tables of integers (plan B2, B3): `port/OBS.md` |
+| `rb-py/src/lib.rs`, `obs.rs` | none | `VecEnv`, and `play_random`, `random_deck_json`, `validate_deck_json`, `proper_deck`, `mix`, `obs_schema`, `card_table` |
 
 **Not ported yet:** `mutate`, `crossover`, `deckKey`, `diffDecks`, `describe`
 (the deck search, plan C1), `runeMoves` (for people), and every agent but random
 (greedy needs the value model). `--engine rust` and `rb-node` (A8 item 1) do not
-exist. Observations as arrays wait for the network design (B3).
+exist.
 
 ## The pool's order
 
@@ -116,7 +118,9 @@ temporary folder under that name. A training script would do the same or use
 maturin.
 
 ```python
-env = rb_py.VecEnv(4096, seed=1, decks="random", threads=8)   # or a list of aliases or deck JSON
+env = rb_py.VecEnv(4096, seed=1, decks="pool", threads=8)   # or "random", "exam", a list of aliases or deck JSON
+env.observe()             # every decision as NumPy arrays, port/OBS.md: what training reads
+env.labels()              # training labels for the auxiliary heads, never inputs
 env.awaiting()            # the games waiting on a decision: normally all of them
 env.move_counts()         # each game's number of legal moves
 env.actor(g)              # "p1" or "p2"
@@ -136,8 +140,8 @@ the process down.
 **The cost of JSON, measured by the smoke test:** `state_json` takes 0.29 ms and
 62 KB for a state, and `moves` 0.14 ms for a list with labels. That is for looking
 at, not for training: read for 4,096 games at every step it would be about 250 MB
-and over a second per step on one core, under the interpreter lock. Plan B3
-replaces it with arrays filled in the worker threads.
+and over a second per step on one core, under the interpreter lock. `env.observe()`
+replaces it with arrays filled in the worker threads (`port/OBS.md`).
 
 **Threads:** the same 1,280 early-game decisions on 32 games took 3.8 to 5.5 s on 1
 thread, 1.4 to 2.3 s on 4 and 1.4 s on 8, with other agents' builds running. That

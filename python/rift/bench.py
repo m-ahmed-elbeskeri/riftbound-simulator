@@ -60,7 +60,14 @@ def one_size(rb_py, games, threads, steps, seconds, seed, decks, per_game_guess_
         played += 1
     elapsed = time.perf_counter() - t0
     after_play = memory()
+    # How much of each table is in use, in the last observation: what a rollout
+    # buffer that keeps only used rows would store.
+    schema = rb_py.obs_schema()
+    fill = {t: round(float(obs[f"{t}_mask"].sum(1).mean()), 1) for t in schema["tables"]}
+    used_bytes = sum(float(obs[f"{t}_mask"].sum(1).mean()) * 2 * len(i["columns"]) for t, i in schema["tables"].items())
     return dict(
+        mean_rows_in_use=fill,
+        used_kb_per_game=round(used_bytes / 1024, 1),
         games=games,
         threads=threads,
         deal_seconds=round(deal_seconds, 2),

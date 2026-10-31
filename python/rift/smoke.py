@@ -29,6 +29,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--no-amp", action="store_true")
+    ap.add_argument("--chunk", type=int, default=256, help="games per forward pass (RiftNet.act)")
     args = ap.parse_args()
 
     rb_py = load_rb_py(args.dll)
@@ -51,6 +52,7 @@ def main():
     legal_max = 0
     start = time.perf_counter()
     first_step = None
+    finish_times = []
     with torch.inference_mode():
         # The card table is encoded once, before the clock that matters.
         net.cards.table_vectors()
@@ -62,10 +64,11 @@ def main():
             tensors = observation_tensors(obs, device, waiting)
             t2 = time.perf_counter()
             with torch.autocast("cuda", dtype=torch.float16, enabled=use_amp):
-                policy = net(tensors, heads="policy_value")["policy"]
+                policy, _ = net.act(tensors, chunk=args.chunk)
             picks = torch.distributions.Categorical(logits=policy.float()).sample().cpu().numpy()
             t3 = time.perf_counter()
-            done = env.step({int(g): int(p) for g, p in zip(waiting, picks)})
+            # Every game normally waits, and then a list says the same thing faster.
+            done = env.step(picks.tolist() if len(waiting) == args.games else dict(zip(waiting.tolist(), picks.tolist())))
             t4 = time.perf_counter()
             if first_step is None:
                 first_step = (t4 - t0) * 1000
@@ -77,6 +80,7 @@ def main():
             legal_max = max(legal_max, policy.shape[1])
             for game in done:
                 finished += 1
+                finish_times.append(t4 - start)
                 reasons[game["reason"]] = reasons.get(game["reason"], 0) + 1
                 turns.append(game["turn"])
                 steps_per_game.append(game["steps"])
@@ -88,6 +92,8 @@ def main():
         "seconds": round(elapsed, 1),
         "games_finished": finished,
         "games_per_second": round(finished / elapsed, 2),
+        # The early part of a run only finishes the short games: the second half is the steady rate.
+        "games_per_second_second_half": round(sum(1 for t in finish_times if t >= elapsed / 2) / (elapsed / 2), 2),
         "decisions_per_second": round(decisions / elapsed, 1),
         "ms_per_step": {k: round(1000 * v / max(1, decisions / max(1, args.games)), 1) for k, v in times.items()},
         "end_reasons": reasons,

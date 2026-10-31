@@ -55,7 +55,7 @@ class NetConfig:
     @staticmethod
     def preset(name):
         """`default` is 9.7M parameters, the top of the plan's 5-10M. `small` is 1.9M,
-        for this PC's 4 GB GPU while debugging. `large` is 14M, past the plan's range,
+        for this PC's 4 GB GPU while debugging. `large` is 15M, past the plan's range,
         for a bigger GPU."""
         if name == "default":
             return NetConfig()
@@ -120,9 +120,11 @@ class CardEncoder(nn.Module):
         self.register_buffer("energy", stats[:, columns["energy"]], persistent=False)
         self.register_buffer("power", stats[:, columns["power"]], persistent=False)
         self.register_buffer("keywords", self._bits(stats[:, columns["keyword_lo"]], stats[:, columns["keyword_hi"]]), persistent=False)
+        self.register_buffer("tags", torch.from_numpy(table["tags"].copy()).long(), persistent=False)
         n = stats.shape[0]
         self.n_cards = n
         self.name = nn.Embedding(n, cfg.width)
+        self.tag = nn.Embedding(int(self.tags.max().item()) + 1, cfg.width, padding_idx=0)
         self.unknown_name = nn.Parameter(torch.zeros(cfg.width))
         self.stat_proj = nn.Linear(self.stats.shape[1], cfg.width)
         self.effect = EffectEncoder(vocab_size, cfg, table["effects"].shape[1])
@@ -152,7 +154,8 @@ class CardEncoder(nn.Module):
         if self.training and self.cfg.name_dropout > 0:
             hide = torch.rand(rows.shape[0], device=rows.device) < self.cfg.name_dropout
             names = torch.where(hide.unsqueeze(-1), self.unknown_name.expand_as(names), names)
-        return self.norm(names + self.stat_proj(self.stats[rows]) + self.effect_proj(self.effect(self.effects[rows])))
+        tags = self.tag(self.tags[rows]).sum(-2)
+        return self.norm(names + tags + self.stat_proj(self.stats[rows]) + self.effect_proj(self.effect(self.effects[rows])))
 
     def clear_cache(self):
         self._cache = None
@@ -227,6 +230,8 @@ class TableReader(nn.Module):
             else:
                 self.numeric.append(("value", i))
         n_numeric = len(self.numeric) + 20 * len(self.keyword_pairs)
+        self.value_columns = [i for kind, i in self.numeric if kind == "value"]
+        self.present_columns = [i for kind, i in self.numeric if kind == "present"]
         self.numeric_proj = nn.Linear(n_numeric, cfg.width) if n_numeric else None
         self.card_proj = nn.ModuleList(nn.Linear(cfg.width, cfg.width) for _ in self.cards)
         self.type_token = nn.Parameter(torch.zeros(cfg.width))
@@ -237,9 +242,10 @@ class TableReader(nn.Module):
         token = self.type_token.expand(*x.shape[:2], -1)
         if self.numeric_proj is not None:
             parts = []
-            if self.numeric:
-                raw = torch.stack([(x[..., i] >= 0).float() if kind == "present" else symlog(x[..., i].float()) for kind, i in self.numeric], -1)
-                parts.append(raw)
+            if self.value_columns:
+                parts.append(symlog(x[..., self.value_columns].float()))
+            if self.present_columns:
+                parts.append((x[..., self.present_columns] >= 0).float())
             for lo, hi in self.keyword_pairs:
                 mask = (x[..., lo].long() & 0xffff) | ((x[..., hi].long() & 0xffff) << 16)
                 parts.append(((mask.unsqueeze(-1) >> torch.arange(20, device=x.device)) & 1).float())
@@ -341,10 +347,11 @@ class RiftNet(nn.Module):
 
     def _effects(self, tokens, mask):
         """(B, N, L) packed tokens to (B, N, W), reading only rows in use."""
-        out = torch.zeros(*mask.shape, self.cfg.width, device=mask.device, dtype=self.effect_proj.weight.dtype)
-        if mask.any():
-            out = out.clone()
-            out[mask] = self.effect_proj(self.cards.effect(tokens[mask].long()))
+        if not mask.any():
+            return torch.zeros(*mask.shape, self.cfg.width, device=mask.device)
+        vectors = self.effect_proj(self.cards.effect(tokens[mask].long()))
+        out = vectors.new_zeros(*mask.shape, self.cfg.width)
+        out[mask] = vectors
         return out
 
     def encode_board(self, obs):
@@ -422,6 +429,27 @@ class RiftNet(nn.Module):
 
     def _card_keys(self):
         return self.card_key(self.cards.table_vectors()) / self.key_scale
+
+    def act(self, obs, chunk=256):
+        """Policy and value for a large batch, in chunks of games of about the same
+        size. One game with 96 legal moves would otherwise pad every other game of the
+        batch to 96, when the average is about 4, so this is far cheaper than a single
+        pass and bounds the GPU memory. Returns (policy (B, A), value (B))."""
+        batch = obs["game"].shape[0]
+        sizes = sum(obs[f"{t}_mask"].sum(1) for t in self.BOARD_TABLES) + 4 * obs["action_mask"].sum(1)
+        order = sizes.argsort()
+        rows = max(1, int(obs["action_mask"].sum(1).max().item()))
+        policy = None
+        value = None
+        for start in range(0, batch, chunk):
+            games = order[start:start + chunk]
+            out = self({k: v[games] for k, v in obs.items()}, heads="policy_value")
+            if policy is None:
+                policy = out["policy"].new_full((batch, rows), float("-inf"))
+                value = out["value"].new_zeros(batch)
+            policy[games, : out["policy"].shape[1]] = out["policy"]
+            value[games] = out["value"]
+        return policy, value
 
     def forward(self, obs, heads="all"):
         """`obs`: `rift.env.observation_tensors`. Returns a dict of logits:

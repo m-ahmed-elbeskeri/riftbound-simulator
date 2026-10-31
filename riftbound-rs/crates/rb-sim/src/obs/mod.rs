@@ -61,7 +61,7 @@ columns!(seen: card_idx, game_number, copies);
 columns!(action: verb, source_idx, source_ref, dest_kind, dest_slot, target_ref0, target_ref1, target_ref2, target_ref3, target_idx0, target_idx1, n_targets, n_also, legal_pos, perform, mode, n_modes, pay_tap, pay_recycle, pay_recycle_mask, pay_other, pay_optional, pay_repeats, pay_legend, pay_x, cost_ref0, cost_ref1, n_cost_choices, show_off_ref, play_from, decline_discount, alt_cost, exhaust_legend_ref, fizzles);
 
 pub const DECK_CAP: usize = 40;
-pub const CARD_CAP: usize = 128;
+pub const CARD_CAP: usize = 96;
 pub const HIDDEN_CAP: usize = 24;
 pub const BATTLEFIELD_CAP: usize = 4;
 pub const LEGEND_CAP: usize = 8;
@@ -419,22 +419,31 @@ pub fn encode(table: &'static ObsCards, state: &GameState, me: PlayerId, moves: 
             entry.0 += *amount;
         }
     }
+    for replacement in state.damage_replacements.iter().filter(|r| r.duration != rb_data::Duration::Permanent) {
+        if let Some(target) = replacement.target_id {
+            fleeting.entry(target).or_insert((0, false)).1 = true;
+        }
+    }
 
     // ---- decklist: only this seat's own, and how many are still in its deck ----
-    for (at, &(row_idx, total)) in memory.decklist(me).iter().enumerate().take(DECK_CAP) {
-        let (mut in_deck, mut in_hand) = (0i16, 0i16);
-        for id in my.main_deck.iter() {
-            in_deck += i16::from(table.row_of(state, id) == row_idx);
-        }
-        for id in my.hand.iter() {
-            in_hand += i16::from(table.row_of(state, id) == row_idx);
-        }
+    let list = memory.decklist(me);
+    for (at, &(row_idx, total)) in list.iter().enumerate().take(DECK_CAP) {
         let row = out.row(T_DECK, at);
         row[deck::card_idx] = row_idx;
         row[deck::copies_total] = total;
-        row[deck::copies_in_deck] = in_deck;
-        row[deck::copies_in_hand] = in_hand;
     }
+    // The list is sorted by row. A card of someone else's is not on it.
+    let mut count = |ids: &[Str], column: usize| {
+        for id in ids {
+            if let Ok(at) = list.binary_search_by_key(&table.row_of(state, id), |r| r.0) {
+                if at < DECK_CAP {
+                    *out.cell(T_DECK, at, column) += 1;
+                }
+            }
+        }
+    };
+    count(&my.main_deck, deck::copies_in_deck);
+    count(&my.hand, deck::copies_in_hand);
 
     // ---- cards: most valuable first, so an overflow only loses old trash ----
     let mut rows = CardRows { out, refs: Refs::default(), next: 0, cut: 0, cards: table, fleeting };

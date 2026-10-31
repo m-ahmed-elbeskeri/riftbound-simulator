@@ -95,9 +95,19 @@ fn slot_of_location(state: &GameState, at: &Location) -> i16 {
 /// Anything else naming a card that now sits in a private zone is withheld the
 /// same way (paying for a Hide names the card hidden), except for the kinds
 /// that were public as they happened: a unit returned to hand, a reveal.
-pub fn record_of(cards: &ObsCards, state: &GameState, event: &GameEvent, step: i32) -> Option<EventRec> {
+pub fn record_of(cards: &ObsCards, prev: &GameState, state: &GameState, event: &GameEvent, step: i32) -> Option<EventRec> {
     use GameEvent as G;
-    let row = |id: &str| cards.row_of(state, id);
+    // A token that has ceased to exist is read from the state before; an answer
+    // like "none" names no card at all.
+    let row = |id: &str| {
+        if state.cards.contains_key(id) {
+            cards.row_of(state, id)
+        } else if prev.cards.contains_key(id) {
+            cards.row_of(prev, id)
+        } else {
+            CARD_NONE
+        }
+    };
     let mut rec = EventRec { step, ..EventRec::default() };
     // Seat `p` alone may read `id`, whatever zone it is in now.
     let mut private_id: Option<u8> = None;
@@ -306,7 +316,7 @@ impl ObsMemory {
     pub fn record(&mut self, cards: &ObsCards, prev: &GameState, events: &[GameEvent], state: &GameState) {
         self.step += 1;
         for event in events {
-            if let Some(rec) = record_of(cards, state, event, self.step) {
+            if let Some(rec) = record_of(cards, prev, state, event, self.step) {
                 if self.events.len() == EVENT_MEMORY {
                     self.events.pop_front();
                 }

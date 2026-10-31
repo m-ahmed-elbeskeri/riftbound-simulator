@@ -53,6 +53,19 @@ fn the_vocabulary_is_deterministic_and_the_table_covers_the_pool() {
     }
     println!("{} cards in the table, vocabulary {}, longest effect {} tokens, {} cut at {CARD_EFFECT_LEN}: {:?}", one.len(), one.vocab.len(), one.longest_effect, one.cards_cut, one.cards_cut_names);
     assert!(one.cards_cut * 20 < one.len(), "too many cards cut: {:?}", one.cards_cut_names);
+    // One ability at a time, as the chain and a gained ability read them.
+    let mut buffer = vec![0i16; 512];
+    let (mut abilities, mut over, mut longest) = (0usize, 0usize, 0usize);
+    for card in Pool::standard().cards() {
+        for ability in card.abilities.iter() {
+            let len = one.encode_ability(ability, &mut buffer);
+            abilities += 1;
+            longest = longest.max(len);
+            over += usize::from(len > obs::ABILITY_EFFECT_LEN);
+        }
+    }
+    println!("{abilities} printed abilities, longest {longest} tokens, {over} over the {} kept for one on the chain", obs::ABILITY_EFFECT_LEN);
+    assert!(over * 50 < abilities, "too many abilities cut: {over} of {abilities}");
 }
 
 /// A dealt `yi` against `vex`, cleared to an open main phase of p1's fifth turn.

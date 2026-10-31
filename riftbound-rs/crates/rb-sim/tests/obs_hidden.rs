@@ -510,6 +510,61 @@ fn nothing_hidden_reaches_the_observation() {
     });
 }
 
+/// The private fields random games rarely reach, set by hand on a real deal: a second
+/// card in a Facedown Zone (Bushwhack Trap), Neeko's chosen legends, the ids on
+/// "drawn this turn". And Scuttle Crab's "you can look": then the facedown card shows.
+#[test]
+fn private_fields_games_rarely_reach() {
+    on_big_stack(|| {
+        let table = ObsCards::standard();
+        let pool = Pool::standard();
+        let mut s = Game::deal(pool, pool.proper_deck("yi").unwrap(), pool.proper_deck("vex").unwrap(), 21, [None, None]).unwrap().state;
+        s.pending = None;
+        s.tasks = Vec::new().into();
+        s.turn.player = PlayerId::P1;
+        s.turn.phase = rb_data::Phase::Main;
+        s.turn.number = 5;
+        let bf = s.battlefield_order[0];
+        let deck = s.players["p2"].main_deck.to_vec();
+        let (a, b, c) = (deck[0], deck[1], *deck.iter().find(|id| name_of(&s, id) != name_of(&s, &deck[0])).unwrap());
+        s.battlefields.get_mut(bf.as_str()).unwrap().controller = Some(PlayerId::P2);
+        let entry = |id: Str| -> rb_data::FacedownCard { rb_data::FacedownCard { card_id: id, controller: PlayerId::P2, hidden_on_turn: 3 } };
+        s.facedown.insert(bf, entry(a));
+        let mut extra = rb_data::IndexMap::default();
+        extra.insert(bf, vec![entry(b)]);
+        s.facedown_extra = Some(extra);
+        s.players.get_mut("p2").unwrap().drawn_this_turn = Some(vec![a]);
+        let legends: Vec<Str> = pool.legends().iter().map(|l| l.id).collect();
+        s.players.get_mut("p2").unwrap().chosen_legends = Some(vec![legends[0]]);
+        let memory = ObsMemory::new(table, &s);
+        let (base, _) = observe(&s, PlayerId::P1, &memory);
+        assert_eq!(base.present(rb_sim::obs::T_HIDDEN), s.players["p2"].hand.len() + 2, "both facedown cards are rows");
+
+        let mut swapped = s.clone();
+        swapped.facedown_extra.as_mut().unwrap().get_mut(bf.as_str()).unwrap()[0].card_id = c;
+        assert_same("the second facedown card", &base, &observe(&swapped, PlayerId::P1, &memory).0, "by hand");
+
+        let mut swapped = s.clone();
+        swapped.players.get_mut("p2").unwrap().chosen_legends = Some(vec![legends[1]]);
+        assert_same("Neeko's chosen legends", &base, &observe(&swapped, PlayerId::P1, &memory).0, "by hand");
+
+        let mut swapped = s.clone();
+        swapped.players.get_mut("p2").unwrap().drawn_this_turn = Some(vec![c]);
+        assert_same("what they drew this turn", &base, &observe(&swapped, PlayerId::P1, &memory).0, "by hand");
+
+        // Allowed to look, the seat reads the cards: rows move out of the hidden table.
+        let mut looking = s.clone();
+        let mut modifiers = looking.modifiers.to_vec();
+        let look: rb_data::Modifier = serde_json::from_value(serde_json::json!({"id": "look", "targetId": "p1", "modification": {"op": "seeFacedown", "layer": "ability"}, "duration": "thisTurn"})).unwrap();
+        modifiers.push(look);
+        looking.modifiers = modifiers.into();
+        let (seen, _) = observe(&looking, PlayerId::P1, &memory);
+        assert_eq!(seen.present(rb_sim::obs::T_HIDDEN), s.players["p2"].hand.len());
+        let rows: Vec<i16> = (0..seen.present(rb_sim::obs::T_CARD)).map(|i| seen.cell(rb_sim::obs::T_CARD, i, rb_sim::obs::card::card_idx)).collect();
+        assert!(rows.contains(&table.row_of(&s, &a)) && rows.contains(&table.row_of(&s, &b)), "Scuttle Crab's look shows both");
+    });
+}
+
 /// `eventsFor` in `engine/src/view.ts`: each event that names a card on its way to
 /// a private zone reads the same whichever card it was, except to its player.
 #[test]
@@ -535,7 +590,7 @@ fn private_events_hide_their_card() {
         ]
     };
     for (one, two) in private_kinds(x).iter().zip(private_kinds(y).iter()) {
-        let (a, b) = (rb_sim::obs::memory::record_of(table, &state, one, 1).unwrap(), rb_sim::obs::memory::record_of(table, &state, two, 1).unwrap());
+        let (a, b) = (rb_sim::obs::memory::record_of(table, &state, &state, one, 1).unwrap(), rb_sim::obs::memory::record_of(table, &state, &state, two, 1).unwrap());
         assert_ne!(a.card, b.card, "the rows differ, so what matters is what reads them: {one:?}");
         assert_eq!(a.card_private, 2, "{one:?}");
         assert_eq!(b.card_private, 2, "{two:?}");

@@ -70,6 +70,11 @@ def main():
             assert torch.allclose(alone["policy"][0, :n], full["policy"][g, :n], atol=2e-3, rtol=1e-3), f"game {g}"
             assert torch.allclose(alone["value"][0], full["value"][g], atol=2e-3, rtol=1e-3)
     print("padding changes nothing: a game scores the same alone as in a batch")
+    with torch.no_grad():
+        chunked, chunked_value = net.act(t, chunk=5)
+    assert torch.allclose(chunked[legal], full["policy"][legal], atol=2e-3, rtol=1e-3) and torch.isneginf(chunked[~legal]).all()
+    assert torch.allclose(chunked_value, full["value"], atol=2e-3, rtol=1e-3)
+    print("act: chunks of games of a size give the same scores as one pass")
 
     # The observation's tables that the match layer fills are absent, and filling them changes the answer.
     assert not t["match_mask"].any() and not t["sideboard_mask"].any() and not t["seen_mask"].any()
@@ -80,6 +85,15 @@ def main():
         moved = net(filled, heads="policy_value")
     assert not torch.allclose(moved["value"], full["value"]), "the match token reaches the network"
     print("match, sideboard and seen-before are absent-masked, and read once filled")
+    # Once a match names the opponent's battlefields, the guess is over those alone.
+    columns = schema["tables"]["match"]["columns"]
+    battlefields = net.battlefield_rows.nonzero().squeeze(1)[:3]
+    for c, row in zip(["opp_bf0", "opp_bf1", "opp_bf2"], battlefields):
+        filled["match"][:, 0, columns.index(c)] = row
+    with torch.no_grad():
+        named = net(filled, heads="all")["opp_battlefield"]
+    assert torch.isfinite(named).sum(1).eq(3).all() and torch.isfinite(named[:, battlefields]).all()
+    print("the opponent's battlefield guess narrows to the three a match names")
 
     # The cached card vectors are the card encoder's answer.
     cached = net.cards.table_vectors()

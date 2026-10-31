@@ -7,7 +7,6 @@ import sys
 import tempfile
 
 import numpy as np
-import torch
 
 _loaded = None
 
@@ -39,6 +38,8 @@ def observation_tensors(obs, device, games=None):
     """The arrays of `env.observe()` as tensors on `device`, integer columns as they
     are. A copy, so the environment may overwrite its arrays afterwards. `games`
     (an index array) takes only those games."""
+    import torch  # Here, so that measuring the environment does not load it.
+
     out = {}
     for name, array in obs.items():
         part = array if games is None else array[games]
