@@ -234,3 +234,80 @@ describe("R477.1.a: `detached` names the gear's current controller", () => {
   });
 });
 
+describe("R149.3, R323.6: a cleanup recalls what stands in a base other than its controller's", () => {
+  const BLADE = as(doransBlade, "blade");
+  const SLAY = spellDoing("slay", kill(0));
+  const UNCLIP = spellDoing("unclip", { op: "detach", targetIndex: 0 }, [{ type: "gear" }]);
+  const stolenWearer = (): GameState => {
+    const state = makeState({
+      p1: { hand: ["pos", "slay", "unclip"], runePool: RICH },
+      p2: { runePool: RICH },
+      cards: [POSSESSION, BLADE, SLAY, UNCLIP, unit("wearer", { might: 3 }), unit("guard")],
+      permanents: [
+        { cardId: "wearer", controller: "p2", location: NORTH },
+        { cardId: "guard", controller: "p2", location: NORTH },
+        { cardId: "blade", controller: "p2", location: NORTH, attachedTo: "wearer" },
+      ],
+      battlefields: [["bf-north", "p2"]],
+    });
+    return settle(take(state, { type: "playSpell", playerId: "p1", cardId: "pos", targets: ["wearer"] })).state;
+  };
+
+  it("R107.1.c.1, R718.5.f: while attached, the previous controller's gear rides along and stays", () => {
+    const taken = stolenWearer();
+    expect(controllerOf(taken, "blade")).toBe("p2");
+    expect(taken.permanents.blade?.attachedTo).toBe("wearer");
+    expect(taken.permanents.blade?.location).toEqual(P1_BASE);
+  });
+
+  it("the stolen wearer dies: the gear goes to its controller's base", () => {
+    const done = cast(stolenWearer(), "slay", ["wearer"]);
+    expect(done.state.permanents.blade?.attachedTo).toBeUndefined();
+    expect(done.state.permanents.blade?.location).toEqual(P2_BASE);
+    expect(done.events).toContainEqual({ type: "gearRecalled", playerId: "p2", cardId: "blade" });
+  });
+
+  it("the gear comes off the stolen wearer: it goes home too", () => {
+    const done = cast(stolenWearer(), "unclip", ["blade"]);
+    expect(done.state.permanents.blade?.location).toEqual(P2_BASE);
+    expect(done.events).toContainEqual({ type: "gearRecalled", playerId: "p2", cardId: "blade" });
+  });
+
+  it("R830.1.b.3 spares [Deploy] only at a battlefield: in another's base it is recalled", () => {
+    const state = makeState({
+      p1: { hand: ["noop"], runePool: RICH },
+      cards: [NOOP, unit("planted", { type: "gear", keywords: ["deploy"] }), unit("rooted", { type: "gear", keywords: ["deploy"] })],
+      permanents: [
+        { cardId: "planted", controller: "p2", location: P1_BASE },
+        { cardId: "rooted", controller: "p1", location: NORTH },
+      ],
+      battlefields: ["bf-north"],
+    });
+    const done = cast(state, "noop").state;
+    expect(done.permanents.planted?.location).toEqual(P2_BASE);
+    expect(done.permanents.rooted?.location).toEqual(NORTH);
+  });
+
+  it("R323.6 names every unattached permanent: a unit in the wrong base is recalled as a unit", () => {
+    // No card leaves a unit there today: every take-control effect in the pool
+    // recalls or targets a battlefield, so this board is a fixture.
+    const state = makeState({
+      p1: { hand: ["noop"], runePool: RICH },
+      p3: {},
+      cards: [NOOP, unit("astray")],
+      permanents: [{ cardId: "astray", controller: "p2", location: P3_BASE }],
+    });
+    const done = cast(state, "noop");
+    expect(done.state.permanents.astray?.location).toEqual(P2_BASE);
+    expect(done.events).toContainEqual({ type: "unitRecalled", playerId: "p2", cardId: "astray" });
+  });
+
+  it("a unit attached in a base other than its own stays, and what is home is not touched", () => {
+    const taken = stolenWearer();
+    const done = cast({ ...taken, cards: { ...taken.cards, noop: NOOP }, players: { ...taken.players, p1: { ...seatOf(taken, "p1"), hand: ["noop"] } } }, "noop");
+    expect(done.state.permanents.wearer?.location).toEqual(P1_BASE);
+    expect(done.state.permanents.blade?.location).toEqual(P1_BASE);
+    expect(done.events.some((e) => e.type === "gearRecalled" || e.type === "unitRecalled")).toBe(false);
+  });
+});
+

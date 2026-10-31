@@ -3014,15 +3014,11 @@ built when a card asks for it.
   - *Rell, Magnetic plays nothing if she has left the board* by the time the
     trigger resolves; "If you do, then do this: Attach it to me" would let the
     Equipment be played with nothing to attach to.
-- **Gear left in another player's base is not recalled (R149.3, R323.6).** The
-  cleanup's recall reads only gear at a battlefield, so "or in another player's
-  base" and "Unattached Permanents ... in Bases other than their controller's"
-  are not built, except Akshan's released gear (`releaseUntilLeaves`). Possession
-  on a unit wearing a gear brings the gear along (R107.1.c.1 allows it while
-  attached); when that unit dies, the gear stays in the taker's base under its
-  previous controller. It still does what a gear does for that controller. The
-  recall is a small addition to `runCleanup`, left out because no fix so far
-  needed it.
+- **R323.6's recall of runes is not built.** "Non-Unit Runes located at
+  Battlefields" and "Runes in Bases other than their controller's" have nothing
+  to act on: a rune is kept in its seat's list (`RuneState` has no location or
+  controller) and no effect moves one or gives it away. The permanents half of
+  R323.6 is in `runCleanup`.
 - **A side leaving a Combat Showdown determines no combat result (R467.3,
   R468.3).** R467.3 skips the damage and proceeds to the Resolution Step, whose
   R468.3.a has the player left win. `closeShowdown` instead ends the combat and

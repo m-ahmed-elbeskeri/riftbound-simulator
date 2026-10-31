@@ -704,7 +704,9 @@ describe("Gravity Field ([Deploy], an Applied Cost on moving there, R204.4 (2026
     const swap = spellDoing("swap", { op: "swapLocations", targetIndex: 0, otherIndex: 1 }, [{ type: "unit" }, { type: "unit" }]);
     const paid = settle(start(play(board(TOLL, [swap], ["swap"]), "swap", { targets: ["r1", "own"] }, "p2")));
     expect(paid.state.permanents.r1?.location).toEqual(NORTH);
-    expect(paid.state.permanents.own?.location).toEqual(BASE2);
+    // R323.6 — sent to the base of a player who does not control it, it is
+    // recalled to its own in the cleanup.
+    expect(paid.state.permanents.own?.location).toEqual(BASE);
     expect(energy(paid.state, "p2")).toBe(1);
     const broke = settle(start(play(board(pool(), [swap], ["swap"]), "swap", { targets: ["r1", "own"] }, "p2")));
     expect(broke.state.permanents.r1?.location).toEqual(BASE2);
