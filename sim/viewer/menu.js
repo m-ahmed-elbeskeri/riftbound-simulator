@@ -117,6 +117,11 @@ const MENU = {
           <span class="ico lock">🔒</span>
           <span class="txt"><b>Bring Your Own Deck</b><small>Coming soon</small></span>
         </button>
+        <button class="mode-btn" data-go="builder">
+          <span class="ico sym">◆</span>
+          <span class="txt"><b>Deck Builder</b><small>Build a registration, test it, or have the machine fill it in</small></span>
+          <span class="arr">›</span>
+        </button>
         <div class="mm-links">
           <button class="mm-link" data-go="options">Settings</button>
           ${dev ? '<button class="mm-link dev" data-go="dev">◆ Developer tools</button>' : ""}
@@ -452,6 +457,8 @@ const MENU = {
     document.getElementById("resetrec").onclick = (e) => { e.preventDefault(); store.set("rec", {}); this.options(); };
   },
 
+  builder() { location.href = "/builder"; },
+
   dev() {
     document.body.classList.remove("menu-mode");
     this.root().innerHTML = "";
@@ -474,7 +481,14 @@ function alertBox(msg) {
 })();
 
 window.MENU = MENU;
-// Start on the main menu unless the URL asks for the dev tools (#dev).
-if (location.hash !== "#dev") MENU.show("main");
+// Start on the main menu unless the URL asks for the dev tools: #dev, or one
+// run or one replay in them (#run/<name>, #replay/<name>/<game>, the deck builder's links).
+{
+  const run = location.hash.match(/^#run\/([^/]+)$/);
+  const replay = location.hash.match(/^#replay\/([^/]+)\/(\d+)$/);
+  if (run) { MENU.dev(); openRun(decodeURIComponent(run[1])); }
+  else if (replay) { MENU.dev(); openGame(decodeURIComponent(replay[1]), Number(replay[2])); }
+  else if (location.hash !== "#dev") MENU.show("main");
+}
 
 document.title = "Riftbound Gauntlet";

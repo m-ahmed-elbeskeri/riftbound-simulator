@@ -617,13 +617,66 @@ the bot B8 will train, and it is a baseline, not a finding about the game.
 
 ## Phase C: Deck AI
 
+### C10a and C10b. The deck builder page and its first jobs (2026-10-31)
+
+Built on the TypeScript engine. Open `/builder` in the viewer (`npm run viewer`,
+or `PORT=5288 npm run viewer:fast`), from "Deck Builder" on the main menu or the
+dev tools' tab.
+
+**C10a, the page** (`sim/viewer/builder.html`, `builder.js`, `builder.css`):
+- Choose a Legend, then see its pool (`eligibleMain`, as `npm run cards` reports
+  it) with filters for domain, type, cost, keyword and text.
+- Build the whole registration: champion, 40 cards, 12 runes, 3 battlefields, a
+  sideboard of up to 10, and Neeko's chosen legends when the list holds Neeko.
+- Legality is live and server-side (`sim/viewer/builder-rules.ts`): every edit
+  goes through `validateSpec`, and a card's Main or Side button greys out when
+  `validateSpec` says one more copy breaks a new rule. Between-games exchanges
+  go through `sideboarded()`. The page holds no rule of its own. The curve and
+  the domain, power and rune splits are counted on the server too.
+- Import and export `DeckSpec` JSON. Save to `decks/custom/` only when legal,
+  because the other tools read that folder as real decks; an unfinished deck
+  stays in the browser's storage. Load any deck under `decks/`.
+- "Test it": a background job against the proper decks, `decks/meta` or picked
+  lists, with the greedy or tree search pilot. It shows progress and reports
+  win rate with 95% intervals per opponent and overall, with links to replays.
+  The first 10 games per opponent keep their moves, to bound the file size. Runs
+  are in `runs/builder-*/`, and show on the Runs tab.
+
+**C10b, the jobs** (`sim/viewer/jobs.ts`, one at a time, stoppable, remembered
+across a server restart):
+- "Build for me": `evolve`, seeded from `randomDeck`.
+- "Complete my deck": keeps locked cards (optionally champion, runes and
+  battlefields), seeds from the draft through `completeDeck`, and evolves the rest.
+- "Deck doctor": `coach`. Its first round needs at least 2 games per opponent per
+  change, and a deck has thousands of one-step changes, so the job screens a
+  random sample that fits the budget and says how many it tried.
+- Must-include and must-exclude apply to all three, and impossible ones are
+  refused before the job starts.
+- Each saves a legal deck and its report to `decks/built/`.
+
+`evolve` and `coach` moved into `sim/builder/` as library functions with
+constraints, progress and stopping, and `sim/cli/evolve.ts` and `coach.ts` call
+them, so the command line and the page run the same search. Measured on this PC
+with the greedy pilot on the proper decks: about 2.7 games a second, so a Quick
+build (704 games) took 4.4 minutes.
+
+**Rough, and said so on the page and in each report:** verdicts use today's
+pilots. The sideboard a build returns is the cards that nearly made the deck,
+untested. There are no sideboard packages, guide, or best-of-three numbers yet
+(B8, C4). Not built: pasted text decklists, a collection constraint, a style
+constraint, "Sideboard for me" (C10c).
+
+`validateSpec` gained two checks the page exposed: a main-deck entry must be a
+main-deck card and a battlefield entry a battlefield (hand-edited JSON could name
+anything). A blank champion now reads `championNotInMain` rather than
+`unknownCard:`, so an unfinished deck gets its other errors too.
+
+### The rest of Phase C
+
 Not started. Plan v2.1 (2026-10-30) added C10, the deck builder: a whole
 registration from a Legend (champion, 40 cards, runes, battlefields, 10-card
-sideboard and its guide) with the evidence for each choice, and a page in the
-viewer. Nothing like it exists yet: decks come from `randomDeck`, `evolve`
-and `coach` on the command line. C10a (the page) and C10b (first build,
-complete and doctor jobs on `evolve`/`coach`) do not need the Rust engine and
-can start now; their verdicts stay rough until the network pilot exists.
+sideboard and its guide) with the evidence for each choice. C10c, the full
+builder, needs the Rust engine, the network pilot and C4.
 
 Plan v2.1 also moved the deck builder into training (C7): once the play
 network passes B5's gate, a share of training games use the builder's fresh

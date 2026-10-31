@@ -27,6 +27,11 @@ that trains and runs a game-playing bot on it (`sim/`).
   champion's own rate, one of them better by the margin. Self-play can use
   random decks (`--decks random`); the gate then needs fixed decks, the exam
   in `decks/exam` (`npm run exam-decks`).
+- **Build a deck:** the viewer's `/builder` page (`sim/viewer/builder.html`, plan
+  C10). Legality comes from the server (`sim/viewer/builder-rules.ts`), never the
+  page. Its jobs (`sim/viewer/jobs.ts`) write to `runs/builder-*/` and
+  `decks/built/`. `sim/builder/` holds the searches `npm run evolve` and
+  `npm run coach` run too.
 - **Play against the bot / mirror matches:** follow `sim/playtest/PLAYTEST.md`.
   Start the server with `PORT=5288 npm run viewer:fast`, use the client
   `node sim/playtest/rb.mjs`, and use only the proper decks: `yi`, `vex`,
