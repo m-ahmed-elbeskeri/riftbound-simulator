@@ -3463,6 +3463,8 @@ export function activateAbility(
   }
   // A legend named with no "exhaust your legend" to pay is a malformed action.
   if (exhaustLegend !== undefined && !legendAsked) return rejected("wrongCostChoiceCount");
+  // R355.1 — one answer per cost that names something, and no more.
+  if (costChoices.length > choiceIndex) return rejected("wrongCostChoiceCount");
 
   const parked = park(execute(current, arm.effect, context));
 

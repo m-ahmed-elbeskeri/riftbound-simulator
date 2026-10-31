@@ -3232,6 +3232,10 @@ pub fn activate_ability(
     if exhaust_legend.is_some() && !legend_asked {
         return rejected(&RejectionReason::WrongCostChoiceCount);
     }
+    // R355.1 — one answer per cost that names something, and no more.
+    if cost_choices.len() > choice_index {
+        return rejected(&RejectionReason::WrongCostChoiceCount);
+    }
 
     let parked = park(&execute(&current, &arm.effect, &context));
 

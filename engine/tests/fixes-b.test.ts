@@ -708,3 +708,16 @@ describe("Deflect tax on a trigger that does not finalize (R383.3.b.1, R809.1.c)
     expect(seatOf(done, "p1").runePool.buckets.reduce((sum, b) => sum + b.universalPower, 0)).toBe(1);
   });
 });
+
+describe("activateAbility with more cost answers than choosing costs (R355.1)", () => {
+  it("is refused, as a play is", () => {
+    const gear = unit("gear", { type: "gear", abilities: [{ kind: "activated", timing: "action", costs: [{ kind: "exhaustSelf" }], effect: { op: "draw", count: 1 } }] });
+    const state = makeState({ p1: { mainDeck: ["d1"] }, cards: [gear, unit("d1")], permanents: [{ cardId: "gear" }] });
+    const activate = (extra: Partial<Extract<Action, { type: "activateAbility" }>>) =>
+      applyAction(state, { type: "activateAbility", playerId: "p1", sourceId: "gear", abilityIndex: 0, ...extra });
+    expect(activate({}).ok).toBe(true);
+    const surplus = activate({ costChoices: [["d1"]] });
+    expect(surplus.ok).toBe(false);
+    if (!surplus.ok) expect(surplus.reason).toBe("wrongCostChoiceCount");
+  });
+});
