@@ -1,0 +1,42 @@
+# The warm start at the plan's size, on a rented GPU. **Never run**: a starting point, and the
+# numbers need checking against that machine. From the repository root:
+#   python -m rift.bc_warmstart --config python/rift/configs/bc-cloud.yaml
+# What differs from bc-small.yaml: the default preset (9.7M parameters), more games, larger batches.
+# models/benchmark-v9 has to be on the machine. runs/human/games.jsonl is not in git: without it,
+# drop the expert source (on this pool it gave 254 decisions, plan/STATUS.md B4).
+run_dir: runs/bc/run-cloud
+profile: bc-fast
+profile_inherits: fast
+net:
+  preset: default
+sources:
+  - {name: policy, path: runs/bc/cloud-policy, shards_per_group: 24, keep: 0.167,
+     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 40000, seed: 41, threads: 16, shard_games: 250}}
+  - {name: noisy, path: runs/bc/cloud-noisy, shards_per_group: 6, keep: 0.167, val_every: 6, value_weight: 0.5,
+     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 10000, seed: 42, threads: 16, shard_games: 250, noise: 0.05}}
+  - {name: gumbel, path: runs/bc/cloud-gumbel, shards_per_group: 3, keep: 0.5, val_every: 4,
+     generate: {spec: "gumbel:sims=8@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 4000, seed: 43, threads: 16, shard_games: 25, max_seconds: 7200}}
+  - {name: expert, path: runs/bc/cloud-expert, shards_per_group: 1, val_every: 0, value_weight: 0.0,
+     generate: {expert: models/expert/sources.json}}
+  - {name: refit, path: runs/bc/cloud-refit, shards_per_group: 0, val_every: 0, value_refit: true,
+     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 10000, seed: 44, threads: 16, shard_games: 250}}
+val_every: 12
+val_decisions: 20000
+batch: 1024
+tokens: 200000
+bucket: 32768
+eval_batch: 1024
+eval_tokens: 400000
+torch_threads: 4
+lr: 3.0e-4
+lr_final: 2.0e-5
+max_minutes: 240
+eval_minutes: 15
+checkpoint_minutes: 15
+ram_low_mb: 500
+check:
+  checkpoint: final.pt
+  sets: proper,exam
+  deals: 512
+  modes: greedy,sampled
+  threads: 16

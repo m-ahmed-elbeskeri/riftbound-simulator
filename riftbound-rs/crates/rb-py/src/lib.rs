@@ -23,6 +23,7 @@ use rb_sim::game::{panic_text, EndReason};
 use rb_sim::obs::{ObsCards, ObsMemory};
 use rb_sim::{make_agent, on_big_stack, random_deck, validate_spec, Agent, DeckSpec, Game, Pool, RandomAgent, BIG_STACK, MAX_STEPS};
 
+mod bc;
 mod match_env;
 
 /// Salt for the deck pairing of a dealt game, apart from every salt `sim/` uses.
@@ -687,6 +688,8 @@ fn play_random<'py>(py: Python<'py>, seed: i64, deck_a: &str, deck_b: &str) -> P
 fn rb_py(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<VecEnv>()?;
     m.add_class::<match_env::MatchEnv>()?;
+    m.add_function(wrap_pyfunction!(bc::log_games, m)?)?;
+    m.add_function(wrap_pyfunction!(bc::obs_fingerprint, m)?)?;
     m.add_function(wrap_pyfunction!(obs::obs_schema, m)?)?;
     m.add_function(wrap_pyfunction!(obs::card_table, m)?)?;
     m.add_function(wrap_pyfunction!(proper_deck, m)?)?;
