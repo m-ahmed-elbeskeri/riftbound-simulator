@@ -115,6 +115,8 @@ one the ladder rated, and a B5 gate run against it would be harder than the plan
 To measure against the bot as it was, name a simulation count (about `sims=8`, or measure
 it on the machine that rated it, and drop `ms`). A person should choose which it is.
 
+**Decided (2026-10-31):** B5's gate is the network-only bot, `policy@value=...;policy=...`, which has no time cap. On the ladder (B7), `benchmark-v9` in Rust is `gumbel:sims=8@...`, the bot as it was rated, with no `ms`; a stronger search count is a separate rung with its own name.
+
 ### A7. Speed (started 2026-10-30)
 
 Same 30 recorded games, one core, nothing hashed (`rb-bench`,
