@@ -3,20 +3,21 @@
 //! the same legal-move list at every decision, the same agent draws, the same
 //! actions, the same state hash after each action, the same end.
 //!
-//! A random seat's pick comes from the agent stream and must equal the recorded
-//! pick; a greedy seat (no value model here) takes the recorded pick, and draws
-//! nothing, so the stream stays in step.
+//! Every seat's pick comes from its agent and must equal the recorded pick: a
+//! random seat's from the agent stream, a greedy seat's from `models/value.json`.
 
 mod common;
 
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use common::{check_lm, debug_limit, player, port_data};
 use rb_core::canon;
 use rb_data::{Action, ActionResult, GameState};
 use rb_diff::summary::state_hash;
 use rb_engine::actions::apply_action;
-use rb_sim::{deal, decision_at, on_big_stack, Agent, DeckSpec, Game, Pool, RandomAgent};
+use rb_sim::value::read_model;
+use rb_sim::{deal, decision_at, on_big_stack, Agent, DeckSpec, Game, GreedyAgent, Pool, RandomAgent};
 use serde_json::Value;
 
 #[derive(Default, Debug)]
@@ -54,6 +55,7 @@ fn replay(path: &PathBuf, counts: &mut Counts, step_limit: Option<usize>) -> Res
     let mut decision = decision_at(&state);
     let mut r = Game::agent_rng(seed);
     let mut agent = RandomAgent;
+    let mut greedy = GreedyAgent::new(Arc::new(read_model(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../models/value.json")).unwrap()), 0.0, "greedy");
     if decision.as_ref().map(|d| d.actor) != player(&start["actor"]) {
         return Err(format!("{name}: first actor"));
     }
@@ -74,13 +76,11 @@ fn replay(path: &PathBuf, counts: &mut Counts, step_limit: Option<usize>) -> Res
         }
         let pick = line["pick"].as_u64().unwrap() as usize;
         let seat = usize::from(current.actor != rb_data::PlayerId::P1);
-        if agents[seat] == "random" {
-            let chosen = agent.choose(&state, current.actor, &current.moves, &mut r);
-            if chosen != pick {
-                return Err(format!("{at}: the agent stream picks {chosen}, the trace {pick}"));
-            }
-            counts.agent_picks += 1;
+        let chosen = if agents[seat] == "random" { agent.choose(&state, current.actor, &current.moves, &mut r) } else { greedy.choose(&state, current.actor, &current.moves, &mut r) };
+        if chosen != pick {
+            return Err(format!("{at}: the {} agent picks {chosen}, the trace {pick}", agents[seat]));
         }
+        counts.agent_picks += 1;
         let chosen = current.moves.get(pick).ok_or_else(|| format!("{at}: no move {pick}"))?;
         let want_actions: Vec<Action> = serde_json::from_value(line["actions"].clone()).unwrap();
         if canon(&chosen.actions) != canon(&want_actions) {
