@@ -141,7 +141,7 @@ fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value) -> Result<
         "banishedInsteadOfTrash" => check(expected, &banished_instead_of_trash(st(), &arg(case, 0), &arg::<Vec<String>>(case, 1))),
 
         // draw.ts
-        "burnOut" => check(expected, &burn_out(st(), &arg(case, 0))),
+        "burnOut" => check(expected, &burn_out(st(), &arg(case, 0), false)),
         "drawCards" => check(expected, &draw_cards(st(), &arg(case, 0), arg(case, 1))),
 
         // channel.ts
