@@ -3,7 +3,7 @@
 
 use crate::cost::spend;
 use crate::decisions::NO_TARGET;
-use crate::layers::{abilities_of, controller_of, keywords_of};
+use crate::layers::{has_keyword, abilities_of, controller_of, keywords_of};
 use crate::prelude::*;
 use crate::restrictions::cannot_be_revealed;
 use crate::state::{legends_of, player_key, seat_ref, FACEDOWN_CAPACITY};
@@ -87,7 +87,7 @@ pub fn facedown_capacity(state: &GameState, battlefield_id: &str) -> i64 {
         if controller_of(state, &permanent.card_id) != holder {
             continue;
         }
-        for ability in abilities_of(state, &permanent.card_id) {
+        for ability in abilities_of(state, &permanent.card_id).iter() {
             if let Ability::FacedownCapacity { extra } = ability {
                 capacity += extra;
             }
@@ -104,9 +104,9 @@ pub fn facedown_capacity(state: &GameState, battlefield_id: &str) -> i64 {
 pub fn alternative_hide_cost(state: &GameState, player_id: &PlayerId) -> Option<Cost> {
     // Any legend in their Legend Zone, one Neeko added included (R107.4.d.1, 2026-10-09).
     for legend in legends_of(state, player_id) {
-        for ability in abilities_of(state, &legend) {
+        for ability in abilities_of(state, &legend).iter() {
             if let Ability::HideCost { cost } = ability {
-                return Some(cost);
+                return Some(cost.clone());
             }
         }
     }
@@ -144,7 +144,7 @@ pub fn hide(state: &GameState, player_id: &PlayerId, card_id: &str, battlefield_
         return reject(HideResultLiteral::CardNotFound);
     }
     // R811.1.a — the keyword is the prerequisite for the action (R811.1).
-    if !keywords_of(state, card_id).contains(&Keyword::Hidden) {
+    if !has_keyword(state, card_id, Keyword::Hidden) {
         return reject(HideResultLiteral::NotHidden);
     }
 
@@ -362,8 +362,8 @@ pub(crate) fn trash_facedown(state: &GameState, entry: &FacedownEntry) -> HideOu
     let gone = [entry.card_id.clone()];
     let landed = into_trash(&shown.state, owner, &gone);
     let mut seat = owner.clone();
-    seat.trash = landed.trash;
-    seat.banished = landed.banished;
+    seat.trash = landed.trash.into();
+    seat.banished = landed.banished.into();
 
     let mut next = clear_facedown(&shown.state, &entry.battlefield_id, Some(&entry.card_id));
     let mut players = shown.state.players.clone();

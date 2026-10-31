@@ -11,7 +11,7 @@
 
 use crate::conditions::holds;
 use crate::events::{event_battlefield_id, event_card_id, event_player_id};
-use crate::layers::{abilities_of, characteristics_of, controller_of, is_unit, might_of, tags_of};
+use crate::layers::{chars, abilities_of, characteristics_of, controller_of, is_unit, might_of, tags_of};
 use crate::prelude::*;
 use crate::state::{is_seated, legend_seat, legends_in, parse_player, player_key, same_location};
 
@@ -182,7 +182,7 @@ pub(crate) fn matches(state: &GameState, condition: &TriggerCondition, event: &G
             // while it is on the board, as printed if it has already left (R711).
             if let Some(keyword) = with_keyword {
                 let keywords: Vec<Keyword> = if state.permanents.contains_key(card_id) {
-                    characteristics_of(state, card_id, None).keywords
+                    chars(state, card_id).keywords.clone()
                 } else {
                     card.map(|card| card.keywords.clone()).unwrap_or_default()
                 };
@@ -817,8 +817,8 @@ pub(crate) fn hold_echoes(state: &GameState, player: &PlayerId, battlefield_id: 
         if controller_of(state, &permanent.card_id) != *player {
             continue;
         }
-        for ability in abilities_of(state, &permanent.card_id) {
-            if matches!(ability, Ability::TriggerEcho { on } if on == wanted) {
+        for ability in abilities_of(state, &permanent.card_id).iter() {
+            if matches!(ability, Ability::TriggerEcho { on } if *on == wanted) {
                 echoes += 1;
             }
         }

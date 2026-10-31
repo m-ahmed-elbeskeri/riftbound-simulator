@@ -17,7 +17,7 @@ use crate::cost::{add_energy as credit_energy, add_power as credit_power, add_un
 use crate::decisions::{legal_targets, location_named_by};
 use crate::draw::{burn_out, draw_cards};
 use crate::enter::{enter_board, take_next_unit_riders};
-use crate::layers::{
+use crate::layers::{chars, 
     abilities_of, characteristics_of, controller_of, copy_root_of, is_unit, might_of, movement_restricted, next_unit_keywords, off_hand_grants_from, restricted,
 };
 use crate::leave::forget_objects;
@@ -212,7 +212,7 @@ pub fn op_deal_damage(state: &GameState, effect: &Effect, context: &EffectContex
     // was mistargeted, so this linked instruction is ignored (R359.3.e.14.a).
     if let Some(of) = energy_cost_of {
         let Some(cost_id) = target_at(context, of.target_index).filter(|id| state.permanents.contains_key(*id)) else { return unchanged(state) };
-        let energy = characteristics_of(state, cost_id, None).cost.energy;
+        let energy = chars(state, cost_id).cost.energy;
         let mut rest = effect.clone();
         if let Effect::DealDamage { amount, energy_cost_of, .. } = &mut rest {
             *amount = energy;
@@ -256,7 +256,7 @@ pub fn op_deal_damage(state: &GameState, effect: &Effect, context: &EffectContex
     // Ntofo Strikes — "equal to its [Shield]": a chosen unit's, read now.
     if let Some(of) = shield_of {
         let Some(read) = target_at(context, of.target_index).filter(|id| state.permanents.contains_key(*id)) else { return unchanged(state) };
-        let shield = characteristics_of(state, read, None).shield;
+        let shield = chars(state, read).shield;
         let mut rest = effect.clone();
         if let Effect::DealDamage { amount, shield_of, .. } = &mut rest {
             *amount = shield;
@@ -268,9 +268,9 @@ pub fn op_deal_damage(state: &GameState, effect: &Effect, context: &EffectContex
         return unchanged(state);
     }
     let amount = if assault_of_source.is_some() {
-        characteristics_of(state, &context.source_id, None).assault
+        chars(state, &context.source_id).assault
     } else if shield_of_source.is_some() {
-        characteristics_of(state, &context.source_id, None).shield
+        chars(state, &context.source_id).shield
     } else {
         match from {
             None => *amount,
@@ -485,7 +485,7 @@ pub fn op_set_base_might(state: &GameState, effect: &Effect, context: &EffectCon
         let Some(card_id) = target_at(context, *of).filter(|id| state.cards.contains_key(*id)) else { return unchanged(state) };
         // R711 — printed, wherever the card now is; through the layers only
         // while it is a permanent (a copy costs what it copies).
-        amount = Some(if state.permanents.contains_key(card_id) { characteristics_of(state, card_id, None).cost.energy } else { state.cards[card_id].cost.energy });
+        amount = Some(if state.permanents.contains_key(card_id) { chars(state, card_id).cost.energy } else { state.cards[card_id].cost.energy });
     }
     let Some(amount) = amount else { return unchanged(state) };
     let mut next = state.clone();
@@ -608,7 +608,7 @@ pub fn op_branch_on_card_type(state: &GameState, effect: &Effect, context: &Effe
                 state,
                 Vec::new(),
                 context.controller,
-                DecisionPrompt::ChooseFromRevealed { legal: player.hand.clone(), keep: 1, may_fund: None },
+                DecisionPrompt::ChooseFromRevealed { legal: player.hand.to_vec(), keep: 1, may_fund: None },
                 resume,
                 context.clone(),
             );
@@ -622,8 +622,8 @@ pub fn op_branch_on_card_type(state: &GameState, effect: &Effect, context: &Effe
         let moved = into_trash(state, player, found_ids);
         let mut seat = player.clone();
         seat.hand.retain(|id| *id != found);
-        seat.trash = moved.trash;
-        seat.banished = moved.banished;
+        seat.trash = moved.trash.into();
+        seat.banished = moved.banished.into();
         current.players.insert(player_key(&context.controller).into(), seat);
         events.push(GameEvent::CardDiscarded { player_id: context.controller, card_id: found.clone() });
         events.extend(banished_instead_of_trash(state, &context.controller, found_ids));
@@ -675,7 +675,7 @@ pub fn op_modify_might_each(state: &GameState, effect: &Effect, context: &Effect
             if at.as_ref().is_some_and(|at| !same_location(at, &permanent.location)) {
                 return false;
             }
-            if tag.as_ref().is_some_and(|tag| !characteristics_of(state, &permanent.card_id, None).tags.contains(tag)) {
+            if tag.as_ref().is_some_and(|tag| !chars(state, &permanent.card_id).tags.contains(tag)) {
                 return false;
             }
             if exclude_source.is_some() && permanent.card_id == context.source_id {
@@ -822,7 +822,7 @@ pub fn op_grant_keyword_for(state: &GameState, effect: &Effect, context: &Effect
     // K'Sante, Dauntless — "double the [Shield]": the value it has now,
     // granted once more (R814.2). Twice nothing is nothing.
     if double.is_some() {
-        let now = characteristics_of(state, target_id, None);
+        let now = chars(state, target_id);
         let has = match keyword {
             Keyword::Assault => now.assault,
             Keyword::Shield => now.shield,
@@ -1412,10 +1412,10 @@ pub fn op_banish_zones(state: &GameState, effect: &Effect, context: &EffectConte
         return unchanged(state);
     }
     if zones.contains(&EffectBanishZonesZones::Hand) {
-        seat.hand = Vec::new();
+        seat.hand = Vec::new().into();
     }
     if zones.contains(&EffectBanishZonesZones::Trash) {
-        seat.trash = Vec::new();
+        seat.trash = Vec::new().into();
     }
     seat.banished.extend(moved.iter().cloned());
     let events = moved.into_iter().map(|card_id| GameEvent::Banished { player_id: context.controller, card_id }).collect();
@@ -1782,7 +1782,7 @@ pub fn op_become_unit_gear(state: &GameState, effect: &Effect, context: &EffectC
         return done(current, Vec::new());
     }
     // "Might equal to its Energy cost": the cost it has now (R477.1).
-    let might = characteristics_of(&current, gear_id, None).cost.energy;
+    let might = chars(&current, gear_id).cost.energy;
     let mut events: Vec<GameEvent> = Vec::new();
     let mut placed = current.permanents.get(gear_id).unwrap_or(gear).clone();
     // R143.5.b — it detaches as it becomes a unit, staying where it is.
@@ -2090,8 +2090,8 @@ pub fn op_banish_from_opponent_hand(state: &GameState, effect: &Effect, context:
         state,
         shown,
         context.controller,
-        DecisionPrompt::ChooseFromRevealed { legal: hand.clone(), keep: 1, may_fund: None },
-        Effect::BanishPickedUntilHold { player: opponent, from: hand.clone() },
+        DecisionPrompt::ChooseFromRevealed { legal: hand.to_vec(), keep: 1, may_fund: None },
+        Effect::BanishPickedUntilHold { player: opponent, from: hand.to_vec() },
         context.clone(),
     )
 }

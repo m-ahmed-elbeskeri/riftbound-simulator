@@ -649,7 +649,7 @@ pub fn op_banish_revealed_to_play(state: &GameState, effect: &Effect, context: &
         })
         .collect();
     let mut seat = player.clone();
-    seat.main_deck = main_deck;
+    seat.main_deck = main_deck.into();
     if draw_rest {
         seat.hand.extend(others.iter().cloned());
     }
@@ -791,7 +791,7 @@ pub fn op_reveal_top_draw_if(state: &GameState, effect: &Effect, context: &Effec
     events.extend(lifted.events.iter().cloned());
     let mut seat = player.clone();
     if has_type(state, &top, *card_type) && mighty_enough {
-        seat.main_deck = rest;
+        seat.main_deck = rest.into();
         seat.hand.push(top.clone());
         let mut next = state.clone();
         set_seat(&mut next, &context.controller, seat);
@@ -799,7 +799,7 @@ pub fn op_reveal_top_draw_if(state: &GameState, effect: &Effect, context: &Effec
         return EffectOutcome { state: next, events, pause: None };
     }
     if let Some(otherwise) = otherwise {
-        seat.main_deck = rest;
+        seat.main_deck = rest.into();
         seat.trash.push(top.clone());
         let mut trashed = state.clone();
         set_seat(&mut trashed, &context.controller, seat);
@@ -810,7 +810,7 @@ pub fn op_reveal_top_draw_if(state: &GameState, effect: &Effect, context: &Effec
         return EffectOutcome { state: then.state, events, pause: None };
     }
     // R416.1 — recycled to the bottom.
-    seat.main_deck = rest;
+    seat.main_deck = rest.into();
     seat.main_deck.push(top.clone());
     let mut next = state.clone();
     set_seat(&mut next, &context.controller, seat);
@@ -856,7 +856,7 @@ pub fn op_reveal_top_against_guess(state: &GameState, effect: &Effect, context: 
     let mut events = vec![GameEvent::CardRevealed { player_id: context.controller, card_id: top.clone() }];
     events.extend(lifted.events.iter().cloned());
     let mut seat = player.clone();
-    seat.main_deck = rest;
+    seat.main_deck = rest.into();
     // "If it has that type": the card's printed type (R711, it is in a Main Deck).
     if has_type(&lifted.state, &top, *guess) {
         // R416.1 — recycled to the bottom of the Main Deck.
@@ -1623,8 +1623,8 @@ pub fn op_keep_chosen_recycle_rest(state: &GameState, effect: &Effect, context: 
 /// again among the gear.
 fn keep_pool_of(state: &GameState, seat: &PlayerState, player: &PlayerId, kept: &[Str], kind: EffectKeepChosenNextKinds) -> Vec<Str> {
     match kind {
-        EffectKeepChosenNextKinds::Rune => seat.runes.clone(),
-        EffectKeepChosenNextKinds::Hand => seat.hand.clone(),
+        EffectKeepChosenNextKinds::Rune => seat.runes.to_vec(),
+        EffectKeepChosenNextKinds::Hand => seat.hand.to_vec(),
         EffectKeepChosenNextKinds::Unit => state
             .permanents
             .values()
@@ -2177,8 +2177,8 @@ pub fn op_discard_from_opponent_hand(state: &GameState, effect: &Effect, context
         // R422.1.a's chooser is the discarding player unless the card says
         // otherwise; this one says "Choose a card from it".
         context.controller,
-        pick_one(hand.clone()),
-        Effect::TakeDiscarded { player: opponent, from: hand.clone() },
+        pick_one(hand.to_vec()),
+        Effect::TakeDiscarded { player: opponent, from: hand.to_vec() },
         context.clone(),
     )
 }
@@ -2367,7 +2367,7 @@ pub fn op_recycle_rune(state: &GameState, effect: &Effect, context: &EffectConte
             next.runes.shift_remove(id);
         }
         let mut next_seat = seat.clone();
-        next_seat.runes = Vec::new();
+        next_seat.runes = Vec::new().into();
         next_seat.rune_deck.extend(placed.iter().cloned());
         set_seat(&mut next, &context.controller, next_seat);
         let events = placed.iter().map(|card_id| GameEvent::RuneRecycled { player_id: context.controller, card_id: card_id.clone() }).collect();
@@ -2388,7 +2388,7 @@ pub fn op_recycle_rune(state: &GameState, effect: &Effect, context: &EffectConte
             state,
             Vec::new(),
             context.controller,
-            pick_one(seat.runes.clone()),
+            pick_one(seat.runes.to_vec()),
             Effect::RecycleRune { chosen: Some(True), all: None, order: None },
             context.clone(),
         );

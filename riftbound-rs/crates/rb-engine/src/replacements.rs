@@ -10,7 +10,7 @@ use crate::prelude::*;
 use crate::conditions::holds;
 use crate::cost::spend;
 use crate::decisions::legal_targets;
-use crate::layers::{controller_of, is_unit, keywords_of, might_of, next_unit_keywords, off_hand_grants_from, restricted, tags_of};
+use crate::layers::{has_keyword, controller_of, is_unit, keywords_of, might_of, next_unit_keywords, off_hand_grants_from, restricted, tags_of};
 use crate::pay_now::pay_now;
 use crate::state::{legend_exhausted, legends_in, player_key, same_location};
 
@@ -48,7 +48,7 @@ fn tally_of(state: &GameState, tally: &str) -> i64 {
 pub fn entry_replacements_of(state: &GameState, card_id: &str) -> Vec<EntryReplacement> {
     let mut found: Vec<EntryReplacement> = Vec::new();
 
-    if keywords_of(state, card_id).contains(&Keyword::Accelerate) {
+    if has_keyword(state, card_id, Keyword::Accelerate) {
         found.push(EntryReplacement {
             ready: Some(True),
             enter_at: None,

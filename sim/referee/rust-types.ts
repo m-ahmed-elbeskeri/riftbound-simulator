@@ -238,7 +238,18 @@ function structDef(t: ts.Type, hint: string): RType {
  * and the layer memo is keyed by their identity, as in `layers.ts`. A card is
  * shared on its own too, so adding a token does not copy every card.
  */
-const SHARED_STATE_FIELDS = new Set(["turnOrder", "players", "cards", "permanents", "runes", "battlefields", "battlefieldOrder", "facedown", "playedThisTurn", "triggeredThisTurn", "pendingDiscounts", "revealed", "damageReplacements", "chain", "tasks", "modifiers", "delayed"]);
+const SHARED_STATE_FIELDS = new Set(["turnOrder", "players", "cards", "permanents", "runes", "battlefields", "battlefieldOrder", "facedown", "playedThisTurn", "triggeredThisTurn", "pendingDiscounts", "revealed", "damageReplacements", "chain", "tasks", "modifiers", "delayed", "mightSeen", "reductionsSeen"]);
+
+/**
+ * The same for parts of other values: a seat's long zones, which an action
+ * changes one at a time; a card's abilities, which the layers hand out on every
+ * read of its characteristics.
+ */
+const SHARED_FIELDS: Record<string, Set<string>> = {
+  PlayerState: new Set(["mainDeck", "hand", "trash", "banished", "runeDeck", "runes"]),
+  CardInstance: new Set(["abilities"]),
+  Characteristics: new Set(["abilities"]),
+};
 
 function shareStateFields(): void {
   const state = defs.get("GameState");
@@ -247,6 +258,13 @@ function shareStateFields(): void {
     if (!SHARED_STATE_FIELDS.has(field.json)) continue;
     const inner: RType = field.json === "cards" && field.type.k === "map" ? { k: "map", of: { k: "shared", of: field.type.of } } : field.type;
     field.type = { k: "shared", of: inner };
+  }
+  for (const [name, fields] of Object.entries(SHARED_FIELDS)) {
+    const def = defs.get(name);
+    if (def === undefined || def.kind !== "struct") throw new Error(`no ${name} to share`);
+    for (const field of def.fields) {
+      if (fields.has(field.json)) field.type = { k: "shared", of: field.type };
+    }
   }
 }
 

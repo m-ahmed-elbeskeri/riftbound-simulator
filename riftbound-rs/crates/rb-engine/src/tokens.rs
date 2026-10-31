@@ -170,7 +170,7 @@ fn bare_card(id: &str, name: &str, r#type: CardType) -> CardInstance {
         legend_choices: None,
         tags: None,
         champion_tags: None,
-        abilities: Vec::new(),
+        abilities: Vec::new().into(),
         text: None,
         keywords: Vec::new(),
         might: None,
@@ -194,7 +194,7 @@ pub fn token_card(kind: &TokenKind, id: &str) -> CardInstance {
     let mut card = bare_card(id, &definition.name, definition.r#type);
     card.keywords = definition.keywords.clone();
     card.tags = Some(definition.tags.clone());
-    card.abilities = definition.abilities.clone();
+    card.abilities = definition.abilities.clone().into();
     card.is_token = Some(True);
     card.might = definition.might;
     card
@@ -209,7 +209,7 @@ pub fn token_card(kind: &TokenKind, id: &str) -> CardInstance {
 pub fn baron_pit_card(id: &str) -> CardInstance {
     let mut card = bare_card(id, "Baron Pit", CardType::Battlefield);
     card.tags = Some(Vec::new());
-    card.abilities = abilities(json!([{ "kind": "movePermission", "permission": "hereFromAnywhere" }]));
+    card.abilities = abilities(json!([{ "kind": "movePermission", "permission": "hereFromAnywhere" }])).into();
     card.is_token = Some(True);
     card.text = Some("Units can move here from anywhere.".into());
     card
@@ -238,7 +238,7 @@ pub fn brush_card(id: &str) -> CardInstance {
     }));
     let mut card = bare_card(id, "Brush", CardType::Battlefield);
     card.tags = Some(Vec::new());
-    card.abilities = abilities(serde_json::Value::Array(list));
+    card.abilities = abilities(serde_json::Value::Array(list)).into();
     card.is_token = Some(True);
     card.text = Some(
         "Bird, Cat, Dog, Poro, and Ivern units here have +1 [M]. When you score here, you may replace this with the battlefield it replaced."

@@ -11,7 +11,7 @@ use indexmap::IndexSet;
 use crate::prelude::*;
 
 use crate::abilities::execute;
-use crate::layers::{abilities_of, controller_of, deals_combat_damage, expire_modifiers, is_unit, keywords_of, might_of, Seen};
+use crate::layers::{has_keyword, abilities_of, controller_of, deals_combat_damage, expire_modifiers, is_unit, keywords_of, might_of, Seen};
 use crate::leave::forget_objects;
 use crate::replacements::{ambiguous_damage, answer_of, death_replacements_for, replace_damage};
 use crate::scoring::score;
@@ -634,7 +634,7 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[Str]) -> Progress {
             if controller_of(&state, &other.card_id) != player {
                 continue;
             }
-            for ability in abilities_of(&state, &other.card_id) {
+            for ability in abilities_of(&state, &other.card_id).iter() {
                 if matches!(ability, Ability::TriggerEcho { on: AbilityTriggerEchoOn::Deathknell }) {
                     count += 1;
                 }
@@ -652,7 +652,7 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[Str]) -> Progress {
             if controller_of(&state, &other.card_id) != player {
                 continue;
             }
-            for ability in abilities_of(&state, &other.card_id) {
+            for ability in abilities_of(&state, &other.card_id).iter() {
                 if matches!(ability, Ability::TriggerEcho { on: AbilityTriggerEchoOn::DeathknellHere }) {
                     count += 1;
                 }
@@ -682,7 +682,7 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[Str]) -> Progress {
             // R830.1.b.3 (2026-10-09) — one with [Deploy] is not recalled.
             let home = matches!(loose.location, Location::Battlefield { .. })
                 && state.cards.get(&other_id).map(|card| card.r#type) == Some(CardType::Gear)
-                && !keywords_of(&state, &other_id).contains(&Keyword::Deploy);
+                && !has_keyword(&state, &other_id, Keyword::Deploy);
             if home {
                 loose.location = Location::Base { player: loose.controller };
             }
@@ -711,8 +711,8 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[Str]) -> Progress {
             };
             let landed = into_trash(&state, &theirs, std::slice::from_ref(card_id));
             let mut seat = theirs;
-            seat.trash = landed.trash;
-            seat.banished = landed.banished;
+            seat.trash = landed.trash.into();
+            seat.banished = landed.banished.into();
             players.insert(player_key(&owner).into(), seat);
             // Endless Riches — banished instead: a banish (Master of Shadows).
             events.extend(banished_instead_of_trash(&state, &owner, std::slice::from_ref(card_id)));
@@ -754,7 +754,7 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[Str]) -> Progress {
                 _ => None,
             },
             might: might_of(&state, card_id),
-            abilities: abilities_of(&state, card_id),
+            abilities: abilities_of(&state, card_id).to_vec(),
             // Karthus, Eternal — R808.1.d.2 adds a death trigger before its card
             // moves to the trash, so the "additional time" abilities counted are
             // the ones on the pre-death board, a Karthus dying in this kill included.
@@ -816,7 +816,7 @@ pub fn kill_units_unasked(state: &GameState, card_ids: &[Str], answered: Option<
 ///
 /// TypeScript: `engine/src/combat.ts:788` (`paidDeathChoice`).
 pub fn paid_death_choice(state: &GameState, card_id: &str, named: Option<&Seen>) -> Option<PaidDeathChoiceResult> {
-    let empty = Seen::new();
+    let empty = Seen::default();
     let named = named.unwrap_or(&empty);
     if !state.permanents.contains_key(card_id) {
         return None;
@@ -845,7 +845,7 @@ pub fn paid_death_choice(state: &GameState, card_id: &str, named: Option<&Seen>)
 ///
 /// TypeScript: `engine/src/combat.ts:810` (`payersNamed`).
 pub fn payers_named(state: &GameState, chosen: &IndexMap<Str, Str>) -> Seen {
-    let mut named = Seen::new();
+    let mut named = Seen::default();
     for (dying, answer) in chosen {
         if answer == DECLINE {
             continue;

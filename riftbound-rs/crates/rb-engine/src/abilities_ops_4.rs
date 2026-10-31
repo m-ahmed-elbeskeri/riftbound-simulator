@@ -18,7 +18,7 @@ use crate::decisions::{legal_targets, location_named_by, NO_TARGET};
 use crate::draw::draw_cards;
 use crate::enter::enter_board;
 use crate::events::exhausted_together;
-use crate::layers::{characteristics_of, controller_of, copy_root_of, is_unit, might_of};
+use crate::layers::{chars, characteristics_of, controller_of, copy_root_of, is_unit, might_of};
 use crate::pay_now::pay_now;
 use crate::play::{gear_play_locations, valid_play_locations};
 use crate::prelude::*;
@@ -442,7 +442,7 @@ pub fn op_investigate_hand(state: &GameState, effect: &Effect, context: &EffectC
         shown,
         context.controller,
         pick_one(or_none(hand)),
-        Effect::InvestigatePick { player: opponent, from: hand.clone(), xp: *xp },
+        Effect::InvestigatePick { player: opponent, from: hand.to_vec(), xp: *xp },
         context.clone(),
     )
 }
@@ -1051,12 +1051,12 @@ pub fn op_discard_then_deal_cost(state: &GameState, effect: &Effect, context: &E
     if hand.is_empty() {
         return unchanged(state);
     }
-    let rest = Effect::DealDiscardedCost { target_index: *target_index, from: hand.clone() };
+    let rest = Effect::DealDiscardedCost { target_index: *target_index, from: hand.to_vec() };
     if hand.len() == 1 {
-        return execute(state, &rest, &with_answer(context, hand.clone()));
+        return execute(state, &rest, &with_answer(context, hand.to_vec()));
     }
     // R422.1.a — the discarding player chooses.
-    paused(state, Vec::new(), context.controller, pick_one(hand.clone()), rest, context.clone())
+    paused(state, Vec::new(), context.controller, pick_one(hand.to_vec()), rest, context.clone())
 }
 
 /// `case "dealDiscardedCost"`: TypeScript `engine/src/abilities.ts:10498-10510`.
@@ -1350,7 +1350,7 @@ pub fn op_reveal_until_unit_play(state: &GameState, _effect: &Effect, context: &
     let seat = seat_ref(state, &c);
     let at = seat.main_deck.iter().position(|id| has_type(state, id, CardType::Unit));
     let revealed: Vec<Str> = match at {
-        None => seat.main_deck.clone(),
+        None => seat.main_deck.to_vec(),
         Some(at) => seat.main_deck[..=at].to_vec(),
     };
     if revealed.is_empty() {
@@ -1803,7 +1803,7 @@ pub fn op_recycle_from_trash(state: &GameState, effect: &Effect, context: &Effec
     if trash.len() as i64 <= *count {
         return recycle_out_of_trash(state, &context.controller, trash);
     }
-    paused(state, Vec::new(), context.controller, pick_one(trash.clone()), Effect::TakeTrashRecycled { count: *count }, context.clone())
+    paused(state, Vec::new(), context.controller, pick_one(trash.to_vec()), Effect::TakeTrashRecycled { count: *count }, context.clone())
 }
 
 /// `case "takeTrashRecycled"`: TypeScript `engine/src/abilities.ts:11143-11152`.
@@ -1888,7 +1888,7 @@ pub fn op_promise_chosen(state: &GameState, effect: &Effect, context: &EffectCon
     events.extend(rest.iter().map(|card_id| GameEvent::CardRecycled { player_id: *player, card_id: card_id.clone() }));
     let mut next = state.clone();
     let mut new_seat = seat.clone();
-    new_seat.main_deck = main_deck;
+    new_seat.main_deck = main_deck.into();
     if let Some(picked) = picked {
         new_seat.banished.push(picked.clone());
     }
@@ -2442,7 +2442,7 @@ pub fn op_lend_keywords_and_might(state: &GameState, effect: &Effect, context: &
     if !state.permanents.contains_key(target_id) || !state.permanents.contains_key(&context.source_id) {
         return unchanged(state);
     }
-    let mine = characteristics_of(state, &context.source_id, None);
+    let mine = chars(state, &context.source_id);
     let on_target = with_targets(context, vec![target_id.clone()]);
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
@@ -2498,7 +2498,7 @@ pub fn op_steal_gear(state: &GameState, effect: &Effect, context: &EffectContext
         until_leaves: Some(context.source_id.clone()),
         until_ending_phase_of: None,
     });
-    if !characteristics_of(&moved, gear_id, None).tags.iter().any(|tag| tag == "Equipment") {
+    if !chars(&moved, gear_id).tags.iter().any(|tag| tag == "Equipment") {
         return outcome(moved, events);
     }
     let clean = without_answer(context);
@@ -2525,7 +2525,7 @@ pub fn op_detach_one_from(state: &GameState, effect: &Effect, context: &EffectCo
     let legal: Vec<Str> = state
         .permanents
         .values()
-        .filter(|p| p.attached_to.as_ref() == Some(unit_id) && characteristics_of(state, &p.card_id, None).tags.iter().any(|tag| tag == "Equipment"))
+        .filter(|p| p.attached_to.as_ref() == Some(unit_id) && chars(state, &p.card_id).tags.iter().any(|tag| tag == "Equipment"))
         .map(|p| p.card_id.clone())
         .collect();
     if legal.is_empty() {
@@ -2615,7 +2615,7 @@ pub fn op_grenade_again(state: &GameState, effect: &Effect, context: &EffectCont
     }
     // R809.1.c — the replay chooses its unit, so a Deflecting unit an
     // opponent of the replaying player controls adds its [A] to the price.
-    let deflect = if controller_of(state, picked) == *player { 0 } else { characteristics_of(state, picked, None).deflect };
+    let deflect = if controller_of(state, picked) == *player { 0 } else { chars(state, picked).deflect };
     let price = Cost { energy: 0, power: IndexMap::default(), any_power: 1 + deflect };
     let Some(remaining) = spend(&seat.rune_pool, &price, &spell_purpose(state)) else { return unchanged(state) };
     let mut paid = state.clone();
@@ -2676,7 +2676,7 @@ pub fn op_put_from_hand_on_deck(state: &GameState, _effect: &Effect, context: &E
     if hand.is_empty() {
         return unchanged(state);
     }
-    paused(state, Vec::new(), context.controller, pick_one(hand.clone()), Effect::PutChosenOnDeck { legal: hand.clone() }, context.clone())
+    paused(state, Vec::new(), context.controller, pick_one(hand.to_vec()), Effect::PutChosenOnDeck { legal: hand.to_vec() }, context.clone())
 }
 
 /// `case "putChosenOnDeck"`: TypeScript `engine/src/abilities.ts:11868-11883`.

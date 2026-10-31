@@ -32,11 +32,11 @@ pub fn into_trash(state: &GameState, player: &PlayerState, card_ids: &[Str]) -> 
     if !card_ids.is_empty() && banishes_instead_of_trash(state, &player.id) {
         let mut banished = player.banished.clone();
         banished.extend(card_ids.iter().cloned());
-        return IntoTrashResult { trash: player.trash.clone(), banished };
+        return IntoTrashResult { trash: player.trash.to_vec(), banished: banished.to_vec() };
     }
     let mut trash = player.trash.clone();
     trash.extend(card_ids.iter().cloned());
-    IntoTrashResult { trash, banished: player.banished.clone() }
+    IntoTrashResult { trash: trash.to_vec(), banished: player.banished.to_vec() }
 }
 
 /// The other half of `intoTrash`: the events of the move it replaced. While

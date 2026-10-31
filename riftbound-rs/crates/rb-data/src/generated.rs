@@ -65,7 +65,7 @@ pub struct CardInstance {
     /// names Kennen here.
     #[serde(rename = "championTags", default, skip_serializing_if = "Option::is_none")]
     pub champion_tags: Option<Vec<Str>>,
-    pub abilities: Vec<Ability>,
+    pub abilities: Shared<Vec<Ability>>,
     /// The card's printed rules text, verbatim. The engine never reads it — the
     /// `abilities` above are what it runs — but a player needs to see what a card
     /// claims to do, and having both here means an authoring slip shows up as a
@@ -8357,13 +8357,13 @@ pub struct GameState {
     /// comparing, whatever changed the number. Kept by `observeMight`
     /// (mighty.ts); absent until a state is first looked at.
     #[serde(rename = "mightSeen", default, skip_serializing_if = "Option::is_none")]
-    pub might_seen: Option<IndexMap<Str, i64>>,
+    pub might_seen: Option<Shared<IndexMap<Str, i64>>>,
     /// Ahri, Confident — what each player's static passives were last seen
     /// taking off each unit's Might, so that one *beginning* to (a unit stunned
     /// beside Leona, Zealot) is found by comparing. Kept by `observeMight`
     /// beside `mightSeen`; absent while no passive is reducing anything.
     #[serde(rename = "reductionsSeen", default, skip_serializing_if = "Option::is_none")]
-    pub reductions_seen: Option<IndexMap<Str, IndexMap<Str, i64>>>,
+    pub reductions_seen: Option<Shared<IndexMap<Str, IndexMap<Str, i64>>>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -8401,16 +8401,16 @@ pub struct PlayerState {
     pub id: PlayerId,
     /// Index 0 is the top of the deck (the next card drawn).
     #[serde(rename = "mainDeck")]
-    pub main_deck: Vec<Str>,
-    pub hand: Vec<Str>,
-    pub trash: Vec<Str>,
+    pub main_deck: Shared<Vec<Str>>,
+    pub hand: Shared<Vec<Str>>,
+    pub trash: Shared<Vec<Str>>,
     /// R108.6 — removed from play in a harder-to-recover way than the trash.
-    pub banished: Vec<Str>,
+    pub banished: Shared<Vec<Str>>,
     /// Index 0 is the top of the rune deck (the next rune channeled).
     #[serde(rename = "runeDeck")]
-    pub rune_deck: Vec<Str>,
+    pub rune_deck: Shared<Vec<Str>>,
     /// Runes on the board, in the order they were channeled (oldest first).
-    pub runes: Vec<Str>,
+    pub runes: Shared<Vec<Str>>,
     #[serde(rename = "runePool")]
     pub rune_pool: RunePool,
     pub points: i64,
@@ -10705,7 +10705,7 @@ pub struct Characteristics {
     /// Mech is a Mech, and anything watching for the tag sees it.
     pub tags: Vec<Str>,
     /// "Rules Text" in R477.1.b.1.a's list.
-    pub abilities: Vec<Ability>,
+    pub abilities: Shared<Vec<Ability>>,
     /// Vilemaw — "Enemy units here with less Might than me don't deal combat
     /// damage." The same shape as R423.1.b's Stunned: the unit contributes
     /// nothing to the summed Might, but keeps its own Might against lethal.

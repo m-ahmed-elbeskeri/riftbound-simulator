@@ -9,7 +9,7 @@ use indexmap::IndexSet;
 
 use crate::chain::chain_item_card_id;
 use crate::cost::{domain_key, parse_player, player_key};
-use crate::layers::{characteristics_of, controller_of, is_unit, might_of, tags_of, targeting_restricted};
+use crate::layers::{chars, characteristics_of, controller_of, is_unit, might_of, tags_of, targeting_restricted};
 use crate::prelude::*;
 use crate::state::{legend_empowered, legend_exhausted, legends_of, opponents_of, same_location, seat_of, turn_order_from};
 
@@ -604,12 +604,12 @@ pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &
             }
             // "…without [Temporary]" — asked of the current keywords, not printed.
             if let Some(without) = filter.without_keyword {
-                if characteristics_of(state, card_id, None).keywords.contains(&without) {
+                if chars(state, card_id).keywords.contains(&without) {
                     return false;
                 }
             }
             if let Some(with) = filter.with_keyword {
-                if !characteristics_of(state, card_id, None).keywords.contains(&with) {
+                if !chars(state, card_id).keywords.contains(&with) {
                     return false;
                 }
             }

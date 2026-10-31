@@ -155,7 +155,7 @@ pub(crate) fn run_task(state: &GameState, task: &Task) -> TaskOutcome {
                 return done(state.clone(), Vec::new());
             }
 
-            suspended(state, Task::Mulligan { player: *player }, PendingDecision { player: *player, prompt: DecisionPrompt::Mulligan { max, legal: hand.clone() } })
+            suspended(state, Task::Mulligan { player: *player }, PendingDecision { player: *player, prompt: DecisionPrompt::Mulligan { max, legal: hand.to_vec() } })
         }
 
         Task::ResumeEffect { effect, context, decision, answer } => {
@@ -678,13 +678,12 @@ pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progre
     // up (what the action itself did, before any cleanup removes the unit),
     // once after each task, and once as the queue is put down.
     fn look(current: &mut GameState, events: &mut Vec<GameEvent>, unscanned: &mut Vec<GameEvent>) {
-        let observed = observe_might(current);
-        *current = observed.state;
-        if observed.events.is_empty() {
+        let observed = crate::mighty::observe_might_in_place(current);
+        if observed.is_empty() {
             return;
         }
-        events.extend(observed.events.iter().cloned());
-        unscanned.extend(observed.events);
+        events.extend(observed.iter().cloned());
+        unscanned.extend(observed);
     }
     look(&mut current, &mut events, &mut unscanned);
 

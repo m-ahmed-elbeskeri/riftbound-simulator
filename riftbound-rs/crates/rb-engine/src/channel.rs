@@ -51,7 +51,7 @@ pub(crate) fn extra_exhausted_runes(state: &GameState, player_id: &PlayerId) -> 
         if controller_of(state, &permanent.card_id) != *player_id {
             continue;
         }
-        for ability in abilities_of(state, &permanent.card_id) {
+        for ability in abilities_of(state, &permanent.card_id).iter() {
             if is_channel_extra(&ability) {
                 extra += 1;
             }

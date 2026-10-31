@@ -21,7 +21,7 @@ pub(crate) fn burn_out(state: &GameState, player_id: &PlayerId) -> Progress {
     // R431.2.b — the recycle happens whoever ends up with the point.
     let mut seat = player.clone();
     seat.main_deck.extend(player.trash.iter().cloned());
-    seat.trash = Vec::new();
+    seat.trash = Vec::new().into();
     let mut recycled = state.clone();
     recycled.players.insert(player_key(player_id).into(), seat);
     let burned = GameEvent::BurnedOut { player_id: *player_id };

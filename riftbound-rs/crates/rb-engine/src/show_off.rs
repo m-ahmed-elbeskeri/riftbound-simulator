@@ -18,7 +18,7 @@
 //! (mechanic-survey.md).
 #![allow(clippy::too_many_arguments)]
 
-use crate::layers::{characteristics_of, controller_of, is_unit};
+use crate::layers::{chars, characteristics_of, controller_of, is_unit};
 use crate::prelude::*;
 use crate::state::{legends_in, seat_ref};
 
@@ -42,7 +42,7 @@ pub fn show_off_of(state: &GameState, card_id: &str) -> Option<ShowOffAbility> {
 /// TypeScript: `engine/src/show-off.ts:38` (`answers`).
 pub(crate) fn answers(state: &GameState, card_id: &str, r#match: &ShowOffMatch) -> bool {
     let Some(card) = state.cards.get(card_id) else { return false };
-    let now = characteristics_of(state, card_id, None);
+    let now = chars(state, card_id);
     if let Some(wanted) = &r#match.r#type {
         if now.r#type != *wanted {
             // A gear that is also a unit on the board is "a unit" (`isUnit`).
@@ -118,7 +118,7 @@ pub fn show_off_choices(state: &GameState, player_id: &PlayerId, card_id: &str) 
 ///
 /// TypeScript: `engine/src/show-off.ts:93` (`snapshotShownOff`).
 pub fn snapshot_shown_off(state: &GameState, player_id: &PlayerId, shown_id: &str) -> ShownOff {
-    let now = characteristics_of(state, shown_id, None);
+    let now = chars(state, shown_id);
     let from = if seat_ref(state, player_id).hand.iter().any(|id| id == shown_id) { ShownOffFrom::Hand } else { ShownOffFrom::Board };
     let unit = now.r#type == CardType::Unit || (state.permanents.contains_key(shown_id) && is_unit(state, shown_id));
     ShownOff {

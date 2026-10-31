@@ -117,7 +117,7 @@ pub fn score(state: &GameState, player_id: &PlayerId, battlefield_id: &str, meth
         seat.scored_this_turn = scored_this_turn;
         if let Some(drawn_id) = player.main_deck.first().cloned() {
             events.push(GameEvent::CardDrawn { player_id: *player_id, card_id: drawn_id.clone() });
-            seat.main_deck = player.main_deck[1..].to_vec();
+            seat.main_deck = player.main_deck[1..].to_vec().into();
             seat.hand.push(drawn_id);
         }
         state.players.insert(player_key(player_id).into(), seat);

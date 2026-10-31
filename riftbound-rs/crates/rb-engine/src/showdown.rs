@@ -9,7 +9,7 @@ use crate::prelude::*;
 
 use crate::combat::{assign_designations, clear_designations, combat_sides, is_combat_at, kill_lethal_units};
 use crate::hidden::sweep_facedown;
-use crate::layers::{controller_of, expire_modifiers, is_unit, keywords_of};
+use crate::layers::{has_keyword, controller_of, expire_modifiers, is_unit, keywords_of};
 use crate::scoring::{check_for_winner, score};
 use crate::state::{next_in_turn_order, permanents_at, same_location};
 
@@ -404,7 +404,7 @@ pub fn run_cleanup(state: &GameState, chosen: Option<&IndexMap<Str, Str>>) -> Pr
         // from Battlefields in step 5 of a Cleanup" (R459.1: "an un-attached
         // non-Unit Gear **without deploy**"). It stays where it is whoever comes
         // to control the battlefield, or the gear.
-        if keywords_of(&current, card_id).contains(&Keyword::Deploy) {
+        if has_keyword(&current, card_id, Keyword::Deploy) {
             continue;
         }
 

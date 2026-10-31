@@ -123,7 +123,7 @@ pub fn pay_now(state: &GameState, controller: &PlayerId, source_id: &str, cost: 
     let seat_runes: Vec<Str> = seat.runes.iter().filter(|id| !recycled.contains(id)).cloned().collect();
     next.players.insert(
         player_key(controller).to_string().into(),
-        PlayerState { runes: seat_runes, rune_deck, ..seat.clone() },
+        PlayerState { runes: seat_runes.into(), rune_deck, ..seat.clone() },
     );
     let mut events: Vec<GameEvent> = recycled
         .iter()

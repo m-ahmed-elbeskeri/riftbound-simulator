@@ -76,8 +76,8 @@ pub fn leave_chain(state: &GameState, item: &ChainItem, reason: &ChainExit) -> L
             without.banished.retain(|id| id != each);
             let moved = into_trash(&next, &without, std::slice::from_ref(each));
             let mut seat = holder.clone();
-            seat.trash = moved.trash;
-            seat.banished = moved.banished;
+            seat.trash = moved.trash.into();
+            seat.banished = moved.banished.into();
             next.players.insert(player_key(&holder.id).into(), seat);
         }
         let mut banished_with = next.banished_with.clone().unwrap_or_default();
@@ -113,8 +113,8 @@ pub fn leave_chain(state: &GameState, item: &ChainItem, reason: &ChainExit) -> L
     let moved = into_trash(state, &player, std::slice::from_ref(card_id));
     let mut next = state.clone();
     let mut seat = player.clone();
-    seat.trash = moved.trash;
-    seat.banished = moved.banished;
+    seat.trash = moved.trash.into();
+    seat.banished = moved.banished.into();
     next.players.insert(player_key(&owner).into(), seat);
     LeaveChainResult {
         state: next,

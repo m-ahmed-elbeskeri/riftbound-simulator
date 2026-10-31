@@ -25,7 +25,7 @@ use crate::state::{legend_seat, legends_of, same_location, seat_of};
 
 /// TypeScript's `ReadonlySet<CardId>`: the cards the pipeline reads on printed
 /// values (R711) because it is already deriving them further up the stack.
-pub type Seen = IndexSet<Str>;
+pub type Seen = IndexSet<Str, FxBuild>;
 
 // ---------------------------------------------------------------------------
 // Small helpers for the generated types (not in the TypeScript).
@@ -352,26 +352,28 @@ pub(crate) fn prints_passive(card: &CardInstance) -> bool {
     card.abilities.iter().any(|ability| matches!(ability, Ability::Passive { .. }))
 }
 
-/// One board source of passives, with what `passivesFor` needs to know of it
-/// (TypeScript's `PassiveSource`, borrowing instead of copying).
-pub(crate) struct PassiveSourceRef<'a> {
-    pub source: Cow<'a, PermanentState>,
-    pub card: &'a CardInstance,
+/// One board source of passives, with what `passivesFor` needs to know of it.
+pub(crate) struct PassiveSource {
+    pub source: PermanentState,
+    pub card: Shared<CardInstance>,
     pub is_legend: bool,
     pub unheld: bool,
     /// Its rules text could differ from print (`rulesTextCanDiffer`).
     pub rewritten: bool,
 }
 
+/// The board's passive sources, worked out once per set of memo inputs: every
+/// characteristic read walks this list (TypeScript's `PASSIVE_INDEX`).
+///
+/// TypeScript: `engine/src/layers.ts:1007` (`passiveSources`).
+pub(crate) fn passive_sources(state: &GameState) -> std::rc::Rc<Vec<PassiveSource>> {
+    memo_slot(state, |entry| &mut entry.passive, || std::rc::Rc::new(compute_passive_sources(state)))
+}
+
 /// The board's passive sources. A source with no printed passive whose text
 /// nothing has rewritten can't contribute, and most cards are that, so they
 /// are left out here.
-///
-/// Returns borrowed sources rather than the generated `PassiveSource` (see
-/// port/PORT-LOG.md, layers).
-///
-/// TypeScript: `engine/src/layers.ts:1007` (`passiveSources`).
-pub(crate) fn passive_sources(state: &GameState) -> Vec<PassiveSourceRef<'_>> {
+fn compute_passive_sources(state: &GameState) -> Vec<PassiveSource> {
     // R190 — a battlefield is a Game Object with rules text, and Black Flame
     // Altar's "Units here with [Temporary] have [Shield]" is a passive like any
     // other. It is not a permanent, so it is not in `state.permanents`; a
@@ -406,9 +408,9 @@ pub(crate) fn passive_sources(state: &GameState) -> Vec<PassiveSourceRef<'_>> {
             legend_sources.push(stand_in(&legend, *player_id, Location::Base { player: *player_id }));
         }
     }
-    let legends: IndexSet<Str> = legend_sources.iter().map(|source| source.card_id.clone()).collect();
+    let legends: Vec<Str> = legend_sources.iter().map(|source| source.card_id).collect();
 
-    let mut out: Vec<PassiveSourceRef<'_>> = Vec::new();
+    let mut out: Vec<PassiveSource> = Vec::new();
     let all = state
         .permanents
         .values()
@@ -421,13 +423,13 @@ pub(crate) fn passive_sources(state: &GameState) -> Vec<PassiveSourceRef<'_>> {
         if !prints_passive(card) && !rewritten {
             continue;
         }
-        let is_legend = legends.contains(source.card_id.as_str());
+        let is_legend = legends.contains(&source.card_id);
         // R190.6.d — an uncontrolled battlefield has no "you", so its passives
         // that name a side are ignored. `allUnits` is the one scope that names
         // none, which is why Black Flame Altar works on a battlefield nobody
         // holds and an anthem over "your units" would not.
         let unheld = state.battlefields.get(source.card_id.as_str()).is_some_and(|b| b.controller.is_none());
-        out.push(PassiveSourceRef { source, card, is_legend, unheld, rewritten });
+        out.push(PassiveSource { source: source.into_owned(), card: card.clone(), is_legend, unheld, rewritten });
     }
     out
 }
@@ -454,7 +456,8 @@ pub(crate) fn passives_for(state: &GameState, subject: &PermanentState, seen: &S
         }
     }
 
-    for PassiveSourceRef { source, card, is_legend, unheld, rewritten } in passive_sources(state) {
+    for PassiveSource { source, card, is_legend, unheld, rewritten } in passive_sources(state).iter() {
+        let (is_legend, unheld, rewritten) = (*is_legend, *unheld, *rewritten);
         // The subject reads its own text as printed (below), so without a printed
         // passive it adds nothing to itself.
         if source.card_id == subject.card_id && !prints_passive(card) {
@@ -467,11 +470,11 @@ pub(crate) fn passives_for(state: &GameState, subject: &PermanentState, seen: &S
         // made this mutually recursive across the whole board, which is a walk
         // over every ordering of it: fine at four permanents, and it hung the
         // process outright at nine.
-        let abilities: Cow<'_, [Ability]> = if is_legend || source.card_id == subject.card_id || !rewritten {
-            Cow::Borrowed(card.abilities.as_slice())
+        let abilities: Shared<Vec<Ability>> = if is_legend || source.card_id == subject.card_id || !rewritten {
+            card.abilities.clone()
         } else {
             let bounded = one_level(state, seen, &source.card_id);
-            Cow::Owned(characteristics_of(state, &source.card_id, Some(&bounded)).abilities)
+            characteristics_of(state, &source.card_id, Some(&bounded)).abilities
         };
 
         for ability in abilities.iter() {
@@ -484,11 +487,11 @@ pub(crate) fn passives_for(state: &GameState, subject: &PermanentState, seen: &S
             if is_legend && !scope_is_self(scope) && scope_here(scope) == Some(true) {
                 continue;
             }
-            if !in_scope(state, ability, &source, subject, seen) {
+            if !in_scope(state, ability, source, subject, seen) {
                 continue;
             }
             // R190.6.d — an uncontrolled battlefield has no "you" to be reducing.
-            let by = if unheld { None } else { reducer_of(state, modification, &source).by };
+            let by = if unheld { None } else { reducer_of(state, modification, source).by };
             found.push(pending_from(modification, condition, unless, by));
         }
     }
@@ -1226,32 +1229,66 @@ pub fn characteristics_of(state: &GameState, card_id: &str, seen: Option<&Seen>)
     if let Some(seen) = seen.filter(|seen| !seen.is_empty()) {
         return compute_characteristics(state, card_id, seen);
     }
-    (*memoized_characteristics(state, card_id)).clone()
+    (*chars(state, card_id)).clone()
 }
 
 /// `characteristicsOf` with no `seen`, shared rather than copied: most readers
 /// want one field, and copying every ability to read a Might was a large part
 /// of a legal-move list (plan A7).
-fn memoized_characteristics(state: &GameState, card_id: &str) -> std::rc::Rc<Characteristics> {
-    if let Some(found) = MEMO.with(|memo| memo.borrow().iter().find(|entry| entry.matches(state)).and_then(|entry| entry.values.get(card_id).cloned())) {
+pub(crate) fn chars(state: &GameState, card_id: &str) -> std::rc::Rc<Characteristics> {
+    let found = MEMO.with(|memo| {
+        let mut memo = memo.borrow_mut();
+        let at = memo_find(&mut memo, state)?;
+        memo[at].values.get(card_id).cloned()
+    });
+    if let Some(found) = found {
         return found;
     }
-    let computed = std::rc::Rc::new(compute_characteristics(state, card_id, &Seen::new()));
+    let computed = std::rc::Rc::new(compute_characteristics(state, card_id, &Seen::default()));
     MEMO.with(|memo| {
         let mut memo = memo.borrow_mut();
-        let at = match memo.iter().position(|entry| entry.matches(state)) {
-            Some(at) => at,
-            None => {
-                if memo.len() >= MEMO_STATES {
-                    memo.remove(0);
-                }
-                memo.push(MemoEntry::of(state));
-                memo.len() - 1
-            }
-        };
+        let at = memo_entry(&mut memo, state);
         memo[at].values.insert(card_id.into(), computed.clone());
     });
     computed
+}
+
+/// The entry for this state's inputs, moved to the end, where the search starts.
+fn memo_find(memo: &mut [MemoEntry], state: &GameState) -> Option<usize> {
+    let at = memo.iter().rposition(|entry| entry.matches(state))?;
+    let last = memo.len() - 1;
+    memo.swap(at, last);
+    Some(last)
+}
+
+fn memo_entry(memo: &mut Vec<MemoEntry>, state: &GameState) -> usize {
+    if let Some(at) = memo_find(memo, state) {
+        return at;
+    }
+    if memo.len() >= MEMO_STATES {
+        memo.remove(0);
+    }
+    memo.push(MemoEntry::of(state));
+    memo.len() - 1
+}
+
+/// A value derived from this state's memo inputs: read from its slot, or made and kept.
+pub(crate) fn memo_slot<T: Clone>(state: &GameState, slot: fn(&mut MemoEntry) -> &mut Option<T>, make: impl FnOnce() -> T) -> T {
+    let found = MEMO.with(|memo| {
+        let mut memo = memo.borrow_mut();
+        let at = memo_find(&mut memo, state)?;
+        slot(&mut memo[at]).clone()
+    });
+    if let Some(found) = found {
+        return found;
+    }
+    let made = make();
+    MEMO.with(|memo| {
+        let mut memo = memo.borrow_mut();
+        let at = memo_entry(&mut memo, state);
+        *slot(&mut memo[at]) = Some(made.clone());
+    });
+    made
 }
 
 /// How many distinct sets of inputs the memo keeps: `legal_actions` tries every
@@ -1268,7 +1305,7 @@ thread_local! {
 /// cannot be reused while the entry lives. The key is wider than TypeScript's
 /// `INPUTS`: it has every field this code reads, so a hit is always the answer
 /// computing afresh would give, the behaviour checked against the recordings.
-struct MemoEntry {
+pub(crate) struct MemoEntry {
     permanents: Shared<IndexMap<Str, PermanentState>>,
     cards: Shared<IndexMap<Str, Shared<CardInstance>>>,
     modifiers: Shared<Vec<Modifier>>,
@@ -1287,7 +1324,12 @@ struct MemoEntry {
     facedown_extra: Option<IndexMap<Str, Vec<FacedownCard>>>,
     victory_score_bonus: Option<i64>,
     mode: ModeId,
-    values: std::collections::HashMap<Str, std::rc::Rc<Characteristics>>,
+    values: std::collections::HashMap<Str, std::rc::Rc<Characteristics>, FxBuild>,
+    abilities: std::collections::HashMap<Str, Shared<Vec<Ability>>, FxBuild>,
+    passive: Option<std::rc::Rc<Vec<PassiveSource>>>,
+    /// The board sources printing a keyword aura or a timing aura (`costing.rs`).
+    pub(crate) keyword_auras: Option<std::rc::Rc<Vec<BoardAuraSourcesResult>>>,
+    pub(crate) timing_auras: Option<std::rc::Rc<Vec<BoardAuraSourcesResult>>>,
 }
 
 impl MemoEntry {
@@ -1311,7 +1353,11 @@ impl MemoEntry {
             facedown_extra: state.facedown_extra.clone(),
             victory_score_bonus: state.victory_score_bonus,
             mode: state.mode,
-            values: std::collections::HashMap::new(),
+            values: Default::default(),
+            abilities: Default::default(),
+            passive: None,
+            keyword_auras: None,
+            timing_auras: None,
         }
     }
 
@@ -1344,7 +1390,7 @@ struct Copyable {
     cost: Cost,
     domain: Option<Domain>,
     tags: Vec<Str>,
-    abilities: Vec<Ability>,
+    abilities: Shared<Vec<Ability>>,
 }
 
 /// TypeScript: `engine/src/layers.ts:1883` (`computeCharacteristics`).
@@ -1791,15 +1837,17 @@ pub(crate) fn compute_characteristics(state: &GameState, card_id: &str, seen: &S
     } else {
         None
     };
-    let abilities = if subject.attached_to.is_some() {
+    let abilities: Shared<Vec<Ability>> = if subject.attached_to.is_some() {
         // R718.2 — an Attached card's own Rules Text is Inactive while it is
         // attached, so it contributes nothing, granted or otherwise.
-        Vec::new()
+        Shared::new(Vec::new())
+    } else if appended.is_empty() && granted.is_empty() {
+        copyable.abilities.clone()
     } else {
-        let mut all = copyable.abilities.clone();
+        let mut all = copyable.abilities.to_vec();
         all.extend(appended);
         all.extend(granted);
-        all
+        all.into()
     };
 
     Characteristics {
@@ -1821,7 +1869,7 @@ pub(crate) fn compute_characteristics(state: &GameState, card_id: &str, seen: &S
         cost: copyable.cost,
         domain: copyable.domain,
         tags: copyable.tags,
-        abilities,
+        abilities: abilities.into(),
     }
 }
 
@@ -1841,7 +1889,7 @@ pub fn deals_combat_damage(state: &GameState, card_id: &str) -> bool {
 ///
 /// TypeScript: `engine/src/layers.ts:2406` (`mightOf`).
 pub fn might_of(state: &GameState, card_id: &str) -> i64 {
-    memoized_characteristics(state, card_id).might
+    chars(state, card_id).might
 }
 
 /// An `Ability` from its TypeScript literal.
@@ -1937,8 +1985,26 @@ fn vision() -> &'static Ability {
 /// printed where a copy applies, plus the abilities that keywords stand for.
 ///
 /// TypeScript: `engine/src/layers.ts:2485` (`abilitiesOf`).
-pub fn abilities_of(state: &GameState, card_id: &str) -> Vec<Ability> {
-    let now = memoized_characteristics(state, card_id);
+pub fn abilities_of(state: &GameState, card_id: &str) -> Shared<Vec<Ability>> {
+    let found = MEMO.with(|memo| {
+        let mut memo = memo.borrow_mut();
+        let at = memo_find(&mut memo, state)?;
+        memo[at].abilities.get(card_id).cloned()
+    });
+    if let Some(found) = found {
+        return found;
+    }
+    let computed = compute_abilities_of(state, card_id);
+    MEMO.with(|memo| {
+        let mut memo = memo.borrow_mut();
+        let at = memo_entry(&mut memo, state);
+        memo[at].abilities.insert(card_id.into(), computed.clone());
+    });
+    computed
+}
+
+fn compute_abilities_of(state: &GameState, card_id: &str) -> Shared<Vec<Ability>> {
+    let now = chars(state, card_id);
     let mut derived: Vec<Ability> = Vec::new();
 
     // R827.1.c.1 — "[Empower] [Cost]" is short for "[Cost]: Empower this. Play
@@ -2042,9 +2108,9 @@ pub fn abilities_of(state: &GameState, card_id: &str) -> Vec<Ability> {
     if derived.is_empty() {
         return now.abilities.clone();
     }
-    let mut all = now.abilities.clone();
+    let mut all = now.abilities.to_vec();
     all.extend(derived);
-    all
+    all.into()
 }
 
 /// Forge of the Fluft — "While you control this battlefield, friendly legends
@@ -2074,19 +2140,21 @@ pub(crate) fn legend_grants_for(state: &GameState, card_id: &str) -> Vec<Ability
     // (R477.1.b) and an Attached card's Inactive text grants nothing (R718.2).
     // `passiveSources` is the list of everything that prints a passive or has
     // had its text rewritten, so this is no walk over the whole board.
-    for PassiveSourceRef { source: permanent, card: printed, rewritten, .. } in passive_sources(state) {
+    for PassiveSource { source: permanent, card: printed, rewritten, .. } in passive_sources(state).iter() {
         if !state.permanents.contains_key(permanent.card_id.as_str()) {
             continue;
         }
         if controller_of(state, &permanent.card_id) != owner {
             continue;
         }
-        let abilities: Cow<'_, [Ability]> = if rewritten {
-            Cow::Owned(characteristics_of(state, &permanent.card_id, None).abilities)
+        let read_through: Shared<Vec<Ability>>;
+        let abilities: &[Ability] = if *rewritten {
+            read_through = chars(state, &permanent.card_id).abilities.clone();
+            &read_through
         } else if permanent.attached_to.is_some() {
-            Cow::Borrowed(EMPTY_ABILITIES)
+            EMPTY_ABILITIES
         } else {
-            Cow::Borrowed(printed.abilities.as_slice())
+            printed.abilities.as_slice()
         };
         for ability in abilities.iter() {
             let Ability::Passive { modification, .. } = ability else { continue };
@@ -2129,7 +2197,7 @@ pub(crate) fn exhaust_abilities_around(state: &GameState, card_id: &str) -> Vec<
         let theirs: Vec<Ability> = if legends.contains(source_id) {
             card_abilities(state, source_id).to_vec()
         } else {
-            characteristics_of(state, source_id, None).abilities
+            chars(state, source_id).abilities.to_vec()
         };
         out.extend(theirs.into_iter().filter(|ability| {
             matches!(ability, Ability::Activated { costs, .. } if costs.iter().any(|cost| matches!(cost, AbilityCost::ExhaustSelf {})))
@@ -2142,14 +2210,19 @@ pub(crate) fn exhaust_abilities_around(state: &GameState, card_id: &str) -> Vec<
 ///
 /// TypeScript: `engine/src/layers.ts:2656` (`tagsOf`).
 pub fn tags_of(state: &GameState, card_id: &str) -> Vec<Str> {
-    characteristics_of(state, card_id, None).tags
+    chars(state, card_id).tags.clone()
 }
 
 /// A unit's keywords right now, printed plus granted (R477.2).
 ///
 /// TypeScript: `engine/src/layers.ts:2661` (`keywordsOf`).
 pub fn keywords_of(state: &GameState, card_id: &str) -> Vec<Keyword> {
-    memoized_characteristics(state, card_id).keywords.clone()
+    chars(state, card_id).keywords.clone()
+}
+
+/// `keywordsOf(state, cardId).includes(keyword)`, without the copy.
+pub(crate) fn has_keyword(state: &GameState, card_id: &str, keyword: Keyword) -> bool {
+    chars(state, card_id).keywords.contains(&keyword)
 }
 
 /// Purifier — "Your Equipment each give [Assault]": each Equipment attached to a

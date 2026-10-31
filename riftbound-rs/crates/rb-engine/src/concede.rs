@@ -36,7 +36,7 @@ pub(crate) fn token_battlefield(card_id: &str) -> CardInstance {
         // "…a token battlefield with no abilities." R652.2.c is the consequence:
         // any continuous effect it was applying stops, which happens by itself
         // once there is nothing here to apply.
-        abilities: Vec::new(),
+        abilities: Vec::new().into(),
         text: Some("The player who brought this battlefield has left the game.".into()),
         keywords: Vec::new(),
         might: None,
@@ -117,7 +117,7 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
 
     // A rune's owner is the seat whose `runes` list holds it — `RuneState` is
     // the board object, not the ownership record.
-    let their_runes: Vec<Str> = seat_ref(state, gone).runes.clone();
+    let their_runes: Vec<Str> = seat_ref(state, gone).runes.to_vec();
     let mut runes: IndexMap<Str, RuneState> = IndexMap::default();
     for (rune_id, rune) in &state.runes {
         if !their_runes.contains(rune_id) {

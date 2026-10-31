@@ -216,12 +216,12 @@ pub(crate) fn empty_player(id: &PlayerId, deck: &Deck) -> PlayerState {
     PlayerState {
         id: *id,
         // R116 — each player draws 4 before the Mulligan.
-        main_deck: drawable[split..].to_vec(),
-        hand: drawable[..split].to_vec(),
-        trash: Vec::new(),
-        banished: Vec::new(),
-        rune_deck: deck.rune_deck.clone(),
-        runes: Vec::new(),
+        main_deck: drawable[split..].to_vec().into(),
+        hand: drawable[..split].to_vec().into(),
+        trash: Vec::new().into(),
+        banished: Vec::new().into(),
+        rune_deck: deck.rune_deck.clone().into(),
+        runes: Vec::new().into(),
         rune_pool: RunePool { buckets: Vec::new() },
         points: 0,
         scored_this_turn: Vec::new(),

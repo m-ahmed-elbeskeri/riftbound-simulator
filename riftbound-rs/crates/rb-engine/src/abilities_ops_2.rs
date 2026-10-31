@@ -255,7 +255,7 @@ pub fn op_peek_then_reveal(state: &GameState, effect: &Effect, context: &EffectC
     if context.answer.as_ref().and_then(|answer| answer.first()) == Some(top) && seat.main_deck.first() == Some(top) {
         // R416.1 — the looked-at card to the bottom of its deck.
         let mut moved = seat.clone();
-        moved.main_deck = skip(&seat.main_deck, 1).to_vec();
+        moved.main_deck = skip(&seat.main_deck, 1).to_vec().into();
         moved.main_deck.push(top.clone());
         set_seat(&mut current, player, moved);
         events.push(GameEvent::CardRecycled { player_id: *player, card_id: top.clone() });
@@ -964,12 +964,12 @@ pub fn op_recycle_from_hand(state: &GameState, effect: &Effect, context: &Effect
         return nothing(state);
     }
 
-    let rest = Effect::TakeRecycled { from: player.hand.clone() };
+    let rest = Effect::TakeRecycled { from: player.hand.to_vec() };
     // Nothing to ask when the whole hand is going.
     if count >= player.hand.len() as i64 {
-        return execute(state, &rest, &with_answer(context, player.hand.clone()));
+        return execute(state, &rest, &with_answer(context, player.hand.to_vec()));
     }
-    ask(state, context.controller, DecisionPrompt::ChooseFromRevealed { legal: player.hand.clone(), keep: count, may_fund: None }, rest, context.clone())
+    ask(state, context.controller, DecisionPrompt::ChooseFromRevealed { legal: player.hand.to_vec(), keep: count, may_fund: None }, rest, context.clone())
 }
 
 /// `case "takeRecycled"`: TypeScript `engine/src/abilities.ts:6541-6568`.
@@ -1003,7 +1003,7 @@ pub fn op_reveal(state: &GameState, effect: &Effect, context: &EffectContext) ->
     // R424.3.a — "when the zone is instructed to be Revealed without
     // indicating a number, that refers to all cards currently in the zone."
     let shown: Vec<Str> = match count {
-        None => zone.clone(),
+        None => zone.to_vec(),
         Some(count) => js_take(zone, *count),
     };
     if shown.is_empty() {
@@ -1045,14 +1045,14 @@ pub fn op_discard(state: &GameState, effect: &Effect, context: &EffectContext) -
         return nothing(state);
     }
 
-    let rest = Effect::TakeDiscarded { player: chosen, from: hand.clone() };
+    let rest = Effect::TakeDiscarded { player: chosen, from: hand.to_vec() };
     if count >= hand.len() as i64 {
-        return execute(state, &rest, &with_answer(context, hand.clone()));
+        return execute(state, &rest, &with_answer(context, hand.to_vec()));
     }
     // R422.1.a — "the player who is performing the action chooses
     // which cards to send to their Trash, and may use Private
     // Information to do so." Not the effect's controller.
-    ask(state, chosen, DecisionPrompt::ChooseFromRevealed { legal: hand.clone(), keep: count, may_fund: None }, rest, context.clone())
+    ask(state, chosen, DecisionPrompt::ChooseFromRevealed { legal: hand.to_vec(), keep: count, may_fund: None }, rest, context.clone())
 }
 
 /// `case "takeDiscarded"`: TypeScript `engine/src/abilities.ts:6649-6680`.
@@ -1067,8 +1067,8 @@ pub fn op_take_discarded(state: &GameState, effect: &Effect, context: &EffectCon
     let trashed = into_trash(state, seat, &chosen);
     let mut updated = seat.clone();
     updated.hand.retain(|id| !chosen.contains(id));
-    updated.trash = trashed.trash;
-    updated.banished = trashed.banished;
+    updated.trash = trashed.trash.into();
+    updated.banished = trashed.banished.into();
     let mut next = state.clone();
     set_seat(&mut next, player, updated);
     // R422.1.b — "when I am discarded" abilities run *after* the discard,
@@ -1149,7 +1149,7 @@ pub fn op_take_predicted(state: &GameState, effect: &Effect, context: &EffectCon
     deck.extend_from_slice(skip(&player.main_deck, revealed.len()));
     deck.extend_from_slice(recycled);
     let mut seat = player.clone();
-    seat.main_deck = deck;
+    seat.main_deck = deck.into();
     let mut next = state.clone();
     set_seat(&mut next, &context.controller, seat);
     let events: Vec<GameEvent> = recycled.iter().map(|card_id| GameEvent::CardRecycled { player_id: context.controller, card_id: card_id.clone() }).collect();
@@ -1184,7 +1184,7 @@ pub fn op_order_predicted(state: &GameState, effect: &Effect, context: &EffectCo
     let mut seat = seat_ref(state, &context.controller).clone();
     let mut deck = order.to_vec();
     deck.extend_from_slice(skip(&seat.main_deck, order.len()));
-    seat.main_deck = deck;
+    seat.main_deck = deck.into();
     let mut next = state.clone();
     set_seat(&mut next, &context.controller, seat);
     outcome(next, Vec::new())
@@ -1257,7 +1257,7 @@ pub fn op_take_revealed(state: &GameState, effect: &Effect, context: &EffectCont
         let taken: Vec<Str> = chosen.iter().filter(|id| revealed.contains(id)).cloned().collect();
         let rest: Vec<Str> = revealed.iter().filter(|id| !taken.contains(id)).cloned().collect();
         player.hand.extend(taken.iter().cloned());
-        player.main_deck = skip(&player.main_deck, revealed.len()).to_vec();
+        player.main_deck = skip(&player.main_deck, revealed.len()).to_vec().into();
         player.trash.extend(rest.iter().cloned());
         let mut next = state.clone();
         set_seat(&mut next, &context.controller, player);
@@ -1290,7 +1290,7 @@ pub fn op_take_revealed(state: &GameState, effect: &Effect, context: &EffectCont
         player.hand.extend(taken.iter().cloned());
         let mut deck = skip(&player.main_deck, revealed.len()).to_vec();
         deck.extend(rest);
-        player.main_deck = deck;
+        player.main_deck = deck.into();
         let mut next = state.clone();
         set_seat(&mut next, &context.controller, player);
         let events = taken.into_iter().map(|card_id| GameEvent::CardDrawn { player_id: context.controller, card_id }).collect();

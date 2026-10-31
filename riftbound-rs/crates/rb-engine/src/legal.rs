@@ -6,15 +6,16 @@
 
 use crate::prelude::*;
 
-use crate::abilities::mode_of;
-use crate::actions::{adds_resources, apply_action, mode_count_of};
+use crate::abilities::{mode_arm, mode_of};
+use crate::actions::{adds_resources, apply_action_now, mode_count_of};
 use crate::costing::{
-    choice_pool_for, choosing_costs_of, flow_costs_of, legend_spell_cost, non_resource_costs_of, optional_discount_reaches,
+    additional_costs_of, choice_pool_for, choosing_costs_of, flow_costs_of, legend_spell_cost, non_resource_costs_of, optional_discount_reaches,
     pays_any_amount_of_power, repeat_costs_of,
 };
 use crate::decisions::legal_targets;
 use crate::hidden::{alternative_hide_cost, every_facedown, narrow_to_hidden_battlefield};
-use crate::layers::{abilities_of, controller_of, is_unit, might_of};
+use crate::layers::{abilities_of, controller_of, has_keyword, is_unit, might_of};
+use crate::mighty::with_might_seen;
 use crate::show_off::show_off_choices;
 use crate::state::{legend_exhausted, legends_in, player_key, seat_ref};
 use crate::zones::{hidden_battlefield_of, play_zones_for};
@@ -37,9 +38,21 @@ use crate::tasks::MULLIGAN_MAX;
 ///
 /// TypeScript: `engine/src/legal.ts:40` (`legalActions`).
 pub fn legal_actions(state: &GameState, player_id: &PlayerId) -> Vec<Action> {
-    let candidates = candidates(state, player_id);
+    let candidates = offers(state, player_id, true);
+    if candidates.is_empty() {
+        return candidates;
+    }
     let _probing = crate::tasks::Probing::start();
-    candidates.into_iter().filter(|action| matches!(apply_action(state, action), ActionResult::Ok(_))).collect()
+    // What `applyAction` does before and after these never refuses: it notes the
+    // board once for all of them, and lapsing a grant only changes the state.
+    let noted: GameState;
+    let before: &GameState = if state.might_seen.is_some() {
+        state
+    } else {
+        noted = with_might_seen(state);
+        &noted
+    };
+    candidates.into_iter().filter(|action| matches!(apply_action_now(before, action), ActionResult::Ok(_))).collect()
 }
 
 /// Every location a permanent could be asked to go to.
@@ -73,47 +86,6 @@ fn mode_input(ability: &Ability) -> Option<ModeOfAbility> {
         }
         _ => None,
     }
-}
-
-/// `modeOf`'s argument for an activated ability.
-fn activated_mode_input(ability: &ActivatedAbility) -> ModeOfAbility {
-    ModeOfAbility { effect: ability.effect.clone(), targeting: ability.targeting.clone(), modes: ability.modes.clone() }
-}
-
-/// The `Ability::Activated` variant as the generated `ActivatedAbility` struct.
-fn activated_of(ability: &Ability) -> Option<ActivatedAbility> {
-    let Ability::Activated {
-        banish_this,
-        timing,
-        costs,
-        effect,
-        modes,
-        distinct_modes,
-        choose_modes,
-        modes_once_per_turn,
-        targeting,
-        when,
-        uses_per_turn,
-        any_player,
-    } = ability
-    else {
-        return None;
-    };
-    Some(ActivatedAbility {
-        kind: ActivatedAbilityKind::Activated,
-        banish_this: *banish_this,
-        timing: *timing,
-        costs: costs.clone(),
-        effect: (**effect).clone(),
-        modes: modes.clone(),
-        distinct_modes: *distinct_modes,
-        choose_modes: *choose_modes,
-        modes_once_per_turn: *modes_once_per_turn,
-        targeting: targeting.clone(),
-        when: when.clone(),
-        uses_per_turn: *uses_per_turn,
-        any_player: *any_player,
-    })
 }
 
 /// The filters a card's own rules text names, if any (R355.5). Read off the
@@ -391,7 +363,7 @@ pub(crate) fn funding_actions(state: &GameState, player_id: &PlayerId) -> Vec<Ac
         return Vec::new();
     }
     let player = seat_ref(state, player_id);
-    let mut sources: Vec<Str> = player.runes.clone();
+    let mut sources: Vec<Str> = player.runes.to_vec();
     sources.extend(
         state
             .permanents
@@ -423,16 +395,25 @@ pub(crate) fn funding_actions(state: &GameState, player_id: &PlayerId) -> Vec<Ac
 
 /// TypeScript: `engine/src/legal.ts:313` (`candidates`).
 pub fn candidates(state: &GameState, player_id: &PlayerId) -> Vec<Action> {
+    offers(state, player_id, false)
+}
+
+/// `candidates`. With `only_plausible`, for `legalActions`, it leaves out what
+/// `applyAction` refuses on sight whatever else the action says: a spell played
+/// as a unit, a move outside the Main Phase. Each test below repeats the first
+/// checks of the function that would refuse, and everything those checks stand
+/// in front of is skipped too, so what is left keeps its order.
+fn offers(state: &GameState, player_id: &PlayerId, only_plausible: bool) -> Vec<Action> {
     // R320.1 — while a decision is outstanding, answering it is the only move,
     // apart from adding the resources it may be paid with.
     if let Some(pending) = &state.pending {
         if pending.player == *player_id {
-            let mut out = answers_to(state, player_id);
+            let mut out = answers_to(state, player_id, only_plausible);
             out.extend(funding_actions(state, player_id));
             return out;
         }
     }
-    answers_to(state, player_id)
+    answers_to(state, player_id, only_plausible)
 }
 
 /// `{ type: "decide", playerId, targets }`.
@@ -441,7 +422,7 @@ fn decide(player_id: &PlayerId, targets: Vec<Str>) -> Action {
 }
 
 /// TypeScript: `engine/src/legal.ts:322` (`answersTo`).
-pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action> {
+pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId, only_plausible: bool) -> Vec<Action> {
     if let Some(pending) = &state.pending {
         if pending.player != *player_id {
             return Vec::new();
@@ -523,7 +504,7 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
     ];
 
     // R108.3.d — the Chosen Champion is playable from its zone alongside the hand.
-    let mut held: Vec<Str> = player.hand.clone();
+    let mut held: Vec<Str> = player.hand.to_vec();
     if let Some(champion) = &player.champion {
         held.push(champion.clone());
     }
@@ -554,6 +535,10 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
     // second offer — made only to a player whose Legend prints it.
     let alternative = alternative_hide_cost(state, player_id).is_some();
     for card_id in &held {
+        // `hide`: R811.1.a's keyword is its first check of a known card.
+        if only_plausible && state.cards.contains_key(card_id.as_str()) && !has_keyword(state, card_id, Keyword::Hidden) {
+            continue;
+        }
         for battlefield_id in &state.battlefield_order {
             out.push(Action::Hide {
                 player_id: *player_id,
@@ -598,11 +583,21 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
             declines.insert(key, known);
             known
         };
+        // What refuses a whole kind of play on sight: `playSpell` and
+        // `playUnitFromHand` check the card's type first, and each refuses an
+        // optional cost the card does not have (R355.1.a).
+        let card_type = state.cards.get(card_id.as_str()).map(|card| card.r#type);
+        let plausibly_unit = !only_plausible || matches!(card_type, Some(CardType::Unit | CardType::Gear));
+        let plausibly_spell = !only_plausible || card_type == Some(CardType::Spell);
+        let plausibly_optional = !only_plausible || additional_costs_of(state, card_id).iter().any(|extra| extra.optional);
         for pay_optional in [false, true] {
+            if pay_optional && !plausibly_optional {
+                continue;
+            }
             // Jayce, Man of Progress — a granted second way to play it from hand is
             // a second play (`playFrom`); index 0 is the ordinary one.
-            let unit_zones = play_zones_for(state, player_id, card_id);
-            for unit_from in 0..unit_zones.len().max(1) {
+            let unit_zones = if plausibly_unit { play_zones_for(state, player_id, card_id) } else { Vec::new() };
+            for unit_from in 0..if plausibly_unit { unit_zones.len().max(1) } else { 0 } {
                 let unit_zone = unit_zones.get(unit_from);
                 let options = ChoosingCostsOfOptions { zone: unit_zone.cloned(), pay_optional: Some(pay_optional), pay_repeats: None, pay_legend: None };
                 for cost_choices in cost_choice_tuples(state, player_id, card_id, &options) {
@@ -633,6 +628,9 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
                         }
                     }
                 }
+            }
+            if !plausibly_spell {
+                continue;
             }
             // R820.1.c.2 — each [Repeat] cost is paid or not on its own, so every
             // subset of them is a different play at a different price.
@@ -748,20 +746,18 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
         // playable but never offered, and a copied one indexed the wrong ability.
         let abilities = abilities_of(state, source_id);
         for (ability_index, ability) in abilities.iter().enumerate() {
-            let Some(ability) = activated_of(ability) else { continue };
+            let Ability::Activated { costs, effect, modes, targeting, .. } = ability else { continue };
             let ability_index = ability_index as i64;
             // "Choose one —": one offer per arm, each with its own choices.
-            let arms: Vec<i64> = match &ability.modes {
-                Some(modes) => (0..modes.len() as i64).collect(),
-                None => vec![0],
-            };
+            let arms: i64 = modes.as_ref().map_or(1, |modes| modes.len() as i64);
             // R355.1 — an ability's choosing costs are answered as it is activated,
             // the same way a played card's are. Its costs are its own, so the list is
             // `ability.costs` rather than a play's assembled one.
-            let cost_tuples = ability_cost_choice_tuples(state, player_id, source_id, &ability);
-            for &mode in &arms {
-                let filters = mode_of(&activated_mode_input(&ability), Some(mode)).targeting.map(|t| t.filters).unwrap_or_default();
-                let mode_field = if ability.modes.is_some() { Some(mode) } else { None };
+            let cost_tuples = cost_list_choice_tuples(state, player_id, source_id, costs);
+            for mode in 0..arms {
+                let (_, arm_targeting) = mode_arm(effect, targeting.as_ref(), modes.as_deref(), mode);
+                let filters: &[TargetFilter] = arm_targeting.map_or(&[], |t| t.filters.as_slice());
+                let mode_field = if modes.is_some() { Some(mode) } else { None };
                 if filters.is_empty() {
                     for cost_choices in &cost_tuples {
                         out.push(Action::ActivateAbility {
@@ -776,7 +772,7 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
                     }
                     continue;
                 }
-                for chosen in ability_target_tuples(state, player_id, source_id, &ability, mode) {
+                for chosen in filter_target_tuples(state, player_id, source_id, filters) {
                     for cost_choices in &cost_tuples {
                         out.push(Action::ActivateAbility {
                             targets: Some(chosen.clone()),
@@ -793,13 +789,17 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
         }
     }
 
-    for card_id in state.permanents.keys() {
-        for destination in locations(state, player_id) {
-            out.push(Action::StandardMove { player_id: *player_id, card_id: card_id.clone(), destination, also_move: None });
+    // `standardMove`'s first four checks.
+    let moves_refused = only_plausible && (state.turn.player != *player_id || state.turn.phase != Phase::Main || state.showdown.is_some() || !state.chain.is_empty());
+    if !moves_refused {
+        for card_id in state.permanents.keys() {
+            for destination in locations(state, player_id) {
+                out.push(Action::StandardMove { player_id: *player_id, card_id: card_id.clone(), destination, also_move: None });
+            }
         }
     }
 
-    with_legend_choices(state, player_id, &out)
+    with_legend_choices(state, player_id, out)
 }
 
 /// R355.10.g (2026-10-09) — "If a player controls multiple legends, they
@@ -809,15 +809,15 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
 /// asked and the candidates are as they were.
 ///
 /// TypeScript: `engine/src/legal.ts:705` (`withLegendChoices`).
-pub(crate) fn with_legend_choices(state: &GameState, player_id: &PlayerId, actions: &[Action]) -> Vec<Action> {
+pub(crate) fn with_legend_choices(state: &GameState, player_id: &PlayerId, actions: Vec<Action>) -> Vec<Action> {
     let ready: Vec<Str> = legends_in(seat_ref(state, player_id)).into_iter().filter(|id| !legend_exhausted(state, id)).collect();
     if ready.len() < 2 {
-        return actions.to_vec();
+        return actions;
     }
     let mut out: Vec<Action> = Vec::new();
     for action in actions {
-        if !pays_your_legend(state, player_id, action) {
-            out.push(action.clone());
+        if !pays_your_legend(state, player_id, &action) {
+            out.push(action);
             continue;
         }
         for legend in &ready {
@@ -865,8 +865,9 @@ pub(crate) fn pays_your_legend(state: &GameState, player_id: &PlayerId, action: 
             ))
         }
         Action::ActivateAbility { source_id, ability_index, .. } => {
-            match js_at(&abilities_of(state, source_id), *ability_index) {
-                Some(Ability::Activated { costs, .. }) => open(&costs),
+            let abilities = abilities_of(state, source_id);
+            match usize::try_from(*ability_index).ok().and_then(|at| abilities.get(at)) {
+                Some(Ability::Activated { costs, .. }) => open(costs),
                 _ => false,
             }
         }
@@ -956,8 +957,12 @@ fn chosen_cost_of(cost: &AbilityCost) -> Option<TriggerCostPoolCost> {
 ///
 /// TypeScript: `engine/src/legal.ts:789` (`abilityCostChoiceTuples`).
 pub(crate) fn ability_cost_choice_tuples(state: &GameState, player_id: &PlayerId, source_id: &str, ability: &ActivatedAbility) -> Vec<Vec<Vec<Str>>> {
+    cost_list_choice_tuples(state, player_id, source_id, &ability.costs)
+}
+
+fn cost_list_choice_tuples(state: &GameState, player_id: &PlayerId, source_id: &str, costs: &[AbilityCost]) -> Vec<Vec<Vec<Str>>> {
     let mut out: Vec<Vec<Vec<Str>>> = vec![Vec::new()];
-    for cost in &ability.costs {
+    for cost in costs {
         let Some(cost) = chosen_cost_of(cost) else { continue };
         let pool = choice_pool_for(state, player_id, &cost, source_id);
         let answers = cost_answers(&pool, &cost.count);
@@ -972,13 +977,17 @@ pub(crate) fn ability_cost_choice_tuples(state: &GameState, player_id: &PlayerId
 ///
 /// TypeScript: `engine/src/legal.ts:814` (`abilityTargetTuples`).
 pub(crate) fn ability_target_tuples(state: &GameState, player_id: &PlayerId, source_id: &str, ability: &ActivatedAbility, mode: i64) -> Vec<Vec<Str>> {
-    let filters = mode_of(&activated_mode_input(ability), Some(mode)).targeting.map(|t| t.filters).unwrap_or_default();
+    let (_, targeting) = mode_arm(&ability.effect, ability.targeting.as_ref(), ability.modes.as_deref(), mode);
+    filter_target_tuples(state, player_id, source_id, targeting.map_or(&[], |t| t.filters.as_slice()))
+}
+
+fn filter_target_tuples(state: &GameState, player_id: &PlayerId, source_id: &str, filters: &[TargetFilter]) -> Vec<Vec<Str>> {
     if filters.is_empty() {
         return vec![Vec::new()];
     }
 
     let mut tuples: Vec<Vec<Str>> = vec![Vec::new()];
-    for filter in &filters {
+    for filter in filters {
         let mut next: Vec<Vec<Str>> = Vec::new();
         for prefix in &tuples {
             for id in legal_targets(state, player_id, filter, Some(source_id), None, None, None, Some(prefix)) {

@@ -144,6 +144,14 @@ fn js_at<T>(list: &[T], index: i64) -> Option<&T> {
 /// at any of those sites.
 ///
 /// TypeScript: `engine/src/abilities.ts:3144` (`modeOf`).
+/// `modeOf` as borrows: which effect and targeting an arm of an ability uses.
+pub(crate) fn mode_arm<'a>(effect: &'a Effect, targeting: Option<&'a Targeting>, modes: Option<&'a [Mode]>, index: i64) -> (&'a Effect, Option<&'a Targeting>) {
+    match modes.and_then(|modes| usize::try_from(index).ok().and_then(|at| modes.get(at))) {
+        Some(chosen) => (&chosen.effect, chosen.targeting.as_ref()),
+        None => (effect, targeting),
+    }
+}
+
 pub fn mode_of(ability: &ModeOfAbility, index: Option<i64>) -> Mode {
     let index = index.unwrap_or(0);
     if let Some(chosen) = ability.modes.as_deref().and_then(|modes| js_at(modes, index)) {
@@ -213,12 +221,12 @@ pub(crate) fn token_swap_for(state: &GameState, controller: &PlayerId) -> Option
         if controller_of(state, &permanent.card_id) != *controller {
             continue;
         }
-        for ability in abilities_of(state, &permanent.card_id) {
+        for ability in abilities_of(state, &permanent.card_id).iter() {
             let Ability::TokenSwap { token, at_battlefield } = ability else { continue };
             if at_battlefield.is_some() && !matches!(permanent.location, Location::Battlefield { .. }) {
                 continue;
             }
-            return Some(token);
+            return Some(*token);
         }
     }
     None
@@ -523,7 +531,7 @@ pub fn left_board_events(before: &GameState, after: &GameState, already: &[GameE
             player_id: controller_of(before, card_id),
             card_id: card_id.clone(),
             location: permanent.location.clone(),
-            abilities,
+            abilities: abilities.to_vec(),
         });
     }
     out
@@ -1057,7 +1065,7 @@ pub(crate) fn pay_move_tax(state: &GameState, to: &Location, mover: &PlayerId) -
         if controller_of(state, &permanent.card_id) == *mover {
             continue;
         }
-        for ability in abilities_of(state, &permanent.card_id) {
+        for ability in abilities_of(state, &permanent.card_id).iter() {
             let Ability::MoveTax { cost } = ability else { continue };
             let paid = pay_now(&current, mover, &permanent.card_id, &cost)?;
             current = paid.state;
@@ -1283,7 +1291,7 @@ pub(crate) fn harm_replaced(state: &GameState, target_id: &str, context: &Effect
         return None;
     }
     let mut amount = 0;
-    for ability in abilities_of(state, target_id) {
+    for ability in abilities_of(state, target_id).iter() {
         if let Ability::Passive { modification, .. } = &ability {
             if let Modification::HarmBecomesPump { amount: pump, .. } = &**modification {
                 amount += pump;

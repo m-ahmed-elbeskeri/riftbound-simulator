@@ -10,7 +10,7 @@
 
 use crate::prelude::*;
 
-use crate::layers::{controller_of, is_unit, keywords_of};
+use crate::layers::{has_keyword, controller_of, is_unit, keywords_of};
 use crate::state::{permanents_at, player_key, same_location};
 
 /// Last Caress — "The next unit you play this turn, even from face down, can
@@ -59,7 +59,7 @@ pub fn play_permissions_of(state: &GameState, card_id: &str) -> Vec<PlayPermissi
 
     // R822.1.b — the keyword's own permission. R822.2 makes duplicates
     // redundant, which falls out of asking whether the keyword is present.
-    if keywords_of(state, card_id).contains(&Keyword::Ambush) {
+    if has_keyword(state, card_id, Keyword::Ambush) {
         permissions.push(PlayPermission::WhereYouHaveUnits {});
     }
 
@@ -200,7 +200,7 @@ pub fn permission_surcharge(state: &GameState, player_id: &PlayerId, card_id: &s
 pub fn gear_play_locations(state: &GameState, player_id: &PlayerId, card_id: &str, deploy: Option<bool>) -> Vec<Location> {
     let deploy = match deploy {
         Some(deploy) => deploy,
-        None => keywords_of(state, card_id).contains(&Keyword::Deploy),
+        None => has_keyword(state, card_id, Keyword::Deploy),
     };
     if !deploy {
         return vec![Location::Base { player: *player_id }];
