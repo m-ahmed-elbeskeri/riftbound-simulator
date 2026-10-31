@@ -602,7 +602,7 @@ impl VecEnv {
     /// to run it). Each decision's worlds come from `seed` and the game's seed and step, so
     /// a fixed `sims` repeats. `ms` caps a decision's time as well and breaks that: use
     /// `sims` for anything measured. `sampler`: `uniform` or `heads`.
-    #[pyo3(signature = (games, sims=64, worlds=16, seed=0, threads=None, c_puct=1.5, fpu=0.0, surprise=0.65, table=8, rm_iterations=64, ms=0.0, sampler="uniform", transpositions=true))]
+    #[pyo3(signature = (games, sims=64, worlds=16, seed=0, threads=None, c_puct=1.5, fpu=0.0, surprise=0.65, table=0, rm_iterations=64, ms=0.0, sampler="uniform", transpositions=true))]
     #[allow(clippy::too_many_arguments)]
     fn search(&self, games: Vec<usize>, sims: usize, worlds: usize, seed: i64, threads: Option<usize>, c_puct: f64, fpu: f64, surprise: f64, table: usize, rm_iterations: usize, ms: f64, sampler: &str, transpositions: bool) -> PyResult<search::SearchJob> {
         let sampler = match sampler {

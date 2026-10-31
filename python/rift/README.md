@@ -118,7 +118,7 @@ after every group, with what the search cost.
 | `c_puct` | 1.5 | pUCT's exploration |
 | `fpu` | 0 | How far below the network's value an unvisited move reads |
 | `surprise` | 0.65 | The opponent shows a private card that the network gave under this: nothing below is searched. 0 is off |
-| `table` | 8 | Options per side at a chain or a showdown, solved by regret matching. 0 is plain pUCT there |
+| `table` | 0 | Options per side at a chain or a showdown, solved by regret matching once a table has about two visits a cell. 0 is plain pUCT there, and measured no worse |
 | `rm_iterations` | 64 | Regret matching's iterations (four times that for the final answer at the root) |
 | `ms` | 0 | A time cap per decision, checked between batches. **Measure with `sims`**: a time cap does not carry over between machines, and breaks repeating (`plan/STATUS.md`, A8) |
 | `transpositions` | 1 | Lines that reach one position share a node |

@@ -65,7 +65,8 @@ fn hash_heads(request: &Request) -> Option<(Vec<f32>, usize, usize, Vec<f32>)> {
 
 fn settings(sampler: Sampler, debug: bool) -> SearchSettings {
     let (sims, worlds) = if debug { (6, 3) } else { (24, 4) };
-    SearchSettings { sims, worlds, sampler, threads: if debug { 2 } else { 4 }, ..SearchSettings::default() }
+    // With the payoff tables on, which are off by default: they read the same trees.
+    SearchSettings { sims, worlds, sampler, table: 8, threads: if debug { 2 } else { 4 }, ..SearchSettings::default() }
 }
 
 fn search(state: &GameState, me: PlayerId, memory: &ObsMemory, sampler: Sampler, debug: bool) -> (SearchResult, usize) {
@@ -538,6 +539,50 @@ fn nothing_hidden_reaches_the_search() {
             assert!(cover.facedown_swaps > 0 && cover.facedown_renames > 0 && cover.twin_facedown > 0, "no facedown card turned up in these games: {cover:?}");
             assert!(cover.twin_own_deck > 0, "{cover:?}");
         }
+    });
+}
+
+/// The private fields random games rarely reach, set by hand on a real deal, as in
+/// `obs_hidden.rs`: a second card in a Facedown Zone, Neeko's chosen legends, the ids on
+/// "drawn this turn".
+#[test]
+fn private_fields_games_rarely_reach() {
+    on_big_stack(|| {
+        let table = ObsCards::standard();
+        let pool = Pool::standard();
+        let mut s = Game::deal(pool, pool.proper_deck("yi").unwrap(), pool.proper_deck("vex").unwrap(), 21, [None, None]).unwrap().state;
+        s.pending = None;
+        s.tasks = Vec::new().into();
+        s.turn.player = PlayerId::P1;
+        s.turn.phase = rb_data::Phase::Main;
+        s.turn.number = 5;
+        let bf = s.battlefield_order[0];
+        let deck = s.players["p2"].main_deck.to_vec();
+        let (a, b, c) = (deck[0], deck[1], *deck.iter().find(|id| name_of(&s, id) != name_of(&s, &deck[0])).unwrap());
+        s.battlefields.get_mut(bf.as_str()).unwrap().controller = Some(PlayerId::P2);
+        let entry = |id: Str| -> rb_data::FacedownCard { rb_data::FacedownCard { card_id: id, controller: PlayerId::P2, hidden_on_turn: 3 } };
+        s.facedown.insert(bf, entry(a));
+        let mut extra = rb_data::IndexMap::default();
+        extra.insert(bf, vec![entry(b)]);
+        s.facedown_extra = Some(extra);
+        s.players.get_mut("p2").unwrap().drawn_this_turn = Some(vec![a]);
+        let legends: Vec<Str> = pool.legends().iter().map(|l| l.id).collect();
+        s.players.get_mut("p2").unwrap().chosen_legends = Some(vec![legends[0]]);
+        let memory = ObsMemory::new(table, &s);
+        let (base, _) = search(&s, PlayerId::P1, &memory, Sampler::Uniform, true);
+        assert_eq!(base.stats.errors, 0, "{:?}", base.stats.first_error);
+
+        let mut swapped = s.clone();
+        swapped.facedown_extra.as_mut().unwrap().get_mut(bf.as_str()).unwrap()[0].card_id = c;
+        assert_same("the second facedown card", &base, &search(&swapped, PlayerId::P1, &memory, Sampler::Uniform, true).0, "by hand");
+
+        let mut swapped = s.clone();
+        swapped.players.get_mut("p2").unwrap().chosen_legends = Some(vec![legends[1]]);
+        assert_same("Neeko's chosen legends", &base, &search(&swapped, PlayerId::P1, &memory, Sampler::Uniform, true).0, "by hand");
+
+        let mut swapped = s.clone();
+        swapped.players.get_mut("p2").unwrap().drawn_this_turn = Some(vec![c]);
+        assert_same("what they drew this turn", &base, &search(&swapped, PlayerId::P1, &memory, Sampler::Uniform, true).0, "by hand");
     });
 }
 

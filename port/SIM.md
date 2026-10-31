@@ -26,6 +26,7 @@ is that from Python (plan B2). The TypeScript stays the oracle, as for
 | `rb-sim/src/bo3.rs` | `sim/match-runner.ts` | a best-of-three Match (plan B8): `Match` (the rules), `run_match` (agents with `sideboard`, `battlefield` and `order` calls), `sideboard_options`, `RevealTracker`, and `Episode` (a question at a time) |
 | `rb-sim/src/deck_pool.rs`, `bin/rb-deck-pool.rs` | none | the training pool and exam set (plan B1), `decks/pool/manifest.json`: `port/OBS.md` |
 | `rb-sim/src/obs/` | none | one decision as fixed tables of integers (plan B2, B3): `port/OBS.md` |
+| `rb-sim/src/search/` | none | play-time search around the network (plan B6): `world.rs` the worlds, `tree.rs` pUCT and the leak rule, `regret.rs` payoff tables, `mod.rs` `SearchJob`, a round at a time. `rb-py/src/search.rs` is `env.search(...)`. `plan/STATUS.md`, B6 |
 | `rb-py/src/lib.rs`, `obs.rs` | none | `VecEnv`, and `play_random`, `random_deck_json`, `validate_deck_json`, `proper_deck`, `mix`, `obs_schema`, `card_table` |
 | `rb-py/src/match_env.rs` | none | `MatchEnv`: single games with a battlefield and turn-order choice, or best-of-three episodes |
 | `rb-sim/src/bc_log.rs`, `bc_expert.rs`, `bin/rb-bc-log.rs`, `rb-py/src/bc.rs` | none | games a bot plays, written to shards for behaviour cloning (plan B4): `port/BC.md` |

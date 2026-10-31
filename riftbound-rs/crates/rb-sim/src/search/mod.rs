@@ -1,8 +1,8 @@
 //! Play-time search around the network (plan/PLAN.md B6).
 //!
 //! For each decision: sample `worlds` fillings of what the seat cannot see (`world.rs`),
-//! run pUCT in each with the network's priors and values (`tree.rs`), solve a payoff table
-//! at a chain or a showdown (`regret.rs`), stop the opponent's side after a surprising card,
+//! run pUCT in each with the network's priors and values (`tree.rs`), if asked solve a payoff
+//! table at a chain or a showdown (`regret.rs`), stop the opponent's side after a surprising card,
 //! average what the worlds would play, and play the best of that.
 //!
 //! **The network stays in Python.** A [`SearchJob`] holds any number of decisions at once
@@ -70,7 +70,8 @@ pub struct SearchSettings {
     /// Moves that show a private card and that the network gave under this end the
     /// opponent's side of the search there. 0 turns the rule off.
     pub surprise: f64,
-    /// Options per side at a simultaneous moment. 0 turns payoff tables off.
+    /// Options per side at a simultaneous moment. 0, the default, turns payoff tables
+    /// off: on what has been measured they gain nothing (`plan/STATUS.md`, B6).
     pub table: usize,
     pub rm_iterations: usize,
     /// A time cap per decision, milliseconds, 0 for none. Not deterministic.
@@ -83,7 +84,7 @@ pub struct SearchSettings {
 
 impl Default for SearchSettings {
     fn default() -> Self {
-        SearchSettings { sims: 64, worlds: 16, c_puct: 1.5, fpu: 0.0, surprise: 0.65, table: 8, rm_iterations: 64, ms: 0.0, sampler: Sampler::Uniform, transpositions: true, threads: 4 }
+        SearchSettings { sims: 64, worlds: 16, c_puct: 1.5, fpu: 0.0, surprise: 0.65, table: 0, rm_iterations: 64, ms: 0.0, sampler: Sampler::Uniform, transpositions: true, threads: 4 }
     }
 }
 
