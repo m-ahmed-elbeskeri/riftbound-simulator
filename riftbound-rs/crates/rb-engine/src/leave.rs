@@ -86,6 +86,18 @@ pub fn forget_objects(state: &GameState, card_ids: &[String]) -> GameState {
         }
     }
 
+    // R124 — what static passives were taking off it goes the same way, so coming
+    // back under one is a reduction going from nothing to something (`observe_might`).
+    if let Some(reductions_seen) = &state.reductions_seen {
+        if card_ids.iter().any(|id| reductions_seen.contains_key(id)) {
+            let mut seen = reductions_seen.clone();
+            for id in card_ids {
+                seen.shift_remove(id);
+            }
+            next.reductions_seen = Some(seen);
+        }
+    }
+
     let hits = |targets: &[String]| targets.iter().any(|id| gone.contains(id.as_str()));
     let forget = |targets: &[String]| -> Vec<String> {
         targets.iter().map(|id| if gone.contains(id.as_str()) { NO_TARGET.to_owned() } else { id.clone() }).collect()

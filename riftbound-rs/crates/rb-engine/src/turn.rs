@@ -7,7 +7,7 @@ use crate::abilities::execute;
 use crate::channel::channel_runes;
 use crate::combat::{heal_all_units, plain_context};
 use crate::draw::draw_cards;
-use crate::layers::{expire_modifiers, restricted};
+use crate::layers::{controller_of, expire_modifiers, restricted};
 use crate::modes_of_play::mode_by_id;
 use crate::scoring::{check_for_winner, hold_controlled_battlefields};
 use crate::state::{next_in_turn_order, permanents_controlled_by, player_key, seat_ref};
@@ -232,12 +232,13 @@ pub(crate) fn channel_two(progress: &Progress, player: &PlayerId, number: i64) -
 /// TypeScript: `engine/src/turn.ts:189` (`skipsDrawPhase`).
 pub(crate) fn skips_draw_phase(state: &GameState, player: &PlayerId) -> bool {
     state.permanents.values().any(|permanent| {
-        permanent.controller == *player
-            && state.cards.get(&permanent.card_id).is_some_and(|card| {
-                card.abilities.iter().any(|ability| {
-                    matches!(ability, Ability::Passive { modification, .. } if matches!(**modification, Modification::SkipDrawPhase { .. }))
-                })
+        state.cards.get(&permanent.card_id).is_some_and(|card| {
+            card.abilities.iter().any(|ability| {
+                matches!(ability, Ability::Passive { modification, .. } if matches!(**modification, Modification::SkipDrawPhase { .. }))
             })
+        })
+            // R477.1.a — "your" is whoever controls it now: Akshan can take this gear.
+            && controller_of(state, &permanent.card_id) == *player
     })
 }
 

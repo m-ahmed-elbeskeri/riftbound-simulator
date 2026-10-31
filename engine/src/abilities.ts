@@ -12733,12 +12733,22 @@ function bonusDamageFor(state: GameState, playerId: PlayerId, sourceId?: CardId)
     }
   }
   for (const permanent of Object.values(state.permanents)) {
-    if (permanent.controller !== playerId) continue;
-    if (permanent.attachedTo !== undefined) {
+    // Rabadon's Deathcrown — "(while this is attached)". R718.3 appends its text
+    // to the Top-Most Card's, R191.5.a makes that card's controller the "your",
+    // and R718.5.f keeps the gear's own controller out of it: a stolen wearer
+    // brings the bonus to its taker. R719.5 — with its host gone it is not attached.
+    if (
+      permanent.attachedTo !== undefined &&
+      state.permanents[permanent.attachedTo] !== undefined &&
+      controllerOf(state, permanent.attachedTo) === playerId
+    ) {
       total += state.cards[permanent.cardId]?.attachment?.bonusDamage ?? 0;
     }
     // Annie, Fiery — a unit's own "Your spells and abilities deal 1 Bonus Damage".
-    total += passiveAmount(state, permanent, "bonusDamage", sourceId);
+    // R477.1.a, R191.5.a — "your" is whoever controls her now.
+    if (controllerOf(state, permanent.cardId) === playerId) {
+      total += passiveAmount(state, permanent, "bonusDamage", sourceId);
+    }
   }
   return Math.max(0, total);
 }
@@ -12765,7 +12775,8 @@ function bonusDamageAt(state: GameState, targetId: CardId): number {
 function extraMinusMightFor(state: GameState, playerId: PlayerId): number {
   let total = 0;
   for (const permanent of Object.values(state.permanents)) {
-    if (permanent.controller === playerId) total += passiveAmount(state, permanent, "extraMinusMight");
+    // R477.1.a, R191.5.a — a stolen Mel's "you" is whoever controls her now.
+    if (controllerOf(state, permanent.cardId) === playerId) total += passiveAmount(state, permanent, "extraMinusMight");
   }
   return total;
 }

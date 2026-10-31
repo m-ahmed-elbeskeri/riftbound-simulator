@@ -2737,7 +2737,8 @@ pub fn owed_on(state: &GameState, cost: &OwedOnCost, context: &EffectContext) ->
         Some(keyword) => state
             .permanents
             .values()
-            .filter(|permanent| permanent.controller == controller && is_unit(state, &permanent.card_id) && keywords_of(state, &permanent.card_id).contains(keyword))
+            // R477.1.a — friendly is who controls it now, not who it came in with.
+            .filter(|permanent| controller_of(state, &permanent.card_id) == controller && is_unit(state, &permanent.card_id) && keywords_of(state, &permanent.card_id).contains(keyword))
             .count() as i64,
     };
     let runes_off = if cost.less_per_rune.is_some() { seat_of(state, &controller).runes.len() as i64 } else { 0 };

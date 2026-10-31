@@ -50,6 +50,8 @@ does, what the rules say (with the rule number), and the proposed fix.
   both loops.
 - **Rust:** ports the TypeScript as it is.
 
+**Outcome: fixed in 76b45f4** (tests: `engine/tests/fixes-a.test.ts`). R477.1.a, R191.5.a. The proposed fix was not enough for Rabadon's Deathcrown: a stolen wearer's gear stays its old controller's (R718.5.f), so `controllerOf(gear)` still says the old player. R718.3 appends the text to the Top-Most Card, so the gear's bonus reads the host's controller, and R719.5 gives none once the host has gone. Annie and Mel read their own controller.
+
 ### 2026-10-30, actions port: Deflect tax kept by a trigger that is then declined
 
 Found while porting, not from a harness run (nothing in actions.rs is
@@ -77,6 +79,8 @@ toward its new controller's. Friendly means controlled by you, and R359.3.f.4
 reads friendly and enemy status as of execution. Proposed fix: use
 `controllerOf(state, permanent.cardId) === controller`. The Rust ports the
 raw field read.
+
+**Outcome: fixed in 65188e8** (tests: `engine/tests/fixes-a.test.ts`). R477.1.a, R359.3.f.4.
 
 ### 2026-10-30, actions port: `activateAbility` accepts surplus `costChoices` (low priority)
 
@@ -115,6 +119,8 @@ difference (the Rust ports the TypeScript behaviour as it is).
   four places (and for the subject in `computeCharacteristics`), with a
   test that steals each card.
 
+**Outcome: fixed in 49893e7** (tests: `engine/tests/fixes-a.test.ts`). R477.1.a. `equipmentGrantsFrom` reads the gear's own controller, not its wearer's (R718.5.e/f): Akshan's taken Equipment changes whose Purifier it answers to, a stolen wearer's does not.
+
 ### 2026-10-30, layers port: duplicate keywords on a card off the board
 
 - **What the TypeScript does.** `computeCharacteristics`' printed path
@@ -129,6 +135,8 @@ difference (the Rust ports the TypeScript behaviour as it is).
 - **Proposed fix.** Dedupe `fromHand` before appending (keeping the count
   in `keywordCounts` if a multiple matters). Harmless today as far as seen:
   nothing found that reads a hand card's `keywords` by position or length.
+
+**Outcome: fixed in 8358258** (test: `engine/tests/fixes-a.test.ts`). R819.2. `keywords` is deduplicated, `keywordCounts` keeps the multiple, as on the board. No game changes: nothing read the duplicate.
 
 ### 2026-10-30, costs: `payNow` never combines the rune pool with runes
 
@@ -201,6 +209,15 @@ behaviour as it is). The same family as the layers entry above.
 - **Proposed fix.** Read `controllerOf(state, unit.cardId)` at those sites,
   with a test that steals a unit standing beside its previous controller's
   units and runs the cleanup and a combat.
+
+**Outcome: fixed in 55cda50** (tests: `engine/tests/fixes-a.test.ts`). Every listed site was wrong; none was right as it stood:
+- `isCombatAt`: R463 (2026-10-09), "units controlled by two opposing players". Hostile Takeover beside the taken unit's old friends is now a combat. Taking the only enemy out of a combat showdown now goes the way a side leaving goes (`closeShowdown`): no damage step and no `combatResolved`, where the old read ran an empty damage step and reported a winner. That path skips R468.3's result for every side that leaves, kills included; written down in `engine/reference/mechanic-survey.md`.
+- `holders`: R468.5. `alone`: R740.2.a, "no other friendly units".
+- `designated`'s player: R466.2.c.3, and it decides "a friendly unit attacks". `damageDealt`'s player in combat: only a `friendly`/`enemy` `damaged` trigger could tell, and no card has one.
+- Cleanup's gear recall: R149.3. `skipsDrawPhase`: R477.1.a, reachable through Akshan, Mischievous.
+- `killOutright`'s loose gear: not the plain `controllerOf(state, gear)` the entry proposed. `state` there is the board before the kills, where Akshan is still standing, and "until I leave the board" is already over: `controllerOnceGone` reads it as of after the batch (R719.5).
+
+Left as it is: `unitKilled.playerId` is the owner, and a Deathknell is its owner's (R191.5.a.1).
 
 ### 2026-10-30, combat port: a "this combat" damage replacement ends with no event
 
@@ -365,6 +382,8 @@ Found reading the code, not from a harness difference. Same family as the
 - **Proposed fix.** Read `controllerOf(state, permanent.cardId)`. Ported as
   written.
 
+**Outcome: fixed in 2937a12** (test: `engine/tests/fixes-a.test.ts`). R477.1.a. Reachable: Akshan, Mischievous takes any enemy gear ("You control it until I leave the board"), which this entry had not counted among the cards that take control.
+
 ### 2026-10-30, board port: `forgetObjects` drops `mightSeen` but not `reductionsSeen` (not reproduced)
 
 Found reading the code. I did not build a scenario, so this is a suspicion only.
@@ -381,6 +400,8 @@ Found reading the code. I did not build a scenario, so this is a suspicion only.
   R124 makes it a new object.
 - **Proposed fix.** If a scenario confirms it, delete the entry beside
   `mightSeen` in `forgetObjects`. Ported as written.
+
+**Outcome: fixed in 931ab1f** (tests: `engine/tests/fixes-a.test.ts`). R124. Reproduced only with an unconditional static -[M] fixture. The pool has two static -[M] passives, Leona, Zealot (stunned) and Forbidding Waste (defending alone), and a returning unit has lost both states, so the next look drops the entry and no game today plays differently. The entry's Leona example does not fire: she needs the unit stunned again, and then it reports correctly with or without this fix.
 
 ### 2026-10-30, ops-4 port: `eachUnitHere` and `opponentChose` drop the pause of a step they run
 
@@ -417,3 +438,19 @@ Found reading the code. I did not build a scenario, so this is a suspicion only.
   bring the damage to 0 (a prevention among them), the card text "for each time this spell has dealt damage this turn" is
   overcounted on the next replay. A synthetic oracle case shows the tally raised at the pause; **not shown:** a board where
   the damage then comes to 0. Ported as written.
+
+### 2026-10-30, A1 notes: the layer memo's inputs omit the Facedown Zones
+
+- **Where:** `engine/src/layers.ts` `INPUTS`; `port/DETERMINISM.md` section 2, `plan/STATUS.md` A1.
+- **What happened:** `nextUnitGrantsFor` and `offHandKeywordsFor` read `state.facedown` and `state.facedownExtra`, and a card leaving a Facedown Zone (`leaveZone`) changes only those, so a read of two states differing there alone returned the first answer. No recorded path did that: both callers replace `players` straight after.
+- **Outcome: fixed in ce6290a** (tests: `engine/tests/fixes-a.test.ts`). Both are in `INPUTS`, with one shared stand-in for an absent `facedownExtra`. Nothing else was missing: a watched read over all 2,643 recorded starting states, for every card, touches only `permanents`, `modifiers`, `cards`, `players`, `battlefields`, `battlefieldOrder`, `turnOrder`, `triggeredThisTurn`, `facedown`, `facedownExtra`. `turn`, `showdown`, `mode` and the others in Rust's key are not read by this pipeline, so they stay out of TypeScript's; Rust's wider key is safe, only less often hit.
+
+### 2026-10-30, fixes-a: more stored-controller reads, not fixed (outside this group)
+
+Found while fixing the family above; each reads the stored field where the entries above read `controllerOf`. Reading only, no board built, unless it says so.
+
+- `play.ts` `grantedPermissions` (line 196) and `validPlayLocations` (line 273), `replacements.ts` lines 193 and 203 (`entryReplacement`, "friendly units enter ready"): a stolen source keeps helping its previous controller. R477.1.a.
+- `abilities.ts` the `detached` events at lines 7282 and 11680 (`gear.controller`).
+- `concede.ts` line 97: a stolen unit whose taker concedes stays, under a `setController` naming the removed player.
+- **R149.3, R323.6, "in another player's base":** the cleanup recalls gear only from battlefields. Run on the engine: Possession takes a unit wearing a gear, then the unit dies; the gear stays in the taker's base, controlled by the previous player. Written down in `engine/reference/mechanic-survey.md`.
+- `damageDealt.playerId` means two things: the dealer for a spell or ability (`abilities.ts` line 3432), the damaged unit's controller in combat and when two units deal to each other (line 6212). A `friendly` or `enemy` `damaged` trigger would read them differently; no card has one (the pool's are `self` and `any`).

@@ -26,7 +26,7 @@ import type { CardId, GameState } from "./state.js";
  *   per-turn activation limit, modes already chosen): the new object has
  *   triggered and chosen nothing;
  * - its last-seen Might (R709 — a new arrival is read against its printed
- *   Might again, R711);
+ *   Might again, R711) and what static passives were last seen taking off it;
  * - it as a target of anything waiting to resolve. R359.3.e.4 — "If a target
  *   changes Zones to or from a Non-Board Zone and then returns to its
  *   original zone, it is no longer a legal target, because it's not treated
@@ -69,6 +69,14 @@ export function forgetObjects(state: GameState, cardIds: readonly CardId[]): Gam
     const seen = { ...state.mightSeen };
     for (const id of cardIds) delete seen[id];
     next = { ...next, mightSeen: seen };
+  }
+
+  // R124 — what static passives were taking off it goes the same way, so coming
+  // back under one is a reduction going from nothing to something (`observeMight`).
+  if (state.reductionsSeen !== undefined && cardIds.some((id) => state.reductionsSeen![id] !== undefined)) {
+    const seen = { ...state.reductionsSeen };
+    for (const id of cardIds) delete seen[id];
+    next = { ...next, reductionsSeen: seen };
   }
 
   if (state.chain.some((item) => item.targets.some((id) => gone.has(id)))) {

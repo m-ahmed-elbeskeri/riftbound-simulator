@@ -408,11 +408,13 @@ pub fn run_cleanup(state: &GameState, chosen: Option<&IndexMap<String, String>>)
             continue;
         }
 
+        // R149.3 — "recalled to its controller's Base", a gear Akshan took included.
+        let controller = controller_of(&current, card_id);
         let mut home = permanent.clone();
-        home.location = Location::Base { player: permanent.controller };
+        home.location = Location::Base { player: controller };
         recalled.insert(card_id.clone(), home);
         recalled_any = true;
-        events.push(GameEvent::GearRecalled { player_id: permanent.controller, card_id: card_id.clone() });
+        events.push(GameEvent::GearRecalled { player_id: controller, card_id: card_id.clone() });
     }
     if recalled_any {
         current.permanents = recalled;

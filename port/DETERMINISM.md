@@ -115,7 +115,9 @@ the identical record, compare with ordered iteration
 
 ### Is the memo pure? Answer
 
-**Impure in principle, with no answer-changing path found today.**
+**Impure in principle, with no answer-changing path found today.** (Written
+for A1. Since fixed: `facedown` and `facedownExtra` are in `INPUTS`, so the memo
+is pure; see the A1 entry in `port/MISMATCHES.md`.)
 
 `characteristicsOf` (`layers.ts:1860-1881`) caches results in a `Map` shared
 by every state whose `INPUTS` (`layers.ts:1806-1818`) are the same objects:
