@@ -43,7 +43,7 @@ fn zone(source: PlaySource) -> PlayZone {
 fn play_context(player_id: &PlayerId, card_id: &str) -> ConditionContext {
     ConditionContext {
         controller: *player_id,
-        source_id: card_id.to_owned(),
+        source_id: card_id.into(),
         targets: Vec::new(),
         source_location: None,
         source_alone: None,
@@ -60,7 +60,7 @@ fn play_context(player_id: &PlayerId, card_id: &str) -> ConditionContext {
 /// back off the zone rather than looked up again.
 ///
 /// TypeScript: `engine/src/zones.ts:85` (`hiddenBattlefieldOf`).
-pub fn hidden_battlefield_of(zone: &PlayZone) -> Option<String> {
+pub fn hidden_battlefield_of(zone: &PlayZone) -> Option<Str> {
     if zone.source != PlaySource::Facedown {
         return None;
     }
@@ -419,7 +419,7 @@ pub fn leave_zone(state: &GameState, player_id: &PlayerId, card_id: &str, zone: 
             }
             let mut seat = player.clone();
             seat.hand.remove(index);
-            next.players.insert(key.to_owned(), seat);
+            next.players.insert(key.into(), seat);
             plain(next)
         }
         // R108.3.c — the Champion Zone cannot be refilled by normal means, so it
@@ -428,7 +428,7 @@ pub fn leave_zone(state: &GameState, player_id: &PlayerId, card_id: &str, zone: 
             let mut next = state.clone();
             let mut seat = player.clone();
             seat.champion = None;
-            next.players.insert(key.to_owned(), seat);
+            next.players.insert(key.into(), seat);
             plain(next)
         }
         PlaySource::Facedown => {
@@ -447,7 +447,7 @@ pub fn leave_zone(state: &GameState, player_id: &PlayerId, card_id: &str, zone: 
             let mut next = state.clone();
             let mut seat = player.clone();
             seat.trash.retain(|id| id != card_id);
-            next.players.insert(key.to_owned(), seat);
+            next.players.insert(key.into(), seat);
             // Fizz's permission was for one spell, and this is it.
             if zone.consumes_grant.is_some() {
                 next.modifiers = without_grant().into();
@@ -460,14 +460,14 @@ pub fn leave_zone(state: &GameState, player_id: &PlayerId, card_id: &str, zone: 
             let mut next = state.clone();
             let mut seat = player.clone();
             seat.main_deck.retain(|id| id != card_id);
-            next.players.insert(key.to_owned(), seat);
+            next.players.insert(key.into(), seat);
             plain(next)
         }
         PlaySource::Banished => {
             let mut next = state.clone();
             let mut seat = player.clone();
             seat.banished.retain(|id| id != card_id);
-            next.players.insert(key.to_owned(), seat);
+            next.players.insert(key.into(), seat);
             next.modifiers = without_grant().into();
             plain(next)
         }

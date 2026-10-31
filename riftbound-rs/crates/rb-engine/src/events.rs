@@ -13,7 +13,7 @@ use crate::prelude::*;
 ///
 /// TypeScript: `engine/src/events.ts:431` (`exhaustedTogether`).
 pub fn exhausted_together(events: &[GameEvent]) -> Vec<GameEvent> {
-    let mut first: IndexMap<PlayerId, usize> = IndexMap::new();
+    let mut first: IndexMap<PlayerId, usize> = IndexMap::default();
     let mut out: Vec<GameEvent> = Vec::new();
     for event in events {
         let GameEvent::Exhausted { player_id, card_ids } = event else {
@@ -30,7 +30,7 @@ pub fn exhausted_together(events: &[GameEvent]) -> Vec<GameEvent> {
         if let GameEvent::Exhausted { card_ids: earlier, .. } = &mut out[at] {
             // Filtered against the earlier list as it stood, not deduplicated
             // within this event's own list.
-            let added: Vec<String> = card_ids.iter().filter(|card_id| !earlier.contains(card_id)).cloned().collect();
+            let added: Vec<Str> = card_ids.iter().filter(|card_id| !earlier.contains(card_id)).cloned().collect();
             earlier.extend(added);
         }
     }

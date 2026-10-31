@@ -40,7 +40,7 @@ pub fn leave_chain(state: &GameState, item: &ChainItem, reason: &ChainExit) -> L
         let mut next = state.clone();
         let mut seat = player.clone();
         seat.main_deck.push(card_id.clone());
-        next.players.insert(player_key(&owner).to_owned(), seat);
+        next.players.insert(player_key(&owner).into(), seat);
         return LeaveChainResult {
             state: next,
             events: vec![GameEvent::CardRecycled { player_id: owner, card_id: card_id.clone() }],
@@ -53,13 +53,13 @@ pub fn leave_chain(state: &GameState, item: &ChainItem, reason: &ChainExit) -> L
     if let (Some(with), ChainExit::Resolved) = (banish_with, reason) {
         let source_id = &with.source_id;
         let with_controller = with.controller;
-        let mut pile: Vec<String> =
+        let mut pile: Vec<Str> =
             state.banished_with.as_ref().and_then(|all| all.get(source_id.as_str())).cloned().unwrap_or_default();
         pile.push(card_id.clone());
         let mut next = state.clone();
         let mut seat = player.clone();
         seat.banished.push(card_id.clone());
-        next.players.insert(player_key(&owner).to_owned(), seat);
+        next.players.insert(player_key(&owner).into(), seat);
         let mut banished_with = state.banished_with.clone().unwrap_or_default();
         banished_with.insert(source_id.clone(), pile.clone());
         next.banished_with = Some(banished_with);
@@ -78,7 +78,7 @@ pub fn leave_chain(state: &GameState, item: &ChainItem, reason: &ChainExit) -> L
             let mut seat = holder.clone();
             seat.trash = moved.trash;
             seat.banished = moved.banished;
-            next.players.insert(player_key(&holder.id).to_owned(), seat);
+            next.players.insert(player_key(&holder.id).into(), seat);
         }
         let mut banished_with = next.banished_with.clone().unwrap_or_default();
         banished_with.insert(source_id.clone(), Vec::new());
@@ -95,7 +95,7 @@ pub fn leave_chain(state: &GameState, item: &ChainItem, reason: &ChainExit) -> L
         let mut next = state.clone();
         let mut seat = player.clone();
         seat.banished.push(card_id.clone());
-        next.players.insert(player_key(&owner).to_owned(), seat);
+        next.players.insert(player_key(&owner).into(), seat);
         return LeaveChainResult {
             state: next,
             events: vec![
@@ -115,7 +115,7 @@ pub fn leave_chain(state: &GameState, item: &ChainItem, reason: &ChainExit) -> L
     let mut seat = player.clone();
     seat.trash = moved.trash;
     seat.banished = moved.banished;
-    next.players.insert(player_key(&owner).to_owned(), seat);
+    next.players.insert(player_key(&owner).into(), seat);
     LeaveChainResult {
         state: next,
         // Endless Riches — banished instead: a banish (Master of Shadows).
@@ -126,7 +126,7 @@ pub fn leave_chain(state: &GameState, item: &ChainItem, reason: &ChainExit) -> L
 /// What a chain item is identified by on the board — its card either way.
 ///
 /// TypeScript: `engine/src/chain.ts:262` (`chainItemCardId`).
-pub fn chain_item_card_id(item: &ChainItem) -> String {
+pub fn chain_item_card_id(item: &ChainItem) -> Str {
     match item {
         ChainItem::Spell { card_id, .. } => card_id.clone(),
         ChainItem::Trigger { source_id, .. } => source_id.clone(),

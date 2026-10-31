@@ -73,7 +73,7 @@ fn raw<T: Serialize>(x: &Option<T>) -> Value {
 }
 
 pub fn summarize(state: &GameState) -> Result<Value, Unported> {
-    let name_of = |id: &str| state.cards.get(id).map_or(Value::Null, |c| Value::String(c.name.clone()));
+    let name_of = |id: &str| state.cards.get(id).map_or(Value::Null, |c| Value::String(c.name.to_string()));
 
     let players: Vec<Value> = state.players.values().map(to_value).collect();
 
@@ -93,7 +93,7 @@ pub fn summarize(state: &GameState) -> Result<Value, Unported> {
         .iter()
         .map(|(battlefield, card)| {
             let mut m = Map::new();
-            m.insert("battlefield".into(), Value::String(battlefield.clone()));
+            m.insert("battlefield".into(), Value::String(battlefield.to_string()));
             m.extend(object(to_value(card)));
             Value::Object(m)
         })
@@ -118,7 +118,7 @@ pub fn summarize(state: &GameState) -> Result<Value, Unported> {
         m.insert(
             "derived".into(),
             json!({
-                "name": card.map_or(Value::Null, |c| Value::String(c.name.clone())),
+                "name": card.map_or(Value::Null, |c| Value::String(c.name.to_string())),
                 "type": card.map_or(Value::Null, |c| to_value(&c.r#type)),
                 "mightPrinted": card.and_then(|c| c.might).map_or(Value::Null, Value::from),
                 "might": might,

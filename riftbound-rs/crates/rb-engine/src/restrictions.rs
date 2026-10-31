@@ -81,7 +81,7 @@ pub(crate) fn auras(state: &GameState, what: &EffectRestrictPlayerRestrictionWha
             if let Some(when) = when {
                 let context = ConditionContext {
                     controller: controller.unwrap_or(PlayerId::P1),
-                    source_id: source_id.to_owned(),
+                    source_id: source_id.into(),
                     targets: Vec::new(),
                     source_location: None,
                     source_alone: None,
@@ -107,7 +107,7 @@ pub(crate) fn auras(state: &GameState, what: &EffectRestrictPlayerRestrictionWha
                 },
                 controller,
                 location: location.clone(),
-                source_id: Some(source_id.to_owned()),
+                source_id: Some(source_id.into()),
             });
         }
     };
@@ -168,7 +168,7 @@ pub(crate) fn covers_location(source: &AuraSource, location: Option<&Location>) 
 ///
 /// TypeScript: `engine/src/restrictions.ts:130` (`cannotScore`).
 pub fn cannot_score(state: &GameState, player_id: &PlayerId, battlefield_id: &str) -> bool {
-    let location = Location::Battlefield { id: battlefield_id.to_owned() };
+    let location = Location::Battlefield { id: battlefield_id.into() };
     auras(state, &EffectRestrictPlayerRestrictionWhat::Score).iter().any(|source| {
         if !reaches(source, player_id) {
             return false;
@@ -229,7 +229,7 @@ pub fn cannot_play(state: &GameState, player_id: &PlayerId, card_id: &str, desti
         if let Ability::PlayRestriction { when } = ability {
             let context = ConditionContext {
                 controller: *player_id,
-                source_id: card_id.to_owned(),
+                source_id: card_id.into(),
                 targets: Vec::new(),
                 source_location: None,
                 source_alone: None,
@@ -310,7 +310,7 @@ pub fn cannot_be_countered(state: &GameState, card_id: &str, controller: &Player
 ///
 /// TypeScript: `engine/src/restrictions.ts:245` (`cannotBeRevealed`).
 pub fn cannot_be_revealed(state: &GameState, player_id: &PlayerId, battlefield_id: &str) -> bool {
-    let location = Location::Battlefield { id: battlefield_id.to_owned() };
+    let location = Location::Battlefield { id: battlefield_id.into() };
     auras(state, &EffectRestrictPlayerRestrictionWhat::BeRevealed)
         .iter()
         .any(|source| reaches(source, player_id) && covers_location(source, Some(&location)))

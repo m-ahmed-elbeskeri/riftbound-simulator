@@ -61,7 +61,7 @@ pub(crate) fn at_battlefield(state: &GameState, source_id: &str, battlefield_id:
 /// TypeScript: `engine/src/triggers.ts:621` (`locationNamedBy`).
 pub(crate) fn location_named_by(event: &GameEvent) -> Option<Location> {
     if let Some(battlefield_id) = event_battlefield_id(event) {
-        return Some(Location::Battlefield { id: battlefield_id.to_owned() });
+        return Some(Location::Battlefield { id: battlefield_id.into() });
     }
     match event {
         // R323.4 — a death notes where it stood, so "there" still means something
@@ -169,7 +169,7 @@ pub(crate) fn matches(state: &GameState, condition: &TriggerCondition, event: &G
                 return false;
             }
             if let Some(tag) = tag {
-                let tags: Vec<String> = if state.permanents.contains_key(card_id) {
+                let tags: Vec<Str> = if state.permanents.contains_key(card_id) {
                     tags_of(state, card_id)
                 } else {
                     card.and_then(|card| card.tags.clone()).unwrap_or_default()
@@ -329,14 +329,14 @@ pub(crate) fn matches(state: &GameState, condition: &TriggerCondition, event: &G
             // the hand as it is once these draws are done, less what they drew
             // (R414.1: each card drawn is added to the hand).
             if let Some(others_in_hand) = others_in_hand {
-                let drawn: Vec<&String> = batch
+                let drawn: Vec<&Str> = batch
                     .iter()
                     .filter_map(|each| match each {
                         GameEvent::CardDrawn { player_id, card_id } if player_id == controller => Some(card_id),
                         _ => None,
                     })
                     .collect();
-                let hand: &[String] = seat.map(|seat| seat.hand.as_slice()).unwrap_or(&[]);
+                let hand: &[Str] = seat.map(|seat| seat.hand.as_slice()).unwrap_or(&[]);
                 let others = hand.iter().filter(|card_id| !drawn.contains(card_id)).count() as i64;
                 if others < *others_in_hand {
                     return false;
@@ -647,14 +647,14 @@ fn played_event_of(event: &GameEvent) -> PlayedFromZoneEvent {
 /// What an event is *about*, for a trigger whose effect says "it".
 ///
 /// TypeScript: `engine/src/triggers.ts:1165` (`subjectOf`).
-pub(crate) fn subject_of(event: &GameEvent) -> Vec<String> {
+pub(crate) fn subject_of(event: &GameEvent) -> Vec<Str> {
     // Riven, Deserter's "another friendly unit becomes exhausted": the event
     // names several, and the harvest hands this one of them at a time.
     if let GameEvent::Exhausted { card_ids, .. } = event {
         return card_ids.clone();
     }
     match event_card_id(event) {
-        Some(card_id) => vec![card_id.to_owned()],
+        Some(card_id) => vec![card_id.into()],
         None => Vec::new(),
     }
 }
@@ -667,7 +667,7 @@ pub(crate) fn subject_of(event: &GameEvent) -> Vec<String> {
 /// TypeScript: `engine/src/triggers.ts:1202` (`triggerSources`).
 pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<TriggerSource> {
     let source = |source_id: &str, controller: PlayerId| TriggerSource {
-        source_id: source_id.to_owned(),
+        source_id: source_id.into(),
         controller,
         location: None,
         might: None,
@@ -792,7 +792,7 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
         sources.push(TriggerSource {
             abilities: Some(vec![(**ability).clone()]),
             // R383.1 — "the next three times": counted per grant, by its id.
-            uses: times.map(|most| TriggerSourceUses { key: format!("uses:{}", modifier.id), most }),
+            uses: times.map(|most| TriggerSourceUses { key: format!("uses:{}", modifier.id).into(), most }),
             ..source(source_id, controller)
         });
     }
@@ -931,13 +931,13 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
     let mut found: Vec<(PlayerId, ChainItem)> = Vec::new();
     // Copied only when a count changes in TypeScript (the layers' memo is keyed
     // on the object); Rust has no memo, so one map is updated in place.
-    let mut counts: IndexMap<String, i64> = (*state.triggered_this_turn).clone();
+    let mut counts: IndexMap<Str, i64> = (*state.triggered_this_turn).clone();
 
     for TriggerSource { source_id, controller, location, might, alone, abilities, unheld, only, uses } in trigger_sources(state, events) {
         let source_id = source_id.as_str();
         // A killed source uses the rules text noted before it left the board;
         // anything still there is read live through the layers.
-        let mut harvest_one = |ability: &TriggeredAbility, index: usize, inciting: &GameEvent, counts: &mut IndexMap<String, i64>| {
+        let mut harvest_one = |ability: &TriggeredAbility, index: usize, inciting: &GameEvent, counts: &mut IndexMap<Str, i64>| {
             // Abandoned Hall's "when a player plays a spell, **they** may…" — the
             // ability belongs to whoever acted, and every "you" in it follows.
             // A death's player is its controller as it died (Black Rose Sanctum's
@@ -960,7 +960,7 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
             } else {
                 format!("{source_id}#{index}")
             };
-            if ability.once_per_turn.is_some() && counts.get(&tally).copied().unwrap_or(0) >= 1 {
+            if ability.once_per_turn.is_some() && counts.get(tally.as_str()).copied().unwrap_or(0) >= 1 {
                 return;
             }
             // Fanfare — "the next three times": spent, it no longer triggers.
@@ -976,7 +976,7 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
             if let Some(requires) = &ability.requires {
                 let context = ConditionContext {
                     controller: actor,
-                    source_id: source_id.to_owned(),
+                    source_id: source_id.into(),
                     // Targets are chosen at finalization (R355.5), so a gate can only ask
                     // about the source and the board.
                     targets: Vec::new(),
@@ -997,8 +997,8 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
             }
 
             if ability.once_per_turn.is_some() {
-                let next = counts.get(&tally).copied().unwrap_or(0) + 1;
-                counts.insert(tally.clone(), next);
+                let next = counts.get(tally.as_str()).copied().unwrap_or(0) + 1;
+                counts.insert(tally.clone().into(), next);
             }
             if let Some(uses) = &uses {
                 let next = counts.get(&uses.key).copied().unwrap_or(0) + 1;
@@ -1016,10 +1016,10 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
             };
             let subjects = subject_of(inciting);
 
-            let targets: Vec<String> = if ability.targets_subject.is_some() {
+            let targets: Vec<Str> = if ability.targets_subject.is_some() {
                 subjects.clone()
             } else if ability.targets_source.is_some() {
-                vec![source_id.to_owned()]
+                vec![source_id.into()]
             } else if ability.targets_banished_with.is_some() {
                 state.permanents.get(source_id).and_then(|permanent| permanent.banished_with.clone()).unwrap_or_default()
             } else {
@@ -1028,7 +1028,7 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
             found.push((
                 actor,
                 ChainItem::Trigger {
-                    source_id: source_id.to_owned(),
+                    source_id: source_id.into(),
                     ability: ability.clone(),
                     controller: actor,
                     targets,

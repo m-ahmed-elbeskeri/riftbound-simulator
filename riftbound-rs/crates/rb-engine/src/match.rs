@@ -33,16 +33,16 @@ fn best_of_value(best_of: &BestOf) -> i64 {
 }
 
 /// `match.pools[player]`; a missing seat reads as an empty pool.
-fn pool_of<'a>(r#match: &'a MatchState, player: &DuelSeat) -> &'a [String] {
+fn pool_of<'a>(r#match: &'a MatchState, player: &DuelSeat) -> &'a [Str] {
     r#match.pools.get(seat_key(player)).map(Vec::as_slice).unwrap_or(&[])
 }
 
 /// TypeScript: `engine/src/match.ts:57` (`startMatch`).
-pub fn start_match(decks: &IndexMap<String, Deck>, best_of: Option<&BestOf>) -> MatchState {
+pub fn start_match(decks: &IndexMap<Str, Deck>, best_of: Option<&BestOf>) -> MatchState {
     let battlefields = |key: &str| decks.get(key).map(|deck| deck.battlefields.clone()).unwrap_or_default();
-    let mut pools = IndexMap::new();
-    pools.insert("p1".to_owned(), battlefields("p1"));
-    pools.insert("p2".to_owned(), battlefields("p2"));
+    let mut pools = IndexMap::default();
+    pools.insert("p1".into(), battlefields("p1"));
+    pools.insert("p2".into(), battlefields("p2"));
     MatchState { best_of: best_of.cloned().unwrap_or(BestOf::Number(3)), pools, games: Vec::new() }
 }
 
@@ -76,7 +76,7 @@ pub fn match_winner(r#match: &MatchState) -> Option<DuelSeat> {
 /// game nobody won.
 ///
 /// TypeScript: `engine/src/match.ts:89` (`removedFrom`).
-pub fn removed_from(r#match: &MatchState, player: &DuelSeat) -> Vec<String> {
+pub fn removed_from(r#match: &MatchState, player: &DuelSeat) -> Vec<Str> {
     // A record without this seat would give `undefined` in TypeScript; there is
     // no such record (`recordGame` is always handed both seats).
     r#match
@@ -89,7 +89,7 @@ pub fn removed_from(r#match: &MatchState, player: &DuelSeat) -> Vec<String> {
 
 /// TypeScript: `engine/src/match.ts:95` (`timesPresented`).
 pub(crate) fn times_presented(r#match: &MatchState, player: &DuelSeat, battlefield: &str) -> i64 {
-    r#match.games.iter().filter(|game| game.presented.get(seat_key(player)).map(String::as_str) == Some(battlefield)).count()
+    r#match.games.iter().filter(|game| game.presented.get(seat_key(player)).map(Str::as_str) == Some(battlefield)).count()
         as i64
 }
 
@@ -116,13 +116,13 @@ pub(crate) fn may_reuse(r#match: &MatchState, player: &DuelSeat) -> bool {
 /// battlefields cover three games.
 ///
 /// TypeScript: `engine/src/match.ts:131` (`legalBattlefields`).
-pub fn legal_battlefields(r#match: &MatchState, player: &DuelSeat) -> Vec<String> {
+pub fn legal_battlefields(r#match: &MatchState, player: &DuelSeat) -> Vec<Str> {
     if match_winner(r#match).is_some() {
         return Vec::new();
     }
 
-    let removed: indexmap::IndexSet<String> = removed_from(r#match, player).into_iter().collect();
-    let fresh: Vec<String> = pool_of(r#match, player).iter().filter(|battlefield| !removed.contains(*battlefield)).cloned().collect();
+    let removed: indexmap::IndexSet<Str> = removed_from(r#match, player).into_iter().collect();
+    let fresh: Vec<Str> = pool_of(r#match, player).iter().filter(|battlefield| !removed.contains(*battlefield)).cloned().collect();
     if !may_reuse(r#match, player) {
         return fresh;
     }
@@ -177,13 +177,13 @@ fn check_present_of(r#match: &MatchState, player: &DuelSeat, battlefield: Option
 /// when it *ends*, by `recordGame`, since its winner is what R486.5 turns on.
 ///
 /// TypeScript: `engine/src/match.ts:185` (`setupFor`).
-pub fn setup_for(r#match: &MatchState, base: &GameSetup, presented: &IndexMap<String, String>, starting_player: Option<&DuelSeat>) -> SetupOutcome {
+pub fn setup_for(r#match: &MatchState, base: &GameSetup, presented: &IndexMap<Str, Str>, starting_player: Option<&DuelSeat>) -> SetupOutcome {
     let starting_player = starting_player.copied().unwrap_or(DuelSeat::P1);
-    let mut errors: IndexMap<String, PresentError> = IndexMap::new();
+    let mut errors: IndexMap<Str, PresentError> = IndexMap::default();
     for player in PLAYERS.iter() {
-        let error = check_present_of(r#match, player, presented.get(seat_key(player)).map(String::as_str));
+        let error = check_present_of(r#match, player, presented.get(seat_key(player)).map(Str::as_str));
         if let Some(error) = error {
-            errors.insert(seat_key(player).to_owned(), error);
+            errors.insert(seat_key(player).into(), error);
         }
     }
     if !errors.is_empty() {
@@ -195,9 +195,9 @@ pub fn setup_for(r#match: &MatchState, base: &GameSetup, presented: &IndexMap<St
         let Some(from) = base.seats.get(key) else { panic!("setupFor: the base setup has no seat {}", key) };
         SeatSetup { deck: from.deck.clone(), battlefield: presented.get(key).cloned() }
     };
-    let mut seats = IndexMap::new();
-    seats.insert("p1".to_owned(), seat("p1"));
-    seats.insert("p2".to_owned(), seat("p2"));
+    let mut seats = IndexMap::default();
+    seats.insert("p1".into(), seat("p1"));
+    seats.insert("p2".into(), seat("p2"));
 
     let mut setup = base.clone();
     // R115.1 — index 0 is the First Player, so choosing who starts is
@@ -213,7 +213,7 @@ pub fn setup_for(r#match: &MatchState, base: &GameSetup, presented: &IndexMap<St
 /// back off this list.
 ///
 /// TypeScript: `engine/src/match.ts:220` (`recordGame`).
-pub fn record_game(r#match: &MatchState, presented: &IndexMap<String, String>, winner: Option<&DuelSeat>) -> MatchState {
+pub fn record_game(r#match: &MatchState, presented: &IndexMap<Str, Str>, winner: Option<&DuelSeat>) -> MatchState {
     let mut next = r#match.clone();
     next.games.push(GameRecord { presented: presented.clone(), winner: winner.copied() });
     next

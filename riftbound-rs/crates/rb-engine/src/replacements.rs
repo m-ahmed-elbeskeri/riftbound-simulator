@@ -23,7 +23,7 @@ fn printed_abilities<'a>(state: &'a GameState, card_id: &str) -> &'a [Ability] {
 fn bare_context(controller: PlayerId, source_id: &str) -> ConditionContext {
     ConditionContext {
         controller,
-        source_id: source_id.to_owned(),
+        source_id: source_id.into(),
         targets: Vec::new(),
         source_location: None,
         source_alone: None,
@@ -154,7 +154,7 @@ pub fn enters_ready(state: &GameState, player_id: &PlayerId, card_id: &str, cont
         return true;
     }
     let seat = state.players.get(player_key(player_id));
-    let mut granters: Vec<String> = seat.map(legends_in).unwrap_or_default();
+    let mut granters: Vec<Str> = seat.map(legends_in).unwrap_or_default();
     granters.extend(state.permanents.values().filter(|permanent| permanent.controller == *player_id).map(|permanent| permanent.card_id.clone()));
     granters.iter().any(|source_id| {
         printed_abilities(state, source_id).iter().any(|ability| match ability {
@@ -198,7 +198,7 @@ pub fn enters_unable_to_move(state: &GameState, player_id: &PlayerId, card_id: &
 /// TypeScript: `engine/src/replacements.ts:261` (`tokensEnterReady`).
 pub fn tokens_enter_ready(state: &GameState, player_id: &PlayerId) -> bool {
     let seat = state.players.get(player_key(player_id));
-    let mut granters: Vec<String> = seat.map(legends_in).unwrap_or_default();
+    let mut granters: Vec<Str> = seat.map(legends_in).unwrap_or_default();
     granters.extend(
         state
             .permanents
@@ -219,7 +219,7 @@ pub fn tokens_enter_ready(state: &GameState, player_id: &PlayerId) -> bool {
 /// The name an option goes by in R372's prompt (`orderReplacements`).
 ///
 /// TypeScript: `engine/src/replacements.ts:367` (`answerOf`).
-pub fn answer_of(option: &ApplicableReplacement) -> String {
+pub fn answer_of(option: &ApplicableReplacement) -> Str {
     option.answer.clone().unwrap_or_else(|| option.source_id.clone())
 }
 
@@ -266,7 +266,7 @@ pub fn death_replacements_for(state: &GameState, card_id: &str) -> Vec<Applicabl
                         source_id: source.card_id.clone(),
                         controller,
                         instead: (**instead).clone(),
-                        tally: tally.clone(),
+                        tally: tally.clone().into(),
                         optional: Some(True),
                         unasked_takes: None,
                         reusable: None,
@@ -281,7 +281,7 @@ pub fn death_replacements_for(state: &GameState, card_id: &str) -> Vec<Applicabl
                 source_id: source.card_id.clone(),
                 controller: controller_of(state, &source.card_id),
                 instead: (**instead).clone(),
-                tally,
+                tally: tally.into(),
                 optional: None,
                 unasked_takes: None,
                 reusable: if once_per_turn.is_none() { Some(True) } else { None },
@@ -327,7 +327,7 @@ pub fn death_replacements_for(state: &GameState, card_id: &str) -> Vec<Applicabl
                         None => (**instead).clone(),
                         Some(price) => seq(Effect::PayCost { cost: price.clone() }, instead),
                     },
-                    tally,
+                    tally: tally.into(),
                     optional: price.as_ref().map(|_| True),
                     unasked_takes: None,
                     // R373.2 — "a unit here", with no "next time" or "once": every unit
@@ -345,7 +345,7 @@ pub fn death_replacements_for(state: &GameState, card_id: &str) -> Vec<Applicabl
     let owner = controller_of(state, card_id);
     let seat = state.players.get(player_key(&owner));
     // Every legend in the Legend Zone, one Neeko added included (R107.4.d.1, 2026-10-09).
-    let legends: Vec<String> = match seat {
+    let legends: Vec<Str> = match seat {
         Some(seat) if is_unit(state, card_id) => legends_in(seat),
         _ => Vec::new(),
     };
@@ -379,7 +379,7 @@ pub fn death_replacements_for(state: &GameState, card_id: &str) -> Vec<Applicabl
                     None => (**instead).clone(),
                     Some(cost) => seq(Effect::PayLegendCost { cost: cost.clone() }, instead),
                 },
-                tally,
+                tally: tally.into(),
                 optional: None,
                 unasked_takes: None,
                 reusable: None,
@@ -412,7 +412,7 @@ pub fn death_replacements_for(state: &GameState, card_id: &str) -> Vec<Applicabl
                 source_id: attached.card_id.clone(),
                 controller: controller_of(state, &attached.card_id),
                 instead: (**instead).clone(),
-                tally,
+                tally: tally.into(),
                 optional: None,
                 unasked_takes: None,
                 reusable: None,
@@ -444,13 +444,13 @@ pub fn death_replacements_for(state: &GameState, card_id: &str) -> Vec<Applicabl
             }
         }
         found.push(ApplicableReplacement {
-            source_id: card_id.to_owned(),
+            source_id: card_id.into(),
             controller: *controller,
             instead: match cost {
                 None => (**instead).clone(),
                 Some(price) => seq(Effect::PayCost { cost: price.clone() }, instead),
             },
-            tally,
+            tally: tally.into(),
             optional: cost.as_ref().map(|_| True),
             unasked_takes: cost.as_ref().map(|_| True),
             reusable: None,
@@ -590,8 +590,8 @@ pub fn damage_replacements_for(state: &GameState, card_id: &str, from: &DamageRe
 /// double-then-prevent.
 ///
 /// TypeScript: `engine/src/replacements.ts:643` (`ambiguousDamage`).
-pub fn ambiguous_damage(state: &GameState, card_id: &str, from: &DamageReplacementsForFrom) -> Option<Vec<String>> {
-    let mut sources: Vec<String> = Vec::new();
+pub fn ambiguous_damage(state: &GameState, card_id: &str, from: &DamageReplacementsForFrom) -> Option<Vec<Str>> {
+    let mut sources: Vec<Str> = Vec::new();
     for entry in damage_replacements_for(state, card_id, from) {
         if !sources.contains(&entry.source_id) {
             sources.push(entry.source_id);
@@ -622,10 +622,10 @@ pub fn replace_damage(
     card_id: &str,
     amount: i64,
     from: &DamageReplacementsForFrom,
-    order: Option<&[String]>,
+    order: Option<&[Str]>,
     actor: Option<&PlayerId>,
 ) -> ReplaceDamageResult {
-    let order: &[String] = order.unwrap_or(&[]);
+    let order: &[Str] = order.unwrap_or(&[]);
     // Ambessa — "I can't be dealt damage unless I'm in combat". A restriction,
     // not a prevention: nothing replaces the event, it simply cannot happen.
     // R437.2.a already treats an amount of 0 as "equivalent to not dealing
@@ -657,7 +657,7 @@ pub fn replace_damage(
 
     let mut running = amount;
     let mut events: Vec<GameEvent> = Vec::new();
-    let mut spent: IndexMap<String, DamageReplacement> = IndexMap::new();
+    let mut spent: IndexMap<Str, DamageReplacement> = IndexMap::default();
 
     for entry in &ranked {
         if running == 0 && matches!(entry.op, DamageReplacementOp::Prevent { .. }) {
@@ -691,7 +691,7 @@ pub fn replace_damage(
     }
 
     if running != amount {
-        events.push(GameEvent::DamageReplaced { card_id: card_id.to_owned(), from: amount, to: running });
+        events.push(GameEvent::DamageReplaced { card_id: card_id.into(), from: amount, to: running });
     }
 
     // R437.3.a — a Prevent Value down to zero stops being tracked.

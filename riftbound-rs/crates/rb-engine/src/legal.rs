@@ -55,8 +55,8 @@ pub(crate) fn locations(state: &GameState, player_id: &PlayerId) -> Vec<Location
 ///
 /// TypeScript: `engine/src/legal.ts:57` (`targetable`). Unused there too.
 #[allow(dead_code)]
-pub(crate) fn targetable(state: &GameState) -> Vec<String> {
-    let mut out: Vec<String> = state.permanents.keys().cloned().collect();
+pub(crate) fn targetable(state: &GameState) -> Vec<Str> {
+    let mut out: Vec<Str> = state.permanents.keys().cloned().collect();
     out.extend(state.chain.iter().map(|item| match item {
         ChainItem::Spell { card_id, .. } => card_id.clone(),
         ChainItem::Trigger { source_id, .. } => source_id.clone(),
@@ -129,12 +129,12 @@ pub(crate) fn filters_of(state: &GameState, card_id: &str, mode: Option<i64>) ->
 /// Whether a candidate target may extend `prefix`: declining is not an object,
 /// so it may answer two positions; nor is a separate instruction's own choice
 /// bound by an earlier one.
-fn extends(id: &str, filter: &TargetFilter, prefix: &[String]) -> bool {
+fn extends(id: &str, filter: &TargetFilter, prefix: &[Str]) -> bool {
     id == NO_TARGET || filter.again.is_some() || !prefix.iter().any(|each| each == id)
 }
 
 /// `[...prefix, id]`.
-fn appended(prefix: &[String], id: String) -> Vec<String> {
+fn appended(prefix: &[Str], id: Str) -> Vec<Str> {
     let mut out = prefix.to_vec();
     out.push(id);
     out
@@ -146,19 +146,19 @@ fn appended(prefix: &[String], id: String) -> Vec<String> {
 /// would mean it never appeared at all.
 ///
 /// TypeScript: `engine/src/legal.ts:89` (`targetTuples`).
-pub(crate) fn target_tuples(state: &GameState, player_id: &PlayerId, card_id: &str, mode: Option<i64>, zone: Option<&PlayZone>) -> Vec<Vec<String>> {
+pub(crate) fn target_tuples(state: &GameState, player_id: &PlayerId, card_id: &str, mode: Option<i64>, zone: Option<&PlayZone>) -> Vec<Vec<Str>> {
     let filters = filters_of(state, card_id, Some(mode.unwrap_or(0)));
     if filters.is_empty() {
         return vec![Vec::new()];
     }
 
-    let mut tuples: Vec<Vec<String>> = vec![Vec::new()];
+    let mut tuples: Vec<Vec<Str>> = vec![Vec::new()];
     for filter in &filters {
         // R811.1.d.2 — played from facedown, each filter chooses at the
         // battlefield it was hidden at, as `playSpell` will insist.
         // Relative filters (Switcheroo's "at the same battlefield") are judged
         // against each prefix, so the list is worked out per prefix.
-        let mut next: Vec<Vec<String>> = Vec::new();
+        let mut next: Vec<Vec<Str>> = Vec::new();
         for prefix in &tuples {
             let legal = legal_targets(state, player_id, filter, Some(card_id), None, None, None, Some(prefix));
             let hidden_at = zone.and_then(hidden_battlefield_of);
@@ -213,9 +213,9 @@ pub(crate) fn mode_choices(count: i64, executions: i64) -> Vec<Vec<i64>> {
 /// card can want different things.
 ///
 /// TypeScript: `engine/src/legal.ts:161` (`repeatedTargetTuples`).
-pub(crate) fn repeated_target_tuples(state: &GameState, player_id: &PlayerId, card_id: &str, modes: &[i64], zone: Option<&PlayZone>) -> Vec<Vec<String>> {
-    let per_run: Vec<Vec<Vec<String>>> = modes.iter().map(|mode| target_tuples(state, player_id, card_id, Some(*mode), zone)).collect();
-    let first: Vec<Vec<String>> = per_run.first().cloned().unwrap_or_else(|| vec![Vec::new()]);
+pub(crate) fn repeated_target_tuples(state: &GameState, player_id: &PlayerId, card_id: &str, modes: &[i64], zone: Option<&PlayZone>) -> Vec<Vec<Str>> {
+    let per_run: Vec<Vec<Vec<Str>>> = modes.iter().map(|mode| target_tuples(state, player_id, card_id, Some(*mode), zone)).collect();
+    let first: Vec<Vec<Str>> = per_run.first().cloned().unwrap_or_else(|| vec![Vec::new()]);
     if per_run.len() <= 1 {
         return first;
     }
@@ -233,7 +233,7 @@ pub(crate) fn repeated_target_tuples(state: &GameState, player_id: &PlayerId, ca
 
     let mut out = first;
     for next in &per_run[1..] {
-        let mut grown: Vec<Vec<String>> = Vec::new();
+        let mut grown: Vec<Vec<Str>> = Vec::new();
         for prefix in &out {
             for tuple in next {
                 let mut each = prefix.clone();
@@ -282,16 +282,16 @@ const ORDER_ENUMERATION_MAX: usize = 4;
 /// Every ordering of `ids`, or just `ids` itself once that gets too long.
 ///
 /// TypeScript: `engine/src/legal.ts:218` (`orderings`).
-pub(crate) fn orderings(ids: &[String]) -> Vec<Vec<String>> {
+pub(crate) fn orderings(ids: &[Str]) -> Vec<Vec<Str>> {
     if ids.len() > ORDER_ENUMERATION_MAX {
         return vec![ids.to_vec()];
     }
     if ids.len() <= 1 {
         return vec![ids.to_vec()];
     }
-    let mut out: Vec<Vec<String>> = Vec::new();
+    let mut out: Vec<Vec<Str>> = Vec::new();
     for (i, id) in ids.iter().enumerate() {
-        let mut rest: Vec<String> = ids[..i].to_vec();
+        let mut rest: Vec<Str> = ids[..i].to_vec();
         rest.extend(ids[i + 1..].iter().cloned());
         for tail in orderings(&rest) {
             let mut each = vec![id.clone()];
@@ -312,7 +312,7 @@ const COST_CHOICE_MAX: usize = 32;
 /// The answers to one choosing cost over its pool: any number of it (R355.8,
 /// none included), or exactly the stated count; cut to `COST_CHOICE_MAX` after
 /// enumeration, so the order decides which answers exist.
-fn cost_answers(pool: &[String], count: &AbilityCostChosenCount) -> Vec<Vec<String>> {
+fn cost_answers(pool: &[Str], count: &AbilityCostChosenCount) -> Vec<Vec<Str>> {
     let mut answers = match count {
         AbilityCostChosenCount::Literal(AbilityCostChosenCountLiteral::Any) => subsets(pool, pool.len() as i64),
         AbilityCostChosenCount::Number(n) => subsets(pool, *n).into_iter().filter(|each| each.len() as i64 == *n).collect(),
@@ -322,8 +322,8 @@ fn cost_answers(pool: &[String], count: &AbilityCostChosenCount) -> Vec<Vec<Stri
 }
 
 /// `out.flatMap((prefix) => answers.map((answer) => [...prefix, answer]))`.
-fn extend_tuples(out: &[Vec<Vec<String>>], answers: &[Vec<String>]) -> Vec<Vec<Vec<String>>> {
-    let mut next: Vec<Vec<Vec<String>>> = Vec::new();
+fn extend_tuples(out: &[Vec<Vec<Str>>], answers: &[Vec<Str>]) -> Vec<Vec<Vec<Str>>> {
+    let mut next: Vec<Vec<Vec<Str>>> = Vec::new();
     for prefix in out {
         for answer in answers {
             let mut each = prefix.clone();
@@ -348,13 +348,13 @@ fn extend_tuples(out: &[Vec<Vec<String>>], answers: &[Vec<String>]) -> Vec<Vec<V
 /// `choosingCostsOf` (port/PORT-LOG.md, play).
 ///
 /// TypeScript: `engine/src/legal.ts:248` (`costChoiceTuples`).
-pub(crate) fn cost_choice_tuples(state: &GameState, player_id: &PlayerId, card_id: &str, options: &ChoosingCostsOfOptions) -> Vec<Vec<Vec<String>>> {
+pub(crate) fn cost_choice_tuples(state: &GameState, player_id: &PlayerId, card_id: &str, options: &ChoosingCostsOfOptions) -> Vec<Vec<Vec<Str>>> {
     let costs = choosing_costs_of(state, player_id, card_id, Some(options));
     if costs.is_empty() {
         return vec![Vec::new()];
     }
 
-    let mut out: Vec<Vec<Vec<String>>> = vec![Vec::new()];
+    let mut out: Vec<Vec<Vec<Str>>> = vec![Vec::new()];
     for cost in &costs {
         let pool = choice_pool_for(state, player_id, cost, card_id);
         // R355.8 — "any number" includes none, so the empty subset is an answer;
@@ -391,7 +391,7 @@ pub(crate) fn funding_actions(state: &GameState, player_id: &PlayerId) -> Vec<Ac
         return Vec::new();
     }
     let player = seat_ref(state, player_id);
-    let mut sources: Vec<String> = player.runes.clone();
+    let mut sources: Vec<Str> = player.runes.clone();
     sources.extend(
         state
             .permanents
@@ -436,7 +436,7 @@ pub fn candidates(state: &GameState, player_id: &PlayerId) -> Vec<Action> {
 }
 
 /// `{ type: "decide", playerId, targets }`.
-fn decide(player_id: &PlayerId, targets: Vec<String>) -> Action {
+fn decide(player_id: &PlayerId, targets: Vec<Str>) -> Action {
     Action::Decide { player_id: *player_id, targets: Some(targets), perform: None }
 }
 
@@ -446,7 +446,7 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
         if pending.player != *player_id {
             return Vec::new();
         }
-        let answer = |targets: Vec<String>| decide(player_id, targets);
+        let answer = |targets: Vec<Str>| decide(player_id, targets);
 
         return match &pending.prompt {
             DecisionPrompt::ConfirmOptional { .. } => vec![
@@ -478,7 +478,7 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
                 subsets(legal, legal.len() as i64).into_iter().map(answer).collect()
             }
             // A mode index rather than a card, but the same shape of answer.
-            DecisionPrompt::ChooseMode { legal, .. } => legal.iter().map(|mode| answer(vec![mode.to_string()])).collect(),
+            DecisionPrompt::ChooseMode { legal, .. } => legal.iter().map(|mode| answer(vec![mode.to_string().into()])).collect(),
             // "Discard 2", "keep 2" — an answer names exactly that many (R422.1.a).
             DecisionPrompt::ChooseFromRevealed { legal, keep, .. } => {
                 if *keep > 1 {
@@ -506,7 +506,7 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
             DecisionPrompt::ChooseOne { legal, .. }
             | DecisionPrompt::OrderReplacements { legal, .. }
             | DecisionPrompt::ChooseStagedBattlefield { legal } => legal.iter().map(|id| answer(vec![id.clone()])).collect(),
-            DecisionPrompt::ChooseOpponent { legal } => legal.iter().map(|id| answer(vec![player_key(id).to_owned()])).collect(),
+            DecisionPrompt::ChooseOpponent { legal } => legal.iter().map(|id| answer(vec![player_key(id).into()])).collect(),
         };
     }
 
@@ -523,7 +523,7 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
     ];
 
     // R108.3.d — the Chosen Champion is playable from its zone alongside the hand.
-    let mut held: Vec<String> = player.hand.clone();
+    let mut held: Vec<Str> = player.hand.clone();
     if let Some(champion) = &player.champion {
         held.push(champion.clone());
     }
@@ -532,7 +532,7 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
     // as is one a granted permission reaches (Fizz, Trickster). Asking
     // `playZonesFor` rather than `flowCostsOf` is what catches the second: the
     // permission is on the player, not the card, and was never offered.
-    let mut playable: Vec<String> = held.clone();
+    let mut playable: Vec<Str> = held.clone();
     // Every card of a zone, a second one hidden beside the first included
     // (Bushwhack Trap, R107.3.b.1, 2026-10-09).
     playable.extend(every_facedown(state).into_iter().filter(|entry| entry.controller == *player_id).map(|entry| entry.card_id));
@@ -582,13 +582,13 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
         // Orianna, Mechanical Marvel — "you may pay [1][A] less": where such a
         // discount reaches the card, each play is offered once more passing it
         // up (R355.1), asked once per destination.
-        let mut declines: IndexMap<String, bool> = IndexMap::new();
+        let mut declines: IndexMap<Str, bool> = IndexMap::default();
         let mut declinable = |destination: &Location| -> bool {
             if !optional_auras {
                 return false;
             }
             let key = match destination {
-                Location::Base { .. } => "base".to_owned(),
+                Location::Base { .. } => "base".into(),
                 Location::Battlefield { id } => id.clone(),
             };
             if let Some(known) = declines.get(&key) {
@@ -725,7 +725,7 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
     // may have an ability. The Legend is the one that is not a permanent —
     // R107.4.b makes its zone not a location — so walking `state.permanents`
     // alone walked straight past every Legend with an activated ability.
-    let mut sources: Vec<String> = state.permanents.keys().cloned().collect();
+    let mut sources: Vec<Str> = state.permanents.keys().cloned().collect();
     sources.extend(player.runes.iter().cloned());
     // Every legend in the Legend Zone, one Neeko added included (R107.4.d.1).
     sources.extend(legends_in(player));
@@ -810,7 +810,7 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId) -> Vec<Action>
 ///
 /// TypeScript: `engine/src/legal.ts:705` (`withLegendChoices`).
 pub(crate) fn with_legend_choices(state: &GameState, player_id: &PlayerId, actions: &[Action]) -> Vec<Action> {
-    let ready: Vec<String> = legends_in(seat_ref(state, player_id)).into_iter().filter(|id| !legend_exhausted(state, id)).collect();
+    let ready: Vec<Str> = legends_in(seat_ref(state, player_id)).into_iter().filter(|id| !legend_exhausted(state, id)).collect();
     if ready.len() < 2 {
         return actions.to_vec();
     }
@@ -886,7 +886,7 @@ fn js_at<T: Clone>(list: &[T], index: i64) -> Option<T> {
 ///
 /// TypeScript: `engine/src/legal.ts:746` (`optionalCostAuraInPlay`).
 pub(crate) fn optional_cost_aura_in_play(state: &GameState) -> bool {
-    let mut sources: Vec<String> = state.permanents.keys().cloned().collect();
+    let mut sources: Vec<Str> = state.permanents.keys().cloned().collect();
     sources.extend(state.battlefield_order.iter().cloned());
     for id in &state.turn_order {
         if let Some(seat) = state.players.get(player_key(id)) {
@@ -914,7 +914,7 @@ pub(crate) fn show_off_answers(state: &GameState, player_id: &PlayerId, card_id:
         return vec![ShowOffAnswersResult { show_off: None }];
     }
     let hand = &seat_ref(state, player_id).hand;
-    let mut revealed: indexmap::IndexSet<String> = indexmap::IndexSet::new();
+    let mut revealed: indexmap::IndexSet<Str> = indexmap::IndexSet::new();
     let mut out = vec![ShowOffAnswersResult { show_off: None }];
     for id in choices {
         if hand.contains(&id) {
@@ -955,8 +955,8 @@ fn chosen_cost_of(cost: &AbilityCost) -> Option<TriggerCostPoolCost> {
 /// over the ordered costs a *play* assembles from four rules.
 ///
 /// TypeScript: `engine/src/legal.ts:789` (`abilityCostChoiceTuples`).
-pub(crate) fn ability_cost_choice_tuples(state: &GameState, player_id: &PlayerId, source_id: &str, ability: &ActivatedAbility) -> Vec<Vec<Vec<String>>> {
-    let mut out: Vec<Vec<Vec<String>>> = vec![Vec::new()];
+pub(crate) fn ability_cost_choice_tuples(state: &GameState, player_id: &PlayerId, source_id: &str, ability: &ActivatedAbility) -> Vec<Vec<Vec<Str>>> {
+    let mut out: Vec<Vec<Vec<Str>>> = vec![Vec::new()];
     for cost in &ability.costs {
         let Some(cost) = chosen_cost_of(cost) else { continue };
         let pool = choice_pool_for(state, player_id, &cost, source_id);
@@ -971,15 +971,15 @@ pub(crate) fn ability_cost_choice_tuples(state: &GameState, player_id: &PlayerId
 /// ability being offered here is already in hand, mode and all.
 ///
 /// TypeScript: `engine/src/legal.ts:814` (`abilityTargetTuples`).
-pub(crate) fn ability_target_tuples(state: &GameState, player_id: &PlayerId, source_id: &str, ability: &ActivatedAbility, mode: i64) -> Vec<Vec<String>> {
+pub(crate) fn ability_target_tuples(state: &GameState, player_id: &PlayerId, source_id: &str, ability: &ActivatedAbility, mode: i64) -> Vec<Vec<Str>> {
     let filters = mode_of(&activated_mode_input(ability), Some(mode)).targeting.map(|t| t.filters).unwrap_or_default();
     if filters.is_empty() {
         return vec![Vec::new()];
     }
 
-    let mut tuples: Vec<Vec<String>> = vec![Vec::new()];
+    let mut tuples: Vec<Vec<Str>> = vec![Vec::new()];
     for filter in &filters {
-        let mut next: Vec<Vec<String>> = Vec::new();
+        let mut next: Vec<Vec<Str>> = Vec::new();
         for prefix in &tuples {
             for id in legal_targets(state, player_id, filter, Some(source_id), None, None, None, Some(prefix)) {
                 if extends(&id, filter, prefix) {

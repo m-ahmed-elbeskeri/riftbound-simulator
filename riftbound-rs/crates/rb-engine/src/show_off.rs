@@ -90,19 +90,19 @@ pub(crate) fn answers(state: &GameState, card_id: &str, r#match: &ShowOffMatch) 
 /// they are not offered as further answers.
 ///
 /// TypeScript: `engine/src/show-off.ts:71` (`showOffChoices`).
-pub fn show_off_choices(state: &GameState, player_id: &PlayerId, card_id: &str) -> Vec<String> {
+pub fn show_off_choices(state: &GameState, player_id: &PlayerId, card_id: &str) -> Vec<Str> {
     let Some(ability) = show_off_of(state, card_id) else { return Vec::new() };
     let seat = seat_ref(state, player_id);
-    let in_hand: Vec<String> = seat.hand.iter().filter(|id| id.as_str() != card_id && answers(state, id, &ability.r#match)).cloned().collect();
-    let friendly: Vec<String> = state
+    let in_hand: Vec<Str> = seat.hand.iter().filter(|id| id.as_str() != card_id && answers(state, id, &ability.r#match)).cloned().collect();
+    let friendly: Vec<Str> = state
         .permanents
         .values()
         .filter(|permanent| permanent.card_id != card_id && controller_of(state, &permanent.card_id) == *player_id)
         .map(|permanent| permanent.card_id.clone())
         .collect();
-    let on_board: Vec<String> = friendly.into_iter().filter(|id| answers(state, id, &ability.r#match)).collect();
+    let on_board: Vec<Str> = friendly.into_iter().filter(|id| answers(state, id, &ability.r#match)).collect();
     // Every legend in their Legend Zone, one Neeko added included (R107.4.d.1).
-    let legend: Vec<String> = legends_in(seat).into_iter().filter(|id| id != card_id && answers(state, id, &ability.r#match)).collect();
+    let legend: Vec<Str> = legends_in(seat).into_iter().filter(|id| id != card_id && answers(state, id, &ability.r#match)).collect();
     let mut out = in_hand;
     out.extend(on_board);
     out.extend(legend);
@@ -122,7 +122,7 @@ pub fn snapshot_shown_off(state: &GameState, player_id: &PlayerId, shown_id: &st
     let from = if seat_ref(state, player_id).hand.iter().any(|id| id == shown_id) { ShownOffFrom::Hand } else { ShownOffFrom::Board };
     let unit = now.r#type == CardType::Unit || (state.permanents.contains_key(shown_id) && is_unit(state, shown_id));
     ShownOff {
-        card_id: shown_id.to_owned(),
+        card_id: shown_id.into(),
         from,
         name: now.name.clone(),
         r#type: now.r#type,

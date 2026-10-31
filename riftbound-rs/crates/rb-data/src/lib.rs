@@ -16,11 +16,11 @@ mod support;
 use std::collections::HashMap;
 use std::path::Path;
 
-use indexmap::IndexMap;
+
 use serde::{Deserialize, Serialize};
 
 pub use generated::*;
-pub use support::{False, Shared, True};
+pub use support::{False, FxBuild, FxHasher, IndexMap, Shared, Str, True};
 
 /// Half of a legal-move list's time went to the Windows heap (plan A7). Every
 /// crate of the engine links this one, so every binary gets this allocator.
@@ -104,16 +104,16 @@ impl CardTable {
             by_id: HashMap::new(),
             names: Vec::new(),
             by_name: HashMap::new(),
-            runes: IndexMap::new(),
-            tokens: IndexMap::new(),
-            battlefield_tokens: IndexMap::new(),
+            runes: IndexMap::default(),
+            tokens: IndexMap::default(),
+            battlefield_tokens: IndexMap::default(),
             banned: Vec::new(),
             pool_len: file.cards.len(),
         };
         for card in file.cards {
-            let id = card.id.clone();
+            let id = card.id;
             let idx = table.push(card);
-            if table.by_id.insert(id.clone(), idx).is_some() {
+            if table.by_id.insert(id.to_string(), idx).is_some() {
                 return Err(format!("duplicate card id {id}"));
             }
         }

@@ -5,16 +5,15 @@
 //   npx tsx sim/cli/gen-rust-types.ts
 #![allow(clippy::large_enum_variant, clippy::enum_variant_names)]
 
-use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 
-use crate::support::{False, Shared, True};
+use crate::support::{False, IndexMap, Shared, Str, True};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CardInstance {
-    pub id: String,
-    pub name: String,
+    pub id: Str,
+    pub name: Str,
     pub r#type: CardType,
     pub cost: Cost,
     /// Only runes carry this — the domain of Power they produce when recycled.
@@ -57,7 +56,7 @@ pub struct CardInstance {
     /// Plain strings, because the set is open: 40-odd of them across regions,
     /// species, factions and champion names.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<String>>,
+    pub tags: Option<Vec<Str>>,
     /// R133.8.b — "Tags used to link Legends, Champion Units, and Signature
     /// cards are known as Champion Tags", and R103.2.a.2 / R103.2.d.2 link by
     /// those alone. Most Legends print only their champion's tag, so their
@@ -65,14 +64,14 @@ pub struct CardInstance {
     /// prints Yordle beside Kennen: a Yordle is not thereby its champion, so it
     /// names Kennen here.
     #[serde(rename = "championTags", default, skip_serializing_if = "Option::is_none")]
-    pub champion_tags: Option<Vec<String>>,
+    pub champion_tags: Option<Vec<Str>>,
     pub abilities: Vec<Ability>,
     /// The card's printed rules text, verbatim. The engine never reads it — the
     /// `abilities` above are what it runs — but a player needs to see what a card
     /// claims to do, and having both here means an authoring slip shows up as a
     /// disagreement rather than staying invisible.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub text: Option<String>,
+    pub text: Option<Str>,
     pub keywords: Vec<Keyword>,
     /// Units only. Absent elsewhere; treated as 0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -126,7 +125,7 @@ pub enum CardType {
 #[serde(deny_unknown_fields)]
 pub struct Cost {
     pub energy: i64,
-    pub power: IndexMap<String, i64>,
+    pub power: IndexMap<Str, i64>,
     #[serde(rename = "anyPower")]
     pub any_power: i64,
 }
@@ -260,7 +259,7 @@ pub enum Ability {
         per_card_in_trash: Option<True>,
         /// Daisy! — "Reduce my cost by [1] for each of the following tags among your units".
         #[serde(rename = "perTagAmong", default, skip_serializing_if = "Option::is_none")]
-        per_tag_among: Option<Vec<String>>,
+        per_tag_among: Option<Vec<Str>>,
         /// Needlessly Large Yordle — "for each point you scored from holding this turn".
         #[serde(rename = "perHoldPoint", default, skip_serializing_if = "Option::is_none")]
         per_hold_point: Option<True>,
@@ -902,7 +901,7 @@ pub enum PlayPermission {
     /// exactly when nothing else makes it valid (`permissionSurcharge`).
     #[serde(rename = "taggedHere")]
     TaggedHere {
-        tag: String,
+        tag: Str,
         cost: Cost,
     },
 }
@@ -1028,7 +1027,7 @@ pub enum AbilityCost {
         /// Starry-Eyed Songstress — "exhaust **me**", printed on a legend: that
         /// legend and no other pays (`legendSpellCost` sets it).
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        legend: Option<String>,
+        legend: Option<Str>,
     },
     /// R187.5 — the Gold token's "Kill this, [E]: [Add] [A]". R412's kill of the
     /// source itself, so a death replacement or a Deathknell sees it as one.
@@ -1124,7 +1123,7 @@ pub enum Condition {
     /// the choice is a card in the trash).
     #[serde(rename = "targetTagged")]
     TargetTagged {
-        tags: Vec<String>,
+        tags: Vec<Str>,
         #[serde(rename = "targetIndex")]
         target_index: i64,
     },
@@ -1184,7 +1183,7 @@ pub enum Condition {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         r#type: Option<CardType>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tag: Option<String>,
+        tag: Option<Str>,
     },
     /// Back Off — "If you played this from your hand, draw 1"; Evelynn,
     /// Entrancing — "When you play me from face down". R811.3 is what makes the
@@ -1209,7 +1208,7 @@ pub enum Condition {
         #[serde(rename = "atLeast")]
         at_least: i64,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tag: Option<String>,
+        tag: Option<Str>,
         /// Xin Zhao, Vigilant — "other units **in your base**".
         #[serde(rename = "inBase", default, skip_serializing_if = "Option::is_none")]
         in_base: Option<True>,
@@ -1450,7 +1449,7 @@ pub enum Condition {
     ///  Daisy! — "while your units have all 4 tags" — how many of `tags` your units carry.
     #[serde(rename = "tagsAmongUnits")]
     TagsAmongUnits {
-        tags: Vec<String>,
+        tags: Vec<Str>,
         #[serde(rename = "atLeast")]
         at_least: i64,
     },
@@ -1691,7 +1690,7 @@ pub struct TargetFilter {
     /// [Weaponmaster] chooses by (R821.1.c); "a friendly Mech" is the other
     /// shape. Read through the layers, so a copy is chosen by what it copied.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub tag: Option<String>,
+    pub tag: Option<Str>,
     /// Relative to the ability's controller. On a `player` filter it reads as the
     /// player themselves (`friendly`) or an opponent (`enemy`); omitted, either.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1767,10 +1766,10 @@ pub struct TargetFilter {
     pub to_or_from_base_of: Option<i64>,
     /// Ocean Drake — "a **non-Dragon** unit".
     #[serde(rename = "notTag", default, skip_serializing_if = "Option::is_none")]
-    pub not_tag: Option<String>,
+    pub not_tag: Option<Str>,
     /// Zed, Without a Sound — "a **Shadow Clone** you control": by name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub named: Option<String>,
+    pub named: Option<Str>,
     /// A `location` choice that may name any player's base, not only the chooser's.
     #[serde(rename = "anyBase", default, skip_serializing_if = "Option::is_none")]
     pub any_base: Option<True>,
@@ -1885,7 +1884,7 @@ pub struct TargetFilter {
     /// Stalking Wolf, Starhound — "a **Bird, Cat, Dog, or Poro** you control":
     /// any one of several tags (R133.8), read through the layers like `tag`.
     #[serde(rename = "anyTag", default, skip_serializing_if = "Option::is_none")]
-    pub any_tag: Option<Vec<String>>,
+    pub any_tag: Option<Vec<Str>>,
     /// Sacrifice — "kill a friendly **[Mighty]** unit": R708's Might 5 or more,
     /// asked of current Might (R710).
     #[serde(rename = "minMight", default, skip_serializing_if = "Option::is_none")]
@@ -1980,7 +1979,7 @@ pub struct AbilityCostChosenReducePlayCost {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub energy: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub power: Option<IndexMap<String, i64>>,
+    pub power: Option<IndexMap<Str, i64>>,
     #[serde(rename = "anyPower", default, skip_serializing_if = "Option::is_none")]
     pub any_power: Option<i64>,
 }
@@ -2123,7 +2122,7 @@ pub enum Effect {
     SplitDamageRest {
         remaining: i64,
         /// One entry per point placed so far.
-        assigned: Vec<String>,
+        assigned: Vec<Str>,
         among: TargetFilter,
         #[serde(rename = "perKill", default, skip_serializing_if = "Option::is_none")]
         per_kill: Option<Box<Effect>>,
@@ -2196,7 +2195,7 @@ pub enum Effect {
         min: Option<i64>,
         /// Danger Zone — "Give **your Mechs** +1 [M]": one tag, read through the layers (R133.8).
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tag: Option<String>,
+        tag: Option<Str>,
         /// Undertitan — "give your **other** units +2 [M] this turn".
         #[serde(rename = "excludeSource", default, skip_serializing_if = "Option::is_none")]
         exclude_source: Option<True>,
@@ -2345,11 +2344,11 @@ pub enum Effect {
     /// question arises, so every other kill is made as it always was.
     #[serde(rename = "killBatch")]
     KillBatch {
-        ids: Vec<String>,
+        ids: Vec<Str>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        picks: Option<IndexMap<String, String>>,
+        picks: Option<IndexMap<Str, Str>>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        asking: Option<String>,
+        asking: Option<Str>,
         /// Warwick, Hunter's `eachUnitHere`: noted as spell kills, as `kill` notes them.
         #[serde(rename = "markSpellKills", default, skip_serializing_if = "Option::is_none")]
         mark_spell_kills: Option<True>,
@@ -2510,9 +2509,9 @@ pub enum Effect {
     ReplayBanished {
         left: Vec<EffectReplayBanishedLeft>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        next: Option<String>,
+        next: Option<Str>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        place: Option<String>,
+        place: Option<Str>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         asking: Option<EffectReplayBanishedAsking>,
     },
@@ -2540,7 +2539,7 @@ pub enum Effect {
         /// R422's discard, or R424's reveal of the top of the Main Deck.
         of: EffectBranchOnCardTypeOf,
         /// Nothing happens for a type with no arm, which is R383.2's default.
-        arms: IndexMap<String, Effect>,
+        arms: IndexMap<Str, Effect>,
         /// Set on the resume once the discarding player has named the card (R422.1.a).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         picked: Option<True>,
@@ -2662,7 +2661,7 @@ pub enum Effect {
     #[serde(rename = "resolveUnlessPaid")]
     ResolveUnlessPaid {
         #[serde(rename = "targetId")]
-        target_id: String,
+        target_id: Str,
         cost: Cost,
     },
     ///  R730.1 — Kha'Zix, Mutating Horror's "gain 2 XP".
@@ -2686,7 +2685,7 @@ pub enum Effect {
     /// Deathknell is then a trigger of its own.
     #[serde(rename = "killOthersNamedHere")]
     KillOthersNamedHere {
-        name: String,
+        name: Str,
     },
     /// Atakhan — "When I attack, **the defender** must kill one of their units
     /// here." The defending player (R464.2.e's designation, read off the units
@@ -2706,7 +2705,7 @@ pub enum Effect {
     #[serde(rename = "banishPickedUntilHold")]
     BanishPickedUntilHold {
         player: PlayerId,
-        from: Vec<String>,
+        from: Vec<Str>,
     },
     /// The return itself, fired by `whenPlayerHolds`: target `targetIndex` goes
     /// from its owner's banishment back to their hand, if it is still there.
@@ -2743,7 +2742,7 @@ pub enum Effect {
     ///  Its answer.
     #[serde(rename = "takeFreeHandPlay")]
     TakeFreeHandPlay {
-        legal: Vec<String>,
+        legal: Vec<Str>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         ignore: Option<EffectPlayFromHandIgnore>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2753,8 +2752,8 @@ pub enum Effect {
     #[serde(rename = "placeFreeHandPlay")]
     PlaceFreeHandPlay {
         #[serde(rename = "cardId")]
-        card_id: String,
-        legal: Vec<String>,
+        card_id: Str,
+        legal: Vec<Str>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         ignore: Option<EffectPlayFromHandIgnore>,
     },
@@ -2781,7 +2780,7 @@ pub enum Effect {
     #[serde(rename = "trimFacedown")]
     TrimFacedown {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         count: i64,
     },
     /// Undying Loyalty — "Play a unit … from your trash, ignoring its cost":
@@ -2983,7 +2982,7 @@ pub enum Effect {
     ///  Its answer.
     #[serde(rename = "attachChosenToSource")]
     AttachChosenToSource {
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// Thrill of the Hunt — "Banish a friendly unit, then its owner plays it to
     /// any battlefield, ignoring its cost." Two choices: the unit, then where it
@@ -3021,7 +3020,7 @@ pub enum Effect {
         reduce: Cost,
         /// What the Equip cost's choosing parts were paid with so far, while it is being asked.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        named: Option<Vec<Vec<String>>>,
+        named: Option<Vec<Vec<Str>>>,
         /// Which question the answer in hand is to: a choosing cost, or whether to pay.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         asking: Option<EffectEquipChosenAsking>,
@@ -3058,10 +3057,10 @@ pub enum Effect {
     /// pause), and the gear notes which unit it sits on and which it copies.
     #[serde(rename = "linkCopy")]
     LinkCopy {
-        gear: String,
-        host: String,
+        gear: Str,
+        host: Str,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        legal: Option<Vec<String>>,
+        legal: Option<Vec<Str>>,
     },
     /// R441 — the Empower game action aimed at something other than its source.
     /// Tornado Warrior — "you may empower something here". R441.1.c: a target
@@ -3154,7 +3153,7 @@ pub enum Effect {
     #[serde(rename = "takeDiscarded")]
     TakeDiscarded {
         player: PlayerId,
-        from: Vec<String>,
+        from: Vec<Str>,
     },
     /// R440 — "Burn X": from the top of a Main Deck to that player's trash.
     /// R440.4 runs it into Burn Out when the deck is short — "they burn that many
@@ -3185,19 +3184,19 @@ pub enum Effect {
     /// arrive on `context.answer`.
     #[serde(rename = "takeRecycled")]
     TakeRecycled {
-        from: Vec<String>,
+        from: Vec<Str>,
     },
     /// A continuation, not card vocabulary: `predict` once the player has said
     /// which of the revealed cards to Recycle. They arrive on `context.answer`.
     #[serde(rename = "takePredicted")]
     TakePredicted {
-        revealed: Vec<String>,
+        revealed: Vec<Str>,
     },
     /// A continuation: R436.1.a's "in any order" for the cards a Predict did not
     /// Recycle. `context.answer` is the order, top first.
     #[serde(rename = "orderPredicted")]
     OrderPredicted {
-        cards: Vec<String>,
+        cards: Vec<Str>,
     },
     /// Sabotage — "Choose an opponent. They reveal their hand. Choose a non-unit
     /// card from it, and recycle that card." Same shape: the choice comes after
@@ -3225,7 +3224,7 @@ pub enum Effect {
         #[serde(rename = "thenIfTagged", default, skip_serializing_if = "Option::is_none")]
         then_if_tagged: Option<Box<EffectTakeRevealedThenIfTagged>>,
         from: EffectTakeRevealedFrom,
-        revealed: Vec<String>,
+        revealed: Vec<Str>,
         /// Lightning Rush — the cards not taken go to the trash, not the bottom.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         rest: Option<EffectLookAtTopRest>,
@@ -3240,7 +3239,7 @@ pub enum Effect {
     #[serde(rename = "applyDamage")]
     ApplyDamage {
         #[serde(rename = "targetId")]
-        target_id: String,
+        target_id: Str,
         amount: i64,
     },
     ///  Astral Heron — "your next card costs [2][A][A] less".
@@ -3358,7 +3357,7 @@ pub enum Effect {
         or_card_type: Option<CardType>,
         /// Starhound — "a **Bird, Cat, Dog, or Poro**": any of these printed tags.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tags: Option<Vec<String>>,
+        tags: Option<Vec<Str>>,
         /// Shadows of the Past — "from **trashes** to their **owners'** hands".
         /// Every seat's trash is searched, and R56 sends each card to the hand of
         /// the player whose trash it was in.
@@ -3379,7 +3378,7 @@ pub enum Effect {
         #[serde(rename = "cardType", default, skip_serializing_if = "Option::is_none")]
         card_type: Option<CardType>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tags: Option<Vec<String>>,
+        tags: Option<Vec<Str>>,
         #[serde(rename = "anyTrash", default, skip_serializing_if = "Option::is_none")]
         any_trash: Option<True>,
         #[serde(rename = "upTo", default, skip_serializing_if = "Option::is_none")]
@@ -3440,7 +3439,7 @@ pub enum Effect {
         ignore: Option<EffectPlayFromHandIgnore>,
         #[serde(rename = "toBase", default, skip_serializing_if = "Option::is_none")]
         to_base: Option<True>,
-        legal: Vec<String>,
+        legal: Vec<Str>,
         /// Rumble, Hotheaded — "Reduce its Energy cost by …".
         #[serde(rename = "reduceEnergy", default, skip_serializing_if = "Option::is_none")]
         reduce_energy: Option<i64>,
@@ -3453,10 +3452,10 @@ pub enum Effect {
     #[serde(rename = "placeTrashPlay")]
     PlaceTrashPlay {
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         ignore: Option<EffectPlayFromHandIgnore>,
-        legal: Vec<String>,
+        legal: Vec<Str>,
         #[serde(rename = "reduceEnergy", default, skip_serializing_if = "Option::is_none")]
         reduce_energy: Option<i64>,
     },
@@ -3474,7 +3473,7 @@ pub enum Effect {
     #[serde(rename = "takeFlowGrant")]
     TakeFlowGrant {
         duration: Duration,
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// Guerilla Warfare — "You can hide cards ignoring costs this turn." A
     /// permission on the *player*, riding the modifier list like `seeFacedown`
@@ -3574,7 +3573,7 @@ pub enum Effect {
     ///  Its answer: the chosen card (or none), and what was revealed.
     #[serde(rename = "banishRevealedToPlay")]
     BanishRevealedToPlay {
-        revealed: Vec<String>,
+        revealed: Vec<Str>,
         #[serde(rename = "reduceEnergy", default, skip_serializing_if = "Option::is_none")]
         reduce_energy: Option<i64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3592,9 +3591,9 @@ pub enum Effect {
     ///  Its continuation: `kept` so far, `players` still to choose.
     #[serde(rename = "keepChosenUnit")]
     KeepChosenUnit {
-        kept: Vec<String>,
+        kept: Vec<Str>,
         players: Vec<PlayerId>,
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// Corrupted Dragon — "you may move any number of enemy units here each with
     /// 5 [M] or less to their base." Chosen as this resolves (R355.17); each is
@@ -3627,7 +3626,7 @@ pub enum Effect {
     ///  Its answer.
     #[serde(rename = "killChosenWithin")]
     KillChosenWithin {
-        legal: Vec<String>,
+        legal: Vec<Str>,
         #[serde(rename = "maxMight")]
         max_might: i64,
     },
@@ -3641,8 +3640,8 @@ pub enum Effect {
     #[serde(rename = "retargetSpell")]
     RetargetSpell {
         #[serde(rename = "spellId")]
-        spell_id: String,
-        legal: Vec<String>,
+        spell_id: Str,
+        legal: Vec<Str>,
     },
     ///  Royal Entourage — "ready or exhaust a legend": whose, and which.
     #[serde(rename = "setLegend")]
@@ -3738,8 +3737,8 @@ pub enum Effect {
     #[serde(rename = "tradeWithChosen")]
     TradeWithChosen {
         #[serde(rename = "anchorId")]
-        anchor_id: String,
-        legal: Vec<String>,
+        anchor_id: Str,
+        legal: Vec<Str>,
     },
     /// Rek'Sai, Swarm Queen (erratad) — "reveal the top `count` cards … You may
     /// banish one, then play it. If it is a unit, you may play it here. Recycle
@@ -3754,15 +3753,15 @@ pub enum Effect {
     ///  Its answer.
     #[serde(rename = "playRevealedHere")]
     PlayRevealedHere {
-        revealed: Vec<String>,
+        revealed: Vec<Str>,
     },
     ///  Where the banished unit goes: here (the trigger's permission) or a usual place (R355.2).
     #[serde(rename = "placeRevealedHere")]
     PlaceRevealedHere {
-        revealed: Vec<String>,
+        revealed: Vec<Str>,
         #[serde(rename = "cardId")]
-        card_id: String,
-        legal: Vec<String>,
+        card_id: Str,
+        legal: Vec<Str>,
     },
     /// The Shadow Clone token (R187.11) — "you may banish a unit from your
     /// trash. If you do, `then`", run on the source.
@@ -3781,7 +3780,7 @@ pub enum Effect {
     ///  Its answer.
     #[serde(rename = "banishTrashChosen")]
     BanishTrashChosen {
-        legal: Vec<String>,
+        legal: Vec<Str>,
         then: Box<Effect>,
         #[serde(rename = "keepTargets", default, skip_serializing_if = "Option::is_none")]
         keep_targets: Option<True>,
@@ -3804,7 +3803,7 @@ pub enum Effect {
     ///  Its answer.
     #[serde(rename = "moveChosenHome")]
     MoveChosenHome {
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// Bone Skewer — "An opponent reveals their hand. You may choose a unit from
     /// it. They play that unit to that battlefield, ignoring any and all costs.
@@ -3819,8 +3818,8 @@ pub enum Effect {
     OpponentPlaysChosen {
         player: PlayerId,
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
-        legal: Vec<String>,
+        battlefield_id: Str,
+        legal: Vec<Str>,
     },
     ///  Heedless Resurrection — a unit from the trash costing no more than the one the cost killed.
     #[serde(rename = "playFromTrashUpToPaid")]
@@ -3835,7 +3834,7 @@ pub enum Effect {
     #[serde(rename = "investigatePick")]
     InvestigatePick {
         player: PlayerId,
-        from: Vec<String>,
+        from: Vec<Str>,
         xp: i64,
     },
     ///  Isolate — "Move an enemy unit from a battlefield to its base. Then, if there's an enemy unit alone at that battlefield, draw 1."
@@ -3855,7 +3854,7 @@ pub enum Effect {
     NameTag {
         /// Ivern, Friend to All — "choose Bird, Cat, Dog, or Poro": only these.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        among: Option<Vec<String>>,
+        among: Option<Vec<Str>>,
         /// Ivern, Friend to All — "I gain that tag" (an `addTag` that lasts).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         gain: Option<True>,
@@ -3875,7 +3874,7 @@ pub enum Effect {
     ///  Its answer: a permission to play the picked card from banishment.
     #[serde(rename = "grantBanishmentPlay")]
     GrantBanishmentPlay {
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// Dockside Lock-Up — "When you play this, banish a unit here." R428's
     /// banish of the object chosen at `targetIndex`, remembered on the source
@@ -3900,7 +3899,7 @@ pub enum Effect {
         #[serde(rename = "targetIndex")]
         target_index: i64,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        places: Option<Vec<String>>,
+        places: Option<Vec<Str>>,
     },
     ///  Walking Roost — "They play a … token": `effect` run as the opponent's.
     #[serde(rename = "asOpponent")]
@@ -3922,7 +3921,7 @@ pub enum Effect {
     ///  Its answer.
     #[serde(rename = "actOnChosenWithin")]
     ActOnChosenWithin {
-        legal: Vec<String>,
+        legal: Vec<Str>,
         #[serde(rename = "maxMight")]
         max_might: i64,
         then: EffectPickUnitsWithinThen,
@@ -3941,7 +3940,7 @@ pub enum Effect {
     #[serde(rename = "playTheirTrashChosen")]
     PlayTheirTrashChosen {
         player: PlayerId,
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     ///  Temptation — "Move an enemy unit to a location where there's a unit with the same controller."
     #[serde(rename = "moveToAllyLocation")]
@@ -3957,7 +3956,7 @@ pub enum Effect {
         amount: i64,
         #[serde(rename = "targetIndex")]
         target_index: i64,
-        unless: String,
+        unless: Str,
     },
     ///  Super Mega Death Rocket! — "return this from your trash to your hand".
     #[serde(rename = "returnSourceFromTrash")]
@@ -4006,7 +4005,7 @@ pub enum Effect {
     ///  The answer to either: `then` on the picked card.
     #[serde(rename = "onPicked")]
     OnPicked {
-        legal: Vec<String>,
+        legal: Vec<Str>,
         then: Box<Effect>,
     },
     /// Icathian Rain — "Deal 2 to a unit." six times over. Each line is its own
@@ -4031,7 +4030,7 @@ pub enum Effect {
     #[serde(rename = "readyPicked")]
     ReadyPicked {
         count: i64,
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// Keeper's Verdict — "Its owner places it on the top or bottom of their
     /// Main Deck." The owner chooses which (R56), as this resolves.
@@ -4044,7 +4043,7 @@ pub enum Effect {
     #[serde(rename = "placeInDeck")]
     PlaceInDeck {
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     /// Riposte — "give that unit +[M] equal to **that spell's Energy cost**":
     /// the unit at `targetIndex`, the spell's printed Energy (R711) at
@@ -4088,7 +4087,7 @@ pub enum Effect {
     #[serde(rename = "dealXAt")]
     DealXAt {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
     },
     ///  Stealthy Pursuer — "I may be moved with it": to the chosen unit's new location.
     #[serde(rename = "moveSourceWithUnit")]
@@ -4132,7 +4131,7 @@ pub enum Effect {
     DealDiscardedCost {
         #[serde(rename = "targetIndex")]
         target_index: i64,
-        from: Vec<String>,
+        from: Vec<Str>,
     },
     /// Shakedown — "Choose an enemy unit. Deal 6 to it unless its controller
     /// has you draw 2." Asked of the unit's controller as this resolves, the
@@ -4152,7 +4151,7 @@ pub enum Effect {
         amount: i64,
         draw: i64,
         #[serde(rename = "drawOption")]
-        draw_option: String,
+        draw_option: Str,
     },
     /// Blind Fury — "Each opponent reveals the top card of their Main Deck.
     /// Choose one and banish it, then play it, ignoring its cost. Then recycle
@@ -4165,14 +4164,14 @@ pub enum Effect {
     ///  Its answer: the chosen card, and every card revealed.
     #[serde(rename = "banishOpponentRevealedToPlay")]
     BanishOpponentRevealedToPlay {
-        revealed: Vec<String>,
+        revealed: Vec<Str>,
     },
     ///  Its unit's place (R355.2), answered by battlefield id or the player's own for base.
     #[serde(rename = "placeBanishedPlay")]
     PlaceBanishedPlay {
         #[serde(rename = "cardId")]
-        card_id: String,
-        legal: Vec<String>,
+        card_id: Str,
+        legal: Vec<Str>,
         owner: PlayerId,
     },
     ///  Nami, Headstrong — "the next time you play a unit this turn, ready it and [Buff] it."
@@ -4209,14 +4208,14 @@ pub enum Effect {
     ///  Its answer: the units whose buffs are spent.
     #[serde(rename = "readyChosenSpendingBuffs")]
     ReadyChosenSpendingBuffs {
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     ///  Friendship — "+1 [M] this turn for each of the following tags among your units".
     #[serde(rename = "modifyMightPerTags")]
     ModifyMightPerTags {
         #[serde(rename = "targetIndex")]
         target_index: i64,
-        tags: Vec<String>,
+        tags: Vec<Str>,
         duration: Duration,
     },
     ///  Iascylla — "you may move an enemy unit to this battlefield" (the source's).
@@ -4226,8 +4225,8 @@ pub enum Effect {
     #[serde(rename = "moveChosenHere")]
     MoveChosenHere {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
-        legal: Vec<String>,
+        battlefield_id: Str,
+        legal: Vec<Str>,
     },
     ///  Vex, Mocking — "you may move me to that battlefield": the chosen unit's.
     #[serde(rename = "moveSourceToUnit")]
@@ -4247,10 +4246,10 @@ pub enum Effect {
     ///  Its answer.
     #[serde(rename = "moveChosenWithin")]
     MoveChosenWithin {
-        legal: Vec<String>,
+        legal: Vec<Str>,
         #[serde(rename = "maxMight")]
         max_might: i64,
-        to: String,
+        to: Str,
     },
     ///  Green Father — "replace that battlefield with a Brush battlefield token" (R438).
     #[serde(rename = "replaceWithBrush")]
@@ -4282,7 +4281,7 @@ pub enum Effect {
     ///  Its answer: the Equipment, played and attached to the source.
     #[serde(rename = "takeEquipmentToSource")]
     TakeEquipmentToSource {
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// Rumble, Hotheaded — "you may recycle another friendly unit to play a Mech
     /// from your trash. Reduce its Energy cost by the Might of the unit you
@@ -4293,7 +4292,7 @@ pub enum Effect {
     RecycleToPlayTagged {
         #[serde(rename = "targetIndex")]
         target_index: i64,
-        tag: String,
+        tag: Str,
     },
     /// Void Hatchling — "If you would reveal cards from a deck, look at the top
     /// card first. You may recycle it. Then reveal those cards." The answer to
@@ -4302,7 +4301,7 @@ pub enum Effect {
     #[serde(rename = "peekThenReveal")]
     PeekThenReveal {
         player: PlayerId,
-        top: String,
+        top: Str,
         then: Box<Effect>,
     },
     /// Hextech Anomaly — "Pay any amount of [A] to [Add] that much Energy." The
@@ -4317,13 +4316,13 @@ pub enum Effect {
     /// through an effect (not R383.3.a's first clause), asked as it resolves.
     #[serde(rename = "youMay")]
     YouMay {
-        name: String,
+        name: Str,
         effect: Box<Effect>,
     },
     ///  Its answer: `effect` if the controller took `name`.
     #[serde(rename = "youMayAnswered")]
     YouMayAnswered {
-        name: String,
+        name: Str,
         effect: Box<Effect>,
     },
     ///  Card Sharp — "**each opponent** may play a Gold": `effect` as the chosen player's.
@@ -4359,7 +4358,7 @@ pub enum Effect {
         /// chosen so far, the first named going under the deck first; the
         /// answer in `context.answer` is the next one.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        order: Option<Vec<String>>,
+        order: Option<Vec<Str>>,
     },
     /// Altar of Blood — "its controller may pay [A][A][A] to … instead". The
     /// price of a replacement, paid by the effect's controller as it applies:
@@ -4392,8 +4391,8 @@ pub enum Effect {
     #[serde(rename = "moveChosenTo")]
     MoveChosenTo {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
-        legal: Vec<String>,
+        battlefield_id: Str,
+        legal: Vec<Str>,
     },
     /// The Zero Drive — "[Deathknell] — Banish me", granted to the equipped unit:
     /// the dead unit is banished from its owner's trash *with* the Zero Drive it
@@ -4401,7 +4400,7 @@ pub enum Effect {
     #[serde(rename = "banishWithEquipment")]
     BanishWithEquipment {
         #[serde(rename = "gearName")]
-        gear_name: String,
+        gear_name: Str,
     },
     ///  The Zero Drive — "Play all units banished with this, ignoring their costs."
     #[serde(rename = "playAllBanishedWithSource")]
@@ -4446,7 +4445,7 @@ pub enum Effect {
     #[serde(rename = "promiseChosen")]
     PromiseChosen {
         player: PlayerId,
-        seen: Vec<String>,
+        seen: Vec<Str>,
     },
     /// "Starting with the next player, each player plays those cards, ignoring
     /// Energy costs." The player `forEachPlayer` appended last plays the card
@@ -4460,8 +4459,8 @@ pub enum Effect {
     PromiseCast {
         player: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
-        chosen: Vec<String>,
+        card_id: Str,
+        chosen: Vec<Str>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         mode: Option<i64>,
     },
@@ -4470,8 +4469,8 @@ pub enum Effect {
     PromisePlace {
         player: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
-        legal: Vec<String>,
+        card_id: Str,
+        legal: Vec<Str>,
     },
     ///  Endless Riches — "banish your hand and trash" (R427): every card in the named zones.
     #[serde(rename = "banishZones")]
@@ -4539,7 +4538,7 @@ pub enum Effect {
     DamageOnePerLocationPick {
         amount: i64,
         locations: Vec<Location>,
-        picked: Vec<String>,
+        picked: Vec<Str>,
     },
     /// Call to Battle — "Then, choose an opponent. They move a unit they control
     /// to the same battlefield." The chosen player picks the unit as this resolves.
@@ -4561,12 +4560,12 @@ pub enum Effect {
     /// to that question then arrives on `context.answer`.
     #[serde(rename = "movePickedTo")]
     MovePickedTo {
-        legal: Vec<String>,
+        legal: Vec<Str>,
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         mover: PlayerId,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        picked: Option<String>,
+        picked: Option<Str>,
     },
     /// Disposal Order — "Choose up to 3 cards from opponents' trashes. Their
     /// owners recycle them." Picked one at a time; R416.1 sends each to the
@@ -4599,7 +4598,7 @@ pub enum Effect {
     /// unit. "This" is the attached Equipment of that name (R716's detach).
     #[serde(rename = "detachNamedFromSource")]
     DetachNamedFromSource {
-        name: String,
+        name: Str,
     },
     /// Ancient Henge — "Pay any amount of Energy to [Add] that much [A]." The
     /// amount is chosen as it resolves; the Energy comes from the pool, then from
@@ -4624,7 +4623,7 @@ pub enum Effect {
     ///  Its answer: the unit.
     #[serde(rename = "takeHandPlay")]
     TakeHandPlay {
-        legal: Vec<String>,
+        legal: Vec<Str>,
         #[serde(rename = "reduceEnergy")]
         reduce_energy: i64,
     },
@@ -4632,8 +4631,8 @@ pub enum Effect {
     #[serde(rename = "placeHandPlay")]
     PlaceHandPlay {
         #[serde(rename = "cardId")]
-        card_id: String,
-        legal: Vec<String>,
+        card_id: Str,
+        legal: Vec<Str>,
         #[serde(rename = "reduceEnergy")]
         reduce_energy: i64,
     },
@@ -4643,9 +4642,9 @@ pub enum Effect {
     #[serde(rename = "payHandPlayExtra")]
     PayHandPlayExtra {
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         #[serde(rename = "reduceEnergy")]
         reduce_energy: i64,
     },
@@ -4659,10 +4658,10 @@ pub enum Effect {
     #[serde(rename = "playExtraAnswered")]
     PlayExtraAnswered {
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         then: Box<Effect>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        answer: Option<Vec<String>>,
+        answer: Option<Vec<Str>>,
     },
     /// Kato the Arm — "give a friendly unit my keywords and +[M] equal to my
     /// Might this turn." Both read off the source as this resolves (R477.3.b
@@ -4705,7 +4704,7 @@ pub enum Effect {
     GrenadeAgain {
         amount: i64,
         player: PlayerId,
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// Albus Ferros — "spend any number of buffs. For each buff spent, `each`."
     /// R701–705: a buff is spent by removing it, so the friendly buffed units are
@@ -4718,7 +4717,7 @@ pub enum Effect {
     ///  Its answer: the units whose buffs are spent.
     #[serde(rename = "spendChosenBuffs")]
     SpendChosenBuffs {
-        legal: Vec<String>,
+        legal: Vec<Str>,
         each: Box<Effect>,
     },
     /// Baited Hook — "Kill a friendly unit. Look at the top 5 cards of your Main
@@ -4748,10 +4747,10 @@ pub enum Effect {
         player: PlayerId,
         keep: i64,
         kinds: Vec<EffectKeepChosenNextKinds>,
-        kept: Vec<String>,
+        kept: Vec<Str>,
         /// The pool the pending answer chose from, when one is pending.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        pool: Option<Vec<String>>,
+        pool: Option<Vec<Str>>,
     },
     /// King's Edict — "each other player chooses a unit **you don't control**
     /// that hasn't been chosen for this spell. Kill those units." The player at
@@ -4775,13 +4774,13 @@ pub enum Effect {
     ///  Its first answer: the card.
     #[serde(rename = "putChosenOnDeck")]
     PutChosenOnDeck {
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     ///  Its second answer: "top" or "bottom".
     #[serde(rename = "placeOnDeck")]
     PlaceOnDeck {
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     /// Azir, Sovereign — "you may move any number of your token units to this
     /// battlefield": chosen on resolution, to the source's battlefield.
@@ -4803,7 +4802,7 @@ pub enum Effect {
     PaidThen {
         cost: Cost,
         then: Box<Effect>,
-        targets: Vec<String>,
+        targets: Vec<Str>,
     },
     /// Vanguard Armory — "Play three 1 [M] Recruit unit tokens. (You may play
     /// them to different locations.)" R185.2.a plays a token like a card of its
@@ -5020,7 +5019,7 @@ pub enum EffectMoveUnitTo {
 #[serde(deny_unknown_fields)]
 pub struct EffectReplayBanishedLeft {
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     pub owner: PlayerId,
     pub from: Location,
 }
@@ -5055,7 +5054,7 @@ pub enum Location {
     },
     #[serde(rename = "battlefield")]
     Battlefield {
-        id: String,
+        id: Str,
     },
 }
 
@@ -5151,7 +5150,7 @@ pub struct EffectRestrictPlayerRestrictionMatch {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub r#type: Option<CardType>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
+    pub name: Option<Str>,
     /// Fallen Feline (VEN) — "spells with **that** name": the one its source named.
     #[serde(rename = "sourceNamedSpell", default, skip_serializing_if = "Option::is_none")]
     pub source_named_spell: Option<True>,
@@ -5174,7 +5173,7 @@ pub enum EffectLookAtTopRest {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EffectLookAtTopThenIfTagged {
-    pub tags: Vec<String>,
+    pub tags: Vec<Str>,
     pub effect: Box<Effect>,
 }
 
@@ -5195,7 +5194,7 @@ pub enum EffectRecycleFromOpponentHandExclude {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EffectTakeRevealedThenIfTagged {
-    pub tags: Vec<String>,
+    pub tags: Vec<Str>,
     pub effect: Box<Effect>,
 }
 
@@ -5231,7 +5230,7 @@ pub enum EffectPreventDamageFrom {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EffectEachOpponentChoosesOptions {
-    pub name: String,
+    pub name: Str,
     pub effect: Effect,
 }
 
@@ -5275,7 +5274,7 @@ pub enum Modification {
     CopyOf {
         layer: ModificationSetMightLayer,
         #[serde(rename = "sourceId")]
-        source_id: String,
+        source_id: Str,
     },
     /// R477.1.a — Controller is a trait, so taking control is a layer effect
     /// rather than a rewrite of the permanent. That is what lets Hostile
@@ -5291,7 +5290,7 @@ pub enum Modification {
     #[serde(rename = "addTag")]
     AddTag {
         layer: ModificationSetMightLayer,
-        tag: String,
+        tag: Str,
     },
     /// Lady of Clockwork — "It becomes a unit gear with Might equal to its
     /// Energy cost until you choose another gear with me." A gear that is a
@@ -5305,7 +5304,7 @@ pub enum Modification {
     BecomeUnit {
         layer: ModificationSetMightLayer,
         might: i64,
-        by: String,
+        by: Str,
     },
     ///  R477.2 — granting a keyword. Assault/Shield carry a value (R807.1.b).
     #[serde(rename = "grantKeyword")]
@@ -5372,7 +5371,7 @@ pub enum Modification {
         card_type: Option<CardType>,
         /// Death from Below — "you may play **this** from your trash".
         #[serde(rename = "cardId", default, skip_serializing_if = "Option::is_none")]
-        card_id: Option<String>,
+        card_id: Option<Str>,
         /// Read as printed — R711 leaves a card in the trash on printed values.
         #[serde(rename = "maxEnergy", default, skip_serializing_if = "Option::is_none")]
         max_energy: Option<i64>,
@@ -5457,7 +5456,7 @@ pub enum Modification {
     PlayFromBanishment {
         layer: ModificationGrantKeywordLayer,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         immediate: Option<True>,
         #[serde(rename = "reduceEnergy", default, skip_serializing_if = "Option::is_none")]
@@ -5534,7 +5533,7 @@ pub enum Modification {
         layer: ModificationGrantKeywordLayer,
         ability: Box<Ability>,
         #[serde(rename = "sourceId")]
-        source_id: String,
+        source_id: Str,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         times: Option<i64>,
     },
@@ -5568,7 +5567,7 @@ pub enum Modification {
         layer: ModificationGrantKeywordLayer,
         keyword: Keyword,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tag: Option<String>,
+        tag: Option<Str>,
         #[serde(rename = "cardType", default, skip_serializing_if = "Option::is_none")]
         card_type: Option<CardType>,
         #[serde(rename = "withKeyword", default, skip_serializing_if = "Option::is_none")]
@@ -5971,7 +5970,7 @@ pub enum EffectKeepChosenNextKinds {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct EffectOpponentChoseOptions {
-    pub name: String,
+    pub name: Str,
     pub effect: Effect,
 }
 
@@ -6126,7 +6125,7 @@ pub enum TriggerCondition {
         other: Option<True>,
         /// Gentle Gemdragon — "When you play me or another **Dragon**" (R133.8, read through the layers).
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tag: Option<String>,
+        tag: Option<Str>,
         /// Exemplar of Demacia — "When you play a gear **with [Deploy]**": the
         /// played object has this keyword (R830.3, 2026-10-09: having it is a
         /// characteristic other effects may check). Where it was played is the
@@ -6267,7 +6266,7 @@ pub enum TriggerCondition {
         buffed: Option<True>,
         /// Viktor, Leader — "another **non-Recruit** unit": printed tags (R133.8).
         #[serde(rename = "notTag", default, skip_serializing_if = "Option::is_none")]
-        not_tag: Option<String>,
+        not_tag: Option<Str>,
         /// Wraith of Echoes — "**the first time** a friendly unit dies each turn":
         /// no unit of that controller had died earlier this turn, whether or not
         /// the source was there to see it (noted on the event as it died).
@@ -6706,7 +6705,7 @@ pub enum PassiveScope {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         here: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tag: Option<String>,
+        tag: Option<Str>,
     },
     /// `name`: Emperor of the Sands — "Your **Sand Soldiers**", the token's name
     /// (R187.3). `token`: Lillia — "Your **token** units" (R185). `weakerThanSource`:
@@ -6716,9 +6715,9 @@ pub enum PassiveScope {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         here: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tag: Option<String>,
+        tag: Option<Str>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        name: Option<String>,
+        name: Option<Str>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         token: Option<True>,
         #[serde(rename = "weakerThanSource", default, skip_serializing_if = "Option::is_none")]
@@ -6732,7 +6731,7 @@ pub enum PassiveScope {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         here: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tag: Option<String>,
+        tag: Option<Str>,
         #[serde(rename = "weakerThanSource", default, skip_serializing_if = "Option::is_none")]
         weaker_than_source: Option<True>,
     },
@@ -6745,7 +6744,7 @@ pub enum PassiveScope {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         here: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tag: Option<String>,
+        tag: Option<Str>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         keyword: Option<Keyword>,
         /// Packed Amphitheater — "**Champion** units here" (R133.7: the supertype).
@@ -6761,7 +6760,7 @@ pub enum PassiveScope {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         here: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        tag: Option<String>,
+        tag: Option<Str>,
     },
 }
 
@@ -6909,7 +6908,7 @@ pub struct AbilityCostAuraMatch {
     pub flow_from_trash: Option<True>,
     /// Herald of Scales — "Your **Dragons'** Energy costs": a printed tag (R133.8, R711).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub tag: Option<String>,
+    pub tag: Option<Str>,
     /// Ornn's Forge — "the **first** friendly non-token gear played each
     /// turn": only while the player has finalized no matching card yet this
     /// turn (R812.1.c's list, which every play records).
@@ -7011,7 +7010,7 @@ pub struct ShowOffMatch {
     pub r#type: Option<CardType>,
     /// "a Mech": a tag (R133.8), printed in hand and through the layers on the board.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub tag: Option<String>,
+    pub tag: Option<Str>,
     /// "a card with [Hidden]". R811.5.a: a facedown card is not one, and is never offered.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub keyword: Option<Keyword>,
@@ -7184,7 +7183,7 @@ pub struct CostModifierAbility {
     pub per_card_in_trash: Option<True>,
     /// Daisy! — "Reduce my cost by [1] for each of the following tags among your units".
     #[serde(rename = "perTagAmong", default, skip_serializing_if = "Option::is_none")]
-    pub per_tag_among: Option<Vec<String>>,
+    pub per_tag_among: Option<Vec<Str>>,
     /// Needlessly Large Yordle — "for each point you scored from holding this turn".
     #[serde(rename = "perHoldPoint", default, skip_serializing_if = "Option::is_none")]
     pub per_hold_point: Option<True>,
@@ -7932,9 +7931,9 @@ pub enum FacedownCapacityAbilityKind {
 pub struct EffectContext {
     pub controller: PlayerId,
     #[serde(rename = "sourceId")]
-    pub source_id: String,
+    pub source_id: Str,
     /// Targets chosen while playing (R355.5). Empty for most abilities.
-    pub targets: Vec<String>,
+    pub targets: Vec<Str>,
     /// Where the source is — or, if it has since died, where it was when the
     /// ability triggered (R323.4). This is what "here" resolves against.
     #[serde(rename = "sourceLocation", default, skip_serializing_if = "Option::is_none")]
@@ -7955,13 +7954,13 @@ pub struct EffectContext {
     pub paid_additional_cost: Option<bool>,
     /// What this play's chosen costs named (Heedless Resurrection's killed unit).
     #[serde(rename = "paidWith", default, skip_serializing_if = "Option::is_none")]
-    pub paid_with: Option<Vec<String>>,
+    pub paid_with: Option<Vec<Str>>,
     /// Which zone a resolving spell was played from (R811.3).
     #[serde(rename = "playedFrom", default, skip_serializing_if = "Option::is_none")]
     pub played_from: Option<PlaySource>,
     /// R811.1.d.3 — the battlefield a resolving spell was played from Hidden at.
     #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
-    pub hidden_at: Option<String>,
+    pub hidden_at: Option<Str>,
     /// Void Hatchling — this reveal has already had its look at the top card.
     #[serde(rename = "deckPeeked", default, skip_serializing_if = "Option::is_none")]
     pub deck_peeked: Option<True>,
@@ -7969,7 +7968,7 @@ pub struct EffectContext {
     /// controller chose to pay its optional additional cost. Asked once per card
     /// by `askPlayExtra`; absent, the question has not been put.
     #[serde(rename = "playExtras", default, skip_serializing_if = "Option::is_none")]
-    pub play_extras: Option<IndexMap<String, bool>>,
+    pub play_extras: Option<IndexMap<Str, bool>>,
     /// R832.1.d (2026-10-09) — what this play showed off, as it was when shown:
     /// a resolving spell's own, or that of the unit whose trigger this is.
     #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
@@ -7986,7 +7985,7 @@ pub struct EffectContext {
     /// The answer to the decision that paused this effect. Set by the queue when
     /// the resumed effect runs, and read by the continuation op that asked.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub answer: Option<Vec<String>>,
+    pub answer: Option<Vec<Str>>,
     /// Not declared on `EffectContext` in TypeScript, but passed to `execute` when
     /// a trigger resolves (actions.ts:2653) and read by conditions through
     /// `ConditionContext.sourceAlone` (conditions.ts:358, 443): whether a source
@@ -8005,10 +8004,10 @@ pub struct EffectContext {
 #[serde(deny_unknown_fields)]
 pub struct ShownOff {
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     /// Revealed from the hand (R425), or picked among friendly objects on the board.
     pub from: ShownOffFrom,
-    pub name: String,
+    pub name: Str,
     pub r#type: CardType,
     /// Might as it stood (R710 on the board, printed in hand); absent for a non-unit.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -8016,7 +8015,7 @@ pub struct ShownOff {
     /// Energy cost, and Power cost as a count of pips of any Domain, [A] included.
     pub energy: i64,
     pub power: i64,
-    pub tags: Vec<String>,
+    pub tags: Vec<Str>,
     pub keywords: Vec<Keyword>,
 }
 
@@ -8078,14 +8077,14 @@ pub enum DecisionPrompt {
         chain_index: i64,
         index: i64,
         remaining: i64,
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// R117 — the setup Mulligan: set aside up to two cards, draw that many, then
     /// recycle the ones set aside. Answering with none is a legal "keep".
     #[serde(rename = "mulligan")]
     Mulligan {
         max: i64,
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// "Choose one —" on a triggered ability. Asked *before* its targets, because
     /// which targets it wants depends on the arm taken: Rocket Barrage's two want
@@ -8112,14 +8111,14 @@ pub enum DecisionPrompt {
         /// The game action the cost performs on what is chosen.
         does: AbilityCostChosenDoes,
         count: AbilityCostChosenCount,
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// R323.12/13 — when more than one showdown or combat is staged, the Turn
     /// Player chooses which battlefield opens. Only raised when there is a genuine
     /// choice; a single staged battlefield opens without asking.
     #[serde(rename = "chooseStagedBattlefield")]
     ChooseStagedBattlefield {
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// R431.2.c — a player who Burns Out "Chooses an opponent to gain 1 point".
     /// In a Duel the choice has one answer and is never asked; R487 and R488 seat
@@ -8134,7 +8133,7 @@ pub enum DecisionPrompt {
     /// `keep` is how many of `legal` are being asked for.
     #[serde(rename = "chooseFromRevealed")]
     ChooseFromRevealed {
-        legal: Vec<String>,
+        legal: Vec<Str>,
         keep: i64,
         /// R444.2.c — "Players may activate abilities that Add resources with the
         /// Reaction keyword at any time that they are instructed to Pay
@@ -8152,13 +8151,13 @@ pub enum DecisionPrompt {
     #[serde(rename = "payOrDecline")]
     PayOrDecline {
         cost: Cost,
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// A choice between named options, asked of whoever the effect names: Party
     /// Favors' "each other player chooses Cards or Runes". Answered with one name.
     #[serde(rename = "chooseOne")]
     ChooseOne {
-        legal: Vec<String>,
+        legal: Vec<Str>,
         /// Here to Help — whether to pay the played unit's optional additional
         /// cost: the answer leads straight to a payment, so R444.2.c's funding
         /// applies while it is asked.
@@ -8168,7 +8167,7 @@ pub enum DecisionPrompt {
     ///  Fox-Fire — any number of `legal`, their total Might at most `maxMight`.
     #[serde(rename = "chooseUnitsWithin")]
     ChooseUnitsWithin {
-        legal: Vec<String>,
+        legal: Vec<Str>,
         #[serde(rename = "maxMight")]
         max_might: i64,
     },
@@ -8177,13 +8176,13 @@ pub enum DecisionPrompt {
     /// so an empty answer means "keep them all on top".
     #[serde(rename = "predict")]
     Predict {
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// R436.1.a — the cards a Predict kept go back on top "in any order".
     /// Answered with all of them, top first, because the order is the answer.
     #[serde(rename = "orderPredicted")]
     OrderPredicted {
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     /// R372 — several replacement effects apply to one event, and "the controller
     /// of the object being acted on determines the order the Replacement Effects
@@ -8195,32 +8194,32 @@ pub enum DecisionPrompt {
     /// kills to apply the replacement ("none" lets the death stand).
     #[serde(rename = "orderReplacements")]
     OrderReplacements {
-        subject: String,
-        legal: Vec<String>,
+        subject: Str,
+        legal: Vec<Str>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        kills: Option<Vec<String>>,
+        kills: Option<Vec<Str>>,
     },
     /// R372 for damage. Answered with *every* source in the order they should
     /// apply, because the order changes the number: the rules' example has
     /// prevent-then-double landing differently from double-then-prevent.
     #[serde(rename = "orderDamage")]
     OrderDamage {
-        subject: String,
+        subject: Str,
         amount: i64,
-        legal: Vec<String>,
+        legal: Vec<Str>,
     },
     #[serde(rename = "assignCombatDamage")]
     AssignCombatDamage {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         /// Summed Might still to be assigned.
         remaining: i64,
-        legal: Vec<String>,
+        legal: Vec<Str>,
         /// Ki Barrier — "Opponents can assign it extra combat damage to kill
         /// it": per unit, what may be assigned past lethal to get through its
         /// pending prevention. Answered with `perform: true` beside the unit.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        extra: Option<IndexMap<String, i64>>,
+        extra: Option<IndexMap<Str, i64>>,
     },
 }
 
@@ -8257,19 +8256,19 @@ pub struct GameState {
     /// Partial because a Duel has no p3. An unseated id is absent rather than
     /// empty: a blank `PlayerState` would be a lie that `viewOf` would then ship
     /// to the client. Read through `seatOf`, which says so out loud.
-    pub players: Shared<IndexMap<String, PlayerState>>,
-    pub cards: Shared<IndexMap<String, Shared<CardInstance>>>,
-    pub permanents: Shared<IndexMap<String, PermanentState>>,
-    pub runes: Shared<IndexMap<String, RuneState>>,
-    pub battlefields: Shared<IndexMap<String, BattlefieldState>>,
+    pub players: Shared<IndexMap<Str, PlayerState>>,
+    pub cards: Shared<IndexMap<Str, Shared<CardInstance>>>,
+    pub permanents: Shared<IndexMap<Str, PermanentState>>,
+    pub runes: Shared<IndexMap<Str, RuneState>>,
+    pub battlefields: Shared<IndexMap<Str, BattlefieldState>>,
     /// Battlefields in play, in a stable display order.
     #[serde(rename = "battlefieldOrder")]
-    pub battlefield_order: Shared<Vec<String>>,
+    pub battlefield_order: Shared<Vec<Str>>,
     /// R107.3 — the Facedown Zone of each battlefield, keyed by battlefield id.
     /// A zone of its own rather than a field on BattlefieldState: R107.3.e says a
     /// Facedown Zone is not a location, and R107.3.f makes it a public zone whose
     /// contents are private.
-    pub facedown: Shared<IndexMap<String, FacedownCard>>,
+    pub facedown: Shared<IndexMap<Str, FacedownCard>>,
     /// R107.3.b.1 (2026-10-09) — the cards in a Facedown Zone past its first,
     /// keyed by battlefield id, in the order they were hidden. Bushwhack Trap's
     /// "that player may hide an additional card here" is the one thing that
@@ -8280,19 +8279,19 @@ pub struct GameState {
     /// the next one up, see `clearFacedown`), and R107.3.c gives every card in
     /// one zone the same controller. Walk both with `everyFacedown` (hidden.ts).
     #[serde(rename = "facedownExtra", default, skip_serializing_if = "Option::is_none")]
-    pub facedown_extra: Option<IndexMap<String, Vec<FacedownCard>>>,
+    pub facedown_extra: Option<IndexMap<Str, Vec<FacedownCard>>>,
     /// R812.1.c — which cards each player has *finalized* this turn. [Legion] asks
     /// whether "a card different than the one with the Legion ability has been
     /// Finalized by you on the same turn", so it is the list, not a count, that
     /// answers it. Cleared as each turn opens.
     #[serde(rename = "playedThisTurn")]
-    pub played_this_turn: Shared<IndexMap<String, Vec<String>>>,
+    pub played_this_turn: Shared<IndexMap<Str, Vec<Str>>>,
     /// R383.3.e — "Some Triggered Abilities will trigger 'once each turn'."
     /// R383.3.e.1: once it has fired that many times, it does not trigger at all,
     /// so the count has to be kept. Keyed by source and the ability's position in
     /// its own rules text; cleared as each turn opens.
     #[serde(rename = "triggeredThisTurn")]
-    pub triggered_this_turn: Shared<IndexMap<String, i64>>,
+    pub triggered_this_turn: Shared<IndexMap<Str, i64>>,
     /// `cardType`: Raging Firebrand's "the next **spell**" waits for one of that type.
     #[serde(rename = "pendingDiscounts")]
     pub pending_discounts: Shared<Vec<GameStatePendingDiscounts>>,
@@ -8300,7 +8299,7 @@ pub struct GameState {
     /// stay where they are (R424.1.a.2); this is only the note that everyone has
     /// seen them, and R424.1.a.3 makes it last "until the resolution of that
     /// spell or ability finishes", which is where it is cleared.
-    pub revealed: Shared<Vec<String>>,
+    pub revealed: Shared<Vec<Str>>,
     /// R369.2 — "Preventing Damage is a replacement effect." These are the ones
     /// with a lifetime, made by a spell rather than printed on a permanent:
     /// Lotus Trap's "double all damage that would be dealt to it this turn",
@@ -8337,12 +8336,12 @@ pub struct GameState {
     pub last_combat_excess: Option<GameStateLastCombatExcess>,
     /// Virtuoso — the spells banished "with" each source (R395's linked abilities).
     #[serde(rename = "banishedWith", default, skip_serializing_if = "Option::is_none")]
-    pub banished_with: Option<IndexMap<String, Vec<String>>>,
+    pub banished_with: Option<IndexMap<Str, Vec<Str>>>,
     /// Blind Fury — a spell one player holds and plays that another owns: when
     /// it leaves the chain it goes to its owner's trash (R359.3.d), not its
     /// controller's. Absent for every card played by its owner.
     #[serde(rename = "spellOwners", default, skip_serializing_if = "Option::is_none")]
-    pub spell_owners: Option<IndexMap<String, PlayerId>>,
+    pub spell_owners: Option<IndexMap<Str, PlayerId>>,
     /// R734-738 — Additional Turns ("take a turn after this one", Time Warp),
     /// the next one first. R737: they do not change the Turn Order; R738's
     /// second example has a later insertion go ahead of an earlier one.
@@ -8358,13 +8357,13 @@ pub struct GameState {
     /// comparing, whatever changed the number. Kept by `observeMight`
     /// (mighty.ts); absent until a state is first looked at.
     #[serde(rename = "mightSeen", default, skip_serializing_if = "Option::is_none")]
-    pub might_seen: Option<IndexMap<String, i64>>,
+    pub might_seen: Option<IndexMap<Str, i64>>,
     /// Ahri, Confident — what each player's static passives were last seen
     /// taking off each unit's Might, so that one *beginning* to (a unit stunned
     /// beside Leona, Zealot) is found by comparing. Kept by `observeMight`
     /// beside `mightSeen`; absent while no passive is reducing anything.
     #[serde(rename = "reductionsSeen", default, skip_serializing_if = "Option::is_none")]
-    pub reductions_seen: Option<IndexMap<String, IndexMap<String, i64>>>,
+    pub reductions_seen: Option<IndexMap<Str, IndexMap<Str, i64>>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -8402,22 +8401,22 @@ pub struct PlayerState {
     pub id: PlayerId,
     /// Index 0 is the top of the deck (the next card drawn).
     #[serde(rename = "mainDeck")]
-    pub main_deck: Vec<String>,
-    pub hand: Vec<String>,
-    pub trash: Vec<String>,
+    pub main_deck: Vec<Str>,
+    pub hand: Vec<Str>,
+    pub trash: Vec<Str>,
     /// R108.6 — removed from play in a harder-to-recover way than the trash.
-    pub banished: Vec<String>,
+    pub banished: Vec<Str>,
     /// Index 0 is the top of the rune deck (the next rune channeled).
     #[serde(rename = "runeDeck")]
-    pub rune_deck: Vec<String>,
+    pub rune_deck: Vec<Str>,
     /// Runes on the board, in the order they were channeled (oldest first).
-    pub runes: Vec<String>,
+    pub runes: Vec<Str>,
     #[serde(rename = "runePool")]
     pub rune_pool: RunePool,
     pub points: i64,
     /// R470 — a battlefield may only be scored once per turn per player.
     #[serde(rename = "scoredThisTurn")]
-    pub scored_this_turn: Vec<String>,
+    pub scored_this_turn: Vec<Str>,
     /// R728–733 — XP. A plain number on the player: gained and spent (R730),
     /// public (R729.2), unbounded (R733), and explicitly not a Game Object
     /// (R731), so nothing can target or exhaust it.
@@ -8427,14 +8426,14 @@ pub struct PlayerState {
     pub power_spent_this_turn: Option<i64>,
     /// Frigid Jewel — the cards drawn this turn, in draw order.
     #[serde(rename = "drawnThisTurn", default, skip_serializing_if = "Option::is_none")]
-    pub drawn_this_turn: Option<Vec<String>>,
+    pub drawn_this_turn: Option<Vec<Str>>,
     /// Jhin, Meticulous Killer — "if you've spent [4] or more to play a spell
     /// this turn": the most Energy paid to play any one spell this turn.
     #[serde(rename = "spellEnergyPeakThisTurn", default, skip_serializing_if = "Option::is_none")]
     pub spell_energy_peak_this_turn: Option<i64>,
     /// R107.4 — the Champion Legend, which cannot be removed or moved from its
     /// zone (R107.4.d). Null only in hand-built test boards.
-    pub legend: Option<String>,
+    pub legend: Option<Str>,
     /// R107.4.c makes the Champion Legend a Game Object, and a Legend's abilities
     /// are commonly paid for by exhausting it (Gloomist: "you may exhaust me to
     /// draw 1"). It is not a permanent, so the flag lives on the player.
@@ -8449,12 +8448,12 @@ pub struct PlayerState {
     /// R108.3 — the Chosen Champion. It starts here and is *playable from here*
     /// (R108.3.d), which makes it a permanently available extra card rather than
     /// an inert marker. Null once played, or in hand-built test boards.
-    pub champion: Option<String>,
+    pub champion: Option<Str>,
     /// R108.3 — which card was set aside as the Chosen Champion, kept after it
     /// leaves the zone: Hallowed Tomb returns "your Chosen Champion" from the
     /// trash, and once played `champion` no longer says which card that was.
     #[serde(rename = "chosenChampion", default, skip_serializing_if = "Option::is_none")]
-    pub chosen_champion: Option<String>,
+    pub chosen_champion: Option<Str>,
     /// R103.1 (2026-10-09) — the legends this player chose while building their
     /// deck, for a card that asks for the choice (Neeko, Blending In: "choose up
     /// to 3 different legends in addition to your starting legend"). One list
@@ -8463,7 +8462,7 @@ pub struct PlayerState {
     /// to the Legend Zone (`addedLegends`), so this is only the list of what may
     /// be created (R440.3.c, 2026-10-09). Private to their owner until added (view.ts).
     #[serde(rename = "chosenLegends", default, skip_serializing_if = "Option::is_none")]
-    pub chosen_legends: Option<Vec<String>>,
+    pub chosen_legends: Option<Vec<Str>>,
     /// R107.4.d.1 (2026-10-09) — "Some effects may add a legend card or token to
     /// the Legend Zone. These legends are not Champion Legends." Each stands in
     /// the Legend Zone beside `legend` and is a legend in every respect; read
@@ -8486,7 +8485,7 @@ pub struct RunePool {
 pub struct ResourceBucket {
     pub restriction: Option<PaymentRestriction>,
     pub energy: i64,
-    pub power: IndexMap<String, i64>,
+    pub power: IndexMap<Str, i64>,
     #[serde(rename = "universalPower")]
     pub universal_power: i64,
 }
@@ -8499,13 +8498,13 @@ pub struct ResourceBucket {
 #[serde(deny_unknown_fields)]
 pub struct AddedLegend {
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     /// R440.3.b (2026-10-09) — "If the effect specifies a Game Object is Created for a
     /// specific duration, it exists while that duration is ongoing, and ceases
     /// to exist once that duration ends." Neeko's "while I'm on the board": the
     /// permanent whose leaving ends it (`forgetObjects`, leave.ts).
     #[serde(rename = "whileOnBoard")]
-    pub while_on_board: String,
+    pub while_on_board: Str,
     /// R174.2.b (2026-10-09) — "They will be Created ready unless the effect specifies otherwise."
     pub exhausted: bool,
     /// R441 — the Empowered status, as `legendEmpowered` is for the Champion Legend.
@@ -8517,7 +8516,7 @@ pub struct AddedLegend {
 #[serde(deny_unknown_fields)]
 pub struct PermanentState {
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     pub controller: PlayerId,
     /// R56 — a killed card goes to its *owner's* trash, which is not always its
     /// controller. R183 defines a token's owner as whoever controlled the effect
@@ -8544,18 +8543,18 @@ pub struct PermanentState {
     /// gear it returned from its play effect; those objects are off the board by
     /// then, so only their ids are kept (R711: read as printed).
     #[serde(rename = "paidWith", default, skip_serializing_if = "Option::is_none")]
-    pub paid_with: Option<Vec<String>>,
+    pub paid_with: Option<Vec<Str>>,
     /// Which zone this was played from — see `PlaySource`.
     #[serde(rename = "playedFrom", default, skip_serializing_if = "Option::is_none")]
     pub played_from: Option<PlaySource>,
     /// R718 — the Top-Most Card this is Attached to, if any (R434).
     #[serde(rename = "attachedTo", default, skip_serializing_if = "Option::is_none")]
-    pub attached_to: Option<String>,
+    pub attached_to: Option<Str>,
     /// R719.5 — the unit this was attached to when that unit died. The Zero
     /// Drive's "[Deathknell] — Banish me" banishes the unit *with this*, and by
     /// the time the Deathknell resolves the two are no longer attached.
     #[serde(rename = "detachedFrom", default, skip_serializing_if = "Option::is_none")]
-    pub detached_from: Option<String>,
+    pub detached_from: Option<Str>,
     /// R426.1.b / R702.3 — a unit has at most one Buff counter, worth +1 Might
     /// (R703). Buffing an already-buffed unit does nothing at all (R426.1.c).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -8571,10 +8570,10 @@ pub struct PermanentState {
     pub moves_this_turn: Option<i64>,
     /// The List — the tag named as it was played.
     #[serde(rename = "namedTag", default, skip_serializing_if = "Option::is_none")]
-    pub named_tag: Option<String>,
+    pub named_tag: Option<Str>,
     /// Cursed Sarcophagus — the cards banished with this.
     #[serde(rename = "banishedWith", default, skip_serializing_if = "Option::is_none")]
-    pub banished_with: Option<Vec<String>>,
+    pub banished_with: Option<Vec<Str>>,
     /// Affectionate Poro — "if I haven't been dealt damage this turn". Combat
     /// heals its survivors, so the marked damage alone cannot answer it.
     #[serde(rename = "damagedThisTurn", default, skip_serializing_if = "Option::is_none")]
@@ -8616,7 +8615,7 @@ pub struct PermanentState {
     pub empower_count: Option<i64>,
     /// Fallen Feline — the spell named as it was played.
     #[serde(rename = "namedSpell", default, skip_serializing_if = "Option::is_none")]
-    pub named_spell: Option<String>,
+    pub named_spell: Option<Str>,
     /// Shady Spectacles — "As this is attached to a unit, choose another friendly
     /// unit. The equipped unit becomes a copy of that unit for as long as this is
     /// attached to it." On the gear: the unit it went onto, and the one chosen.
@@ -8640,15 +8639,15 @@ pub struct PermanentStateSpellLethal {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PermanentStateLinkedCopy {
-    pub host: String,
-    pub of: String,
+    pub host: Str,
+    pub of: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RuneState {
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     pub domain: Domain,
     pub exhausted: bool,
 }
@@ -8660,7 +8659,7 @@ pub struct RuneState {
 #[serde(deny_unknown_fields)]
 pub struct BattlefieldState {
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     pub controller: Option<PlayerId>,
     /// Who applied Contested — they gain Focus (R345) and are the Attacker (R464.2.c.1).
     #[serde(rename = "contestedBy")]
@@ -8685,7 +8684,7 @@ pub struct BattlefieldState {
 #[serde(deny_unknown_fields)]
 pub struct FacedownCard {
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     /// R107.3.c — must also control the associated battlefield.
     pub controller: PlayerId,
     /// R811.1.b — playable "beginning on the next turn", so which one this was.
@@ -8708,15 +8707,15 @@ pub struct GameStatePendingDiscounts {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DamageReplacement {
-    pub id: String,
+    pub id: Str,
     /// The card that made it. R372 lists the choices by their source, and no
     /// printed card puts two damage replacements on one unit — two from the same
     /// source would apply in creation order relative to each other.
     #[serde(rename = "sourceId")]
-    pub source_id: String,
+    pub source_id: Str,
     /// The unit it watches. Absent means every unit (Unyielding Spirit's "all").
     #[serde(rename = "targetId", default, skip_serializing_if = "Option::is_none")]
-    pub target_id: Option<String>,
+    pub target_id: Option<Str>,
     /// R437.1.b.1's "[source]" — which damage qualifies.
     pub from: EffectPreventDamageFrom,
     pub op: DamageReplacementOp,
@@ -8750,7 +8749,7 @@ pub enum DamageReplacementOp {
 #[serde(deny_unknown_fields)]
 pub struct ShowdownState {
     #[serde(rename = "battlefieldId")]
-    pub battlefield_id: String,
+    pub battlefield_id: Str,
     /// Whoever applied Contested. Not necessarily the turn player.
     pub attacker: PlayerId,
     pub focus: PlayerId,
@@ -8783,16 +8782,16 @@ pub enum ChainItem {
     #[serde(rename = "spell")]
     Spell {
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         controller: PlayerId,
         /// Chosen when the item was played (R355), read again on resolution.
-        targets: Vec<String>,
+        targets: Vec<Str>,
         /// R356.2.b — whether the optional additional cost was paid for this play.
         #[serde(rename = "paidAdditionalCost", default, skip_serializing_if = "Option::is_none")]
         paid_additional_cost: Option<True>,
         /// Heedless Resurrection — what the play's chosen costs named (the unit it killed).
         #[serde(rename = "paidWith", default, skip_serializing_if = "Option::is_none")]
-        paid_with: Option<Vec<String>>,
+        paid_with: Option<Vec<Str>>,
         /// R820.3 — how many *additional* times this item's instructions run,
         /// one per [Repeat] cost paid. R820.3.a: however many times it executes,
         /// the spell was Played once, so this is a property of the chain item and
@@ -8830,7 +8829,7 @@ pub enum ChainItem {
         /// R811.1.d — the battlefield this spell was hidden at, when it was
         /// played from Hidden. R811.1.d.3: a unit it plays must go there.
         #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
-        hidden_at: Option<String>,
+        hidden_at: Option<Str>,
         /// R832.1.c (2026-10-09) — what this play showed off, noted as it was
         /// shown (R832.1.d.1). It belongs to this play, so the item carries it.
         #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
@@ -8839,7 +8838,7 @@ pub enum ChainItem {
     #[serde(rename = "trigger")]
     Trigger {
         #[serde(rename = "sourceId")]
-        source_id: String,
+        source_id: Str,
         /// The ability itself, not an index into its source's rules text. Abilities
         /// are data, so carrying one costs nothing — and R808.1.d.3's "note the
         /// details before the card moves" then comes for free: a trigger whose
@@ -8847,7 +8846,7 @@ pub enum ChainItem {
         /// exactly the ability that triggered.
         ability: TriggeredAbility,
         controller: PlayerId,
-        targets: Vec<String>,
+        targets: Vec<Str>,
         /// R383.3.a — set once the controller has answered the "you may".
         #[serde(rename = "optionalResolved", default, skip_serializing_if = "Option::is_none")]
         optional_resolved: Option<bool>,
@@ -8863,7 +8862,7 @@ pub enum ChainItem {
         /// `chooseCost` is answered, or by the engine where the pool leaves no
         /// choice; the cost is paid once every entry is here.
         #[serde(rename = "costChoices", default, skip_serializing_if = "Option::is_none")]
-        cost_choices: Option<Vec<Vec<String>>>,
+        cost_choices: Option<Vec<Vec<Str>>>,
         /// R323.4 — where the source stood when this triggered, kept only when the
         /// source is no longer on the board to be asked. A live source is looked up
         /// directly instead, so effects get one uniform answer for "here".
@@ -8885,7 +8884,7 @@ pub enum ChainItem {
         /// moved, died. Star Spring's "move *another* unit here" means another
         /// than the one just played, and only the event can say which that was.
         #[serde(rename = "eventSubjects", default, skip_serializing_if = "Option::is_none")]
-        event_subjects: Option<Vec<String>>,
+        event_subjects: Option<Vec<Str>>,
         /// R323.4 — Might as it stood at death, which printed Might won't give.
         #[serde(rename = "sourceMight", default, skip_serializing_if = "Option::is_none")]
         source_might: Option<i64>,
@@ -8904,7 +8903,7 @@ pub enum ChainItem {
 #[serde(deny_unknown_fields)]
 pub struct ChainItemSpellBanishWith {
     #[serde(rename = "sourceId")]
-    pub source_id: String,
+    pub source_id: Str,
     pub controller: PlayerId,
 }
 
@@ -8917,7 +8916,7 @@ pub enum Task {
     #[serde(rename = "cleanup")]
     Cleanup {
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        chosen: Option<IndexMap<String, String>>,
+        chosen: Option<IndexMap<Str, Str>>,
     },
     /// R465 — the Combat Damage Step. Both players assign against the same
     /// pre-damage board, attacker first (R465.2.c), and only when both are done is
@@ -8925,7 +8924,7 @@ pub enum Task {
     #[serde(rename = "combatDamage")]
     CombatDamage {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         attacker: PlayerId,
         /// Whose assignment is being worked on.
         assigning: PlayerId,
@@ -8935,16 +8934,16 @@ pub enum Task {
         assigned: Vec<Assignment>,
         /// R372's answer per damaged unit, once its controller has ordered.
         #[serde(rename = "damageOrder", default, skip_serializing_if = "Option::is_none")]
-        damage_order: Option<IndexMap<String, Vec<String>>>,
+        damage_order: Option<IndexMap<Str, Vec<Str>>>,
     },
     ///  R466 — the Resolution Step, once all combat damage has been dealt.
     #[serde(rename = "combatResolution")]
     CombatResolution {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         attacker: PlayerId,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        chosen: Option<IndexMap<String, String>>,
+        chosen: Option<IndexMap<Str, Str>>,
     },
     ///  R314–317 — one step of the turn. See `TurnStep`.
     #[serde(rename = "turnStep")]
@@ -8971,7 +8970,7 @@ pub enum Task {
         decision: PendingDecision,
         /// Set once the player has answered; absent means still asking.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        answer: Option<Vec<String>>,
+        answer: Option<Vec<Str>>,
     },
 }
 
@@ -8980,7 +8979,7 @@ pub enum Task {
 #[serde(deny_unknown_fields)]
 pub struct Assignment {
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     pub amount: i64,
 }
 
@@ -9019,16 +9018,16 @@ pub enum TurnStep {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Modifier {
-    pub id: String,
+    pub id: Str,
     #[serde(rename = "targetId")]
-    pub target_id: String,
+    pub target_id: Str,
     pub modification: Modification,
     pub duration: Duration,
     /// Akshan, Mischievous — "You control it **until I leave the board**." The
     /// modifier applies only while this card is a permanent, and the cleanup
     /// removes it once the card is gone (see `releaseUntilLeaves`).
     #[serde(rename = "untilLeaves", default, skip_serializing_if = "Option::is_none")]
-    pub until_leaves: Option<String>,
+    pub until_leaves: Option<Str>,
     /// Runeblade Anvil, Akali, Brash — "**Until your next Ending Phase**, you
     /// may play that card." A lifetime no `Duration` names: the modifier ends as
     /// this player's next Ending Phase begins (R317), which is this turn's if it
@@ -9040,23 +9039,23 @@ pub struct Modifier {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DelayedEffect {
-    pub id: String,
+    pub id: Str,
     pub at: DelayedTiming,
     pub controller: PlayerId,
     #[serde(rename = "sourceId")]
-    pub source_id: String,
+    pub source_id: Str,
     pub effect: Effect,
     /// Frozen when scheduled — the choices were made back then (R355.5).
-    pub targets: Vec<String>,
+    pub targets: Vec<Str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GameStateLastCombatExcess {
     #[serde(rename = "battlefieldId")]
-    pub battlefield_id: String,
+    pub battlefield_id: Str,
     #[serde(rename = "byPlayer")]
-    pub by_player: IndexMap<String, i64>,
+    pub by_player: IndexMap<Str, i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -9067,7 +9066,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     /// R443 — a Skip, and the only one the engine performs: R487.7/R488.7's
     /// "The player going first does not draw a card during their first Draw
@@ -9086,7 +9085,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         location: Option<Location>,
         /// Which zone it was played from, noted as it is played (R359.3.f.3).
@@ -9110,14 +9109,14 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     #[serde(rename = "runeRecycled")]
     RuneRecycled {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     ///  R416.1 — a main-deck card put on the bottom of its owner's Main Deck.
     #[serde(rename = "cardRecycled")]
@@ -9125,7 +9124,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     #[serde(rename = "energyAdded")]
     EnergyAdded {
@@ -9148,7 +9147,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         cost: Cost,
         #[serde(rename = "forAbility", default, skip_serializing_if = "Option::is_none")]
         for_ability: Option<True>,
@@ -9170,14 +9169,14 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     #[serde(rename = "objectExhausted")]
     ObjectExhausted {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     /// R414 — permanents that went from ready to exhausted **together**: one
     /// Standard Move (R144.3 treats a group move as one game action), the costs
@@ -9191,7 +9190,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardIds")]
-        card_ids: Vec<String>,
+        card_ids: Vec<Str>,
     },
     /// Ahri, Confident — "When you reduce the Might of an enemy unit". A spell
     /// or ability `playerId` controls gave `cardId` a non-zero -[M] (`amount`,
@@ -9202,7 +9201,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         amount: i64,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         passive: Option<True>,
@@ -9216,10 +9215,10 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(rename = "shownId")]
-        shown_id: String,
-        name: String,
+        shown_id: Str,
+        name: Str,
         from: ShownOffFrom,
     },
     ///  R142 — marked damage cleared.
@@ -9228,7 +9227,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     /// R369 — a replacement effect interceded, so the event it replaced never
     /// happened (R370.1.a.1). Logged because "the unit did not die" is otherwise
@@ -9240,9 +9239,9 @@ pub enum GameEvent {
         player_id: PlayerId,
         /// The replacement's source.
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         /// What it was going to happen to.
-        subject: String,
+        subject: Str,
         replaced: GameEventEventReplacedReplaced,
     },
     #[serde(rename = "poolEmptied")]
@@ -9255,7 +9254,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         from: Location,
         to: Location,
         /// Who moved it, when that is not its controller (Blast Cone: "when you move an enemy unit").
@@ -9270,7 +9269,7 @@ pub enum GameEvent {
     #[serde(rename = "showdownOpened")]
     ShowdownOpened {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         attacker: PlayerId,
     },
     /// R464.2.c.3 — a unit gains the Attacker or Defender designation. R464.2.e
@@ -9282,7 +9281,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         designation: Designation,
     },
     /// R466.3 — the Combat Result, determined in its own step after the Combat
@@ -9291,7 +9290,7 @@ pub enum GameEvent {
     #[serde(rename = "combatResolved")]
     CombatResolved {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         winner: Option<PlayerId>,
         loser: Option<PlayerId>,
     },
@@ -9303,14 +9302,14 @@ pub enum GameEvent {
     #[serde(rename = "showdownClosed")]
     ShowdownClosed {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
     },
     /// R464.2 — combat opens. Distinct from `designated`, which is one of the
     /// things that then happens: Threshold of the Gray watches the opening itself.
     #[serde(rename = "combatOpened")]
     CombatOpened {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         attacker: PlayerId,
     },
     #[serde(rename = "battlefieldControlled")]
@@ -9318,21 +9317,21 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
     },
     #[serde(rename = "battlefieldControlLost")]
     BattlefieldControlLost {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
     },
     #[serde(rename = "battlefieldScored")]
     BattlefieldScored {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         method: ScoreMethod,
         /// The battlefield had no controller when it was conquered, by a
         /// showdown or by a combat. Yone, Blademaster (Spiritforged errata,
@@ -9361,7 +9360,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     ///  R422 — a card moved from a hand to its owner's trash.
     #[serde(rename = "cardDiscarded")]
@@ -9369,7 +9368,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     ///  A player looked at or revealed these cards from the top of their own Main Deck.
     #[serde(rename = "cardsSeen")]
@@ -9377,7 +9376,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardIds")]
-        card_ids: Vec<String>,
+        card_ids: Vec<Str>,
     },
     ///  R440 — a card moved from the top of a Main Deck to its owner's trash.
     #[serde(rename = "cardBurned")]
@@ -9385,7 +9384,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     ///  R431 — drew from an empty deck; trash recycled, opponent gains a point.
     #[serde(rename = "burnedOut")]
@@ -9407,9 +9406,9 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
     },
     ///  R323.7 / R107.3.d — losing the battlefield trashes what was hidden there.
     #[serde(rename = "facedownRemoved")]
@@ -9417,9 +9416,9 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
     },
     #[serde(rename = "gameWon")]
     GameWon {
@@ -9430,7 +9429,7 @@ pub enum GameEvent {
     #[serde(rename = "combatDamageDealt")]
     CombatDamageDealt {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         attacker: PlayerId,
         #[serde(rename = "attackerMight")]
         attacker_might: i64,
@@ -9452,7 +9451,7 @@ pub enum GameEvent {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         controller: Option<PlayerId>,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         location: Location,
         /// Whether it was stunned as it died (Solari Shrine).
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -9501,7 +9500,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     /// A permanent left the board by something other than dying: returned to a
     /// hand, banished, put into a deck. Reported only for one whose rules text
@@ -9515,7 +9514,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         location: Location,
         abilities: Vec<Ability>,
     },
@@ -9524,7 +9523,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     /// `from` — where a permanent stood as it left the board, noted then
     /// (R359.3.f.3): Ripper's Bay watches units returned from *here*.
@@ -9533,7 +9532,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         from: Option<Location>,
     },
@@ -9545,16 +9544,16 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         #[serde(rename = "cardIds")]
-        card_ids: Vec<String>,
+        card_ids: Vec<Str>,
     },
     #[serde(rename = "banished")]
     Banished {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     ///  Keeper's Verdict — a permanent put on the top or bottom of its owner's Main Deck (not a Recycle, R416).
     #[serde(rename = "placedInDeck")]
@@ -9562,7 +9561,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         position: GameEventPlacedInDeckPosition,
     },
     /// R186 — a battlefield token created on the board. Baron Nashor's "add the
@@ -9572,7 +9571,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
     },
     /// R107.4.d.1 (2026-10-09) — a legend created in `playerId`'s Legend Zone
     /// (Neeko, Blending In's choice, made by `sourceId`). It is public from now
@@ -9582,9 +9581,9 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(rename = "sourceId")]
-        source_id: String,
+        source_id: Str,
     },
     ///  R194.3.a — a card has moved the finish line.
     #[serde(rename = "victoryScoreRaised")]
@@ -9597,9 +9596,9 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(rename = "fromCardId")]
-        from_card_id: String,
+        from_card_id: Str,
     },
     ///  R434 — a card Attached to a Top-Most Card.
     #[serde(rename = "attached")]
@@ -9607,15 +9606,15 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
-        to: String,
+        card_id: Str,
+        to: Str,
     },
     #[serde(rename = "buffed")]
     Buffed {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     /// R701–705 — a buff spent (removed as a cost or by an effect). `playerId`
     /// is whoever spent it. Fae Dragon watches it: "When you spend a buff".
@@ -9624,7 +9623,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     ///  R709 — a unit's Might went from under 5 to 5 or more.
     #[serde(rename = "becameMighty")]
@@ -9632,7 +9631,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     /// Renekton, Brute — "When my Might becomes 10 or more": Might went from
     /// under `atLeast` to `atLeast` or more. Reported only for a unit carrying a
@@ -9642,7 +9641,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(rename = "atLeast")]
         at_least: i64,
     },
@@ -9653,16 +9652,16 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(rename = "sourceId")]
-        source_id: String,
+        source_id: Str,
     },
     #[serde(rename = "stunned")]
     Stunned {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     ///  R827.2.a — becoming Empowered is its own referenceable event (R441).
     #[serde(rename = "empowered")]
@@ -9670,7 +9669,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     ///  R442 — the Empowered status removed.
     #[serde(rename = "disempowered")]
@@ -9678,14 +9677,14 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     #[serde(rename = "damageDealt")]
     DamageDealt {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         amount: i64,
     },
     /// Prize of Progress — "When you use an activated ability of a gear". The
@@ -9695,13 +9694,13 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     ///  R369.2 — damage altered on its way in: doubled, or prevented (R437).
     #[serde(rename = "damageReplaced")]
     DamageReplaced {
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         from: i64,
         to: i64,
     },
@@ -9712,7 +9711,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         from: Option<PlaySource>,
         #[serde(rename = "spentEnergy", default, skip_serializing_if = "Option::is_none")]
@@ -9723,14 +9722,14 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     #[serde(rename = "spellCountered")]
     SpellCountered {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     ///  R650 — a player concedes and is removed from the game in progress.
     #[serde(rename = "conceded")]
@@ -9750,7 +9749,7 @@ pub enum GameEvent {
     #[serde(rename = "battlefieldReplaced")]
     BattlefieldReplaced {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
     },
     #[serde(rename = "priorityPassed")]
     PriorityPassed {
@@ -9762,33 +9761,33 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     #[serde(rename = "triggerResolved")]
     TriggerResolved {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     #[serde(rename = "decisionRequired")]
     DecisionRequired {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
-        kind: String,
+        kind: Str,
     },
     #[serde(rename = "targetsChosen")]
     TargetsChosen {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
-        targets: Vec<String>,
+        targets: Vec<Str>,
     },
     #[serde(rename = "abilityDeclined")]
     AbilityDeclined {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
     },
     ///  The amount here is the snapshotted one (R477.3.b), not what was asked for.
     #[serde(rename = "mightModified")]
@@ -9796,7 +9795,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         amount: i64,
         duration: Duration,
     },
@@ -9805,7 +9804,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         keyword: Keyword,
         duration: Duration,
     },
@@ -9818,7 +9817,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         at: DelayedTiming,
     },
     #[serde(rename = "controlTaken")]
@@ -9826,7 +9825,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         duration: Duration,
     },
     #[serde(rename = "tokenCreated")]
@@ -9834,7 +9833,7 @@ pub enum GameEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         token: TokenKind,
     },
 }
@@ -9886,7 +9885,7 @@ pub enum Action {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         destination: Option<Location>,
         /// R355.1.a — the choice of whether to pay an optional additional cost.
@@ -9901,12 +9900,12 @@ pub enum Action {
         /// choosing cost, in `choosingCostsOf`'s order; "kill any number of
         /// friendly units" is answered with a list, "discard 1" with one card.
         #[serde(rename = "costChoices", default, skip_serializing_if = "Option::is_none")]
-        cost_choices: Option<Vec<Vec<String>>>,
+        cost_choices: Option<Vec<Vec<Str>>>,
         /// R832.1.c (2026-10-09) — [Show Off]: the card revealed from hand or
         /// the friendly object picked on the board as this is played. Absent is
         /// choosing not to show off ("you may"). See show-off.ts.
         #[serde(rename = "showOff", default, skip_serializing_if = "Option::is_none")]
-        show_off: Option<String>,
+        show_off: Option<Str>,
         /// R355.1 — Orianna, Mechanical Marvel's "you may pay [1][A] less to
         /// play a gear": set to pass the discount up (and keep a once-each-turn
         /// one for later). Absent takes it. Offered only where such a discount
@@ -9917,21 +9916,21 @@ pub enum Action {
         /// legend" cost of this play, for a player with more than one (Neeko,
         /// Blending In). Absent, the first ready one pays (the Champion Legend).
         #[serde(rename = "exhaustLegend", default, skip_serializing_if = "Option::is_none")]
-        exhaust_legend: Option<String>,
+        exhaust_legend: Option<Str>,
     },
     #[serde(rename = "standardMove")]
     StandardMove {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         destination: Location,
         /// R144.3 — "Players may perform multiple Units' standard move
         /// simultaneously. This is treated as one game action performed on
         /// multiple Units." Further units moving with `cardId`, to the same
         /// destination (R144.3.a) from any origins (R144.3.b).
         #[serde(rename = "alsoMove", default, skip_serializing_if = "Option::is_none")]
-        also_move: Option<Vec<String>>,
+        also_move: Option<Vec<Str>>,
     },
     #[serde(rename = "endTurn")]
     EndTurn {
@@ -9962,7 +9961,7 @@ pub enum Action {
         player_id: PlayerId,
         /// For chooseTargets.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        targets: Option<Vec<String>>,
+        targets: Option<Vec<Str>>,
         /// For confirmOptional — whether to perform the ability at all.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         perform: Option<bool>,
@@ -9972,12 +9971,12 @@ pub enum Action {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         /// R355.5 — one per filter the card names. With [Repeat] paid, one set
         /// per execution, laid end to end: R820.2 has every choice made at the
         /// usual time, so the second execution's targets are chosen here too.
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        targets: Option<Vec<String>>,
+        targets: Option<Vec<Str>>,
         /// R355.1.a — the choice of whether to pay an optional additional cost.
         #[serde(rename = "payOptional", default, skip_serializing_if = "Option::is_none")]
         pay_optional: Option<bool>,
@@ -9996,10 +9995,10 @@ pub enum Action {
         /// choosing cost, in `choosingCostsOf`'s order; "kill any number of
         /// friendly units" is answered with a list, "discard 1" with one card.
         #[serde(rename = "costChoices", default, skip_serializing_if = "Option::is_none")]
-        cost_choices: Option<Vec<Vec<String>>>,
+        cost_choices: Option<Vec<Vec<Str>>>,
         /// R832.1.c (2026-10-09) — [Show Off], as on `playUnitFromHand`.
         #[serde(rename = "showOff", default, skip_serializing_if = "Option::is_none")]
-        show_off: Option<String>,
+        show_off: Option<Str>,
         /// Starry-Eyed Songstress — R355.1.a's choice of whether to pay the
         /// optional additional cost the player's Legend puts on their spells.
         /// Its chosen units ride in `costChoices`, after the card's own.
@@ -10010,7 +10009,7 @@ pub enum Action {
         pay_x: Option<i64>,
         /// R355.10.g (2026-10-09) — as on `playUnitFromHand`.
         #[serde(rename = "exhaustLegend", default, skip_serializing_if = "Option::is_none")]
-        exhaust_legend: Option<String>,
+        exhaust_legend: Option<Str>,
     },
     ///  R421 — the Hide discretionary action, granted by [Hidden] (R811.1.c).
     #[serde(rename = "hide")]
@@ -10018,9 +10017,9 @@ pub enum Action {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         /// Swift Scout — pay the Legend's alternative instead of [A].
         #[serde(rename = "alternativeCost", default, skip_serializing_if = "Option::is_none")]
         alternative_cost: Option<True>,
@@ -10028,24 +10027,24 @@ pub enum Action {
     #[serde(rename = "activateAbility")]
     ActivateAbility {
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        targets: Option<Vec<String>>,
+        targets: Option<Vec<Str>>,
         /// "Choose one —": which arm this activation takes.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         mode: Option<i64>,
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "sourceId")]
-        source_id: String,
+        source_id: Str,
         #[serde(rename = "abilityIndex")]
         ability_index: i64,
         /// R355.1 — what each cost that names something chose. One entry per
         /// choosing cost, in `choosingCostsOf`'s order; "kill any number of
         /// friendly units" is answered with a list, "discard 1" with one card.
         #[serde(rename = "costChoices", default, skip_serializing_if = "Option::is_none")]
-        cost_choices: Option<Vec<Vec<String>>>,
+        cost_choices: Option<Vec<Vec<Str>>>,
         /// R355.10.g (2026-10-09) — as on `playUnitFromHand`.
         #[serde(rename = "exhaustLegend", default, skip_serializing_if = "Option::is_none")]
-        exhaust_legend: Option<String>,
+        exhaust_legend: Option<Str>,
     },
 }
 
@@ -10212,7 +10211,7 @@ pub struct KillOutcome {
 #[serde(deny_unknown_fields)]
 pub struct KillOutcomeChoice {
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     pub options: Vec<ApplicableReplacement>,
 }
 
@@ -10221,11 +10220,11 @@ pub struct KillOutcomeChoice {
 #[serde(deny_unknown_fields)]
 pub struct ApplicableReplacement {
     #[serde(rename = "sourceId")]
-    pub source_id: String,
+    pub source_id: Str,
     pub controller: PlayerId,
     pub instead: Effect,
     /// Where its `oncePerTurn` allowance is tallied.
-    pub tally: String,
+    pub tally: Str,
     /// "may" — the dying unit's controller can let it die (Altar of Blood).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub optional: Option<True>,
@@ -10244,12 +10243,12 @@ pub struct ApplicableReplacement {
     /// replacement (`DeathReplacement.killToApply`). Killed as it applies,
     /// before `instead` runs.
     #[serde(rename = "paysWith", default, skip_serializing_if = "Option::is_none")]
-    pub pays_with: Option<String>,
+    pub pays_with: Option<Str>,
     /// How this option is named in R372's prompt, where that is not its source:
     /// one replacement offered once per unit that could pay for it is named by
     /// that unit. Absent means `sourceId`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub answer: Option<String>,
+    pub answer: Option<Str>,
 }
 
 /// What a condition is asked *about*. `EffectContext` satisfies this
@@ -10260,8 +10259,8 @@ pub struct ApplicableReplacement {
 pub struct ConditionContext {
     pub controller: PlayerId,
     #[serde(rename = "sourceId")]
-    pub source_id: String,
-    pub targets: Vec<String>,
+    pub source_id: Str,
+    pub targets: Vec<Str>,
     /// Where the source stood when it triggered, if it has since left (R323.4).
     #[serde(rename = "sourceLocation", default, skip_serializing_if = "Option::is_none")]
     pub source_location: Option<Location>,
@@ -10308,7 +10307,7 @@ pub struct CostModifier {
     pub per_card_in_trash: Option<True>,
     /// Daisy! — "Reduce my cost by [1] for each of the following tags among your units".
     #[serde(rename = "perTagAmong", default, skip_serializing_if = "Option::is_none")]
-    pub per_tag_among: Option<Vec<String>>,
+    pub per_tag_among: Option<Vec<Str>>,
     /// Needlessly Large Yordle — "for each point you scored from holding this turn".
     #[serde(rename = "perHoldPoint", default, skip_serializing_if = "Option::is_none")]
     pub per_hold_point: Option<True>,
@@ -10396,7 +10395,7 @@ pub struct CostOptions {
     /// R809.1.d — what this play chooses. Deflect imposes a Mandatory Additional
     /// Cost "for each time they choose [me]", so the targets are part of pricing.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub targets: Option<Vec<String>>,
+    pub targets: Option<Vec<Str>>,
     /// R356.1.b — "ignoring its cost" sets the base cost to zero.
     #[serde(rename = "ignoreBaseCost", default, skip_serializing_if = "Option::is_none")]
     pub ignore_base_cost: Option<bool>,
@@ -10442,23 +10441,23 @@ pub struct CostOptions {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Deck {
-    pub legend: String,
-    pub champion: String,
+    pub legend: Str,
+    pub champion: Str,
     /// At least 40 including the champion (R103.2).
     #[serde(rename = "mainDeck")]
-    pub main_deck: Vec<String>,
+    pub main_deck: Vec<Str>,
     /// Exactly 12 (R103.3.a).
     #[serde(rename = "runeDeck")]
-    pub rune_deck: Vec<String>,
+    pub rune_deck: Vec<Str>,
     /// Three, of which setup picks one (R485.4.a).
-    pub battlefields: Vec<String>,
+    pub battlefields: Vec<Str>,
     /// R103.1 (2026-10-09) — a choice made while building the deck because a
     /// card in it asks for one: Neeko, Blending In's "choose up to 3 different
     /// legends in addition to your starting legend" (`CardInstance.legendChoices`).
     /// One list for the deck, shared by every copy (radiance-rules-update.md).
     /// Absent or empty is a legal deck that chose none.
     #[serde(rename = "extraLegends", default, skip_serializing_if = "Option::is_none")]
-    pub extra_legends: Option<Vec<String>>,
+    pub extra_legends: Option<Vec<Str>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -10514,7 +10513,7 @@ pub struct SeatSetup {
     /// player's battlefields in War, and R489.5.b does the same in Magma
     /// Chamber, so a mode can seat a player who brought three and presents none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub battlefield: Option<String>,
+    pub battlefield: Option<Str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -10526,7 +10525,7 @@ pub struct GameSetup {
     /// answer to "who goes next" all game.
     #[serde(rename = "turnOrder")]
     pub turn_order: Vec<PlayerId>,
-    pub seats: IndexMap<String, SeatSetup>,
+    pub seats: IndexMap<Str, SeatSetup>,
     /// R483 — which Mode of Play. Omitted, it is the sanctioned mode that seats
     /// this many players, which is what a caller almost always means.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -10555,7 +10554,7 @@ pub struct SetupResultOk {
 #[serde(deny_unknown_fields)]
 pub struct SetupResultRejected {
     pub ok: False,
-    pub errors: IndexMap<String, Vec<DeckError>>,
+    pub errors: IndexMap<Str, Vec<DeckError>>,
 }
 
 /// R359.2 — a permanent "leaves the Chain and becomes a Game Object": it enters
@@ -10620,9 +10619,9 @@ pub struct HideOutcome {
 #[serde(deny_unknown_fields)]
 pub struct FacedownEntry {
     #[serde(rename = "battlefieldId")]
-    pub battlefield_id: String,
+    pub battlefield_id: Str,
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     /// R107.3.c — must also control the associated battlefield.
     pub controller: PlayerId,
     /// R811.1.b — playable "beginning on the next turn", so which one this was.
@@ -10663,7 +10662,7 @@ pub struct Characteristics {
     /// ([Vision]) and R821.1.c.7 ([Weaponmaster]) both say multiple instances
     /// trigger separately, which a set cannot express.
     #[serde(rename = "keywordCounts")]
-    pub keyword_counts: IndexMap<String, i64>,
+    pub keyword_counts: IndexMap<Str, i64>,
     /// R820/R827/R829 — the keywords whose value is a Cost.
     #[serde(rename = "costKeywords")]
     pub cost_keywords: Vec<CostKeyword>,
@@ -10682,7 +10681,7 @@ pub struct Characteristics {
     /// "to a minimum of" floor). Absent when there is none. `observeMight`
     /// (mighty.ts) watches it go from nothing to something.
     #[serde(rename = "reducedBy", default, skip_serializing_if = "Option::is_none")]
-    pub reduced_by: Option<IndexMap<String, i64>>,
+    pub reduced_by: Option<IndexMap<Str, i64>>,
     /// Every "can't" currently on this object, with its qualifiers. Collected by
     /// the pipeline like anything else, so a printed restriction, one granted by
     /// an attachment and one gated on [Level 16] are the same question.
@@ -10697,14 +10696,14 @@ pub struct Characteristics {
     #[serde(rename = "baseMight")]
     pub base_might: i64,
     /// R477.1.b.1.a's copyable traits, which a copy effect replaces wholesale.
-    pub name: String,
+    pub name: Str,
     pub r#type: CardType,
     pub cost: Cost,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub domain: Option<Domain>,
     /// R133.8 — the card's tags. Copyable: a Reflection that becomes a copy of a
     /// Mech is a Mech, and anything watching for the tag sees it.
-    pub tags: Vec<String>,
+    pub tags: Vec<Str>,
     /// "Rules Text" in R477.1.b.1.a's list.
     pub abilities: Vec<Ability>,
     /// Vilemaw — "Enemy units here with less Might than me don't deal combat
@@ -10746,7 +10745,7 @@ pub enum DuelSeat {
 #[serde(deny_unknown_fields)]
 pub struct GameRecord {
     /// The battlefield each player presented for that game (R486.5).
-    pub presented: IndexMap<String, String>,
+    pub presented: IndexMap<Str, Str>,
     /// R486.5.a — `null` is a real outcome, not a missing one: "If no player won
     /// a game, the battlefields presented for that game may be reused." Our
     /// engine always produces a winner, but the Match rules do not assume it.
@@ -10759,7 +10758,7 @@ pub struct MatchState {
     #[serde(rename = "bestOf")]
     pub best_of: BestOf,
     /// R486.4.a — the three each player brought, in deck order.
-    pub pools: IndexMap<String, Vec<String>>,
+    pub pools: IndexMap<Str, Vec<Str>>,
     /// Completed games, oldest first.
     pub games: Vec<GameRecord>,
 }
@@ -10797,7 +10796,7 @@ pub struct SetupOutcomeOk {
 #[serde(deny_unknown_fields)]
 pub struct SetupOutcomeRejected {
     pub ok: False,
-    pub errors: IndexMap<String, PresentError>,
+    pub errors: IndexMap<Str, PresentError>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -10805,7 +10804,7 @@ pub struct SetupOutcomeRejected {
 pub struct ModeOfPlay {
     pub id: ModeId,
     /// The name the rules give it, for anything that shows one.
-    pub name: String,
+    pub name: Str,
     /// R483.1 — how many people are playing.
     pub players: i64,
     /// R483.3 — the point total a player must reach to win.
@@ -10970,13 +10969,13 @@ pub enum PaymentPurpose {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TokenDefinition {
-    pub name: String,
+    pub name: Str,
     pub r#type: CardType,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub might: Option<i64>,
     pub keywords: Vec<Keyword>,
     /// R185.2.c — "Tokens may have one or more tags", and R187 names each one's.
-    pub tags: Vec<String>,
+    pub tags: Vec<Str>,
     pub abilities: Vec<Ability>,
 }
 
@@ -10992,7 +10991,7 @@ pub struct TriggerHarvest {
     pub items: Vec<ChainItem>,
     /// R383.3.e.1 — updated counts for anything that triggers "each turn".
     #[serde(rename = "triggeredThisTurn")]
-    pub triggered_this_turn: IndexMap<String, i64>,
+    pub triggered_this_turn: IndexMap<Str, i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -11068,7 +11067,7 @@ pub struct PlayZone {
     /// Fizz — "you may play **a** spell from your trash". One spell: the
     /// permission is the modifier with this id, and playing through it spends it.
     #[serde(rename = "consumesGrant", default, skip_serializing_if = "Option::is_none")]
-    pub consumes_grant: Option<String>,
+    pub consumes_grant: Option<Str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -11132,7 +11131,7 @@ pub struct TrashCandidatesEffect {
     #[serde(rename = "anyTrash", default, skip_serializing_if = "Option::is_none")]
     pub any_trash: Option<True>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub tags: Option<Vec<String>>,
+    pub tags: Option<Vec<Str>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -11174,7 +11173,7 @@ pub struct PayMoveTaxResult {
 #[serde(deny_unknown_fields)]
 pub struct DeathQuestionResult {
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     pub decision: PendingDecision,
 }
 
@@ -11197,7 +11196,7 @@ pub struct PayAnyPowerResult {
 #[serde(deny_unknown_fields)]
 pub struct DecideChoice {
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub targets: Option<Vec<String>>,
+    pub targets: Option<Vec<Str>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub perform: Option<bool>,
 }
@@ -11250,7 +11249,7 @@ pub struct ThenCleanupN1 {
 pub struct TriggerTargetChoicesItem {
     pub kind: TriggerTargetChoicesItemKind,
     #[serde(rename = "sourceId")]
-    pub source_id: String,
+    pub source_id: Str,
     /// The ability itself, not an index into its source's rules text. Abilities
     /// are data, so carrying one costs nothing — and R808.1.d.3's "note the
     /// details before the card moves" then comes for free: a trigger whose
@@ -11258,7 +11257,7 @@ pub struct TriggerTargetChoicesItem {
     /// exactly the ability that triggered.
     pub ability: TriggeredAbility,
     pub controller: PlayerId,
-    pub targets: Vec<String>,
+    pub targets: Vec<Str>,
     /// R383.3.a — set once the controller has answered the "you may".
     #[serde(rename = "optionalResolved", default, skip_serializing_if = "Option::is_none")]
     pub optional_resolved: Option<bool>,
@@ -11274,7 +11273,7 @@ pub struct TriggerTargetChoicesItem {
     /// `chooseCost` is answered, or by the engine where the pool leaves no
     /// choice; the cost is paid once every entry is here.
     #[serde(rename = "costChoices", default, skip_serializing_if = "Option::is_none")]
-    pub cost_choices: Option<Vec<Vec<String>>>,
+    pub cost_choices: Option<Vec<Vec<Str>>>,
     /// R323.4 — where the source stood when this triggered, kept only when the
     /// source is no longer on the board to be asked. A live source is looked up
     /// directly instead, so effects get one uniform answer for "here".
@@ -11296,7 +11295,7 @@ pub struct TriggerTargetChoicesItem {
     /// moved, died. Star Spring's "move *another* unit here" means another
     /// than the one just played, and only the event can say which that was.
     #[serde(rename = "eventSubjects", default, skip_serializing_if = "Option::is_none")]
-    pub event_subjects: Option<Vec<String>>,
+    pub event_subjects: Option<Vec<Str>>,
     /// R323.4 — Might as it stood at death, which printed Might won't give.
     #[serde(rename = "sourceMight", default, skip_serializing_if = "Option::is_none")]
     pub source_might: Option<i64>,
@@ -11474,7 +11473,7 @@ pub enum SpellAbilityResult {
 pub struct PayTriggerDeflectResult {
     pub state: GameState,
     pub events: Vec<GameEvent>,
-    pub targets: Vec<String>,
+    pub targets: Vec<Str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -11554,16 +11553,16 @@ pub struct PayTriggerCostsResult {
 pub struct StillLegalTargetsItem {
     pub kind: StillLegalTargetsItemKind,
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     pub controller: PlayerId,
     /// Chosen when the item was played (R355), read again on resolution.
-    pub targets: Vec<String>,
+    pub targets: Vec<Str>,
     /// R356.2.b — whether the optional additional cost was paid for this play.
     #[serde(rename = "paidAdditionalCost", default, skip_serializing_if = "Option::is_none")]
     pub paid_additional_cost: Option<True>,
     /// Heedless Resurrection — what the play's chosen costs named (the unit it killed).
     #[serde(rename = "paidWith", default, skip_serializing_if = "Option::is_none")]
-    pub paid_with: Option<Vec<String>>,
+    pub paid_with: Option<Vec<Str>>,
     /// R820.3 — how many *additional* times this item's instructions run,
     /// one per [Repeat] cost paid. R820.3.a: however many times it executes,
     /// the spell was Played once, so this is a property of the chain item and
@@ -11601,7 +11600,7 @@ pub struct StillLegalTargetsItem {
     /// R811.1.d — the battlefield this spell was hidden at, when it was
     /// played from Hidden. R811.1.d.3: a unit it plays must go there.
     #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
-    pub hidden_at: Option<String>,
+    pub hidden_at: Option<Str>,
     /// R832.1.c (2026-10-09) — what this play showed off, noted as it was
     /// shown (R832.1.d.1). It belongs to this play, so the item carries it.
     #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
@@ -11751,7 +11750,7 @@ pub struct RepeatCostsObj5 {
     /// Starry-Eyed Songstress — "exhaust **me**", printed on a legend: that
     /// legend and no other pays (`legendSpellCost` sets it).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub legend: Option<String>,
+    pub legend: Option<Str>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -12027,7 +12026,7 @@ pub struct AssignDamageResult {
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: AssignDamageResultIterator11,
     #[serde(rename = "__@toStringTag@4662")]
-    pub ___to_string_tag_4662: String,
+    pub ___to_string_tag_4662: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12102,9 +12101,9 @@ pub struct CombatSidesResult {
 #[serde(deny_unknown_fields)]
 pub struct AmbiguousCombatDamageResult {
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     pub amount: i64,
-    pub legal: Vec<String>,
+    pub legal: Vec<Str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12162,8 +12161,8 @@ pub struct PaidDeathChoiceNamedIterator11 {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PaidDeathChoiceResult {
-    pub legal: Vec<String>,
-    pub kills: Vec<String>,
+    pub legal: Vec<Str>,
+    pub kills: Vec<Str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12189,7 +12188,7 @@ pub struct PayersNamedResult {
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: PayersNamedResultIterator11,
     #[serde(rename = "__@toStringTag@4662")]
-    pub ___to_string_tag_4662: String,
+    pub ___to_string_tag_4662: Str,
 }
 
 /// Appends a new element with a specified value to the end of the Set.
@@ -12248,7 +12247,7 @@ pub struct PayersNamedResultIterator11 {
 #[serde(deny_unknown_fields)]
 pub struct AmbiguousDeathResult {
     #[serde(rename = "cardId")]
-    pub card_id: String,
+    pub card_id: Str,
     pub options: Vec<ApplicableReplacement>,
 }
 
@@ -12256,7 +12255,7 @@ pub struct AmbiguousDeathResult {
 #[serde(deny_unknown_fields)]
 pub struct TotalsResult {
     pub energy: i64,
-    pub power: IndexMap<String, i64>,
+    pub power: IndexMap<Str, i64>,
     #[serde(rename = "universalPower")]
     pub universal_power: i64,
 }
@@ -12313,7 +12312,7 @@ pub struct ChosenCostReductionOptions {
 #[serde(deny_unknown_fields)]
 pub struct BoardAuraSourcesResult {
     #[serde(rename = "sourceId")]
-    pub source_id: String,
+    pub source_id: Str,
     pub controller: PlayerId,
 }
 
@@ -12322,7 +12321,7 @@ pub struct BoardAuraSourcesResult {
 pub struct CostAuraEntriesForResult {
     pub ability: CostAuraAbility,
     #[serde(rename = "sourceId")]
-    pub source_id: String,
+    pub source_id: Str,
     pub index: i64,
 }
 
@@ -12337,15 +12336,15 @@ pub struct ValidateDeckOptions {
 #[serde(deny_unknown_fields)]
 pub struct EmptyPlayerResult {
     #[serde(rename = "chosenLegends", default, skip_serializing_if = "Option::is_none")]
-    pub chosen_legends: Option<Vec<String>>,
+    pub chosen_legends: Option<Vec<Str>>,
     pub id: PlayerId,
     #[serde(rename = "mainDeck")]
-    pub main_deck: Vec<String>,
-    pub hand: Vec<String>,
+    pub main_deck: Vec<Str>,
+    pub hand: Vec<Str>,
     pub trash: Vec<serde_json::Value>,
     pub banished: Vec<serde_json::Value>,
     #[serde(rename = "runeDeck")]
-    pub rune_deck: Vec<String>,
+    pub rune_deck: Vec<Str>,
     pub runes: Vec<serde_json::Value>,
     #[serde(rename = "runePool")]
     pub rune_pool: EmptyPlayerResultRunePool,
@@ -12353,10 +12352,10 @@ pub struct EmptyPlayerResult {
     #[serde(rename = "scoredThisTurn")]
     pub scored_this_turn: Vec<serde_json::Value>,
     pub xp: i64,
-    pub legend: String,
-    pub champion: String,
+    pub legend: Str,
+    pub champion: Str,
     #[serde(rename = "chosenChampion")]
-    pub chosen_champion: String,
+    pub chosen_champion: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12413,9 +12412,9 @@ pub enum HideResultLiteral {
 #[serde(deny_unknown_fields)]
 pub struct OverfullFacedownResult {
     #[serde(rename = "battlefieldId")]
-    pub battlefield_id: String,
+    pub battlefield_id: Str,
     pub controller: PlayerId,
-    pub cards: Vec<String>,
+    pub cards: Vec<Str>,
     pub excess: i64,
 }
 
@@ -12497,7 +12496,7 @@ pub enum ReductionsByBy {
 #[serde(deny_unknown_fields)]
 pub struct ReductionsByResult {
     #[serde(rename = "reducedBy", default, skip_serializing_if = "Option::is_none")]
-    pub reduced_by: Option<IndexMap<String, i64>>,
+    pub reduced_by: Option<IndexMap<Str, i64>>,
 }
 
 /// One board source of passives, with what `passivesFor` needs to know of it.
@@ -12554,7 +12553,7 @@ pub struct SharedMemoResult {
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: SharedMemoResultIterator11,
     #[serde(rename = "__@toStringTag@4662")]
-    pub ___to_string_tag_4662: String,
+    pub ___to_string_tag_4662: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12629,7 +12628,7 @@ pub struct CostChoiceTuplesOptions {
 #[serde(deny_unknown_fields)]
 pub struct ShowOffAnswersResult {
     #[serde(rename = "showOff", default, skip_serializing_if = "Option::is_none")]
-    pub show_off: Option<String>,
+    pub show_off: Option<Str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12712,7 +12711,7 @@ pub struct AuraSource {
     pub location: Option<Location>,
     /// The card the aura is printed on, for "that name" (Fallen Feline).
     #[serde(rename = "sourceId", default, skip_serializing_if = "Option::is_none")]
-    pub source_id: Option<String>,
+    pub source_id: Option<Str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12739,7 +12738,7 @@ pub struct UnitsAtByControllerResult {
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: UnitsAtByControllerResultIterator11,
     #[serde(rename = "__@toStringTag@4662")]
-    pub ___to_string_tag_4662: String,
+    pub ___to_string_tag_4662: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12817,16 +12816,16 @@ pub enum AskAboutReplacementTask {
     #[serde(rename = "cleanup")]
     Cleanup {
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        chosen: Option<IndexMap<String, String>>,
+        chosen: Option<IndexMap<Str, Str>>,
     },
     ///  R466 — the Resolution Step, once all combat damage has been dealt.
     #[serde(rename = "combatResolution")]
     CombatResolution {
         #[serde(rename = "battlefieldId")]
-        battlefield_id: String,
+        battlefield_id: Str,
         attacker: PlayerId,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        chosen: Option<IndexMap<String, String>>,
+        chosen: Option<IndexMap<Str, Str>>,
     },
 }
 
@@ -12864,9 +12863,9 @@ pub struct ResolveAddsAtOnceResult {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct IntoTrashResult {
-    pub trash: Vec<String>,
+    pub trash: Vec<Str>,
     /// R108.6 — removed from play in a harder-to-recover way than the trash.
-    pub banished: Vec<String>,
+    pub banished: Vec<Str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12880,7 +12879,7 @@ pub enum PlayedFromZoneEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         location: Option<Location>,
         /// Which zone it was played from, noted as it is played (R359.3.f.3).
@@ -12906,7 +12905,7 @@ pub enum PlayedFromZoneEvent {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
-        card_id: String,
+        card_id: Str,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         from: Option<PlaySource>,
         #[serde(rename = "spentEnergy", default, skip_serializing_if = "Option::is_none")]
@@ -12918,7 +12917,7 @@ pub enum PlayedFromZoneEvent {
 #[serde(deny_unknown_fields)]
 pub struct TriggerSource {
     #[serde(rename = "sourceId")]
-    pub source_id: String,
+    pub source_id: Str,
     pub controller: PlayerId,
     /// Only for a source that has already left the board — see R323.4.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -13023,7 +13022,7 @@ pub enum TriggerSourceOnly {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TriggerSourceUses {
-    pub key: String,
+    pub key: Str,
     pub most: i64,
 }
 

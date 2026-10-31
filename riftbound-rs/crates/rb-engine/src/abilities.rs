@@ -78,7 +78,7 @@ fn unchanged(state: &GameState) -> EffectOutcome {
 fn bare_context(controller: PlayerId, source_id: &str) -> EffectContext {
     EffectContext {
         controller,
-        source_id: source_id.to_owned(),
+        source_id: source_id.into(),
         targets: Vec::new(),
         source_location: None,
         event_location: None,
@@ -194,7 +194,7 @@ fn shift_value(value: Value, offset: i64) -> Value {
             // "this execution's target": Existential Dread's repeat asks whether *its*
             // unit is stunned, not the first execution's (R820.2.a).
             if matches!(kind.as_deref(), Some("targetStunned" | "targetMight" | "targetEmpowered")) && !out.contains_key("targetIndex") {
-                out.insert("targetIndex".to_owned(), Value::from(offset));
+                out.insert("targetIndex".into(), Value::from(offset));
             }
             Value::Object(out)
         }
@@ -244,11 +244,11 @@ pub(crate) fn extra_token_copies(state: &GameState, controller: &PlayerId, token
                 continue;
             }
             let tally = format!("{}#{}", permanent.card_id, index);
-            let seen = counts.get(&tally).copied().unwrap_or(0);
+            let seen = counts.get(tally.as_str()).copied().unwrap_or(0);
             if once_per_turn.is_some() && seen >= 1 {
                 continue;
             }
-            counts.insert(tally, seen + 1);
+            counts.insert(tally.into(), seen + 1);
             extra += 1;
         }
     }
@@ -266,7 +266,7 @@ pub(crate) fn extra_token_copies(state: &GameState, controller: &PlayerId, token
 /// queue asks.
 ///
 /// TypeScript: `engine/src/abilities.ts:3337` (`dealAfterReplacement`).
-pub(crate) fn deal_after_replacement(state: &GameState, target_id: &str, amount: i64, context: &EffectContext, order: Option<&[String]>) -> EffectOutcome {
+pub(crate) fn deal_after_replacement(state: &GameState, target_id: &str, amount: i64, context: &EffectContext, order: Option<&[Str]>) -> EffectOutcome {
     let Some(permanent) = state.permanents.get(target_id) else { return unchanged(state) };
 
     let sources = if order.is_none() { ambiguous_damage(state, target_id, &DamageReplacementsForFrom::SpellOrAbility) } else { None };
@@ -279,9 +279,9 @@ pub(crate) fn deal_after_replacement(state: &GameState, target_id: &str, amount:
                 decision: PendingDecision {
                     // R372 — the controller of the object being acted on.
                     player: controller_of(state, target_id),
-                    prompt: DecisionPrompt::OrderDamage { subject: target_id.to_owned(), amount, legal: sources },
+                    prompt: DecisionPrompt::OrderDamage { subject: target_id.into(), amount, legal: sources },
                 },
-                resume: Effect::ApplyDamage { target_id: target_id.to_owned(), amount },
+                resume: Effect::ApplyDamage { target_id: target_id.into(), amount },
                 context: context.clone(),
             }),
         };
@@ -334,13 +334,13 @@ fn spell_kill_marked(state: &GameState, target_id: &str, context: &EffectContext
         let mut rest = permanent.clone();
         rest.spell_lethal = None;
         let mut next = state.clone();
-        next.permanents.insert(target_id.to_owned(), rest);
+        next.permanents.insert(target_id.into(), rest);
         return Some(next);
     }
     let mut marked = permanent.clone();
     marked.spell_lethal = Some(PermanentStateSpellLethal { player: context.controller, damage });
     let mut next = state.clone();
-    next.permanents.insert(target_id.to_owned(), marked);
+    next.permanents.insert(target_id.into(), marked);
     Some(next)
 }
 
@@ -353,9 +353,9 @@ pub(crate) fn dealt(base: &GameState, permanent: &PermanentState, replaced: &Dea
         hit.damaged_by = Some(with_dealer(permanent.damaged_by.as_deref(), &context.controller));
     }
     let mut state = base.clone();
-    state.permanents.insert(target_id.to_owned(), hit);
+    state.permanents.insert(target_id.into(), hit);
     let mut events = replaced.events.clone();
-    events.push(GameEvent::DamageDealt { player_id: context.controller, card_id: target_id.to_owned(), amount: replaced.amount });
+    events.push(GameEvent::DamageDealt { player_id: context.controller, card_id: target_id.into(), amount: replaced.amount });
     EffectOutcome { state, events, pause: None }
 }
 
@@ -389,7 +389,7 @@ pub(crate) fn with_pool(state: &GameState, player_id: &PlayerId, update: &dyn Fn
     let mut seat = player.clone();
     seat.rune_pool = update(&player.rune_pool);
     let mut next = state.clone();
-    next.players.insert(player_key(player_id).to_owned(), seat);
+    next.players.insert(player_key(player_id).into(), seat);
     next
 }
 
@@ -403,7 +403,7 @@ pub(crate) fn chosen_opponent(state: &GameState, context: &EffectContext, player
     let opponents = opponents_of(state, &context.controller);
     let Some(player_index) = player_index else { return opponents.first().copied() };
 
-    let chosen = js_at(&context.targets, player_index).map(String::as_str);
+    let chosen = js_at(&context.targets, player_index).map(Str::as_str);
     opponents.into_iter().find(|id| Some(player_key(id)) == chosen)
 }
 
@@ -432,7 +432,7 @@ pub(crate) fn each_in_turn(state: &GameState, each: &Effect, context: &EffectCon
         let mut clean = context.clone();
         clean.answer = None;
         let mut targets = outer.to_vec();
-        targets.push(player_key(player).to_owned());
+        targets.push(player_key(player).into());
         clean.targets = targets;
         let outcome = execute(&current, each, &clean);
         current = outcome.state;
@@ -465,7 +465,7 @@ pub(crate) fn each_in_turn(state: &GameState, each: &Effect, context: &EffectCon
 /// test differs from this only for a record rebuilt with the same entries in
 /// the same order, where what follows it (`forgetDeparted`,
 /// `leftBoardEvents`) finds nothing departed and changes nothing.
-fn same_permanents(a: &IndexMap<String, PermanentState>, b: &IndexMap<String, PermanentState>) -> bool {
+fn same_permanents(a: &IndexMap<Str, PermanentState>, b: &IndexMap<Str, PermanentState>) -> bool {
     a.len() == b.len() && a.iter().zip(b.iter()).all(|(x, y)| x == y)
 }
 
@@ -538,7 +538,7 @@ pub fn left_board_events(before: &GameState, after: &GameState, already: &[GameE
 /// revealing effect goes on. Cards no longer in that deck are skipped.
 ///
 /// TypeScript: `engine/src/abilities.ts:12019` (`revealedFromDeck`).
-pub fn revealed_from_deck(state: &GameState, owner: &PlayerId, card_ids: &[String]) -> RevealedFromDeckResult {
+pub fn revealed_from_deck(state: &GameState, owner: &PlayerId, card_ids: &[Str]) -> RevealedFromDeckResult {
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
     for card_id in card_ids {
@@ -569,9 +569,9 @@ pub(crate) fn deck_reveal_peek(state: &GameState, effect: &Effect, context: &Eff
     if context.deck_peeked.is_some() {
         return None;
     }
-    let controller = player_key(&context.controller).to_owned();
+    let controller = player_key(&context.controller).into();
     // `context.targets[i] as PlayerId`: a target id, which may name no seat.
-    let deck_owner: Option<String> = match effect {
+    let deck_owner: Option<Str> = match effect {
         Effect::Reveal { from, target_index, .. } => {
             if *from != EffectRevealFrom::MainDeck {
                 return None;
@@ -628,7 +628,7 @@ pub(crate) fn deck_reveal_peek(state: &GameState, effect: &Effect, context: &Eff
         pause: Some(EffectPause {
             decision: PendingDecision {
                 player: context.controller,
-                prompt: DecisionPrompt::ChooseFromRevealed { legal: vec![top.clone(), NO_TARGET.to_owned()], keep: 1, may_fund: None },
+                prompt: DecisionPrompt::ChooseFromRevealed { legal: vec![top.clone(), NO_TARGET.into()], keep: 1, may_fund: None },
             },
             resume: Effect::PeekThenReveal { player: deck_owner, top, then: Box::new(effect.clone()) },
             context: context.clone(),
@@ -648,15 +648,15 @@ pub(crate) fn power_pips(cost: &Cost) -> i64 {
 /// printed (R711).
 ///
 /// TypeScript: `engine/src/abilities.ts:12115` (`trashCandidates`).
-pub(crate) fn trash_candidates(state: &GameState, controller: &PlayerId, effect: &TrashCandidatesEffect) -> Vec<String> {
+pub(crate) fn trash_candidates(state: &GameState, controller: &PlayerId, effect: &TrashCandidatesEffect) -> Vec<Str> {
     let seats = if effect.any_trash.is_some() { turn_order_from(state, controller) } else { vec![*controller] };
-    let mut out: Vec<String> = Vec::new();
+    let mut out: Vec<Str> = Vec::new();
     for seat in &seats {
         for card_id in &seat_ref(state, seat).trash {
             let card = state.cards.get(card_id);
             // Starhound — "a Bird, Cat, Dog, or Poro": printed tags (R711).
             if let Some(wanted) = &effect.tags {
-                let tags: &[String] = card.and_then(|card| card.tags.as_deref()).unwrap_or(&[]);
+                let tags: &[Str] = card.and_then(|card| card.tags.as_deref()).unwrap_or(&[]);
                 if !tags.iter().any(|tag| wanted.contains(tag)) {
                     continue;
                 }
@@ -683,7 +683,7 @@ pub(crate) fn trash_candidates(state: &GameState, controller: &PlayerId, effect:
 /// R56.1 makes the trash a zone of its owner's, so that player is its owner.
 ///
 /// TypeScript: `engine/src/abilities.ts:12143` (`returnToOwners`).
-pub(crate) fn return_to_owners(state: &GameState, card_ids: &[String]) -> EffectOutcome {
+pub(crate) fn return_to_owners(state: &GameState, card_ids: &[Str]) -> EffectOutcome {
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
     for card_id in card_ids {
@@ -692,7 +692,7 @@ pub(crate) fn return_to_owners(state: &GameState, card_ids: &[String]) -> Effect
         let mut seat = seat_ref(&current, &owner).clone();
         seat.trash.retain(|id| id != card_id);
         seat.hand.push(card_id.clone());
-        current.players.insert(player_key(&owner).to_owned(), seat);
+        current.players.insert(player_key(&owner).into(), seat);
         events.push(GameEvent::ReturnedToHand { player_id: owner, card_id: card_id.clone(), from: None });
     }
     EffectOutcome { state: current, events, pause: None }
@@ -702,7 +702,7 @@ pub(crate) fn return_to_owners(state: &GameState, card_ids: &[String]) -> Effect
 /// the order given (Dr. Mundo, Expert's "recycle 3 from your trash").
 ///
 /// TypeScript: `engine/src/abilities.ts:12179` (`recycleOutOfTrash`).
-pub(crate) fn recycle_out_of_trash(state: &GameState, player: &PlayerId, card_ids: &[String]) -> EffectOutcome {
+pub(crate) fn recycle_out_of_trash(state: &GameState, player: &PlayerId, card_ids: &[Str]) -> EffectOutcome {
     if card_ids.is_empty() {
         return unchanged(state);
     }
@@ -710,7 +710,7 @@ pub(crate) fn recycle_out_of_trash(state: &GameState, player: &PlayerId, card_id
     seat.trash.retain(|id| !card_ids.contains(id));
     seat.main_deck.extend(card_ids.iter().cloned());
     let mut next = state.clone();
-    next.players.insert(player_key(player).to_owned(), seat);
+    next.players.insert(player_key(player).into(), seat);
     EffectOutcome {
         state: next,
         events: card_ids.iter().map(|card_id| GameEvent::CardRecycled { player_id: *player, card_id: card_id.clone() }).collect(),
@@ -732,7 +732,7 @@ pub(crate) fn purpose_of_source(state: &GameState, context: &EffectContext) -> P
 pub(crate) fn pool_energy_payable(pool: &RunePool, purpose: &PaymentPurpose) -> i64 {
     let mut k: i64 = pool.buckets.iter().map(|bucket| bucket.energy).sum();
     while k > 0 {
-        if spend(pool, &Cost { energy: k, power: IndexMap::new(), any_power: 0 }, purpose).is_some() {
+        if spend(pool, &Cost { energy: k, power: IndexMap::default(), any_power: 0 }, purpose).is_some() {
             return k;
         }
         k -= 1;
@@ -797,9 +797,9 @@ pub(crate) fn ask_play_extra(state: &GameState, context: &EffectContext, effect:
         pause: Some(EffectPause {
             decision: PendingDecision {
                 player,
-                prompt: DecisionPrompt::ChooseOne { legal: vec!["pay".to_owned(), "skip".to_owned()], may_fund: Some(True) },
+                prompt: DecisionPrompt::ChooseOne { legal: vec!["pay".into(), "skip".into()], may_fund: Some(True) },
             },
-            resume: Effect::PlayExtraAnswered { card_id: card_id.to_owned(), then: Box::new(effect.clone()), answer },
+            resume: Effect::PlayExtraAnswered { card_id: card_id.into(), then: Box::new(effect.clone()), answer },
             context: clean,
         }),
     })
@@ -836,10 +836,10 @@ pub(crate) fn pay_chosen_extra(state: &GameState, context: &EffectContext, card_
     let mut paid_seat = seat.clone();
     paid_seat.rune_pool = remaining;
     let mut next = state.clone();
-    next.players.insert(player_key(&player).to_owned(), paid_seat);
+    next.players.insert(player_key(&player).into(), paid_seat);
     PayChosenExtraResult {
         state: next,
-        events: vec![GameEvent::CostPaid { player_id: player, card_id: card_id.to_owned(), cost, for_ability: None }],
+        events: vec![GameEvent::CostPaid { player_id: player, card_id: card_id.into(), cost, for_ability: None }],
         paid: true,
     }
 }
@@ -863,9 +863,9 @@ pub(crate) fn offer_hand_play(state: &GameState, context: &EffectContext, card_i
         pause: Some(EffectPause {
             decision: PendingDecision {
                 player: context.controller,
-                prompt: DecisionPrompt::ChooseOne { legal: vec!["pay".to_owned(), "skip".to_owned()], may_fund: Some(True) },
+                prompt: DecisionPrompt::ChooseOne { legal: vec!["pay".into(), "skip".into()], may_fund: Some(True) },
             },
-            resume: Effect::PayHandPlayExtra { card_id: card_id.to_owned(), battlefield_id: battlefield_id.clone(), reduce_energy },
+            resume: Effect::PayHandPlayExtra { card_id: card_id.into(), battlefield_id: battlefield_id.clone(), reduce_energy },
             context: context.clone(),
         }),
     }
@@ -900,7 +900,7 @@ pub(crate) fn play_out_of_hand(state: &GameState, controller: &PlayerId, card_id
     let Some(remaining) = remaining else {
         return EffectOutcome {
             state: state.clone(),
-            events: vec![GameEvent::AbilityDeclined { player_id: *controller, card_id: card_id.to_owned() }],
+            events: vec![GameEvent::AbilityDeclined { player_id: *controller, card_id: card_id.into() }],
             pause: None,
         };
     };
@@ -909,7 +909,7 @@ pub(crate) fn play_out_of_hand(state: &GameState, controller: &PlayerId, card_id
     seat.rune_pool = remaining;
     seat.hand.retain(|id| id != card_id);
     let mut before_entry = paid;
-    before_entry.players.insert(player_key(controller).to_owned(), seat);
+    before_entry.players.insert(player_key(controller).into(), seat);
     let entered = enter_board(
         &before_entry,
         controller,
@@ -917,7 +917,7 @@ pub(crate) fn play_out_of_hand(state: &GameState, controller: &PlayerId, card_id
         place,
         &EnterBoardOptions { played_from: PlaySource::Hand, paid_additional_cost: pay_optional.then_some(true), shown_off: None },
     );
-    let mut events = vec![GameEvent::CostPaid { player_id: *controller, card_id: card_id.to_owned(), cost, for_ability: None }];
+    let mut events = vec![GameEvent::CostPaid { player_id: *controller, card_id: card_id.into(), cost, for_ability: None }];
     events.extend(entered.events);
     EffectOutcome { state: entered.state, events, pause: None }
 }
@@ -926,16 +926,16 @@ pub(crate) fn play_out_of_hand(state: &GameState, controller: &PlayerId, card_id
 /// `player`'s Main Deck, to its bottom in the order they were revealed.
 ///
 /// TypeScript: `engine/src/abilities.ts:12366` (`recycleRevealedRest`).
-pub(crate) fn recycle_revealed_rest(state: &GameState, player: &PlayerId, revealed: &[String]) -> EffectOutcome {
+pub(crate) fn recycle_revealed_rest(state: &GameState, player: &PlayerId, revealed: &[Str]) -> EffectOutcome {
     let seat = seat_ref(state, player);
-    let rest: Vec<String> = revealed.iter().filter(|id| seat.main_deck.contains(id)).cloned().collect();
+    let rest: Vec<Str> = revealed.iter().filter(|id| seat.main_deck.contains(id)).cloned().collect();
     if rest.is_empty() {
         return unchanged(state);
     }
     let mut next_seat = seat.clone();
     next_seat.main_deck = seat.main_deck.iter().filter(|id| !rest.contains(id)).cloned().chain(rest.iter().cloned()).collect();
     let mut next = state.clone();
-    next.players.insert(player_key(player).to_owned(), next_seat);
+    next.players.insert(player_key(player).into(), next_seat);
     EffectOutcome {
         state: next,
         events: rest.iter().map(|card_id| GameEvent::CardRecycled { player_id: *player, card_id: card_id.clone() }).collect(),
@@ -1007,7 +1007,7 @@ pub(crate) fn play_out_of_trash(
         }
         return EffectOutcome {
             state: state.clone(),
-            events: vec![GameEvent::AbilityDeclined { player_id: *controller, card_id: card_id.to_owned() }],
+            events: vec![GameEvent::AbilityDeclined { player_id: *controller, card_id: card_id.into() }],
             pause: None,
         };
     };
@@ -1024,7 +1024,7 @@ pub(crate) fn play_out_of_trash(
         PlayOutOfTrashFrom::Trash => seat.trash.retain(|id| id != card_id),
     }
     let mut before_entry = paid;
-    before_entry.players.insert(player_key(controller).to_owned(), seat);
+    before_entry.players.insert(player_key(controller).into(), seat);
     let entered = enter_board(
         &before_entry,
         controller,
@@ -1032,7 +1032,7 @@ pub(crate) fn play_out_of_trash(
         place,
         &EnterBoardOptions { played_from, paid_additional_cost: pay_optional.then_some(true), shown_off: None },
     );
-    let mut events = vec![GameEvent::CostPaid { player_id: *controller, card_id: card_id.to_owned(), cost, for_ability: None }];
+    let mut events = vec![GameEvent::CostPaid { player_id: *controller, card_id: card_id.into(), cost, for_ability: None }];
     events.extend(entered.events);
     EffectOutcome { state: entered.state, events, pause: None }
 }
@@ -1095,7 +1095,7 @@ pub(crate) fn arrived_at(events: &[GameEvent], battlefield_id: &str) -> bool {
 /// without this the unit sat next to yours with no combat at all.
 ///
 /// TypeScript: `engine/src/abilities.ts:12515` (`contestOnArrival`).
-pub(crate) fn contest_on_arrival(battlefields: &IndexMap<String, BattlefieldState>, to: &Location, mover: &PlayerId) -> IndexMap<String, BattlefieldState> {
+pub(crate) fn contest_on_arrival(battlefields: &IndexMap<Str, BattlefieldState>, to: &Location, mover: &PlayerId) -> IndexMap<Str, BattlefieldState> {
     let Location::Battlefield { id } = to else { return battlefields.clone() };
     let Some(battlefield) = battlefields.get(id) else { return battlefields.clone() };
     if battlefield.controller == Some(*mover) || battlefield.contested_by.is_some() {
@@ -1157,7 +1157,7 @@ pub(crate) fn with_count(effect: &Effect, count: i64) -> Effect {
     let mut value = serde_json::to_value(effect).expect("an Effect serializes");
     if let Some(fields) = value.as_object_mut() {
         if fields.contains_key("count") {
-            fields.insert("count".to_owned(), Value::from(count));
+            fields.insert("count".into(), Value::from(count));
             return serde_json::from_value(value).expect("an Effect with its count set is an Effect");
         }
     }
@@ -1171,10 +1171,10 @@ pub(crate) fn with_count(effect: &Effect, count: i64) -> Effect {
 /// so their deaths are one event and no Deathknell sees a half-finished board.
 ///
 /// TypeScript: `engine/src/abilities.ts:12568` (`keepOneEach`).
-pub(crate) fn keep_one_each(state: &GameState, context: &EffectContext, kept: &[String], players: &[PlayerId]) -> EffectOutcome {
-    let mut chosen: Vec<String> = kept.to_vec();
+pub(crate) fn keep_one_each(state: &GameState, context: &EffectContext, kept: &[Str], players: &[PlayerId]) -> EffectOutcome {
+    let mut chosen: Vec<Str> = kept.to_vec();
     for (at, player) in players.iter().enumerate() {
-        let theirs: Vec<String> = state
+        let theirs: Vec<Str> = state
             .permanents
             .values()
             .filter(|p| is_unit(state, &p.card_id) && controller_of(state, &p.card_id) == *player)
@@ -1197,7 +1197,7 @@ pub(crate) fn keep_one_each(state: &GameState, context: &EffectContext, kept: &[
             }),
         };
     }
-    let doomed: Vec<String> = state
+    let doomed: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| is_unit(state, &p.card_id) && !chosen.contains(&p.card_id))
@@ -1209,7 +1209,7 @@ pub(crate) fn keep_one_each(state: &GameState, context: &EffectContext, kept: &[
     // Mordekaiser, Twice Slain — his controller is asked before the kill (the
     // unit they kept may be what he kills to pay); `killUnits` alone would
     // hand back the question and kill nobody.
-    if death_question(state, &doomed, &IndexMap::new()).is_some() {
+    if death_question(state, &doomed, &IndexMap::default()).is_some() {
         let kill = Effect::KillBatch { ids: doomed, picks: None, asking: None, mark_spell_kills: None, first_offered: None };
         return execute(state, &kill, context);
     }
@@ -1227,7 +1227,7 @@ pub(crate) fn keep_one_each(state: &GameState, context: &EffectContext, kept: &[
 /// there is nothing to ask, which is every kill without a Mordekaiser.
 ///
 /// TypeScript: `engine/src/abilities.ts:12608` (`deathQuestion`).
-pub(crate) fn death_question(state: &GameState, ids: &[String], picks: &IndexMap<String, String>) -> Option<DeathQuestionResult> {
+pub(crate) fn death_question(state: &GameState, ids: &[Str], picks: &IndexMap<Str, Str>) -> Option<DeathQuestionResult> {
     let named = payers_named(state, picks);
     for card_id in ids {
         if picks.contains_key(card_id) || named.contains(card_id) {
@@ -1250,8 +1250,8 @@ pub(crate) fn death_question(state: &GameState, ids: &[String], picks: &IndexMap
 /// order takes the first one offered (R372, unasked), after `answered`.
 ///
 /// TypeScript: `engine/src/abilities.ts:12634` (`killTakingFirst`).
-pub(crate) fn kill_taking_first(state: &GameState, ids: &[String], answered: &IndexMap<String, String>) -> EffectOutcome {
-    let mut picks: IndexMap<String, String> = answered.clone();
+pub(crate) fn kill_taking_first(state: &GameState, ids: &[Str], answered: &IndexMap<Str, Str>) -> EffectOutcome {
+    let mut picks: IndexMap<Str, Str> = answered.clone();
     let mut killed = kill_units(state, ids, Some(&picks));
     let mut guard = 0;
     while guard < ids.len() {
@@ -1295,8 +1295,8 @@ pub(crate) fn harm_replaced(state: &GameState, target_id: &str, context: &Effect
     }
     let mut pumped = state.clone();
     pumped.modifiers.push(Modifier {
-        id: format!("mod-{}-{}", state.modifiers.len(), target_id),
-        target_id: target_id.to_owned(),
+        id: format!("mod-{}-{}", state.modifiers.len(), target_id).into(),
+        target_id: target_id.into(),
         modification: Modification::AddMight { layer: ModificationAddMightLayer::Arithmetic, amount, floor: None },
         duration: Duration::ThisTurn,
         until_leaves: None,
@@ -1304,7 +1304,7 @@ pub(crate) fn harm_replaced(state: &GameState, target_id: &str, context: &Effect
     });
     Some(EffectOutcome {
         state: pumped,
-        events: vec![GameEvent::MightModified { player_id: context.controller, card_id: target_id.to_owned(), amount, duration: Duration::ThisTurn }],
+        events: vec![GameEvent::MightModified { player_id: context.controller, card_id: target_id.into(), amount, duration: Duration::ThisTurn }],
         pause: None,
     })
 }
@@ -1492,7 +1492,7 @@ pub(crate) fn pay_any_power(state: &GameState, player_id: &PlayerId, amount: i64
     while k > 0 {
         let left = spend(
             &seat.rune_pool,
-            &Cost { energy: 0, power: IndexMap::new(), any_power: k },
+            &Cost { energy: 0, power: IndexMap::default(), any_power: k },
             &PaymentPurpose::ActivateAbility { source_type: None, in_showdown: Some(state.showdown.is_some()) },
         );
         if let Some(left) = left {
@@ -1503,13 +1503,13 @@ pub(crate) fn pay_any_power(state: &GameState, player_id: &PlayerId, amount: i64
         k -= 1;
     }
     // Exhausted runes first, keeping channel order among equals (a stable sort).
-    let exhausted = |id: &String| state.runes.get(id).map(|rune| rune.exhausted).unwrap_or(false);
+    let exhausted = |id: &Str| state.runes.get(id).map(|rune| rune.exhausted).unwrap_or(false);
     let mut recyclable = seat.runes.clone();
     recyclable.sort_by_key(|id| if exhausted(id) { 0 } else { 1 });
     if (recyclable.len() as i64) < owed {
         return None;
     }
-    let gone: Vec<String> = recyclable[..js_slice_end(recyclable.len(), owed)].to_vec();
+    let gone: Vec<Str> = recyclable[..js_slice_end(recyclable.len(), owed)].to_vec();
     let mut runes = state.runes.clone();
     for id in &gone {
         runes.shift_remove(id);
@@ -1518,7 +1518,7 @@ pub(crate) fn pay_any_power(state: &GameState, player_id: &PlayerId, amount: i64
     seat.rune_deck.extend(gone.iter().cloned());
     let mut next = state.clone();
     next.runes = runes;
-    next.players.insert(player_key(player_id).to_owned(), seat);
+    next.players.insert(player_key(player_id).into(), seat);
     Some(PayAnyPowerResult {
         state: next,
         events: gone.iter().map(|card_id| GameEvent::RuneRecycled { player_id: *player_id, card_id: card_id.clone() }).collect(),

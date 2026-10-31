@@ -30,7 +30,7 @@ pub fn next_unit_anywhere(state: &GameState, player_id: &PlayerId) -> bool {
 /// TypeScript: `engine/src/play.ts:76` (`conqueredThisTurn`).
 pub(crate) fn conquered_this_turn(state: &GameState, player_id: &PlayerId, battlefield_id: &str) -> bool {
     let key = format!("conquered:{}:{}", player_key(player_id), battlefield_id);
-    state.triggered_this_turn.get(&key).copied().unwrap_or(0) > 0
+    state.triggered_this_turn.get(key.as_str()).copied().unwrap_or(0) > 0
 }
 
 /// TypeScript: `engine/src/play.ts:80` (`unitsAt`).

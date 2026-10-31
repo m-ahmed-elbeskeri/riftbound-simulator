@@ -19,7 +19,7 @@ use crate::state::{legend_empowered, legend_exhausted, legends_of, opponents_of,
 pub const NO_TARGET: &str = "none";
 
 /// `chosen[index]` for a JS array: anything outside it is `undefined`.
-fn at(chosen: &[String], index: i64) -> Option<&String> {
+fn at(chosen: &[Str], index: i64) -> Option<&Str> {
     if index < 0 {
         return None;
     }
@@ -35,7 +35,7 @@ fn item_controller(item: &ChainItem) -> PlayerId {
 }
 
 /// A chain item's own R355 choices, as `targets` holds them.
-fn item_targets(item: &ChainItem) -> &Vec<String> {
+fn item_targets(item: &ChainItem) -> &Vec<Str> {
     match item {
         ChainItem::Spell { targets, .. } => targets,
         ChainItem::Trigger { targets, .. } => targets,
@@ -44,7 +44,7 @@ fn item_targets(item: &ChainItem) -> &Vec<String> {
 
 /// What the item chose: none for a trigger whose object was named by its
 /// condition rather than chosen (`targetsSubject`, `targetsSource`).
-fn item_picks(item: &ChainItem) -> &[String] {
+fn item_picks(item: &ChainItem) -> &[Str] {
     match item {
         ChainItem::Trigger { ability, .. } if ability.targets_subject.is_some() || ability.targets_source.is_some() => &[],
         _ => item_targets(item),
@@ -70,10 +70,10 @@ fn or_type_card(t: TargetFilterOrType) -> CardType {
 }
 
 /// TypeScript: `engine/src/decisions.ts:516` (`legalTargets`).
-pub fn legal_targets(state: &GameState, controller: &PlayerId, filter: &TargetFilter, source_id: Option<&str>, event_location: Option<&Location>, move_endpoints: Option<&[Location]>, event_subjects: Option<&[String]>, chosen_so_far: Option<&[String]>) -> Vec<String> {
+pub fn legal_targets(state: &GameState, controller: &PlayerId, filter: &TargetFilter, source_id: Option<&str>, event_location: Option<&Location>, move_endpoints: Option<&[Location]>, event_subjects: Option<&[Str]>, chosen_so_far: Option<&[Str]>) -> Vec<Str> {
     let subjects = event_subjects.unwrap_or(&[]);
     let chosen = chosen_so_far.unwrap_or(&[]);
-    let mut found: Vec<String> = legal_subjects(state, controller, filter, source_id, event_location, move_endpoints)
+    let mut found: Vec<Str> = legal_subjects(state, controller, filter, source_id, event_location, move_endpoints)
         .into_iter()
         .filter(|id| !(filter.exclude_event_subject.is_some() && subjects.contains(id)))
         .filter(|id| relative_to_earlier(state, filter, id, chosen))
@@ -81,7 +81,7 @@ pub fn legal_targets(state: &GameState, controller: &PlayerId, filter: &TargetFi
     // R355.8 — declining is one of the valid choices, so it belongs in the list
     // the prompt offers rather than being a separate question.
     if filter.optional.is_some() {
-        found.push(NO_TARGET.to_string());
+        found.push(NO_TARGET.to_string().into());
     }
     found
 }
@@ -91,7 +91,7 @@ pub fn legal_targets(state: &GameState, controller: &PlayerId, filter: &TargetFi
 /// position — nothing is known to rule a candidate out.
 ///
 /// TypeScript: `engine/src/decisions.ts:554` (`relativeToEarlier`).
-pub(crate) fn relative_to_earlier(state: &GameState, filter: &TargetFilter, id: &str, chosen: &[String]) -> bool {
+pub(crate) fn relative_to_earlier(state: &GameState, filter: &TargetFilter, id: &str, chosen: &[Str]) -> bool {
     let where_is = |index: Option<i64>| -> Option<Location> {
         let earlier = at(chosen, index?)?;
         // Dragon's Rage — "at its destination": an earlier choice that is a place
@@ -226,7 +226,7 @@ pub(crate) fn relative_to_earlier(state: &GameState, filter: &TargetFilter, id: 
 /// TypeScript: `engine/src/decisions.ts:654` (`locationNamedBy`).
 pub fn location_named_by(state: &GameState, id: &str, mover: &PlayerId) -> Option<Location> {
     if state.battlefields.contains_key(id) {
-        return Some(Location::Battlefield { id: id.to_string() });
+        return Some(Location::Battlefield { id: id.to_string().into() });
     }
     if id == player_key(mover) {
         return Some(Location::Base { player: *mover });
@@ -235,10 +235,10 @@ pub fn location_named_by(state: &GameState, id: &str, mover: &PlayerId) -> Optio
 }
 
 /// TypeScript: `engine/src/decisions.ts:664` (`legalSubjects`).
-pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &TargetFilter, source_id: Option<&str>, event_location: Option<&Location>, move_endpoints: Option<&[Location]>) -> Vec<String> {
+pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &TargetFilter, source_id: Option<&str>, event_location: Option<&Location>, move_endpoints: Option<&[Location]>) -> Vec<Str> {
     let card_type_of = |id: &str| state.cards.get(id).map(|card| card.r#type);
-    let no_tags: Vec<String> = Vec::new();
-    let printed_tags = |id: &str| -> &Vec<String> {
+    let no_tags: Vec<Str> = Vec::new();
+    let printed_tags = |id: &str| -> &Vec<Str> {
         state.cards.get(id).and_then(|card| card.tags.as_ref()).unwrap_or(&no_tags)
     };
     let printed_domains = |id: &str| -> &[Domain] {
@@ -325,10 +325,10 @@ pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &
     if filter.r#type == TargetFilterType::Location {
         // Blast Cone, Void Assault — moving an *enemy* unit, whose base is its
         // controller's: every player names their own base.
-        let mut out: Vec<String> = if filter.any_base.is_some() {
-            turn_order_from(state, controller).iter().map(|p| player_key(p).to_string()).collect()
+        let mut out: Vec<Str> = if filter.any_base.is_some() {
+            turn_order_from(state, controller).iter().map(|p| Str::from(player_key(p))).collect()
         } else {
-            vec![player_key(controller).to_string()]
+            vec![player_key(controller).to_string().into()]
         };
         out.extend(state.battlefield_order.iter().cloned());
         return out;
@@ -344,7 +344,7 @@ pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &
             Some(ConditionAloneThereUnits::Enemy) => opponents_of(state, controller),
             None => turn_order_from(state, controller),
         };
-        return players.iter().map(|p| player_key(p).to_string()).collect();
+        return players.iter().map(|p| Str::from(player_key(p))).collect();
     }
 
     // Undying Loyalty — a unit card in the chooser's trash, on printed values.
@@ -440,7 +440,7 @@ pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &
     let here: Option<Location> = source_id.and_then(|source_id| {
         state.permanents.get(source_id).map(|p| p.location.clone()).or_else(|| {
             if state.battlefields.contains_key(source_id) {
-                Some(Location::Battlefield { id: source_id.to_string() })
+                Some(Location::Battlefield { id: source_id.to_string().into() })
             } else {
                 None
             }
@@ -449,7 +449,7 @@ pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &
 
     // R108.3.d — the chosen champion, if it is still waiting in its zone. R711
     // leaves it on printed values, so its printed type and tags are what match.
-    let waiting: Option<String> = if filter.or_champion_zone.is_some() { seat_of(state, controller).champion } else { None };
+    let waiting: Option<Str> = if filter.or_champion_zone.is_some() { seat_of(state, controller).champion } else { None };
     // Decree of Unity's "unit or gear" — either type answers the same search.
     let type_matches = |kind: Option<CardType>| -> bool {
         let Some(kind) = kind else {
@@ -457,7 +457,7 @@ pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &
         };
         filter_card_type(filter.r#type) == Some(kind) || filter.or_type.is_some_and(|or| or_type_card(or) == kind)
     };
-    let champion: Vec<String> = match &waiting {
+    let champion: Vec<Str> = match &waiting {
         Some(waiting)
             if filter.controller != Some(ConditionAloneThereUnits::Enemy)
                 && type_matches(card_type_of(waiting))
@@ -469,7 +469,7 @@ pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &
     };
     let wants_unit = filter.r#type == TargetFilterType::Unit || filter.or_type == Some(TargetFilterOrType::Unit);
 
-    let mut out: Vec<String> = state
+    let mut out: Vec<Str> = state
         .permanents
         .values()
         .filter(|permanent| {
@@ -705,11 +705,11 @@ pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &
 /// Jayce, Brilliant Inventor — the runes an `orRune` filter also offers.
 ///
 /// TypeScript: `engine/src/decisions.ts:994` (`runesFor`).
-pub(crate) fn runes_for(state: &GameState, controller: &PlayerId, filter: &TargetFilter) -> Vec<String> {
+pub(crate) fn runes_for(state: &GameState, controller: &PlayerId, filter: &TargetFilter) -> Vec<Str> {
     if filter.or_rune.is_none() {
         return Vec::new();
     }
-    let mut out: Vec<String> = Vec::new();
+    let mut out: Vec<Str> = Vec::new();
     for player_id in turn_order_from(state, controller) {
         let Some(seat) = state.players.get(player_key(&player_id)) else {
             continue;
@@ -720,7 +720,7 @@ pub(crate) fn runes_for(state: &GameState, controller: &PlayerId, filter: &Targe
         if filter.controller == Some(ConditionAloneThereUnits::Enemy) && player_id == *controller {
             continue;
         }
-        let mut seen: IndexSet<String> = IndexSet::new();
+        let mut seen: IndexSet<Str> = IndexSet::new();
         for rune_id in &seat.runes {
             let Some(rune) = state.runes.get(rune_id.as_str()) else {
                 continue;
@@ -732,10 +732,10 @@ pub(crate) fn runes_for(state: &GameState, controller: &PlayerId, filter: &Targe
                 continue;
             }
             let alike = format!("{}:{}", domain_key(&rune.domain), rune.exhausted);
-            if seen.contains(&alike) {
+            if seen.contains(alike.as_str()) {
                 continue;
             }
-            seen.insert(alike);
+            seen.insert(alike.into());
             out.push(rune_id.clone());
         }
     }
@@ -745,11 +745,11 @@ pub(crate) fn runes_for(state: &GameState, controller: &PlayerId, filter: &Targe
 /// Profiteer — the Champion Legends an `orLegend` filter also offers (R107.4.c).
 ///
 /// TypeScript: `engine/src/decisions.ts:1016` (`legendsFor`).
-pub(crate) fn legends_for(state: &GameState, controller: &PlayerId, filter: &TargetFilter) -> Vec<String> {
+pub(crate) fn legends_for(state: &GameState, controller: &PlayerId, filter: &TargetFilter) -> Vec<Str> {
     if filter.or_legend.is_none() {
         return Vec::new();
     }
-    let mut out: Vec<String> = Vec::new();
+    let mut out: Vec<Str> = Vec::new();
     for player_id in turn_order_from(state, controller) {
         if filter.controller == Some(ConditionAloneThereUnits::Friendly) && player_id != *controller {
             continue;

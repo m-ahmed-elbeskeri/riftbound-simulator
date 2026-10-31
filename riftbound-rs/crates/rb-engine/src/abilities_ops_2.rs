@@ -44,7 +44,7 @@ fn outcome(state: GameState, events: Vec<GameEvent>) -> EffectOutcome {
 }
 
 /// `context.targets[index]`: `undefined` past the end or for a negative index.
-fn target_at(context: &EffectContext, index: i64) -> Option<&String> {
+fn target_at(context: &EffectContext, index: i64) -> Option<&Str> {
     usize::try_from(index).ok().and_then(|at| context.targets.get(at))
 }
 
@@ -54,19 +54,19 @@ fn without_answer(context: &EffectContext) -> EffectContext {
 }
 
 /// `{ ...context, answer }`.
-fn with_answer(context: &EffectContext, answer: Vec<String>) -> EffectContext {
+fn with_answer(context: &EffectContext, answer: Vec<Str>) -> EffectContext {
     EffectContext { answer: Some(answer), ..context.clone() }
 }
 
 /// `list.slice(0, n)`: a negative `n` counts back from the end.
-fn js_take(list: &[String], n: i64) -> Vec<String> {
+fn js_take(list: &[Str], n: i64) -> Vec<Str> {
     let len = list.len() as i64;
     let end = if n < 0 { (len + n).max(0) } else { n.min(len) };
     list[..end as usize].to_vec()
 }
 
 /// `list.slice(n)` for a non-negative `n` (a length).
-fn skip(list: &[String], n: usize) -> &[String] {
+fn skip(list: &[Str], n: usize) -> &[Str] {
     &list[n.min(list.len())..]
 }
 
@@ -80,7 +80,7 @@ fn ignored(ignore: &Option<EffectPlayFromHandIgnore>) -> Option<PlayOutOfTrashIg
 
 /// `{ ...state, players: { ...state.players, [id]: seat } }`, in place.
 fn set_seat(state: &mut GameState, id: &PlayerId, seat: PlayerState) {
-    state.players.insert(player_key(id).to_owned(), seat);
+    state.players.insert(player_key(id).into(), seat);
 }
 
 /// The player an effect names: its controller when it has no target index,
@@ -89,7 +89,7 @@ fn set_seat(state: &mut GameState, id: &PlayerId, seat: PlayerState) {
 fn named_seat(state: &GameState, context: &EffectContext, target_index: Option<i64>) -> Option<PlayerId> {
     let chosen = match target_index {
         None => Some(player_key(&context.controller)),
-        Some(index) => target_at(context, index).map(String::as_str),
+        Some(index) => target_at(context, index).map(Str::as_str),
     };
     if !is_seated(state, chosen) {
         return None;
@@ -130,7 +130,7 @@ pub fn op_play_equipment_to_source(state: &GameState, effect: &Effect, context: 
         return nothing(state);
     }
     // R711 — a card in hand is read on its printed values.
-    let legal: Vec<String> = seat_ref(state, &context.controller)
+    let legal: Vec<Str> = seat_ref(state, &context.controller)
         .hand
         .iter()
         .filter(|card_id| {
@@ -218,7 +218,7 @@ pub fn op_recycle_to_play_tagged(state: &GameState, effect: &Effect, context: &E
     set_seat(&mut recycled, &owner, owner_seat);
     let events = vec![GameEvent::CardRecycled { player_id: owner, card_id: unit_id.clone() }];
     // R711 — the trash is read on printed tags.
-    let legal: Vec<String> = seat_ref(&recycled, &context.controller)
+    let legal: Vec<Str> = seat_ref(&recycled, &context.controller)
         .trash
         .iter()
         .filter(|card_id| {
@@ -278,7 +278,7 @@ pub fn op_play_from_hand(state: &GameState, effect: &Effect, context: &EffectCon
             zones.push(champion.clone());
         }
     }
-    let legal: Vec<String> = zones
+    let legal: Vec<Str> = zones
         .into_iter()
         .filter(|card_id| {
             let card = state.cards.get(card_id);
@@ -294,7 +294,7 @@ pub fn op_play_from_hand(state: &GameState, effect: &Effect, context: &EffectCon
     let mut offered = legal.clone();
     // "You may" — R355.13: declining is an answer too.
     if optional.is_some() {
-        offered.push(NO_TARGET.to_owned());
+        offered.push(NO_TARGET.into());
     }
     ask(
         state,
@@ -365,11 +365,11 @@ pub fn op_take_free_hand_play(state: &GameState, effect: &Effect, context: &Effe
 
 /// A place is answered by id: a battlefield by its own, the base by the
 /// player it belongs to — the `location` filter's convention.
-fn place_answers(places: &[Location], controller: &PlayerId) -> Vec<String> {
+fn place_answers(places: &[Location], controller: &PlayerId) -> Vec<Str> {
     places
         .iter()
         .map(|place| match place {
-            Location::Base { .. } => player_key(controller).to_owned(),
+            Location::Base { .. } => player_key(controller).into(),
             Location::Battlefield { id } => id.clone(),
         })
         .collect()
@@ -420,7 +420,7 @@ pub fn op_return_then_play_weaker(state: &GameState, effect: &Effect, context: &
 /// `effect` is always Effect::RevealTopsLowestDraws { .. }; destructure it with `let ... = effect else { unreachable!() }`.
 pub fn op_reveal_tops_lowest_draws(state: &GameState, _effect: &Effect, context: &EffectContext) -> EffectOutcome {
     // R303.2.a — each player, in turn order from the controller.
-    let mut tops: Vec<(PlayerId, String)> = Vec::new();
+    let mut tops: Vec<(PlayerId, Str)> = Vec::new();
     for player in turn_order_from(state, &context.controller) {
         if let Some(top) = seat_ref(state, &player).main_deck.first() {
             tops.push((player, top.clone()));
@@ -501,8 +501,8 @@ pub fn op_gain_xp(state: &GameState, effect: &Effect, context: &EffectContext) -
     // tally is cleared as each turn opens, like the trigger counts.
     if *amount > 0 {
         let key = format!("xpGained:{}", player_key(&context.controller));
-        let tally = state.triggered_this_turn.get(&key).copied().unwrap_or(0) + *amount;
-        next.triggered_this_turn.insert(key, tally);
+        let tally = state.triggered_this_turn.get(key.as_str()).copied().unwrap_or(0) + *amount;
+        next.triggered_this_turn.insert(key.into(), tally);
     }
     outcome(next, vec![GameEvent::XpGained { player_id: context.controller, amount: *amount }])
 }
@@ -544,7 +544,7 @@ pub fn op_swap_might(state: &GameState, effect: &Effect, context: &EffectContext
     let count = state.modifiers.len();
     let mut next = state.clone();
     next.modifiers.push(Modifier {
-        id: format!("swap-up-{count}-{raise}"),
+        id: format!("swap-up-{count}-{raise}").into(),
         target_id: raise.clone(),
         modification: Modification::AddMight { layer: ModificationAddMightLayer::Arithmetic, amount: difference, floor: None },
         duration: duration.clone(),
@@ -552,7 +552,7 @@ pub fn op_swap_might(state: &GameState, effect: &Effect, context: &EffectContext
         until_ending_phase_of: None,
     });
     next.modifiers.push(Modifier {
-        id: format!("swap-down-{count}-{lower}"),
+        id: format!("swap-down-{count}-{lower}").into(),
         target_id: lower.clone(),
         modification: Modification::AddMight { layer: ModificationAddMightLayer::Arithmetic, amount: -difference, floor: None },
         duration: duration.clone(),
@@ -745,9 +745,9 @@ pub fn op_draw_per_battlefield(state: &GameState, effect: &Effect, context: &Eff
 pub fn op_restrict_player(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::RestrictPlayer { restriction, duration, target_index, spell_controller } = effect else { unreachable!() };
     let named = target_at(context, *target_index);
-    let player_id: Option<String> = if spell_controller.is_some() {
+    let player_id: Option<Str> = if spell_controller.is_some() {
         state.chain.iter().find_map(|item| match item {
-            ChainItem::Spell { card_id, controller, .. } if Some(card_id) == named => Some(player_key(controller).to_owned()),
+            ChainItem::Spell { card_id, controller, .. } if Some(card_id) == named => Some(player_key(controller).into()),
             _ => None,
         })
     } else {
@@ -760,7 +760,7 @@ pub fn op_restrict_player(state: &GameState, effect: &Effect, context: &EffectCo
 
     let mut next = state.clone();
     next.modifiers.push(Modifier {
-        id: format!("noPlay-{}-{}", state.modifiers.len(), player_id),
+        id: format!("noPlay-{}-{}", state.modifiers.len(), player_id).into(),
         target_id: player_id,
         modification: Modification::RestrictPlayer { layer: ModificationGrantKeywordLayer::Ability, restriction: restriction.clone() },
         duration: duration.clone(),
@@ -779,8 +779,8 @@ pub fn op_see_facedown(state: &GameState, effect: &Effect, context: &EffectConte
 
     let mut next = state.clone();
     next.modifiers.push(Modifier {
-        id: format!("look-{}-{}", state.modifiers.len(), looker),
-        target_id: looker.to_owned(),
+        id: format!("look-{}-{}", state.modifiers.len(), looker).into(),
+        target_id: looker.into(),
         modification: Modification::SeeFacedown { layer: ModificationGrantKeywordLayer::Ability },
         duration: duration.clone(),
         until_leaves: None,
@@ -800,7 +800,7 @@ pub fn op_restrict_movement(state: &GameState, effect: &Effect, context: &Effect
 
     let mut next = state.clone();
     next.modifiers.push(Modifier {
-        id: format!("noMove-{}-{}", state.modifiers.len(), target_id),
+        id: format!("noMove-{}-{}", state.modifiers.len(), target_id).into(),
         target_id: target_id.clone(),
         modification: Modification::Restrict {
             layer: ModificationGrantKeywordLayer::Ability,
@@ -820,7 +820,7 @@ pub fn op_scale_damage(state: &GameState, effect: &Effect, context: &EffectConte
     let Some(target_id) = target_at(context, *target_index) else { return nothing(state) };
     let mut next = state.clone();
     next.damage_replacements.push(DamageReplacement {
-        id: format!("scale-{}-{}", state.damage_replacements.len(), target_id),
+        id: format!("scale-{}-{}", state.damage_replacements.len(), target_id).into(),
         source_id: context.source_id.clone(),
         target_id: Some(target_id.clone()),
         from: EffectPreventDamageFrom::Any,
@@ -841,7 +841,7 @@ pub fn op_prevent_damage(state: &GameState, effect: &Effect, context: &EffectCon
     }
     let mut next = state.clone();
     next.damage_replacements.push(DamageReplacement {
-        id: format!("prevent-{}-{}", state.damage_replacements.len(), target_id.map_or("all", String::as_str)),
+        id: format!("prevent-{}-{}", state.damage_replacements.len(), target_id.map_or("all", Str::as_str)).into(),
         source_id: context.source_id.clone(),
         target_id: target_id.cloned(),
         from: from.clone(),
@@ -897,7 +897,7 @@ pub fn op_look_at_top(state: &GameState, effect: &Effect, context: &EffectContex
         return nothing(state);
     }
 
-    let eligible: Vec<String> = revealed
+    let eligible: Vec<Str> = revealed
         .iter()
         .filter(|id| {
             let card = state.cards.get(*id);
@@ -940,7 +940,7 @@ pub fn op_look_at_top(state: &GameState, effect: &Effect, context: &EffectContex
     let mut legal = eligible;
     // R355.13 — "you may choose" includes choosing nothing.
     if optional.is_some() {
-        legal.push(NO_TARGET.to_owned());
+        legal.push(NO_TARGET.into());
     }
     EffectOutcome {
         state: state.clone(),
@@ -976,7 +976,7 @@ pub fn op_recycle_from_hand(state: &GameState, effect: &Effect, context: &Effect
 /// `effect` is always Effect::TakeRecycled { .. }; destructure it with `let ... = effect else { unreachable!() }`.
 pub fn op_take_recycled(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::TakeRecycled { from } = effect else { unreachable!() };
-    let chosen: Vec<String> = context.answer.as_deref().unwrap_or(&[]).iter().filter(|id| from.contains(id)).cloned().collect();
+    let chosen: Vec<Str> = context.answer.as_deref().unwrap_or(&[]).iter().filter(|id| from.contains(id)).cloned().collect();
     if chosen.is_empty() {
         return nothing(state);
     }
@@ -1002,7 +1002,7 @@ pub fn op_reveal(state: &GameState, effect: &Effect, context: &EffectContext) ->
     let zone = if *from == EffectRevealFrom::Hand { &player.hand } else { &player.main_deck };
     // R424.3.a — "when the zone is instructed to be Revealed without
     // indicating a number, that refers to all cards currently in the zone."
-    let shown: Vec<String> = match count {
+    let shown: Vec<Str> = match count {
         None => zone.clone(),
         Some(count) => js_take(zone, *count),
     };
@@ -1059,7 +1059,7 @@ pub fn op_discard(state: &GameState, effect: &Effect, context: &EffectContext) -
 /// `effect` is always Effect::TakeDiscarded { .. }; destructure it with `let ... = effect else { unreachable!() }`.
 pub fn op_take_discarded(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::TakeDiscarded { player, from } = effect else { unreachable!() };
-    let chosen: Vec<String> = context.answer.as_deref().unwrap_or(&[]).iter().filter(|id| from.contains(id)).cloned().collect();
+    let chosen: Vec<Str> = context.answer.as_deref().unwrap_or(&[]).iter().filter(|id| from.contains(id)).cloned().collect();
     if chosen.is_empty() {
         return nothing(state);
     }
@@ -1139,9 +1139,9 @@ pub fn op_predict(state: &GameState, effect: &Effect, context: &EffectContext) -
 /// `effect` is always Effect::TakePredicted { .. }; destructure it with `let ... = effect else { unreachable!() }`.
 pub fn op_take_predicted(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::TakePredicted { revealed } = effect else { unreachable!() };
-    let recycled: &[String] = context.answer.as_deref().unwrap_or(&[]);
+    let recycled: &[Str] = context.answer.as_deref().unwrap_or(&[]);
     let player = seat_ref(state, &context.controller);
-    let kept: Vec<String> = revealed.iter().filter(|id| !recycled.contains(id)).cloned().collect();
+    let kept: Vec<Str> = revealed.iter().filter(|id| !recycled.contains(id)).cloned().collect();
 
     // R416.1 — Recycling puts a card on the *bottom*. The kept cards go back
     // on top, ahead of everything the Predict never looked at.
@@ -1175,7 +1175,7 @@ pub fn op_take_predicted(state: &GameState, effect: &Effect, context: &EffectCon
 /// `effect` is always Effect::OrderPredicted { .. }; destructure it with `let ... = effect else { unreachable!() }`.
 pub fn op_order_predicted(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::OrderPredicted { cards } = effect else { unreachable!() };
-    let order: &[String] = context.answer.as_deref().unwrap_or(&[]);
+    let order: &[Str] = context.answer.as_deref().unwrap_or(&[]);
     // `takePredicted` already left these on top in their revealed order, so
     // an answer that is not a permutation of them simply leaves that order.
     if order.len() != cards.len() || !order.iter().all(|id| cards.contains(id)) {
@@ -1200,7 +1200,7 @@ pub fn op_recycle_from_opponent_hand(state: &GameState, effect: &Effect, context
     // to reveal nothing, so the caster never saw what they were up against.
     let hand = &seat_ref(state, &opponent).hand;
     let shown: Vec<GameEvent> = hand.iter().map(|card_id| GameEvent::CardRevealed { player_id: opponent, card_id: card_id.clone() }).collect();
-    let legal: Vec<String> = hand
+    let legal: Vec<Str> = hand
         .iter()
         .filter(|card_id| {
             let card = state.cards.get(*card_id);
@@ -1248,14 +1248,14 @@ pub fn op_recycle_from_opponent_hand(state: &GameState, effect: &Effect, context
 /// `effect` is always Effect::TakeRevealed { .. }; destructure it with `let ... = effect else { unreachable!() }`.
 pub fn op_take_revealed(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::TakeRevealed { then_if_tagged, from, revealed, rest: rest_to, player: named_player } = effect else { unreachable!() };
-    let chosen: &[String] = context.answer.as_deref().unwrap_or(&[]);
+    let chosen: &[Str] = context.answer.as_deref().unwrap_or(&[]);
 
     if *from == EffectTakeRevealedFrom::MainDeck && *rest_to == Some(EffectLookAtTopRest::Trash) {
         let mut player = seat_ref(state, &context.controller).clone();
         // `NO_TARGET` answers "you may choose" with nothing, so it is not one
         // of the cards and never reaches the hand.
-        let taken: Vec<String> = chosen.iter().filter(|id| revealed.contains(id)).cloned().collect();
-        let rest: Vec<String> = revealed.iter().filter(|id| !taken.contains(id)).cloned().collect();
+        let taken: Vec<Str> = chosen.iter().filter(|id| revealed.contains(id)).cloned().collect();
+        let rest: Vec<Str> = revealed.iter().filter(|id| !taken.contains(id)).cloned().collect();
         player.hand.extend(taken.iter().cloned());
         player.main_deck = skip(&player.main_deck, revealed.len()).to_vec();
         player.trash.extend(rest.iter().cloned());
@@ -1271,8 +1271,8 @@ pub fn op_take_revealed(state: &GameState, effect: &Effect, context: &EffectCont
 
     if *from == EffectTakeRevealedFrom::MainDeck {
         let mut player = seat_ref(state, &context.controller).clone();
-        let rest: Vec<String> = revealed.iter().filter(|id| !chosen.contains(id)).cloned().collect();
-        let taken: Vec<String> = chosen.iter().filter(|id| revealed.contains(id)).cloned().collect();
+        let rest: Vec<Str> = revealed.iter().filter(|id| !chosen.contains(id)).cloned().collect();
+        let taken: Vec<Str> = chosen.iter().filter(|id| revealed.contains(id)).cloned().collect();
         // Ivern, Nurturer — "Then if you revealed a Bird, Cat, Dog, or Poro".
         if let Some(follow) = then_if_tagged {
             let tagged = taken.iter().any(|id| state.cards.get(id).and_then(|card| card.tags.as_ref()).is_some_and(|tags| tags.iter().any(|tag| follow.tags.contains(tag))));
@@ -1359,7 +1359,7 @@ pub fn op_attach_self(state: &GameState, effect: &Effect, context: &EffectContex
 }
 
 /// The rest of the cost named so far: `poolFor` of `equipChosen`.
-fn equip_pool(state: &GameState, controller: &PlayerId, cost: &TriggerCostPoolCost, gear_id: &str, source_id: &str, named: &[Vec<String>]) -> Vec<String> {
+fn equip_pool(state: &GameState, controller: &PlayerId, cost: &TriggerCostPoolCost, gear_id: &str, source_id: &str, named: &[Vec<Str>]) -> Vec<Str> {
     choice_pool_for(state, controller, cost, gear_id)
         .into_iter()
         .filter(|id| id != source_id && id != gear_id && !named.iter().any(|earlier| earlier.contains(id)))
@@ -1439,11 +1439,11 @@ pub fn op_equip_chosen(state: &GameState, effect: &Effect, context: &EffectConte
     // R357.3: the unit being equipped is not offered to a cost that would
     // take it off the board.
     let choosing: Vec<TriggerCostPoolCost> = equip_costs.iter().filter_map(choosing_cost).collect();
-    let mut named: Vec<Vec<String>> = effect_named.clone().unwrap_or_default();
+    let mut named: Vec<Vec<Str>> = effect_named.clone().unwrap_or_default();
     if *asking == Some(EffectEquipChosenAsking::Cost) && named.len() < choosing.len() {
         let wanted = &choosing[named.len()];
         let pool = equip_pool(state, &context.controller, wanted, gear_id, &context.source_id, &named);
-        let given: IndexSet<String> = answer.unwrap_or(&[]).iter().filter(|id| pool.contains(id)).cloned().collect();
+        let given: IndexSet<Str> = answer.unwrap_or(&[]).iter().filter(|id| pool.contains(id)).cloned().collect();
         if let AbilityCostChosenCount::Number(count) = wanted.count {
             if given.len() as i64 != count {
                 return unpaid();
@@ -1499,13 +1499,13 @@ pub fn op_equip_chosen(state: &GameState, effect: &Effect, context: &EffectConte
         return ask(
             state,
             context.controller,
-            DecisionPrompt::ChooseOne { legal: vec!["pay".to_owned(), "skip".to_owned()], may_fund: Some(True) },
+            DecisionPrompt::ChooseOne { legal: vec!["pay".into(), "skip".into()], may_fund: Some(True) },
             Effect::EquipChosen { target_index: *target_index, reduce: reduce.clone(), named: Some(named), asking: Some(EffectEquipChosenAsking::Pay) },
             clean,
         );
     }
     // Leaving it unpaid is R821.1.c.5 by choice: everything stays put.
-    if *asking == Some(EffectEquipChosenAsking::Pay) && from_pool.is_none() && answer.and_then(|answer| answer.first()).map(String::as_str) != Some("pay") {
+    if *asking == Some(EffectEquipChosenAsking::Pay) && from_pool.is_none() && answer.and_then(|answer| answer.first()).map(Str::as_str) != Some("pay") {
         return nothing(state);
     }
 
@@ -1519,7 +1519,7 @@ pub fn op_equip_chosen(state: &GameState, effect: &Effect, context: &EffectConte
         if matches!(each, AbilityCost::Pay { .. }) {
             continue;
         }
-        let chosen: Vec<String> = if matches!(each, AbilityCost::Chosen { .. }) {
+        let chosen: Vec<Str> = if matches!(each, AbilityCost::Chosen { .. }) {
             let at = name_index;
             name_index += 1;
             named.get(at).cloned().unwrap_or_default()
@@ -1571,7 +1571,7 @@ pub fn op_disempower(state: &GameState, effect: &Effect, context: &EffectContext
     };
     // R107.4.c — a Champion Legend carries the status on its player.
     // An added legend (R107.4.d.1) keeps its own (`withLegendStatus`).
-    if let Some(legend_of) = legend_seat(state, target_id.map(String::as_str)) {
+    if let Some(legend_of) = legend_seat(state, target_id.map(Str::as_str)) {
         let target_id = target_id.expect("a legend's id");
         if !legend_empowered(state, target_id) {
             return nothing(state);
@@ -1679,7 +1679,7 @@ pub fn op_burn_out_point(state: &GameState, _effect: &Effect, context: &EffectCo
     let answered = context.answer.as_ref().and_then(|answer| answer.first());
     let chosen = opponents
         .iter()
-        .find(|id| Some(player_key(id)) == answered.map(String::as_str))
+        .find(|id| Some(player_key(id)) == answered.map(Str::as_str))
         .copied()
         .or(if opponents.len() == 1 { Some(opponents[0]) } else { None });
     let Some(chosen) = chosen else {
@@ -1765,7 +1765,7 @@ pub fn op_empower(state: &GameState, effect: &Effect, context: &EffectContext) -
     // Profiteer — "empower a legend, unit, or gear". R107.4.c: a Champion
     // Legend carries the status on its player, as `disempower` reads it.
     // An added legend (R107.4.d.1) keeps its own (`withLegendStatus`).
-    if let Some(legend_of) = legend_seat(state, target_id.map(String::as_str)) {
+    if let Some(legend_of) = legend_seat(state, target_id.map(Str::as_str)) {
         let target_id = target_id.expect("a legend's id");
         if legend_empowered(state, target_id) {
             return nothing(state);
@@ -1795,7 +1795,7 @@ pub fn op_banish_then_play(state: &GameState, effect: &Effect, context: &EffectC
     };
     // Temporal Breach — "to the same location": where it stood, which may be
     // a base. Otherwise the battlefield the ability chose.
-    let battlefield_id: Option<&String> = match destination_index {
+    let battlefield_id: Option<&Str> = match destination_index {
         None => match &permanent.location {
             Location::Battlefield { id } => Some(id),
             Location::Base { .. } => None,
@@ -1879,7 +1879,7 @@ pub fn op_banish_then_play(state: &GameState, effect: &Effect, context: &EffectC
 /// `effect` is always Effect::RecycleRevealed { .. }; destructure it with `let ... = effect else { unreachable!() }`.
 pub fn op_recycle_revealed(state: &GameState, _effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let mut player = seat_ref(state, &context.controller).clone();
-    let going: Vec<String> = state.revealed.iter().filter(|card_id| player.main_deck.contains(card_id)).cloned().collect();
+    let going: Vec<Str> = state.revealed.iter().filter(|card_id| player.main_deck.contains(card_id)).cloned().collect();
     if going.is_empty() {
         return nothing(state);
     }
@@ -1912,7 +1912,7 @@ pub fn op_return_from_trash(state: &GameState, effect: &Effect, context: &Effect
     let mut legal = eligible;
     // R355.13 — "up to" includes none, which stops the returning.
     if up_to.is_some() {
-        legal.push(NO_TARGET.to_owned());
+        legal.push(NO_TARGET.into());
     }
     ask(
         state,
@@ -1927,13 +1927,13 @@ pub fn op_return_from_trash(state: &GameState, effect: &Effect, context: &Effect
 /// `effect` is always Effect::TakeFromTrash { .. }; destructure it with `let ... = effect else { unreachable!() }`.
 pub fn op_take_from_trash(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::TakeFromTrash { count, keyword, card_type, tags, any_trash, up_to, or_card_type } = effect else { unreachable!() };
-    let answer: &[String] = context.answer.as_deref().unwrap_or(&[]);
+    let answer: &[Str] = context.answer.as_deref().unwrap_or(&[]);
     let eligible = trash_candidates(
         state,
         &context.controller,
         &TrashCandidatesEffect { keyword: *keyword, card_type: *card_type, or_card_type: *or_card_type, any_trash: *any_trash, tags: tags.clone() },
     );
-    let chosen: Vec<String> = answer.iter().filter(|card_id| eligible.contains(card_id)).cloned().collect();
+    let chosen: Vec<Str> = answer.iter().filter(|card_id| eligible.contains(card_id)).cloned().collect();
     let moved = return_to_owners(state, &chosen);
     // "Up to" answered with nothing is the player stopping.
     if up_to.is_some() && chosen.is_empty() {
@@ -1965,7 +1965,7 @@ pub fn op_play_from_trash(state: &GameState, effect: &Effect, context: &EffectCo
     let Effect::PlayFromTrash { max_energy, max_power, ignore, to_base, or_type, count, up_to } = effect else { unreachable!() };
     let trash = &seat_ref(state, &context.controller).trash;
     // R711 — a card in the trash is read on its printed values.
-    let legal: Vec<String> = trash
+    let legal: Vec<Str> = trash
         .iter()
         .filter(|card_id| {
             let Some(card) = state.cards.get(*card_id) else { return false };
@@ -2020,7 +2020,7 @@ pub fn op_play_from_trash(state: &GameState, effect: &Effect, context: &EffectCo
     }
     let mut offered = legal;
     if up_to.is_some() {
-        offered.push(NO_TARGET.to_owned());
+        offered.push(NO_TARGET.into());
     }
     ask(
         state,

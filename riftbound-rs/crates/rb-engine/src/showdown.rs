@@ -22,8 +22,8 @@ use crate::state::{next_in_turn_order, permanents_at, same_location};
 ///
 /// TypeScript: `engine/src/showdown.ts:47` (`unitsAtByController`).
 pub(crate) fn units_at_by_controller(state: &GameState, battlefield_id: &str) -> IndexMap<PlayerId, i64> {
-    let mut counts: IndexMap<PlayerId, i64> = IndexMap::new();
-    for permanent in permanents_at(state, &Location::Battlefield { id: battlefield_id.to_owned() }) {
+    let mut counts: IndexMap<PlayerId, i64> = IndexMap::default();
+    for permanent in permanents_at(state, &Location::Battlefield { id: battlefield_id.into() }) {
         if !is_unit(state, &permanent.card_id) {
             continue;
         }
@@ -126,7 +126,7 @@ pub(crate) fn close_showdown(state: &GameState) -> Progress {
 /// combat already in progress.
 ///
 /// TypeScript: `engine/src/showdown.ts:189` (`stagedBattlefields`).
-pub fn staged_battlefields(state: &GameState) -> Vec<String> {
+pub fn staged_battlefields(state: &GameState) -> Vec<Str> {
     if state.showdown.is_some() {
         return Vec::new();
     }
@@ -208,7 +208,7 @@ pub fn open_showdown(state: &GameState, battlefield_id: &str) -> Progress {
     };
 
     let showdown = ShowdownState {
-        battlefield_id: battlefield_id.to_owned(),
+        battlefield_id: battlefield_id.into(),
         attacker: contested_by,
         // R345 — the player who applied Contested gains Focus.
         focus: contested_by,
@@ -218,7 +218,7 @@ pub fn open_showdown(state: &GameState, battlefield_id: &str) -> Progress {
     };
     let mut opened = state.clone();
     opened.showdown = Some(showdown.clone());
-    let mut events: Vec<GameEvent> = vec![GameEvent::ShowdownOpened { battlefield_id: battlefield_id.to_owned(), attacker: contested_by }];
+    let mut events: Vec<GameEvent> = vec![GameEvent::ShowdownOpened { battlefield_id: battlefield_id.into(), attacker: contested_by }];
     if !is_combat_at(&opened, battlefield_id) {
         return Progress { state: opened, events };
     }
@@ -235,7 +235,7 @@ pub fn open_showdown(state: &GameState, battlefield_id: &str) -> Progress {
     let designated = assign_designations(&opened, battlefield_id, &contested_by);
     let mut next = designated.state;
     next.showdown = Some(ShowdownState { combat: Some(True), ..showdown });
-    events.push(GameEvent::CombatOpened { battlefield_id: battlefield_id.to_owned(), attacker: contested_by });
+    events.push(GameEvent::CombatOpened { battlefield_id: battlefield_id.into(), attacker: contested_by });
     events.extend(designated.events);
     Progress { state: next, events }
 }
@@ -313,8 +313,8 @@ pub(crate) fn release_until_leaves(state: &GameState) -> GameState {
 /// Combat staging (R323.9) is absent until combat exists.
 ///
 /// TypeScript: `engine/src/showdown.ts:363` (`runCleanup`).
-pub fn run_cleanup(state: &GameState, chosen: Option<&IndexMap<String, String>>) -> Progress {
-    let none: IndexMap<String, String> = IndexMap::new();
+pub fn run_cleanup(state: &GameState, chosen: Option<&IndexMap<Str, Str>>) -> Progress {
+    let none: IndexMap<Str, Str> = IndexMap::default();
     let chosen = chosen.unwrap_or(&none);
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();

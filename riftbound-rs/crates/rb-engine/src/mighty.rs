@@ -10,7 +10,7 @@ use crate::state::parse_player;
 const MIGHTY: i64 = 5;
 
 /// `reductionsSeen`'s shape: per unit, what each player's passives take off it.
-type Reductions = IndexMap<String, IndexMap<String, i64>>;
+type Reductions = IndexMap<Str, IndexMap<Str, i64>>;
 
 /// R709 — "A Unit 'becomes Mighty' at the moment its Might changes from being
 /// less than 5 to being 5 or greater." R370.1.a calls that moment an event
@@ -47,7 +47,7 @@ pub fn observe_might(state: &GameState) -> Progress {
         return Progress { state: with_might_seen(state), events: Vec::new() };
     };
 
-    let mut next: IndexMap<String, i64> = IndexMap::new();
+    let mut next: IndexMap<Str, i64> = IndexMap::default();
     let mut events: Vec<GameEvent> = Vec::new();
     let mut changed = false;
     let mut units: usize = 0;
@@ -60,7 +60,7 @@ pub fn observe_might(state: &GameState) -> Progress {
     // something and now takes more is "not a new Might reduction effect", and
     // reports nothing.
     let reduced_before = state.reductions_seen.as_ref();
-    let mut reduced_now: Reductions = IndexMap::new();
+    let mut reduced_now: Reductions = IndexMap::default();
     for permanent in state.permanents.values() {
         let card_id = &permanent.card_id;
         let Some(card) = state.cards.get(card_id) else { continue };
@@ -160,8 +160,8 @@ fn same_in_order(a: &Reductions, b: &Reductions) -> bool {
 /// What each player's static passives take off each unit's Might right now.
 ///
 /// TypeScript: `engine/src/mighty.ts:115` (`currentReductions`).
-pub(crate) fn current_reductions(state: &GameState) -> IndexMap<String, IndexMap<String, i64>> {
-    let mut out: Reductions = IndexMap::new();
+pub(crate) fn current_reductions(state: &GameState) -> IndexMap<Str, IndexMap<Str, i64>> {
+    let mut out: Reductions = IndexMap::default();
     for permanent in state.permanents.values() {
         if !is_unit(state, &permanent.card_id) {
             continue;
@@ -176,8 +176,8 @@ pub(crate) fn current_reductions(state: &GameState) -> IndexMap<String, IndexMap
 /// The Might of every unit on the board, as the layers give it now (R710).
 ///
 /// TypeScript: `engine/src/mighty.ts:126` (`currentMights`).
-pub(crate) fn current_mights(state: &GameState) -> IndexMap<String, i64> {
-    let mut mights: IndexMap<String, i64> = IndexMap::new();
+pub(crate) fn current_mights(state: &GameState) -> IndexMap<Str, i64> {
+    let mut mights: IndexMap<Str, i64> = IndexMap::default();
     for permanent in state.permanents.values() {
         if !is_unit(state, &permanent.card_id) {
             continue;

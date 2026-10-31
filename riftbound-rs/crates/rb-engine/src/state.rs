@@ -95,7 +95,7 @@ pub fn seat_of(state: &GameState, player_id: &PlayerId) -> PlayerState {
 /// the Champion Legend is.
 ///
 /// TypeScript: `engine/src/state.ts:856` (`legendsOf`).
-pub fn legends_of(state: &GameState, player_id: &PlayerId) -> Vec<String> {
+pub fn legends_of(state: &GameState, player_id: &PlayerId) -> Vec<Str> {
     match state.players.get(player_key(player_id)) {
         None => Vec::new(),
         Some(seat) => legends_in(seat),
@@ -105,7 +105,7 @@ pub fn legends_of(state: &GameState, player_id: &PlayerId) -> Vec<String> {
 /// `legendsOf`, for a caller that already holds the seat.
 ///
 /// TypeScript: `engine/src/state.ts:862` (`legendsIn`).
-pub fn legends_in(seat: &PlayerState) -> Vec<String> {
+pub fn legends_in(seat: &PlayerState) -> Vec<Str> {
     let added: &[AddedLegend] = seat.added_legends.as_deref().unwrap_or(&[]);
     if added.is_empty() {
         return match &seat.legend {
@@ -113,7 +113,7 @@ pub fn legends_in(seat: &PlayerState) -> Vec<String> {
             Some(legend) => vec![legend.clone()],
         };
     }
-    let mut out: Vec<String> = match &seat.legend {
+    let mut out: Vec<Str> = match &seat.legend {
         None => Vec::new(),
         Some(legend) => vec![legend.clone()],
     };
@@ -203,7 +203,7 @@ pub fn with_legend_status(state: &GameState, card_id: &str, status: &WithLegendS
         );
     }
     let mut out = state.clone();
-    out.players.insert(player_key(&owner).to_owned(), next);
+    out.players.insert(player_key(&owner).into(), next);
     out
 }
 
@@ -225,7 +225,7 @@ pub fn is_seated(state: &GameState, id: Option<&str>) -> bool {
 /// R812.1.c — what this player has finalized this turn; nothing, by default.
 ///
 /// TypeScript: `engine/src/state.ts:952` (`playedBy`).
-pub fn played_by(state: &GameState, player_id: &PlayerId) -> Vec<String> {
+pub fn played_by(state: &GameState, player_id: &PlayerId) -> Vec<Str> {
     state.played_this_turn.get(player_key(player_id)).cloned().unwrap_or_default()
 }
 

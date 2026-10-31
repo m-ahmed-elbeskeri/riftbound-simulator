@@ -16,7 +16,7 @@ use crate::trash::{banished_instead_of_trash, into_trash};
 ///
 /// TypeScript: `engine/src/hidden.ts:22` (`HIDE_COST`).
 pub fn hide_cost() -> Cost {
-    Cost { energy: 0, power: IndexMap::new(), any_power: 1 }
+    Cost { energy: 0, power: IndexMap::default(), any_power: 1 }
 }
 
 /// R107.3 — the cards in one battlefield's Facedown Zone, in the order they
@@ -43,7 +43,7 @@ pub fn facedown_cards_at(state: &GameState, battlefield_id: &str) -> Vec<Facedow
 ///
 /// TypeScript: `engine/src/hidden.ts:66` (`everyFacedown`).
 pub fn every_facedown(state: &GameState) -> Vec<FacedownEntry> {
-    let mut battlefield_ids: Vec<String> = state.facedown.keys().cloned().collect();
+    let mut battlefield_ids: Vec<Str> = state.facedown.keys().cloned().collect();
     if let Some(extra) = &state.facedown_extra {
         for battlefield_id in extra.keys() {
             if !battlefield_ids.contains(battlefield_id) {
@@ -183,7 +183,7 @@ pub fn hide(state: &GameState, player_id: &PlayerId, card_id: &str, battlefield_
     if alternative_cost && (free || alternative.is_none()) {
         return reject(HideResultLiteral::NoAlternativeCost);
     }
-    let price: Cost = if free { Cost { energy: 0, power: IndexMap::new(), any_power: 0 } } else { alternative.unwrap_or_else(hide_cost) };
+    let price: Cost = if free { Cost { energy: 0, power: IndexMap::default(), any_power: 0 } } else { alternative.unwrap_or_else(hide_cost) };
 
     let remaining_pool = if free {
         Some(player.rune_pool.clone())
@@ -192,7 +192,7 @@ pub fn hide(state: &GameState, player_id: &PlayerId, card_id: &str, battlefield_
     };
     let Some(remaining_pool) = remaining_pool else { return reject(HideResultLiteral::CannotAffordCost) };
 
-    let facedown = FacedownCard { card_id: card_id.to_owned(), controller: *player_id, hidden_on_turn: state.turn.number };
+    let facedown = FacedownCard { card_id: card_id.into(), controller: *player_id, hidden_on_turn: state.turn.number };
 
     let mut next = state.clone();
     let mut seat = player.clone();
@@ -201,24 +201,24 @@ pub fn hide(state: &GameState, player_id: &PlayerId, card_id: &str, battlefield_
         seat.champion = None;
     }
     seat.rune_pool = remaining_pool;
-    next.players.insert(player_key(player_id).to_owned(), seat);
+    next.players.insert(player_key(player_id).into(), seat);
     // The zone's first card is `facedown`'s; one hidden beside it is listed
     // after it in `facedownExtra`.
     if there.is_empty() {
-        next.facedown.insert(battlefield_id.to_owned(), facedown);
+        next.facedown.insert(battlefield_id.into(), facedown);
     } else {
         let mut extra = state.facedown_extra.clone().unwrap_or_default();
         let mut beside = extra.get(battlefield_id).cloned().unwrap_or_default();
         beside.push(facedown);
-        extra.insert(battlefield_id.to_owned(), beside);
+        extra.insert(battlefield_id.into(), beside);
         next.facedown_extra = Some(extra);
     }
 
     HideResult::HideOutcome(HideOutcome {
         state: next,
         events: vec![
-            GameEvent::CostPaid { player_id: *player_id, card_id: card_id.to_owned(), cost: price, for_ability: None },
-            GameEvent::CardHidden { player_id: *player_id, card_id: card_id.to_owned(), battlefield_id: battlefield_id.to_owned() },
+            GameEvent::CostPaid { player_id: *player_id, card_id: card_id.into(), cost: price, for_ability: None },
+            GameEvent::CardHidden { player_id: *player_id, card_id: card_id.into(), battlefield_id: battlefield_id.into() },
         ],
     })
 }
@@ -226,7 +226,7 @@ pub fn hide(state: &GameState, player_id: &PlayerId, card_id: &str, battlefield_
 /// Which battlefield, if any, has `cardId` facedown at it.
 ///
 /// TypeScript: `engine/src/hidden.ts:234` (`facedownAt`).
-pub fn facedown_at(state: &GameState, card_id: &str) -> Option<String> {
+pub fn facedown_at(state: &GameState, card_id: &str) -> Option<Str> {
     every_facedown(state).into_iter().find(|entry| entry.card_id == card_id).map(|entry| entry.battlefield_id)
 }
 
@@ -235,7 +235,7 @@ pub fn facedown_at(state: &GameState, card_id: &str) -> Option<String> {
 /// it cannot be played, whoever's turn it is now.
 ///
 /// TypeScript: `engine/src/hidden.ts:246` (`playableFromFacedown`).
-pub fn playable_from_facedown(state: &GameState, player_id: &PlayerId, card_id: &str) -> Option<String> {
+pub fn playable_from_facedown(state: &GameState, player_id: &PlayerId, card_id: &str) -> Option<Str> {
     let entry = every_facedown(state).into_iter().find(|each| each.card_id == card_id)?;
     if entry.controller != *player_id {
         return None;
@@ -266,7 +266,7 @@ pub fn playable_from_facedown(state: &GameState, player_id: &PlayerId, card_id: 
 ///
 /// TypeScript: `engine/src/hidden.ts:272` (`forcedDestination`).
 pub fn forced_destination(battlefield_id: &str) -> Location {
-    Location::Battlefield { id: battlefield_id.to_owned() }
+    Location::Battlefield { id: battlefield_id.into() }
 }
 
 /// R421.4 — "If a facedown card would change zones or if the game ends, its
@@ -300,8 +300,8 @@ pub fn reveal_facedown(state: &GameState, card_id: &str, battlefield_id: &str, o
     }
 
     let mut next = state.clone();
-    next.revealed.push(card_id.to_owned());
-    HideOutcome { state: next, events: vec![GameEvent::CardRevealed { player_id: *owner, card_id: card_id.to_owned() }] }
+    next.revealed.push(card_id.into());
+    HideOutcome { state: next, events: vec![GameEvent::CardRevealed { player_id: *owner, card_id: card_id.into() }] }
 }
 
 /// Takes a card out of its zone, leaving the rest of the state alone: the one
@@ -327,7 +327,7 @@ pub fn clear_facedown(state: &GameState, battlefield_id: &str, card_id: Option<&
             facedown.shift_remove(battlefield_id);
         }
         Some(first) => {
-            facedown.insert(battlefield_id.to_owned(), first);
+            facedown.insert(battlefield_id.into(), first);
         }
     }
     let mut next = state.clone();
@@ -339,7 +339,7 @@ pub fn clear_facedown(state: &GameState, battlefield_id: &str, card_id: Option<&
     let mut facedown_extra = extra.clone();
     facedown_extra.shift_remove(battlefield_id);
     if !more.is_empty() {
-        facedown_extra.insert(battlefield_id.to_owned(), more);
+        facedown_extra.insert(battlefield_id.into(), more);
     }
     // No zone holds a second card any more: the field goes with the last of
     // them, so the state reads as one that never had it.
@@ -367,7 +367,7 @@ pub(crate) fn trash_facedown(state: &GameState, entry: &FacedownEntry) -> HideOu
 
     let mut next = clear_facedown(&shown.state, &entry.battlefield_id, Some(&entry.card_id));
     let mut players = shown.state.players.clone();
-    players.insert(player_key(&entry.controller).to_owned(), seat);
+    players.insert(player_key(&entry.controller).into(), seat);
     next.players = players;
 
     let mut events = shown.events.clone();
@@ -413,7 +413,7 @@ pub fn overfull_facedown(state: &GameState) -> Option<OverfullFacedownResult> {
 /// passed over.
 ///
 /// TypeScript: `engine/src/hidden.ts:415` (`trimFacedown`).
-pub fn trim_facedown(state: &GameState, battlefield_id: &str, card_ids: &[String]) -> HideOutcome {
+pub fn trim_facedown(state: &GameState, battlefield_id: &str, card_ids: &[Str]) -> HideOutcome {
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
     for card_id in card_ids {
@@ -421,7 +421,7 @@ pub fn trim_facedown(state: &GameState, battlefield_id: &str, card_ids: &[String
             continue;
         };
         let entry = FacedownEntry {
-            battlefield_id: battlefield_id.to_owned(),
+            battlefield_id: battlefield_id.into(),
             card_id: entry.card_id,
             controller: entry.controller,
             hidden_on_turn: entry.hidden_on_turn,
@@ -475,9 +475,9 @@ pub fn sweep_facedown(state: &GameState) -> HideOutcome {
 /// deviation. Declining an optional target (`NO_TARGET`) is always kept.
 ///
 /// TypeScript: `engine/src/hidden.ts:474` (`narrowToHiddenBattlefield`).
-pub fn narrow_to_hidden_battlefield(state: &GameState, legal: &[String], battlefield_id: Option<&str>) -> Vec<String> {
+pub fn narrow_to_hidden_battlefield(state: &GameState, legal: &[Str], battlefield_id: Option<&str>) -> Vec<Str> {
     let Some(battlefield_id) = battlefield_id else { return legal.to_vec() };
-    let there: Vec<String> = legal
+    let there: Vec<Str> = legal
         .iter()
         .filter(|id| {
             if id.as_str() == NO_TARGET {
@@ -495,7 +495,7 @@ pub fn narrow_to_hidden_battlefield(state: &GameState, legal: &[String], battlef
     }
     if legal.iter().any(|id| id == NO_TARGET) {
         let mut out = there;
-        out.push(NO_TARGET.to_owned());
+        out.push(NO_TARGET.into());
         out
     } else {
         there
@@ -510,7 +510,7 @@ pub fn narrow_to_hidden_battlefield(state: &GameState, legal: &[String], battlef
 /// no record left to read, and its targets go unrestricted.
 ///
 /// TypeScript: `engine/src/hidden.ts:498` (`hiddenPlayEffectBattlefield`).
-pub fn hidden_play_effect_battlefield(state: &GameState, source_id: &str, ability: &TriggeredAbility) -> Option<String> {
+pub fn hidden_play_effect_battlefield(state: &GameState, source_id: &str, ability: &TriggeredAbility) -> Option<Str> {
     let subject = match &ability.trigger {
         TriggerCondition::UnitPlayed { subject, .. } | TriggerCondition::CardPlayed { subject, .. } => subject,
         _ => return None,

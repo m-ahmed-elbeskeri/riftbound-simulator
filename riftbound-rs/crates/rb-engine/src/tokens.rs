@@ -38,11 +38,11 @@ fn abilities(value: serde_json::Value) -> Vec<Ability> {
 
 fn definition(name: &str, r#type: CardType, might: Option<i64>, keywords: Vec<Keyword>, tags: &[&str], abilities: Vec<Ability>) -> TokenDefinition {
     TokenDefinition {
-        name: name.to_owned(),
+        name: name.into(),
         r#type,
         might,
         keywords,
-        tags: tags.iter().map(|tag| (*tag).to_owned()).collect(),
+        tags: tags.iter().map(|tag| (*tag).into()).collect(),
         abilities,
     }
 }
@@ -159,8 +159,8 @@ pub fn token_definitions() -> Vec<(TokenKind, &'static TokenDefinition)> {
 /// fill in the rest.
 fn bare_card(id: &str, name: &str, r#type: CardType) -> CardInstance {
     CardInstance {
-        id: id.to_owned(),
-        name: name.to_owned(),
+        id: id.into(),
+        name: name.into(),
         r#type,
         cost: free(),
         domain: None,
@@ -211,7 +211,7 @@ pub fn baron_pit_card(id: &str) -> CardInstance {
     card.tags = Some(Vec::new());
     card.abilities = abilities(json!([{ "kind": "movePermission", "permission": "hereFromAnywhere" }]));
     card.is_token = Some(True);
-    card.text = Some("Units can move here from anywhere.".to_owned());
+    card.text = Some("Units can move here from anywhere.".into());
     card
 }
 
@@ -242,7 +242,7 @@ pub fn brush_card(id: &str) -> CardInstance {
     card.is_token = Some(True);
     card.text = Some(
         "Bird, Cat, Dog, Poro, and Ivern units here have +1 [M]. When you score here, you may replace this with the battlefield it replaced."
-            .to_owned(),
+            .into(),
     );
     card
 }
@@ -258,22 +258,22 @@ mod tests {
         CardsFile::load(path).expect("port/cards.json loads")
     }
 
-    fn token_key(kind: &TokenKind) -> String {
-        serde_json::to_value(kind).unwrap().as_str().unwrap().to_owned()
+    fn token_key(kind: &TokenKind) -> Str {
+        serde_json::to_value(kind).unwrap().as_str().unwrap().into()
     }
 
     #[test]
     fn token_cards_match_the_typescript_export() {
         let file = cards_file();
-        let keys: Vec<String> = TOKEN_KINDS.iter().map(token_key).collect();
-        let exported: Vec<String> = file.tokens.keys().cloned().collect();
+        let keys: Vec<Str> = TOKEN_KINDS.iter().map(token_key).collect();
+        let exported: Vec<Str> = file.tokens.keys().map(Str::from).collect();
         assert_eq!(keys, exported, "TOKEN_DEFINITIONS key order");
         for kind in TOKEN_KINDS.iter() {
             let key = token_key(kind);
             let ours = token_card(kind, &format!("<{key}>"));
-            assert_eq!(&ours, &file.tokens[&key], "tokenCard({key})");
+            assert_eq!(&ours, &file.tokens[key.as_str()], "tokenCard({key})");
             // Same JSON text, so field presence matches too.
-            assert_eq!(serde_json::to_string(&ours).unwrap(), serde_json::to_string(&file.tokens[&key]).unwrap());
+            assert_eq!(serde_json::to_string(&ours).unwrap(), serde_json::to_string(&file.tokens[key.as_str()]).unwrap());
         }
     }
 

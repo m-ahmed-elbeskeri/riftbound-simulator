@@ -20,7 +20,7 @@ use crate::state::SEATS;
 pub fn duel() -> ModeOfPlay {
     ModeOfPlay {
         id: ModeId::Duel,
-        name: "1v1 (Duel)".to_owned(),
+        name: "1v1 (Duel)".into(),
         players: 2,
         victory_score: 8,
         battlefields: 2,
@@ -33,7 +33,7 @@ pub fn duel() -> ModeOfPlay {
 pub fn skirmish() -> ModeOfPlay {
     ModeOfPlay {
         id: ModeId::Skirmish,
-        name: "FFA3 (Skirmish)".to_owned(),
+        name: "FFA3 (Skirmish)".into(),
         players: 3,
         victory_score: 8,
         battlefields: 3,
@@ -46,7 +46,7 @@ pub fn skirmish() -> ModeOfPlay {
 pub fn war() -> ModeOfPlay {
     ModeOfPlay {
         id: ModeId::War,
-        name: "FFA4 (War)".to_owned(),
+        name: "FFA4 (War)".into(),
         players: 4,
         victory_score: 8,
         battlefields: 3,

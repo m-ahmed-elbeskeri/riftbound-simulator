@@ -28,7 +28,7 @@ pub fn banishes_instead_of_trash(state: &GameState, player_id: &PlayerId) -> boo
 /// Main Deck (Burn, "put it in your trash") do not come through here.
 ///
 /// TypeScript: `engine/src/trash.ts:27` (`intoTrash`).
-pub fn into_trash(state: &GameState, player: &PlayerState, card_ids: &[String]) -> IntoTrashResult {
+pub fn into_trash(state: &GameState, player: &PlayerState, card_ids: &[Str]) -> IntoTrashResult {
     if !card_ids.is_empty() && banishes_instead_of_trash(state, &player.id) {
         let mut banished = player.banished.clone();
         banished.extend(card_ids.iter().cloned());
@@ -46,7 +46,7 @@ pub fn into_trash(state: &GameState, player: &PlayerState, card_ids: &[String]) 
 /// was asked of.
 ///
 /// TypeScript: `engine/src/trash.ts:45` (`banishedInsteadOfTrash`).
-pub fn banished_instead_of_trash(state: &GameState, player_id: &PlayerId, card_ids: &[String]) -> Vec<GameEvent> {
+pub fn banished_instead_of_trash(state: &GameState, player_id: &PlayerId, card_ids: &[Str]) -> Vec<GameEvent> {
     if card_ids.is_empty() || !banishes_instead_of_trash(state, player_id) {
         return Vec::new();
     }

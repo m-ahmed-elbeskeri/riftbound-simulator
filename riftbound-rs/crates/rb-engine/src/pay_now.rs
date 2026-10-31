@@ -36,12 +36,12 @@ pub fn pay_now(state: &GameState, controller: &PlayerId, source_id: &str, cost: 
     );
     if let Some(pooled) = pooled {
         let mut next = state.clone();
-        next.players.insert(player_key(controller).to_string(), PlayerState { rune_pool: pooled, ..seat });
+        next.players.insert(player_key(controller).to_string().into(), PlayerState { rune_pool: pooled, ..seat });
         return Some(PayNowResult {
             state: next,
             events: vec![GameEvent::CostPaid {
                 player_id: *controller,
-                card_id: source_id.to_string(),
+                card_id: source_id.to_string().into(),
                 cost: cost.clone(),
                 for_ability: None,
             }],
@@ -57,7 +57,7 @@ pub fn pay_now(state: &GameState, controller: &PlayerId, source_id: &str, cost: 
         .map(|(domain, _)| domain.as_str())
         .collect();
     let is_needed = |rune: Option<&RuneState>| rune.is_some_and(|rune| needed.contains(&domain_key(&rune.domain)));
-    let mut ready: Vec<String> = seat
+    let mut ready: Vec<Str> = seat
         .runes
         .iter()
         .filter(|id| runes.get(id.as_str()).is_some_and(|rune| !rune.exhausted))
@@ -78,9 +78,9 @@ pub fn pay_now(state: &GameState, controller: &PlayerId, source_id: &str, cost: 
         }
     }
 
-    let mut recycled: Vec<String> = Vec::new();
-    let mut pick = |runes: &IndexMap<String, RuneState>, domain: Option<&str>, count: i64| -> bool {
-        let mut pool: Vec<String> = seat
+    let mut recycled: Vec<Str> = Vec::new();
+    let mut pick = |runes: &IndexMap<Str, RuneState>, domain: Option<&str>, count: i64| -> bool {
+        let mut pool: Vec<Str> = seat
             .runes
             .iter()
             .filter(|id| {
@@ -120,9 +120,9 @@ pub fn pay_now(state: &GameState, controller: &PlayerId, source_id: &str, cost: 
     next.runes = runes;
     let mut rune_deck = seat.rune_deck.clone();
     rune_deck.extend(recycled.iter().cloned());
-    let seat_runes: Vec<String> = seat.runes.iter().filter(|id| !recycled.contains(id)).cloned().collect();
+    let seat_runes: Vec<Str> = seat.runes.iter().filter(|id| !recycled.contains(id)).cloned().collect();
     next.players.insert(
-        player_key(controller).to_string(),
+        player_key(controller).to_string().into(),
         PlayerState { runes: seat_runes, rune_deck, ..seat.clone() },
     );
     let mut events: Vec<GameEvent> = recycled
@@ -131,7 +131,7 @@ pub fn pay_now(state: &GameState, controller: &PlayerId, source_id: &str, cost: 
         .collect();
     events.push(GameEvent::CostPaid {
         player_id: *controller,
-        card_id: source_id.to_string(),
+        card_id: source_id.to_string().into(),
         cost: cost.clone(),
         for_ability: None,
     });

@@ -129,7 +129,7 @@ fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value) -> Result<
         "tokenSwapFor" => check(expected, &token_swap_for(st(), &arg(case, 0))),
         "extraTokenCopies" => check(expected, &extra_token_copies(st(), &arg(case, 0), &arg(case, 1))),
         "dealAfterReplacement" => {
-            let order: Option<Vec<String>> = arg(case, 3);
+            let order: Option<Vec<Str>> = arg(case, 3);
             check(expected, &deal_after_replacement(st(), &arg::<String>(case, 0), arg(case, 1), &arg(case, 2), order.as_deref()))
         }
         "markSpellKill" => check(expected, &mark_spell_kill(st(), &arg::<String>(case, 0), &arg(case, 1), arg(case, 2))),
@@ -153,18 +153,18 @@ fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value) -> Result<
             let already: Vec<GameEvent> = arg(case, 1);
             let mut after = st().clone();
             if let Some(gone) = gone {
-                after.permanents.shift_remove(&gone);
+                after.permanents.shift_remove(gone.as_str());
             }
             check(expected, &left_board_events(st(), &after, &already))
         }
 
         // abilities.ts, 12019-12846
-        "revealedFromDeck" => check(expected, &revealed_from_deck(st(), &arg(case, 0), &arg::<Vec<String>>(case, 1))),
+        "revealedFromDeck" => check(expected, &revealed_from_deck(st(), &arg(case, 0), &arg::<Vec<Str>>(case, 1))),
         "deckRevealPeek" => check(expected, &deck_reveal_peek(st(), &arg(case, 0), &arg(case, 1))),
         "powerPips" => check(expected, &power_pips(&arg(case, 0))),
         "trashCandidates" => check(expected, &trash_candidates(st(), &arg(case, 0), &arg(case, 1))),
-        "returnToOwners" => check(expected, &return_to_owners(st(), &arg::<Vec<String>>(case, 0))),
-        "recycleOutOfTrash" => check(expected, &recycle_out_of_trash(st(), &arg(case, 0), &arg::<Vec<String>>(case, 1))),
+        "returnToOwners" => check(expected, &return_to_owners(st(), &arg::<Vec<Str>>(case, 0))),
+        "recycleOutOfTrash" => check(expected, &recycle_out_of_trash(st(), &arg(case, 0), &arg::<Vec<Str>>(case, 1))),
         "purposeOfSource" => check(expected, &purpose_of_source(st(), &arg(case, 0))),
         "poolEnergyPayable" => {
             let player: PlayerId = arg(case, 0);
@@ -187,7 +187,7 @@ fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value) -> Result<
             let Location::Base { player } = &place else { panic!("fixture: a play to a base") };
             check(expected, &play_out_of_hand(st(), player, &arg::<String>(case, 0), &place, arg(case, 2), arg(case, 3)))
         }
-        "recycleRevealedRest" => check(expected, &recycle_revealed_rest(st(), &arg(case, 0), &arg::<Vec<String>>(case, 1))),
+        "recycleRevealedRest" => check(expected, &recycle_revealed_rest(st(), &arg(case, 0), &arg::<Vec<Str>>(case, 1))),
         "playOutOfTrash" => {
             let place: Location = arg(case, 1);
             let Location::Base { player } = &place else { panic!("fixture: a play to a base") };
@@ -203,10 +203,10 @@ fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value) -> Result<
         "endUnitGearsOf" => check(expected, &end_unit_gears_of(st(), &arg::<String>(case, 0), arg::<Option<String>>(case, 1).as_deref())),
         "keepOneEach" => {
             let players: Vec<PlayerId> = arg(case, 2);
-            check(expected, &keep_one_each(st(), &arg(case, 0), &arg::<Vec<String>>(case, 1), &players))
+            check(expected, &keep_one_each(st(), &arg(case, 0), &arg::<Vec<Str>>(case, 1), &players))
         }
-        "deathQuestion" => check(expected, &death_question(st(), &arg::<Vec<String>>(case, 0), &arg(case, 1))),
-        "killTakingFirst" => check(expected, &kill_taking_first(st(), &arg::<Vec<String>>(case, 0), &arg(case, 1))),
+        "deathQuestion" => check(expected, &death_question(st(), &arg::<Vec<Str>>(case, 0), &arg(case, 1))),
+        "killTakingFirst" => check(expected, &kill_taking_first(st(), &arg::<Vec<Str>>(case, 0), &arg(case, 1))),
         "harmReplaced" => check(expected, &harm_replaced(st(), &arg::<String>(case, 0), &arg(case, 1))),
         "goldBonus" => check(expected, &gold_bonus(st(), &arg(case, 0))),
         "namedTrashBonus" => check(expected, &named_trash_bonus(st(), arg(case, 0), &arg(case, 1))),

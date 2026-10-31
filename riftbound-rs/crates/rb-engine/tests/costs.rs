@@ -128,8 +128,8 @@ fn call(name: &str, state: Option<&GameState>, args: &[Value]) -> Value {
             let source: Option<String> = opt(args, 2);
             let event_location: Option<Location> = opt(args, 3);
             let move_endpoints: Option<Vec<Location>> = opt(args, 4);
-            let event_subjects: Option<Vec<String>> = opt(args, 5);
-            let chosen: Option<Vec<String>> = opt(args, 6);
+            let event_subjects: Option<Vec<Str>> = opt(args, 5);
+            let chosen: Option<Vec<Str>> = opt(args, 6);
             to_value(decisions::legal_targets(
                 state(),
                 &arg(args, 0),
@@ -191,7 +191,7 @@ fn call(name: &str, state: Option<&GameState>, args: &[Value]) -> Value {
         }
         "chosenCostReduction" => {
             let card: String = arg(args, 1);
-            let choices: Vec<Vec<String>> = arg(args, 3);
+            let choices: Vec<Vec<Str>> = arg(args, 3);
             to_value(costing::chosen_cost_reduction(state(), &arg(args, 0), &card, &arg(args, 2), &choices))
         }
         "totalCostOf" => {

@@ -111,10 +111,10 @@ fn text(case: &Case, at: usize) -> String {
     arg(case, at)
 }
 
-fn removing(state: &GameState, gone: &[String]) -> GameState {
+fn removing(state: &GameState, gone: &[Str]) -> GameState {
     let mut after = state.clone();
     for id in gone {
-        after.permanents.shift_remove(id);
+        after.permanents.shift_remove(id.as_str());
     }
     after
 }
@@ -136,9 +136,9 @@ fn dispatch_state(case: &Case, st: &GameState, expected: &Value) -> Option<Resul
         "contested" => check(expected, &e::contested(st, &arg(case, 0), &arg(case, 1))),
 
         // leave.ts
-        "forgetObjects" => check(expected, &l::forget_objects(st, &arg::<Vec<String>>(case, 0))),
-        "departed" => check(expected, &l::departed(st, &removing(st, &arg::<Vec<String>>(case, 0)))),
-        "forgetDeparted" => check(expected, &l::forget_departed(st, &removing(st, &arg::<Vec<String>>(case, 0)))),
+        "forgetObjects" => check(expected, &l::forget_objects(st, &arg::<Vec<Str>>(case, 0))),
+        "departed" => check(expected, &l::departed(st, &removing(st, &arg::<Vec<Str>>(case, 0)))),
+        "forgetDeparted" => check(expected, &l::forget_departed(st, &removing(st, &arg::<Vec<Str>>(case, 0)))),
 
         // hidden.ts
         "facedownCardsAt" => check(expected, &h::facedown_cards_at(st, &text(case, 0))),
@@ -153,10 +153,10 @@ fn dispatch_state(case: &Case, st: &GameState, expected: &Value) -> Option<Resul
         "clearFacedown" => check(expected, &h::clear_facedown(st, &text(case, 0), arg::<Option<String>>(case, 1).as_deref())),
         "trashFacedown" => check(expected, &h::trash_facedown(st, &arg(case, 0))),
         "overfullFacedown" => check(expected, &h::overfull_facedown(st)),
-        "trimFacedown" => check(expected, &h::trim_facedown(st, &text(case, 0), &arg::<Vec<String>>(case, 1))),
+        "trimFacedown" => check(expected, &h::trim_facedown(st, &text(case, 0), &arg::<Vec<Str>>(case, 1))),
         "sweepFacedown" => check(expected, &h::sweep_facedown(st)),
         "narrowToHiddenBattlefield" => {
-            check(expected, &h::narrow_to_hidden_battlefield(st, &arg::<Vec<String>>(case, 0), arg::<Option<String>>(case, 1).as_deref()))
+            check(expected, &h::narrow_to_hidden_battlefield(st, &arg::<Vec<Str>>(case, 0), arg::<Option<String>>(case, 1).as_deref()))
         }
         "hiddenPlayEffectBattlefield" => check(expected, &h::hidden_play_effect_battlefield(st, &text(case, 0), &arg(case, 1))),
 

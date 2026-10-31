@@ -57,7 +57,7 @@ pub fn score(state: &GameState, player_id: &PlayerId, battlefield_id: &str, meth
     // the control change, not the point (R470), so it is noted whether or not a
     // point follows. Cleared with the other per-turn tallies as a turn opens.
     if *method == ScoreMethod::Conquer {
-        state.triggered_this_turn.insert(format!("conquered:{}:{}", player_key(player_id), battlefield_id), 1);
+        state.triggered_this_turn.insert(format!("conquered:{}:{}", player_key(player_id), battlefield_id).into(), 1);
     }
     let player = seat_ref(&state, player_id).clone();
 
@@ -74,10 +74,10 @@ pub fn score(state: &GameState, player_id: &PlayerId, battlefield_id: &str, meth
     }
 
     let mut scored_this_turn = player.scored_this_turn.clone();
-    scored_this_turn.push(battlefield_id.to_owned());
+    scored_this_turn.push(battlefield_id.into());
     let mut events: Vec<GameEvent> = vec![GameEvent::BattlefieldScored {
         player_id: *player_id,
-        battlefield_id: battlefield_id.to_owned(),
+        battlefield_id: battlefield_id.into(),
         method: *method,
         uncontrolled,
     }];
@@ -120,7 +120,7 @@ pub fn score(state: &GameState, player_id: &PlayerId, battlefield_id: &str, meth
             seat.main_deck = player.main_deck[1..].to_vec();
             seat.hand.push(drawn_id);
         }
-        state.players.insert(player_key(player_id).to_owned(), seat);
+        state.players.insert(player_key(player_id).into(), seat);
         return Progress { state, events };
     }
 
@@ -131,10 +131,10 @@ pub fn score(state: &GameState, player_id: &PlayerId, battlefield_id: &str, meth
     let mut seat = player.clone();
     seat.points = player.points + 1;
     seat.scored_this_turn = scored_this_turn;
-    state.players.insert(player_key(player_id).to_owned(), seat);
+    state.players.insert(player_key(player_id).into(), seat);
     if *method == ScoreMethod::Hold {
-        let count = state.triggered_this_turn.get(&tally).copied().unwrap_or(0) + 1;
-        state.triggered_this_turn.insert(tally, count);
+        let count = state.triggered_this_turn.get(tally.as_str()).copied().unwrap_or(0) + 1;
+        state.triggered_this_turn.insert(tally.into(), count);
     }
     Progress { state, events }
 }

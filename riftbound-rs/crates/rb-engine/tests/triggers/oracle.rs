@@ -187,7 +187,7 @@ fn dispatch(inputs: &Inputs, expected_raw: &Value) -> Result<(), String> {
         }
         "runTask" => check(&expected, &run_task(&inputs.state(0), &inputs.arg(1))),
         "askAboutReplacement" => {
-            let chosen: IndexMap<String, String> = inputs.arg(1);
+            let chosen: IndexMap<Str, Str> = inputs.arg(1);
             check(&expected, &ask_about_replacement(&inputs.state(0), &chosen, &inputs.arg(2)))
         }
         "unassigned" => {
@@ -196,9 +196,9 @@ fn dispatch(inputs: &Inputs, expected_raw: &Value) -> Result<(), String> {
             check(&expected, &unassigned(&targets, &assigned))
         }
         "applyCombatAssignment" => check(&expected, &apply_combat_assignment(&inputs.state(0), &inputs.arg::<String>(1), inputs.arg(2))),
-        "applyMulligan" => check(&expected, &apply_mulligan(&inputs.state(0), &inputs.arg(1), &inputs.arg::<Vec<String>>(2))),
+        "applyMulligan" => check(&expected, &apply_mulligan(&inputs.state(0), &inputs.arg(1), &inputs.arg::<Vec<Str>>(2))),
         "applyStagedShowdown" => check(&expected, &apply_staged_showdown(&inputs.state(0), &inputs.arg::<String>(1))),
-        "applyDamageOrder" => check(&expected, &apply_damage_order(&inputs.state(0), &inputs.arg::<String>(1), &inputs.arg::<Vec<String>>(2))),
+        "applyDamageOrder" => check(&expected, &apply_damage_order(&inputs.state(0), &inputs.arg::<String>(1), &inputs.arg::<Vec<Str>>(2))),
         "applyReplacementOrder" => check(&expected, &apply_replacement_order(&inputs.state(0), &inputs.arg::<String>(1), &inputs.arg::<String>(2))),
         "park" => {
             let mut outcome = inputs.raw(0);
@@ -206,7 +206,7 @@ fn dispatch(inputs: &Inputs, expected_raw: &Value) -> Result<(), String> {
             let outcome: EffectOutcome = value(&outcome, "park's outcome");
             check(&expected, &park(&outcome))
         }
-        "applyResumeAnswer" => check(&expected, &apply_resume_answer(&inputs.state(0), &inputs.arg::<Vec<String>>(1))),
+        "applyResumeAnswer" => check(&expected, &apply_resume_answer(&inputs.state(0), &inputs.arg::<Vec<Str>>(1))),
         "enqueue" | "enqueueNext" => {
             let tasks: Vec<Task> = (1..case.a.len()).map(|at| inputs.arg(at)).collect();
             let state = inputs.state(0);
@@ -312,7 +312,7 @@ fn check_probes(inputs: &Inputs, probes: &Probes) -> Vec<(&'static str, Result<(
     ));
 
     let here = run_guarded(|| {
-        let ids: Vec<String> = state.permanents.keys().take(6).cloned().chain(state.battlefield_order.iter().cloned()).collect();
+        let ids: Vec<Str> = state.permanents.keys().take(6).cloned().chain(state.battlefield_order.iter().cloned()).collect();
         let mut here = Vec::new();
         for card in &ids {
             for source in &ids {

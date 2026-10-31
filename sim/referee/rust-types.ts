@@ -11,7 +11,7 @@
  *   its literal;
  * - any other union becomes an untagged enum (objects first, strictest
  *   first, then literals, then primitives);
- * - `Record<K, V>` and `Partial<Record<K, V>>` become `IndexMap<String, V>`,
+ * - `Record<K, V>` and `Partial<Record<K, V>>` become `IndexMap<Str, V>`,
  *   because the engine reads some of them in key order (port/DETERMINISM.md);
  * - an optional property becomes `Option<T>`, skipped when absent;
  * - `number` becomes `i64` (the export holds no fractions; the round-trip
@@ -70,7 +70,7 @@ type Def =
 
 const defs = new Map<string, Def>();
 const nameOfType = new Map<number, string>();
-const RESERVED = ["True", "False", "IndexMap", "Option", "Vec", "Box", "String"];
+const RESERVED = ["True", "False", "IndexMap", "Option", "Vec", "Box", "String", "Str"];
 const used = new Set<string>(RESERVED);
 const problems: string[] = [];
 
@@ -469,13 +469,13 @@ function boxed(t: RType, owner: string): RType {
 function render(t: RType): string {
   switch (t.k) {
     case "prim":
-      return t.s;
+      return t.s === "String" ? "Str" : t.s;
     case "ref":
       return t.name;
     case "vec":
       return `Vec<${render(t.of)}>`;
     case "map":
-      return `IndexMap<String, ${render(t.of)}>`;
+      return `IndexMap<Str, ${render(t.of)}>`;
     case "opt":
       return `Option<${render(t.of)}>`;
     case "shared":
@@ -732,10 +732,9 @@ function generate(): Generated {
 //   npx tsx sim/cli/gen-rust-types.ts
 #![allow(clippy::large_enum_variant, clippy::enum_variant_names)]
 
-use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 
-use crate::support::{False, Shared, True};
+use crate::support::{False, IndexMap, Shared, Str, True};
 `;
   shareStateFields();
   const body = [...defs.values()].map(defOut).join("\n");

@@ -25,7 +25,7 @@ use crate::state::{legend_seat, legends_of, same_location, seat_of};
 
 /// TypeScript's `ReadonlySet<CardId>`: the cards the pipeline reads on printed
 /// values (R711) because it is already deriving them further up the stack.
-pub type Seen = IndexSet<String>;
+pub type Seen = IndexSet<Str>;
 
 // ---------------------------------------------------------------------------
 // Small helpers for the generated types (not in the TypeScript).
@@ -112,7 +112,7 @@ fn scope_here(scope: &PassiveScope) -> Option<bool> {
 }
 
 /// `scope.tag` for the scopes that have one.
-fn scope_tag(scope: &PassiveScope) -> Option<&String> {
+fn scope_tag(scope: &PassiveScope) -> Option<&Str> {
     match scope {
         PassiveScope::SelfRef {} => None,
         PassiveScope::OtherFriendlyUnits { tag, .. }
@@ -153,7 +153,7 @@ fn grant_keyword(keyword: Keyword, value: Option<i64>) -> Modification {
 /// battlefield, a legend): only the four fields the TypeScript literal sets.
 fn stand_in(card_id: &str, controller: PlayerId, location: Location) -> PermanentState {
     PermanentState {
-        card_id: card_id.to_owned(),
+        card_id: card_id.into(),
         controller,
         owner: None,
         exhausted: false,
@@ -212,7 +212,7 @@ fn card_has_tag(card: Option<&CardInstance>, tag: &str) -> bool {
 ///
 /// TypeScript: `engine/src/layers.ts:61` (`resourcePartOf`).
 pub fn resource_part_of(costs: &[AbilityCost]) -> Cost {
-    let mut total = Cost { energy: 0, power: IndexMap::new(), any_power: 0 };
+    let mut total = Cost { energy: 0, power: IndexMap::default(), any_power: 0 };
     for each in costs {
         let AbilityCost::Pay { cost, .. } = each else { continue };
         let mut power = total.power.clone();
@@ -268,7 +268,7 @@ pub(crate) fn reductions_by(base: i64, steps: &[ArithmeticStep], by: &[Option<Pl
             value = value.max(*target);
         }
     }
-    let mut out: IndexMap<String, i64> = IndexMap::new();
+    let mut out: IndexMap<Str, i64> = IndexMap::default();
     for (index, step) in steps.iter().enumerate() {
         let ArithmeticStep::AddMight { amount, floor, .. } = step else { continue };
         if *amount >= 0 {
@@ -281,7 +281,7 @@ pub(crate) fn reductions_by(base: i64, steps: &[ArithmeticStep], by: &[Option<Pl
         let who = by.get(index).copied().flatten();
         if let Some(who) = who {
             if after < value {
-                *out.entry(pid_str(who).to_owned()).or_insert(0) += value - after;
+                *out.entry(pid_str(who).into()).or_insert(0) += value - after;
             }
         }
         value = after;
@@ -406,7 +406,7 @@ pub(crate) fn passive_sources(state: &GameState) -> Vec<PassiveSourceRef<'_>> {
             legend_sources.push(stand_in(&legend, *player_id, Location::Base { player: *player_id }));
         }
     }
-    let legends: IndexSet<String> = legend_sources.iter().map(|source| source.card_id.clone()).collect();
+    let legends: IndexSet<Str> = legend_sources.iter().map(|source| source.card_id.clone()).collect();
 
     let mut out: Vec<PassiveSourceRef<'_>> = Vec::new();
     let all = state
@@ -733,13 +733,13 @@ pub(crate) fn holds(state: &GameState, condition: Option<&PassiveCondition>, sub
         PassiveCondition::Buffed {} => subject.buffed.is_some(),
         PassiveCondition::GainedXPThisTurn {} => {
             let key = format!("xpGained:{}", pid_str(controller_of(state, &subject.card_id)));
-            state.triggered_this_turn.get(&key).copied().unwrap_or(0) > 0
+            state.triggered_this_turn.get(key.as_str()).copied().unwrap_or(0) > 0
         }
         PassiveCondition::Stunned {} => subject.stunned.is_some(),
         // Raging Soul — "If you've discarded a card this turn" (tallied in tasks.ts).
         PassiveCondition::DiscardedThisTurn {} => {
             let key = format!("discarded:{}", pid_str(controller_of(state, &subject.card_id)));
-            state.triggered_this_turn.get(&key).copied().unwrap_or(0) > 0
+            state.triggered_this_turn.get(key.as_str()).copied().unwrap_or(0) > 0
         }
         PassiveCondition::EmpoweredAtLeast { count } => {
             (if subject.empowered.is_some() { subject.empower_count.unwrap_or(1) } else { 0 }) >= *count
@@ -1028,8 +1028,8 @@ pub fn targeting_restricted(state: &GameState, card_id: &str, chooser: &PlayerId
 /// printed values; this is the part of the answer that guard hides.
 ///
 /// TypeScript: `engine/src/layers.ts:1627` (`attachedTags`).
-pub(crate) fn attached_tags(state: &GameState, card_id: &str) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
+pub(crate) fn attached_tags(state: &GameState, card_id: &str) -> Vec<Str> {
+    let mut out: Vec<Str> = Vec::new();
     // A stored "gains the tag" modifier is the same answer by another route.
     for modifier in &state.modifiers {
         if modifier.target_id == card_id {
@@ -1141,10 +1141,10 @@ pub(crate) fn print_of(state: &GameState, card_id: &str, seen: Option<&Seen>) ->
 /// is off the board as printed and the middle of the chain was a token.
 ///
 /// TypeScript: `engine/src/layers.ts:1739` (`copyRootOf`).
-pub fn copy_root_of(state: &GameState, card_id: &str, seen: Option<&Seen>) -> String {
+pub fn copy_root_of(state: &GameState, card_id: &str, seen: Option<&Seen>) -> Str {
     // R711 — off the board a card is its own print; `seen` stops a copy cycle.
     if !state.permanents.contains_key(card_id) || seen.is_some_and(|s| s.contains(card_id)) {
-        return card_id.to_owned();
+        return card_id.into();
     }
     let stored = state
         .modifiers
@@ -1159,15 +1159,15 @@ pub fn copy_root_of(state: &GameState, card_id: &str, seen: Option<&Seen>) -> St
                 .and_then(|c| c.attachment.as_ref())
                 .is_some_and(|a| a.copies_linked_unit.is_some())
     });
-    let next: Option<&String> = match stored.map(|s| &s.modification) {
+    let next: Option<&Str> = match stored.map(|s| &s.modification) {
         Some(Modification::CopyOf { source_id, .. }) => Some(source_id),
         _ => linked.and_then(|l| l.linked_copy.as_ref()).map(|l| &l.of),
     };
     match next {
-        None => card_id.to_owned(),
+        None => card_id.into(),
         Some(next) => {
             let mut nested: Seen = seen.cloned().unwrap_or_default();
-            nested.insert(card_id.to_owned());
+            nested.insert(card_id.into());
             copy_root_of(state, next, Some(&nested))
         }
     }
@@ -1176,10 +1176,10 @@ pub fn copy_root_of(state: &GameState, card_id: &str, seen: Option<&Seen>) -> St
 /// R802 — one instance of each printed keyword to start with.
 ///
 /// TypeScript: `engine/src/layers.ts:1763` (`printedCounts`).
-pub(crate) fn printed_counts(keywords: &[Keyword]) -> IndexMap<String, i64> {
-    let mut counts: IndexMap<String, i64> = IndexMap::new();
+pub(crate) fn printed_counts(keywords: &[Keyword]) -> IndexMap<Str, i64> {
+    let mut counts: IndexMap<Str, i64> = IndexMap::default();
     for keyword in keywords {
-        *counts.entry(kw_str(*keyword).to_owned()).or_insert(0) += 1;
+        *counts.entry(kw_str(*keyword).into()).or_insert(0) += 1;
     }
     counts
 }
@@ -1206,13 +1206,13 @@ pub(crate) fn with_derived_keywords(keywords: &[Keyword]) -> Vec<Keyword> {
 ///
 /// TypeScript: `engine/src/layers.ts:1850` (`seenKeyOf`).
 #[allow(dead_code)] // ported for parity; no Rust caller yet
-pub(crate) fn seen_key_of(seen: &Seen) -> String {
+pub(crate) fn seen_key_of(seen: &Seen) -> Str {
     if seen.is_empty() {
-        return String::new();
+        return Str::new();
     }
-    let mut ids: Vec<&String> = seen.iter().collect();
+    let mut ids: Vec<&Str> = seen.iter().collect();
     ids.sort();
-    ids.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(",")
+    ids.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(",").into()
 }
 
 /// The current characteristics of a permanent, with every applicable layer
@@ -1249,7 +1249,7 @@ fn memoized_characteristics(state: &GameState, card_id: &str) -> std::rc::Rc<Cha
                 memo.len() - 1
             }
         };
-        memo[at].values.insert(card_id.to_owned(), computed.clone());
+        memo[at].values.insert(card_id.into(), computed.clone());
     });
     computed
 }
@@ -1269,25 +1269,25 @@ thread_local! {
 /// `INPUTS`: it has every field this code reads, so a hit is always the answer
 /// computing afresh would give, the behaviour checked against the recordings.
 struct MemoEntry {
-    permanents: Shared<IndexMap<String, PermanentState>>,
-    cards: Shared<IndexMap<String, Shared<CardInstance>>>,
+    permanents: Shared<IndexMap<Str, PermanentState>>,
+    cards: Shared<IndexMap<Str, Shared<CardInstance>>>,
     modifiers: Shared<Vec<Modifier>>,
-    battlefields: Shared<IndexMap<String, BattlefieldState>>,
+    battlefields: Shared<IndexMap<Str, BattlefieldState>>,
     turn_order: Shared<Vec<PlayerId>>,
-    players: Shared<IndexMap<String, PlayerState>>,
-    battlefield_order: Shared<Vec<String>>,
-    triggered_this_turn: Shared<IndexMap<String, i64>>,
+    players: Shared<IndexMap<Str, PlayerState>>,
+    battlefield_order: Shared<Vec<Str>>,
+    triggered_this_turn: Shared<IndexMap<Str, i64>>,
     damage_replacements: Shared<Vec<DamageReplacement>>,
-    played_this_turn: Shared<IndexMap<String, Vec<String>>>,
-    facedown: Shared<IndexMap<String, FacedownCard>>,
-    revealed: Shared<Vec<String>>,
+    played_this_turn: Shared<IndexMap<Str, Vec<Str>>>,
+    facedown: Shared<IndexMap<Str, FacedownCard>>,
+    revealed: Shared<Vec<Str>>,
     turn: TurnState,
     showdown: Option<ShowdownState>,
     last_combat_excess: Option<GameStateLastCombatExcess>,
-    facedown_extra: Option<IndexMap<String, Vec<FacedownCard>>>,
+    facedown_extra: Option<IndexMap<Str, Vec<FacedownCard>>>,
     victory_score_bonus: Option<i64>,
     mode: ModeId,
-    values: std::collections::HashMap<String, std::rc::Rc<Characteristics>>,
+    values: std::collections::HashMap<Str, std::rc::Rc<Characteristics>>,
 }
 
 impl MemoEntry {
@@ -1339,11 +1339,11 @@ impl MemoEntry {
 
 /// R477.1.b.1.a's copyable traits, which a copy effect replaces wholesale.
 struct Copyable {
-    name: String,
+    name: Str,
     r#type: CardType,
     cost: Cost,
     domain: Option<Domain>,
-    tags: Vec<String>,
+    tags: Vec<Str>,
     abilities: Vec<Ability>,
 }
 
@@ -1399,9 +1399,9 @@ pub(crate) fn compute_characteristics(state: &GameState, card_id: &str, seen: &S
             disarm: 0,
             reduced_by: None,
             restrictions: Vec::new(),
-            name: card.map_or_else(|| card_id.to_owned(), |c| c.name.clone()),
+            name: card.map_or_else(|| card_id.into(), |c| c.name.clone()),
             r#type: card.map_or(CardType::Unit, |c| c.r#type),
-            cost: card.map_or_else(|| Cost { energy: 0, power: IndexMap::new(), any_power: 0 }, |c| c.cost.clone()),
+            cost: card.map_or_else(|| Cost { energy: 0, power: IndexMap::default(), any_power: 0 }, |c| c.cost.clone()),
             domain: card.and_then(|c| c.domain),
             tags: card.and_then(|c| c.tags.clone()).unwrap_or_default(),
             abilities: card.map(|c| c.abilities.clone()).unwrap_or_default(),
@@ -1409,7 +1409,7 @@ pub(crate) fn compute_characteristics(state: &GameState, card_id: &str, seen: &S
         };
     };
     let mut nested: Seen = seen.clone();
-    nested.insert(card_id.to_owned());
+    nested.insert(card_id.into());
 
     let mut pending: Vec<PendingModification> = Vec::new();
     // Jax, Unmatched (erratad) — "Your Equipment everywhere", the board included.
@@ -1618,7 +1618,7 @@ pub(crate) fn compute_characteristics(state: &GameState, card_id: &str, seen: &S
                                     let key = kw_str(*keyword);
                                     let count = keyword_counts.get(key).copied().unwrap_or(0) + sign;
                                     if count > 0 {
-                                        keyword_counts.insert(key.to_owned(), count);
+                                        keyword_counts.insert(key.into(), count);
                                     } else {
                                         keyword_counts.shift_remove(key);
                                     }
@@ -1712,7 +1712,7 @@ pub(crate) fn compute_characteristics(state: &GameState, card_id: &str, seen: &S
                             }
                             // R817.2 / R821.1.c.7 — a *second* instance is not redundant for
                             // every keyword, so the tally is kept whether or not the set grew.
-                            *keyword_counts.entry(kw_str(keyword).to_owned()).or_insert(0) += 1;
+                            *keyword_counts.entry(kw_str(keyword).into()).or_insert(0) += 1;
                             match keyword {
                                 Keyword::Assault => assault += value.unwrap_or(1),
                                 Keyword::Shield => shield += value.unwrap_or(1),
@@ -2112,7 +2112,7 @@ pub(crate) fn exhaust_abilities_around(state: &GameState, card_id: &str) -> Vec<
     let mine = controller_of(state, card_id);
     // Every legend in the Legend Zone, one Neeko added included (R107.4.d.1).
     let legends = legends_of(state, &mine);
-    let mut sources: Vec<String> = legends.clone();
+    let mut sources: Vec<Str> = legends.clone();
     sources.extend(
         state
             .permanents
@@ -2141,7 +2141,7 @@ pub(crate) fn exhaust_abilities_around(state: &GameState, card_id: &str) -> Vec<
 /// A card's tags right now — printed, or the ones it is currently copying.
 ///
 /// TypeScript: `engine/src/layers.ts:2656` (`tagsOf`).
-pub fn tags_of(state: &GameState, card_id: &str) -> Vec<String> {
+pub fn tags_of(state: &GameState, card_id: &str) -> Vec<Str> {
     characteristics_of(state, card_id, None).tags
 }
 
@@ -2311,7 +2311,7 @@ pub(crate) fn off_hand_keywords_for(state: &GameState, card_id: &str) -> Vec<Key
 /// TypeScript: `engine/src/layers.ts:2791` (`handGrantsFrom`).
 pub fn hand_grants_from(state: &GameState, player_id: &PlayerId, card_id: &str) -> Vec<Keyword> {
     let card = state.cards.get(card_id);
-    let tags: &[String] = card.and_then(|c| c.tags.as_deref()).unwrap_or(&[]);
+    let tags: &[Str] = card.and_then(|c| c.tags.as_deref()).unwrap_or(&[]);
     let mut out: Vec<Keyword> = Vec::new();
     for permanent in state.permanents.values() {
         if permanent.controller != *player_id {

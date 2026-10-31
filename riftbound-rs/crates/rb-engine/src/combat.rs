@@ -26,10 +26,10 @@ pub(crate) const DECLINE: &str = "none";
 
 /// An `EffectContext` with only the three fields every one has
 /// (`{ controller, sourceId, targets }`). Shared by this part's modules.
-pub(crate) fn plain_context(controller: &PlayerId, source_id: &str, targets: Vec<String>) -> EffectContext {
+pub(crate) fn plain_context(controller: &PlayerId, source_id: &str, targets: Vec<Str>) -> EffectContext {
     EffectContext {
         controller: *controller,
-        source_id: source_id.to_owned(),
+        source_id: source_id.into(),
         targets,
         source_location: None,
         event_location: None,
@@ -57,7 +57,7 @@ fn passive_with(ability: &Ability, op: impl Fn(&Modification) -> bool) -> bool {
 }
 
 fn battlefield_at(battlefield_id: &str) -> Location {
-    Location::Battlefield { id: battlefield_id.to_owned() }
+    Location::Battlefield { id: battlefield_id.into() }
 }
 
 /// R142.4.b — lethal is a non-zero amount at or above the unit's Might.
@@ -267,7 +267,7 @@ pub fn extra_for(state: &GameState, permanent: &PermanentState, remaining: i64, 
 /// `Map<CardId, number>`, here an `IndexMap` in insertion order.
 ///
 /// TypeScript: `engine/src/combat.ts:224` (`assignDamage`).
-pub fn assign_damage(state: &GameState, total: i64, targets: &[PermanentState]) -> IndexMap<String, i64> {
+pub fn assign_damage(state: &GameState, total: i64, targets: &[PermanentState]) -> IndexMap<Str, i64> {
     let mut assigned: Vec<Assignment> = Vec::new();
     let mut remaining = total;
 
@@ -280,7 +280,7 @@ pub fn assign_damage(state: &GameState, total: i64, targets: &[PermanentState]) 
         remaining -= amount;
     }
 
-    let mut out: IndexMap<String, i64> = IndexMap::new();
+    let mut out: IndexMap<Str, i64> = IndexMap::default();
     for entry in assigned {
         out.insert(entry.card_id, entry.amount);
     }
@@ -293,7 +293,7 @@ pub fn assign_damage(state: &GameState, total: i64, targets: &[PermanentState]) 
 ///
 /// TypeScript: `engine/src/combat.ts:255` (`assignDesignations`).
 pub fn assign_designations(state: &GameState, battlefield_id: &str, attacker: &PlayerId) -> Progress {
-    let mut permanents: IndexMap<String, PermanentState> = IndexMap::new();
+    let mut permanents: IndexMap<Str, PermanentState> = IndexMap::default();
     let mut events: Vec<GameEvent> = Vec::new();
 
     for (card_id, permanent) in &state.permanents {
@@ -385,7 +385,7 @@ pub fn combat_sides(state: &GameState, battlefield_id: &str, attacker: &PlayerId
 /// controller has not yet ordered. Asked by the task before anything is dealt.
 ///
 /// TypeScript: `engine/src/combat.ts:373` (`ambiguousCombatDamage`).
-pub fn ambiguous_combat_damage(state: &GameState, assigned: &[Assignment], ordered: &IndexMap<String, Vec<String>>) -> Option<AmbiguousCombatDamageResult> {
+pub fn ambiguous_combat_damage(state: &GameState, assigned: &[Assignment], ordered: &IndexMap<Str, Vec<Str>>) -> Option<AmbiguousCombatDamageResult> {
     for Assignment { card_id, amount } in assigned {
         if ordered.contains_key(card_id) {
             continue;
@@ -398,7 +398,7 @@ pub fn ambiguous_combat_damage(state: &GameState, assigned: &[Assignment], order
 }
 
 /// TypeScript: `engine/src/combat.ts:386` (`dealAssigned`).
-pub fn deal_assigned(state: &GameState, assigned: &[Assignment], ordered: Option<&IndexMap<String, Vec<String>>>) -> Progress {
+pub fn deal_assigned(state: &GameState, assigned: &[Assignment], ordered: Option<&IndexMap<Str, Vec<Str>>>) -> Progress {
     let mut permanents = state.permanents.clone();
     let mut events: Vec<GameEvent> = Vec::new();
 
@@ -408,7 +408,7 @@ pub fn deal_assigned(state: &GameState, assigned: &[Assignment], ordered: Option
 
         // R369.2 — prevention and any other replacement intercede here, before the
         // damage lands. R437.2.a allows the result to be 0.
-        let order: Vec<String> = ordered.and_then(|o| o.get(card_id)).cloned().unwrap_or_default();
+        let order: Vec<Str> = ordered.and_then(|o| o.get(card_id)).cloned().unwrap_or_default();
         let replaced = replace_damage(&current, card_id, *amount, &DamageReplacementsForFrom::Combat, Some(&order), None);
         current = replaced.state;
         events.extend(replaced.events);
@@ -454,8 +454,8 @@ pub fn deal_assigned(state: &GameState, assigned: &[Assignment], ordered: Option
 /// `chosen`: replacements already chosen for a death, by card id (R372's answer).
 ///
 /// TypeScript: `engine/src/combat.ts:461` (`killUnits`).
-pub fn kill_units(state: &GameState, card_ids: &[String], chosen: Option<&IndexMap<String, String>>) -> KillOutcome {
-    let none: IndexMap<String, String> = IndexMap::new();
+pub fn kill_units(state: &GameState, card_ids: &[Str], chosen: Option<&IndexMap<Str, Str>>) -> KillOutcome {
+    let none: IndexMap<Str, Str> = IndexMap::default();
     let chosen = chosen.unwrap_or(&none);
     if card_ids.is_empty() {
         return KillOutcome { choice: None, state: state.clone(), events: Vec::new() };
@@ -463,7 +463,7 @@ pub fn kill_units(state: &GameState, card_ids: &[String], chosen: Option<&IndexM
 
     // A one-use replacement already given to another of these deaths is not
     // offered again (R372 asks once which unit it saves).
-    let taken: IndexSet<&str> = chosen.values().filter(|id| id.as_str() != DECLINE).map(String::as_str).collect();
+    let taken: IndexSet<&str> = chosen.values().filter(|id| id.as_str() != DECLINE).map(Str::as_str).collect();
     // Mordekaiser, Twice Slain — a unit another death named to pay with is
     // killed by that replacement (R373.1.a), unasked, so its own death is not
     // a question here. Empty unless a Mordekaiser has been answered.
@@ -522,7 +522,7 @@ pub fn kill_units(state: &GameState, card_ids: &[String], chosen: Option<&IndexM
 /// and R373.2's territory and are deferred; see the survey.
 ///
 /// TypeScript: `engine/src/combat.ts:517` (`applyDeathReplacement`).
-pub(crate) fn apply_death_replacement(state: &GameState, card_id: &str, pick: &ApplicableReplacement, batch: &[String], chosen: &IndexMap<String, String>) -> KillOutcome {
+pub(crate) fn apply_death_replacement(state: &GameState, card_id: &str, pick: &ApplicableReplacement, batch: &[Str], chosen: &IndexMap<Str, Str>) -> KillOutcome {
     // Mordekaiser, Twice Slain — "you may kill a friendly unit to … instead":
     // the unit named is killed first (R412, its own replacements unasked), and
     // then the replacement does what it says.
@@ -544,7 +544,7 @@ pub(crate) fn apply_death_replacement(state: &GameState, card_id: &str, pick: &A
         &spent,
         &pick.instead,
         // "it" — the unit whose death was replaced.
-        &plain_context(&pick.controller, &pick.source_id, vec![card_id.to_owned()]),
+        &plain_context(&pick.controller, &pick.source_id, vec![card_id.into()]),
     ));
 
     let tallied = outcome.state;
@@ -553,20 +553,20 @@ pub(crate) fn apply_death_replacement(state: &GameState, card_id: &str, pick: &A
     events.push(GameEvent::EventReplaced {
         player_id: pick.controller,
         card_id: pick.source_id.clone(),
-        subject: card_id.to_owned(),
+        subject: card_id.into(),
         replaced: GameEventEventReplacedReplaced::Death,
     });
     events.extend(outcome.events);
 
     // The rest of the batch still dies (R373 — each event is separate).
-    let rest_ids: Vec<String> = batch.iter().filter(|id| id.as_str() != card_id).cloned().collect();
+    let rest_ids: Vec<Str> = batch.iter().filter(|id| id.as_str() != card_id).cloned().collect();
     let rest = kill_units(&tallied, &rest_ids, Some(chosen));
     events.extend(rest.events);
     KillOutcome { choice: rest.choice, state: rest.state, events }
 }
 
 /// TypeScript: `engine/src/combat.ts:578` (`killOutright`).
-pub(crate) fn kill_outright(state: &GameState, card_ids: &[String]) -> Progress {
+pub(crate) fn kill_outright(state: &GameState, card_ids: &[Str]) -> Progress {
     let mut state = state.clone();
     // Wraith of Echoes — "the first time a friendly unit dies each turn": the
     // turn's tally as it stood before this batch, so units dying together are
@@ -581,8 +581,8 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[String]) -> Progress 
                 continue;
             }
             let key = format!("diedInBeginning:{}", player_key(&controller_of(&state, card_id)));
-            let count = tally.get(&key).copied().unwrap_or(0) + 1;
-            tally.insert(key, count);
+            let count = tally.get(key.as_str()).copied().unwrap_or(0) + 1;
+            tally.insert(key.into(), count);
         }
         state.triggered_this_turn = tally;
     }
@@ -604,13 +604,13 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[String]) -> Progress 
             }
             let controller = player_key(&controller_of(&state, card_id));
             let key = format!("{}:{}", if card_type == Some(CardType::Unit) { "unitDied" } else { "gearDied" }, controller);
-            let count = tally.get(&key).copied().unwrap_or(0) + 1;
-            tally.insert(key, count);
+            let count = tally.get(key.as_str()).copied().unwrap_or(0) + 1;
+            tally.insert(key.into(), count);
             // Lady of Clockwork — a gear that is a unit as well dies as both.
             if card_type == Some(CardType::Gear) && is_unit(&state, card_id) {
                 let unit_key = format!("unitDied:{}", player_key(&controller_of(&state, card_id)));
-                let count = tally.get(&unit_key).copied().unwrap_or(0) + 1;
-                tally.insert(unit_key, count);
+                let count = tally.get(unit_key.as_str()).copied().unwrap_or(0) + 1;
+                tally.insert(unit_key.into(), count);
             }
             noted = true;
         }
@@ -624,7 +624,7 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[String]) -> Progress 
     let mut events: Vec<GameEvent> = Vec::new();
 
     // Read from `state`, the board before any of these kills, once per player.
-    let mut echo_counts: IndexMap<PlayerId, i64> = IndexMap::new();
+    let mut echo_counts: IndexMap<PlayerId, i64> = IndexMap::default();
     let mut echoes = |player: PlayerId| -> i64 {
         if let Some(count) = echo_counts.get(&player) {
             return *count;
@@ -669,7 +669,7 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[String]) -> Progress 
         // settles attachments, so Evelynn's Boots stayed "attached" to her at
         // the battlefield after she died; R435.4.a then recalls the loose gear
         // in the next cleanup.
-        let attached: Vec<String> =
+        let attached: Vec<Str> =
             permanents.iter().filter(|(_, other)| other.attached_to.as_deref() == Some(card_id.as_str())).map(|(id, _)| id.clone()).collect();
         for other_id in attached {
             let other = &permanents[&other_id];
@@ -713,7 +713,7 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[String]) -> Progress 
             let mut seat = theirs;
             seat.trash = landed.trash;
             seat.banished = landed.banished;
-            players.insert(player_key(&owner).to_owned(), seat);
+            players.insert(player_key(&owner).into(), seat);
             // Endless Riches — banished instead: a banish (Master of Shadows).
             events.extend(banished_instead_of_trash(&state, &owner, std::slice::from_ref(card_id)));
         }
@@ -742,7 +742,7 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[String]) -> Progress 
             buffed: if permanent.buffed.is_some() { Some(True) } else { None },
             // Lady of Clockwork — a gear that was a unit as it died (R323.4).
             unit_gear: if state.cards.get(card_id).map(|card| card.r#type) == Some(CardType::Gear) && unit { Some(True) } else { None },
-            first_this_turn: if unit && died_earlier.get(&format!("unitDied:{}", player_key(&controller))).copied().unwrap_or(0) == 0 {
+            first_this_turn: if unit && died_earlier.get(format!("unitDied:{}", player_key(&controller)).as_str()).copied().unwrap_or(0) == 0 {
                 Some(True)
             } else {
                 None
@@ -765,7 +765,7 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[String]) -> Progress 
 
     // R124.1 — what was tracked on them is dropped once the events above have
     // noted their last Might and abilities (R323.4).
-    let gone: Vec<String> = card_ids.iter().filter(|id| state.permanents.contains_key(*id)).cloned().collect();
+    let gone: Vec<Str> = card_ids.iter().filter(|id| state.permanents.contains_key(*id)).cloned().collect();
     let mut next = state.clone();
     next.permanents = permanents;
     next.players = players;
@@ -776,7 +776,7 @@ pub(crate) fn kill_outright(state: &GameState, card_ids: &[String]) -> Progress 
 /// whether the damage came from combat or from a spell.
 ///
 /// TypeScript: `engine/src/combat.ts:753` (`killLethalUnits`).
-pub fn kill_lethal_units(state: &GameState, chosen: Option<&IndexMap<String, String>>) -> KillOutcome {
+pub fn kill_lethal_units(state: &GameState, chosen: Option<&IndexMap<Str, Str>>) -> KillOutcome {
     kill_units(state, &lethally_damaged(state), chosen)
 }
 
@@ -787,8 +787,8 @@ pub fn kill_lethal_units(state: &GameState, chosen: Option<&IndexMap<String, Str
 /// `answered`: answers already given (the `kill` effect asks Mordekaiser's first).
 ///
 /// TypeScript: `engine/src/combat.ts:765` (`killUnitsUnasked`).
-pub fn kill_units_unasked(state: &GameState, card_ids: &[String], answered: Option<&IndexMap<String, String>>) -> KillOutcome {
-    let mut picks: IndexMap<String, String> = answered.cloned().unwrap_or_default();
+pub fn kill_units_unasked(state: &GameState, card_ids: &[Str], answered: Option<&IndexMap<Str, Str>>) -> KillOutcome {
+    let mut picks: IndexMap<Str, Str> = answered.cloned().unwrap_or_default();
     let mut killed = kill_units(state, card_ids, Some(&picks));
     let mut guard = 0;
     while guard <= card_ids.len() {
@@ -821,7 +821,7 @@ pub fn paid_death_choice(state: &GameState, card_id: &str, named: Option<&Seen>)
     if !state.permanents.contains_key(card_id) {
         return None;
     }
-    let options: Vec<ApplicableReplacement> = replacement_choices(state, card_id, &[card_id.to_owned()])
+    let options: Vec<ApplicableReplacement> = replacement_choices(state, card_id, &[card_id.into()])
         .into_iter()
         .filter(|o| o.pays_with.as_ref().is_none_or(|payer| !named.contains(payer)))
         .collect();
@@ -844,7 +844,7 @@ pub fn paid_death_choice(state: &GameState, card_id: &str, named: Option<&Seen>)
 /// `Set<CardId>`, here `layers::Seen` (an `IndexSet`).
 ///
 /// TypeScript: `engine/src/combat.ts:810` (`payersNamed`).
-pub fn payers_named(state: &GameState, chosen: &IndexMap<String, String>) -> Seen {
+pub fn payers_named(state: &GameState, chosen: &IndexMap<Str, Str>) -> Seen {
     let mut named = Seen::new();
     for (dying, answer) in chosen {
         if answer == DECLINE {
@@ -860,7 +860,7 @@ pub fn payers_named(state: &GameState, chosen: &IndexMap<String, String>) -> See
 /// R428.1.a.2's list — everything currently carrying lethal damage.
 ///
 /// TypeScript: `engine/src/combat.ts:820` (`lethallyDamaged`).
-pub(crate) fn lethally_damaged(state: &GameState) -> Vec<String> {
+pub(crate) fn lethally_damaged(state: &GameState) -> Vec<Str> {
     state
         .permanents
         .values()
@@ -874,10 +874,10 @@ pub(crate) fn lethally_damaged(state: &GameState) -> Vec<String> {
 /// The "none" option R372's prompt offers beside a replacement.
 fn decline_option(controller: PlayerId) -> ApplicableReplacement {
     ApplicableReplacement {
-        source_id: DECLINE.to_owned(),
+        source_id: DECLINE.into(),
         controller,
         instead: Effect::Seq { steps: Vec::new() },
-        tally: "decline".to_owned(),
+        tally: "decline".into(),
         optional: None,
         unasked_takes: None,
         reusable: None,
@@ -892,7 +892,7 @@ fn decline_option(controller: PlayerId) -> ApplicableReplacement {
 /// controller's choice, so "not this one" is offered beside it.
 ///
 /// TypeScript: `engine/src/combat.ts:845` (`replacementChoices`).
-pub(crate) fn replacement_choices(state: &GameState, card_id: &str, batch: &[String]) -> Vec<ApplicableReplacement> {
+pub(crate) fn replacement_choices(state: &GameState, card_id: &str, batch: &[Str]) -> Vec<ApplicableReplacement> {
     let options = death_replacements_for(state, card_id);
     // Altar of Blood — "its controller **may** pay … instead": a replacement
     // that can be turned down is offered beside "none", so it is always asked.
@@ -929,12 +929,12 @@ pub(crate) fn replacement_choices(state: &GameState, card_id: &str, batch: &[Str
 /// ordered? Tasks call this so they can suspend and ask — `execute` cannot.
 ///
 /// TypeScript: `engine/src/combat.ts:869` (`ambiguousDeath`).
-pub fn ambiguous_death(state: &GameState, chosen: &IndexMap<String, String>) -> Option<AmbiguousDeathResult> {
+pub fn ambiguous_death(state: &GameState, chosen: &IndexMap<Str, Str>) -> Option<AmbiguousDeathResult> {
     let batch = lethally_damaged(state);
     // A one-use replacement already given to one of these deaths (Zhonya's
     // Hourglass saving one of two units) isn't offered for the next: asking
     // again let the second answer override the first.
-    let taken: IndexSet<&str> = chosen.values().filter(|id| id.as_str() != DECLINE).map(String::as_str).collect();
+    let taken: IndexSet<&str> = chosen.values().filter(|id| id.as_str() != DECLINE).map(Str::as_str).collect();
     let named = payers_named(state, chosen);
     for card_id in &batch {
         if chosen.contains_key(card_id) {
@@ -992,8 +992,8 @@ pub(crate) fn attacker_recalls_all(state: &GameState, attacker: &PlayerId) -> bo
 /// and control.
 ///
 /// TypeScript: `engine/src/combat.ts:922` (`resolveCombatAftermath`).
-pub fn resolve_combat_aftermath(state: &GameState, battlefield_id: &str, attacker: &PlayerId, chosen: Option<&IndexMap<String, String>>) -> Progress {
-    let none: IndexMap<String, String> = IndexMap::new();
+pub fn resolve_combat_aftermath(state: &GameState, battlefield_id: &str, attacker: &PlayerId, chosen: Option<&IndexMap<Str, Str>>) -> Progress {
+    let none: IndexMap<Str, Str> = IndexMap::default();
     let chosen = chosen.unwrap_or(&none);
     // Read before the damage step's deaths: once the defenders are gone there
     // is no one at the battlefield to name, and R466.5 still has to know whose
@@ -1052,7 +1052,7 @@ pub fn resolve_combat_aftermath(state: &GameState, battlefield_id: &str, attacke
         None
     };
     events.push(GameEvent::CombatResolved {
-        battlefield_id: battlefield_id.to_owned(),
+        battlefield_id: battlefield_id.into(),
         winner,
         loser: match winner {
             None => None,
@@ -1073,8 +1073,8 @@ pub fn resolve_combat_aftermath(state: &GameState, battlefield_id: &str, attacke
                 let mut taken = battlefield.clone();
                 taken.controller = Some(sole_holder);
                 taken.contested_by = None;
-                current.battlefields.insert(battlefield_id.to_owned(), taken);
-                events.push(GameEvent::BattlefieldControlled { player_id: sole_holder, battlefield_id: battlefield_id.to_owned() });
+                current.battlefields.insert(battlefield_id.into(), taken);
+                events.push(GameEvent::BattlefieldControlled { player_id: sole_holder, battlefield_id: battlefield_id.into() });
                 // Yone, Blademaster (erratad) — "a battlefield that was uncontrolled"
                 // includes one won by combat while nobody controlled it.
                 let uncontrolled = if battlefield.controller.is_none() { Some(True) } else { None };
@@ -1087,7 +1087,7 @@ pub fn resolve_combat_aftermath(state: &GameState, battlefield_id: &str, attacke
                 let mut settled = battlefield.clone();
                 settled.controller = if holders.is_empty() { None } else { battlefield.controller };
                 settled.contested_by = None;
-                current.battlefields.insert(battlefield_id.to_owned(), settled);
+                current.battlefields.insert(battlefield_id.into(), settled);
             }
         }
     }
