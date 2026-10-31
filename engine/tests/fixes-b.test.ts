@@ -678,3 +678,33 @@ describe("two grants waiting on the same next play both land on it (R392, R356.4
     expect(done.pendingDiscounts).toEqual([{ player: "p1", reduce: cost({ energy: 1 }), cardType: "unit" }]);
   });
 });
+
+describe("Deflect tax on a trigger that does not finalize (R383.3.b.1, R809.1.c)", () => {
+  it("a trigger declined for its own cost keeps nothing of the tax", () => {
+    // "When you play me, pay [1]: stun an enemy unit", choosing a Deflecting
+    // unit. The [A] for Deflect is there, the [1] is not, so it never finalizes.
+    const trigger = unit("trigger", {
+      abilities: [
+        {
+          kind: "triggered",
+          trigger: { on: "unitPlayed", subject: "self" },
+          targeting: { filters: [{ type: "unit", controller: "enemy" }] },
+          costs: [{ kind: "pay", cost: cost({ energy: 1 }) }],
+          effect: { op: "stun", targetIndex: 0 },
+        },
+      ],
+    });
+    const state = makeState({
+      p1: { hand: ["trigger"], runePool: pool({ universalPower: 1 }), mainDeck: ["d1"] },
+      cards: [trigger, unit("shielded", { might: 3, keywords: ["deflect"] }), unit("d1")],
+      permanents: [{ cardId: "shielded", controller: "p2" }],
+    });
+    const { state: done, events } = settle(
+      take(state, { type: "playUnitFromHand", playerId: "p1", cardId: "trigger", destination: { kind: "base", player: "p1" } }),
+      naming("shielded"),
+    );
+    expect(events.some((e) => e.type === "abilityDeclined" && e.cardId === "trigger")).toBe(true);
+    expect(done.permanents.shielded?.stunned).toBeUndefined();
+    expect(seatOf(done, "p1").runePool.buckets.reduce((sum, b) => sum + b.universalPower, 0)).toBe(1);
+  });
+});

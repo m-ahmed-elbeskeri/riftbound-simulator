@@ -1071,7 +1071,9 @@ function payTriggerCosts(
   }
 
   const paid = payTriggerCostList(state, item, context, choices, false);
-  if (paid === undefined) return declined(state);
+  // R383.3.b.1 — it does not finalize, and R809.1.c's tax is part of that cost:
+  // an ability that never finalized has paid nothing.
+  if (paid === undefined) return declined(untaxed);
 
   return {
     state: {

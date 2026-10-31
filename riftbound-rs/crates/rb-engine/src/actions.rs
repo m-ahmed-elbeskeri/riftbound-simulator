@@ -917,7 +917,9 @@ pub(crate) fn pay_trigger_costs(state: &GameState) -> Option<PayTriggerCostsResu
     }
 
     let Some(paid) = pay_trigger_cost_list(state, &item, &context, &choices, false) else {
-        return Some(declined(state));
+        // R383.3.b.1 — it does not finalize, and R809.1.c's tax is part of that cost:
+        // an ability that never finalized has paid nothing.
+        return Some(declined(untaxed));
     };
 
     let mut next = paid.state;
