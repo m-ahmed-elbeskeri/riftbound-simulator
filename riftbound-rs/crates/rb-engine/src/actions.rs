@@ -3307,6 +3307,25 @@ pub fn apply_action(state: &GameState, action: &Action) -> ActionResult {
     ok_result(lapsed, ok.events)
 }
 
+/// Whether `applyAction` would accept this action, and if not why: the same
+/// verdict for far less, because it stops as soon as nothing can refuse
+/// (`tasks::Probing`). What the action leads to is not worked out, so a throw in
+/// what it would have gone on to do comes only when it is applied.
+pub fn probe_action(state: &GameState, action: &Action) -> Result<(), RejectionReason> {
+    let _probing = crate::tasks::Probing::start();
+    let noted: GameState;
+    let before: &GameState = if state.might_seen.is_some() {
+        state
+    } else {
+        noted = with_might_seen(state);
+        &noted
+    };
+    match apply_action_now(before, action) {
+        ActionResult::Ok(_) => Ok(()),
+        ActionResult::Rejected(rejected) => Err(rejected.reason),
+    }
+}
+
 /// Fizz's "you may play a spell from your trash" is a grant standing in for a
 /// play made as the ability resolves, so it lapses once its holder does
 /// anything else with the chain empty. Only grants that were there before the

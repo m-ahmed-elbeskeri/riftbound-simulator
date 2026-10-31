@@ -141,6 +141,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "rb-sim"
+version = "0.1.0"
+dependencies = [
+ "indexmap",
+ "rb-core",
+ "rb-data",
+ "rb-diff",
+ "rb-engine",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "serde"
 version = "1.0.228"
 source = "registry+https://github.com/rust-lang/crates.io-index"
