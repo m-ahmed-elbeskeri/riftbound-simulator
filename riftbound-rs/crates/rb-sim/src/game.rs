@@ -173,8 +173,22 @@ impl Game {
 
     /// Play to the end with these agents, one per seat.
     pub fn play(&mut self, agents: &mut [&mut dyn Agent; 2], r: &mut Rng) {
-        while let Some(pick) = self.choose(agents, r) {
-            self.apply(pick);
+        while self.step(agents, r).is_some() {}
+    }
+
+    /// One decision with these agents: the pick, or `None` once the game is over. A
+    /// throw from an agent's look-ahead ends the game like one from the engine, as
+    /// the `try` around `runGame`'s whole loop does.
+    pub fn step(&mut self, agents: &mut [&mut dyn Agent; 2], r: &mut Rng) -> Option<usize> {
+        match catch_unwind(AssertUnwindSafe(|| self.choose(agents, r))) {
+            Err(payload) => {
+                self.fail(&*payload);
+                None
+            }
+            Ok(pick) => {
+                self.apply(pick?);
+                pick
+            }
         }
     }
 

@@ -8,14 +8,22 @@
 
 pub mod agents;
 pub mod deck;
+pub mod entities;
+pub mod entitynet;
+pub mod features;
 pub mod game;
+pub mod jsmath;
 mod labels;
 pub mod moves;
+pub mod nn;
+pub mod policy;
 pub mod pool;
+pub mod settle;
 pub mod setup;
+pub mod value;
 
-pub use agents::{Agent, RandomAgent};
-pub use deck::{instantiate, random_deck, sideboard_errors, sideboarded, validate_spec, DeckSpec};
+pub use agents::{make_agent, Agent, GreedyAgent, GumbelAgent, PolicyAgent, RandomAgent};
+pub use deck::{crossover, deck_key, diff_decks, instantiate, mutate, random_deck, sideboard_errors, sideboarded, validate_spec, DeckSpec, Mutation};
 pub use game::{decision_at, Decision, EndReason, Game, GameEnd, AGENT_SALT, MAX_STEPS};
 pub use labels::copy_number;
 pub use moves::{base_id, legal_moves, legal_moves_with_next, who_acts, Move, MoveKind, Outcome};

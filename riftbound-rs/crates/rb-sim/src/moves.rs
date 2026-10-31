@@ -103,6 +103,14 @@ impl Move {
         }
     }
 
+    /// `Move.next`: the state alone, for an agent that judges where a move leads.
+    pub fn next_state(&self, from: &GameState) -> GameState {
+        match &self.outcome {
+            Some(known) => known.state.clone(),
+            None => apply_all_outcome(from, &self.actions).state,
+        }
+    }
+
     /// Forget a result generating the list happened to keep. [`resolve`](Self::resolve)
     /// then applies the actions, and reaches the same state.
     pub fn drop_result(&mut self) {
