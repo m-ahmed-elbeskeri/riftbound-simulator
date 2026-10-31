@@ -721,3 +721,23 @@ describe("activateAbility with more cost answers than choosing costs (R355.1)", 
     if (!surplus.ok) expect(surplus.reason).toBe("wrongCostChoiceCount");
   });
 });
+
+describe("a 'this combat' damage replacement ending is reported (R466.7.c)", () => {
+  it("modifiersExpired, as the Expiration Step reports either kind", () => {
+    // No printed card makes one: the replacement is put on the board by hand.
+    const base = makeState({
+      p1: { mainDeck: ["d1"] },
+      p2: { mainDeck: ["d2"] },
+      cards: [unit("raider", { might: 3 }), unit("guard", { might: 1 }), unit("d1"), unit("d2")],
+      permanents: [{ cardId: "raider" }, { cardId: "guard", controller: "p2", location: NORTH }],
+      battlefields: [["bf-north", "p2"]],
+    });
+    const state: GameState = {
+      ...base,
+      damageReplacements: [{ id: "scale-0-raider", sourceId: "guard", targetId: "raider", from: "any", op: { kind: "scale", factor: 1 }, duration: "thisCombat" }],
+    };
+    const { state: done, events } = settle(take(state, { type: "standardMove", playerId: "p1", cardId: "raider", destination: NORTH }));
+    expect(done.damageReplacements).toEqual([]);
+    expect(events.some((e) => e.type === "modifiersExpired" && e.duration === "thisCombat")).toBe(true);
+  });
+});

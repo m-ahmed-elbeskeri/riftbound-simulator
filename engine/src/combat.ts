@@ -1047,7 +1047,10 @@ export function resolveCombatAftermath(
   // R466.7 — combat ends. R466.7.a removes every designation and R466.7.c
   // expires "this combat" effects, both simultaneously.
   const ended = expireModifiers(clearDesignations(current), "thisCombat");
-  if (ended.modifiers.length !== current.modifiers.length) {
+  if (
+    ended.modifiers.length !== current.modifiers.length ||
+    ended.damageReplacements.length !== current.damageReplacements.length
+  ) {
     events.push({ type: "modifiersExpired", duration: "thisCombat" });
   }
   return { state: ended, events };

@@ -1095,7 +1095,7 @@ pub fn resolve_combat_aftermath(state: &GameState, battlefield_id: &str, attacke
     // R466.7 — combat ends. R466.7.a removes every designation and R466.7.c
     // expires "this combat" effects, both simultaneously.
     let ended = expire_modifiers(&clear_designations(&current), &Duration::ThisCombat);
-    if ended.modifiers.len() != current.modifiers.len() {
+    if ended.modifiers.len() != current.modifiers.len() || ended.damage_replacements.len() != current.damage_replacements.len() {
         events.push(GameEvent::ModifiersExpired { duration: Duration::ThisCombat });
     }
     Progress { state: ended, events }
