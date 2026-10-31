@@ -4,8 +4,29 @@ Warm-starting the play network from the champion: games a Rust bot plays with ev
 written down, a trainer that copies the moves and predicts the winner, and the check that the
 new network alone is about the old one alone. Measured numbers are in `plan/STATUS.md`, B4.
 
+**All of it, from one config:**
+
+```
+python -m rift.bc_warmstart --config python/rift/configs/bc-small.yaml      # from the repository root
+```
+
+Build, generate, train, check, in that order; `--steps generate,train` for some of them. Each step
+can be run again and goes on from where it stopped. `configs/bc-cloud.yaml` is the same at the plan's
+size, for a rented GPU, and has never been run. Set `CARGO_TARGET_DIR` if the target directory is
+not `riftbound-rs/target`.
+
+**After the deck pool or a card changes,** rerun all of it, with new `path`s and a new `run_dir`:
+
+- The pool and the cards are built into `rb-bc-log` and `rb_py`, so `build` has to come first.
+- A shard holds card rows and effect token ids, which change when a card adds a token. Shards are
+  stamped with `obs_fingerprint` (tables, card table, vocabulary), and `rift.bc` refuses another
+  build's. `generate` refuses to add to a directory made with another pool or card table.
+- A checkpoint is refused too (`bc_checkpoint.py`, `port/OBS.md`): loading does not remap yet.
+- The expert games stop replaying further each time rules change, so their count may fall.
+
 | Where | What |
 |---|---|
+| `python/rift/bc_warmstart.py`, `configs/bc-small.yaml`, `bc-cloud.yaml` | the whole run from one config |
 | `rb-sim/src/bc_log.rs`, `bin/rb-bc-log.rs` | playing and writing shards, and reading them in Rust |
 | `rb-sim/src/bc_expert.rs` | `models/expert/sources.json` replayed as observations |
 | `rb-py/src/bc.rs` | `rb_py.log_games`, and `rb_py.DuelEnv`: one seat a Rust bot, one seat Python |

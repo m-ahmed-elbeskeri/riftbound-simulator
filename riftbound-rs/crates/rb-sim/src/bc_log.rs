@@ -50,6 +50,34 @@ pub fn draw_pair(list: &[DeckSpec], seed: i64) -> [DeckSpec; 2] {
     [a, b]
 }
 
+/// What a shard's numbers mean: the tables and columns, the card table and the effect
+/// vocabulary, hashed. A shard holds card rows and token ids, so when a card changes, one from
+/// before reads as the wrong cards with no error. `rift.bc` refuses a shard that differs.
+pub fn obs_fingerprint() -> String {
+    let cards = ObsCards::standard();
+    let mut hash: u64 = 0xcbf29ce484222325;
+    let mut eat = |bytes: &[u8]| {
+        for b in bytes {
+            hash = (hash ^ u64::from(*b)).wrapping_mul(0x100000001b3);
+        }
+        hash = (hash ^ 0xff).wrapping_mul(0x100000001b3);
+    };
+    for table in TABLES {
+        eat(table.name.as_bytes());
+        eat(&(table.capacity as u64).to_le_bytes());
+        for column in table.columns {
+            eat(column.as_bytes());
+        }
+    }
+    for text in cards.ids.iter().chain(&cards.vocab).chain(&cards.tag_vocab) {
+        eat(text.as_bytes());
+    }
+    for numbers in [&cards.stats, &cards.effects, &cards.card_tags] {
+        eat(&as_bytes_i16(numbers));
+    }
+    format!("{hash:016x}")
+}
+
 /// One value per decision, then the tables' rows in use.
 #[derive(Debug, Clone, Default)]
 pub struct Columns {
@@ -355,6 +383,7 @@ impl ShardWriter {
         }
         let mut header = self.meta.clone();
         header["version"] = json!(1);
+        header["obs_fingerprint"] = json!(obs_fingerprint());
         header["decisions"] = json!(n);
         header["raw_bytes"] = json!(raw);
         header["tables"] = Value::Array(TABLES.iter().map(|t| json!({"name": t.name, "capacity": t.capacity, "columns": t.columns})).collect());

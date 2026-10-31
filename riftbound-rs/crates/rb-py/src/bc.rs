@@ -44,6 +44,12 @@ pub fn log_games<'py>(py: Python<'py>, out: &str, spec: &str, n_games: usize, se
     Ok(d)
 }
 
+/// What this build's shards are stamped with: `rift.bc` refuses others (`port/BC.md`).
+#[pyfunction]
+pub fn obs_fingerprint() -> String {
+    bc_log::obs_fingerprint()
+}
+
 /// One game of the list.
 #[derive(Clone)]
 struct Planned {

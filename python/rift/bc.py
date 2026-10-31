@@ -66,6 +66,10 @@ DEFAULTS = {
     # and a PPO run stops itself when free RAM runs out.
     "ram_low_mb": 300,
     "torch_threads": 2,
+    # What `rift.bc_warmstart` reads, beside each source's `generate`.
+    "profile": "bc-fast",
+    "profile_inherits": "fast",
+    "check": {},
 }
 
 
@@ -78,10 +82,13 @@ def read_config(path):
     return {**DEFAULTS, **given}
 
 
-def split_shards(cfg):
-    """Per source: training shards and validation shards. Refuses a game on both sides."""
+def split_shards(cfg, fingerprint=None):
+    """Per source: training shards and validation shards. Refuses a game on both sides, and a
+    shard stamped with another observation or card table: its numbers would mean other cards.
+    A shard with no stamp is from before stamps, and only warned about."""
     train, val = {}, {}
     seen = {}
+    unstamped = 0
     for s, source in enumerate(cfg["sources"]):
         paths = shards_in(source["path"])
         if not paths:
@@ -92,10 +99,18 @@ def split_shards(cfg):
         val[s] = [p for p in paths if p in held]
         for path in paths:
             side = path in held
-            for game in read_header(path)[0]["games"]:
+            header = read_header(path)[0]
+            stamp = header.get("obs_fingerprint")
+            if stamp is None:
+                unstamped += 1
+            elif fingerprint is not None and stamp != fingerprint:
+                raise SystemExit(f"{path} was written for another card table or observation ({stamp}, this build is {fingerprint}): generate it again")
+            for game in header["games"]:
                 key = (source["path"], game["index"])
                 if seen.setdefault(key, side) != side:
                     raise SystemExit(f"game {key} is on both sides of the validation split")
+    if unstamped:
+        print(f"{unstamped} shards carry no card table stamp: read as this build's", flush=True)
     return train, val
 
 
@@ -171,7 +186,8 @@ class Trainer:
             setattr(net_cfg, key, value)
         self.net = RiftNet(self.schema, self.table, net_cfg)
         self.say(f"network: {self.net.parameter_count() / 1e6:.2f}M parameters, on {self.device}")
-        self.train_shards, self.val_shards = split_shards(cfg)
+        fingerprint = self.rb_py.obs_fingerprint() if hasattr(self.rb_py, "obs_fingerprint") else None
+        self.train_shards, self.val_shards = split_shards(cfg, fingerprint)
         for s, source in enumerate(cfg["sources"]):
             self.say(f"{source['name']}: {len(self.train_shards[s])} training shards, {len(self.val_shards[s])} validation shards")
         self.cycles = {s: ShardCycle(p, self.rng) for s, p in self.train_shards.items()}

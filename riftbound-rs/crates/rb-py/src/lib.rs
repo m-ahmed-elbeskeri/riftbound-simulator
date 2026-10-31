@@ -524,6 +524,7 @@ fn rb_py(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<match_env::MatchEnv>()?;
     m.add_class::<bc::DuelEnv>()?;
     m.add_function(wrap_pyfunction!(bc::log_games, m)?)?;
+    m.add_function(wrap_pyfunction!(bc::obs_fingerprint, m)?)?;
     m.add_function(wrap_pyfunction!(obs::obs_schema, m)?)?;
     m.add_function(wrap_pyfunction!(obs::card_table, m)?)?;
     m.add_function(wrap_pyfunction!(proper_deck, m)?)?;
