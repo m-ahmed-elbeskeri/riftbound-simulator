@@ -1,4 +1,6 @@
 import type { GameEvent, Progress } from "./events.js";
+import { controllerOf } from "./layers.js";
+import { forgetObjects } from "./leave.js";
 import type {
   BattlefieldState,
   CardId,
@@ -92,14 +94,21 @@ export function removePlayer(state: GameState, gone: PlayerId): Progress {
   // still playing.
   const permanents: GameState["permanents"] = {};
   const banishedBy: Partial<Record<PlayerId, CardId[]>> = {};
+  const departed: CardId[] = [];
   for (const [cardId, permanent] of Object.entries(state.permanents)) {
     const owner = ownerOf(permanent);
-    if (permanent.controller !== gone && owner !== gone) {
-      permanents[cardId] = permanent;
+    // R477.1.a — "currently control" is the layered controller, not the stored one.
+    if (controllerOf(state, cardId) !== gone && owner !== gone) {
+      // Stored under them but held by someone else now (their copy of another's
+      // card, taken): it stays, and goes to its owner when that hold ends (R651.3).
+      permanents[cardId] = permanent.controller === gone ? { ...permanent, controller: owner } : permanent;
       continue;
     }
     events.push({ type: "banished", playerId: owner, cardId });
+    departed.push(cardId);
     if (owner === gone) continue;
+    // R186.1 — a stolen token ceases to exist; it reaches no banishment.
+    if (state.cards[cardId]?.isToken === true) continue;
     banishedBy[owner] = [...(banishedBy[owner] ?? []), cardId];
   }
 
@@ -205,9 +214,16 @@ export function removePlayer(state: GameState, gone: PlayerId): Progress {
     pending: state.pending?.player === gone ? null : state.pending,
     // Nor can the queue keep work that only they could do.
     tasks: state.tasks.filter((task) => !belongsTo(task, gone)),
-    modifiers: state.modifiers.filter((modifier) => modifier.targetId !== gone),
+    // R651.3 — nor can they hold anything: a claim of theirs under someone else's
+    // must not come back to name a seat that is gone when that hold ends.
+    modifiers: state.modifiers.filter(
+      (modifier) =>
+        modifier.targetId !== gone && !(modifier.modification.op === "setController" && modifier.modification.player === gone),
+    ),
     delayed: state.delayed.filter((entry) => entry.controller !== gone),
   };
+  // R124 — what was banished is a new object if it ever returns, as for any banish.
+  current = forgetObjects(current, departed);
 
   // R652.5 — proceed with the game. Each of the three handoffs is written as
   // "the next Player in order", which `turnOrder` now no longer contains them

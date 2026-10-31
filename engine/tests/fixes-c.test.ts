@@ -234,6 +234,113 @@ describe("R477.1.a: `detached` names the gear's current controller", () => {
   });
 });
 
+describe("R652.1, R651.3: a player who concedes takes what they control with them", () => {
+  const seats = (extra: { cards?: CardInstance[]; permanents?: NonNullable<Parameters<typeof makeState>[0]>["permanents"] } = {}) =>
+    makeState({
+      p1: { hand: ["pos"], runePool: RICH },
+      p2: { hand: ["pos2", "ht"], runePool: RICH },
+      p3: { hand: ["ht3"], runePool: RICH },
+      cards: [POSSESSION, as(possession, "pos2"), as(hostileTakeover, "ht"), as(hostileTakeover, "ht3"), unit("loot", { might: 2 }), unit("guard"), ...(extra.cards ?? [])],
+      permanents: [
+        { cardId: "loot", controller: "p2", location: NORTH },
+        { cardId: "guard", controller: "p2", location: NORTH },
+        ...(extra.permanents ?? []),
+      ],
+      battlefields: [["bf-north", "p2"], "bf-south"],
+    });
+
+  it("a stolen unit is banished with its taker, to its owner's banishment", () => {
+    const taken = cast(seats(), "pos", ["loot"]).state;
+    expect(controllerOf(taken, "loot")).toBe("p1");
+    const left = take(taken, { type: "concede", playerId: "p1" });
+    expect(left.state.permanents.loot).toBeUndefined();
+    expect(seatOf(left.state, "p2").banished).toContain("loot");
+    expect(left.events).toContainEqual({ type: "banished", playerId: "p2", cardId: "loot" });
+    // R124: gone from the board, it keeps nothing that named it there.
+    expect(left.state.modifiers.some((m) => m.targetId === "loot")).toBe(false);
+  });
+
+  it("a gear they hold with Akshan goes with them, to its owner's banishment", () => {
+    const start = seats({ cards: [as(akshanMischievous, "ak"), as(doransBlade, "blade")], permanents: [{ cardId: "blade", controller: "p2" }] });
+    const hand: GameState = { ...start, players: { ...start.players, p1: { ...seatOf(start, "p1"), hand: ["ak"] } } };
+    const taken = settle(take(hand, { type: "playUnitFromHand", playerId: "p1", cardId: "ak", payOptional: true }), naming("blade")).state;
+    expect(controllerOf(taken, "blade")).toBe("p1");
+    const left = take(taken, { type: "concede", playerId: "p1" }).state;
+    expect(left.permanents.blade).toBeUndefined();
+    expect(seatOf(left, "p2").banished).toContain("blade");
+  });
+
+  it("a stolen token ceases to exist instead of reaching a banishment (R186.1)", () => {
+    const taken = cast(
+      seats({
+        cards: [unit("tok", { isToken: true })],
+        permanents: [{ cardId: "tok", controller: "p2", location: NORTH }],
+      }),
+      "pos",
+      ["tok"],
+    ).state;
+    const left = take(taken, { type: "concede", playerId: "p1" }).state;
+    expect(left.permanents.tok).toBeUndefined();
+    expect(seatOf(left, "p2").banished).not.toContain("tok");
+  });
+
+  it("the previous controller's gear on a stolen unit stays in the game and goes home", () => {
+    const taken = cast(
+      seats({
+        cards: [as(doransBlade, "blade")],
+        permanents: [{ cardId: "blade", controller: "p2", location: NORTH, attachedTo: "loot" }],
+      }),
+      "pos",
+      ["loot"],
+    ).state;
+    expect(taken.permanents.blade?.location).toEqual(P1_BASE);
+    const left = take(taken, { type: "concede", playerId: "p1" }).state;
+    expect(left.permanents.blade?.attachedTo).toBeUndefined();
+    expect(left.permanents.blade?.location).toEqual(P2_BASE);
+  });
+
+  it("a unit they took and someone else then took stays, and their claim on it is gone", () => {
+    // p2 takes p1's unit, walks it to an empty battlefield, p3 takes it for the turn.
+    const SOUTH: Location = { kind: "battlefield", id: "bf-south" };
+    const start = seats({ cards: [unit("mine", { might: 2 })], permanents: [{ cardId: "mine", controller: "p1", location: NORTH }] });
+    const byP2 = cast(onTurn(start, "p2"), "pos2", ["mine"], "p2").state;
+    expect(controllerOf(byP2, "mine")).toBe("p2");
+    const walked: GameState = { ...byP2, permanents: { ...byP2.permanents, mine: { ...byP2.permanents.mine!, location: SOUTH } } };
+    const byP3 = settle(take(onTurn(walked, "p3"), { type: "playSpell", playerId: "p3", cardId: "ht3", targets: ["mine"] })).state;
+    expect(controllerOf(byP3, "mine")).toBe("p3");
+
+    const left = settle(take(byP3, { type: "concede", playerId: "p2" })).state;
+    expect(left.permanents.mine).toBeDefined();
+    expect(seatOf(left, "p1").banished).not.toContain("mine");
+    expect(left.modifiers.some((m) => m.modification.op === "setController" && m.modification.player === "p2")).toBe(false);
+
+    // Hostile Takeover's end: control falls to p1, not to the seat that left.
+    const ended = settle(take(left, { type: "endTurn", playerId: "p3" })).state;
+    expect(controllerOf(ended, "mine")).toBe("p1");
+    expect(ended.permanents.mine?.location).toEqual(P1_BASE);
+  });
+
+  it("a card they played of someone else's, now under a third player, stays and belongs to its owner", () => {
+    // Stored under the seat that leaves, owned by p3 (a card played from another
+    // player's banishment, abilities.ts `playBanishedTarget`), held by p1 for now.
+    const start = seats({ cards: [unit("loan", { might: 2 })], permanents: [{ cardId: "loan", controller: "p2", location: NORTH }] });
+    const owned: GameState = { ...start, permanents: { ...start.permanents, loan: { ...start.permanents.loan!, owner: "p3" } } };
+    const held = cast(owned, "pos", ["loan"]).state;
+    expect(controllerOf(held, "loan")).toBe("p1");
+    const left = take(held, { type: "concede", playerId: "p2" }).state;
+    expect(left.permanents.loan?.controller).toBe("p3");
+    expect(controllerOf(left, "loan")).toBe("p1");
+  });
+
+  it("their unit a third player took stays, R652.1's 'currently control' and 'own' are both no", () => {
+    const start = seats({ cards: [unit("lent", { might: 2 })], permanents: [{ cardId: "lent", controller: "p3", location: NORTH }] });
+    const taken = cast(start, "pos", ["lent"]).state;
+    const left = take(taken, { type: "concede", playerId: "p2" }).state;
+    expect(controllerOf(left, "lent")).toBe("p1");
+    expect(left.permanents.lent?.location).toEqual(P1_BASE);
+  });
+});
+
 describe("R149.3, R323.6: a cleanup recalls what stands in a base other than its controller's", () => {
   const BLADE = as(doransBlade, "blade");
   const SLAY = spellDoing("slay", kill(0));
