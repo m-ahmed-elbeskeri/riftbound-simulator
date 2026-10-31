@@ -665,18 +665,38 @@ pub(crate) fn subject_of(event: &GameEvent) -> Vec<Str> {
 /// though its source has already left the board.
 ///
 /// TypeScript: `engine/src/triggers.ts:1202` (`triggerSources`).
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<TriggerSource> {
-    let source = |source_id: Str, controller: PlayerId| TriggerSource {
-        source_id,
-        controller,
-        location: None,
-        might: None,
-        alone: None,
-        abilities: None,
-        unheld: None,
-        only: None,
-        uses: None,
-    };
+    let mut sources = board_sources(state);
+    off_board_sources(state, events, &mut sources);
+    sources
+}
+
+/// A source with nothing on it but its id and controller.
+fn plain_source(source_id: Str, controller: PlayerId) -> TriggerSource {
+    TriggerSource { source_id, controller, location: None, might: None, alone: None, abilities: None, unheld: None, only: None, uses: None }
+}
+
+/// `triggerSources` for a harvest: of the board, only what has a triggered
+/// ability, since nothing else can come of the rest; kept per set of memo inputs.
+fn listening_sources(state: &GameState, events: &[GameEvent]) -> Vec<TriggerSource> {
+    let board = crate::layers::memo_slot(
+        state,
+        |entry| &mut entry.listeners,
+        || {
+            let mut listening = board_sources(state);
+            listening.retain(|source| abilities_of(state, &source.source_id).iter().any(|ability| matches!(ability, Ability::Triggered { .. })));
+            std::rc::Rc::new(listening)
+        },
+    );
+    let mut sources = (*board).clone();
+    off_board_sources(state, events, &mut sources);
+    sources
+}
+
+/// The permanents, then the legends, then the battlefields.
+fn board_sources(state: &GameState) -> Vec<TriggerSource> {
+    let source = plain_source;
     let mut sources: Vec<TriggerSource> =
         state.permanents.values().map(|permanent| source(permanent.card_id, controller_of(state, &permanent.card_id))).collect();
 
@@ -705,7 +725,35 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
             }
         }
     }
+    sources
+}
 
+thread_local! {
+    /// Which cards of a game's `cards` trigger from the trash or the Main Deck:
+    /// nearly always none, and otherwise every harvest walks both whole decks.
+    static ZONE_WATCHERS: std::cell::RefCell<Option<(Shared<IndexMap<Str, Shared<CardInstance>>>, bool)>> = const { std::cell::RefCell::new(None) };
+}
+
+fn any_zone_watchers(state: &GameState) -> bool {
+    ZONE_WATCHERS.with(|known| {
+        let mut known = known.borrow_mut();
+        if let Some((cards, any)) = known.as_ref() {
+            if Shared::ptr_eq(cards, &state.cards) {
+                return *any;
+            }
+        }
+        let any = state.cards.values().any(|card| {
+            card.abilities.iter().any(|ability| matches!(ability, Ability::Triggered { from_trash, from_deck, .. } if from_trash.is_some() || from_deck.is_some()))
+        });
+        *known = Some((state.cards.clone(), any));
+        any
+    })
+}
+
+/// What can trigger from off the board: what the events say left it, and cards
+/// in other zones.
+fn off_board_sources(state: &GameState, events: &[GameEvent], sources: &mut Vec<TriggerSource>) {
+    let source = plain_source;
     for event in events {
         if let GameEvent::UnitKilled { player_id, card_id, location, alone, might, abilities, .. } = event {
             sources.push(TriggerSource {
@@ -750,46 +798,35 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
     // Abilities that work from a zone other than the board: Super Mega Death
     // Rocket! from the trash, Nocturne, Horrifying from the Main Deck. Only the
     // abilities marked for that zone are read there.
-    // Looked up once per set of memo inputs: a walk over both whole decks, for
-    // what is nearly always nothing.
-    let from_zones = crate::layers::memo_slot(
-        state,
-        |entry| &mut entry.zone_triggers,
-        || {
-            let mut found: Vec<(PlayerId, Str, Vec<Ability>)> = Vec::new();
-            for player_id in state.turn_order.iter() {
-                let Some(seat) = state.players.get(player_key(player_id)) else { continue };
-                for (from_trash, cards) in [(true, &seat.trash), (false, &seat.main_deck)] {
-                    for card_id in cards {
-                        let own: Vec<Ability> = state
-                            .cards
-                            .get(card_id)
-                            .map(|card| card.abilities.as_slice())
-                            .unwrap_or(&[])
-                            .iter()
-                            .filter(|ability| match ability {
-                                Ability::Triggered { from_trash: trash, from_deck: deck, .. } => {
-                                    if from_trash {
-                                        trash.is_some()
-                                    } else {
-                                        deck.is_some()
-                                    }
+    if any_zone_watchers(state) {
+        for player_id in state.turn_order.iter() {
+            let Some(seat) = state.players.get(player_key(player_id)) else { continue };
+            for (from_trash, cards) in [(true, &seat.trash), (false, &seat.main_deck)] {
+                for card_id in cards {
+                    let own: Vec<Ability> = state
+                        .cards
+                        .get(card_id)
+                        .map(|card| card.abilities.as_slice())
+                        .unwrap_or(&[])
+                        .iter()
+                        .filter(|ability| match ability {
+                            Ability::Triggered { from_trash: trash, from_deck: deck, .. } => {
+                                if from_trash {
+                                    trash.is_some()
+                                } else {
+                                    deck.is_some()
                                 }
-                                _ => false,
-                            })
-                            .cloned()
-                            .collect();
-                        if !own.is_empty() {
-                            found.push((*player_id, *card_id, own));
-                        }
+                            }
+                            _ => false,
+                        })
+                        .cloned()
+                        .collect();
+                    if !own.is_empty() {
+                        sources.push(TriggerSource { abilities: Some(own), ..source(*card_id, *player_id) });
                     }
                 }
             }
-            std::rc::Rc::new(found)
-        },
-    );
-    for (player_id, card_id, own) in from_zones.iter() {
-        sources.push(TriggerSource { abilities: Some(own.clone()), ..source(*card_id, *player_id) });
+        }
     }
 
     // Rally the Troops — "When a friendly unit is played this turn, buff it."
@@ -809,8 +846,6 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
             ..source(*source_id, controller)
         });
     }
-
-    sources
 }
 
 /// How many "hold effects here trigger an additional time" `player` has at `battlefieldId`.
@@ -946,7 +981,7 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
     // on it.
     let mut counts: Shared<IndexMap<Str, i64>> = state.triggered_this_turn.clone();
 
-    for TriggerSource { source_id, controller, location, might, alone, abilities, unheld, only, uses } in trigger_sources(state, events) {
+    for TriggerSource { source_id, controller, location, might, alone, abilities, unheld, only, uses } in listening_sources(state, events) {
         let source_id = source_id.as_str();
         // A killed source uses the rules text noted before it left the board;
         // anything still there is read live through the layers.

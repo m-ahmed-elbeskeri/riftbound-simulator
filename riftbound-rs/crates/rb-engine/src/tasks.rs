@@ -662,10 +662,15 @@ fn add_to_chain(current: &mut GameState, events: &mut Vec<GameEvent>, triggered:
 ///
 /// TypeScript: `engine/src/tasks.ts:751` (`runTasks`).
 pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progress {
+    run_tasks_owned(state.clone(), seed_events)
+}
+
+/// `runTasks` on a state the caller is done with.
+pub(crate) fn run_tasks_owned(state: GameState, seed_events: Option<&[GameEvent]>) -> Progress {
     if PROBING.with(std::cell::Cell::get) {
-        return Progress { state: state.clone(), events: Vec::new() };
+        return Progress { state, events: Vec::new() };
     }
-    let mut current = state.clone();
+    let mut current = state;
     let mut events: Vec<GameEvent> = Vec::new();
     // Events not yet checked for triggers. R383.2.c evaluates a condition once
     // its inciting event has been processed, so each event is scanned once.
@@ -739,7 +744,7 @@ pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progre
         // Reading the remainder back off the outcome is what keeps that work: a
         // queue rebuilt from `rest` alone silently dropped it, which stranded the
         // tail of any effect that had to ask twice.
-        let mut without_head = current.clone();
+        let mut without_head = current;
         without_head.tasks.remove(0);
         let outcome = run_task(&without_head, &head);
         events.extend(outcome.events.iter().cloned());
@@ -758,12 +763,19 @@ pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progre
         }
 
         look(&mut current, &mut events, &mut unscanned);
+        // Nothing happened, so nothing can have noticed.
+        if unscanned.is_empty() {
+            continue;
+        }
         current = note_moves(&current, &unscanned);
         let harvest = harvest_triggers(&current, &unscanned);
         unscanned = Vec::new();
         // R383.3.e.1's counts advance whether or not anything fired, so they are
         // carried back even when the harvest is empty.
         current.triggered_this_turn = harvest.triggered_this_turn;
+        if harvest.items.is_empty() {
+            continue;
+        }
         // R430.2 (2026-10-09) — an Add trigger resolves here and now; what it
         // did is scanned with the next batch.
         let adds = resolve_adds_at_once(&current, &harvest.items);
@@ -790,6 +802,9 @@ pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progre
         current = note_moves(&current, &unscanned);
         let harvest = harvest_triggers(&current, &unscanned);
         current.triggered_this_turn = harvest.triggered_this_turn;
+        if harvest.items.is_empty() {
+            break;
+        }
         let adds = resolve_adds_at_once(&current, &harvest.items);
         current = adds.state;
         events.extend(adds.events);

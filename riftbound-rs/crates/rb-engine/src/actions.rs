@@ -228,7 +228,10 @@ pub(crate) fn then_cleanup(result: ActionResult, __1: Option<&ThenCleanupN1>) ->
     }
     let scanned = __1.and_then(|options| options.scanned).unwrap_or(false);
     let seed: &[GameEvent] = if scanned { &[] } else { &ok.events };
-    let worked = run_tasks(&enqueue_next(&ok.state, &[Task::Cleanup { chosen: None }]), Some(seed));
+    let mut queued = ok.state;
+    let waiting: Shared<Vec<Task>> = queued.tasks;
+    queued.tasks = std::iter::once(Task::Cleanup { chosen: None }).chain(waiting.iter().cloned()).collect();
+    let worked = crate::tasks::run_tasks_owned(queued, Some(seed));
     let mut events = ok.events;
     events.extend(worked.events);
     after_tasks(worked.state, events)
@@ -1030,7 +1033,6 @@ pub(crate) fn await_decisions(result: ActionResult) -> ActionResult {
     if !extra.is_empty() {
         events.extend(extra);
     }
-    let result_state = current.clone();
 
     // R383.2.c — a cost is a game action like any other, and what it did is
     // evaluated the same way: a card discarded to Deceiver is a discard its
@@ -1040,7 +1042,7 @@ pub(crate) fn await_decisions(result: ActionResult) -> ActionResult {
     // queue here. Not while a task's own question stands: the queue is parked
     // on it and takes nothing until it is answered.
     if !cost_events.is_empty() && current.pending.as_ref().map_or(true, about_a_chain_item) {
-        let mut cleared = current.clone();
+        let mut cleared = current;
         cleared.pending = None;
         let worked = run_tasks(&enqueue_next(&cleared, &[Task::Cleanup { chosen: None }]), Some(&cost_events));
         let mut all = events;
@@ -1055,7 +1057,7 @@ pub(crate) fn await_decisions(result: ActionResult) -> ActionResult {
     // nothing to move, never fought: the turn ended with the battlefield
     // Contested and its controller scored a hold on it.
     if dropped && pending.is_none() && current.chain.is_empty() {
-        let mut cleared = current.clone();
+        let mut cleared = current;
         cleared.pending = None;
         return then_cleanup(ok_result(cleared, events), Some(&ThenCleanupN1 { scanned: Some(true) }));
     }
@@ -1069,19 +1071,19 @@ pub(crate) fn await_decisions(result: ActionResult) -> ActionResult {
         // unasked in the same action, priority went on passing, and the spell it
         // was countering resolved and dealt its damage. The opponent was finally
         // asked whether to pay for it once the chain was already empty.
-        if let Some(standing) = &result_state.pending {
+        if let Some(standing) = &current.pending {
             if !about_a_chain_item(standing) {
-                return ok_result(result_state, events);
+                return ok_result(current, events);
             }
         }
-        let mut cleared = result_state;
+        let mut cleared = current;
         cleared.pending = None;
         return ok_result(cleared, events);
     };
 
     let player = pending.player;
     let kind = prompt_kind(&pending.prompt).into();
-    let mut next = result_state;
+    let mut next = current;
     next.pending = Some(pending);
     events.push(GameEvent::DecisionRequired { player_id: player, kind });
     ok_result(next, events)

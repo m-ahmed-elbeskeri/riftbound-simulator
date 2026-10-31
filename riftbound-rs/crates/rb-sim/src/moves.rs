@@ -28,7 +28,7 @@ use rb_data::{Str, Ability, AbilityCost, AbilityTiming, Action, ActionResult, Ch
 use rb_engine::actions::{apply_action, probe_action};
 use rb_engine::costing::total_cost_of;
 use rb_engine::layers::{abilities_of, keywords_of};
-use rb_engine::legal::candidates;
+use rb_engine::legal::plausible_candidates;
 use rb_engine::state::{domain_key, player_key};
 
 use crate::labels;
@@ -314,7 +314,7 @@ pub fn legal_moves(state: &GameState, player: PlayerId) -> Vec<Move> {
     let mut unaffordable: Vec<Action> = Vec::new();
     let mut rune_acts: Vec<Action> = Vec::new();
 
-    for a in candidates(state, &player) {
+    for a in plausible_candidates(state, &player) {
         if matches!(a, Action::Concede { .. }) {
             continue;
         }

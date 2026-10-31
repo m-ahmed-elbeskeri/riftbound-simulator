@@ -398,6 +398,14 @@ pub fn candidates(state: &GameState, player_id: &PlayerId) -> Vec<Action> {
     offers(state, player_id, false)
 }
 
+/// `candidates` without what `applyAction` refuses on sight, in the same order.
+/// Everything left out would be refused for a reason other than its cost, so a
+/// caller that tells "not now" from "can't afford it" (`sim/moves.ts`) sees no
+/// difference but the time.
+pub fn plausible_candidates(state: &GameState, player_id: &PlayerId) -> Vec<Action> {
+    offers(state, player_id, true)
+}
+
 /// `candidates`. With `only_plausible`, for `legalActions`, it leaves out what
 /// `applyAction` refuses on sight whatever else the action says: a spell played
 /// as a unit, a move outside the Main Phase. Each test below repeats the first

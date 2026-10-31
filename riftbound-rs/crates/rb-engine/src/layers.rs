@@ -936,10 +936,10 @@ pub fn controller_of(state: &GameState, card_id: &str) -> PlayerId {
     let mut controller: Option<PlayerId> = state.permanents.get(card_id).map(|p| p.controller);
 
     for modifier in &state.modifiers {
+        let Modification::SetController { player, .. } = &modifier.modification else { continue };
         if modifier.target_id != card_id {
             continue;
         }
-        let Modification::SetController { player, .. } = &modifier.modification else { continue };
         // Akshan's "until I leave the board": over the moment its card is gone.
         if let Some(until_leaves) = &modifier.until_leaves {
             if !state.permanents.contains_key(until_leaves.as_str()) {
@@ -1358,8 +1358,10 @@ pub(crate) struct MemoEntry {
     /// The board sources printing a keyword aura or a timing aura (`costing.rs`).
     pub(crate) keyword_auras: Option<std::rc::Rc<Vec<BoardAuraSourcesResult>>>,
     pub(crate) timing_auras: Option<std::rc::Rc<Vec<BoardAuraSourcesResult>>>,
-    /// Cards that trigger from the trash or the Main Deck (`triggers.rs`).
-    pub(crate) zone_triggers: Option<std::rc::Rc<Vec<(PlayerId, Str, Vec<Ability>)>>>,
+    /// The board's sources with a triggered ability (`triggers.rs`).
+    pub(crate) listeners: Option<std::rc::Rc<Vec<TriggerSource>>>,
+    /// Sources printing a cost aura, and the uncontrolled battlefields (`costing.rs`).
+    pub(crate) cost_auras: Option<std::rc::Rc<Vec<(Str, Option<PlayerId>)>>>,
 }
 
 /// Two seats alike in everything `compute_characteristics` can read. Every field
@@ -1436,12 +1438,13 @@ impl MemoEntry {
             facedown_extra: state.facedown_extra.clone(),
             victory_score_bonus: state.victory_score_bonus,
             mode: state.mode,
-            values: Default::default(),
-            abilities: Default::default(),
+            values: std::collections::HashMap::with_capacity_and_hasher(32, FxBuild::default()),
+            abilities: std::collections::HashMap::with_capacity_and_hasher(32, FxBuild::default()),
             passive: None,
             keyword_auras: None,
             timing_auras: None,
-            zone_triggers: None,
+            listeners: None,
+            cost_auras: None,
         }
     }
 

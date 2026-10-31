@@ -2,7 +2,6 @@
 //! The engine itself has no randomness, so seed + decks + actions is the whole
 //! game.
 
-use indexmap::IndexMap;
 use rb_core::{mix, shuffle, Rng};
 use rb_data::{GameSetup, GameState, PlayerId, SeatSetup, SetupResult};
 use rb_engine::deck::start_game;

@@ -1013,17 +1013,30 @@ pub(crate) fn cost_aura_entries_for(state: &GameState, player_id: &PlayerId, car
     // R190.6.b — an uncontrolled battlefield's aura that names no side (Mystic
     // Vortex, Sandswept Tomb) still applies; one that says "you" does not
     // (R190.6.d). The aura says which it is with `uncontrolled`.
-    let uncontrolled = state
-        .battlefield_order
-        .iter()
-        .filter(|id| state.battlefields.get(id.as_str()).and_then(|b| b.controller).is_none())
-        .map(|id| (id.clone(), *player_id, true));
-    let sources: Vec<(Str, PlayerId, bool)> = board_aura_sources(state)
-        .into_iter()
-        .map(|each| (each.source_id, each.controller, false))
-        .chain(uncontrolled)
-        .collect();
-    for (source_id, controller, unowned) in sources {
+    let sources = crate::layers::memo_slot(
+        state,
+        |entry| &mut entry.cost_auras,
+        || {
+            let printing = |id: &Str| {
+                state.cards.get(id).is_some_and(|card| card.abilities.iter().any(|ability| matches!(ability, Ability::CostAura { .. })))
+            };
+            let uncontrolled = state
+                .battlefield_order
+                .iter()
+                .filter(|id| state.battlefields.get(id.as_str()).and_then(|b| b.controller).is_none())
+                .filter(|id| printing(id))
+                .map(|id| (*id, None));
+            let found: Vec<(Str, Option<PlayerId>)> = board_aura_sources(state)
+                .into_iter()
+                .filter(|each| printing(&each.source_id))
+                .map(|each| (each.source_id, Some(each.controller)))
+                .chain(uncontrolled)
+                .collect();
+            std::rc::Rc::new(found)
+        },
+    );
+    for (source_id, held_by) in sources.iter() {
+        let (source_id, controller, unowned) = (*source_id, held_by.unwrap_or(*player_id), held_by.is_none());
         let Some(source_card) = state.cards.get(&source_id) else {
             continue;
         };
