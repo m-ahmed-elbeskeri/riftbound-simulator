@@ -351,6 +351,75 @@ in 4 GB, but batched inference for thousands of games and the PPO updates
 will be several times slower than the plan's figures, so Phase B will need a
 bigger GPU (rented or cloud) or a smaller network and longer runs.
 
+### B8 foundation (engine and tooling, 2026-10-31)
+
+**Built:** `sim/match-runner.ts`, the viewer's best-of-three rules behind a
+`MatchAgent` with `sideboard`, `battlefield` and `order` calls, and `runMatch`. The
+viewer now uses that layer (`sim/viewer/match.ts` keeps its ids, host and view).
+`RevealTracker` and `seenBefore` keep the cards revealed in each game, by owner,
+for the seen-before tokens. `crates/rb-sim/src/bo3.rs` is the Rust port, and
+`crates/rb-py/src/match_env.rs` is `MatchEnv`: single games with a battlefield and
+turn-order choice, or best-of-three episodes, the match decisions listed like any
+other. `npm run bfstats` also gives the first-player win rate. How Python uses it:
+`port/SIM.md`. **Not built:** the learned policy, the simulation targets, generated
+sideboards for random decks, observations for these decisions.
+
+| Check against the TypeScript (`tests/bo3.rs`, optimized) | Result |
+|---|---|
+| Whole Matches from their seeds, with the same seeded agents | 55 agree: 132 games, 19,699 decisions, every state hash, 0 mismatch |
+| Every call, view and sideboard option list; winner, revealed cards, legal battlefields | 55 agree |
+| The same Matches a question at a time (`Episode`, what `MatchEnv` runs) | 53 agree, end hash included (the 2 with no result are left out) |
+| From Python, the same 53 through `MatchEnv` | all agree (129 games) |
+
+The fixture has every sideboard size from 0 to 10 (8 to 20 times each), the champion
+changing alone (10) and with its last copy going out (10), 30 matches of 2 games and
+23 of 3, 260 battlefield removals, 4 lists with no sideboard, and 2 Matches stopped
+by the move limit, at game 1 and at game 2. The test fails if any of that stops
+being true. A throw from the engine has no recorded case, only a scripted one on each
+side, because no game in the fixture throws.
+
+**Decided, because the rules or the viewer left it open:**
+
+- **A game with no winner** (move limit, no legal moves, an engine error) stops the
+  Match with no winner: no game win, no battlefield removed. In the viewer such a game
+  stays "playing" for ever. R486.5.a would allow replaying it on the same battlefields;
+  nothing does yet.
+- **A list with no sideboard** can't change its champion between games, as in the
+  viewer, though 403.4.a reads as if it could.
+- **Sideboard steps in `MatchEnv`:** a card brought in stays in, and one exchange names
+  the new champion if it takes out the last copy. The viewer's swaps can go back and
+  forth; every net plan can be reached both ways.
+- **What counts as revealed:** in a public zone at a decision, or revealed (R424). A
+  card in and out of a public zone within one decision can be missed; a look at a
+  facedown card (Scuttle Crab) is not counted.
+
+The Tournament Rules are not in `engine/reference`, so 403.4, 407 and 601.1.c were
+read from the viewer's comments, `sim/playtest/PLAYTEST.md` and plan B8, not from their
+text. R486 is the older rules file's number; the 2026-10-09 file has it as R488.
+
+**First-player baseline (`npm run bfstats`, greedy against itself, proper decks):**
+2,880 games, none without a winner, first player 57% (55-58%). Per deck pair, the
+first player's rate averaged over both orders, which takes deck strength out:
+
+| Pair | First player | The first deck wins, going first / second |
+|---|---:|---|
+| Yi mirror | 63% | |
+| Yi, Vex | 60% | 64% / 44% |
+| Yi, Kennen | 61% | 79% / 58% |
+| Yi, Irelia | 57% | 87% / 73% |
+| Vex mirror | 53% | |
+| Vex, Kennen | 54% | 71% / 63% |
+| Vex, Irelia | 50% | 61% / 61% |
+| Kennen mirror | 65% | |
+| Kennen, Irelia | 53% | 73% / 67% |
+| Irelia mirror | 53% | |
+
+Each is 180 or 360 games. Per battlefield pair it is 20 games a cell, about 22 points
+either way, in `models/first-player.json`. Taken together the pairs do differ a little
+more than chance (chi-square 167 on 128), and one looks worth a look: in the Yi mirror
+with both on Grove of the God-Willow the first player won 20 of 20. This is greedy, not
+the bot B8 will train, and it is a baseline, not a finding about the game.
+
 ## Phase C: Deck AI
 
 Not started. Plan v2.1 (2026-10-30) added C10, the deck builder: a whole

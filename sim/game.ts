@@ -85,6 +85,8 @@ export interface RunOptions {
   policyData?: PolicySample[];
   /** Also record the board as entities with each sample (for the entity network). */
   entities?: boolean;
+  /** Told the dealt state, then each state a move reached and that move's events. */
+  observe?: (state: GameState, events: readonly GameEvent[]) => void;
 }
 
 /** One searched decision: every move's row, the search's visit shares, and who won. */
@@ -128,6 +130,7 @@ export function runGame(opts: RunOptions): GameRecord {
     return rec;
   }
   let state = started.state;
+  opts.observe?.(state, []);
   const r = rng(mix(seed, 0xa11ce));
   const maxSteps = opts.maxSteps ?? 4000;
   const pending: { f: Float64Array; seat: 0 | 1; ent?: EntitySet }[] = [];
@@ -208,6 +211,7 @@ export function runGame(opts: RunOptions): GameRecord {
       }
       rec.actions.push(...move.actions);
       state = move.next;
+      opts.observe?.(state, move.events);
       rec.steps += 1;
       rec.maxChain = Math.max(rec.maxChain, state.chain.length);
     }

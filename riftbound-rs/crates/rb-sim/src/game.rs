@@ -7,7 +7,7 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use rb_core::{mix, Rng};
-use rb_data::{GameState, PlayerId};
+use rb_data::{GameEvent, GameState, PlayerId};
 
 use crate::agents::Agent;
 use crate::deck::DeckSpec;
@@ -149,6 +149,13 @@ impl Game {
     /// past the end takes the first move (`moves[i] ?? moves[0]`). A throw from
     /// the engine ends the game with reason `Error`.
     pub fn apply(&mut self, pick: usize) {
+        self.apply_observing(pick, |_, _| {});
+    }
+
+    /// As [`apply`](Self::apply), telling `observe` the state the move reached and
+    /// the events of its last action (`RevealTracker` in `bo3.rs`). Not called when
+    /// the engine throws.
+    pub fn apply_observing(&mut self, pick: usize, mut observe: impl FnMut(&GameState, &[GameEvent])) {
         let Some(decision) = self.decision.take() else { return };
         let mut moves = decision.moves;
         let chosen = if pick < moves.len() { moves.swap_remove(pick) } else { moves.swap_remove(0) };
@@ -157,6 +164,7 @@ impl Game {
             Err(payload) => self.fail(&*payload),
             Ok(outcome) => {
                 self.state = outcome.state;
+                observe(&self.state, &outcome.events);
                 self.steps += 1;
                 self.reach_decision();
             }

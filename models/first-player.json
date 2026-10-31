@@ -1,0 +1,620 @@
+{
+  "greedy": {
+    "wuju-bladesman": {
+      "wuju-bladesman": {
+        "grove-of-the-god-willow|grove-of-the-god-willow": {
+          "w": 20,
+          "n": 20
+        },
+        "grove-of-the-god-willow|emperors-dais": {
+          "w": 13,
+          "n": 20
+        },
+        "emperors-dais|grove-of-the-god-willow": {
+          "w": 12,
+          "n": 20
+        },
+        "grove-of-the-god-willow|star-spring": {
+          "w": 7,
+          "n": 20
+        },
+        "star-spring|grove-of-the-god-willow": {
+          "w": 12,
+          "n": 20
+        },
+        "emperors-dais|emperors-dais": {
+          "w": 14,
+          "n": 20
+        },
+        "emperors-dais|star-spring": {
+          "w": 7,
+          "n": 20
+        },
+        "star-spring|emperors-dais": {
+          "w": 15,
+          "n": 20
+        },
+        "star-spring|star-spring": {
+          "w": 14,
+          "n": 20
+        }
+      },
+      "gloomist": {
+        "grove-of-the-god-willow|targons-peak": {
+          "w": 15,
+          "n": 20
+        },
+        "grove-of-the-god-willow|abandoned-hall": {
+          "w": 15,
+          "n": 20
+        },
+        "grove-of-the-god-willow|threshold-of-the-gray": {
+          "w": 12,
+          "n": 20
+        },
+        "emperors-dais|targons-peak": {
+          "w": 10,
+          "n": 20
+        },
+        "emperors-dais|abandoned-hall": {
+          "w": 12,
+          "n": 20
+        },
+        "emperors-dais|threshold-of-the-gray": {
+          "w": 12,
+          "n": 20
+        },
+        "star-spring|targons-peak": {
+          "w": 10,
+          "n": 20
+        },
+        "star-spring|abandoned-hall": {
+          "w": 13,
+          "n": 20
+        },
+        "star-spring|threshold-of-the-gray": {
+          "w": 17,
+          "n": 20
+        }
+      },
+      "heart-of-the-tempest": {
+        "grove-of-the-god-willow|zaun-warrens": {
+          "w": 16,
+          "n": 20
+        },
+        "grove-of-the-god-willow|minefield": {
+          "w": 17,
+          "n": 20
+        },
+        "grove-of-the-god-willow|shadow-temple": {
+          "w": 17,
+          "n": 20
+        },
+        "emperors-dais|zaun-warrens": {
+          "w": 16,
+          "n": 20
+        },
+        "emperors-dais|minefield": {
+          "w": 14,
+          "n": 20
+        },
+        "emperors-dais|shadow-temple": {
+          "w": 16,
+          "n": 20
+        },
+        "star-spring|zaun-warrens": {
+          "w": 15,
+          "n": 20
+        },
+        "star-spring|minefield": {
+          "w": 13,
+          "n": 20
+        },
+        "star-spring|shadow-temple": {
+          "w": 19,
+          "n": 20
+        }
+      },
+      "blade-dancer": {
+        "grove-of-the-god-willow|targons-peak": {
+          "w": 16,
+          "n": 20
+        },
+        "grove-of-the-god-willow|sunken-temple": {
+          "w": 17,
+          "n": 20
+        },
+        "grove-of-the-god-willow|abandoned-hall": {
+          "w": 17,
+          "n": 20
+        },
+        "emperors-dais|targons-peak": {
+          "w": 16,
+          "n": 20
+        },
+        "emperors-dais|sunken-temple": {
+          "w": 17,
+          "n": 20
+        },
+        "emperors-dais|abandoned-hall": {
+          "w": 17,
+          "n": 20
+        },
+        "star-spring|targons-peak": {
+          "w": 19,
+          "n": 20
+        },
+        "star-spring|sunken-temple": {
+          "w": 19,
+          "n": 20
+        },
+        "star-spring|abandoned-hall": {
+          "w": 18,
+          "n": 20
+        }
+      }
+    },
+    "gloomist": {
+      "wuju-bladesman": {
+        "targons-peak|grove-of-the-god-willow": {
+          "w": 15,
+          "n": 20
+        },
+        "abandoned-hall|grove-of-the-god-willow": {
+          "w": 11,
+          "n": 20
+        },
+        "threshold-of-the-gray|grove-of-the-god-willow": {
+          "w": 11,
+          "n": 20
+        },
+        "targons-peak|emperors-dais": {
+          "w": 10,
+          "n": 20
+        },
+        "abandoned-hall|emperors-dais": {
+          "w": 10,
+          "n": 20
+        },
+        "threshold-of-the-gray|emperors-dais": {
+          "w": 13,
+          "n": 20
+        },
+        "targons-peak|star-spring": {
+          "w": 9,
+          "n": 20
+        },
+        "abandoned-hall|star-spring": {
+          "w": 10,
+          "n": 20
+        },
+        "threshold-of-the-gray|star-spring": {
+          "w": 12,
+          "n": 20
+        }
+      },
+      "gloomist": {
+        "targons-peak|targons-peak": {
+          "w": 10,
+          "n": 20
+        },
+        "targons-peak|abandoned-hall": {
+          "w": 10,
+          "n": 20
+        },
+        "abandoned-hall|targons-peak": {
+          "w": 11,
+          "n": 20
+        },
+        "targons-peak|threshold-of-the-gray": {
+          "w": 10,
+          "n": 20
+        },
+        "threshold-of-the-gray|targons-peak": {
+          "w": 9,
+          "n": 20
+        },
+        "abandoned-hall|abandoned-hall": {
+          "w": 10,
+          "n": 20
+        },
+        "abandoned-hall|threshold-of-the-gray": {
+          "w": 11,
+          "n": 20
+        },
+        "threshold-of-the-gray|abandoned-hall": {
+          "w": 13,
+          "n": 20
+        },
+        "threshold-of-the-gray|threshold-of-the-gray": {
+          "w": 12,
+          "n": 20
+        }
+      },
+      "heart-of-the-tempest": {
+        "targons-peak|zaun-warrens": {
+          "w": 17,
+          "n": 20
+        },
+        "targons-peak|minefield": {
+          "w": 17,
+          "n": 20
+        },
+        "targons-peak|shadow-temple": {
+          "w": 15,
+          "n": 20
+        },
+        "abandoned-hall|zaun-warrens": {
+          "w": 12,
+          "n": 20
+        },
+        "abandoned-hall|minefield": {
+          "w": 10,
+          "n": 20
+        },
+        "abandoned-hall|shadow-temple": {
+          "w": 12,
+          "n": 20
+        },
+        "threshold-of-the-gray|zaun-warrens": {
+          "w": 14,
+          "n": 20
+        },
+        "threshold-of-the-gray|minefield": {
+          "w": 13,
+          "n": 20
+        },
+        "threshold-of-the-gray|shadow-temple": {
+          "w": 17,
+          "n": 20
+        }
+      },
+      "blade-dancer": {
+        "targons-peak|targons-peak": {
+          "w": 14,
+          "n": 20
+        },
+        "targons-peak|sunken-temple": {
+          "w": 13,
+          "n": 20
+        },
+        "targons-peak|abandoned-hall": {
+          "w": 11,
+          "n": 20
+        },
+        "abandoned-hall|targons-peak": {
+          "w": 12,
+          "n": 20
+        },
+        "abandoned-hall|sunken-temple": {
+          "w": 11,
+          "n": 20
+        },
+        "abandoned-hall|abandoned-hall": {
+          "w": 10,
+          "n": 20
+        },
+        "threshold-of-the-gray|targons-peak": {
+          "w": 15,
+          "n": 20
+        },
+        "threshold-of-the-gray|sunken-temple": {
+          "w": 13,
+          "n": 20
+        },
+        "threshold-of-the-gray|abandoned-hall": {
+          "w": 11,
+          "n": 20
+        }
+      }
+    },
+    "heart-of-the-tempest": {
+      "wuju-bladesman": {
+        "zaun-warrens|grove-of-the-god-willow": {
+          "w": 4,
+          "n": 20
+        },
+        "minefield|grove-of-the-god-willow": {
+          "w": 12,
+          "n": 20
+        },
+        "shadow-temple|grove-of-the-god-willow": {
+          "w": 8,
+          "n": 20
+        },
+        "zaun-warrens|emperors-dais": {
+          "w": 6,
+          "n": 20
+        },
+        "minefield|emperors-dais": {
+          "w": 11,
+          "n": 20
+        },
+        "shadow-temple|emperors-dais": {
+          "w": 8,
+          "n": 20
+        },
+        "zaun-warrens|star-spring": {
+          "w": 9,
+          "n": 20
+        },
+        "minefield|star-spring": {
+          "w": 12,
+          "n": 20
+        },
+        "shadow-temple|star-spring": {
+          "w": 5,
+          "n": 20
+        }
+      },
+      "gloomist": {
+        "zaun-warrens|targons-peak": {
+          "w": 3,
+          "n": 20
+        },
+        "minefield|targons-peak": {
+          "w": 11,
+          "n": 20
+        },
+        "shadow-temple|targons-peak": {
+          "w": 9,
+          "n": 20
+        },
+        "zaun-warrens|abandoned-hall": {
+          "w": 10,
+          "n": 20
+        },
+        "minefield|abandoned-hall": {
+          "w": 8,
+          "n": 20
+        },
+        "shadow-temple|abandoned-hall": {
+          "w": 9,
+          "n": 20
+        },
+        "zaun-warrens|threshold-of-the-gray": {
+          "w": 7,
+          "n": 20
+        },
+        "minefield|threshold-of-the-gray": {
+          "w": 7,
+          "n": 20
+        },
+        "shadow-temple|threshold-of-the-gray": {
+          "w": 3,
+          "n": 20
+        }
+      },
+      "heart-of-the-tempest": {
+        "zaun-warrens|zaun-warrens": {
+          "w": 14,
+          "n": 20
+        },
+        "zaun-warrens|minefield": {
+          "w": 14,
+          "n": 20
+        },
+        "minefield|zaun-warrens": {
+          "w": 11,
+          "n": 20
+        },
+        "zaun-warrens|shadow-temple": {
+          "w": 15,
+          "n": 20
+        },
+        "shadow-temple|zaun-warrens": {
+          "w": 12,
+          "n": 20
+        },
+        "minefield|minefield": {
+          "w": 8,
+          "n": 20
+        },
+        "minefield|shadow-temple": {
+          "w": 13,
+          "n": 20
+        },
+        "shadow-temple|minefield": {
+          "w": 16,
+          "n": 20
+        },
+        "shadow-temple|shadow-temple": {
+          "w": 14,
+          "n": 20
+        }
+      },
+      "blade-dancer": {
+        "zaun-warrens|targons-peak": {
+          "w": 14,
+          "n": 20
+        },
+        "zaun-warrens|sunken-temple": {
+          "w": 9,
+          "n": 20
+        },
+        "zaun-warrens|abandoned-hall": {
+          "w": 14,
+          "n": 20
+        },
+        "minefield|targons-peak": {
+          "w": 12,
+          "n": 20
+        },
+        "minefield|sunken-temple": {
+          "w": 17,
+          "n": 20
+        },
+        "minefield|abandoned-hall": {
+          "w": 16,
+          "n": 20
+        },
+        "shadow-temple|targons-peak": {
+          "w": 19,
+          "n": 20
+        },
+        "shadow-temple|sunken-temple": {
+          "w": 16,
+          "n": 20
+        },
+        "shadow-temple|abandoned-hall": {
+          "w": 14,
+          "n": 20
+        }
+      }
+    },
+    "blade-dancer": {
+      "wuju-bladesman": {
+        "targons-peak|grove-of-the-god-willow": {
+          "w": 8,
+          "n": 20
+        },
+        "sunken-temple|grove-of-the-god-willow": {
+          "w": 3,
+          "n": 20
+        },
+        "abandoned-hall|grove-of-the-god-willow": {
+          "w": 9,
+          "n": 20
+        },
+        "targons-peak|emperors-dais": {
+          "w": 5,
+          "n": 20
+        },
+        "sunken-temple|emperors-dais": {
+          "w": 5,
+          "n": 20
+        },
+        "abandoned-hall|emperors-dais": {
+          "w": 5,
+          "n": 20
+        },
+        "targons-peak|star-spring": {
+          "w": 2,
+          "n": 20
+        },
+        "sunken-temple|star-spring": {
+          "w": 5,
+          "n": 20
+        },
+        "abandoned-hall|star-spring": {
+          "w": 7,
+          "n": 20
+        }
+      },
+      "gloomist": {
+        "targons-peak|targons-peak": {
+          "w": 7,
+          "n": 20
+        },
+        "sunken-temple|targons-peak": {
+          "w": 7,
+          "n": 20
+        },
+        "abandoned-hall|targons-peak": {
+          "w": 9,
+          "n": 20
+        },
+        "targons-peak|abandoned-hall": {
+          "w": 12,
+          "n": 20
+        },
+        "sunken-temple|abandoned-hall": {
+          "w": 6,
+          "n": 20
+        },
+        "abandoned-hall|abandoned-hall": {
+          "w": 9,
+          "n": 20
+        },
+        "targons-peak|threshold-of-the-gray": {
+          "w": 11,
+          "n": 20
+        },
+        "sunken-temple|threshold-of-the-gray": {
+          "w": 2,
+          "n": 20
+        },
+        "abandoned-hall|threshold-of-the-gray": {
+          "w": 8,
+          "n": 20
+        }
+      },
+      "heart-of-the-tempest": {
+        "targons-peak|zaun-warrens": {
+          "w": 7,
+          "n": 20
+        },
+        "sunken-temple|zaun-warrens": {
+          "w": 6,
+          "n": 20
+        },
+        "abandoned-hall|zaun-warrens": {
+          "w": 7,
+          "n": 20
+        },
+        "targons-peak|minefield": {
+          "w": 6,
+          "n": 20
+        },
+        "sunken-temple|minefield": {
+          "w": 6,
+          "n": 20
+        },
+        "abandoned-hall|minefield": {
+          "w": 3,
+          "n": 20
+        },
+        "targons-peak|shadow-temple": {
+          "w": 9,
+          "n": 20
+        },
+        "sunken-temple|shadow-temple": {
+          "w": 8,
+          "n": 20
+        },
+        "abandoned-hall|shadow-temple": {
+          "w": 8,
+          "n": 20
+        }
+      },
+      "blade-dancer": {
+        "targons-peak|targons-peak": {
+          "w": 12,
+          "n": 20
+        },
+        "targons-peak|sunken-temple": {
+          "w": 8,
+          "n": 20
+        },
+        "sunken-temple|targons-peak": {
+          "w": 10,
+          "n": 20
+        },
+        "targons-peak|abandoned-hall": {
+          "w": 13,
+          "n": 20
+        },
+        "abandoned-hall|targons-peak": {
+          "w": 10,
+          "n": 20
+        },
+        "sunken-temple|sunken-temple": {
+          "w": 8,
+          "n": 20
+        },
+        "sunken-temple|abandoned-hall": {
+          "w": 11,
+          "n": 20
+        },
+        "abandoned-hall|sunken-temple": {
+          "w": 10,
+          "n": 20
+        },
+        "abandoned-hall|abandoned-hall": {
+          "w": 14,
+          "n": 20
+        }
+      }
+    }
+  }
+}
