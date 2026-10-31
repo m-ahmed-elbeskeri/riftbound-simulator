@@ -167,7 +167,7 @@
 <body>
 <header>
   <h1>Riftbound Sim Viewer</h1>
-  <nav><button id="tab-runs" class="on">Runs</button><button id="tab-live">Watch bots</button><button id="tab-human">Play vs bot</button></nav>
+  <nav><button id="tab-runs" class="on">Runs</button><button id="tab-live">Watch bots</button><button id="tab-human">Play vs bot</button><button id="tab-builder">Deck builder</button></nav>
   <span class="muted" id="status"></span>
 </header>
 <div id="preview"><img alt=""><div class="tip"></div></div>
@@ -221,26 +221,6 @@ document.addEventListener("mousemove", (e) => {
 });
 const DOMAIN = { fury: "var(--fury)", calm: "var(--calm)", mind: "var(--mind)", body: "var(--body)", chaos: "var(--chaos)", order: "var(--order)" };
 let current = { run: null, timer: null };
-
-// ---------- tiny markdown ----------
-function md(src) {
-  if (!src) return "";
-  const lines = src.split("\n"); const out = []; let i = 0;
-  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
-  while (i < lines.length) {
-    const l = lines[i];
-    if (l.startsWith("```")) { const buf = []; i++; while (i < lines.length && !lines[i].startsWith("```")) buf.push(lines[i++]); i++; out.push(`<pre>${esc(buf.join("\n"))}</pre>`); continue; }
-    if (l.startsWith("|")) { const rows = []; while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++]);
-      const cells = (r) => r.slice(1, -1).split("|").map((c) => c.trim());
-      const body = rows.filter((r, k) => k !== 1);
-      out.push("<table>" + body.map((r, k) => "<tr>" + cells(r).map((c) => k === 0 ? `<th>${inline(c)}</th>` : `<td>${inline(c)}</td>`).join("") + "</tr>").join("") + "</table>"); continue; }
-    const h = l.match(/^(#{1,4}) (.*)/); if (h) { out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); i++; continue; }
-    if (/^[-*] /.test(l)) { const items = []; while (i < lines.length && /^[-*] /.test(lines[i])) items.push(lines[i++].slice(2)); out.push("<ul>" + items.map((x) => `<li>${inline(x)}</li>`).join("") + "</ul>"); continue; }
-    if (l.trim() === "---") { out.push("<hr>"); i++; continue; }
-    if (l.trim()) out.push(`<p>${inline(l)}</p>`); i++;
-  }
-  return `<div class="md">${out.join("")}</div>`;
-}
 
 // ---------- charts ----------
 function lineChart(series, { w = 560, h = 180, yMin = 0, yMax = 1, xLabels = [], cursor = null, onClick = null, pctAxis = true } = {}) {
@@ -1029,6 +1009,7 @@ window.addEventListener("resize", () => { if (H) fitGame(); });
 
 const setTab = (id) => ["#tab-runs", "#tab-live", "#tab-human"].forEach((t) => $(t).classList.toggle("on", t === id));
 $("#tab-human").onclick = () => { setTab("#tab-human"); openHuman(); };
+$("#tab-builder").onclick = () => { location.href = "/builder"; };
 $("#tab-runs").onclick = () => { setTab("#tab-runs"); H = null; document.body.classList.remove("game"); closeMenus(); loadRuns(); $("#view").innerHTML = '<p class="muted">Pick a run on the left.</p>'; };
 $("#tab-live").onclick = () => { setTab("#tab-live"); H = null; document.body.classList.remove("game"); closeMenus(); openLive(); };
 loadRuns();
@@ -1040,6 +1021,7 @@ setInterval(async () => {
   try { const d = await api(`/api/run/${encodeURIComponent(current.run)}`); if (d.updated !== current.updated) { const y = window.scrollY; await openRun(current.run, true); window.scrollTo(0, y); } } catch {}
 }, 10000);
 </script>
+<script src="/md.js"></script>
 <script src="/table.js"></script>
 <script src="/menu.js"></script>
 </body>

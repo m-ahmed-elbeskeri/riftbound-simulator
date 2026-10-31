@@ -113,6 +113,20 @@ export class GamePool {
     for (const job of dropped) (job.resolve as (r: GameResult | null) => void)(null);
   }
 
+  /**
+   * Stop now: queued games and games on a worker all resolve as `null`, and
+   * the workers are gone. For a cancelled job, where a search game can take
+   * minutes to finish on its own.
+   */
+  async abort(): Promise<void> {
+    this.dropQueued();
+    const running = [...this.busy.values()];
+    this.busy.clear();
+    this.idle = [];
+    await this.close();
+    for (const job of running) (job.resolve as (r: GameResult | null) => void)(null);
+  }
+
   reloadModel(): void {
     for (const w of this.workers) w.postMessage({ type: "reload" });
   }

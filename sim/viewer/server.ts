@@ -20,6 +20,7 @@ import type { GameRecord } from "../game.js";
 import { RunDir, loadGames, readJsonl, resolveDeck } from "../logs.js";
 import { GamePool } from "../pool.js";
 import { CARD_ART } from "../../engine/src/ui/card-art.js";
+import { builderApi } from "./builder-api.js";
 import { framesOf } from "./frames.js";
 import { sessionResult, act, debugSessions, endSession, groupMove, newSession, view } from "./human.js";
 import { matchAct, matchView, newMatch } from "./match.js";
@@ -138,7 +139,7 @@ function deckOptions(): { ref: string; name: string; legendName: string; champio
             }
           })
       : [];
-  return [...stock, ...folder("decks/evolved"), ...folder("decks/coached"), ...folder("decks/custom")].map(({ ref, spec }) => ({
+  return [...stock, ...folder("decks/evolved"), ...folder("decks/coached"), ...folder("decks/custom"), ...folder("decks/built")].map(({ ref, spec }) => ({
     ref,
     name: spec.name,
     legendName: card(spec.legend).name,
@@ -166,7 +167,7 @@ function send(res: ServerResponse, code: number, body: unknown, type = "applicat
   res.end(typeof body === "string" ? body : JSON.stringify(body));
 }
 
-const server = createServer(async (req, res) => {
+export const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
   const p = url.pathname;
   try {
@@ -195,7 +196,8 @@ const server = createServer(async (req, res) => {
       res.end(body);
       return;
     }
-    const staticFile = p.match(/^\/(menu|table|theme)\.(js|css)$/);
+    if (p === "/builder") return send(res, 200, readFileSync(join(ROOT, "sim", "viewer", "builder.html"), "utf8"), "text/html; charset=utf-8");
+    const staticFile = p.match(/^\/(menu|table|theme|builder|md)\.(js|css)$/);
     if (staticFile) {
       const type = staticFile[2] === "js" ? "text/javascript; charset=utf-8" : "text/css; charset=utf-8";
       return send(res, 200, readFileSync(join(ROOT, "sim", "viewer", `${staticFile[1]}.${staticFile[2]}`), "utf8"), type);
@@ -223,6 +225,12 @@ const server = createServer(async (req, res) => {
     if (p === "/api/decks") return send(res, 200, deckOptions());
     if (p === "/api/art") return send(res, 200, { ...CARD_ART, ...TOKEN_ART });
     if (p === "/api/debug/sessions") return send(res, 200, debugSessions());
+    if (p.startsWith("/api/builder/")) {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      const reply = await builderApi(req.method ?? "GET", p, url.searchParams, body ? (JSON.parse(body) as Record<string, unknown>) : {});
+      return send(res, reply.status, reply.body);
+    }
     if (p.startsWith("/api/match")) {
       let body = "";
       for await (const chunk of req) body += chunk;
