@@ -60,10 +60,22 @@ PFSP, `fixed_share` against fixed opponents. New games draw from `active_snapsho
 time, changing every `rotate_every` updates, because every network asked per step costs a
 forward pass of its own.
 
-**Adding an opponent.** Anything with `act(ctx, games)` returning a move per game is an
-opponent. `RustAgent` is the one for `rb-sim` agents and expects a binding `rb_py` does not
-have yet, `env.agent_picks(spec, games)`. Add that, name the agent in `league.fixed` or
-`eval.opponents`, and nothing else changes.
+**Opponents.** Anything with `act(ctx, games)` returning a move per game is one. Name a fixed
+one in `league.fixed`, `eval.opponents` or `rift.evaluate --b`:
+
+| Name | What |
+|---|---|
+| `random` | The project's random agent, `rb_sim::RandomAgent`: 80% of the time a move that is not a pass |
+| `uniform` | Uniform over legal moves. It ends its turn so often that it is much easier to beat |
+| `greedy` | `models/value.json`, one ply |
+| `benchmark` | `models/benchmark-v9` with no search: **B5's gate** |
+| anything else | A `rb_sim::make_agent` spec, with paths from the repository's root |
+
+Rust agents run through `env.agent_picks(spec, games)`, on the worker threads. A pick draws from
+a stream named by the game's seed and step, so a resumed game goes on the same way.
+`make_agent` plays a hand-tuned model if a file is missing, so `league.agent_spec` refuses that
+first. These agents are much slower than a network's batch at low game counts (about 3 ms a
+decision for `benchmark`), so they stay at low weight.
 
 **Checkpoints.** `latest.pt`, `u0.pt`, every `keep_every` updates a copy, and each snapshot once
 in `snapshots/`, which a checkpoint needs beside it: keep the run's folder together. Network,

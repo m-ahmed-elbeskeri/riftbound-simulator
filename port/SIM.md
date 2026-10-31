@@ -243,6 +243,7 @@ env.info(g)               # seed, episode, steps, turn, both decks as JSON
 finished = env.step({g: move_index, ...})   # or a list with one index per awaiting game
 finished = env.step_random()                # every game takes the random agent's move
 env.restore([(g, episode, moves), ...])     # deal that episode again and replay its moves: a resumed trainer's games
+picks = env.agent_picks(spec, games)        # a make_agent spec's move per game, on the threads, to send to step
 ```
 
 `step` releases the interpreter and works on `threads` scoped threads, each on a
