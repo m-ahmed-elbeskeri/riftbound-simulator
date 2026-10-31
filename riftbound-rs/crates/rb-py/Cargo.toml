@@ -1,0 +1,21 @@
+[package]
+name = "rb-py"
+version = "0.1.0"
+description = "Python bindings for Phase B (plan/PLAN.md B2): a vectorised environment holding many games, stepped on CPU threads"
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "rb_py"
+crate-type = ["cdylib"]
+# An extension module links against the interpreter that loads it: nothing to run here.
+test = false
+doctest = false
+
+[dependencies]
+rb-sim = { path = "../rb-sim" }
+rb-core = { path = "../rb-core" }
+rb-data = { path = "../rb-data" }
+rb-engine = { path = "../rb-engine" }
+serde_json.workspace = true
+pyo3 = { version = "0.30", features = ["extension-module"] }

@@ -1,0 +1,17 @@
+[package]
+name = "rb-sim"
+version = "0.1.0"
+description = "The simulator layer in Rust (plan/PLAN.md A8): decks, the deal, the move list, the random agent and the game loop, ported from sim/ and checked against its traces"
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rb-data = { path = "../rb-data" }
+rb-core = { path = "../rb-core" }
+rb-engine = { path = "../rb-engine" }
+serde.workspace = true
+serde_json.workspace = true
+indexmap.workspace = true
+
+[dev-dependencies]
+rb-diff = { path = "../rb-diff" }

@@ -1,0 +1,37 @@
+//! The simulator layer in Rust (plan/PLAN.md A8): what `sim/` does around the
+//! engine, so whole games can be dealt and played without TypeScript.
+//! `port/SIM.md` says what exists and how it is checked.
+//!
+//! The TypeScript is the oracle here as in `rb-engine` (`port/BRIEF.md`): same
+//! draws from the same generators in the same order, same move list in the same
+//! order, because a seeded agent indexes into it.
+
+pub mod agents;
+pub mod deck;
+pub mod game;
+mod labels;
+pub mod moves;
+pub mod pool;
+pub mod setup;
+
+pub use agents::{Agent, RandomAgent};
+pub use deck::{instantiate, random_deck, sideboard_errors, sideboarded, validate_spec, DeckSpec};
+pub use game::{decision_at, Decision, EndReason, Game, GameEnd, AGENT_SALT, MAX_STEPS};
+pub use labels::copy_number;
+pub use moves::{base_id, legal_moves, legal_moves_with_next, who_acts, Move, MoveKind, Outcome};
+pub use pool::Pool;
+pub use setup::{deal, duel_setup};
+
+/// Run `f` on a thread with a big stack: the engine recurses as the TypeScript
+/// does. 256 MB is reserved, not committed.
+pub fn on_big_stack<T: Send>(f: impl FnOnce() -> T + Send) -> T {
+    std::thread::scope(|scope| {
+        let worker = std::thread::Builder::new().stack_size(BIG_STACK).spawn_scoped(scope, f).expect("the worker thread starts");
+        match worker.join() {
+            Ok(value) => value,
+            Err(panic) => std::panic::resume_unwind(panic),
+        }
+    })
+}
+
+pub const BIG_STACK: usize = 256 * 1024 * 1024;

@@ -1,0 +1,421 @@
+//! `rb_py`: the Rust simulator from Python (plan/PLAN.md B2). [`VecEnv`] holds N
+//! games at once. Each is either waiting on a decision or, once finished,
+//! dealt again with fresh decks and a fresh seed, so every game always waits.
+//! Python reads the decisions, answers them, and `step` applies the answers on
+//! CPU threads with the interpreter released.
+//!
+//! Observations as numpy arrays come with the network design (plan B3). For now
+//! a state is its JSON text and a move a small dict: `port/SIM.md` has what that
+//! costs. Build and smoke test: `port/SIM.md`.
+
+use std::collections::HashSet;
+use std::sync::Mutex;
+
+use pyo3::exceptions::{PyIndexError, PyValueError};
+use pyo3::prelude::*;
+use pyo3::types::{PyDict, PyList};
+use rb_core::{mix, Rng};
+use rb_engine::state::player_key;
+use rb_sim::game::{panic_text, EndReason};
+use rb_sim::{on_big_stack, random_deck, validate_spec, Agent, DeckSpec, Game, Pool, RandomAgent, BIG_STACK, MAX_STEPS};
+
+/// Salt for the deck pairing of a dealt game, apart from every salt `sim/` uses.
+const DECK_SALT: i64 = 0xd3c;
+/// Salt for a game's seed from the environment's seed, its slot and its episode.
+const GAME_SALT: i64 = 0x9a3e;
+
+/// Where a game's decks come from.
+#[derive(Clone)]
+enum DeckSource {
+    /// A random legal deck per seat, `rng(mix(seed, seat, 7))`, as the referee's `random`.
+    Random,
+    /// Two drawn from this list, by the game's seed.
+    Fixed(Vec<DeckSpec>),
+}
+
+impl DeckSource {
+    fn deal(&self, seed: i64) -> [DeckSpec; 2] {
+        let pool = Pool::standard();
+        match self {
+            DeckSource::Random => [0i64, 1].map(|seat| random_deck(pool, &mut Rng::new(i64::from(mix(seed, &[seat, 7]))), None)),
+            DeckSource::Fixed(list) => {
+                let mut r = Rng::new(i64::from(mix(seed, &[DECK_SALT])));
+                [list[r.below(list.len())].clone(), list[r.below(list.len())].clone()]
+            }
+        }
+    }
+}
+
+/// One slot of the environment: the game in it, and what started it.
+struct Slot {
+    game: Game,
+    seed: i64,
+    episode: i64,
+    decks: [DeckSpec; 2],
+    /// The random agent's stream for this episode (`step_random`).
+    rng: Rng,
+}
+
+/// A finished game, until `step` hands it to Python.
+struct Finished {
+    slot: usize,
+    seed: i64,
+    episode: i64,
+    legends: [String; 2],
+    winner: Option<&'static str>,
+    reason: &'static str,
+    error: Option<String>,
+    steps: usize,
+    turn: i64,
+    points: Vec<i64>,
+}
+
+fn deal_slot(slot_index: usize, episode: i64, base_seed: i64, source: &DeckSource, max_steps: usize) -> Result<Slot, String> {
+    let seed = i64::from(mix(base_seed, &[GAME_SALT, slot_index as i64, episode]));
+    let decks = source.deal(seed);
+    let state = rb_sim::deal(Pool::standard(), &decks[0], &decks[1], seed, [None, None])?;
+    let game = Game::new(state, max_steps);
+    Ok(Slot { game, seed, episode, decks, rng: Game::agent_rng(seed) })
+}
+
+fn run_on_threads<T: Send>(threads: usize, items: Vec<T>, work: impl Fn(T) + Sync) {
+    let threads = threads.min(items.len()).max(1);
+    let queue = Mutex::new(items.into_iter());
+    std::thread::scope(|scope| {
+        for _ in 0..threads {
+            std::thread::Builder::new()
+                .stack_size(BIG_STACK)
+                .spawn_scoped(scope, || loop {
+                    let next = queue.lock().expect("a worker never panics holding the queue").next();
+                    match next {
+                        Some(item) => work(item),
+                        None => break,
+                    }
+                })
+                .expect("a worker thread starts");
+        }
+    });
+}
+
+/// N games stepped together.
+///
+/// `decks`: `"random"` for a random legal deck per seat, or a list where each
+/// item is a proper deck alias (`yi`, `vex`, `kennen`, `irelia`) or a deck's
+/// JSON text. `threads`: worker threads for `step`.
+#[pyclass]
+struct VecEnv {
+    slots: Vec<Slot>,
+    source: DeckSource,
+    base_seed: i64,
+    threads: usize,
+    max_steps: usize,
+    finished_total: usize,
+}
+
+fn resolve_deck(text: &str) -> PyResult<DeckSpec> {
+    let pool = Pool::standard();
+    if let Some(spec) = pool.proper_deck(text) {
+        return Ok(spec.clone());
+    }
+    if text.trim_start().starts_with('{') {
+        return DeckSpec::from_json(text).map_err(PyValueError::new_err);
+    }
+    Err(PyValueError::new_err(format!("can't resolve deck '{text}': use yi, vex, kennen, irelia or a deck's JSON text")))
+}
+
+impl VecEnv {
+    fn slot(&self, game: usize) -> PyResult<&Slot> {
+        self.slots.get(game).ok_or_else(|| PyIndexError::new_err(format!("no game {game}: there are {}", self.slots.len())))
+    }
+
+    /// Apply each answer on the worker threads, redeal what finished, and report it.
+    fn apply_on_threads<'py>(&mut self, py: Python<'py>, answers: Vec<(&mut Slot, usize, Option<usize>)>) -> PyResult<Bound<'py, PyList>>
+    where
+        Self: Sized,
+    {
+        let done: Mutex<Vec<(usize, Finished)>> = Mutex::new(Vec::new());
+        let base_seed = self.base_seed;
+        let max_steps = self.max_steps;
+        let source = self.source.clone();
+        let threads = self.threads;
+        let failed: Mutex<Option<String>> = Mutex::new(None);
+        py.detach(|| {
+            run_on_threads(threads, answers, |(slot, slot_index, pick)| {
+                let pick = match pick {
+                    Some(p) => p,
+                    None => {
+                        let Some(decision) = slot.game.decision.as_ref() else { return };
+                        RandomAgent.choose(&slot.game.state, decision.actor, &decision.moves, &mut slot.rng)
+                    }
+                };
+                slot.game.apply(pick);
+                let Some(end) = slot.game.end.clone() else { return };
+                let result = Finished {
+                    slot: slot_index,
+                    seed: slot.seed,
+                    episode: slot.episode,
+                    legends: [slot.decks[0].legend.clone(), slot.decks[1].legend.clone()],
+                    winner: slot.game.state.winner.as_ref().map(|p| player_key(p)),
+                    reason: end.reason.as_str(),
+                    error: end.error,
+                    steps: slot.game.steps,
+                    turn: slot.game.state.turn.number,
+                    points: slot.game.points(),
+                };
+                done.lock().expect("a worker never panics holding the list").push((slot_index, result));
+                // Finished games restart with fresh decks and seeds (plan B2).
+                match deal_slot(slot_index, slot.episode + 1, base_seed, &source, max_steps) {
+                    Ok(next) => *slot = next,
+                    Err(message) => {
+                        *failed.lock().expect("a worker never panics holding the error") = Some(message);
+                    }
+                }
+            });
+        });
+        if let Some(message) = failed.into_inner().expect("no worker panicked") {
+            return Err(PyValueError::new_err(message));
+        }
+        let mut finished = done.into_inner().expect("no worker panicked");
+        finished.sort_by_key(|row| row.0);
+        self.finished_total += finished.len();
+        let out = PyList::empty(py);
+        for (_, row) in finished {
+            let d = PyDict::new(py);
+            d.set_item("game", row.slot)?;
+            d.set_item("seed", row.seed)?;
+            d.set_item("episode", row.episode)?;
+            d.set_item("legends", row.legends.to_vec())?;
+            d.set_item("winner", row.winner)?;
+            d.set_item("reason", row.reason)?;
+            d.set_item("error", row.error)?;
+            d.set_item("steps", row.steps)?;
+            d.set_item("turn", row.turn)?;
+            d.set_item("points", row.points)?;
+            out.append(d)?;
+        }
+        Ok(out)
+    }
+}
+
+#[pymethods]
+impl VecEnv {
+    #[new]
+    #[pyo3(signature = (n_games, seed=1, decks=None, threads=4, max_steps=MAX_STEPS))]
+    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, threads: usize, max_steps: usize) -> PyResult<Self> {
+        let source = match decks {
+            None => DeckSource::Fixed(Pool::standard().proper_decks().values().cloned().collect()),
+            Some(value) => {
+                if let Ok(text) = value.extract::<String>() {
+                    if text == "random" {
+                        DeckSource::Random
+                    } else {
+                        DeckSource::Fixed(vec![resolve_deck(&text)?])
+                    }
+                } else {
+                    let items: Vec<String> = value.extract()?;
+                    if items.is_empty() {
+                        return Err(PyValueError::new_err("decks is an empty list"));
+                    }
+                    DeckSource::Fixed(items.iter().map(|t| resolve_deck(t)).collect::<PyResult<_>>()?)
+                }
+            }
+        };
+        let threads = threads.max(1);
+        let dealt: Mutex<Vec<(usize, Result<Slot, String>)>> = Mutex::new(Vec::with_capacity(n_games));
+        py.detach(|| {
+            run_on_threads(threads, (0..n_games).collect(), |i| {
+                let slot = deal_slot(i, 0, seed, &source, max_steps);
+                dealt.lock().expect("a worker never panics holding the list").push((i, slot));
+            });
+        });
+        let mut dealt = dealt.into_inner().expect("no worker panicked");
+        dealt.sort_by_key(|row| row.0);
+        let slots = dealt.into_iter().map(|(_, slot)| slot.map_err(PyValueError::new_err)).collect::<PyResult<Vec<_>>>()?;
+        Ok(VecEnv { slots, source, base_seed: seed, threads, max_steps, finished_total: 0 })
+    }
+
+    fn __len__(&self) -> usize {
+        self.slots.len()
+    }
+
+    /// Games finished so far.
+    #[getter]
+    fn finished_total(&self) -> usize {
+        self.finished_total
+    }
+
+    /// The games waiting on a decision, by index: normally all of them. A game
+    /// whose redeal could not start is reported by the `step` that finished it.
+    fn awaiting(&self) -> Vec<usize> {
+        self.slots.iter().enumerate().filter(|(_, s)| s.game.decision.is_some()).map(|(i, _)| i).collect()
+    }
+
+    /// Who decides in this game: `"p1"` or `"p2"`, or None if nobody does.
+    fn actor(&self, game: usize) -> PyResult<Option<&'static str>> {
+        Ok(self.slot(game)?.game.decision.as_ref().map(|d| player_key(&d.actor)))
+    }
+
+    /// Each game's number of legal moves, 0 where nothing waits. Costs nothing.
+    fn move_counts(&self) -> Vec<usize> {
+        self.slots.iter().map(|s| s.game.decision.as_ref().map_or(0, |d| d.moves.len())).collect()
+    }
+
+    /// The move list of this game, in `legalMoves` order: dicts with `kind`,
+    /// `card` (base id or None), `actions` (JSON text of the engine actions),
+    /// and with `labels=True` the `label`, which is built on request.
+    #[pyo3(signature = (game, labels=true))]
+    fn moves<'py>(&self, py: Python<'py>, game: usize, labels: bool) -> PyResult<Bound<'py, PyList>> {
+        let slot = self.slot(game)?;
+        let out = PyList::empty(py);
+        let Some(decision) = slot.game.decision.as_ref() else { return Ok(out) };
+        for m in &decision.moves {
+            let d = PyDict::new(py);
+            d.set_item("kind", m.kind.as_str())?;
+            d.set_item("card", m.card.as_deref())?;
+            d.set_item("actions", serde_json::to_string(&m.actions).expect("actions serialize"))?;
+            if labels {
+                d.set_item("label", m.label(&slot.game.state))?;
+            }
+            out.append(d)?;
+        }
+        Ok(out)
+    }
+
+    /// The whole game state as JSON text: every card's rules included, so this
+    /// costs about 0.3 ms and 62 KB a call (`port/SIM.md`). For looking at, until plan B3's arrays.
+    fn state_json(&self, game: usize) -> PyResult<String> {
+        Ok(serde_json::to_string(&self.slot(game)?.game.state).expect("a state serializes"))
+    }
+
+    /// A game's seed and its decks as JSON text.
+    fn info<'py>(&self, py: Python<'py>, game: usize) -> PyResult<Bound<'py, PyDict>> {
+        let slot = self.slot(game)?;
+        let d = PyDict::new(py);
+        d.set_item("seed", slot.seed)?;
+        d.set_item("episode", slot.episode)?;
+        d.set_item("steps", slot.game.steps)?;
+        d.set_item("turn", slot.game.state.turn.number)?;
+        d.set_item("decks", slot.decks.iter().map(|x| serde_json::to_string(x).expect("a deck serializes")).collect::<Vec<_>>())?;
+        Ok(d)
+    }
+
+    /// Answer decisions and step those games on the worker threads. `picks`
+    /// maps a game index to the index of its chosen move, `{game: move}` or a
+    /// list with one move index per game of `awaiting()`. Games not named wait.
+    /// Returns the games that finished, as dicts, each already dealt again.
+    fn step<'py>(&mut self, py: Python<'py>, picks: Bound<'py, PyAny>) -> PyResult<Bound<'py, PyList>> {
+        let pairs: Vec<(usize, usize)> = if let Ok(map) = picks.cast::<PyDict>() {
+            map.iter().map(|(k, v)| Ok((k.extract()?, v.extract()?))).collect::<PyResult<_>>()?
+        } else {
+            let list: Vec<usize> = picks.extract()?;
+            let waiting = self.awaiting();
+            if list.len() != waiting.len() {
+                return Err(PyValueError::new_err(format!("{} picks for {} games awaiting", list.len(), waiting.len())));
+            }
+            waiting.into_iter().zip(list).collect()
+        };
+        let mut seen = HashSet::new();
+        for (game, pick) in &pairs {
+            if !seen.insert(*game) {
+                return Err(PyValueError::new_err(format!("game {game} answered twice")));
+            }
+            let count = self.slot(*game)?.game.decision.as_ref().map_or(0, |d| d.moves.len());
+            if *pick >= count {
+                return Err(PyIndexError::new_err(format!("game {game} has {count} moves, no move {pick}")));
+            }
+        }
+        let wanted: std::collections::HashMap<usize, usize> = pairs.into_iter().collect();
+        let mut slots = std::mem::take(&mut self.slots);
+        let answers: Vec<(&mut Slot, usize, Option<usize>)> = slots.iter_mut().enumerate().filter_map(|(i, s)| wanted.get(&i).map(|p| (s, i, Some(*p)))).collect();
+        let result = self.apply_on_threads(py, answers);
+        self.slots = slots;
+        result
+    }
+
+    /// Every waiting game takes the random agent's move, drawn from that game's
+    /// own stream, as `sim/agents` does: a baseline, and a way to run the
+    /// environment with no network. Returns the games that finished.
+    fn step_random<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyList>> {
+        let mut slots = std::mem::take(&mut self.slots);
+        let answers: Vec<(&mut Slot, usize, Option<usize>)> = slots.iter_mut().enumerate().map(|(i, s)| (s, i, None)).collect();
+        let result = self.apply_on_threads(py, answers);
+        self.slots = slots;
+        result
+    }
+}
+
+/// A proper deck's JSON text by alias, or the aliases with no argument.
+#[pyfunction]
+#[pyo3(signature = (alias=None))]
+fn proper_deck(alias: Option<&str>) -> PyResult<Vec<String>> {
+    let pool = Pool::standard();
+    match alias {
+        None => Ok(pool.proper_decks().keys().cloned().collect()),
+        Some(alias) => {
+            let spec = pool.proper_deck(alias).ok_or_else(|| PyValueError::new_err(format!("no proper deck '{alias}'")))?;
+            Ok(vec![serde_json::to_string(spec).expect("a deck serializes")])
+        }
+    }
+}
+
+/// `mix(seed, ...salts)` from `sim/rng.ts`.
+#[pyfunction(name = "mix")]
+fn mix_seed(seed: i64, salts: Vec<i64>) -> u32 {
+    mix(seed, &salts)
+}
+
+/// `randomDeck(rng(seed), legend)` as JSON text.
+#[pyfunction]
+#[pyo3(signature = (seed, legend=None))]
+fn random_deck_json(seed: i64, legend: Option<&str>) -> String {
+    serde_json::to_string(&random_deck(Pool::standard(), &mut Rng::new(seed), legend)).expect("a deck serializes")
+}
+
+/// What is wrong with a deck's JSON text (`validateSpec`): an empty list if nothing is.
+#[pyfunction]
+fn validate_deck_json(text: &str) -> PyResult<Vec<String>> {
+    let spec = DeckSpec::from_json(text).map_err(PyValueError::new_err)?;
+    Ok(validate_spec(Pool::standard(), &spec))
+}
+
+/// One whole seeded game, random against random, as the simulator plays it:
+/// the same seed and decks give the same game as TypeScript's `runGame`.
+#[pyfunction]
+fn play_random<'py>(py: Python<'py>, seed: i64, deck_a: &str, deck_b: &str) -> PyResult<Bound<'py, PyDict>> {
+    let a = DeckSpec::from_json(deck_a).map_err(PyValueError::new_err)?;
+    let b = DeckSpec::from_json(deck_b).map_err(PyValueError::new_err)?;
+    let finished = py.detach(|| {
+        on_big_stack(|| {
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let mut game = Game::deal(Pool::standard(), &a, &b, seed, [None, None])?;
+                let mut r = Game::agent_rng(seed);
+                let (mut one, mut two) = (RandomAgent, RandomAgent);
+                game.play(&mut [&mut one, &mut two], &mut r);
+                Ok::<Game, String>(game)
+            }))
+            .map_err(|payload| panic_text(&*payload))
+            .and_then(|game| game)
+        })
+    });
+    let game = finished.map_err(PyValueError::new_err)?;
+    let d = PyDict::new(py);
+    let end = game.end.as_ref();
+    d.set_item("winner", game.state.winner.as_ref().map(|p| player_key(p)))?;
+    d.set_item("reason", end.map_or(EndReason::Error.as_str(), |e| e.reason.as_str()))?;
+    d.set_item("error", end.and_then(|e| e.error.clone()))?;
+    d.set_item("steps", game.steps)?;
+    d.set_item("turn", game.state.turn.number)?;
+    d.set_item("points", game.points())?;
+    Ok(d)
+}
+
+#[pymodule]
+fn rb_py(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_class::<VecEnv>()?;
+    m.add_function(wrap_pyfunction!(proper_deck, m)?)?;
+    m.add_function(wrap_pyfunction!(mix_seed, m)?)?;
+    m.add_function(wrap_pyfunction!(random_deck_json, m)?)?;
+    m.add_function(wrap_pyfunction!(validate_deck_json, m)?)?;
+    m.add_function(wrap_pyfunction!(play_random, m)?)?;
+    Ok(())
+}

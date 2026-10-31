@@ -56,6 +56,28 @@ then `rb-diff traces --dir runs/fuzz/t0 --jobs 8`.
 
 
 
+### A8. Switch-over (foundation, 2026-10-31)
+
+**Built** (branch only, not merged): `rb-sim`, the simulator layer in Rust (decks
+and legality, the deal, `legalMoves`, the random agent, the game loop,
+`rb-sim-bench`), and `rb-py`, a vectorised environment for Phase B on PyO3 0.30.
+Details and commands: `port/SIM.md`. **Not built:** `rb-node` and `--engine rust`,
+`mutate` and `crossover`, greedy and the search agents, observations as arrays.
+
+| Check against the TypeScript | Result |
+|---|---|
+| `randomDeck` text, `validateSpec`, `sideboarded` | 98 random decks, 126 verdicts, 48 sideboardings agree |
+| `duelSetup` vectors | 12 agree |
+| The 30 recorded games, reproduced from seed and decks | 30 start hashes, 4,793 legal-move lists, 4,763 decisions, 2,343 agent picks, 7,189 state hashes agree |
+| Fresh random-agent games on random legal decks, all 58 Legends | 464 agree (66,577 decisions), every decision, end hash and winner |
+
+**Speed:** 0.78 to 1.00 games/s against TypeScript's 1.32 in the same conditions
+(its 1.45 was measured on 2026-10-29), so the Rust move list is **slower** than the
+TypeScript's today. It has to apply accepted actions in full, because the engine's
+legality probe is not public, and rune uses are slow. Fixing that is engine work:
+`port/SIM.md` says what is needed. `rb-py` ran 32 games from Python, not yet the
+plan's 4,096. No suspected TypeScript bugs came out of this.
+
 ### A7. Speed (started 2026-10-30)
 
 Same 30 recorded games, one core, nothing hashed (`rb-bench`,

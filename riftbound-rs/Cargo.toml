@@ -2,7 +2,10 @@
 # TypeScript engine in engine/ is the oracle; port/README.md explains how
 # this is checked against it.
 [workspace]
-members = ["crates/rb-data", "crates/rb-core", "crates/rb-engine", "crates/rb-diff", "crates/rb-bench"]
+members = ["crates/rb-data", "crates/rb-core", "crates/rb-engine", "crates/rb-diff", "crates/rb-bench", "crates/rb-sim", "crates/rb-py"]
+# rb-py links against a Python install, so a bare `cargo build` or `cargo test`
+# leaves it out; build it with `-p rb-py` (port/SIM.md).
+default-members = ["crates/rb-data", "crates/rb-core", "crates/rb-engine", "crates/rb-diff", "crates/rb-bench", "crates/rb-sim"]
 resolver = "2"
 
 [workspace.package]
