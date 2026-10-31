@@ -615,6 +615,40 @@ class Training(unittest.TestCase):
             self.assertTrue((trainer.assign[trainer.rollout.fields["game"][: trainer.rollout.size], trainer.rollout.fields["seat"][: trainer.rollout.size]] == LIVE).all())
             trainer.log.close()
 
+    def test_forced_moves_are_rows_only_if_asked_for(self):
+        for skip in (True, False):
+            with tempfile.TemporaryDirectory() as folder:
+                trainer = trainer_at(folder, tiny_config(ppo=dict(skip_forced=skip)))
+                trainer.start()
+                trainer.collect()
+                legal = trainer.rollout.fields["legal"][: trainer.rollout.size]
+                self.assertEqual(bool((legal == 1).any()), not skip)
+                trainer.log.close()
+
+    def test_a_moment_of_low_memory_is_no_reason_to_stop(self):
+        with tempfile.TemporaryDirectory() as folder:
+            trainer = trainer_at(folder, tiny_config(run=dict(ram_stop_mb=100, ram_stop_seconds=30)))
+            free = SimpleNamespace(available=0)
+            with mock.patch("rift.train.psutil.virtual_memory", lambda: free), mock.patch("rift.train.time.perf_counter") as clock:
+                clock.return_value = 1000.0
+                trainer.check_memory()
+                clock.return_value = 1020.0
+                trainer.check_memory()
+                self.assertIsNone(trainer.stop_reason)
+                free.available = 10**9
+                clock.return_value = 1040.0
+                trainer.check_memory()
+                free.available = 0
+                clock.return_value = 1050.0
+                trainer.check_memory()
+                clock.return_value = 1079.0
+                trainer.check_memory()
+                self.assertIsNone(trainer.stop_reason, "it came back in between")
+                clock.return_value = 1081.0
+                trainer.check_memory()
+                self.assertIn("free RAM", trainer.stop_reason)
+            trainer.log.close()
+
     def test_how_games_end(self):
         with tempfile.TemporaryDirectory() as folder:
             trainer = trainer_at(folder)

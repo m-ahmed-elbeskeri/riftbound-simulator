@@ -1,0 +1,93 @@
+# rift: the play network and its trainer
+
+Plan B3 and B5 (`plan/PLAN.md`). `port/OBS.md` is the observation; `plan/STATUS.md`, section
+B5, has what has been measured. Everything runs from `python/`, with Python's torch, numpy,
+pyyaml, psutil and tensorboard, and a built `rb_py`:
+
+```
+cargo build -p rb-py --config 'profile.ppo-fast.inherits="fast"' --profile ppo-fast    # in riftbound-rs/, port/PORT-LOG.md
+export RB_PY_DLL=<target dir>/ppo-fast/rb_py.dll
+```
+
+## Commands
+
+```
+python -m rift.train --config rift/configs/local.yaml --run mine     # runs/ppo/mine/
+python -m rift.train --config rift/configs/local.yaml --run mine --resume
+python -m rift.curve ../runs/ppo/mine/log.jsonl                      # the curve, as a table
+python -m rift.evaluate --a ../runs/ppo/mine/latest.pt --b random    # or --b <another checkpoint>
+python -m unittest rift.test_ppo                                     # the machinery, about a minute
+python -m rift.check                                                 # the network
+tensorboard --logdir ../runs/ppo
+```
+
+`--updates` and `--max-minutes` override the config's. A run stops by itself at either, on
+Ctrl-C, or when free RAM stays under `run.ram_stop_mb`, and checkpoints first.
+
+| Config | For |
+|---|---|
+| `configs/overfit.yaml` | Yi against Vex: is it learning at all? About 10 minutes |
+| `configs/local.yaml` | This PC, on `pool` |
+| `configs/cloud.yaml` | A rented GPU at the plan's size. **Never run**; it says what to check |
+
+Every setting is in `config.py`, with the plan's table as the defaults. A key it does not
+know is refused.
+
+## How it works
+
+**A step.** `env.observe()`, then each game's deciding seat goes to whoever controls it:
+the live network (kept), or an opponent (not kept). Each is one batched call. A move with
+one legal option needs nobody (`ppo.skip_forced`).
+
+**Rollouts.** `rollout.py` keeps rows in use, about 2.8 KB a decision on `pool`. A seat's
+last decision in a window is held over, because nobody has seen its successor yet: it
+bootstraps the one before it now, and is trained on next window. GAE runs over a seat's
+own decisions. Game end gives +1 or 0, and no reward otherwise. A game with no winner
+gives both seats 0 (`ppo.no_winner: loss`), because at 0.5 a stall would pay whoever is
+behind. An engine error drops the game's rows in that window, and it is logged and counted.
+
+**The update.** `ppo.py`: random minibatches, each sorted into chunks of about the same size
+so one long game does not pad the rest, gradients added over chunks. Auxiliary heads: the
+opponent's next verb and card, hidden cards, the opponent's list, and the effect encoder's
+side task. Match value and battlefield wait for B8.
+
+**Name dropout is drawn once per window** and holds for playing and for that window's
+update. Otherwise the update would score moves with a different network from the one that
+played them, and the policy ratio would be noise.
+
+**The league.** `league.py`: `live_share` self-play, `snapshot_share` against snapshots by
+PFSP, `fixed_share` against fixed opponents. New games draw from `active_snapshots` at a
+time, changing every `rotate_every` updates, because every network asked per step costs a
+forward pass of its own.
+
+**Adding an opponent.** Anything with `act(ctx, games)` returning a move per game is an
+opponent. `RustAgent` is the one for `rb-sim` agents and expects a binding `rb_py` does not
+have yet, `env.agent_picks(spec, games)`. Add that, name the agent in `league.fixed` or
+`eval.opponents`, and nothing else changes.
+
+**Checkpoints.** `latest.pt`, `u0.pt`, every `keep_every` updates a copy, and each snapshot once
+in `snapshots/`, which a checkpoint needs beside it: keep the run's folder together. Network,
+optimizer, scaler, league, RNG streams, update count, rows held over, and each game in
+progress as its seed and moves, which `env.restore` replays. On CPU in deterministic mode a
+resumed run is bit-for-bit the run that did not stop (`test_ppo`). On a GPU it is the same
+games and the same state, but floating point is not promised to repeat. Loading refuses a
+checkpoint from another observation, card table or effect vocabulary, and a different `seed`,
+`env` or `net`. Adding a card to a run in progress needs remapping by name, as
+`python/entity_net.py`'s `widen_embedding` does, which is not built.
+
+## Reading the log
+
+`log.jsonl` has a line per update, `eval` pass, `engine_error`, `resume` and `end`. TensorBoard
+has the same numbers. After a crash, updates between the last checkpoint and the crash appear
+twice; the later line is the one that counts.
+
+- **`ratio` is not logged, it is tested.** `approx_kl` over about 0.02 or `clip_fraction` over
+  about 0.2 mean the updates are too big.
+- **`value_accuracy`:** over decisions in games that ended this window, how often the value head
+  called the winner. Early moves are hard to call, so 1.0 is not the goal.
+- **`explained_variance`** of the value head on the returns.
+- **`entropy_choices`:** nats per real choice.
+- **`league_<name>_win_rate`:** the live network against that opponent, fading old results,
+  with a prior of 1 win in 2 games. It is what PFSP reads.
+- **`eval`** is the number to trust: fixed deals, both seats, argmax and sampled, against random
+  with a paired confidence interval, on `exam` and `proper`.

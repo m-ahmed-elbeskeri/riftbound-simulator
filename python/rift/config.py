@@ -102,9 +102,10 @@ DEFAULTS = {
         "checkpoint_minutes": 10,
         # Every this many updates, keep a copy of the checkpoint; 0 never. u0 is always kept.
         "keep_every": 100,
-        # Below this much free RAM, checkpoint and stop: a clean stop to resume beats
-        # Windows killing the process. 0 never.
+        # Below this much free RAM for this long, checkpoint and stop: a clean stop to
+        # resume beats Windows killing the process. 0 never.
         "ram_stop_mb": 150,
+        "ram_stop_seconds": 60,
         "log_every": 1,
     },
 }

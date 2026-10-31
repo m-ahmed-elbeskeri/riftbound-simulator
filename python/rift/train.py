@@ -100,6 +100,7 @@ class Trainer:
         self.window_stats = self._fresh_stats()
         self.log = Log(run_dir, tensorboard)
         self.stop_reason = None
+        self.low_memory_since = None
         self.draw_score = draw_value(cfg.ppo.no_winner)
 
     def new_network(self):
@@ -190,8 +191,20 @@ class Trainer:
             for game in finished:
                 self.finish_game(game)
             timers["finish"] += clock() - t5
-            if self.cfg.run.ram_stop_mb and psutil.virtual_memory().available < self.cfg.run.ram_stop_mb * MB:
-                self.stop_reason = self.stop_reason or f"free RAM under {self.cfg.run.ram_stop_mb} MB"
+            self.check_memory()
+
+    def check_memory(self):
+        """Stop cleanly if free RAM stays too low. Another agent's linker can take it for
+        a moment on this PC, and that alone is no reason to stop."""
+        run = self.cfg.run
+        if not run.ram_stop_mb:
+            return
+        if psutil.virtual_memory().available >= run.ram_stop_mb * MB:
+            self.low_memory_since = None
+        elif self.low_memory_since is None:
+            self.low_memory_since = time.perf_counter()
+        elif time.perf_counter() - self.low_memory_since > run.ram_stop_seconds:
+            self.stop_reason = self.stop_reason or f"free RAM under {run.ram_stop_mb} MB for {run.ram_stop_seconds} seconds"
 
     def finish_game(self, game):
         g = game["game"]
