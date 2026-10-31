@@ -16,6 +16,7 @@ import { sorakaWanderer } from "../src/decks/order-sfd.js";
 import { bulletTime, twistedFateGambler } from "../src/decks/chaos-ogn.js";
 import { dealDamage } from "../src/builders.js";
 import { kiBarrier } from "../src/decks/order-ven.js";
+import { viktorLeader } from "../src/decks/order-ogn.js";
 import { firestorm } from "../src/decks/fury-ogn.js";
 import { dancingGrenade, lotusTrap } from "../src/decks/fury-unl.js";
 import { counterStrike } from "../src/decks/calm-sfd.js";
@@ -511,5 +512,52 @@ describe("two damage shields that came to share an id (R438.3)", () => {
     state = on(state, "big", ["seven1", "seven2"]);
     expect(state.permanents.theirs?.damage).toBe(0);
     expect(state.damageReplacements).toEqual([]);
+  });
+});
+
+describe("a dead unit's triggers watch its own death, not its batch (R383.2.c.2, R383.2.c.3)", () => {
+  // R383.2.c.2's own example: Viktor, Leader and another unit dying in one cleanup.
+  const board = (might: number) =>
+    makeState({
+      p1: { hand: ["storm"], runePool: RICH, mainDeck: ["d1"] },
+      p2: { mainDeck: ["d2"] },
+      cards: [as(firestorm, "storm"), { ...viktorLeader, id: "viktor", might }, unit("ally", { might: 3 }), unit("d1"), unit("d2")],
+      permanents: [
+        { cardId: "viktor", controller: "p2", location: NORTH },
+        { cardId: "ally", controller: "p2", location: NORTH },
+      ],
+      battlefields: [["bf-north", "p2"]],
+    });
+  const recruits = (state: GameState) => Object.values(state.permanents).filter((p) => state.cards[p.cardId]?.name === "Recruit");
+
+  it("Viktor dying with the other unit plays no Recruit", () => {
+    const { state: done, events } = settle(play(board(3), "storm", "p1", { targets: ["bf-north"] }));
+    expect(done.permanents.viktor).toBeUndefined();
+    expect(done.permanents.ally).toBeUndefined();
+    expect(recruits(done)).toEqual([]);
+    expect(events.some((e) => e.type === "abilityTriggered" && e.cardId === "viktor")).toBe(false);
+  });
+
+  it("Viktor surviving the other unit does", () => {
+    const done = settle(play(board(9), "storm", "p1", { targets: ["bf-north"] })).state;
+    expect(done.permanents.viktor).toBeDefined();
+    expect(recruits(done)).toHaveLength(1);
+  });
+
+  it("a trigger on some other event in the same scan does not fire from the dead unit", () => {
+    // "When you play a spell" on the unit that the spell's own resolution kills.
+    const watcher = unit("watcher", {
+      might: 1,
+      abilities: [{ kind: "triggered", trigger: { on: "spellPlayed", subject: "friendly" }, effect: { op: "draw", count: 1 } }],
+    });
+    const state = makeState({
+      p1: { hand: ["ping"], runePool: RICH, mainDeck: ["d1", "d2"] },
+      cards: [spellDoing("ping", { op: "kill", targetIndex: 0 }), watcher, unit("d1"), unit("d2")],
+      permanents: [{ cardId: "watcher" }],
+    });
+    const { state: done, events } = settle(play(state, "ping", "p1", { targets: ["watcher"] }));
+    // It saw the spell played, while on the board, and only that once.
+    expect(events.filter((e) => e.type === "abilityTriggered" && e.cardId === "watcher")).toHaveLength(1);
+    expect(done.permanents.watcher).toBeUndefined();
   });
 });

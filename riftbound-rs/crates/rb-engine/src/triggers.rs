@@ -675,6 +675,7 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
         abilities: None,
         unheld: None,
         only: None,
+        killed: None,
         uses: None,
     };
     let mut sources: Vec<TriggerSource> =
@@ -713,6 +714,7 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
                 might: Some(*might),
                 alone: *alone,
                 abilities: Some(abilities.clone()),
+                killed: Some(True),
                 ..source(card_id, *player_id)
             });
         }
@@ -933,7 +935,7 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
     // on the object); Rust has no memo, so one map is updated in place.
     let mut counts: IndexMap<String, i64> = (*state.triggered_this_turn).clone();
 
-    for TriggerSource { source_id, controller, location, might, alone, abilities, unheld, only, uses } in trigger_sources(state, events) {
+    for TriggerSource { source_id, controller, location, might, alone, abilities, unheld, only, killed, uses } in trigger_sources(state, events) {
         let source_id = source_id.as_str();
         // A killed source uses the rules text noted before it left the board;
         // anything still there is read live through the layers.
@@ -1123,7 +1125,13 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
             } else {
                 events
             };
-            let matching: Vec<&GameEvent> = scanned.iter().filter(|event| matches(state, trigger, event, source_id, &controller, Some(events))).collect();
+            let matching: Vec<&GameEvent> = scanned
+                .iter()
+                .filter(|event| {
+                    (killed.is_none() || matches!(event, GameEvent::UnitKilled { card_id, .. } if card_id == source_id))
+                        && matches(state, trigger, event, source_id, &controller, Some(events))
+                })
+                .collect();
             // Imperial Decree — "When any unit takes damage": one trigger for each
             // matching event rather than one for the batch (`eachEvent`).
             // Each play is its own event (R350.1), so "when you play a unit"

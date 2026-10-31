@@ -12969,6 +12969,11 @@ pub struct TriggerSource {
     /// A source that has left the board alive: only its triggers on this watch.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub only: Option<TriggerSourceOnly>,
+    /// A source that has died: only its own death is watched (R428.1.a.1.b,
+    /// R383.2.c.3). Anything else in the same scan is not, even another unit dying
+    /// beside it: R383.2.c.2's Viktor, Leader "does not trigger" then.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub killed: Option<True>,
     /// Fanfare — "the next three times": a granted trigger that stops after
     /// `most` triggers, counted in `triggeredThisTurn` under `key`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
