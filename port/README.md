@@ -15,6 +15,7 @@ does. The Rust workspace is `riftbound-rs/`.
 | `CARDS.md` | the cards as data (A2): `cards.json`, the generated Rust types in `rb-data`, the round-trip test |
 | `cards.json` | every card, rune and token as JSON, loaded by `rb-data` (generated; `sim/port-data.test.ts` keeps it current) |
 | `PORT-SPECIAL-CASES.md` | where the engine names a particular card outside the card data, so Rust must too |
+| `SIM.md` | the simulator layer in Rust: `rb-sim` (deal, move lists, whole games) and `rb-py` (Python bindings) |
 
 Commands, from the repository root:
 
