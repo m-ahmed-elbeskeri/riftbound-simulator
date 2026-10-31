@@ -47,12 +47,11 @@ result if generating the list already had it and applying the actions otherwise
 The list is the same either way: only a mulligan's identity reads a label, and
 only an answer or a Show Off's identity reads a result.
 
-**The cost of the list today is still every accepted action's full application,**
-because `apply_action` is the only public verdict that says why an action was
-refused (`rb-engine`'s legality probe, `tasks::Probing`, is `pub(crate)`). So the
-results are kept, and the chosen move costs nothing more. The seam is `try_action`
-in `moves.rs`: given a public `probe_action`, it answers without the result when
-`needs_result` is false and nothing else changes.
+`try_action` in `moves.rs` asks `rb_engine::actions::probe_action` when
+`needs_result` is false, so an accepted action costs no full application unless
+its result is read. One difference from TypeScript's order of events: a throw in
+what an accepted action would go on to do appears when the move is applied, not
+while the list is built. Either way the game ends as `error`.
 
 `payFor` also remembers each target's answer per rune sequence, and works out
 "every rune recycled" only for a target tapping cannot pay. The engine is a pure
@@ -145,38 +144,12 @@ thread, 1.4 to 2.3 s on 4 and 1.4 s on 8, with other agents' builds running. Tha
 is noisy, and it is early-game decisions, which are cheaper than the average one.
 Only 32 games at once have been run, not the plan's 4,096, and not for 24 hours.
 
-## What rb-sim needs from rb-engine
-
-- **A public `probe_action(state, action) -> Result<(), RejectionReason>`**, the
-  probe `legal_actions` already uses, with the reason.
-- **Cheaper rune uses and accepted actions.** Timers in `legal_moves` (temporary,
-  30 games, per application on this busy PC): a rune tap or recycle about 300 us, an
-  accepted play about 500 us, a refused candidate 10 to 50 us. `payFor` replays
-  rune sequences, so it is the largest part of a decision: about 3.9 to 5.5 ms of
-  6 to 8 ms, with the candidate loop about 1.6 to 2 ms and `candidates` itself
-  about 0.5 ms.
-
-Nothing else was needed: `rb-sim` uses only `rb-engine`'s public functions.
-
 ## Speed
 
-`rb-sim-bench 100 1` and `bench-engine.ts 100 1`, back to back on 2026-10-31, the
-same 100 games on one core, with other agents' builds running:
+Measured in `plan/STATUS.md`, section A7: about 18x the TypeScript's move list on
+the `fast` profile. Train on `--profile fast`; a full build takes about 8 minutes.
+Getting to the plan's 1,000 games/s is design work (integer ids in the hot paths,
+incremental characteristics, direct legal-move generation), written up in that
+section.
 
-| Run | Games/s | Decisions/s |
-|---|---:|---:|
-| Rust, first | 1.00 | 180 |
-| TypeScript | 1.32 | 236 |
-| Rust, again | 0.78 | 141 |
-
-**The Rust move list is slower than the TypeScript's today**, 0.6 to 0.75 of it,
-though `rb-bench` has `legal_actions` at 1.6x. `legal_actions` uses the probe, and
-`legal_moves` cannot, so it pays the full application that is the slow part of
-`rb-engine`. An estimate, not a measurement: a public probe would save roughly the
-2 ms of accepted applications out of 6, which is about level with TypeScript.
-Beyond that the rune uses and the engine's refusals have to get cheaper. The
-plan's 1,000 games/s is about 1,000x away, and direct move generation (A3's
-design, without applying candidates) is still open.
-
-Both runs played the same games: 179 decisions a game, median 172, 3.4 legal moves
-a decision, none unfinished, no errors.
+`rb-sim` uses only `rb-engine`'s public functions.

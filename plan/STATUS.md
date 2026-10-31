@@ -39,14 +39,16 @@ shares (hash, RNG).
 also has an oracle test that replays real TypeScript calls (`tests/` in the
 crate: over 20,000 cases, plus 1.15 million for costs when regenerated).
 
-**Parity on everything recorded:**
+**Parity on everything recorded** (2026-10-31, re-recorded after every engine fix
+and the speed pass; engine suite 4,109 of 4,109, simulator 130 of 130):
 
 | Check | Result |
 |---|---|
-| Golden scenarios from the engine tests | 3,360 pass, 0 unported, 0 mismatch |
-| Whole games, every decision's state hash and legal list | 30 pass (4,763 decisions), 0 mismatch |
-| Recorded states, hash with layer-derived values | 2,643 pass, 0 mismatch |
-| Fresh fuzz games (a third random legal decks, a third greedy, a third random play) | 1,000 pass (161,564 decisions), 0 mismatch |
+| Golden scenarios from the engine tests | 3,470 pass, 0 unported, 0 mismatch |
+| Whole games, every decision's state hash and legal list | 30 pass (4,766 steps), 0 mismatch |
+| Recorded states, hash with layer-derived values | 2,741 pass, 0 mismatch |
+| Fresh fuzz games (a third random legal decks, a third greedy, a third random play) | 1,000 pass (160,194 steps), 0 mismatch |
+| Card soak, random legal decks for every Legend | 174 games, none unfinished, no errors |
 
 The plan asks for zero mismatches over 10M+ fuzzed games before Phase B
 trains for real. The limit is recording them: the TypeScript makes about 7
@@ -58,7 +60,7 @@ then `rb-diff traces --dir runs/fuzz/t0 --jobs 8`.
 
 ### A8. Switch-over (foundation, 2026-10-31)
 
-**Built** (branch only, not merged): `rb-sim`, the simulator layer in Rust (decks
+**Built:** `rb-sim`, the simulator layer in Rust (decks
 and legality, the deal, `legalMoves`, the random agent, the game loop,
 `rb-sim-bench`), and `rb-py`, a vectorised environment for Phase B on PyO3 0.30.
 Details and commands: `port/SIM.md`. **Not built:** `rb-node` and `--engine rust`,
@@ -71,12 +73,7 @@ Details and commands: `port/SIM.md`. **Not built:** `rb-node` and `--engine rust
 | The 30 recorded games, reproduced from seed and decks | 30 start hashes, 4,793 legal-move lists, 4,763 decisions, 2,343 agent picks, 7,189 state hashes agree |
 | Fresh random-agent games on random legal decks, all 58 Legends | 464 agree (66,577 decisions), every decision, end hash and winner |
 
-**Speed:** 0.78 to 1.00 games/s against TypeScript's 1.32 in the same conditions
-(its 1.45 was measured on 2026-10-29), so the Rust move list is **slower** than the
-TypeScript's today. It has to apply accepted actions in full, because the engine's
-legality probe is not public, and rune uses are slow. Fixing that is engine work:
-`port/SIM.md` says what is needed. `rb-py` ran 32 games from Python, not yet the
-plan's 4,096. No suspected TypeScript bugs came out of this.
+`rb-py` ran 32 games from Python, not yet the plan's 4,096. Speed is in A7.
 
 ### A7. Speed (started 2026-10-30)
 
@@ -129,9 +126,9 @@ Getting there means integer ids in the hot paths, characteristics updated
 incrementally, and direct legal-move generation, which A3 wanted and which would
 have to be proven equal candidate by candidate.
 
-Build notes for this low-memory PC are in `port/PORT-LOG.md`. Suspected
-TypeScript bugs found while porting are in `port/MISMATCHES.md` (24 so far);
-the Rust copies the TypeScript as written until a person decides.
+Build notes for this low-memory PC are in `port/PORT-LOG.md`. The TypeScript bugs
+found while porting are in `port/MISMATCHES.md`; all of them are fixed in both
+engines.
 
 ### A2. Cards as data (2026-10-30)
 
@@ -262,13 +259,8 @@ kept. Verifying takes about 10 minutes.
 
 **Open items for a person to decide:**
 
-- **Layer memo blind spot** (`port/DETERMINISM.md` section 2): the memo in
-  `layers.ts` is keyed on `INPUTS`, which omit `facedown` and
-  `facedownExtra`, though `layers.ts:2750` and `2783` read them. No path
-  returns a stale value today (every facedown change also replaces
-  `players`), so it does not affect any trace. Adding both to `INPUTS` is a
-  one-line engine change and was left alone because A1 changes no engine
-  code.
+- **Layer memo blind spot:** closed on 2026-10-31. `facedown` and `facedownExtra`
+  are in `INPUTS` in `layers.ts`, and in the Rust memo's key.
 - **Committing the golden files** (26 MB) or regenerating them on demand
   from the tagged oracle.
 - **The 742 tests that call engine internals** export nothing a port can
