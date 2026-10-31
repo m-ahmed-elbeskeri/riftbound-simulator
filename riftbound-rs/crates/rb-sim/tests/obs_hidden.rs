@@ -758,7 +758,7 @@ fn every_card_played_against_swapped_hidden_cards() {
         let hand = board.players[my_key].hand[0];
         let (mut tried, mut offered, mut moves, mut refused, mut draws) = (0usize, 0usize, 0usize, 0usize, 0usize);
         let mut differ = std::collections::BTreeMap::<&str, usize>::new();
-        let mut leaks_of_old_bot = 0usize;
+        let mut old_bot = std::collections::BTreeMap::<&str, usize>::new();
         for card in pool.cards().iter().step_by(step) {
             if !matches!(card.r#type, CardType::Unit | CardType::Spell | CardType::Gear) {
                 continue;
@@ -805,13 +805,13 @@ fn every_card_played_against_swapped_hidden_cards() {
                     *differ.entry(what).or_default() += 1;
                 }
                 if rb_sim::policy::move_rows(&changed, me, &decision_at(&changed).unwrap().moves) != rows {
-                    leaks_of_old_bot += 1;
+                    *old_bot.entry(what).or_default() += 1;
                 }
             }
         }
         println!("{tried} cards tried, {offered} playable, {moves} moves, {refused} refused by the view, {draws} ending with an unknown card in hand");
         println!("unblanked, the swaps change the arrays: {differ:?}");
-        println!("the old bot's rows differ under a swap, card and swap: {leaks_of_old_bot}");
+        println!("the old bot's rows differ under the swaps: {old_bot:?}");
         assert!(draws > 0, "no card drew");
         assert!(differ.values().sum::<usize>() > 0, "resolving on the real state changed nothing under the swaps: this test does not reach the leak it is for");
     });
