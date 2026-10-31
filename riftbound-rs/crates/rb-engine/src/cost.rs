@@ -51,7 +51,7 @@ pub fn empty_pool() -> RunePool {
 
 /// `FREE` (engine/src/cost.ts:14): `{ energy: 0, power: {}, anyPower: 0 }`.
 pub fn free() -> Cost {
-    Cost { energy: 0, power: IndexMap::new(), any_power: 0 }
+    Cost { energy: 0, power: IndexMap::default(), any_power: 0 }
 }
 
 fn in_showdown(purpose: &PaymentPurpose) -> Option<bool> {
@@ -119,7 +119,7 @@ pub(crate) fn add_to_bucket(pool: &RunePool, restriction: Option<&PaymentRestric
             let fresh = ResourceBucket {
                 restriction: restriction.cloned(),
                 energy: 0,
-                power: IndexMap::new(),
+                power: IndexMap::default(),
                 universal_power: 0,
             };
             let mut buckets = pool.buckets.clone();
@@ -171,7 +171,7 @@ pub fn add_power(pool: &RunePool, domain: &Domain, amount: i64, restriction: Opt
     add_to_bucket(pool, restriction, &|bucket: &ResourceBucket| {
         let mut power = bucket.power.clone();
         let before = power.get(key).copied().unwrap_or(0);
-        power.insert(key.to_string(), before + amount);
+        power.insert(key.to_string().into(), before + amount);
         ResourceBucket { power, ..bucket.clone() }
     })
 }
@@ -188,7 +188,7 @@ pub fn add_universal_power(pool: &RunePool, amount: i64, restriction: Option<&Pa
 ///
 /// TypeScript: `engine/src/cost.ts:148` (`totals`).
 pub fn totals(pool: &RunePool) -> TotalsResult {
-    let mut power: IndexMap<String, i64> = IndexMap::new();
+    let mut power: IndexMap<Str, i64> = IndexMap::default();
     let mut energy = 0;
     let mut universal_power = 0;
 
@@ -199,7 +199,7 @@ pub fn totals(pool: &RunePool) -> TotalsResult {
             let held = bucket.power.get(domain).copied().unwrap_or(0);
             if held > 0 {
                 let before = power.get(domain).copied().unwrap_or(0);
-                power.insert(domain.to_string(), before + held);
+                power.insert(domain.to_string().into(), before + held);
             }
         }
     }
@@ -212,7 +212,7 @@ struct WorkingBucket {
     restriction: Option<PaymentRestriction>,
     eligible: bool,
     energy: i64,
-    power: IndexMap<String, i64>,
+    power: IndexMap<Str, i64>,
     universal_power: i64,
 }
 
@@ -276,7 +276,7 @@ pub fn spend(pool: &RunePool, cost: &Cost, purpose: &PaymentPurpose) -> Option<R
             let held = bucket.power.get(domain).copied().unwrap_or(0);
             let taken = held.min(owed);
             // Written even when absent: TS's `bucket.power[domain] = (… ?? 0) - taken`.
-            bucket.power.insert(domain.to_string(), held - taken);
+            bucket.power.insert(domain.to_string().into(), held - taken);
             owed -= taken;
         }
         for &i in &spendable {
@@ -305,7 +305,7 @@ pub fn spend(pool: &RunePool, cost: &Cost, purpose: &PaymentPurpose) -> Option<R
             }
             let held = bucket.power.get(domain).copied().unwrap_or(0);
             let taken = held.min(any_owed);
-            bucket.power.insert(domain.to_string(), held - taken);
+            bucket.power.insert(domain.to_string().into(), held - taken);
             any_owed -= taken;
         }
     }

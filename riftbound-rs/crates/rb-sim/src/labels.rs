@@ -3,7 +3,7 @@
 //! a game depends on them except which mulligans count as the same
 //! (`moves.rs`). They are built on request, from the state the list was made for.
 
-use rb_data::{Ability, Action, ChainItem, DecisionPrompt, Effect, GameState, Location, PlayerId, Task};
+use rb_data::{Str, Ability, Action, ChainItem, DecisionPrompt, Effect, GameState, Location, PlayerId, Task};
 use rb_engine::abilities::PAY_MOVE_TAX;
 use rb_engine::layers::abilities_of;
 use rb_engine::state::player_key;
@@ -31,7 +31,7 @@ pub fn copy_number(state: &GameState, id: &str) -> Option<usize> {
     let card = state.cards.get(id);
     let n = card.map(|c| c.name.as_str());
     if card.is_some_and(|c| c.is_token.is_some()) {
-        let mut made: Vec<&String> = state
+        let mut made: Vec<&Str> = state
             .cards
             .iter()
             .filter(|(other, c)| c.is_token.is_some() && Some(c.name.as_str()) == n && !state.battlefields.contains_key(*other))
@@ -42,7 +42,7 @@ pub fn copy_number(state: &GameState, id: &str) -> Option<usize> {
             return Some(made.iter().position(|other| *other == id).map_or(0, |i| i + 1));
         }
     }
-    let mut same: Vec<&String> = state.permanents.keys().filter(|other| state.cards.get(*other).map(|c| c.name.as_str()) == n).collect();
+    let mut same: Vec<&Str> = state.permanents.keys().filter(|other| state.cards.get(*other).map(|c| c.name.as_str()) == n).collect();
     same.sort();
     if same.len() > 1 {
         same.iter().position(|other| *other == id).map(|i| i + 1)
@@ -83,7 +83,7 @@ fn name(state: &GameState, id: &str) -> String {
     n.to_owned()
 }
 
-fn names(state: &GameState, ids: &[String]) -> String {
+fn names(state: &GameState, ids: &[Str]) -> String {
     ids.iter().map(|t| name(state, t)).collect::<Vec<_>>().join(", ")
 }
 
@@ -112,21 +112,21 @@ fn adds(state: &GameState, source_id: &str, index: i64) -> String {
     }
 }
 
-fn choices_text(state: &GameState, cost_choices: &Option<Vec<Vec<String>>>) -> String {
+fn choices_text(state: &GameState, cost_choices: &Option<Vec<Vec<Str>>>) -> String {
     match cost_choices {
         Some(c) if c.iter().any(|x| !x.is_empty()) => {
-            let flat: Vec<String> = c.iter().flatten().cloned().collect();
+            let flat: Vec<Str> = c.iter().flatten().cloned().collect();
             format!(" paying [{}]", names(state, &flat))
         }
         _ => String::new(),
     }
 }
 
-fn legend_paid(state: &GameState, exhaust_legend: &Option<String>) -> String {
+fn legend_paid(state: &GameState, exhaust_legend: &Option<Str>) -> String {
     exhaust_legend.as_ref().map_or_else(String::new, |l| format!(" exhausting {}", name(state, l)))
 }
 
-fn targets_text(state: &GameState, ids: &Option<Vec<String>>) -> String {
+fn targets_text(state: &GameState, ids: &Option<Vec<Str>>) -> String {
     match ids {
         Some(ids) if !ids.is_empty() => format!(" -> {}", names(state, ids)),
         _ => String::new(),
@@ -143,7 +143,7 @@ fn from_zone(state: &GameState, player: &PlayerId, card_id: &str) -> &'static st
 }
 
 /// [Show Off]: what the play reveals from hand or picks on the board.
-fn shows(state: &GameState, player: &PlayerId, shown: &Option<String>) -> String {
+fn shows(state: &GameState, player: &PlayerId, shown: &Option<Str>) -> String {
     let Some(shown) = shown else { return String::new() };
     let revealed = state.players.get(player_key(player)).is_some_and(|p| p.hand.contains(shown));
     format!(" showing off {}{}", name(state, shown), if revealed { " (revealed from hand)" } else { "" })

@@ -18,7 +18,7 @@ use serde_json::{json, Map, Value};
 use crate::prelude::*;
 
 /// An object under construction, written in the TypeScript literal's order.
-struct Obj(Map<String, Value>);
+struct Obj(Map<std::string::String, Value>);
 
 impl Obj {
     fn new() -> Self {
@@ -27,7 +27,7 @@ impl Obj {
 
     /// `key: value`.
     fn set<T: Serialize + ?Sized>(mut self, key: &str, value: &T) -> Self {
-        self.0.insert(key.to_owned(), to_json(value));
+        self.0.insert(key.into(), to_json(value));
         self
     }
 
@@ -987,7 +987,7 @@ pub fn basic_rune(id: &str, domain: &Domain) -> CardInstance {
     let mut letters = domain_name.chars();
     let name = match letters.next() {
         Some(first) => format!("{}{} Rune", first.to_uppercase(), letters.as_str()),
-        None => " Rune".to_owned(),
+        None => " Rune".into(),
     };
     let reaction = AbilityTiming::Reaction;
     let abilities = [

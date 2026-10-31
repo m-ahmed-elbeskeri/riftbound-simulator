@@ -17,8 +17,8 @@ use crate::cost::{add_energy as credit_energy, add_power as credit_power, add_un
 use crate::decisions::{legal_targets, location_named_by};
 use crate::draw::{burn_out, draw_cards};
 use crate::enter::{enter_board, take_next_unit_riders};
-use crate::layers::{
-    abilities_of, characteristics_of, controller_of, copy_root_of, is_unit, might_of, movement_restricted, next_unit_keywords, off_hand_grants_from, restricted,
+use crate::layers::{chars, 
+    abilities_of, controller_of, copy_root_of, is_unit, might_of, movement_restricted, next_unit_keywords, off_hand_grants_from, restricted,
 };
 use crate::leave::forget_objects;
 use crate::play::next_unit_anywhere;
@@ -56,7 +56,7 @@ fn killed_outcome(killed: KillOutcome) -> EffectOutcome {
 }
 
 /// `context.targets[index]`; a negative index is `undefined`, as in JavaScript.
-fn target_at(context: &EffectContext, index: i64) -> Option<&String> {
+fn target_at(context: &EffectContext, index: i64) -> Option<&Str> {
     if index < 0 {
         return None;
     }
@@ -69,18 +69,18 @@ fn without_answer(context: &EffectContext) -> EffectContext {
 }
 
 /// `(context.answer ?? [])[0]`.
-fn first_answer(context: &EffectContext) -> Option<&String> {
+fn first_answer(context: &EffectContext) -> Option<&Str> {
     context.answer.as_deref().and_then(|answer| answer.first())
 }
 
 /// A modifier with no `untilLeaves` and no `untilEndingPhaseOf`.
-fn modifier(id: String, target_id: &str, modification: Modification, duration: Duration) -> Modifier {
-    Modifier { id, target_id: target_id.to_owned(), modification, duration, until_leaves: None, until_ending_phase_of: None }
+fn modifier(id: Str, target_id: &str, modification: Modification, duration: Duration) -> Modifier {
+    Modifier { id, target_id: target_id.into(), modification, duration, until_leaves: None, until_ending_phase_of: None }
 }
 
 /// `[...new Set(list)]`: duplicates dropped, the first of each kept.
-fn distinct(list: impl IntoIterator<Item = String>) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
+fn distinct(list: impl IntoIterator<Item = Str>) -> Vec<Str> {
+    let mut out: Vec<Str> = Vec::new();
     for id in list {
         if !out.contains(&id) {
             out.push(id);
@@ -90,17 +90,17 @@ fn distinct(list: impl IntoIterator<Item = String>) -> Vec<String> {
 }
 
 /// The string a `TokenKind` is in TypeScript (`token-${kind}-${n}`).
-fn token_str(kind: &TokenKind) -> String {
+fn token_str(kind: &TokenKind) -> Str {
     match serde_json::to_value(kind).expect("a TokenKind serializes") {
-        Value::String(text) => text,
+        Value::String(text) => text.into(),
         other => panic!("a TokenKind is a string, got {other}"),
     }
 }
 
 /// The key of `effect.arms` a `CardType` names.
-fn card_type_str(card_type: &CardType) -> String {
+fn card_type_str(card_type: &CardType) -> Str {
     match serde_json::to_value(card_type).expect("a CardType serializes") {
-        Value::String(text) => text,
+        Value::String(text) => text.into(),
         other => panic!("a CardType is a string, got {other}"),
     }
 }
@@ -108,7 +108,7 @@ fn card_type_str(card_type: &CardType) -> String {
 /// `{ ...state, players: { ...state.players, [id]: seat } }`.
 fn with_seat(state: &GameState, id: &PlayerId, seat: PlayerState) -> GameState {
     let mut next = state.clone();
-    next.players.insert(player_key(id).to_owned(), seat);
+    next.players.insert(player_key(id).into(), seat);
     next
 }
 
@@ -126,7 +126,7 @@ fn base_of(player: PlayerId) -> Location {
 
 /// `{ kind: "battlefield", id }`.
 fn battlefield_at(id: &str) -> Location {
-    Location::Battlefield { id: id.to_owned() }
+    Location::Battlefield { id: id.into() }
 }
 
 /// `case "addEnergy"`: TypeScript `engine/src/abilities.ts:3603-3616`.
@@ -146,7 +146,7 @@ pub fn op_add_power(state: &GameState, effect: &Effect, context: &EffectContext)
     let bonus = gold_bonus(state, context);
     if bonus > 0 {
         let extra = execute(state, &Effect::AddEnergy { amount: bonus, restriction: None }, context);
-        let power = execute(&extra.state, effect, &EffectContext { source_id: format!("{}#power", context.source_id), ..context.clone() });
+        let power = execute(&extra.state, effect, &EffectContext { source_id: format!("{}#power", context.source_id).into(), ..context.clone() });
         let mut events = extra.events;
         events.extend(power.events);
         return done(power.state, events);
@@ -212,7 +212,7 @@ pub fn op_deal_damage(state: &GameState, effect: &Effect, context: &EffectContex
     // was mistargeted, so this linked instruction is ignored (R359.3.e.14.a).
     if let Some(of) = energy_cost_of {
         let Some(cost_id) = target_at(context, of.target_index).filter(|id| state.permanents.contains_key(*id)) else { return unchanged(state) };
-        let energy = characteristics_of(state, cost_id, None).cost.energy;
+        let energy = chars(state, cost_id).cost.energy;
         let mut rest = effect.clone();
         if let Effect::DealDamage { amount, energy_cost_of, .. } = &mut rest {
             *amount = energy;
@@ -238,7 +238,7 @@ pub fn op_deal_damage(state: &GameState, effect: &Effect, context: &EffectContex
         return unchanged(state);
     }
 
-    let from: Option<&String> = match might_source {
+    let from: Option<&Str> = match might_source {
         None => None,
         Some(EffectDealDamageMightOf::Literal(EffectDealDamageMightOfLiteral::Source)) => Some(&context.source_id),
         Some(EffectDealDamageMightOf::Obj(of)) => target_at(context, of.target_index),
@@ -256,7 +256,7 @@ pub fn op_deal_damage(state: &GameState, effect: &Effect, context: &EffectContex
     // Ntofo Strikes — "equal to its [Shield]": a chosen unit's, read now.
     if let Some(of) = shield_of {
         let Some(read) = target_at(context, of.target_index).filter(|id| state.permanents.contains_key(*id)) else { return unchanged(state) };
-        let shield = characteristics_of(state, read, None).shield;
+        let shield = chars(state, read).shield;
         let mut rest = effect.clone();
         if let Effect::DealDamage { amount, shield_of, .. } = &mut rest {
             *amount = shield;
@@ -268,9 +268,9 @@ pub fn op_deal_damage(state: &GameState, effect: &Effect, context: &EffectContex
         return unchanged(state);
     }
     let amount = if assault_of_source.is_some() {
-        characteristics_of(state, &context.source_id, None).assault
+        chars(state, &context.source_id).assault
     } else if shield_of_source.is_some() {
-        characteristics_of(state, &context.source_id, None).shield
+        chars(state, &context.source_id).shield
     } else {
         match from {
             None => *amount,
@@ -303,7 +303,7 @@ pub fn op_draw(state: &GameState, effect: &Effect, context: &EffectContext) -> E
     let Effect::Draw { count, target_index, per_friendly_mighty } = effect else { unreachable!() };
     let chosen_id: Option<&str> = match target_index {
         None => Some(player_key(&context.controller)),
-        Some(index) => target_at(context, *index).map(String::as_str),
+        Some(index) => target_at(context, *index).map(Str::as_str),
     };
     if !is_seated(state, chosen_id) {
         return unchanged(state);
@@ -402,7 +402,7 @@ pub fn op_grant_play_from_trash(state: &GameState, effect: &Effect, context: &Ef
     };
     let mut next = state.clone();
     next.modifiers.push(modifier(
-        format!("trashplay-{}-{}", state.modifiers.len(), player_key(&context.controller)),
+        format!("trashplay-{}-{}", state.modifiers.len(), player_key(&context.controller)).into(),
         player_key(&context.controller),
         Modification::PlayFromTrash {
             layer: ModificationGrantKeywordLayer::Ability,
@@ -443,11 +443,11 @@ pub fn op_banish_top_to_play(state: &GameState, effect: &Effect, context: &Effec
     let top = player.main_deck.remove(0);
     player.banished.push(top.clone());
     let now = matches!(until, EffectBanishTopToPlayUntil::Now);
-    current.players.insert(player_key(&context.controller).to_owned(), player);
+    current.players.insert(player_key(&context.controller).into(), player);
     let id = format!("banishTop-{}-{}", current.modifiers.len(), top);
     current.modifiers.push(Modifier {
-        id,
-        target_id: player_key(&context.controller).to_owned(),
+        id: id.into(),
+        target_id: player_key(&context.controller).into(),
         modification: Modification::PlayFromBanishment {
             layer: ModificationGrantKeywordLayer::Ability,
             card_id: top.clone(),
@@ -485,12 +485,12 @@ pub fn op_set_base_might(state: &GameState, effect: &Effect, context: &EffectCon
         let Some(card_id) = target_at(context, *of).filter(|id| state.cards.contains_key(*id)) else { return unchanged(state) };
         // R711 — printed, wherever the card now is; through the layers only
         // while it is a permanent (a copy costs what it copies).
-        amount = Some(if state.permanents.contains_key(card_id) { characteristics_of(state, card_id, None).cost.energy } else { state.cards[card_id].cost.energy });
+        amount = Some(if state.permanents.contains_key(card_id) { chars(state, card_id).cost.energy } else { state.cards[card_id].cost.energy });
     }
     let Some(amount) = amount else { return unchanged(state) };
     let mut next = state.clone();
     next.modifiers.push(modifier(
-        format!("base-{}-{}", state.modifiers.len(), target_id),
+        format!("base-{}-{}", state.modifiers.len(), target_id).into(),
         target_id,
         // R477.1.a.1 — assignment in the trait layer; the arithmetic
         // layer (buffs, +/- [M]) still runs on top of it.
@@ -517,7 +517,7 @@ pub fn op_with_shown_off(state: &GameState, effect: &Effect, context: &EffectCon
     let mut json = serde_json::to_value(&**inner).expect("an Effect serializes");
     let fields = json.as_object_mut().expect("an Effect is an object");
     let key = if fields.contains_key("count") && !fields.contains_key("amount") { "count" } else { "amount" };
-    fields.insert(key.to_owned(), Value::from(value));
+    fields.insert(key.into(), Value::from(value));
     let filled: Effect = serde_json::from_value(json).unwrap_or_else(|_| (**inner).clone());
     execute(state, &filled, context)
 }
@@ -586,7 +586,7 @@ pub fn op_branch_on_card_type(state: &GameState, effect: &Effect, context: &Effe
     let player = seat_ref(state, &context.controller);
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
-    let found: String;
+    let found: Str;
 
     if matches!(of, EffectBranchOnCardTypeOf::DiscardOne) {
         // R422.4 — "a player must Discard as many cards as possible", so an
@@ -608,7 +608,7 @@ pub fn op_branch_on_card_type(state: &GameState, effect: &Effect, context: &Effe
                 state,
                 Vec::new(),
                 context.controller,
-                DecisionPrompt::ChooseFromRevealed { legal: player.hand.clone(), keep: 1, may_fund: None },
+                DecisionPrompt::ChooseFromRevealed { legal: player.hand.to_vec(), keep: 1, may_fund: None },
                 resume,
                 context.clone(),
             );
@@ -622,9 +622,9 @@ pub fn op_branch_on_card_type(state: &GameState, effect: &Effect, context: &Effe
         let moved = into_trash(state, player, found_ids);
         let mut seat = player.clone();
         seat.hand.retain(|id| *id != found);
-        seat.trash = moved.trash;
-        seat.banished = moved.banished;
-        current.players.insert(player_key(&context.controller).to_owned(), seat);
+        seat.trash = moved.trash.into();
+        seat.banished = moved.banished.into();
+        current.players.insert(player_key(&context.controller).into(), seat);
         events.push(GameEvent::CardDiscarded { player_id: context.controller, card_id: found.clone() });
         events.extend(banished_instead_of_trash(state, &context.controller, found_ids));
     } else {
@@ -659,7 +659,7 @@ pub fn op_modify_might_each(state: &GameState, effect: &Effect, context: &Effect
     let mine = context.controller;
     let at: Option<Location> = at_target_index.and_then(|index| target_at(context, index)).map(|id| battlefield_at(id));
 
-    let caught: Vec<String> = state
+    let caught: Vec<Str> = state
         .permanents
         .values()
         .filter(|permanent| {
@@ -675,7 +675,7 @@ pub fn op_modify_might_each(state: &GameState, effect: &Effect, context: &Effect
             if at.as_ref().is_some_and(|at| !same_location(at, &permanent.location)) {
                 return false;
             }
-            if tag.as_ref().is_some_and(|tag| !characteristics_of(state, &permanent.card_id, None).tags.contains(tag)) {
+            if tag.as_ref().is_some_and(|tag| !chars(state, &permanent.card_id).tags.contains(tag)) {
                 return false;
             }
             if exclude_source.is_some() && permanent.card_id == context.source_id {
@@ -703,7 +703,7 @@ pub fn op_modify_might_each(state: &GameState, effect: &Effect, context: &Effect
         }
 
         let id = format!("each-{}-{}", current.modifiers.len(), card_id);
-        current.modifiers.push(modifier(id, &card_id, Modification::AddMight { layer: ModificationAddMightLayer::Arithmetic, amount: change, floor: None }, *duration));
+        current.modifiers.push(modifier(id.into(), &card_id, Modification::AddMight { layer: ModificationAddMightLayer::Arithmetic, amount: change, floor: None }, *duration));
         events.push(GameEvent::MightModified { player_id: controller_of(&current, &card_id), card_id: card_id.clone(), amount: change, duration: *duration });
         // Ahri, Confident — each unit given a non-zero -[M] is one reduced.
         if change < 0 {
@@ -782,7 +782,7 @@ pub fn op_modify_might(state: &GameState, effect: &Effect, context: &EffectConte
     }
     let mut modified = state.clone();
     modified.modifiers.push(modifier(
-        format!("mod-{}-{}", state.modifiers.len(), target_id),
+        format!("mod-{}-{}", state.modifiers.len(), target_id).into(),
         target_id,
         Modification::AddMight { layer: ModificationAddMightLayer::Arithmetic, amount: change, floor: None },
         *duration,
@@ -822,7 +822,7 @@ pub fn op_grant_keyword_for(state: &GameState, effect: &Effect, context: &Effect
     // K'Sante, Dauntless — "double the [Shield]": the value it has now,
     // granted once more (R814.2). Twice nothing is nothing.
     if double.is_some() {
-        let now = characteristics_of(state, target_id, None);
+        let now = chars(state, target_id);
         let has = match keyword {
             Keyword::Assault => now.assault,
             Keyword::Shield => now.shield,
@@ -844,7 +844,7 @@ pub fn op_grant_keyword_for(state: &GameState, effect: &Effect, context: &Effect
 
     let mut next = state.clone();
     next.modifiers.push(modifier(
-        format!("mod-{}-{}", state.modifiers.len(), target_id),
+        format!("mod-{}-{}", state.modifiers.len(), target_id).into(),
         target_id,
         Modification::GrantKeyword { layer: ModificationGrantKeywordLayer::Ability, keyword: *keyword, value: *value, per: None },
         *duration,
@@ -876,7 +876,7 @@ pub fn op_take_control(state: &GameState, effect: &Effect, context: &EffectConte
     }
 
     next.modifiers.push(modifier(
-        format!("control-{}-{}", state.modifiers.len(), target_id),
+        format!("control-{}-{}", state.modifiers.len(), target_id).into(),
         target_id,
         Modification::SetController { layer: ModificationSetMightLayer::Trait, player: context.controller },
         *duration,
@@ -906,7 +906,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
     let controller_key = player_key(&controller);
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
-    let copy_named: Option<&String> = if copy_of_source.is_some() {
+    let copy_named: Option<&Str> = if copy_of_source.is_some() {
         Some(&context.source_id)
     } else {
         copy_of_target.and_then(|index| target_at(context, index))
@@ -914,7 +914,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
     // R477.1.b.1.b — the copy receives the traits its source has now, so
     // the card at the end of the source's own copy chain is what is
     // recorded: the source may leave the board, the copy stays a copy.
-    let copy_source_id: Option<String> = copy_named.map(|named| copy_root_of(state, named, None));
+    let copy_source_id: Option<Str> = copy_named.map(|named| copy_root_of(state, named, None));
 
     // Zilean, Time Mage — "if you would play a token unit …, you may play
     // that token and an additional copy of it instead" (R369 replacement).
@@ -926,7 +926,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
             state,
             Vec::new(),
             controller,
-            DecisionPrompt::ChooseOne { legal: vec![EXTRA_TOKEN_COPY.to_owned(), "Decline".to_owned()], may_fund: None },
+            DecisionPrompt::ChooseOne { legal: vec![EXTRA_TOKEN_COPY.into(), "Decline".into()], may_fund: None },
             token_asked(effect, *effect_count, false),
             context.clone(),
         );
@@ -976,7 +976,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
             &current,
             events,
             controller,
-            DecisionPrompt::ChooseOne { legal: vec![TOKEN_SWAP.to_owned(), "Decline".to_owned()], may_fund: None },
+            DecisionPrompt::ChooseOne { legal: vec![TOKEN_SWAP.into(), "Decline".into()], may_fund: None },
             token_asked(effect, 1, true),
             clean,
         );
@@ -1026,7 +1026,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
     let chosen = to.is_none() && at_target_index.is_none() && (token_is_unit || deploys);
     // R811.1.d.3: "If a hidden spell ... causes you to play a unit, you
     // must choose to play that unit at that battlefield."
-    let hidden_at: Option<String> = if chosen && token_is_unit { context.hidden_at.clone().filter(|id| current.battlefields.contains_key(id)) } else { None };
+    let hidden_at: Option<Str> = if chosen && token_is_unit { context.hidden_at.clone().filter(|id| current.battlefields.contains_key(id)) } else { None };
     // The battlefields its controller may pick besides their base.
     // R185.2.a: a token is played "following all the applicable steps for
     // playing a card", so a restriction on where its type may be played
@@ -1034,10 +1034,10 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
     let barred = |s: &GameState, place: &Location| -> bool {
         let probe_id = format!("token-{}-{}", token_str(token), s.tokens_created);
         let mut with_probe = s.clone();
-        with_probe.cards.insert(probe_id.clone(), token_card(token, &probe_id).into());
+        with_probe.cards.insert(probe_id.clone().into(), token_card(token, &probe_id).into());
         cannot_play(&with_probe, &controller, &probe_id, Some(place))
     };
-    let open = |s: &GameState| -> Vec<String> {
+    let open = |s: &GameState| -> Vec<Str> {
         if !(chosen && hidden_at.is_none()) {
             return Vec::new();
         }
@@ -1056,7 +1056,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
             .collect()
     };
     // While placing, the answer says where the next one goes.
-    let picked: Option<&String> = if placing.is_some() { first_answer(context) } else { None };
+    let picked: Option<&Str> = if placing.is_some() { first_answer(context) } else { None };
     let mut plain = effect.clone();
     if let Effect::CreateToken { placing, extra_asked, .. } = &mut plain {
         *placing = None;
@@ -1085,7 +1085,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
         if placing.is_none() && open_now.len() > usize::from(deploys) {
             let mut legal = Vec::new();
             if !deploys {
-                legal.push(controller_key.to_owned());
+                legal.push(controller_key.into());
             }
             legal.extend(open_now);
             let mut resume = plain_count(count);
@@ -1146,46 +1146,46 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
             // token unit is a unit (R185.2.d), asked as any played unit is.
             && !(card.r#type == CardType::Unit && {
                 let mut with_card = current.clone();
-                with_card.cards.insert(token_id.clone(), card.clone().into());
+                with_card.cards.insert(token_id.clone().into(), card.clone().into());
                 enters_ready(&with_card, &controller, &token_id, &EntersReadyContext { paid_additional_cost: None, shown_off: None, entry_location: Some(location.clone()), played_from: None })
             });
         // R355.1.a — the optional additional cost is chosen as it is played.
         // One that would enter ready anyway has nothing to buy.
         let mut accelerated = false;
         if accelerate && exhausted {
-            let extra = context.play_extras.as_ref().and_then(|extras| extras.get(&token_id)).copied();
+            let extra = context.play_extras.as_ref().and_then(|extras| extras.get(token_id.as_str())).copied();
             let Some(extra) = extra else {
                 return asks(
                     &current,
                     events,
                     controller,
-                    DecisionPrompt::ChooseOne { legal: vec!["pay".to_owned(), "skip".to_owned()], may_fund: Some(True) },
-                    Effect::PlayExtraAnswered { card_id: token_id, then: Box::new(token_asked(effect, count, false)), answer: context.answer.clone() },
+                    DecisionPrompt::ChooseOne { legal: vec!["pay".into(), "skip".into()], may_fund: Some(True) },
+                    Effect::PlayExtraAnswered { card_id: token_id.into(), then: Box::new(token_asked(effect, count, false)), answer: context.answer.clone() },
                     clean,
                 );
             };
             if extra {
                 // R805.1.a — "[1][C]"; a domainless token's [C] can only be [A],
                 // the fallback `ownDomainPower` makes for a card without one domain.
-                let cost = Cost { energy: 1, power: IndexMap::new(), any_power: 1 };
+                let cost = Cost { energy: 1, power: IndexMap::default(), any_power: 1 };
                 let mut seat = seat_of(&current, &controller);
                 let left = spend(&seat.rune_pool, &cost, &PaymentPurpose::PlayCard { card_type: CardType::Unit, in_showdown: Some(current.showdown.is_some()) });
                 // R356.2.b.1 — unpayable, it was never an option.
                 if let Some(left) = left {
                     accelerated = true;
                     seat.rune_pool = left;
-                    current.players.insert(controller_key.to_owned(), seat);
-                    events.push(GameEvent::CostPaid { player_id: controller, card_id: token_id.clone(), cost, for_ability: None });
+                    current.players.insert(controller_key.into(), seat);
+                    events.push(GameEvent::CostPaid { player_id: controller, card_id: token_id.clone().into(), cost, for_ability: None });
                 }
             }
         }
 
         current.tokens_created = index + 1;
-        current.cards.insert(token_id.clone(), card.clone().into());
+        current.cards.insert(token_id.clone().into(), card.clone().into());
         current.permanents.insert(
-            token_id.clone(),
+            token_id.clone().into(),
             PermanentState {
-                card_id: token_id.clone(),
+                card_id: token_id.clone().into(),
                 // R182/R183 — both come from whoever controlled this effect.
                 controller,
                 owner: Some(controller),
@@ -1225,7 +1225,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
         // granted keywords ride along the same way.
         if let Some(copy_source_id) = &copy_source_id {
             current.modifiers.push(modifier(
-                format!("copy-{token_id}"),
+                format!("copy-{token_id}").into(),
                 &token_id,
                 Modification::CopyOf { layer: ModificationSetMightLayer::Trait, source_id: copy_source_id.clone() },
                 Duration::Permanent,
@@ -1233,14 +1233,14 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
         }
         for (n, keyword) in grants.as_deref().unwrap_or(&[]).iter().enumerate() {
             current.modifiers.push(modifier(
-                format!("grant-{token_id}-{n}"),
+                format!("grant-{token_id}-{n}").into(),
                 &token_id,
                 Modification::GrantKeyword { layer: ModificationGrantKeywordLayer::Ability, keyword: *keyword, value: None, per: None },
                 Duration::Permanent,
             ));
         }
 
-        events.push(GameEvent::TokenCreated { player_id: controller, card_id: token_id.clone(), token: *token });
+        events.push(GameEvent::TokenCreated { player_id: controller, card_id: token_id.clone().into(), token: *token });
 
         // Nami, Headstrong, Sun Disc: "the next (time you play a) unit this
         // turn": a unit token is a unit played (R185.2.a), so it takes the
@@ -1253,14 +1253,14 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
         if let Some(bonus) = bonus {
             let ready_only = matches!(bonus.modification, Modification::NextUnitPlayedBonus { ready_only: Some(_), .. });
             current.modifiers.retain(|m| m.id != bonus.id);
-            let mut entered = current.permanents[&token_id].clone();
+            let mut entered = current.permanents[token_id.as_str()].clone();
             entered.exhausted = false;
             if !ready_only {
                 entered.buffed = Some(True);
             }
-            current.permanents.insert(token_id.clone(), entered);
+            current.permanents.insert(token_id.clone().into(), entered);
             if !ready_only {
-                events.push(GameEvent::Buffed { player_id: controller, card_id: token_id.clone() });
+                events.push(GameEvent::Buffed { player_id: controller, card_id: token_id.clone().into() });
             }
         }
         // Boy Who Shattered Time, Last Caress — a unit token is "the next
@@ -1278,7 +1278,7 @@ pub fn op_create_token(state: &GameState, effect: &Effect, context: &EffectConte
         // effects ("I don't get that card's play effects").
         events.push(GameEvent::UnitPlayed {
             player_id: controller,
-            card_id: token_id,
+            card_id: token_id.into(),
             location: Some(location),
             from: None,
             token: Some(True),
@@ -1294,7 +1294,7 @@ pub fn op_delay(state: &GameState, effect: &Effect, context: &EffectContext) -> 
     let Effect::Delay { at, effect: scheduled } = effect else { unreachable!() };
     let mut next = state.clone();
     next.delayed.push(DelayedEffect {
-        id: format!("delayed-{}-{}", state.delayed.len(), context.source_id),
+        id: format!("delayed-{}-{}", state.delayed.len(), context.source_id).into(),
         at: *at,
         controller: context.controller,
         source_id: context.source_id.clone(),
@@ -1401,7 +1401,7 @@ pub fn op_recycle_permanent(state: &GameState, effect: &Effect, context: &Effect
 pub fn op_banish_zones(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::BanishZones { zones } = effect else { unreachable!() };
     let mut seat = seat_of(state, &context.controller);
-    let mut moved: Vec<String> = Vec::new();
+    let mut moved: Vec<Str> = Vec::new();
     for zone in zones {
         moved.extend(match zone {
             EffectBanishZonesZones::Hand => seat.hand.iter().cloned(),
@@ -1412,10 +1412,10 @@ pub fn op_banish_zones(state: &GameState, effect: &Effect, context: &EffectConte
         return unchanged(state);
     }
     if zones.contains(&EffectBanishZonesZones::Hand) {
-        seat.hand = Vec::new();
+        seat.hand = Vec::new().into();
     }
     if zones.contains(&EffectBanishZonesZones::Trash) {
-        seat.trash = Vec::new();
+        seat.trash = Vec::new().into();
     }
     seat.banished.extend(moved.iter().cloned());
     let events = moved.into_iter().map(|card_id| GameEvent::Banished { player_id: context.controller, card_id }).collect();
@@ -1518,10 +1518,10 @@ fn finish_move(state: &GameState, context: &EffectContext, target_id: &str, perm
     let toll = if context.toll_paid.is_some() { Some(PayMoveTaxResult { state: state.clone(), events: Vec::new() }) } else { pay_move_tax(state, &to, &context.controller) };
     let Some(toll) = toll else { return unchanged(state) };
     let mut next = toll.state;
-    next.permanents.insert(target_id.to_owned(), PermanentState { location: to.clone(), ..permanent.clone() });
+    next.permanents.insert(target_id.into(), PermanentState { location: to.clone(), ..permanent.clone() });
     next.battlefields = contest_on_arrival(&next.battlefields, &to, &mover).into();
     let mut events = toll.events;
-    events.push(GameEvent::UnitMoved { player_id: mover, card_id: target_id.to_owned(), from: permanent.location.clone(), to, by: Some(context.controller), gear: None });
+    events.push(GameEvent::UnitMoved { player_id: mover, card_id: target_id.into(), from: permanent.location.clone(), to, by: Some(context.controller), gear: None });
     done(next, events)
 }
 
@@ -1538,7 +1538,7 @@ pub fn op_move_unit(state: &GameState, effect: &Effect, context: &EffectContext)
         (EffectMoveUnitTo::UnitLocation, Some(at)) => target_at(context, *at).and_then(|id| state.permanents.get(id)).map(|p| &p.location),
         _ => None,
     };
-    let chosen: Option<&String> = match (move_to, at_target_index, marker) {
+    let chosen: Option<&Str> = match (move_to, at_target_index, marker) {
         (EffectMoveUnitTo::ChosenBattlefield, Some(at), _) => target_at(context, *at),
         (_, _, Some(Location::Battlefield { id })) => Some(id),
         _ => None,
@@ -1637,7 +1637,7 @@ pub fn op_kill(state: &GameState, effect: &Effect, context: &EffectContext) -> E
         );
     }
     let answered = if replacement_asked.is_some() { first_answer(context) } else { None };
-    let mut picks: IndexMap<String, String> = IndexMap::new();
+    let mut picks: IndexMap<Str, Str> = IndexMap::default();
     if let Some(answered) = answered {
         picks.insert(target_id.clone(), answered.clone());
     }
@@ -1682,7 +1682,7 @@ pub fn op_kill_self(state: &GameState, effect: &Effect, context: &EffectContext)
     // turn", Noxian Guillotine) is a kill like any other: his controller is
     // asked first, as `kill` asks (R371.2.a, R372).
     if replacement_asked.is_none() {
-        if let Some(asked) = death_question(state, ids, &IndexMap::new()) {
+        if let Some(asked) = death_question(state, ids, &IndexMap::default()) {
             return EffectOutcome {
                 state: state.clone(),
                 events: Vec::new(),
@@ -1693,7 +1693,7 @@ pub fn op_kill_self(state: &GameState, effect: &Effect, context: &EffectContext)
         // can be asked here, so the first offered is taken, as `kill` does.
         return killed_outcome(kill_units_unasked(state, ids, None));
     }
-    let mut picks: IndexMap<String, String> = IndexMap::new();
+    let mut picks: IndexMap<Str, Str> = IndexMap::default();
     if let Some(answered) = first_answer(context) {
         picks.insert(context.source_id.clone(), answered.clone());
     }
@@ -1704,11 +1704,11 @@ pub fn op_kill_self(state: &GameState, effect: &Effect, context: &EffectContext)
 pub fn op_kill_batch(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::KillBatch { ids, picks: given_picks, asking, mark_spell_kills, first_offered } = effect else { unreachable!() };
     let clean = without_answer(context);
-    let mut picks: IndexMap<String, String> = given_picks.clone().unwrap_or_default();
+    let mut picks: IndexMap<Str, Str> = given_picks.clone().unwrap_or_default();
     if let (Some(asking), Some(said)) = (asking, first_answer(context)) {
         picks.insert(asking.clone(), said.clone());
     }
-    let ids: Vec<String> = ids.iter().filter(|id| state.permanents.contains_key(*id)).cloned().collect();
+    let ids: Vec<Str> = ids.iter().filter(|id| state.permanents.contains_key(*id)).cloned().collect();
     if let Some(asked) = death_question(state, &ids, &picks) {
         let mut resume = effect.clone();
         if let Effect::KillBatch { picks: written, asking, .. } = &mut resume {
@@ -1734,22 +1734,22 @@ pub fn op_kill_batch(state: &GameState, effect: &Effect, context: &EffectContext
 /// `case "killAllUnits"`: TypeScript `engine/src/abilities.ts:5364-5377`.
 pub fn op_kill_all_units(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::KillAllUnits {} = effect else { unreachable!() };
-    let all: Vec<String> = state.permanents.values().filter(|p| is_unit(state, &p.card_id)).map(|p| p.card_id.clone()).collect();
+    let all: Vec<Str> = state.permanents.values().filter(|p| is_unit(state, &p.card_id)).map(|p| p.card_id.clone()).collect();
     // Mordekaiser, Twice Slain — his controller is asked before they all die
     // (R373.1.a: a unit he kills to pay may be one dying here anyway).
-    if death_question(state, &all, &IndexMap::new()).is_some() {
+    if death_question(state, &all, &IndexMap::default()).is_some() {
         return execute(state, &Effect::KillBatch { ids: all, picks: None, asking: None, mark_spell_kills: None, first_offered: Some(True) }, context);
     }
     // R372 — when two replacements contend for one death its controller
     // orders them; resolving one at a time, the first offered is taken.
-    kill_taking_first(state, &all, &IndexMap::new())
+    kill_taking_first(state, &all, &IndexMap::default())
 }
 
 /// `case "killOthersNamedHere"`: TypeScript `engine/src/abilities.ts:5378-5394`.
 pub fn op_kill_others_named_here(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::KillOthersNamedHere { name } = effect else { unreachable!() };
     let Some(here) = state.permanents.get(&context.source_id).map(|p| &p.location).or(context.source_location.as_ref()) else { return unchanged(state) };
-    let others: Vec<String> = state
+    let others: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| {
@@ -1774,7 +1774,7 @@ pub fn op_become_unit_gear(state: &GameState, effect: &Effect, context: &EffectC
     let gear = gear_id.and_then(|id| state.permanents.get(id));
     // The choice that would have been made is still made: a previous unit
     // gear of this source's stops being one even if the new one is gone.
-    let mut current = end_unit_gears_of(state, &context.source_id, gear_id.map(String::as_str));
+    let mut current = end_unit_gears_of(state, &context.source_id, gear_id.map(Str::as_str));
     let (Some(gear_id), Some(gear)) = (gear_id, gear) else { return done(current, Vec::new()) };
     if current.cards.get(gear_id).map(|card| card.r#type) != Some(CardType::Gear) {
         return done(current, Vec::new());
@@ -1784,7 +1784,7 @@ pub fn op_become_unit_gear(state: &GameState, effect: &Effect, context: &EffectC
         return done(current, Vec::new());
     }
     // "Might equal to its Energy cost": the cost it has now (R477.1).
-    let might = characteristics_of(&current, gear_id, None).cost.energy;
+    let might = chars(&current, gear_id).cost.energy;
     let mut events: Vec<GameEvent> = Vec::new();
     let mut placed = current.permanents.get(gear_id).unwrap_or(gear).clone();
     // R143.5.b — it detaches as it becomes a unit, staying where it is.
@@ -1796,7 +1796,7 @@ pub fn op_become_unit_gear(state: &GameState, effect: &Effect, context: &EffectC
     current.permanents.insert(gear_id.clone(), placed);
     let id = format!("unitGear-{}-{}", current.modifiers.len(), gear_id);
     current.modifiers.push(modifier(
-        id,
+        id.into(),
         gear_id,
         Modification::BecomeUnit { layer: ModificationSetMightLayer::Trait, might, by: context.source_id.clone() },
         Duration::Permanent,
@@ -1848,13 +1848,13 @@ pub fn op_kill_any_number(state: &GameState, effect: &Effect, context: &EffectCo
 pub fn op_banish_then_replay_many(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::BanishThenReplayMany { picked } = effect else { unreachable!() };
     let x = context.paid_x.unwrap_or(0);
-    let mine: Vec<String> = state.permanents.values().filter(|p| is_unit(state, &p.card_id) && controller_of(state, &p.card_id) == context.controller).map(|p| p.card_id.clone()).collect();
+    let mine: Vec<Str> = state.permanents.values().filter(|p| is_unit(state, &p.card_id) && controller_of(state, &p.card_id) == context.controller).map(|p| p.card_id.clone()).collect();
     if x <= 0 || mine.is_empty() {
         return unchanged(state);
     }
     // "That many": all of them when there are no more than that; otherwise
     // its controller picks which, exactly that many.
-    let picked: Vec<String> = if mine.len() as i64 <= x {
+    let picked: Vec<Str> = if mine.len() as i64 <= x {
         mine
     } else if picked.is_some() {
         let answered = distinct(context.answer.as_deref().unwrap_or(&[]).iter().filter(|id| mine.contains(id)).cloned());
@@ -1893,7 +1893,7 @@ pub fn op_banish_then_replay_many(state: &GameState, effect: &Effect, context: &
         if !token {
             seat.banished.push(card_id.clone());
         }
-        current.players.insert(player_key(&owner).to_owned(), seat);
+        current.players.insert(player_key(&owner).into(), seat);
         events.push(GameEvent::Banished { player_id: owner, card_id: card_id.clone() });
         if !token {
             left.push(EffectReplayBanishedLeft { card_id: card_id.clone(), owner, from: permanent.location.clone() });
@@ -1921,7 +1921,7 @@ pub fn op_replay_banished(state: &GameState, effect: &Effect, context: &EffectCo
     let theirs: Vec<&EffectReplayBanishedLeft> = left.iter().filter(|entry| entry.owner == owner).collect();
     let answer = first_answer(context);
     let clean = without_answer(context);
-    let next: String = match given_next.as_ref().filter(|next| theirs.iter().any(|entry| entry.card_id == **next)) {
+    let next: Str = match given_next.as_ref().filter(|next| theirs.iter().any(|entry| entry.card_id == **next)) {
         Some(next) => next.clone(),
         None => {
             if theirs.len() == 1 {
@@ -1944,15 +1944,15 @@ pub fn op_replay_banished(state: &GameState, effect: &Effect, context: &EffectCo
     let entry = theirs.iter().find(|each| each.card_id == next).expect("the next card is one of theirs");
     // "To the same location or to their base": a battlefield it stood at is
     // a choice; a base can only be the owner's own (R56).
-    let same: Option<&String> = match &entry.from {
+    let same: Option<&Str> = match &entry.from {
         Location::Battlefield { id } if state.battlefields.contains_key(id) => Some(id),
         _ => None,
     };
     let owner_key = player_key(&owner);
-    let place: String = match given_place {
+    let place: Str = match given_place {
         Some(place) => place.clone(),
         None => match same {
-            None => owner_key.to_owned(),
+            None => owner_key.into(),
             Some(same) => {
                 if let Some(answer) = answer.filter(|answer| matches!(asking, Some(EffectReplayBanishedAsking::Place)) && (*answer == same || *answer == owner_key)) {
                     answer.clone()
@@ -1961,7 +1961,7 @@ pub fn op_replay_banished(state: &GameState, effect: &Effect, context: &EffectCo
                         state,
                         Vec::new(),
                         owner,
-                        DecisionPrompt::ChooseFromRevealed { legal: vec![same.clone(), owner_key.to_owned()], keep: 1, may_fund: None },
+                        DecisionPrompt::ChooseFromRevealed { legal: vec![same.clone(), owner_key.into()], keep: 1, may_fund: None },
                         Effect::ReplayBanished { left: left.clone(), next: Some(next), place: None, asking: Some(EffectReplayBanishedAsking::Place) },
                         clean,
                     );
@@ -2054,7 +2054,7 @@ pub fn op_defender_kills_here(state: &GameState, effect: &Effect, context: &Effe
         None => at_here.iter().map(|p| controller_of(state, &p.card_id)).find(|p| *p != context.controller),
     };
     let Some(defender) = defender.filter(|defender| *defender != context.controller) else { return unchanged(state) };
-    let legal: Vec<String> = at_here.iter().filter(|p| controller_of(state, &p.card_id) == defender).map(|p| p.card_id.clone()).collect();
+    let legal: Vec<Str> = at_here.iter().filter(|p| controller_of(state, &p.card_id) == defender).map(|p| p.card_id.clone()).collect();
     if legal.is_empty() {
         return unchanged(state);
     }
@@ -2075,7 +2075,7 @@ pub fn op_defender_kills_here(state: &GameState, effect: &Effect, context: &Effe
 /// `case "banishFromOpponentHand"`: TypeScript `engine/src/abilities.ts:5659-5677`.
 pub fn op_banish_from_opponent_hand(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::BanishFromOpponentHand { player_index } = effect else { unreachable!() };
-    let who = target_at(context, *player_index).map(String::as_str);
+    let who = target_at(context, *player_index).map(Str::as_str);
     let opponent = if is_seated(state, who) && who != Some(player_key(&context.controller)) {
         who.and_then(parse_player)
     } else {
@@ -2092,8 +2092,8 @@ pub fn op_banish_from_opponent_hand(state: &GameState, effect: &Effect, context:
         state,
         shown,
         context.controller,
-        DecisionPrompt::ChooseFromRevealed { legal: hand.clone(), keep: 1, may_fund: None },
-        Effect::BanishPickedUntilHold { player: opponent, from: hand.clone() },
+        DecisionPrompt::ChooseFromRevealed { legal: hand.to_vec(), keep: 1, may_fund: None },
+        Effect::BanishPickedUntilHold { player: opponent, from: hand.to_vec() },
         context.clone(),
     )
 }
@@ -2113,12 +2113,12 @@ pub fn op_banish_picked_until_hold(state: &GameState, effect: &Effect, context: 
     // by the unit, so it outlives the unit. It watches the chosen player.
     let id = format!("delayed-{}-{}", banished.delayed.len(), context.source_id);
     banished.delayed.push(DelayedEffect {
-        id,
+        id: id.into(),
         at: DelayedTiming::WhenPlayerHolds,
         controller: context.controller,
         source_id: context.source_id.clone(),
         effect: Effect::ReturnBanishedToHand { target_index: 1 },
-        targets: vec![player_key(player).to_owned(), picked.clone()],
+        targets: vec![player_key(player).into(), picked.clone()],
     });
     done(banished, vec![GameEvent::Banished { player_id: *player, card_id: picked.clone() }])
 }

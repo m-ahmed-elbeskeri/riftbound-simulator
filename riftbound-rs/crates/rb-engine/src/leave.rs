@@ -46,11 +46,11 @@ use crate::prelude::*;
 /// memo, and returns an equal copy.)
 ///
 /// TypeScript: `engine/src/leave.ts:43` (`forgetObjects`).
-pub fn forget_objects(state: &GameState, card_ids: &[String]) -> GameState {
+pub fn forget_objects(state: &GameState, card_ids: &[Str]) -> GameState {
     if card_ids.is_empty() {
         return state.clone();
     }
-    let gone: IndexSet<&str> = card_ids.iter().map(String::as_str).collect();
+    let gone: IndexSet<&str> = card_ids.iter().map(Str::as_str).collect();
     let mut next = state.clone();
 
     if state.modifiers.iter().any(|modifier| gone.contains(modifier.target_id.as_str())) {
@@ -66,7 +66,7 @@ pub fn forget_objects(state: &GameState, card_ids: &[String]) -> GameState {
             .collect();
     }
 
-    let tallies: Vec<&String> =
+    let tallies: Vec<&Str> =
         state.triggered_this_turn.keys().filter(|key| card_ids.iter().any(|id| tally_names(key, id))).collect();
     if !tallies.is_empty() {
         let mut kept = state.triggered_this_turn.clone();
@@ -98,9 +98,9 @@ pub fn forget_objects(state: &GameState, card_ids: &[String]) -> GameState {
         }
     }
 
-    let hits = |targets: &[String]| targets.iter().any(|id| gone.contains(id.as_str()));
-    let forget = |targets: &[String]| -> Vec<String> {
-        targets.iter().map(|id| if gone.contains(id.as_str()) { NO_TARGET.to_owned() } else { id.clone() }).collect()
+    let hits = |targets: &[Str]| targets.iter().any(|id| gone.contains(id.as_str()));
+    let forget = |targets: &[Str]| -> Vec<Str> {
+        targets.iter().map(|id| if gone.contains(id.as_str()) { NO_TARGET.into() } else { id.clone() }).collect()
     };
 
     if state.chain.iter().any(|item| hits(chain_targets(item))) {
@@ -140,7 +140,7 @@ pub fn forget_objects(state: &GameState, card_ids: &[String]) -> GameState {
     // board" (Neeko, Blending In) ceases to exist once its permanent leaves
     // (R107.4.d.2: it may be removed, and exists nowhere else). Anything tracked
     // on it goes too, as for any object that is gone.
-    let mut ended_legends: Vec<String> = Vec::new();
+    let mut ended_legends: Vec<Str> = Vec::new();
     let mut players = next.players.clone();
     for player_id in &next.turn_order {
         let key = crate::state::player_key(player_id);
@@ -152,7 +152,7 @@ pub fn forget_objects(state: &GameState, card_ids: &[String]) -> GameState {
         ended_legends.extend(added.iter().filter(|legend| gone.contains(legend.while_on_board.as_str())).map(|legend| legend.card_id.clone()));
         let mut seat = seat.clone();
         seat.added_legends = Some(added.iter().filter(|legend| !gone.contains(legend.while_on_board.as_str())).cloned().collect());
-        players.insert(key.to_owned(), seat);
+        players.insert(key.into(), seat);
     }
     if !ended_legends.is_empty() {
         next.players = players;
@@ -163,7 +163,7 @@ pub fn forget_objects(state: &GameState, card_ids: &[String]) -> GameState {
 }
 
 /// A chain item's targets, whichever kind it is.
-fn chain_targets(item: &ChainItem) -> &[String] {
+fn chain_targets(item: &ChainItem) -> &[Str] {
     match item {
         ChainItem::Spell { targets, .. } | ChainItem::Trigger { targets, .. } => targets,
     }
@@ -211,7 +211,7 @@ pub(crate) fn tally_names(key: &str, id: &str) -> bool {
 /// is left out: when the records are the same, the walk finds nothing either.
 ///
 /// TypeScript: `engine/src/leave.ts:136` (`departed`).
-pub fn departed(before: &GameState, after: &GameState) -> Vec<String> {
+pub fn departed(before: &GameState, after: &GameState) -> Vec<Str> {
     before.permanents.keys().filter(|card_id| !after.permanents.contains_key(*card_id)).cloned().collect()
 }
 

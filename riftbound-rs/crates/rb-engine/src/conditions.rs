@@ -10,7 +10,7 @@ use crate::scoring::victory_score;
 use crate::state::{legend_empowered, legend_seat, opponents_of, permanents_at, played_by, seat_of};
 
 /// `context.targets[index]`, `undefined` for an index that is out of range.
-fn target_at(context: &ConditionContext, index: i64) -> Option<&String> {
+fn target_at(context: &ConditionContext, index: i64) -> Option<&Str> {
     if index < 0 {
         return None;
     }
@@ -53,7 +53,7 @@ pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContex
 
         Condition::TargetTagged { tags, target_index } => {
             let Some(id) = target_at(context, *target_index) else { return false };
-            let tags_now: Vec<String> = if state.permanents.contains_key(id.as_str()) {
+            let tags_now: Vec<Str> = if state.permanents.contains_key(id.as_str()) {
                 tags_of(state, id)
             } else {
                 state.cards.get(id.as_str()).and_then(|c| c.tags.clone()).unwrap_or_default()
@@ -75,7 +75,7 @@ pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContex
         }
 
         Condition::AloneThere { subject, units, target_index } => {
-            let subject_id: Option<&String> = match subject {
+            let subject_id: Option<&Str> = match subject {
                 ConditionAloneThereSubject::Source => Some(&context.source_id),
                 ConditionAloneThereSubject::Target => target_at(context, target_index.unwrap_or(0)),
             };
@@ -334,7 +334,7 @@ pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContex
             // "This battlefield" for a battlefield is itself; for anything standing
             // on one, where it stands (or stood as it left, R323.4).
             let location = location_of(state, &context.source_id, context);
-            let battlefield_id: Option<String> = if state.battlefields.contains_key(context.source_id.as_str()) {
+            let battlefield_id: Option<Str> = if state.battlefields.contains_key(context.source_id.as_str()) {
                 Some(context.source_id.clone())
             } else {
                 match location {
@@ -417,12 +417,19 @@ pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContex
             state.permanents.get(context.source_id.as_str()).and_then(|p| p.moves_this_turn).unwrap_or(0) == *count
         }
 
-        Condition::RunesAtMost { count } => seat_of(state, &context.controller).runes.len() as i64 <= *count,
+        Condition::RunesAtMost { count } => {
+            crate::layers::note_rune_count_read();
+            seat_of(state, &context.controller).runes.len() as i64 <= *count
+        }
 
-        Condition::RuneDeckEmpty {} => seat_of(state, &context.controller).rune_deck.is_empty(),
+        Condition::RuneDeckEmpty {} => {
+            crate::layers::note_rune_count_read();
+            seat_of(state, &context.controller).rune_deck.is_empty()
+        }
 
         // R161 — runes on the board are the ones a player controls.
         Condition::FewerRunesThanOpponent {} => {
+            crate::layers::note_rune_count_read();
             let mine = seat_of(state, &context.controller).runes.len();
             opponents_of(state, &context.controller).iter().any(|opponent| seat_of(state, opponent).runes.len() > mine)
         }
@@ -438,7 +445,10 @@ pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContex
 
         Condition::OpponentsTurn {} => state.turn.player != context.controller,
 
-        Condition::RunesAtLeast { count } => seat_of(state, &context.controller).runes.len() as i64 >= *count,
+        Condition::RunesAtLeast { count } => {
+            crate::layers::note_rune_count_read();
+            seat_of(state, &context.controller).runes.len() as i64 >= *count
+        }
 
         Condition::FriendlyOthersHere { count } => {
             let Some(here) = location_of(state, &context.source_id, context) else { return false };
@@ -645,8 +655,8 @@ pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContex
 /// ("for each of the following tags among your units — Bird, Cat, Dog, and Poro").
 ///
 /// TypeScript: `engine/src/conditions.ts:942` (`tagsAmongUnits`).
-pub fn tags_among_units(state: &GameState, player_id: &PlayerId, tags: &[String]) -> i64 {
-    let mut present: indexmap::IndexSet<String> = indexmap::IndexSet::new();
+pub fn tags_among_units(state: &GameState, player_id: &PlayerId, tags: &[Str]) -> i64 {
+    let mut present: indexmap::IndexSet<Str> = indexmap::IndexSet::new();
     for permanent in state.permanents.values() {
         if !is_unit(state, &permanent.card_id) {
             continue;

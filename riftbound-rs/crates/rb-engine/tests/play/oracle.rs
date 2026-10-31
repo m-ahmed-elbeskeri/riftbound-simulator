@@ -24,7 +24,7 @@ struct Fixture {
     format: String,
     states: Vec<Value>,
     #[serde(rename = "cardSets")]
-    card_sets: Vec<IndexMap<String, CardInstance>>,
+    card_sets: Vec<IndexMap<Str, CardInstance>>,
     cases: Vec<Case>,
 }
 
@@ -97,7 +97,7 @@ fn permanent<'a>(state: &'a GameState, id: &str) -> &'a PermanentState {
     state.permanents.get(id).unwrap_or_else(|| panic!("fixture: no permanent {id}"))
 }
 
-fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value, card_sets: &[IndexMap<String, CardInstance>]) -> Result<(), String> {
+fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value, card_sets: &[IndexMap<Str, CardInstance>]) -> Result<(), String> {
     use crate::{chain, concede, deck, legal, modes_of_play, play, r#match, replacements};
     let st = || input.expect("a case on a state");
     let s = |at: usize| arg::<String>(case, at);
@@ -107,8 +107,8 @@ fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value, card_sets:
     let d = |at: usize| arg::<DuelSeat>(case, at);
     match case.f.as_str() {
         // legal.ts
-        "subsets" => check(expected, &legal::subsets(&arg::<Vec<String>>(case, 0), arg(case, 1))),
-        "orderings" => check(expected, &legal::orderings(&arg::<Vec<String>>(case, 0))),
+        "subsets" => check(expected, &legal::subsets(&arg::<Vec<Str>>(case, 0), arg(case, 1))),
+        "orderings" => check(expected, &legal::orderings(&arg::<Vec<Str>>(case, 0))),
         "modeChoices" => check(expected, &legal::mode_choices(arg(case, 0), arg(case, 1))),
         "locations" => check(expected, &legal::locations(st(), &p(0))),
         "filtersOf" => check(expected, &legal::filters_of(st(), &s(0), arg(case, 1))),
@@ -187,7 +187,7 @@ fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value, card_sets:
                 &s(0),
                 arg(case, 1),
                 &arg(case, 2),
-                arg::<Option<Vec<String>>>(case, 3).as_deref(),
+                arg::<Option<Vec<Str>>>(case, 3).as_deref(),
                 arg::<Option<PlayerId>>(case, 4).as_ref(),
             ),
         ),
@@ -316,7 +316,7 @@ fn play_candidates() {
     assert_eq!(fixture["format"], "play-candidates/1");
     let summaries: Vec<CandidateSummary> = serde_json::from_value(fixture["summaries"].clone()).expect("summaries");
 
-    let mut states: IndexMap<String, GameState> = IndexMap::new();
+    let mut states: IndexMap<String, GameState> = IndexMap::default();
     let mut files: Vec<_> = std::fs::read_dir(&dir).unwrap_or_else(|e| panic!("{dir}: {e}")).map(|e| e.unwrap().path()).collect();
     files.sort();
     for file in files {

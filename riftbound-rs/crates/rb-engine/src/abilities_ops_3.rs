@@ -45,29 +45,29 @@ fn paused(state: &GameState, events: Vec<GameEvent>, player: PlayerId, prompt: D
 }
 
 /// `{ kind: "chooseFromRevealed", legal, keep: 1 }`.
-fn pick_one(legal: Vec<String>) -> DecisionPrompt {
+fn pick_one(legal: Vec<Str>) -> DecisionPrompt {
     DecisionPrompt::ChooseFromRevealed { legal, keep: 1, may_fund: None }
 }
 
 /// `{ kind: "chooseFromRevealed", legal, keep: 1, mayFund: true }`.
-fn pick_one_funded(legal: Vec<String>) -> DecisionPrompt {
+fn pick_one_funded(legal: Vec<Str>) -> DecisionPrompt {
     DecisionPrompt::ChooseFromRevealed { legal, keep: 1, may_fund: Some(True) }
 }
 
 /// `{ kind: "chooseUnitsWithin", legal, maxMight: Number.MAX_SAFE_INTEGER }`.
-fn any_number_of(legal: Vec<String>) -> DecisionPrompt {
+fn any_number_of(legal: Vec<Str>) -> DecisionPrompt {
     DecisionPrompt::ChooseUnitsWithin { legal, max_might: MAX_SAFE_INTEGER }
 }
 
 /// `[...legal, NO_TARGET]`.
-fn or_none(legal: &[String]) -> Vec<String> {
+fn or_none(legal: &[Str]) -> Vec<Str> {
     let mut out = legal.to_vec();
-    out.push(NO_TARGET.to_owned());
+    out.push(NO_TARGET.into());
     out
 }
 
 /// `context.targets[index]`, where a negative index reads nothing.
-fn target_at(context: &EffectContext, index: i64) -> Option<&String> {
+fn target_at(context: &EffectContext, index: i64) -> Option<&Str> {
     if index < 0 {
         None
     } else {
@@ -76,12 +76,12 @@ fn target_at(context: &EffectContext, index: i64) -> Option<&String> {
 }
 
 /// `context.answer ?? []`.
-fn answers(context: &EffectContext) -> &[String] {
+fn answers(context: &EffectContext) -> &[Str] {
     context.answer.as_deref().unwrap_or(&[])
 }
 
 /// `(context.answer ?? [])[0]`.
-fn first_answer(context: &EffectContext) -> Option<&String> {
+fn first_answer(context: &EffectContext) -> Option<&Str> {
     answers(context).first()
 }
 
@@ -93,27 +93,27 @@ fn without_answer(context: &EffectContext) -> EffectContext {
 }
 
 /// `{ ...context, targets }`.
-fn with_targets(context: &EffectContext, targets: Vec<String>) -> EffectContext {
+fn with_targets(context: &EffectContext, targets: Vec<Str>) -> EffectContext {
     let mut next = context.clone();
     next.targets = targets;
     next
 }
 
 /// `{ ...context, answer }`.
-fn with_answer(context: &EffectContext, answer: Vec<String>) -> EffectContext {
+fn with_answer(context: &EffectContext, answer: Vec<Str>) -> EffectContext {
     let mut next = context.clone();
     next.answer = Some(answer);
     next
 }
 
 /// `[...new Set(items)]`: dedupes, keeping the first occurrence.
-fn distinct(items: &[String]) -> Vec<String> {
-    let set: IndexSet<&String> = items.iter().collect();
+fn distinct(items: &[Str]) -> Vec<Str> {
+    let set: IndexSet<&Str> = items.iter().collect();
     set.into_iter().cloned().collect()
 }
 
 /// `list.slice(0, n)`, a negative `n` counting from the end.
-fn js_take(list: &[String], n: i64) -> Vec<String> {
+fn js_take(list: &[Str], n: i64) -> Vec<Str> {
     let len = list.len() as i64;
     let end = if n < 0 { (len + n).max(0) } else { n.min(len) };
     list[..end as usize].to_vec()
@@ -136,11 +136,11 @@ fn is_equipment(state: &GameState, id: &str) -> bool {
 
 /// `{ ...state, players: { ...state.players, [player]: seat } }`, in place.
 fn set_seat(state: &mut GameState, player: &PlayerId, seat: PlayerState) {
-    state.players.insert(player_key(player).to_owned(), seat);
+    state.players.insert(player_key(player).into(), seat);
 }
 
 /// Appends a modifier with no `untilLeaves` or `untilEndingPhaseOf`.
-fn push_modifier(state: &mut GameState, id: String, target_id: String, modification: Modification, duration: Duration) {
+fn push_modifier(state: &mut GameState, id: Str, target_id: Str, modification: Modification, duration: Duration) {
     state.modifiers.push(Modifier { id, target_id, modification, duration, until_leaves: None, until_ending_phase_of: None });
 }
 
@@ -256,7 +256,7 @@ fn when_i_die(effect: Effect) -> Ability {
 fn play_from_banishment(card_id: &str) -> Modification {
     Modification::PlayFromBanishment {
         layer: ModificationGrantKeywordLayer::Ability,
-        card_id: card_id.to_owned(),
+        card_id: card_id.into(),
         immediate: Some(True),
         reduce_energy: None,
         any_timing: None,
@@ -349,14 +349,14 @@ fn positive_integer_answer(context: &EffectContext) -> Option<i64> {
 }
 
 /// `Array.from({ length: most + 1 }, (_, i) => String(i))`.
-fn numbers_up_to(most: i64) -> Vec<String> {
-    (0..=most).map(|i| i.to_string()).collect()
+fn numbers_up_to(most: i64) -> Vec<Str> {
+    (0..=most).map(|i| Str::from(i.to_string())).collect()
 }
 
 /// `case "grantFlowFromTrash"`: TypeScript `engine/src/abilities.ts:7817-7839`.
 pub fn op_grant_flow_from_trash(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::GrantFlowFromTrash { duration } = effect else { unreachable!() };
-    let legal: Vec<String> = seat_ref(state, &context.controller).trash.iter().filter(|card_id| has_type(state, card_id, CardType::Spell)).cloned().collect();
+    let legal: Vec<Str> = seat_ref(state, &context.controller).trash.iter().filter(|card_id| has_type(state, card_id, CardType::Spell)).cloned().collect();
     if legal.is_empty() {
         return unchanged(state);
     }
@@ -384,7 +384,7 @@ pub fn op_take_flow_grant(state: &GameState, effect: &Effect, context: &EffectCo
     let mut next = state.clone();
     push_modifier(
         &mut next,
-        format!("flow-{}-{}", state.modifiers.len(), spell_id),
+        format!("flow-{}-{}", state.modifiers.len(), spell_id).into(),
         spell_id.clone(),
         Modification::GrantCostKeyword { layer: ModificationGrantKeywordLayer::Ability, keyword: ModificationGrantCostKeywordKeyword::Flow, costs },
         *duration,
@@ -405,8 +405,8 @@ pub fn op_grant_play_from_hand(state: &GameState, effect: &Effect, context: &Eff
     let mut next = state.clone();
     push_modifier(
         &mut next,
-        format!("handplay-{}-{}", state.modifiers.len(), player_key(&context.controller)),
-        player_key(&context.controller).to_owned(),
+        format!("handplay-{}-{}", state.modifiers.len(), player_key(&context.controller)).into(),
+        player_key(&context.controller).into(),
         Modification::PlayFromHand {
             layer: ModificationGrantKeywordLayer::Ability,
             card_type: *card_type,
@@ -429,8 +429,8 @@ pub fn op_grant_free_hide(state: &GameState, effect: &Effect, context: &EffectCo
     let mut next = state.clone();
     push_modifier(
         &mut next,
-        format!("freehide-{}-{}", state.modifiers.len(), player_key(&context.controller)),
-        player_key(&context.controller).to_owned(),
+        format!("freehide-{}-{}", state.modifiers.len(), player_key(&context.controller)).into(),
+        player_key(&context.controller).into(),
         Modification::HideIgnoringCost { layer: ModificationGrantKeywordLayer::Ability },
         *duration,
     );
@@ -478,17 +478,17 @@ pub fn op_split_damage_rest(state: &GameState, effect: &Effect, context: &Effect
     let Effect::SplitDamageRest { remaining, assigned, among, per_kill, one_battlefield } = effect else { unreachable!() };
     // The point just placed, if this is a resumption.
     let answer = answers(context);
-    let mut assigned: Vec<String> = assigned.clone();
+    let mut assigned: Vec<Str> = assigned.clone();
     assigned.extend(answer.iter().take(1).cloned());
     let mut remaining = *remaining - (answer.len() as i64).min(1);
     // Scorched Earth — "at a single battlefield": where the first unit
     // given a point stands is where every later point goes.
     let single: Option<Location> = if one_battlefield.is_some() {
-        state.permanents.get(assigned.first().map(String::as_str).unwrap_or("")).map(|p| p.location.clone())
+        state.permanents.get(assigned.first().map(Str::as_str).unwrap_or("")).map(|p| p.location.clone())
     } else {
         None
     };
-    let legal: Vec<String> = legal_targets(state, &context.controller, among, Some(&context.source_id), None, None, None, None)
+    let legal: Vec<Str> = legal_targets(state, &context.controller, among, Some(&context.source_id), None, None, None, None)
         .into_iter()
         .filter(|id| id != NO_TARGET)
         .filter(|id| match &single {
@@ -520,7 +520,7 @@ pub fn op_split_damage_rest(state: &GameState, effect: &Effect, context: &Effect
 
     // R355.14.f — each recipient gets a positive share; they are dealt
     // together, in the order first chosen.
-    let recipients: Vec<String> = distinct(&assigned).into_iter().filter(|id| state.permanents.contains_key(id)).collect();
+    let recipients: Vec<Str> = distinct(&assigned).into_iter().filter(|id| state.permanents.contains_key(id)).collect();
     if recipients.is_empty() {
         return unchanged(state);
     }
@@ -541,7 +541,7 @@ pub fn op_split_damage_rest(state: &GameState, effect: &Effect, context: &Effect
 pub fn op_kill_lethally_damaged(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::KillLethallyDamaged { per_kill } = effect else { unreachable!() };
     // R142.4.b — lethal is a non-zero amount at or above the unit's Might.
-    let lethal: Vec<String> = context
+    let lethal: Vec<Str> = context
         .targets
         .iter()
         .filter(|id| {
@@ -554,12 +554,12 @@ pub fn op_kill_lethally_damaged(state: &GameState, effect: &Effect, context: &Ef
     // Mordekaiser, Twice Slain — his death is left to the cleanup that
     // follows, which asks his controller (a pause here would be overtaken
     // by that cleanup, asking first); the others still die here and count.
-    let waiting: Vec<String> =
-        lethal.iter().filter(|id| death_question(state, std::slice::from_ref(*id), &IndexMap::new()).is_some()).cloned().collect();
+    let waiting: Vec<Str> =
+        lethal.iter().filter(|id| death_question(state, std::slice::from_ref(*id), &IndexMap::default()).is_some()).cloned().collect();
     // R428.1.a.2 would kill them in the cleanup that follows anyway; doing
     // it here is what lets "each unit this kills" be counted. A death with
     // two replacements to order (R372) is left to that cleanup instead.
-    let dying: Vec<String> = if waiting.is_empty() { lethal.clone() } else { lethal.iter().filter(|id| !waiting.contains(id)).cloned().collect() };
+    let dying: Vec<Str> = if waiting.is_empty() { lethal.clone() } else { lethal.iter().filter(|id| !waiting.contains(id)).cloned().collect() };
     let killed = kill_units(state, &dying, None);
     if killed.choice.is_some() {
         return unchanged(state);
@@ -601,7 +601,7 @@ pub fn op_reveal_banish_play(state: &GameState, effect: &Effect, context: &Effec
     } else {
         state
     };
-    let eligible: Vec<String> = revealed
+    let eligible: Vec<Str> = revealed
         .iter()
         .filter(|id| {
             only_type.is_none_or(|only| has_type(state, id, only)) || or_type.is_some_and(|or_type| has_type(state, id, or_type))
@@ -625,7 +625,7 @@ pub fn op_banish_revealed_to_play(state: &GameState, effect: &Effect, context: &
     let Effect::BanishRevealedToPlay { revealed, reduce_energy, rest, empower, ignore_cost } = effect else { unreachable!() };
     let player = seat_ref(state, &context.controller);
     let picked = answers(context).iter().find(|id| revealed.contains(id) && player.main_deck.contains(id));
-    let others: Vec<String> = revealed.iter().filter(|id| Some(*id) != picked && player.main_deck.contains(id)).cloned().collect();
+    let others: Vec<Str> = revealed.iter().filter(|id| Some(*id) != picked && player.main_deck.contains(id)).cloned().collect();
     // Void Rush — "Draw any you didn't banish": into the hand, in the order
     // they were revealed, rather than to the bottom. Spiritforged errata
     // (2026-01-14): the banished one is not drawn, played or not; one
@@ -634,7 +634,7 @@ pub fn op_banish_revealed_to_play(state: &GameState, effect: &Effect, context: &
     // played.
     let draw_rest = *rest == Some(EffectRevealBanishPlayRest::Draw);
     // R416.1 — the rest go to the bottom, in the order they were revealed.
-    let mut main_deck: Vec<String> = player.main_deck.iter().filter(|id| Some(*id) != picked && !others.contains(id)).cloned().collect();
+    let mut main_deck: Vec<Str> = player.main_deck.iter().filter(|id| Some(*id) != picked && !others.contains(id)).cloned().collect();
     if !draw_rest {
         main_deck.extend(others.iter().cloned());
     }
@@ -649,7 +649,7 @@ pub fn op_banish_revealed_to_play(state: &GameState, effect: &Effect, context: &
         })
         .collect();
     let mut seat = player.clone();
-    seat.main_deck = main_deck;
+    seat.main_deck = main_deck.into();
     if draw_rest {
         seat.hand.extend(others.iter().cloned());
     }
@@ -667,7 +667,7 @@ pub fn op_banish_revealed_to_play(state: &GameState, effect: &Effect, context: &
             *emp = *empower;
             *ignore = *ignore_cost;
         }
-        push_modifier(&mut next, id, player_key(&context.controller).to_owned(), modification, Duration::ThisTurn);
+        push_modifier(&mut next, id.into(), player_key(&context.controller).into(), modification, Duration::ThisTurn);
     }
     EffectOutcome { state: next, events, pause: None }
 }
@@ -684,7 +684,7 @@ pub fn op_set_legend(state: &GameState, effect: &Effect, context: &EffectContext
     // Blending In), the controller chooses which as this resolves. Only a
     // legend the instruction would change is offered: readying a ready one
     // does nothing (R414.1).
-    let open: Vec<String> = legends_of(state, &who).into_iter().filter(|legend_id| legend_exhausted(state, legend_id) != *exhausted).collect();
+    let open: Vec<Str> = legends_of(state, &who).into_iter().filter(|legend_id| legend_exhausted(state, legend_id) != *exhausted).collect();
     let named = if chosen.is_some() {
         first_answer(context)
     } else if open.len() == 1 {
@@ -723,7 +723,7 @@ pub fn op_add_chosen_legend(state: &GameState, effect: &Effect, context: &Effect
     // legend already in some Legend Zone is not offered again (the
     // ruling's "at most one legend on the board per legend chosen").
     let seat = seat_ref(state, &context.controller);
-    let mut in_play: IndexSet<String> = state.turn_order.iter().flat_map(|id| legends_of(state, id)).collect();
+    let mut in_play: IndexSet<Str> = state.turn_order.iter().flat_map(|id| legends_of(state, id)).collect();
     // A stale entry for this source (it left and came back without the
     // board path noticing) is gone with that earlier stay (R124).
     let added = seat.added_legends.as_deref().unwrap_or(&[]);
@@ -738,7 +738,7 @@ pub fn op_add_chosen_legend(state: &GameState, effect: &Effect, context: &Effect
     // building"), so its owner's, even when another player played it
     // (Kharox) and adds one to their own Legend Zone.
     let owner_seat = seat_ref(state, &owner_of(source));
-    let open: Vec<String> = owner_seat
+    let open: Vec<Str> = owner_seat
         .chosen_legends
         .as_deref()
         .unwrap_or(&[])
@@ -784,14 +784,14 @@ pub fn op_reveal_top_draw_if(state: &GameState, effect: &Effect, context: &Effec
     // pool, and a seat read before it would write the old pool back.
     let player = seat_ref(state, &context.controller);
     let shown = GameEvent::CardRevealed { player_id: context.controller, card_id: top.clone() };
-    let rest: Vec<String> = player.main_deck.iter().skip(1).cloned().collect();
+    let rest: Vec<Str> = player.main_deck.iter().skip(1).cloned().collect();
     // Raving Witness — "[Mighty]": printed Might 5+ (R708, R711).
     let mighty_enough = mighty.is_none() || printed_might(state, &top) >= 5;
     let mut events = vec![shown];
     events.extend(lifted.events.iter().cloned());
     let mut seat = player.clone();
     if has_type(state, &top, *card_type) && mighty_enough {
-        seat.main_deck = rest;
+        seat.main_deck = rest.into();
         seat.hand.push(top.clone());
         let mut next = state.clone();
         set_seat(&mut next, &context.controller, seat);
@@ -799,7 +799,7 @@ pub fn op_reveal_top_draw_if(state: &GameState, effect: &Effect, context: &Effec
         return EffectOutcome { state: next, events, pause: None };
     }
     if let Some(otherwise) = otherwise {
-        seat.main_deck = rest;
+        seat.main_deck = rest.into();
         seat.trash.push(top.clone());
         let mut trashed = state.clone();
         set_seat(&mut trashed, &context.controller, seat);
@@ -810,7 +810,7 @@ pub fn op_reveal_top_draw_if(state: &GameState, effect: &Effect, context: &Effec
         return EffectOutcome { state: then.state, events, pause: then.pause };
     }
     // R416.1 — recycled to the bottom.
-    seat.main_deck = rest;
+    seat.main_deck = rest.into();
     seat.main_deck.push(top.clone());
     let mut next = state.clone();
     set_seat(&mut next, &context.controller, seat);
@@ -832,7 +832,7 @@ pub fn op_opponent_guesses_top_type(state: &GameState, effect: &Effect, context:
         Vec::new(),
         // The guessing player answers, as Party Favors' opponent does.
         guesser,
-        DecisionPrompt::ChooseOne { legal: GUESS_OPTIONS.iter().map(|(name, _)| (*name).to_owned()).collect(), may_fund: None },
+        DecisionPrompt::ChooseOne { legal: GUESS_OPTIONS.iter().map(|(name, _)| (*name).into()).collect(), may_fund: None },
         Effect::RevealTopAgainstGuess { guess: None },
         context.clone(),
     )
@@ -842,7 +842,7 @@ pub fn op_opponent_guesses_top_type(state: &GameState, effect: &Effect, context:
 pub fn op_reveal_top_against_guess(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::RevealTopAgainstGuess { guess } = effect else { unreachable!() };
     let Some(guess) = guess else {
-        let answer = first_answer(context).map(String::as_str).unwrap_or("");
+        let answer = first_answer(context).map(Str::as_str).unwrap_or("");
         let Some((_, guess)) = GUESS_OPTIONS.iter().find(|(name, _)| *name == answer) else { return unchanged(state) };
         // The guess is kept on the effect: Void Hatchling's look at the top
         // card may ask its own question before the reveal (`deckRevealPeek`).
@@ -852,11 +852,11 @@ pub fn op_reveal_top_against_guess(state: &GameState, effect: &Effect, context: 
     // Undertitan — "As I'm revealed from your deck".
     let lifted = revealed_from_deck(state, &context.controller, std::slice::from_ref(&top));
     let player = seat_ref(&lifted.state, &context.controller);
-    let rest: Vec<String> = player.main_deck.iter().filter(|id| **id != top).cloned().collect();
+    let rest: Vec<Str> = player.main_deck.iter().filter(|id| **id != top).cloned().collect();
     let mut events = vec![GameEvent::CardRevealed { player_id: context.controller, card_id: top.clone() }];
     events.extend(lifted.events.iter().cloned());
     let mut seat = player.clone();
-    seat.main_deck = rest;
+    seat.main_deck = rest.into();
     // "If it has that type": the card's printed type (R711, it is in a Main Deck).
     if has_type(&lifted.state, &top, *guess) {
         // R416.1 — recycled to the bottom of the Main Deck.
@@ -876,7 +876,7 @@ pub fn op_reveal_top_against_guess(state: &GameState, effect: &Effect, context: 
 pub fn op_move_friendly_home_from(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::MoveFriendlyHomeFrom { battlefield_index } = effect else { unreachable!() };
     let Some(battlefield_id) = target_at(context, *battlefield_index) else { return unchanged(state) };
-    let legal: Vec<String> = state
+    let legal: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| {
@@ -896,7 +896,7 @@ pub fn op_move_friendly_home_from(state: &GameState, effect: &Effect, context: &
 /// `case "moveChosenHome"`: TypeScript `engine/src/abilities.ts:8357-8369`.
 pub fn op_move_chosen_home(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::MoveChosenHome { legal } = effect else { unreachable!() };
-    let chosen: Vec<&String> = answers(context).iter().filter(|id| legal.contains(id) && state.permanents.contains_key(*id)).collect();
+    let chosen: Vec<&Str> = answers(context).iter().filter(|id| legal.contains(id) && state.permanents.contains_key(*id)).collect();
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
     let clean = without_answer(context);
@@ -914,7 +914,7 @@ pub fn op_move_units_here_home(state: &GameState, effect: &Effect, context: &Eff
     // "Here" is where the source stands, or stood (R323.4).
     let here = state.permanents.get(&context.source_id).map(|p| &p.location).or(context.source_location.as_ref());
     let Some(here @ Location::Battlefield { .. }) = here else { return unchanged(state) };
-    let legal: Vec<String> = state
+    let legal: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| {
@@ -975,8 +975,8 @@ pub fn op_keep_chosen_unit(state: &GameState, effect: &Effect, context: &EffectC
 /// token played in place of one (Heimerdinger, Academy Instructor's Mech) is
 /// one of "them" too: R375, it inherits what this linked instruction does to
 /// the replaced play.
-fn fresh_soldiers(s: &GameState, from: i64) -> Vec<String> {
-    let mut ids: Vec<String> = Vec::new();
+fn fresh_soldiers(s: &GameState, from: i64) -> Vec<Str> {
+    let mut ids: Vec<Str> = Vec::new();
     let mut i = from;
     while i < s.tokens_created {
         let suffix = format!("-{i}");
@@ -1040,7 +1040,7 @@ pub fn op_soldiers_per_equipment(state: &GameState, effect: &Effect, context: &E
         events.extend(made.events);
     }
     fn ready_one(current: &mut GameState, events: &mut Vec<GameEvent>, left: &mut i64, clean: &EffectContext, token_id: &str) {
-        let readied = execute(current, &Effect::Ready { target_index: 0 }, &with_targets(clean, vec![token_id.to_owned()]));
+        let readied = execute(current, &Effect::Ready { target_index: 0 }, &with_targets(clean, vec![token_id.into()]));
         *current = readied.state;
         events.extend(readied.events);
         *left -= 1;
@@ -1083,7 +1083,7 @@ pub fn op_take_equipment_from(state: &GameState, effect: &Effect, context: &Effe
     if !state.permanents.contains_key(&context.source_id) {
         return unchanged(state);
     }
-    let legal: Vec<String> = state
+    let legal: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| p.attached_to.as_ref() == Some(unit_id) && is_equipment(state, &p.card_id))
@@ -1125,7 +1125,7 @@ pub fn op_pair_bonus(state: &GameState, effect: &Effect, context: &EffectContext
     let Effect::PairBonus { battlefield_index, amount } = effect else { unreachable!() };
     let Some(battlefield_id) = target_at(context, *battlefield_index) else { return unchanged(state) };
     let here = Location::Battlefield { id: battlefield_id.clone() };
-    let mine: Vec<String> = state
+    let mine: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| is_unit(state, &p.card_id) && same_location(&p.location, &here) && controller_of(state, &p.card_id) == context.controller)
@@ -1149,7 +1149,7 @@ pub fn op_add_modifier(state: &GameState, effect: &Effect, context: &EffectConte
     let Effect::AddModifier { target_index, modification, duration } = effect else { unreachable!() };
     let Some(target_id) = target_at(context, *target_index).filter(|id| state.permanents.contains_key(*id)) else { return unchanged(state) };
     let mut next = state.clone();
-    push_modifier(&mut next, format!("mod-{}-{}", state.modifiers.len(), target_id), target_id.clone(), (**modification).clone(), *duration);
+    push_modifier(&mut next, format!("mod-{}-{}", state.modifiers.len(), target_id).into(), target_id.clone(), (**modification).clone(), *duration);
     EffectOutcome { state: next, events: Vec::new(), pause: None }
 }
 
@@ -1165,7 +1165,7 @@ pub fn op_reveal_play_unit_here(state: &GameState, effect: &Effect, context: &Ef
     let lifted = revealed_from_deck(state, &context.controller, &revealed);
     shown.extend(lifted.events);
     let state = &lifted.state;
-    let playable: Vec<String> = revealed
+    let playable: Vec<Str> = revealed
         .iter()
         .filter(|id| has_type(state, id, CardType::Unit) || has_type(state, id, CardType::Spell) || has_type(state, id, CardType::Gear))
         .cloned()
@@ -1191,7 +1191,7 @@ pub fn op_play_revealed_here(state: &GameState, effect: &Effect, context: &Effec
             return recycle_revealed_rest(state, &context.controller, revealed);
         }
         // Not a unit: banished, then played through the permission.
-        let rest: Vec<String> = revealed.iter().filter(|id| *id != chosen_card && player.main_deck.contains(id)).cloned().collect();
+        let rest: Vec<Str> = revealed.iter().filter(|id| *id != chosen_card && player.main_deck.contains(id)).cloned().collect();
         let mut seat = player.clone();
         seat.main_deck = player.main_deck.iter().filter(|id| *id != chosen_card && !rest.contains(id)).cloned().chain(rest.iter().cloned()).collect();
         seat.banished.push(chosen_card.clone());
@@ -1203,8 +1203,8 @@ pub fn op_play_revealed_here(state: &GameState, effect: &Effect, context: &Effec
         }
         push_modifier(
             &mut next,
-            format!("banishPlay-{}-{}", state.modifiers.len(), chosen_card),
-            player_key(&context.controller).to_owned(),
+            format!("banishPlay-{}-{}", state.modifiers.len(), chosen_card).into(),
+            player_key(&context.controller).into(),
             modification,
             Duration::ThisTurn,
         );
@@ -1232,14 +1232,14 @@ pub fn op_play_revealed_here(state: &GameState, effect: &Effect, context: &Effec
         !cannot_play(&banished, &c, picked, Some(place))
             && !matches!(place, Location::Battlefield { id } if closed_to_outsiders(&banished, id, &c))
     };
-    let named = |place: &Location| -> String {
+    let named = |place: &Location| -> Str {
         match place {
-            Location::Base { .. } => player_key(&c).to_owned(),
+            Location::Base { .. } => player_key(&c).into(),
             Location::Battlefield { id } => id.clone(),
         }
     };
     let here = state.permanents.get(&context.source_id).map(|p| &p.location);
-    let mut all: Vec<String> = Vec::new();
+    let mut all: Vec<Str> = Vec::new();
     if let Some(here) = here {
         if open(here) {
             all.push(named(here));
@@ -1294,7 +1294,7 @@ pub fn op_choose_then_trade(state: &GameState, effect: &Effect, context: &Effect
     let Effect::ChooseThenTrade { anchor_index } = effect else { unreachable!() };
     let Some(anchor_id) = target_at(context, *anchor_index) else { return unchanged(state) };
     let Some(anchor) = state.permanents.get(anchor_id) else { return unchanged(state) };
-    let legal: Vec<String> = state
+    let legal: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| {
@@ -1349,7 +1349,7 @@ pub fn op_deal_excess(state: &GameState, effect: &Effect, context: &EffectContex
 pub fn op_banish_from_trash_then(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::BanishFromTrashThen { card_type, then, any_trash, keep_targets } = effect else { unreachable!() };
     let trashes = if any_trash.is_some() { turn_order_from(state, &context.controller) } else { vec![context.controller] };
-    let mut legal: Vec<String> = Vec::new();
+    let mut legal: Vec<Str> = Vec::new();
     for player in &trashes {
         legal.extend(seat_ref(state, player).trash.iter().cloned());
     }
@@ -1402,7 +1402,7 @@ pub fn op_grant_death_channel(state: &GameState, effect: &Effect, context: &Effe
     let mut next = state.clone();
     push_modifier(
         &mut next,
-        format!("deathChannel-{}-{}", state.modifiers.len(), target_id),
+        format!("deathChannel-{}-{}", state.modifiers.len(), target_id).into(),
         target_id.clone(),
         Modification::GrantAbility { layer: ModificationGrantKeywordLayer::Ability, ability: Box::new(ability) },
         Duration::ThisTurn,
@@ -1421,7 +1421,7 @@ pub fn op_grant_death_effect(state: &GameState, effect: &Effect, context: &Effec
     let mut next = state.clone();
     push_modifier(
         &mut next,
-        format!("deathEffect-{}-{}", state.modifiers.len(), target_id),
+        format!("deathEffect-{}-{}", state.modifiers.len(), target_id).into(),
         target_id.clone(),
         Modification::GrantAbility { layer: ModificationGrantKeywordLayer::Ability, ability: Box::new(ability) },
         Duration::ThisTurn,
@@ -1490,8 +1490,8 @@ pub fn op_banish_source_from_deck_to_play(state: &GameState, effect: &Effect, co
     }
     push_modifier(
         &mut next,
-        format!("banishPlay-{}-{}", state.modifiers.len(), context.source_id),
-        player_key(&context.controller).to_owned(),
+        format!("banishPlay-{}-{}", state.modifiers.len(), context.source_id).into(),
+        player_key(&context.controller).into(),
         modification,
         Duration::ThisTurn,
     );
@@ -1532,7 +1532,7 @@ pub fn op_play_source_from_deck(state: &GameState, effect: &Effect, context: &Ef
 pub fn op_spend_buffs_for(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::SpendBuffsFor { each } = effect else { unreachable!() };
     // R701–705 — only a buffed unit has a buff to spend, and only your own.
-    let legal: Vec<String> = state
+    let legal: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| p.buffed.is_some() && is_unit(state, &p.card_id) && controller_of(state, &p.card_id) == context.controller)
@@ -1548,7 +1548,7 @@ pub fn op_spend_buffs_for(state: &GameState, effect: &Effect, context: &EffectCo
 /// `case "spendChosenBuffs"`: TypeScript `engine/src/abilities.ts:8927-8955`.
 pub fn op_spend_chosen_buffs(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::SpendChosenBuffs { legal, each } = effect else { unreachable!() };
-    let chosen: Vec<String> = distinct(answers(context))
+    let chosen: Vec<Str> = distinct(answers(context))
         .into_iter()
         .filter(|id| legal.contains(id) && state.permanents.get(id).is_some_and(|p| p.buffed.is_some()))
         .collect();
@@ -1606,7 +1606,7 @@ pub fn op_kill_then_reveal_banish_play(state: &GameState, effect: &Effect, conte
 /// `case "keepChosenRecycleRest"`: TypeScript `engine/src/abilities.ts:8981-8991`.
 pub fn op_keep_chosen_recycle_rest(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::KeepChosenRecycleRest { player_index, keep } = effect else { unreachable!() };
-    let who = target_at(context, *player_index).map(String::as_str);
+    let who = target_at(context, *player_index).map(Str::as_str);
     if !is_seated(state, who) {
         return unchanged(state);
     }
@@ -1627,10 +1627,10 @@ pub fn op_keep_chosen_recycle_rest(state: &GameState, effect: &Effect, context: 
 /// `poolOf` in `case "keepChosenNext"`. A unit gear (Lady of Clockwork) is one
 /// of their units, and a gear: kept as one of the units, it is not asked about
 /// again among the gear.
-fn keep_pool_of(state: &GameState, seat: &PlayerState, player: &PlayerId, kept: &[String], kind: EffectKeepChosenNextKinds) -> Vec<String> {
+fn keep_pool_of(state: &GameState, seat: &PlayerState, player: &PlayerId, kept: &[Str], kind: EffectKeepChosenNextKinds) -> Vec<Str> {
     match kind {
-        EffectKeepChosenNextKinds::Rune => seat.runes.clone(),
-        EffectKeepChosenNextKinds::Hand => seat.hand.clone(),
+        EffectKeepChosenNextKinds::Rune => seat.runes.to_vec(),
+        EffectKeepChosenNextKinds::Hand => seat.hand.to_vec(),
         EffectKeepChosenNextKinds::Unit => state
             .permanents
             .values()
@@ -1649,9 +1649,9 @@ fn keep_pool_of(state: &GameState, seat: &PlayerState, player: &PlayerId, kept: 
 /// `case "keepChosenNext"`: TypeScript `engine/src/abilities.ts:8992-9098`.
 pub fn op_keep_chosen_next(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::KeepChosenNext { player, keep, kinds, kept, pool } = effect else { unreachable!() };
-    let mut kept: Vec<String> = kept.clone();
+    let mut kept: Vec<Str> = kept.clone();
     if let Some(pool) = pool {
-        let picked: Vec<String> = distinct(answers(context)).into_iter().filter(|id| pool.contains(id)).collect();
+        let picked: Vec<Str> = distinct(answers(context)).into_iter().filter(|id| pool.contains(id)).collect();
         kept.extend(js_take(&picked, *keep));
     }
     let clean = without_answer(context);
@@ -1702,7 +1702,7 @@ pub fn op_keep_chosen_next(state: &GameState, effect: &Effect, context: &EffectC
         }
         events.push(GameEvent::CardRecycled { player_id: owner, card_id: card_id.clone() });
     }
-    let runes_leaving: Vec<String> = seat.runes.iter().filter(|id| !kept.contains(id)).cloned().collect();
+    let runes_leaving: Vec<Str> = seat.runes.iter().filter(|id| !kept.contains(id)).cloned().collect();
     if !runes_leaving.is_empty() {
         let mut theirs = seat_ref(&current, player).clone();
         for rune_id in &runes_leaving {
@@ -1713,7 +1713,7 @@ pub fn op_keep_chosen_next(state: &GameState, effect: &Effect, context: &EffectC
         set_seat(&mut current, player, theirs);
         events.extend(runes_leaving.iter().map(|card_id| GameEvent::RuneRecycled { player_id: *player, card_id: card_id.clone() }));
     }
-    let hand_leaving: Vec<String> = seat.hand.iter().filter(|id| !kept.contains(id)).cloned().collect();
+    let hand_leaving: Vec<Str> = seat.hand.iter().filter(|id| !kept.contains(id)).cloned().collect();
     if !hand_leaving.is_empty() {
         let mut theirs = seat_ref(&current, player).clone();
         theirs.hand.retain(|id| !hand_leaving.contains(id));
@@ -1727,12 +1727,12 @@ pub fn op_keep_chosen_next(state: &GameState, effect: &Effect, context: &EffectC
 /// `case "killChosenNotYours"`: TypeScript `engine/src/abilities.ts:9099-9118`.
 pub fn op_kill_chosen_not_yours(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::KillChosenNotYours { player_index } = effect else { unreachable!() };
-    let who = target_at(context, *player_index).map(String::as_str);
+    let who = target_at(context, *player_index).map(Str::as_str);
     if !is_seated(state, who) {
         return unchanged(state);
     }
     let who = who.and_then(parse_player).expect("a seated player has a player id");
-    let legal: Vec<String> = state
+    let legal: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| is_unit(state, &p.card_id) && controller_of(state, &p.card_id) != context.controller)
@@ -1756,12 +1756,12 @@ pub fn op_kill_own_chosen(state: &GameState, effect: &Effect, context: &EffectCo
         Effect::MayReturnUnit { player_index } => (None, *player_index),
         _ => unreachable!(),
     };
-    let who = target_at(context, player_index).map(String::as_str);
+    let who = target_at(context, player_index).map(Str::as_str);
     if !is_seated(state, who) {
         return unchanged(state);
     }
     let who = who.and_then(parse_player).expect("a seated player has a player id");
-    let legal: Vec<String> = state
+    let legal: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| match card_type {
@@ -1799,7 +1799,7 @@ pub fn op_damage_one_per_location(state: &GameState, effect: &Effect, context: &
         Effect::DamageOnePerLocationPick { amount, locations, picked } => (*amount, Some((locations, picked))),
         _ => unreachable!(),
     };
-    let mut picked: Vec<String> = pick_state.map(|(_, picked)| picked.clone()).unwrap_or_default();
+    let mut picked: Vec<Str> = pick_state.map(|(_, picked)| picked.clone()).unwrap_or_default();
     let clean = without_answer(context);
     if pick_state.is_some() {
         if let Some(pick) = first_answer(context) {
@@ -1813,7 +1813,7 @@ pub fn op_damage_one_per_location(state: &GameState, effect: &Effect, context: &
     // opponent's base: the places an enemy unit can stand.
     let filter: TargetFilter = serde_json::from_value(json!({ "type": "unit", "controller": "enemy" })).expect("the filter parses");
     let choosable = legal_targets(state, &context.controller, &filter, Some(&context.source_id), None, None, None, None);
-    let at = |place: &Location| -> Vec<String> {
+    let at = |place: &Location| -> Vec<Str> {
         choosable.iter().filter(|id| state.permanents.get(*id).is_some_and(|p| same_location(&p.location, place))).cloned().collect()
     };
     let locations: Vec<Location> = match pick_state {
@@ -1848,10 +1848,10 @@ pub fn op_damage_one_per_location(state: &GameState, effect: &Effect, context: &
 /// `case "playerMovesOwnUnit"`: TypeScript `engine/src/abilities.ts:9197-9237`.
 pub fn op_player_moves_own_unit(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::PlayerMovesOwnUnit { player_index, battlefield_index, to_source } = effect else { unreachable!() };
-    let who = target_at(context, *player_index).map(String::as_str);
+    let who = target_at(context, *player_index).map(Str::as_str);
     // Angler Wyrm — "to my battlefield": where the source stands now.
     let mine = state.permanents.get(&context.source_id).map(|p| &p.location).or(context.source_location.as_ref());
-    let battlefield_id: Option<&String> = if to_source.is_some() {
+    let battlefield_id: Option<&Str> = if to_source.is_some() {
         match mine {
             Some(Location::Battlefield { id }) => Some(id),
             _ => None,
@@ -1867,7 +1867,7 @@ pub fn op_player_moves_own_unit(state: &GameState, effect: &Effect, context: &Ef
     let there = Location::Battlefield { id: battlefield_id.clone() };
     // "A unit they control" that can actually go: R446.1 makes a unit
     // already there no move, and a restricted one can't (R359.3.e.6).
-    let legal: Vec<String> = state
+    let legal: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| {
@@ -1911,12 +1911,12 @@ pub fn op_move_picked_to(state: &GameState, effect: &Effect, context: &EffectCon
                 state,
                 Vec::new(),
                 *mover,
-                DecisionPrompt::ChooseOne { legal: vec![PAY_MOVE_TAX.to_owned(), DECLINE_MOVE_TAX.to_owned()], may_fund: Some(True) },
+                DecisionPrompt::ChooseOne { legal: vec![PAY_MOVE_TAX.into(), DECLINE_MOVE_TAX.into()], may_fund: Some(True) },
                 Effect::MovePickedTo { legal: legal.clone(), battlefield_id: battlefield_id.clone(), mover: *mover, picked: Some(picked.clone()) },
                 clean,
             );
         }
-        if first_answer(context).map(String::as_str) != Some(PAY_MOVE_TAX) {
+        if first_answer(context).map(Str::as_str) != Some(PAY_MOVE_TAX) {
             return unchanged(state);
         }
     }
@@ -1933,7 +1933,7 @@ pub fn op_recycle_from_opponent_trashes(state: &GameState, effect: &Effect, cont
         return unchanged(state);
     }
     let trashes = if any_trash.is_some() { turn_order_from(state, &context.controller) } else { opponents_of(state, &context.controller) };
-    let legal: Vec<String> = trashes.iter().flat_map(|player| seat_ref(state, player).trash.iter().cloned()).collect();
+    let legal: Vec<Str> = trashes.iter().flat_map(|player| seat_ref(state, player).trash.iter().cloned()).collect();
     if legal.is_empty() {
         return unchanged(state);
     }
@@ -1977,7 +1977,7 @@ pub fn op_send_weaker_enemies_home(state: &GameState, effect: &Effect, context: 
         return unchanged(state);
     };
     let might = might_of(state, unit_id);
-    let going: Vec<String> = state
+    let going: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| {
@@ -2000,7 +2000,7 @@ pub fn op_send_weaker_enemies_home(state: &GameState, effect: &Effect, context: 
 pub fn op_pick_then(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::PickThen { among, then, optional } = effect else { unreachable!() };
     // R355.9.a — a unit on the board, any side; the filter narrows it.
-    let legal: Vec<String> =
+    let legal: Vec<Str> =
         legal_targets(state, &context.controller, among, Some(&context.source_id), None, None, None, None).into_iter().filter(|id| id != NO_TARGET).collect();
     if legal.is_empty() {
         return unchanged(state);
@@ -2055,7 +2055,7 @@ pub fn op_ready_up_to(state: &GameState, effect: &Effect, context: &EffectContex
     }
     // Only what is exhausted: readying a ready object does nothing
     // (R415.1.c), so offering one would only be a way to decline.
-    let mut legal: Vec<String> = current
+    let mut legal: Vec<Str> = current
         .permanents
         .values()
         .filter(|p| (has_type(&current, &p.card_id, CardType::Unit) || has_type(&current, &p.card_id, CardType::Gear)) && p.exhausted)
@@ -2080,7 +2080,7 @@ pub fn op_to_deck_top_or_bottom(state: &GameState, effect: &Effect, context: &Ef
         Vec::new(),
         // R56 — its owner, who also owns the Main Deck it goes into.
         owner_of(permanent),
-        DecisionPrompt::ChooseOne { legal: vec!["top".to_owned(), "bottom".to_owned()], may_fund: None },
+        DecisionPrompt::ChooseOne { legal: vec!["top".into(), "bottom".into()], may_fund: None },
         Effect::PlaceInDeck { card_id: target_id.clone() },
         context.clone(),
     )
@@ -2091,7 +2091,7 @@ pub fn op_place_in_deck(state: &GameState, effect: &Effect, context: &EffectCont
     let Effect::PlaceInDeck { card_id } = effect else { unreachable!() };
     let Some(permanent) = state.permanents.get(card_id) else { return unchanged(state) };
     let owner = owner_of(permanent);
-    let top = first_answer(context).map(String::as_str) == Some("top");
+    let top = first_answer(context).map(Str::as_str) == Some("top");
     // R186.1 — a token put into a non-board zone ceases to exist.
     let token = state.cards.get(card_id).is_some_and(|card| card.is_token.is_some());
     let mut seat = seat_ref(state, &owner).clone();
@@ -2183,8 +2183,8 @@ pub fn op_discard_from_opponent_hand(state: &GameState, effect: &Effect, context
         // R422.1.a's chooser is the discarding player unless the card says
         // otherwise; this one says "Choose a card from it".
         context.controller,
-        pick_one(hand.clone()),
-        Effect::TakeDiscarded { player: opponent, from: hand.clone() },
+        pick_one(hand.to_vec()),
+        Effect::TakeDiscarded { player: opponent, from: hand.to_vec() },
         context.clone(),
     )
 }
@@ -2256,7 +2256,7 @@ pub fn op_you_may(state: &GameState, effect: &Effect, context: &EffectContext) -
         state,
         Vec::new(),
         context.controller,
-        DecisionPrompt::ChooseOne { legal: vec![name.clone(), "Decline".to_owned()], may_fund: None },
+        DecisionPrompt::ChooseOne { legal: vec![name.clone(), "Decline".into()], may_fund: None },
         Effect::YouMayAnswered { name: name.clone(), effect: inner.clone() },
         context.clone(),
     )
@@ -2274,7 +2274,7 @@ pub fn op_you_may_answered(state: &GameState, effect: &Effect, context: &EffectC
 /// `case "asChosenPlayer"`: TypeScript `engine/src/abilities.ts:9578-9585`.
 pub fn op_as_chosen_player(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::AsChosenPlayer { player_index, effect: inner } = effect else { unreachable!() };
-    let player = target_at(context, *player_index).map(String::as_str);
+    let player = target_at(context, *player_index).map(Str::as_str);
     if !is_seated(state, player) {
         return unchanged(state);
     }
@@ -2339,16 +2339,16 @@ pub fn op_recycle_rune(state: &GameState, effect: &Effect, context: &EffectConte
             return unchanged(state);
         }
         let unasked = without_answer(context);
-        let mut order: Vec<String> = chosen_order.as_deref().unwrap_or(&[]).iter().filter(|id| gone.contains(id)).cloned().collect();
+        let mut order: Vec<Str> = chosen_order.as_deref().unwrap_or(&[]).iter().filter(|id| gone.contains(id)).cloned().collect();
         let named = if chosen_order.is_none() { None } else { first_answer(context) };
         if let Some(named) = named {
             if gone.contains(named) && !order.contains(named) {
                 order.push(named.clone());
             }
         }
-        let left: Vec<String> = gone.iter().filter(|id| !order.contains(id)).cloned().collect();
-        let domain_of = |id: &String| state.runes.get(id).map(|rune| rune.domain);
-        let first_of_each: Vec<String> = left
+        let left: Vec<Str> = gone.iter().filter(|id| !order.contains(id)).cloned().collect();
+        let domain_of = |id: &Str| state.runes.get(id).map(|rune| rune.domain);
+        let first_of_each: Vec<Str> = left
             .iter()
             .enumerate()
             .filter(|(at, id)| left.iter().position(|other| domain_of(other) == domain_of(id)) == Some(*at))
@@ -2371,7 +2371,7 @@ pub fn op_recycle_rune(state: &GameState, effect: &Effect, context: &EffectConte
             next.runes.shift_remove(id);
         }
         let mut next_seat = seat.clone();
-        next_seat.runes = Vec::new();
+        next_seat.runes = Vec::new().into();
         next_seat.rune_deck.extend(placed.iter().cloned());
         set_seat(&mut next, &context.controller, next_seat);
         let events = placed.iter().map(|card_id| GameEvent::RuneRecycled { player_id: context.controller, card_id: card_id.clone() }).collect();
@@ -2392,7 +2392,7 @@ pub fn op_recycle_rune(state: &GameState, effect: &Effect, context: &EffectConte
             state,
             Vec::new(),
             context.controller,
-            pick_one(seat.runes.clone()),
+            pick_one(seat.runes.to_vec()),
             Effect::RecycleRune { chosen: Some(True), all: None, order: None },
             context.clone(),
         );
@@ -2418,7 +2418,7 @@ pub fn op_pay_any_power(state: &GameState, effect: &Effect, context: &EffectCont
     events.push(GameEvent::CostPaid {
         player_id: context.controller,
         card_id: context.source_id.clone(),
-        cost: Cost { energy: 0, power: IndexMap::new(), any_power: *amount },
+        cost: Cost { energy: 0, power: IndexMap::default(), any_power: *amount },
         for_ability: None,
     });
     EffectOutcome { state: paid.state, events, pause: None }
@@ -2436,7 +2436,7 @@ pub fn op_activate_conquer_here(state: &GameState, effect: &Effect, context: &Ef
         state.permanents.get(&context.source_id).map(|p| p.location.clone()).or_else(|| context.source_location.clone())
     };
     let Some(here @ Location::Battlefield { .. }) = here else { return unchanged(state) };
-    let card_ids: Vec<String> =
+    let card_ids: Vec<Str> =
         state.permanents.values().filter(|p| is_unit(state, &p.card_id) && same_location(&p.location, &here)).map(|p| p.card_id.clone()).collect();
     if card_ids.is_empty() {
         return unchanged(state);
@@ -2458,8 +2458,8 @@ pub fn op_modify_player(state: &GameState, effect: &Effect, context: &EffectCont
     let mut next = state.clone();
     push_modifier(
         &mut next,
-        format!("player-{}-{}-{}", op, state.modifiers.len(), player_key(&context.controller)),
-        player_key(&context.controller).to_owned(),
+        format!("player-{}-{}-{}", op, state.modifiers.len(), player_key(&context.controller)).into(),
+        player_key(&context.controller).into(),
         (**modification).clone(),
         *duration,
     );
@@ -2472,8 +2472,8 @@ pub fn op_next_spell_repeat(state: &GameState, effect: &Effect, context: &Effect
     let mut next = state.clone();
     push_modifier(
         &mut next,
-        format!("nextSpellRepeat-{}-{}", state.modifiers.len(), player_key(&context.controller)),
-        player_key(&context.controller).to_owned(),
+        format!("nextSpellRepeat-{}-{}", state.modifiers.len(), player_key(&context.controller)).into(),
+        player_key(&context.controller).into(),
         Modification::NextSpellRepeat { layer: ModificationGrantKeywordLayer::Ability },
         Duration::ThisTurn,
     );
@@ -2486,7 +2486,7 @@ pub fn op_move_units_to_battlefield(state: &GameState, effect: &Effect, context:
     let Some(battlefield_id) = target_at(context, *battlefield_index).filter(|id| state.battlefields.contains_key(*id)) else {
         return unchanged(state);
     };
-    let legal: Vec<String> = state
+    let legal: Vec<Str> = state
         .permanents
         .values()
         .filter(|p| {
@@ -2513,7 +2513,7 @@ pub fn op_move_units_to_battlefield(state: &GameState, effect: &Effect, context:
 /// `case "moveChosenTo"`: TypeScript `engine/src/abilities.ts:9783-9800`.
 pub fn op_move_chosen_to(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::MoveChosenTo { battlefield_id, legal } = effect else { unreachable!() };
-    let chosen: Vec<&String> = answers(context).iter().filter(|id| legal.contains(id) && state.permanents.contains_key(*id)).collect();
+    let chosen: Vec<&Str> = answers(context).iter().filter(|id| legal.contains(id) && state.permanents.contains_key(*id)).collect();
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
     let clean = without_answer(context);
@@ -2560,7 +2560,7 @@ pub fn op_play_all_banished_with_source(state: &GameState, effect: &Effect, cont
     let Effect::PlayAllBanishedWithSource {} = effect else { unreachable!() };
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
-    let linked: Vec<String> = state.banished_with.as_ref().and_then(|with| with.get(&context.source_id)).cloned().unwrap_or_default();
+    let linked: Vec<Str> = state.banished_with.as_ref().and_then(|with| with.get(&context.source_id)).cloned().unwrap_or_default();
     // R355.1.a — each unit's optional additional cost is its own choice,
     // all of them asked before the first is played.
     for card_id in &linked {
@@ -2643,7 +2643,7 @@ pub fn op_deal_xat(state: &GameState, effect: &Effect, context: &EffectContext) 
     while k > 0 {
         let left = spend(
             &seat.rune_pool,
-            &Cost { energy: 0, power: IndexMap::new(), any_power: k },
+            &Cost { energy: 0, power: IndexMap::default(), any_power: k },
             &PaymentPurpose::ActivateAbility { source_type: None, in_showdown: Some(state.showdown.is_some()) },
         );
         if let Some(left) = left {
@@ -2667,7 +2667,7 @@ pub fn op_deal_xat(state: &GameState, effect: &Effect, context: &EffectContext) 
     seat.rune_deck.extend(gone.iter().cloned());
     let mut events: Vec<GameEvent> = gone.iter().map(|card_id| GameEvent::RuneRecycled { player_id: context.controller, card_id: card_id.clone() }).collect();
     set_seat(&mut current, &context.controller, seat);
-    let targets: Vec<String> = current
+    let targets: Vec<Str> = current
         .permanents
         .values()
         .filter(|p| {

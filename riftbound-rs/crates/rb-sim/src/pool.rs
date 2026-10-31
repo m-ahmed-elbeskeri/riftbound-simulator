@@ -54,7 +54,7 @@ impl Pool {
         if data.format != "rb-sim-data/1" {
             return Err(format!("sim-data.json: unknown format {}", data.format));
         }
-        let mut by_file: HashMap<String, CardInstance> = file.cards.into_iter().map(|c| (c.id.clone(), c)).collect();
+        let mut by_file: HashMap<String, CardInstance> = file.cards.into_iter().map(|c| (c.id.to_string(), c)).collect();
         let mut cards = Vec::with_capacity(data.pool_order.len());
         let mut by_id = HashMap::with_capacity(data.pool_order.len());
         for id in data.pool_order {

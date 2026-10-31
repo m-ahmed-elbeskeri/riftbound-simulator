@@ -20,7 +20,6 @@ use crate::combat::{
 use crate::draw::draw_cards;
 use crate::hidden::overfull_facedown;
 use crate::layers::{controller_of, is_unit};
-use crate::mighty::observe_might;
 use crate::prelude::*;
 use crate::showdown::{open_showdown, run_cleanup, staged_battlefields};
 use crate::state::{player_key, seat_of, seat_ref};
@@ -57,10 +56,10 @@ fn task_of(task: &AskAboutReplacementTask) -> Task {
 /// ask — the usual case, since one replacement needs no ordering.
 ///
 /// TypeScript: `engine/src/tasks.ts:112` (`askAboutReplacement`).
-pub(crate) fn ask_about_replacement(state: &GameState, chosen: &IndexMap<String, String>, task: &AskAboutReplacementTask) -> Option<TaskOutcome> {
+pub(crate) fn ask_about_replacement(state: &GameState, chosen: &IndexMap<Str, Str>, task: &AskAboutReplacementTask) -> Option<TaskOutcome> {
     let choice = ambiguous_death(state, chosen)?;
 
-    let kills: Option<Vec<String>> = if choice.options.iter().any(|option| option.pays_with.is_some()) {
+    let kills: Option<Vec<Str>> = if choice.options.iter().any(|option| option.pays_with.is_some()) {
         Some(choice.options.iter().filter_map(|option| option.pays_with.clone()).collect())
     } else {
         None
@@ -87,7 +86,7 @@ pub(crate) fn ask_about_replacement(state: &GameState, chosen: &IndexMap<String,
 ///
 /// TypeScript: `engine/src/tasks.ts:157` (`unassigned`).
 pub(crate) fn unassigned(targets: &[PermanentState], assigned: &[Assignment]) -> i64 {
-    let done: Vec<&String> = assigned.iter().map(|entry| &entry.card_id).collect();
+    let done: Vec<&Str> = assigned.iter().map(|entry| &entry.card_id).collect();
     targets.iter().filter(|target| !done.contains(&&target.card_id)).count() as i64
 }
 
@@ -155,7 +154,7 @@ pub(crate) fn run_task(state: &GameState, task: &Task) -> TaskOutcome {
                 return done(state.clone(), Vec::new());
             }
 
-            suspended(state, Task::Mulligan { player: *player }, PendingDecision { player: *player, prompt: DecisionPrompt::Mulligan { max, legal: hand.clone() } })
+            suspended(state, Task::Mulligan { player: *player }, PendingDecision { player: *player, prompt: DecisionPrompt::Mulligan { max, legal: hand.to_vec() } })
         }
 
         Task::ResumeEffect { effect, context, decision, answer } => {
@@ -242,7 +241,7 @@ pub(crate) fn run_task(state: &GameState, task: &Task) -> TaskOutcome {
                 // Ki Barrier — "Opponents can assign it extra combat damage to kill
                 // it": a second real choice, even where the unit itself is forced.
                 let last = unassigned(targets, &assigned) == 1;
-                let mut extra: IndexMap<String, i64> = IndexMap::new();
+                let mut extra: IndexMap<Str, i64> = IndexMap::default();
                 for unit in &legal {
                     let more = extra_for(state, unit, remaining, last);
                     if more > 0 {
@@ -310,7 +309,7 @@ pub(crate) fn run_task(state: &GameState, task: &Task) -> TaskOutcome {
 
             // Excess: what each side assigned to a unit past its lethal amount,
             // measured on the board before any of it lands.
-            let mut by_player: IndexMap<String, i64> = IndexMap::new();
+            let mut by_player: IndexMap<Str, i64> = IndexMap::default();
             for entry in &assigned {
                 let Some(target) = state.permanents.get(&entry.card_id) else { continue };
                 let dealer = if controller_of(state, &entry.card_id) == *attacker { defender_at(state, battlefield_id, attacker) } else { Some(*attacker) };
@@ -319,7 +318,7 @@ pub(crate) fn run_task(state: &GameState, task: &Task) -> TaskOutcome {
                 // (Ki Barrier), so it is not excess.
                 let over = entry.amount - lethal_remaining(state, target) - pending_prevention(state, &entry.card_id);
                 if over > 0 {
-                    let key = player_key(&dealer).to_owned();
+                    let key = player_key(&dealer).into();
                     let sum = by_player.get(&key).copied().unwrap_or(0) + over;
                     by_player.insert(key, sum);
                 }
@@ -398,7 +397,7 @@ pub fn apply_combat_assignment(state: &GameState, card_id: &str, with_extra: Opt
     let mut next = state.clone();
     next.pending = None;
     let mut now_assigned = assigned.clone();
-    now_assigned.push(Assignment { card_id: card_id.to_owned(), amount });
+    now_assigned.push(Assignment { card_id: card_id.into(), amount });
     next.tasks[0] = Task::CombatDamage {
         battlefield_id: battlefield_id.clone(),
         attacker: *attacker,
@@ -416,7 +415,7 @@ pub fn apply_combat_assignment(state: &GameState, card_id: &str, with_extra: Opt
 /// never redraw the card they just threw away.
 ///
 /// TypeScript: `engine/src/tasks.ts:497` (`applyMulligan`).
-pub fn apply_mulligan(state: &GameState, player_id: &PlayerId, set_aside: &[String]) -> Progress {
+pub fn apply_mulligan(state: &GameState, player_id: &PlayerId, set_aside: &[Str]) -> Progress {
     if !matches!(state.tasks.first(), Some(Task::Mulligan { .. })) {
         return Progress { state: state.clone(), events: Vec::new() };
     }
@@ -426,7 +425,7 @@ pub fn apply_mulligan(state: &GameState, player_id: &PlayerId, set_aside: &[Stri
     without_set_aside.pending = None;
     without_set_aside.tasks.remove(0);
     without_set_aside.players.insert(
-        player_key(player_id).to_owned(),
+        player_key(player_id).into(),
         PlayerState { hand: player.hand.iter().filter(|id| !set_aside.contains(id)).cloned().collect(), ..player },
     );
 
@@ -436,7 +435,7 @@ pub fn apply_mulligan(state: &GameState, player_id: &PlayerId, set_aside: &[Stri
     let seat = seat_of(&after, player_id);
     let mut main_deck = seat.main_deck.clone();
     main_deck.extend(set_aside.iter().cloned());
-    after.players.insert(player_key(player_id).to_owned(), PlayerState { main_deck, ..seat });
+    after.players.insert(player_key(player_id).into(), PlayerState { main_deck, ..seat });
 
     let mut events = vec![GameEvent::Mulliganed { player_id: *player_id, count: set_aside.len() as i64 }];
     events.extend(drawn.events);
@@ -462,12 +461,12 @@ pub fn apply_staged_showdown(state: &GameState, battlefield_id: &str) -> Progres
 /// Records R372's damage ordering on the suspended combat task.
 ///
 /// TypeScript: `engine/src/tasks.ts:563` (`applyDamageOrder`).
-pub fn apply_damage_order(state: &GameState, subject: &str, order: &[String]) -> GameState {
+pub fn apply_damage_order(state: &GameState, subject: &str, order: &[Str]) -> GameState {
     let mut next = state.clone();
     let Some(Task::CombatDamage { damage_order, .. }) = next.tasks.first_mut() else {
         return state.clone();
     };
-    damage_order.get_or_insert_with(IndexMap::new).insert(subject.to_owned(), order.to_vec());
+    damage_order.get_or_insert_with(IndexMap::default).insert(subject.into(), order.to_vec());
     next.pending = None;
     next
 }
@@ -478,7 +477,7 @@ pub fn apply_replacement_order(state: &GameState, subject: &str, source_id: &str
     let Some(Task::Cleanup { chosen } | Task::CombatResolution { chosen, .. }) = next.tasks.first_mut() else {
         return state.clone();
     };
-    chosen.get_or_insert_with(IndexMap::new).insert(subject.to_owned(), source_id.to_owned());
+    chosen.get_or_insert_with(IndexMap::default).insert(subject.into(), source_id.into());
     next.pending = None;
     next
 }
@@ -520,7 +519,7 @@ pub fn park(outcome: &EffectOutcome) -> Progress {
 /// ends.
 ///
 /// TypeScript: `engine/src/tasks.ts:645` (`applyResumeAnswer`).
-pub fn apply_resume_answer(state: &GameState, answer: &[String]) -> Option<GameState> {
+pub fn apply_resume_answer(state: &GameState, answer: &[Str]) -> Option<GameState> {
     let at = state.tasks.iter().position(|task| matches!(task, Task::ResumeEffect { answer: None, .. }))?;
     let mut next = state.clone();
     next.pending = None;
@@ -663,10 +662,15 @@ fn add_to_chain(current: &mut GameState, events: &mut Vec<GameEvent>, triggered:
 ///
 /// TypeScript: `engine/src/tasks.ts:751` (`runTasks`).
 pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progress {
+    run_tasks_owned(state.clone(), seed_events)
+}
+
+/// `runTasks` on a state the caller is done with.
+pub(crate) fn run_tasks_owned(state: GameState, seed_events: Option<&[GameEvent]>) -> Progress {
     if PROBING.with(std::cell::Cell::get) {
-        return Progress { state: state.clone(), events: Vec::new() };
+        return Progress { state, events: Vec::new() };
     }
-    let mut current = state.clone();
+    let mut current = state;
     let mut events: Vec<GameEvent> = Vec::new();
     // Events not yet checked for triggers. R383.2.c evaluates a condition once
     // its inciting event has been processed, so each event is scanned once.
@@ -678,13 +682,12 @@ pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progre
     // up (what the action itself did, before any cleanup removes the unit),
     // once after each task, and once as the queue is put down.
     fn look(current: &mut GameState, events: &mut Vec<GameEvent>, unscanned: &mut Vec<GameEvent>) {
-        let observed = observe_might(current);
-        *current = observed.state;
-        if observed.events.is_empty() {
+        let observed = crate::mighty::observe_might_in_place(current);
+        if observed.is_empty() {
             return;
         }
-        events.extend(observed.events.iter().cloned());
-        unscanned.extend(observed.events);
+        events.extend(observed.iter().cloned());
+        unscanned.extend(observed);
     }
     look(&mut current, &mut events, &mut unscanned);
 
@@ -741,7 +744,7 @@ pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progre
         // Reading the remainder back off the outcome is what keeps that work: a
         // queue rebuilt from `rest` alone silently dropped it, which stranded the
         // tail of any effect that had to ask twice.
-        let mut without_head = current.clone();
+        let mut without_head = current;
         without_head.tasks.remove(0);
         let outcome = run_task(&without_head, &head);
         events.extend(outcome.events.iter().cloned());
@@ -760,12 +763,19 @@ pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progre
         }
 
         look(&mut current, &mut events, &mut unscanned);
+        // Nothing happened, so nothing can have noticed.
+        if unscanned.is_empty() {
+            continue;
+        }
         current = note_moves(&current, &unscanned);
         let harvest = harvest_triggers(&current, &unscanned);
         unscanned = Vec::new();
         // R383.3.e.1's counts advance whether or not anything fired, so they are
         // carried back even when the harvest is empty.
-        current.triggered_this_turn = harvest.triggered_this_turn.into();
+        current.triggered_this_turn = harvest.triggered_this_turn;
+        if harvest.items.is_empty() {
+            continue;
+        }
         // R430.2 (2026-10-09) — an Add trigger resolves here and now; what it
         // did is scanned with the next batch.
         let adds = resolve_adds_at_once(&current, &harvest.items);
@@ -791,7 +801,10 @@ pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progre
     while !unscanned.is_empty() && round < 8 {
         current = note_moves(&current, &unscanned);
         let harvest = harvest_triggers(&current, &unscanned);
-        current.triggered_this_turn = harvest.triggered_this_turn.into();
+        current.triggered_this_turn = harvest.triggered_this_turn;
+        if harvest.items.is_empty() {
+            break;
+        }
         let adds = resolve_adds_at_once(&current, &harvest.items);
         current = adds.state;
         events.extend(adds.events);
@@ -827,7 +840,7 @@ pub fn begin_turn(state: &GameState, player: &PlayerId, number: i64) -> Progress
 }
 
 /// `{ ...(tally ?? state.triggeredThisTurn), [key]: (… [key] ?? 0) + 1 }`.
-fn bump(tally: &mut Option<IndexMap<String, i64>>, state: &GameState, key: String) {
+fn bump(tally: &mut Option<IndexMap<Str, i64>>, state: &GameState, key: Str) {
     let counts = tally.get_or_insert_with(|| (*state.triggered_this_turn).clone());
     let next = counts.get(&key).copied().unwrap_or(0) + 1;
     counts.insert(key, next);
@@ -839,13 +852,13 @@ fn bump(tally: &mut Option<IndexMap<String, i64>>, state: &GameState, key: Strin
 ///
 /// TypeScript: `engine/src/tasks.ts:950` (`noteMoves`).
 pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
-    let mut permanents: Option<IndexMap<String, PermanentState>> = None;
-    let mut players: Option<IndexMap<String, PlayerState>> = None;
-    let mut tally: Option<IndexMap<String, i64>> = None;
+    let mut permanents: Option<IndexMap<Str, PermanentState>> = None;
+    let mut players: Option<IndexMap<Str, PlayerState>> = None;
+    let mut tally: Option<IndexMap<Str, i64>> = None;
     for event in events {
         // Raging Soul — "If you've discarded a card this turn" (R422), per player.
         if let GameEvent::CardDiscarded { player_id, .. } = event {
-            bump(&mut tally, state, format!("discarded:{}", player_key(player_id)));
+            bump(&mut tally, state, format!("discarded:{}", player_key(player_id)).into());
             continue;
         }
         // Hold 'Em — "if you've played a unit or gear to a battlefield this turn":
@@ -853,7 +866,7 @@ pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
         // entered, so the play is noted per player whatever becomes of it after.
         // No `continue`: the same event goes on to Hunters' Circle's tally below.
         if let GameEvent::UnitPlayed { player_id, location: Some(Location::Battlefield { .. }), .. } = event {
-            bump(&mut tally, state, format!("playedToBattlefield:{}", player_key(player_id)));
+            bump(&mut tally, state, format!("playedToBattlefield:{}", player_key(player_id)).into());
         }
         // Blighted Battleaxe — "if I didn't conquer this turn": R471.2.a's conquer
         // is the scorer's units standing at the battlefield, each noted by id.
@@ -866,7 +879,7 @@ pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
                 if !is_unit(state, &permanent.card_id) || controller_of(state, &permanent.card_id) != *player_id {
                     continue;
                 }
-                next.insert(format!("conquered:{}", permanent.card_id), 1);
+                next.insert(format!("conquered:{}", permanent.card_id).into(), 1);
             }
             continue;
         }
@@ -877,7 +890,7 @@ pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
                 let mut drawn = seat.drawn_this_turn.clone().unwrap_or_default();
                 drawn.push(card_id.clone());
                 let seat = PlayerState { drawn_this_turn: Some(drawn), ..seat.clone() };
-                players.get_or_insert_with(|| (*state.players).clone()).insert(key.to_owned(), seat);
+                players.get_or_insert_with(|| (*state.players).clone()).insert(key.into(), seat);
             }
             continue;
         }
@@ -888,7 +901,7 @@ pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
                 if let Some(seat) = players.as_ref().unwrap_or(&state.players).get(key) {
                     if cost.energy > seat.spell_energy_peak_this_turn.unwrap_or(0) {
                         let seat = PlayerState { spell_energy_peak_this_turn: Some(cost.energy), ..seat.clone() };
-                        players.get_or_insert_with(|| (*state.players).clone()).insert(key.to_owned(), seat);
+                        players.get_or_insert_with(|| (*state.players).clone()).insert(key.into(), seat);
                     }
                 }
             }
@@ -900,7 +913,7 @@ pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
             if let Some(seat) = players.as_ref().unwrap_or(&state.players).get(key) {
                 if pips > 0 {
                     let seat = PlayerState { power_spent_this_turn: Some(seat.power_spent_this_turn.unwrap_or(0) + pips), ..seat.clone() };
-                    players.get_or_insert_with(|| (*state.players).clone()).insert(key.to_owned(), seat);
+                    players.get_or_insert_with(|| (*state.players).clone()).insert(key.into(), seat);
                 }
             }
             continue;
@@ -910,7 +923,7 @@ pub(crate) fn note_moves(state: &GameState, events: &[GameEvent]) -> GameState {
         // turn, tokens included (R185.2.a: a token is played).
         if let GameEvent::UnitPlayed { player_id, location, .. } = event {
             if let Some(Location::Battlefield { id }) = location {
-                bump(&mut tally, state, format!("playedAt:{}:{}", id, player_key(player_id)));
+                bump(&mut tally, state, format!("playedAt:{}:{}", id, player_key(player_id)).into());
             }
             continue;
         }

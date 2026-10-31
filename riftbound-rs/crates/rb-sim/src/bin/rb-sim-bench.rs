@@ -4,7 +4,15 @@
 //! core, nothing logged. Reports games and decisions per second and how the
 //! time splits between generating the legal moves and the rest.
 
+//!
+//! With `RB_SAMPLE=<out.txt>` it also profiles the run (`rb-bench`'s sampler, Windows only).
+
 use std::time::{Duration, Instant};
+
+#[cfg(windows)]
+#[path = "../../../rb-bench/src/sampler.rs"]
+#[allow(dead_code)]
+mod sampler;
 
 use rb_core::{mix, Rng};
 use rb_sim::game::{decision_at, AGENT_SALT};
@@ -24,6 +32,10 @@ fn main() {
     let max_steps = number(2, 4000) as usize;
 
     on_big_stack(move || {
+        #[cfg(windows)]
+        let sample = std::env::var("RB_SAMPLE").ok();
+        #[cfg(windows)]
+        let running = sample.as_ref().map(|_| sampler::start(sampler::this_thread(), 200_000));
         let pool = Pool::standard();
         let decks: Vec<&DeckSpec> = pool.proper_decks().values().collect();
         let mut agent = RandomAgent;
@@ -73,5 +85,9 @@ fn main() {
         println!("  game time: median {:.0}ms, slowest {:.0}ms", median(&game_ms), game_ms.iter().copied().fold(0.0, f64::max));
         println!("  legal-move generation {:.0}% of the time", 100.0 * legal.as_secs_f64() / s);
         println!("  unfinished (hit {max_steps} decisions) {unfinished}, errors {errors}");
+        #[cfg(windows)]
+        if let (Some(running), Some(out)) = (running, &sample) {
+            running.finish(out);
+        }
     });
 }

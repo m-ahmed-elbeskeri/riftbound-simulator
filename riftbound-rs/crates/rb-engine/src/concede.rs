@@ -24,10 +24,10 @@ use crate::state::{owner_of, player_key, seat_ref};
 /// TypeScript: `engine/src/concede.ts:27` (`tokenBattlefield`).
 pub(crate) fn token_battlefield(card_id: &str) -> CardInstance {
     CardInstance {
-        id: card_id.to_owned(),
-        name: "Abandoned Ground".to_owned(),
+        id: card_id.into(),
+        name: "Abandoned Ground".into(),
         r#type: CardType::Battlefield,
-        cost: Cost { energy: 0, power: IndexMap::new(), any_power: 0 },
+        cost: Cost { energy: 0, power: IndexMap::default(), any_power: 0 },
         domain: None,
         domains: None,
         supertypes: None,
@@ -38,8 +38,8 @@ pub(crate) fn token_battlefield(card_id: &str) -> CardInstance {
         // "…a token battlefield with no abilities." R652.2.c is the consequence:
         // any continuous effect it was applying stops, which happens by itself
         // once there is nothing here to apply.
-        abilities: Vec::new(),
-        text: Some("The player who brought this battlefield has left the game.".to_owned()),
+        abilities: Vec::new().into(),
+        text: Some("The player who brought this battlefield has left the game.".into()),
         keywords: Vec::new(),
         might: None,
         assault: None,
@@ -102,9 +102,9 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
     // clauses matter: a permanent of someone else's that they had taken control
     // of goes too, and R652.3 keeps it in the game only because its *owner* is
     // still playing.
-    let mut permanents: IndexMap<String, PermanentState> = IndexMap::new();
-    let mut banished_by: IndexMap<PlayerId, Vec<String>> = IndexMap::new();
-    let mut departed: Vec<String> = Vec::new();
+    let mut permanents: IndexMap<Str, PermanentState> = IndexMap::default();
+    let mut banished_by: IndexMap<PlayerId, Vec<Str>> = IndexMap::default();
+    let mut departed: Vec<Str> = Vec::new();
     for (card_id, permanent) in &state.permanents {
         let owner = owner_of(permanent);
         // R477.1.a — "currently control" is the layered controller, not the stored one.
@@ -132,15 +132,15 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
 
     // A rune's owner is the seat whose `runes` list holds it — `RuneState` is
     // the board object, not the ownership record.
-    let their_runes: Vec<String> = seat_ref(state, gone).runes.clone();
-    let mut runes: IndexMap<String, RuneState> = IndexMap::new();
+    let their_runes: Vec<Str> = seat_ref(state, gone).runes.to_vec();
+    let mut runes: IndexMap<Str, RuneState> = IndexMap::default();
     for (rune_id, rune) in &state.runes {
         if !their_runes.contains(rune_id) {
             runes.insert(rune_id.clone(), rune.clone());
         }
     }
 
-    let mut facedown: IndexMap<String, FacedownCard> = IndexMap::new();
+    let mut facedown: IndexMap<Str, FacedownCard> = IndexMap::default();
     for (battlefield_id, entry) in &state.facedown {
         if entry.controller != *gone {
             facedown.insert(battlefield_id.clone(), entry.clone());
@@ -148,7 +148,7 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
     }
     // A card hidden beside the first (Bushwhack Trap, R107.3.b.1, 2026-10-09)
     // is a facedown card they control like any other, and goes with it.
-    let mut facedown_extra: IndexMap<String, Vec<FacedownCard>> = IndexMap::new();
+    let mut facedown_extra: IndexMap<Str, Vec<FacedownCard>> = IndexMap::default();
     if let Some(extra) = &state.facedown_extra {
         for (battlefield_id, entries) in extra {
             let kept: Vec<FacedownCard> = entries.iter().filter(|entry| entry.controller != *gone).cloned().collect();
@@ -163,9 +163,9 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
     // R652.2.b is why the id is kept rather than minted afresh: "Any units or
     // hidden cards there do not move and are otherwise unaffected", and both
     // `PermanentState.location` and the facedown zone are keyed by that id.
-    let mut battlefields: IndexMap<String, BattlefieldState> = (*state.battlefields).clone();
-    let mut cards: IndexMap<String, Shared<CardInstance>> = (*state.cards).clone();
-    let keys: Vec<String> = battlefields.keys().cloned().collect();
+    let mut battlefields: IndexMap<Str, BattlefieldState> = (*state.battlefields).clone();
+    let mut cards: IndexMap<Str, Shared<CardInstance>> = (*state.cards).clone();
+    let keys: Vec<Str> = battlefields.keys().cloned().collect();
     for battlefield_id in keys {
         let battlefield = battlefields[&battlefield_id].clone();
         if battlefield.owner != Some(*gone) {
@@ -187,7 +187,7 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
 
     // R652.3 — "Remove all cards they own from the game." Their zones go with
     // their seat; this is the registry, which outlives any zone.
-    let mut theirs: indexmap::IndexSet<String> = indexmap::IndexSet::new();
+    let mut theirs: indexmap::IndexSet<Str> = indexmap::IndexSet::new();
     for card_id in state.cards.keys() {
         if battlefields.contains_key(card_id) {
             continue;
@@ -328,7 +328,7 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
 ///
 /// TypeScript: `engine/src/concede.ts:257` (`cardOwner`).
 pub(crate) fn card_owner(state: &GameState, card_id: &str) -> Option<PlayerId> {
-    let has = |list: &[String]| list.iter().any(|id| id == card_id);
+    let has = |list: &[Str]| list.iter().any(|id| id == card_id);
     for id in &state.turn_order {
         let Some(seat) = state.players.get(player_key(id)) else { continue };
         if has(&seat.main_deck)
@@ -350,7 +350,7 @@ pub(crate) fn card_owner(state: &GameState, card_id: &str) -> Option<PlayerId> {
 }
 
 /// TypeScript: `engine/src/concede.ts:281` (`chainSourceOf`).
-pub(crate) fn chain_source_of(item: &ChainItem) -> String {
+pub(crate) fn chain_source_of(item: &ChainItem) -> Str {
     match item {
         ChainItem::Spell { card_id, .. } => card_id.clone(),
         ChainItem::Trigger { source_id, .. } => source_id.clone(),

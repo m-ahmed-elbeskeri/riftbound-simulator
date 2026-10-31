@@ -47,12 +47,12 @@ pub const OPENING_HAND: i64 = 4;
 /// R103.2.d's Signature-card limits.
 ///
 /// TypeScript: `engine/src/deck.ts:97` (`validateDeck`).
-pub fn validate_deck(deck: &Deck, cards: &IndexMap<String, CardInstance>, options: Option<&ValidateDeckOptions>) -> Vec<DeckError> {
+pub fn validate_deck(deck: &Deck, cards: &IndexMap<Str, CardInstance>, options: Option<&ValidateDeckOptions>) -> Vec<DeckError> {
     let allow_banned = options.and_then(|o| o.allow_banned) == Some(true);
     let mut errors: Vec<DeckError> = Vec::new();
     let name_of = |id: &str| cards.get(id).map(|card| card.name.clone());
 
-    let mut every_id: Vec<&String> = vec![&deck.legend];
+    let mut every_id: Vec<&Str> = vec![&deck.legend];
     every_id.extend(deck.main_deck.iter());
     every_id.extend(deck.rune_deck.iter());
     every_id.extend(deck.battlefields.iter());
@@ -81,7 +81,7 @@ pub fn validate_deck(deck: &Deck, cards: &IndexMap<String, CardInstance>, option
     let champion = cards.get(&deck.champion);
     // R133.8.b — the Champion Tags, which are all of a Legend's tags unless it
     // says otherwise.
-    let legend_tags: Vec<String> =
+    let legend_tags: Vec<Str> =
         legend.and_then(|legend| legend.champion_tags.clone().or_else(|| legend.tags.clone())).unwrap_or_default();
 
     if let Some(champion) = champion {
@@ -96,7 +96,7 @@ pub fn validate_deck(deck: &Deck, cards: &IndexMap<String, CardInstance>, option
     // R103.2.d — "Your deck may only contain 3 total Signature cards that have
     // the same Champion tag as your Champion Legend." R103.2.d.1 makes the cap a
     // sum across names, unlike R103.2.b's per-name three.
-    let signatures: Vec<&String> = deck
+    let signatures: Vec<&Str> = deck
         .main_deck
         .iter()
         .filter(|id| cards.get(id.as_str()).is_some_and(|card| card.supertypes.as_deref().unwrap_or(&[]).contains(&Supertype::Signature)))
@@ -116,7 +116,7 @@ pub fn validate_deck(deck: &Deck, cards: &IndexMap<String, CardInstance>, option
     }
 
     // R103.2.b — up to 3 copies of the same *named* card, the champion included.
-    let mut by_name: IndexMap<String, i64> = IndexMap::new();
+    let mut by_name: IndexMap<Str, i64> = IndexMap::default();
     for id in &deck.main_deck {
         // A card whose own text lifts the limit for its name (Spiderling) isn't counted.
         if cards.get(id).and_then(|card| card.any_number_in_deck).is_some() {
@@ -132,7 +132,7 @@ pub fn validate_deck(deck: &Deck, cards: &IndexMap<String, CardInstance>, option
     // R825.3.a — "A deck can contain only one card of a given name if the card
     // has Unique". A narrowing of R103.2.b rather than a separate limit, so it is
     // counted off the same tally. R825.4: that is the whole of what Unique does.
-    let unique_names: indexmap::IndexSet<String> = deck
+    let unique_names: indexmap::IndexSet<Str> = deck
         .main_deck
         .iter()
         .filter(|id| cards.get(id.as_str()).is_some_and(|card| card.keywords.contains(&Keyword::Unique)))
@@ -153,8 +153,8 @@ pub fn validate_deck(deck: &Deck, cards: &IndexMap<String, CardInstance>, option
         errors.push(DeckError::WrongBattlefieldCount);
     }
     // R103.4.c — no two battlefields of the same name.
-    let bf_names: Vec<String> = deck.battlefields.iter().map(|id| name_of(id).unwrap_or_else(|| id.clone())).collect();
-    let distinct: indexmap::IndexSet<&String> = bf_names.iter().collect();
+    let bf_names: Vec<Str> = deck.battlefields.iter().map(|id| name_of(id).unwrap_or_else(|| id.clone())).collect();
+    let distinct: indexmap::IndexSet<&Str> = bf_names.iter().collect();
     if distinct.len() != bf_names.len() {
         errors.push(DeckError::DuplicateBattlefieldName);
     }
@@ -165,7 +165,7 @@ pub fn validate_deck(deck: &Deck, cards: &IndexMap<String, CardInstance>, option
     // deck asks for, whatever the number of copies; with no such card the
     // choice does not exist. (A registered sideboard is the caller's to weigh:
     // it is not part of the deck a game is started with.)
-    let extra: &[String] = deck.extra_legends.as_deref().unwrap_or(&[]);
+    let extra: &[Str] = deck.extra_legends.as_deref().unwrap_or(&[]);
     if !extra.is_empty() {
         if extra.iter().any(|id| !cards.contains_key(id)) {
             errors.push(DeckError::UnknownCard);
@@ -175,9 +175,9 @@ pub fn validate_deck(deck: &Deck, cards: &IndexMap<String, CardInstance>, option
         }
         // `[nameOf(deck.legend), ...extra.map((id) => nameOf(id) ?? id)]`: the
         // first may be `undefined`, which a Set keeps as its own value.
-        let mut names: Vec<Option<String>> = vec![name_of(&deck.legend)];
+        let mut names: Vec<Option<Str>> = vec![name_of(&deck.legend)];
         names.extend(extra.iter().map(|id| Some(name_of(id).unwrap_or_else(|| id.clone()))));
-        let distinct: indexmap::IndexSet<&Option<String>> = names.iter().collect();
+        let distinct: indexmap::IndexSet<&Option<Str>> = names.iter().collect();
         if distinct.len() != names.len() {
             errors.push(DeckError::DuplicateExtraLegend);
         }
@@ -197,7 +197,7 @@ pub fn copies(card: &CardInstance, n: i64) -> Vec<CardInstance> {
     (0..n.max(0))
         .map(|i| {
             let mut copy = card.clone();
-            copy.id = if n == 1 { card.id.clone() } else { format!("{}-{}", card.id, i + 1) };
+            copy.id = if n == 1 { card.id.clone() } else { format!("{}-{}", card.id, i + 1).into() };
             copy
         })
         .collect()
@@ -210,18 +210,18 @@ pub fn copies(card: &CardInstance, n: i64) -> Vec<CardInstance> {
 pub(crate) fn empty_player(id: &PlayerId, deck: &Deck) -> PlayerState {
     // R103.2.a.1 — the Chosen Champion starts in the Champion Zone, so it is not
     // among the cards that can be drawn even though it counted toward the 40.
-    let drawable: Vec<String> = deck.main_deck.iter().filter(|card_id| **card_id != deck.champion).cloned().collect();
+    let drawable: Vec<Str> = deck.main_deck.iter().filter(|card_id| **card_id != deck.champion).cloned().collect();
     let split = (OPENING_HAND as usize).min(drawable.len());
     let extra = deck.extra_legends.as_deref().unwrap_or(&[]);
     PlayerState {
         id: *id,
         // R116 — each player draws 4 before the Mulligan.
-        main_deck: drawable[split..].to_vec(),
-        hand: drawable[..split].to_vec(),
-        trash: Vec::new(),
-        banished: Vec::new(),
-        rune_deck: deck.rune_deck.clone(),
-        runes: Vec::new(),
+        main_deck: drawable[split..].to_vec().into(),
+        hand: drawable[..split].to_vec().into(),
+        trash: Vec::new().into(),
+        banished: Vec::new().into(),
+        rune_deck: deck.rune_deck.clone().into(),
+        runes: Vec::new().into(),
         rune_pool: RunePool { buckets: Vec::new() },
         points: 0,
         scored_this_turn: Vec::new(),
@@ -247,7 +247,7 @@ pub(crate) fn empty_player(id: &PlayerId, deck: &Deck) -> PlayerState {
 ///
 /// TypeScript: `engine/src/deck.ts:295` (`startGame`).
 pub fn start_game(setup: &GameSetup) -> SetupResult {
-    let mut cards: IndexMap<String, CardInstance> = IndexMap::new();
+    let mut cards: IndexMap<Str, CardInstance> = IndexMap::default();
     for card in &setup.cards {
         cards.insert(card.id.clone(), card.clone());
     }
@@ -257,15 +257,15 @@ pub fn start_game(setup: &GameSetup) -> SetupResult {
         Some(mode) => mode,
         None => mode_for(seat_order.len() as i64).id,
     });
-    let mut errors: IndexMap<String, Vec<DeckError>> = IndexMap::new();
+    let mut errors: IndexMap<Str, Vec<DeckError>> = IndexMap::default();
     for id in seat_order {
         let Some(seat) = setup.seats.get(player_key(id)) else {
-            errors.insert(player_key(id).to_owned(), vec![DeckError::SeatWithoutDeck]);
+            errors.insert(player_key(id).into(), vec![DeckError::SeatWithoutDeck]);
             continue;
         };
         let found = validate_deck(&seat.deck, &cards, Some(&ValidateDeckOptions { allow_banned: Some(setup.allow_banned.is_some()) }));
         if !found.is_empty() {
-            errors.insert(player_key(id).to_owned(), found);
+            errors.insert(player_key(id).into(), found);
         }
     }
     if !errors.is_empty() {
@@ -277,17 +277,17 @@ pub fn start_game(setup: &GameSetup) -> SetupResult {
     // R485.4 / R487.4 — the battlefields in play, one per player who presents
     // one. R488.4.b's War has the first player present none, so this is the
     // seats that brought one rather than a count.
-    let battlefield_order: Vec<String> =
+    let battlefield_order: Vec<Str> =
         seat_order.iter().filter_map(|id| setup.seats.get(player_key(id)).and_then(|seat| seat.battlefield.clone())).collect();
     // R483.4 — "Battlefield Count: Determines how many Battlefields are in play".
     // R488.4.b is why this is checked rather than assumed: in a War the first
     // player presents none, so four seats put three battlefields on the table.
     if battlefield_order.len() as i64 != mode.battlefields {
-        let mut errors = IndexMap::new();
-        errors.insert(player_key(&starting_player).to_owned(), vec![DeckError::WrongBattlefieldsInPlay]);
+        let mut errors = IndexMap::default();
+        errors.insert(player_key(&starting_player).into(), vec![DeckError::WrongBattlefieldsInPlay]);
         return SetupResult::Rejected(SetupResultRejected { ok: False, errors });
     }
-    let mut battlefields: IndexMap<String, BattlefieldState> = IndexMap::new();
+    let mut battlefields: IndexMap<Str, BattlefieldState> = IndexMap::default();
     for id in seat_order {
         let Some(chosen) = setup.seats.get(player_key(id)).and_then(|seat| seat.battlefield.clone()) else { continue };
         // R485.4.a / R652.2 — the seat that presented it, kept because nothing
@@ -298,9 +298,9 @@ pub fn start_game(setup: &GameSetup) -> SetupResult {
         );
     }
 
-    let mut players: IndexMap<String, PlayerState> = IndexMap::new();
+    let mut players: IndexMap<Str, PlayerState> = IndexMap::default();
     for id in seat_order {
-        players.insert(player_key(id).to_owned(), empty_player(id, &setup.seats[player_key(id)].deck));
+        players.insert(player_key(id).into(), empty_player(id, &setup.seats[player_key(id)].deck));
     }
 
     let blank = GameState {
@@ -310,14 +310,14 @@ pub fn start_game(setup: &GameSetup) -> SetupResult {
         turn_order: seat_order.clone().into(),
         players: players.into(),
         cards: cards.into_iter().map(|(id, card)| (id, Shared::new(card))).collect::<IndexMap<_, _>>().into(),
-        permanents: IndexMap::new().into(),
-        runes: IndexMap::new().into(),
+        permanents: IndexMap::default().into(),
+        runes: IndexMap::default().into(),
         battlefields: battlefields.into(),
         battlefield_order: battlefield_order.into(),
-        facedown: IndexMap::new().into(),
+        facedown: IndexMap::default().into(),
         facedown_extra: None,
-        played_this_turn: seat_order.iter().map(|id| (player_key(id).to_owned(), Vec::new())).collect(),
-        triggered_this_turn: IndexMap::new().into(),
+        played_this_turn: seat_order.iter().map(|id| (player_key(id).into(), Vec::new())).collect(),
+        triggered_this_turn: IndexMap::default().into(),
         pending_discounts: Vec::new().into(),
         revealed: Vec::new().into(),
         damage_replacements: Vec::new().into(),

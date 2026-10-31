@@ -18,7 +18,7 @@
 //! (mechanic-survey.md).
 #![allow(clippy::too_many_arguments)]
 
-use crate::layers::{characteristics_of, controller_of, is_unit};
+use crate::layers::{chars, controller_of, is_unit};
 use crate::prelude::*;
 use crate::state::{legends_in, seat_ref};
 
@@ -42,7 +42,7 @@ pub fn show_off_of(state: &GameState, card_id: &str) -> Option<ShowOffAbility> {
 /// TypeScript: `engine/src/show-off.ts:38` (`answers`).
 pub(crate) fn answers(state: &GameState, card_id: &str, r#match: &ShowOffMatch) -> bool {
     let Some(card) = state.cards.get(card_id) else { return false };
-    let now = characteristics_of(state, card_id, None);
+    let now = chars(state, card_id);
     if let Some(wanted) = &r#match.r#type {
         if now.r#type != *wanted {
             // A gear that is also a unit on the board is "a unit" (`isUnit`).
@@ -90,19 +90,19 @@ pub(crate) fn answers(state: &GameState, card_id: &str, r#match: &ShowOffMatch) 
 /// they are not offered as further answers.
 ///
 /// TypeScript: `engine/src/show-off.ts:71` (`showOffChoices`).
-pub fn show_off_choices(state: &GameState, player_id: &PlayerId, card_id: &str) -> Vec<String> {
+pub fn show_off_choices(state: &GameState, player_id: &PlayerId, card_id: &str) -> Vec<Str> {
     let Some(ability) = show_off_of(state, card_id) else { return Vec::new() };
     let seat = seat_ref(state, player_id);
-    let in_hand: Vec<String> = seat.hand.iter().filter(|id| id.as_str() != card_id && answers(state, id, &ability.r#match)).cloned().collect();
-    let friendly: Vec<String> = state
+    let in_hand: Vec<Str> = seat.hand.iter().filter(|id| id.as_str() != card_id && answers(state, id, &ability.r#match)).cloned().collect();
+    let friendly: Vec<Str> = state
         .permanents
         .values()
         .filter(|permanent| permanent.card_id != card_id && controller_of(state, &permanent.card_id) == *player_id)
         .map(|permanent| permanent.card_id.clone())
         .collect();
-    let on_board: Vec<String> = friendly.into_iter().filter(|id| answers(state, id, &ability.r#match)).collect();
+    let on_board: Vec<Str> = friendly.into_iter().filter(|id| answers(state, id, &ability.r#match)).collect();
     // Every legend in their Legend Zone, one Neeko added included (R107.4.d.1).
-    let legend: Vec<String> = legends_in(seat).into_iter().filter(|id| id != card_id && answers(state, id, &ability.r#match)).collect();
+    let legend: Vec<Str> = legends_in(seat).into_iter().filter(|id| id != card_id && answers(state, id, &ability.r#match)).collect();
     let mut out = in_hand;
     out.extend(on_board);
     out.extend(legend);
@@ -118,11 +118,11 @@ pub fn show_off_choices(state: &GameState, player_id: &PlayerId, card_id: &str) 
 ///
 /// TypeScript: `engine/src/show-off.ts:93` (`snapshotShownOff`).
 pub fn snapshot_shown_off(state: &GameState, player_id: &PlayerId, shown_id: &str) -> ShownOff {
-    let now = characteristics_of(state, shown_id, None);
+    let now = chars(state, shown_id);
     let from = if seat_ref(state, player_id).hand.iter().any(|id| id == shown_id) { ShownOffFrom::Hand } else { ShownOffFrom::Board };
     let unit = now.r#type == CardType::Unit || (state.permanents.contains_key(shown_id) && is_unit(state, shown_id));
     ShownOff {
-        card_id: shown_id.to_owned(),
+        card_id: shown_id.into(),
         from,
         name: now.name.clone(),
         r#type: now.r#type,

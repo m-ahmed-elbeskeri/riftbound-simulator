@@ -3,14 +3,14 @@
 
 use crate::prelude::*;
 
-use crate::layers::{abilities_of, characteristics_of, controller_of, is_unit, might_of};
+use crate::layers::{abilities_of, chars, controller_of, is_unit, might_of};
 use crate::state::parse_player;
 
 /// R708 — "A Unit 'is Mighty' as long as its Might is 5 or greater."
 const MIGHTY: i64 = 5;
 
 /// `reductionsSeen`'s shape: per unit, what each player's passives take off it.
-type Reductions = IndexMap<String, IndexMap<String, i64>>;
+type Reductions = IndexMap<Str, IndexMap<Str, i64>>;
 
 /// R709 — "A Unit 'becomes Mighty' at the moment its Might changes from being
 /// less than 5 to being 5 or greater." R370.1.a calls that moment an event
@@ -40,14 +40,27 @@ type Reductions = IndexMap<String, IndexMap<String, i64>>;
 ///
 /// TypeScript: `engine/src/mighty.ts:35` (`observeMight`).
 pub fn observe_might(state: &GameState) -> Progress {
+    let mut out = state.clone();
+    let events = observe_might_in_place(&mut out);
+    Progress { state: out, events }
+}
+
+/// `observeMight` on a state being worked on: the queue looks around every
+/// task, and most looks change nothing.
+pub(crate) fn observe_might_in_place(current: &mut GameState) -> Vec<GameEvent> {
     // A state nobody has looked at yet (a test fixture, a game saved before the
     // record existed) is noted as it stands and reports nothing: there is no
     // earlier Might to have crossed from.
+    let state: &GameState = current;
     let Some(seen) = &state.might_seen else {
-        return Progress { state: with_might_seen(state), events: Vec::new() };
+        *current = with_might_seen(current);
+        return Vec::new();
     };
+    if crate::layers::looked_quiet(state) {
+        return Vec::new();
+    }
 
-    let mut next: IndexMap<String, i64> = IndexMap::new();
+    let mut next: Vec<(Str, i64)> = Vec::with_capacity(seen.len());
     let mut events: Vec<GameEvent> = Vec::new();
     let mut changed = false;
     let mut units: usize = 0;
@@ -60,7 +73,7 @@ pub fn observe_might(state: &GameState) -> Progress {
     // something and now takes more is "not a new Might reduction effect", and
     // reports nothing.
     let reduced_before = state.reductions_seen.as_ref();
-    let mut reduced_now: Reductions = IndexMap::new();
+    let mut reduced_now: Reductions = IndexMap::default();
     for permanent in state.permanents.values() {
         let card_id = &permanent.card_id;
         let Some(card) = state.cards.get(card_id) else { continue };
@@ -68,9 +81,9 @@ pub fn observe_might(state: &GameState) -> Progress {
             continue;
         }
         units += 1;
-        let now = might_of(state, card_id);
-        next.insert(card_id.clone(), now);
-        let characteristics = characteristics_of(state, card_id, None);
+        let characteristics = chars(state, card_id);
+        let now = characteristics.might;
+        next.push((*card_id, now));
         if let Some(reduced) = &characteristics.reduced_by {
             reduced_now.insert(card_id.clone(), reduced.clone());
             for (player, amount) in reduced {
@@ -114,8 +127,8 @@ pub fn observe_might(state: &GameState) -> Progress {
         // Renekton, Brute — "When my Might becomes 10 or more". The same crossing
         // at another number, reported only for a unit that watches for it.
         let mut reached: Vec<i64> = Vec::new();
-        for ability in abilities_of(state, card_id) {
-            let Ability::Triggered { trigger: TriggerCondition::MightReached { at_least, .. }, .. } = &ability else { continue };
+        for ability in abilities_of(state, card_id).iter() {
+            let Ability::Triggered { trigger: TriggerCondition::MightReached { at_least, .. }, .. } = ability else { continue };
             let at_least = *at_least;
             if was < at_least && now >= at_least && !reached.contains(&at_least) {
                 reached.push(at_least);
@@ -137,17 +150,19 @@ pub fn observe_might(state: &GameState) -> Progress {
         }
     };
     if mights_same && reduced_same {
-        return Progress { state: state.clone(), events };
+        if events.is_empty() {
+            crate::layers::note_looked_quiet(state);
+        }
+        return events;
     }
-    let mut out = state.clone();
-    out.reductions_seen = None;
+    current.reductions_seen = None;
     if !mights_same {
-        out.might_seen = Some(next);
+        current.might_seen = Some(next.into_iter().collect::<IndexMap<Str, i64>>().into());
     }
     if !reduced_now.is_empty() {
-        out.reductions_seen = Some(reduced_now);
+        current.reductions_seen = Some(reduced_now.into());
     }
-    Progress { state: out, events }
+    events
 }
 
 /// Two `reductionsSeen` records with the same entries in the same order, as
@@ -160,14 +175,14 @@ fn same_in_order(a: &Reductions, b: &Reductions) -> bool {
 /// What each player's static passives take off each unit's Might right now.
 ///
 /// TypeScript: `engine/src/mighty.ts:115` (`currentReductions`).
-pub(crate) fn current_reductions(state: &GameState) -> IndexMap<String, IndexMap<String, i64>> {
-    let mut out: Reductions = IndexMap::new();
+pub(crate) fn current_reductions(state: &GameState) -> IndexMap<Str, IndexMap<Str, i64>> {
+    let mut out: Reductions = IndexMap::default();
     for permanent in state.permanents.values() {
         if !is_unit(state, &permanent.card_id) {
             continue;
         }
-        if let Some(reduced) = characteristics_of(state, &permanent.card_id, None).reduced_by {
-            out.insert(permanent.card_id.clone(), reduced);
+        if let Some(reduced) = &chars(state, &permanent.card_id).reduced_by {
+            out.insert(permanent.card_id, reduced.clone());
         }
     }
     out
@@ -176,8 +191,8 @@ pub(crate) fn current_reductions(state: &GameState) -> IndexMap<String, IndexMap
 /// The Might of every unit on the board, as the layers give it now (R710).
 ///
 /// TypeScript: `engine/src/mighty.ts:126` (`currentMights`).
-pub(crate) fn current_mights(state: &GameState) -> IndexMap<String, i64> {
-    let mut mights: IndexMap<String, i64> = IndexMap::new();
+pub(crate) fn current_mights(state: &GameState) -> IndexMap<Str, i64> {
+    let mut mights: IndexMap<Str, i64> = IndexMap::default();
     for permanent in state.permanents.values() {
         if !is_unit(state, &permanent.card_id) {
             continue;
@@ -200,9 +215,9 @@ pub fn with_might_seen(state: &GameState) -> GameState {
     // reason: only one that begins afterwards is a reduction someone made.
     let reductions = current_reductions(state);
     let mut next = state.clone();
-    next.might_seen = Some(current_mights(state));
+    next.might_seen = Some(current_mights(state).into());
     if !reductions.is_empty() {
-        next.reductions_seen = Some(reductions);
+        next.reductions_seen = Some(reductions.into());
     }
     next
 }

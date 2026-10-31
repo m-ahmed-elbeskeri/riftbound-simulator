@@ -74,10 +74,16 @@ pub fn same_location(a: &Location, b: &Location) -> bool {
 /// `seatOf` without the copy: the same lookup and the same throw, borrowed.
 /// [`seat_of`] keeps the stub's owned signature for callers that want one.
 pub fn seat_ref<'a>(state: &'a GameState, player_id: &PlayerId) -> &'a PlayerState {
-    match state.players.get(player_key(player_id)) {
+    match seat_named(state, player_key(player_id)) {
         Some(player) => player,
         None => panic!("no player {} in this game", player_key(player_id)),
     }
+}
+
+/// `state.players[key]`: a walk over at most four keys beats hashing one.
+#[inline]
+pub(crate) fn seat_named<'a>(state: &'a GameState, key: &str) -> Option<&'a PlayerState> {
+    state.players.iter().find(|(seat, _)| seat.as_str() == key).map(|(_, player)| player)
 }
 
 /// The `PlayerState` for a seated player. Throws for one who is not in this
@@ -95,8 +101,8 @@ pub fn seat_of(state: &GameState, player_id: &PlayerId) -> PlayerState {
 /// the Champion Legend is.
 ///
 /// TypeScript: `engine/src/state.ts:856` (`legendsOf`).
-pub fn legends_of(state: &GameState, player_id: &PlayerId) -> Vec<String> {
-    match state.players.get(player_key(player_id)) {
+pub fn legends_of(state: &GameState, player_id: &PlayerId) -> Vec<Str> {
+    match seat_named(state, player_key(player_id)) {
         None => Vec::new(),
         Some(seat) => legends_in(seat),
     }
@@ -105,7 +111,7 @@ pub fn legends_of(state: &GameState, player_id: &PlayerId) -> Vec<String> {
 /// `legendsOf`, for a caller that already holds the seat.
 ///
 /// TypeScript: `engine/src/state.ts:862` (`legendsIn`).
-pub fn legends_in(seat: &PlayerState) -> Vec<String> {
+pub fn legends_in(seat: &PlayerState) -> Vec<Str> {
     let added: &[AddedLegend] = seat.added_legends.as_deref().unwrap_or(&[]);
     if added.is_empty() {
         return match &seat.legend {
@@ -113,7 +119,7 @@ pub fn legends_in(seat: &PlayerState) -> Vec<String> {
             Some(legend) => vec![legend.clone()],
         };
     }
-    let mut out: Vec<String> = match &seat.legend {
+    let mut out: Vec<Str> = match &seat.legend {
         None => Vec::new(),
         Some(legend) => vec![legend.clone()],
     };
@@ -130,7 +136,7 @@ pub fn legend_seat(state: &GameState, card_id: Option<&str>) -> Option<PlayerId>
     state
         .turn_order
         .iter()
-        .find(|id| match state.players.get(player_key(id)) {
+        .find(|id| match seat_named(state, player_key(id)) {
             None => false,
             Some(seat) => {
                 seat.legend.as_deref() == Some(card_id)
@@ -203,7 +209,7 @@ pub fn with_legend_status(state: &GameState, card_id: &str, status: &WithLegendS
         );
     }
     let mut out = state.clone();
-    out.players.insert(player_key(&owner).to_owned(), next);
+    out.players.insert(player_key(&owner).into(), next);
     out
 }
 
@@ -225,7 +231,7 @@ pub fn is_seated(state: &GameState, id: Option<&str>) -> bool {
 /// R812.1.c — what this player has finalized this turn; nothing, by default.
 ///
 /// TypeScript: `engine/src/state.ts:952` (`playedBy`).
-pub fn played_by(state: &GameState, player_id: &PlayerId) -> Vec<String> {
+pub fn played_by(state: &GameState, player_id: &PlayerId) -> Vec<Str> {
     state.played_this_turn.get(player_key(player_id)).cloned().unwrap_or_default()
 }
 

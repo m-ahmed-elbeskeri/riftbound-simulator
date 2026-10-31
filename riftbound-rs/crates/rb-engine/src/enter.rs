@@ -39,16 +39,16 @@ pub fn enter_board(state: &GameState, player_id: &PlayerId, card_id: &str, desti
     if pit && !baron_pit_on_board(&current) {
         let pit_id = format!("baron-pit-{}", current.tokens_created);
         current.tokens_created += 1;
-        current.cards.insert(pit_id.clone(), baron_pit_card(&pit_id).into());
+        current.cards.insert(pit_id.clone().into(), baron_pit_card(&pit_id).into());
         // R183 — a token's owner is whoever controlled the effect that made
         // it. R190's control starts with nobody, as any battlefield's does.
         current.battlefields.insert(
-            pit_id.clone(),
-            BattlefieldState { card_id: pit_id.clone(), controller: None, contested_by: None, owner: Some(*player_id), replaced: None },
+            pit_id.clone().into(),
+            BattlefieldState { card_id: pit_id.clone().into(), controller: None, contested_by: None, owner: Some(*player_id), replaced: None },
         );
-        current.battlefield_order.push(pit_id.clone());
-        events.push(GameEvent::BattlefieldCreated { player_id: *player_id, battlefield_id: pit_id.clone() });
-        location = Location::Battlefield { id: pit_id };
+        current.battlefield_order.push(pit_id.clone().into());
+        events.push(GameEvent::BattlefieldCreated { player_id: *player_id, battlefield_id: pit_id.clone().into() });
+        location = Location::Battlefield { id: pit_id.into() };
     }
 
     // R462.2.a — "If an effect would require a Unit be played to a Battlefield
@@ -63,7 +63,7 @@ pub fn enter_board(state: &GameState, player_id: &PlayerId, card_id: &str, desti
     }
 
     let mut permanent = PermanentState {
-        card_id: card_id.to_owned(),
+        card_id: card_id.into(),
         controller: *player_id,
         owner: None,
         // R359.2.c — a unit enters exhausted; R359.2.d — gear enters ready. R369.3
@@ -131,8 +131,8 @@ pub fn enter_board(state: &GameState, player_id: &PlayerId, card_id: &str, desti
     {
         let id = format!("noMove-{}-{}", current.modifiers.len(), card_id);
         current.modifiers.push(Modifier {
-            id,
-            target_id: card_id.to_owned(),
+            id: id.into(),
+            target_id: card_id.into(),
             modification: Modification::Restrict {
                 layer: ModificationGrantKeywordLayer::Ability,
                 restriction: Restriction { what: RestrictedAction::Move, by: None, to: None, source: None, keyword: None },
@@ -148,8 +148,8 @@ pub fn enter_board(state: &GameState, player_id: &PlayerId, card_id: &str, desti
     if carried.contains(&Keyword::QuickDraw) && !card.is_some_and(|card| card.keywords.contains(&Keyword::QuickDraw)) {
         let id = format!("handGrant-{}-{}", current.modifiers.len(), card_id);
         current.modifiers.push(Modifier {
-            id,
-            target_id: card_id.to_owned(),
+            id: id.into(),
+            target_id: card_id.into(),
             modification: Modification::GrantKeyword {
                 layer: ModificationGrantKeywordLayer::Ability,
                 keyword: Keyword::QuickDraw,
@@ -181,7 +181,7 @@ pub fn enter_board(state: &GameState, player_id: &PlayerId, card_id: &str, desti
         let ready_only = matches!(bonus.modification, Modification::NextUnitPlayedBonus { ready_only: Some(True), .. });
         if !ready_only {
             permanent.buffed = Some(True);
-            events.push(GameEvent::Buffed { player_id: *player_id, card_id: card_id.to_owned() });
+            events.push(GameEvent::Buffed { player_id: *player_id, card_id: card_id.into() });
         }
     }
 
@@ -201,14 +201,14 @@ pub fn enter_board(state: &GameState, player_id: &PlayerId, card_id: &str, desti
     let battlefields = if is_gear { current.battlefields.clone() } else { contested(&current, &location, player_id).into() };
     // R812.1.c — Finalized by this player on this turn.
     let mut played = played_by(&current, player_id);
-    played.push(card_id.to_owned());
-    current.permanents.insert(card_id.to_owned(), permanent);
+    played.push(card_id.into());
+    current.permanents.insert(card_id.into(), permanent);
     current.battlefields = battlefields;
-    current.played_this_turn.insert(key.to_owned(), played);
+    current.played_this_turn.insert(key.into(), played);
 
     events.push(GameEvent::UnitPlayed {
         player_id: *player_id,
-        card_id: card_id.to_owned(),
+        card_id: card_id.into(),
         location: Some(location.clone()),
         from: Some(options.played_from),
         token: None,
@@ -251,8 +251,8 @@ pub fn take_next_unit_riders(given: &GameState, player_id: &PlayerId, unit_id: &
     // so keeping the rest is keeping what the test rejects.
     let mut modifiers: Vec<Modifier> = state.modifiers.iter().filter(|m| !is_rider(m)).cloned().collect();
     modifiers.extend(grants.into_iter().enumerate().map(|(n, ability)| Modifier {
-        id: format!("nextUnit-{}-{}-{}", count, n, unit_id),
-        target_id: unit_id.to_owned(),
+        id: format!("nextUnit-{}-{}-{}", count, n, unit_id).into(),
+        target_id: unit_id.into(),
         modification: Modification::GrantAbility { layer: ModificationGrantKeywordLayer::Ability, ability: Box::new(ability) },
         duration: Duration::ThisTurn,
         until_leaves: None,
@@ -281,8 +281,8 @@ pub(crate) fn take_next_unit_keywords(state: &GameState, player_id: &PlayerId, u
     for (n, m) in waiting.iter().enumerate() {
         let Modification::NextUnitKeyword { keyword, .. } = &m.modification else { continue };
         modifiers.push(Modifier {
-            id: format!("nextUnitKeyword-{}-{}-{}", count, n, unit_id),
-            target_id: unit_id.to_owned(),
+            id: format!("nextUnitKeyword-{}-{}-{}", count, n, unit_id).into(),
+            target_id: unit_id.into(),
             modification: Modification::GrantKeyword {
                 layer: ModificationGrantKeywordLayer::Ability,
                 keyword: *keyword,
@@ -310,7 +310,7 @@ pub fn baron_pit_on_board(state: &GameState) -> bool {
 /// Contested, which R323.8 then turns into a showdown.
 ///
 /// TypeScript: `engine/src/enter.ts:294` (`contested`).
-pub(crate) fn contested(state: &GameState, destination: &Location, mover: &PlayerId) -> IndexMap<String, BattlefieldState> {
+pub(crate) fn contested(state: &GameState, destination: &Location, mover: &PlayerId) -> IndexMap<Str, BattlefieldState> {
     let Location::Battlefield { id } = destination else { return (*state.battlefields).clone() };
     let Some(battlefield) = state.battlefields.get(id) else { return (*state.battlefields).clone() };
     // R190.3.a.1 — "…if that battlefield is not already Contested and that

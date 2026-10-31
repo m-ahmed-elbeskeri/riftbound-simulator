@@ -72,7 +72,7 @@ fn parse_domain(key: &str) -> Option<Domain> {
 
 fn stamp(c: &CardInstance, seat: &str) -> CardInstance {
     let mut copy = c.clone();
-    copy.id = format!("{seat}-{}", c.id);
+    copy.id = format!("{seat}-{}", c.id).into();
     copy
 }
 
@@ -108,7 +108,7 @@ pub fn instantiate(pool: &Pool, spec: &DeckSpec, seat: &PlayerId) -> (Deck, Vec<
         .iter()
         .find(|c| c.id == base)
         .or_else(|| main.iter().find(|c| c.id.starts_with(&with_dash)))
-        .map_or_else(|| base.clone(), |c| c.id.clone());
+        .map_or_else(|| base.as_str().into(), |c| c.id);
     // R103.1 (2026-10-09): Neeko's chosen legends go into the game with the
     // deck while a card in this game's main deck asks for them. Registered
     // with Neeko only in the sideboard, they mean nothing to this game.
@@ -198,7 +198,7 @@ pub fn sync_extra_legends(pool: &Pool, spec: &mut DeckSpec, r: &mut Rng) {
         if !seen.insert(c.name.as_str()) {
             continue;
         }
-        chosen.push(c.id.clone());
+        chosen.push(c.id.to_string());
     }
     spec.extra_legends = Some(chosen);
 }
@@ -241,7 +241,7 @@ pub fn validate_spec(pool: &Pool, spec: &DeckSpec) -> Vec<String> {
         errors.push("championNotInMain".to_owned());
     }
     let (deck, cards) = instantiate(pool, spec, &PlayerId::P1);
-    let by_id: IndexMap<String, CardInstance> = cards.into_iter().map(|c| (c.id.clone(), c)).collect();
+    let by_id: rb_data::IndexMap<rb_data::Str, CardInstance> = cards.into_iter().map(|c| (c.id, c)).collect();
     for e in validate_deck(&deck, &by_id, None) {
         errors.push(serde_json::to_value(e).expect("a deck error serializes").as_str().expect("a deck error is a string").to_owned());
     }
@@ -352,7 +352,7 @@ fn signature_count(pool: &Pool, spec: &DeckSpec) -> i64 {
 }
 
 fn can_add(pool: &Pool, spec: &DeckSpec, c: &CardInstance) -> bool {
-    if spec.main.get(&c.id).copied().unwrap_or(0) >= copy_cap(c) {
+    if spec.main.get(c.id.as_str()).copied().unwrap_or(0) >= copy_cap(c) {
         return false;
     }
     if is_signature(c) && signature_count(pool, spec) >= 3 {
@@ -405,7 +405,7 @@ pub fn random_deck(pool: &Pool, r: &mut Rng, legend_id: Option<&str>) -> DeckSpe
     let champion: &CardInstance = *pick(&pool.eligible_champions(legend), r);
     let identity = identity_of(legend);
     let first = 4 + r.below(5) as i64;
-    let battlefields: Vec<String> = shuffle(&pool.battlefields(), r).into_iter().take(3).map(|b| b.id.clone()).collect();
+    let battlefields: Vec<String> = shuffle(&pool.battlefields(), r).into_iter().take(3).map(|b| b.id.to_string()).collect();
     let domain_key = |d: &Domain| rb_engine::state::domain_key(d).to_owned();
     let mut runes = IndexMap::new();
     let one = domain_key(&identity[0]);
@@ -414,11 +414,11 @@ pub fn random_deck(pool: &Pool, r: &mut Rng, legend_id: Option<&str>) -> DeckSpe
     // With one domain the second key lands on the first, and its count stands.
     runes.insert(other, RUNES - first);
     let mut main = IndexMap::new();
-    main.insert(champion.id.clone(), 1);
+    main.insert(champion.id.to_string(), 1);
     let mut spec = DeckSpec {
         name: format!("{} (random)", legend.name),
-        legend: legend.id.clone(),
-        champion: champion.id.clone(),
+        legend: legend.id.to_string(),
+        champion: champion.id.to_string(),
         main,
         battlefields,
         runes,

@@ -2,7 +2,6 @@
 //! The engine itself has no randomness, so seed + decks + actions is the whole
 //! game.
 
-use indexmap::IndexMap;
 use rb_core::{mix, shuffle, Rng};
 use rb_data::{GameSetup, GameState, PlayerId, SeatSetup, SetupResult};
 use rb_engine::deck::start_game;
@@ -18,7 +17,7 @@ pub fn duel_setup(pool: &Pool, a: &DeckSpec, b: &DeckSpec, seed: i64, picks: [Op
     let mode = mode_for(2);
     let turn_order: Vec<PlayerId> = seats_for(&mode)[..2].to_vec();
     let mut cards = Vec::with_capacity(2 * 56);
-    let mut seats = IndexMap::new();
+    let mut seats = rb_data::IndexMap::default();
     for (at, spec) in [a, b].into_iter().enumerate() {
         let id = turn_order[at];
         let (deck, seated) = instantiate(pool, spec, &id);
@@ -33,7 +32,7 @@ pub fn duel_setup(pool: &Pool, a: &DeckSpec, b: &DeckSpec, seed: i64, picks: [Op
         let mut shuffled = deck;
         shuffled.main_deck = shuffle(&shuffled.main_deck, &mut Rng::new(i64::from(mix(seed, &[salt, 1]))));
         shuffled.rune_deck = shuffle(&shuffled.rune_deck, &mut Rng::new(i64::from(mix(seed, &[salt, 2]))));
-        seats.insert(player_key(&id).to_owned(), SeatSetup { deck: shuffled, battlefield: if presents { Some(presented) } else { None } });
+        seats.insert(rb_data::Str::from(player_key(&id)), SeatSetup { deck: shuffled, battlefield: if presents { Some(presented) } else { None } });
     }
     GameSetup { cards, turn_order, seats, mode: Some(mode.id), allow_banned: None }
 }

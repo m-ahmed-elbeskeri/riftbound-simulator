@@ -24,11 +24,11 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::rc::Rc;
 
 use indexmap::IndexMap;
-use rb_data::{Ability, AbilityCost, AbilityTiming, Action, ActionResult, ChainItem, CostOptions, DecisionPrompt, Effect, GameEvent, GameState, Keyword, PlayerId, RejectionReason};
-use rb_engine::actions::apply_action;
+use rb_data::{Str, Ability, AbilityCost, AbilityTiming, Action, ActionResult, ChainItem, CostOptions, DecisionPrompt, Effect, GameEvent, GameState, Keyword, PlayerId, RejectionReason};
+use rb_engine::actions::{apply_action, probe_action};
 use rb_engine::costing::total_cost_of;
 use rb_engine::layers::{abilities_of, controller_of, keywords_of};
-use rb_engine::legal::candidates;
+use rb_engine::legal::plausible_candidates;
 use rb_engine::state::{domain_key, player_key};
 
 use crate::labels;
@@ -76,7 +76,7 @@ pub struct Move {
     pub actions: Vec<Action>,
     pub kind: MoveKind,
     /// The card the move is made with, where there is one (base id, seat prefix stripped).
-    pub card: Option<String>,
+    pub card: Option<Str>,
     /// Why the answer comes to nothing (`fundOptionalCosts`), which the label says.
     pub(crate) fizzles: Option<&'static str>,
     /// The result, if generating the list already had it.
@@ -166,13 +166,13 @@ fn is_rune_ability(state: &GameState, a: &Action) -> bool {
 }
 
 /// `kind`, `card` from `toMove`: the rest of what it built is the label.
-fn kind_of(a: &Action) -> (MoveKind, Option<String>) {
+fn kind_of(a: &Action) -> (MoveKind, Option<Str>) {
     match a {
-        Action::PlayUnitFromHand { card_id, .. } => (MoveKind::Play, Some(base_id(card_id).to_owned())),
-        Action::PlaySpell { card_id, .. } => (MoveKind::Spell, Some(base_id(card_id).to_owned())),
-        Action::ActivateAbility { source_id, .. } => (MoveKind::Ability, Some(base_id(source_id).to_owned())),
-        Action::StandardMove { card_id, .. } => (MoveKind::Move, Some(base_id(card_id).to_owned())),
-        Action::Hide { card_id, .. } => (MoveKind::Hide, Some(base_id(card_id).to_owned())),
+        Action::PlayUnitFromHand { card_id, .. } => (MoveKind::Play, Some(base_id(card_id).into())),
+        Action::PlaySpell { card_id, .. } => (MoveKind::Spell, Some(base_id(card_id).into())),
+        Action::ActivateAbility { source_id, .. } => (MoveKind::Ability, Some(base_id(source_id).into())),
+        Action::StandardMove { card_id, .. } => (MoveKind::Move, Some(base_id(card_id).into())),
+        Action::Hide { card_id, .. } => (MoveKind::Hide, Some(base_id(card_id).into())),
         Action::PassPriority { .. } => (MoveKind::Pass, None),
         Action::PassFocus { .. } => (MoveKind::Focus, None),
         Action::EndTurn { .. } => (MoveKind::EndTurn, None),
@@ -190,14 +190,12 @@ fn to_move(actions: Vec<Action>, outcome: Option<Outcome>) -> Move {
 /// list asks the engine, and `needs_result` says whether anything will read the
 /// result. Nothing but an answer's events and runes and a Show Off's hand does.
 ///
-/// Today the result is always there: `rb-engine` has a legality probe that stops
-/// as soon as an action is accepted (`tasks::Probing`), but it is `pub(crate)`,
-/// and `legal_actions` does not say why a candidate was refused, so the only
-/// public verdict is a full application, whose result might as well be kept.
-/// With a public `probe_action`, this function answers `Ok(None)` when
-/// `needs_result` is false and nothing else changes.
+/// With no use for the result this asks `probe_action`, which stops as soon as
+/// the action is accepted; the move is applied only if it is the one chosen.
 fn try_action(state: &GameState, action: &Action, needs_result: bool) -> Result<Option<Outcome>, RejectionReason> {
-    let _ = needs_result;
+    if !needs_result {
+        return probe_action(state, action).map(|()| None);
+    }
     match apply_action(state, action) {
         ActionResult::Ok(ok) => Ok(Some(Outcome { state: ok.state, events: ok.events })),
         ActionResult::Rejected(r) => Err(r.reason),
@@ -217,7 +215,7 @@ fn is_unaffordable(reason: &RejectionReason) -> bool {
 /// which are slow here (`abilities_of` builds a list) and asked for repeatedly.
 struct Gen<'a> {
     state: &'a GameState,
-    rune_kinds: RefCell<Vec<(String, i64, Option<RuneKind>)>>,
+    rune_kinds: RefCell<Vec<(Str, i64, Option<RuneKind>)>>,
     needs: RefCell<Vec<(PlayerId, Rc<HashMap<String, i64>>)>>,
 }
 
@@ -279,7 +277,7 @@ fn source_of(a: &Action) -> &str {
     }
 }
 
-fn targets_of(a: &Action) -> Option<&Vec<String>> {
+fn targets_of(a: &Action) -> Option<&Vec<Str>> {
     match a {
         Action::Decide { targets, .. } | Action::PlaySpell { targets, .. } | Action::ActivateAbility { targets, .. } => targets.as_ref(),
         _ => None,
@@ -303,7 +301,7 @@ fn player_of_action(a: &Action) -> PlayerId {
 }
 
 fn rune_action(player: PlayerId, source: &str, ability_index: i64) -> Action {
-    Action::ActivateAbility { targets: None, mode: None, player_id: player, source_id: source.to_owned(), ability_index, cost_choices: None, exhaust_legend: None }
+    Action::ActivateAbility { targets: None, mode: None, player_id: player, source_id: source.into(), ability_index, cost_choices: None, exhaust_legend: None }
 }
 
 /// `legalMoves(state, player)`.
@@ -316,7 +314,7 @@ pub fn legal_moves(state: &GameState, player: PlayerId) -> Vec<Move> {
     let mut unaffordable: Vec<Action> = Vec::new();
     let mut rune_acts: Vec<Action> = Vec::new();
 
-    for a in candidates(state, &player) {
+    for a in plausible_candidates(state, &player) {
         if matches!(a, Action::Concede { .. }) {
             continue;
         }
@@ -388,12 +386,12 @@ fn pay_answers_from_spare_runes(gen: &Gen<'_>, moves: Vec<Move>) -> Vec<Move> {
             }
             let payer = *player_id;
             let key = player_key(&payer);
-            let ready = |s: &GameState| -> Vec<String> {
+            let ready = |s: &GameState| -> Vec<Str> {
                 s.players.get(key).map_or_else(Vec::new, |p| p.runes.iter().filter(|id| exhausted_is(s, id, false)).cloned().collect())
             };
             let before = ready(state);
             let next = &known(&m).state;
-            let auto: Vec<&String> = before.iter().filter(|id| exhausted_is(next, id, true)).collect();
+            let auto: Vec<&Str> = before.iter().filter(|id| exhausted_is(next, id, true)).collect();
             if auto.is_empty() {
                 return m;
             }
@@ -466,7 +464,7 @@ pub(crate) fn chain_item(state: &GameState, index: i64) -> Option<&ChainItem> {
 
 /// The card whose ability the open question belongs to, when the question names
 /// a chain item; `None` for any other question.
-fn answered_source(state: &GameState) -> Option<String> {
+fn answered_source(state: &GameState) -> Option<Str> {
     let index = chain_index_of(prompt_of(state))?;
     match chain_item(state, index)? {
         ChainItem::Spell { card_id, .. } => Some(card_id.clone()),
@@ -524,7 +522,7 @@ fn fund_optional_costs(gen: &Gen<'_>, moves: Vec<Move>) -> Vec<Move> {
         }
         let payer = *player_id;
         let source = answered_source(state);
-        let runes: Vec<String> = state.players.get(player_key(&payer)).map_or_else(Vec::new, |p| p.runes.clone());
+        let runes: Vec<Str> = state.players.get(player_key(&payer)).map_or_else(Vec::new, |p| p.runes.to_vec());
         // While a decision is open the engine's candidate list holds only answers,
         // so build the payer's rune taps directly (R357.1.a / R444.2.c). Energy
         // first; then Power, which the Harrowing's "you must still pay its Power
@@ -680,11 +678,11 @@ fn group_moves(state: &GameState, singles: &[Move]) -> Vec<Move> {
         }
         for members in groups_of(acts) {
             let Action::StandardMove { player_id, card_id, destination, .. } = members[0] else { continue };
-            let also_move: Vec<String> = members[1..]
+            let also_move: Vec<Str> = members[1..]
                 .iter()
                 .map(|a| match a {
                     Action::StandardMove { card_id, .. } => card_id.clone(),
-                    _ => String::new(),
+                    _ => Str::new(),
                 })
                 .collect();
             let group = Action::StandardMove { player_id: *player_id, card_id: card_id.clone(), destination: destination.clone(), also_move: Some(also_move) };
@@ -730,7 +728,7 @@ fn groups_of<T: Copy>(items: &[T]) -> Vec<Vec<T>> {
 /// them all. The text need only tell apart what the TypeScript's text does.
 fn pay_key(a: &Action) -> String {
     let flag = |x: &Option<bool>| x.map_or("undefined", |v| if v { "true" } else { "false" });
-    let choices = |c: &Option<Vec<Vec<String>>>| c.as_ref().map_or_else(|| "undefined".to_owned(), |c| serde_json::to_string(c).expect("cost choices serialize"));
+    let choices = |c: &Option<Vec<Vec<Str>>>| c.as_ref().map_or_else(|| "undefined".to_owned(), |c| serde_json::to_string(c).expect("cost choices serialize"));
     match a {
         Action::PlaySpell { card_id, pay_optional, pay_repeats, play_from, cost_choices, pay_legend, pay_x, .. } => {
             let repeats: Vec<String> = pay_repeats.iter().flatten().map(i64::to_string).collect();
@@ -1037,7 +1035,7 @@ fn pay_for(gen: &Gen<'_>, player: PlayerId, wanted: &[Action], rune_acts: &[Acti
     // Then the Domain there is most of to spare: runes on the board less the
     // Power the cards in hand still need.
     let needs = gen.power_needs(player);
-    let seat_runes: &[String] = state.players.get(player_key(&player)).map_or(&[], |p| p.runes.as_slice());
+    let seat_runes: &[Str] = state.players.get(player_key(&player)).map_or(&[], |p| p.runes.as_slice());
     let spare = |d: &str| -> i64 {
         let have = seat_runes.iter().filter(|id| state.runes.get(*id).is_some_and(|r| domain_key(&r.domain) == d)).count() as i64;
         have - needs.get(d).copied().unwrap_or(0)
@@ -1068,7 +1066,7 @@ fn pay_for(gen: &Gen<'_>, player: PlayerId, wanted: &[Action], rune_acts: &[Acti
         // (R809), so those are part of the key. A cost aura can also price by
         // what is chosen (Sandswept Tomb), so the card's cost for these targets
         // is part of the key too.
-        let mut taxed: Vec<&String> = targets_of(target)
+        let mut taxed: Vec<&Str> = targets_of(target)
             .into_iter()
             .flatten()
             .filter(|id| state.permanents.get(*id).is_some_and(|_| controller_of(state, id) != player) && keywords_of(state, id).contains(&Keyword::Deflect))
@@ -1118,9 +1116,9 @@ fn pay_for(gen: &Gen<'_>, player: PlayerId, wanted: &[Action], rune_acts: &[Acti
 /// the activated abilities on the Legend and on the permanents they control.
 fn power_needs(state: &GameState, player: PlayerId) -> HashMap<String, i64> {
     let mut need: HashMap<String, i64> = HashMap::new();
-    let add = |need: &mut HashMap<String, i64>, power: &IndexMap<String, i64>| {
+    let add = |need: &mut HashMap<String, i64>, power: &rb_data::IndexMap<Str, i64>| {
         for (d, n) in power {
-            *need.entry(d.clone()).or_insert(0) += *n;
+            *need.entry(d.to_string()).or_insert(0) += *n;
         }
     };
     let Some(p) = state.players.get(player_key(&player)) else { return need };
@@ -1265,7 +1263,7 @@ fn move_key(state: &GameState, m: &Move) -> MoveKey {
     // so a card still in that hand afterwards is collapsed to its name too. An
     // object picked on the board keeps its id (two units of one name can differ
     // in Might).
-    let collapse = |shown: &mut Option<String>, player: &PlayerId| {
+    let collapse = |shown: &mut Option<Str>, player: &PlayerId| {
         if let Some(id) = shown.as_ref() {
             let in_hand = |next: &GameState| next.players.get(player_key(player)).is_some_and(|p| p.hand.contains(id));
             let revealed = match &m.outcome {
@@ -1273,17 +1271,17 @@ fn move_key(state: &GameState, m: &Move) -> MoveKey {
                 None => in_hand(&apply_all_outcome(state, &m.actions).state),
             };
             if revealed {
-                *shown = Some(base_id(id).to_owned());
+                *shown = Some(base_id(id).into());
             }
         }
     };
     let mut key = a.clone();
     match &mut key {
         Action::PlaySpell { player_id, card_id, show_off, .. } | Action::PlayUnitFromHand { player_id, card_id, show_off, .. } => {
-            *card_id = base_id(card_id).to_owned();
+            *card_id = base_id(card_id).into();
             collapse(show_off, player_id);
         }
-        Action::Hide { card_id, .. } => *card_id = base_id(card_id).to_owned(),
+        Action::Hide { card_id, .. } => *card_id = base_id(card_id).into(),
         _ => {}
     }
     MoveKey::Action(key)

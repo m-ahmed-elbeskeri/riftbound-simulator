@@ -8,7 +8,7 @@
 use crate::conditions::{holds, tags_among_units};
 use crate::cost::{add_costs, domain_key, free, player_key};
 use crate::decisions::legal_targets;
-use crate::layers::{characteristics_of, controller_of, is_unit, keywords_of, might_of, resource_part_of};
+use crate::layers::{chars, has_keyword, controller_of, is_unit, might_of, resource_part_of};
 use crate::play::permission_surcharge;
 use crate::prelude::*;
 use crate::state::{legends_in, legends_of, seat_of};
@@ -25,10 +25,10 @@ fn whole_cost(partial: &AbilityCostChosenReducePlayCost) -> Cost {
 }
 
 /// The context `holds` is asked with here: a controller, a source and targets.
-fn condition_context(controller: PlayerId, source_id: &str, targets: Vec<String>) -> ConditionContext {
+fn condition_context(controller: PlayerId, source_id: &str, targets: Vec<Str>) -> ConditionContext {
     ConditionContext {
         controller,
-        source_id: source_id.to_string(),
+        source_id: source_id.to_string().into(),
         targets,
         source_location: None,
         source_alone: None,
@@ -112,7 +112,7 @@ pub(crate) fn subtract(cost: &Cost, by: &Cost) -> Cost {
     let mut power = reduce_power(&cost.power, &by.power);
     // The leftover goes to the first key with Power, in key order
     // (port/DETERMINISM.md section 1). `Object.entries` is a snapshot.
-    let entries: Vec<(String, i64)> = power.iter().map(|(k, v)| (k.clone(), *v)).collect();
+    let entries: Vec<(Str, i64)> = power.iter().map(|(k, v)| (k.clone(), *v)).collect();
     for (domain, amount) in entries {
         if left == 0 {
             break;
@@ -186,8 +186,8 @@ pub(crate) fn next_spell_bonus_spent(state: &GameState, player_id: &PlayerId, ca
     for grant in state.modifiers.iter().filter(|m| is_grant(m)) {
         let Modification::NextSpellBonusDamage { amount, .. } = &grant.modification else { continue };
         modifiers.push(Modifier {
-            id: format!("spellBonus-{}-{}", grant.id, card_id),
-            target_id: card_id.to_string(),
+            id: format!("spellBonus-{}-{}", grant.id, card_id).into(),
+            target_id: card_id.to_string().into(),
             modification: Modification::BonusDamage {
                 layer: ModificationGrantKeywordLayer::Ability,
                 amount: *amount,
@@ -204,7 +204,7 @@ pub(crate) fn next_spell_bonus_spent(state: &GameState, player_id: &PlayerId, ca
 }
 
 /// TypeScript: `engine/src/costing.ts:187` (`reducePower`).
-pub(crate) fn reduce_power(power: &IndexMap<String, i64>, by: &IndexMap<String, i64>) -> IndexMap<String, i64> {
+pub(crate) fn reduce_power(power: &IndexMap<Str, i64>, by: &IndexMap<Str, i64>) -> IndexMap<Str, i64> {
     // A domain only `by` has is appended, at zero (port/DETERMINISM.md section 1).
     let mut out = power.clone();
     for (domain, amount) in by {
@@ -236,7 +236,7 @@ enum DiscountStep {
     /// A board aura's reduction (`costAurasFor`).
     Aura { either: bool, reduce: Cost, minimum: Option<Cost> },
     /// The card's own `costModifier`.
-    Own { reduce_energy: i64, reduce_any_power: i64, power: IndexMap<String, i64>, times: i64, minimum_energy: Option<i64> },
+    Own { reduce_energy: i64, reduce_any_power: i64, power: IndexMap<Str, i64>, times: i64, minimum_energy: Option<i64> },
 }
 
 impl DiscountStep {
@@ -300,8 +300,8 @@ impl DiscountStep {
 /// copyable traits, so a copy pays what it copied.
 ///
 /// TypeScript: `engine/src/costing.ts:212` (`applyDiscounts`).
-pub(crate) fn apply_discounts(state: &GameState, player_id: &PlayerId, card_id: &str, starting: &Cost, targets: Option<&[String]>, pay_optional: Option<bool>, played_from: Option<&PlaySource>, destination: Option<&Location>, decline_optional: Option<bool>) -> Cost {
-    let targets: &[String] = targets.unwrap_or(&[]);
+pub(crate) fn apply_discounts(state: &GameState, player_id: &PlayerId, card_id: &str, starting: &Cost, targets: Option<&[Str]>, pay_optional: Option<bool>, played_from: Option<&PlaySource>, destination: Option<&Location>, decline_optional: Option<bool>) -> Cost {
+    let targets: &[Str] = targets.unwrap_or(&[]);
     let decline_optional = decline_optional.unwrap_or(false);
     // R356.4 — the board's reductions and the card's own, gathered first and
     // then applied in the order that serves the player. R356.4.c.1 / R356.4.d.1
@@ -324,8 +324,7 @@ pub(crate) fn apply_discounts(state: &GameState, player_id: &PlayerId, card_id: 
         steps.push(DiscountStep::Aura { either: aura.either.is_some(), reduce, minimum });
     }
 
-    let no_abilities: Vec<Ability> = Vec::new();
-    let printed = state.cards.get(card_id).map(|card| &card.abilities).unwrap_or(&no_abilities);
+    let printed: &[Ability] = state.cards.get(card_id).map(|card| card.abilities.as_slice()).unwrap_or(&[]);
     for ability in printed {
         let Ability::CostModifier {
             reduce,
@@ -369,7 +368,7 @@ pub(crate) fn apply_discounts(state: &GameState, player_id: &PlayerId, card_id: 
         } else if let Some(tags) = per_tag_among {
             tags_among_units(state, player_id, tags)
         } else if per_hold_point.is_some() {
-            state.triggered_this_turn.get(&format!("holdPoints:{me}")).copied().unwrap_or(0)
+            state.triggered_this_turn.get(format!("holdPoints:{me}").as_str()).copied().unwrap_or(0)
         } else if per_own_name_in_trash.is_some() {
             let own_name = state.cards.get(card_id).map(|card| &card.name);
             seat_of(state, player_id)
@@ -411,7 +410,7 @@ pub(crate) fn apply_discounts(state: &GameState, player_id: &PlayerId, card_id: 
                 .filter(|battlefield_id| {
                     state
                         .triggered_this_turn
-                        .get(&format!("conquered:{me}:{battlefield_id}"))
+                        .get(format!("conquered:{me}:{battlefield_id}").as_str())
                         .copied()
                         .unwrap_or(0)
                         > 0
@@ -430,7 +429,7 @@ pub(crate) fn apply_discounts(state: &GameState, player_id: &PlayerId, card_id: 
         } else {
             1
         };
-        let mut power: IndexMap<String, i64> = IndexMap::new();
+        let mut power: IndexMap<Str, i64> = IndexMap::default();
         if let Some(reduce_power) = &reduce.power {
             for (domain, amount) in reduce_power {
                 power.insert(domain.clone(), amount * times);
@@ -499,7 +498,7 @@ pub(crate) fn discount_optional_cost(state: &GameState, player_id: &PlayerId, pa
             let from_any = left.min(out_any);
             out_any -= from_any;
             left -= from_any;
-            let entries: Vec<(String, i64)> = power.iter().map(|(k, v)| (k.clone(), *v)).collect();
+            let entries: Vec<(Str, i64)> = power.iter().map(|(k, v)| (k.clone(), *v)).collect();
             for (domain, amount) in entries {
                 if left == 0 {
                     break;
@@ -528,10 +527,10 @@ pub(crate) fn own_domain_power(state: &GameState, card_id: &str, amount: i64) ->
         .unwrap_or(&[]);
     let only = if domains.len() == 1 { Some(domains[0]) } else { None };
     match only {
-        None => Cost { energy: 0, power: IndexMap::new(), any_power: amount },
+        None => Cost { energy: 0, power: IndexMap::default(), any_power: amount },
         Some(only) => {
-            let mut power = IndexMap::new();
-            power.insert(domain_key(&only).to_string(), amount);
+            let mut power = IndexMap::default();
+            power.insert(Str::from(domain_key(&only)), amount);
             Cost { energy: 0, power, any_power: 0 }
         }
     }
@@ -545,12 +544,12 @@ pub fn additional_costs_of(state: &GameState, card_id: &str) -> Vec<AdditionalCo
 
     // R805.1.a — [Accelerate]'s "[1][C]", read through the layers so a granted
     // keyword counts the same as a printed one.
-    if keywords_of(state, card_id).contains(&Keyword::Accelerate) {
+    if has_keyword(state, card_id, Keyword::Accelerate) {
         costs.push(AdditionalCost {
             optional: true,
             costs: vec![AbilityCost::Pay {
                 cost: add_costs(
-                    &Cost { energy: 1, power: IndexMap::new(), any_power: 0 },
+                    &Cost { energy: 1, power: IndexMap::default(), any_power: 0 },
                     &own_domain_power(state, card_id, 1),
                 ),
                 less_per_friendly: None,
@@ -700,7 +699,7 @@ pub fn non_resource_costs_of(state: &GameState, player_id: &PlayerId, card_id: &
 /// conditions of the *game action*, not of the choice.
 ///
 /// TypeScript: `engine/src/costing.ts:551` (`choicePoolFor`).
-pub fn choice_pool_for(state: &GameState, controller: &PlayerId, cost: &TriggerCostPoolCost, source_id: &str) -> Vec<String> {
+pub fn choice_pool_for(state: &GameState, controller: &PlayerId, cost: &TriggerCostPoolCost, source_id: &str) -> Vec<Str> {
     let type_of = |id: &str| state.cards.get(id).map(|card| card.r#type);
     // R416.1 — the trash is a public zone, so there is nothing to filter by
     // beyond being in it.
@@ -709,7 +708,7 @@ pub fn choice_pool_for(state: &GameState, controller: &PlayerId, cost: &TriggerC
         // Assembly Rig — "Recycle a unit from your trash", read as printed (R711).
         // Iron Revenant — "a unit or gear": either type answers (`orTrashType`).
         return match cost.trash_type {
-            None => trash,
+            None => trash.to_vec(),
             Some(trash_type) => trash
                 .into_iter()
                 .filter(|id| {
@@ -725,7 +724,7 @@ pub fn choice_pool_for(state: &GameState, controller: &PlayerId, cost: &TriggerC
         let hand = seat_of(state, controller).hand;
         // Mel, Defiant Soul — "Discard **a spell**".
         return match cost.hand_type {
-            None => hand,
+            None => hand.to_vec(),
             Some(hand_type) => hand.into_iter().filter(|id| type_of(id) == Some(hand_type)).collect(),
         };
     };
@@ -812,11 +811,11 @@ pub fn flow_costs_of(state: &GameState, card_id: &str, player_id: Option<&Player
 ///
 /// TypeScript: `engine/src/costing.ts:641` (`costKeywordsOf`).
 pub(crate) fn cost_keywords_of(state: &GameState, card_id: &str, keyword: &ModificationGrantCostKeywordKeyword, player_id: Option<&PlayerId>) -> Vec<Vec<AbilityCost>> {
-    let own: Vec<Vec<AbilityCost>> = characteristics_of(state, card_id, None)
+    let own: Vec<Vec<AbilityCost>> = crate::layers::chars(state, card_id)
         .cost_keywords
-        .into_iter()
+        .iter()
         .filter(|each| each.keyword == *keyword)
-        .map(|each| each.costs)
+        .map(|each| each.costs.clone())
         .collect();
 
     // Syndra, Transcendent — "your spells have [Repeat] [2][Chaos]". Swept from
@@ -828,7 +827,7 @@ pub(crate) fn cost_keywords_of(state: &GameState, card_id: &str, keyword: &Modif
     };
 
     let mut granted: Vec<Vec<AbilityCost>> = Vec::new();
-    for source in board_aura_sources(state) {
+    for source in keyword_aura_sources(state).iter() {
         let Some(source_card) = state.cards.get(&source.source_id) else {
             continue;
         };
@@ -877,7 +876,7 @@ pub(crate) fn cost_keywords_of(state: &GameState, card_id: &str, keyword: &Modif
                 continue;
             }
             granted.push(vec![AbilityCost::Pay {
-                cost: characteristics_of(state, card_id, None).cost,
+                cost: chars(state, card_id).cost.clone(),
                 less_per_friendly: None,
                 less_per_rune: None,
                 less_by_might_of_target: None,
@@ -901,7 +900,7 @@ pub fn timing_grants_for(state: &GameState, player_id: &PlayerId, card_id: &str)
         return Vec::new();
     };
     let mut granted: Vec<AbilityTimingAuraKeyword> = Vec::new();
-    for source in board_aura_sources(state) {
+    for source in timing_aura_sources(state).iter() {
         let Some(source_card) = state.cards.get(&source.source_id) else {
             continue;
         };
@@ -940,6 +939,32 @@ pub fn timing_grants_for(state: &GameState, player_id: &PlayerId, card_id: &str)
 /// ignored.
 ///
 /// TypeScript: `engine/src/costing.ts:725` (`boardAuraSources`).
+fn keyword_aura_sources(state: &GameState) -> std::rc::Rc<Vec<BoardAuraSourcesResult>> {
+    crate::layers::memo_slot(
+        state,
+        |entry| &mut entry.keyword_auras,
+        || {
+            let printing = |source: &BoardAuraSourcesResult| {
+                state.cards.get(&source.source_id).is_some_and(|card| card.abilities.iter().any(|ability| matches!(ability, Ability::KeywordAura { .. })))
+            };
+            std::rc::Rc::new(board_aura_sources(state).into_iter().filter(printing).collect())
+        },
+    )
+}
+
+fn timing_aura_sources(state: &GameState) -> std::rc::Rc<Vec<BoardAuraSourcesResult>> {
+    crate::layers::memo_slot(
+        state,
+        |entry| &mut entry.timing_auras,
+        || {
+            let printing = |source: &BoardAuraSourcesResult| {
+                state.cards.get(&source.source_id).is_some_and(|card| card.abilities.iter().any(|ability| matches!(ability, Ability::TimingAura { .. })))
+            };
+            std::rc::Rc::new(board_aura_sources(state).into_iter().filter(printing).collect())
+        },
+    )
+}
+
 pub(crate) fn board_aura_sources(state: &GameState) -> Vec<BoardAuraSourcesResult> {
     let mut sources: Vec<BoardAuraSourcesResult> = state
         .permanents
@@ -965,7 +990,7 @@ pub(crate) fn board_aura_sources(state: &GameState) -> Vec<BoardAuraSourcesResul
 }
 
 /// TypeScript: `engine/src/costing.ts:747` (`costAurasFor`).
-pub(crate) fn cost_auras_for(state: &GameState, player_id: &PlayerId, card_id: &str, targets: Option<&[String]>, destination: Option<&Location>) -> Vec<CostAuraAbility> {
+pub(crate) fn cost_auras_for(state: &GameState, player_id: &PlayerId, card_id: &str, targets: Option<&[Str]>, destination: Option<&Location>) -> Vec<CostAuraAbility> {
     cost_aura_entries_for(state, player_id, card_id, targets, destination)
         .into_iter()
         .map(|entry| entry.ability)
@@ -975,8 +1000,8 @@ pub(crate) fn cost_auras_for(state: &GameState, player_id: &PlayerId, card_id: &
 /// `costAurasFor`, with the source and index of each (a once-each-turn aura's tally).
 ///
 /// TypeScript: `engine/src/costing.ts:758` (`costAuraEntriesFor`).
-pub(crate) fn cost_aura_entries_for(state: &GameState, player_id: &PlayerId, card_id: &str, targets: Option<&[String]>, destination: Option<&Location>) -> Vec<CostAuraEntriesForResult> {
-    let targets: &[String] = targets.unwrap_or(&[]);
+pub(crate) fn cost_aura_entries_for(state: &GameState, player_id: &PlayerId, card_id: &str, targets: Option<&[Str]>, destination: Option<&Location>) -> Vec<CostAuraEntriesForResult> {
+    let targets: &[Str] = targets.unwrap_or(&[]);
     let Some(card) = state.cards.get(card_id) else {
         return Vec::new();
     };
@@ -986,17 +1011,30 @@ pub(crate) fn cost_aura_entries_for(state: &GameState, player_id: &PlayerId, car
     // R190.6.b — an uncontrolled battlefield's aura that names no side (Mystic
     // Vortex, Sandswept Tomb) still applies; one that says "you" does not
     // (R190.6.d). The aura says which it is with `uncontrolled`.
-    let uncontrolled = state
-        .battlefield_order
-        .iter()
-        .filter(|id| state.battlefields.get(id.as_str()).and_then(|b| b.controller).is_none())
-        .map(|id| (id.clone(), *player_id, true));
-    let sources: Vec<(String, PlayerId, bool)> = board_aura_sources(state)
-        .into_iter()
-        .map(|each| (each.source_id, each.controller, false))
-        .chain(uncontrolled)
-        .collect();
-    for (source_id, controller, unowned) in sources {
+    let sources = crate::layers::memo_slot(
+        state,
+        |entry| &mut entry.cost_auras,
+        || {
+            let printing = |id: &Str| {
+                state.cards.get(id).is_some_and(|card| card.abilities.iter().any(|ability| matches!(ability, Ability::CostAura { .. })))
+            };
+            let uncontrolled = state
+                .battlefield_order
+                .iter()
+                .filter(|id| state.battlefields.get(id.as_str()).and_then(|b| b.controller).is_none())
+                .filter(|id| printing(id))
+                .map(|id| (*id, None));
+            let found: Vec<(Str, Option<PlayerId>)> = board_aura_sources(state)
+                .into_iter()
+                .filter(|each| printing(&each.source_id))
+                .map(|each| (each.source_id, Some(each.controller)))
+                .chain(uncontrolled)
+                .collect();
+            std::rc::Rc::new(found)
+        },
+    );
+    for (source_id, held_by) in sources.iter() {
+        let (source_id, controller, unowned) = (*source_id, held_by.unwrap_or(*player_id), held_by.is_none());
         let Some(source_card) = state.cards.get(&source_id) else {
             continue;
         };
@@ -1009,7 +1047,7 @@ pub(crate) fn cost_aura_entries_for(state: &GameState, player_id: &PlayerId, car
             }
             // Orianna, Mechanical Marvel — "Once each turn": spent, it reaches nothing.
             if ability.once_per_turn.is_some()
-                && state.triggered_this_turn.get(&format!("{source_id}#{index}")).copied().unwrap_or(0) >= 1
+                && state.triggered_this_turn.get(format!("{source_id}#{index}").as_str()).copied().unwrap_or(0) >= 1
             {
                 continue;
             }
@@ -1070,7 +1108,7 @@ pub(crate) fn cost_aura_entries_for(state: &GameState, player_id: &PlayerId, car
                         || state.turn.player != *player_id
                         || state
                             .triggered_this_turn
-                            .get(&format!("playedAt:{source_id}:{me}"))
+                            .get(format!("playedAt:{source_id}:{me}").as_str())
                             .copied()
                             .unwrap_or(0)
                             > 0
@@ -1143,7 +1181,7 @@ fn owes_anything(cost: &Cost) -> bool {
 /// TypeScript: `engine/src/costing.ts:885` (`spendOncePerTurnAuras`).
 pub(crate) fn spend_once_per_turn_auras(state: &GameState, player_id: &PlayerId, card_id: &str, declined: Option<bool>) -> GameState {
     let declined = declined.unwrap_or(false);
-    let cost = characteristics_of(state, card_id, None).cost;
+    let cost = chars(state, card_id).cost.clone();
     if !owes_anything(&cost) {
         return state.clone();
     }
@@ -1158,8 +1196,8 @@ pub(crate) fn spend_once_per_turn_auras(state: &GameState, player_id: &PlayerId,
     let mut next = state.clone();
     for entry in &spent {
         let key = format!("{}#{}", entry.source_id, entry.index);
-        let before = next.triggered_this_turn.get(&key).copied().unwrap_or(0);
-        next.triggered_this_turn.insert(key, before + 1);
+        let before = next.triggered_this_turn.get(key.as_str()).copied().unwrap_or(0);
+        next.triggered_this_turn.insert(key.into(), before + 1);
     }
     next
 }
@@ -1171,7 +1209,7 @@ pub(crate) fn spend_once_per_turn_auras(state: &GameState, player_id: &PlayerId,
 ///
 /// TypeScript: `engine/src/costing.ts:905` (`optionalDiscountReaches`).
 pub fn optional_discount_reaches(state: &GameState, player_id: &PlayerId, card_id: &str, destination: Option<&Location>) -> bool {
-    let cost = characteristics_of(state, card_id, None).cost;
+    let cost = chars(state, card_id).cost.clone();
     if !owes_anything(&cost) {
         return false;
     }
@@ -1183,8 +1221,8 @@ pub fn optional_discount_reaches(state: &GameState, player_id: &PlayerId, card_i
 /// The tally of gear abilities a player has activated this turn (Piltovan Forge).
 ///
 /// TypeScript: `engine/src/costing.ts:920` (`gearAbilityTally`).
-pub fn gear_ability_tally(player_id: &PlayerId) -> String {
-    format!("gearAbility:{}", player_key(player_id))
+pub fn gear_ability_tally(player_id: &PlayerId) -> Str {
+    format!("gearAbility:{}", player_key(player_id)).into()
 }
 
 /// What a battlefield takes off an *activated ability's* resource cost as it is
@@ -1265,11 +1303,11 @@ pub fn discount_ability_cost(state: &GameState, player_id: &PlayerId, source_id:
 /// up with `costChoices`.
 ///
 /// TypeScript: `engine/src/costing.ts:1029` (`chosenCostReduction`).
-pub fn chosen_cost_reduction(state: &GameState, player_id: &PlayerId, card_id: &str, options: &ChosenCostReductionOptions, cost_choices: &[Vec<String>]) -> Option<Cost> {
+pub fn chosen_cost_reduction(state: &GameState, player_id: &PlayerId, card_id: &str, options: &ChosenCostReductionOptions, cost_choices: &[Vec<Str>]) -> Option<Cost> {
     let options = non_resource_options(&options.zone, options.pay_optional, &options.pay_repeats, options.pay_legend);
     let mut index = 0usize;
     let mut out: Option<Cost> = None;
-    let none: Vec<String> = Vec::new();
+    let none: Vec<Str> = Vec::new();
     for each in non_resource_costs_of(state, player_id, card_id, Some(&options)) {
         let AbilityCost::Chosen { reduce_play_cost, reduce_by_its_cost, .. } = &each else {
             continue;
@@ -1283,8 +1321,8 @@ pub fn chosen_cost_reduction(state: &GameState, player_id: &PlayerId, card_id: &
                     continue;
                 };
                 let pips = its.any_power + its.power.values().sum::<i64>();
-                let mut power = IndexMap::new();
-                power.insert(domain_key(domain).to_string(), pips);
+                let mut power = IndexMap::default();
+                power.insert(Str::from(domain_key(domain)), pips);
                 out = Some(add_costs(
                     out.as_ref().unwrap_or(&free()),
                     &Cost { energy: its.energy, power, any_power: 0 },
@@ -1300,7 +1338,7 @@ pub fn chosen_cost_reduction(state: &GameState, player_id: &PlayerId, card_id: &
         }
         let one = whole_cost(reduce_play_cost);
         let count = named.len() as i64;
-        let mut power = IndexMap::new();
+        let mut power = IndexMap::default();
         for (domain, amount) in &one.power {
             power.insert(domain.clone(), amount * count);
         }
@@ -1335,7 +1373,7 @@ pub fn total_cost_of(state: &GameState, player_id: &PlayerId, card_id: &str, opt
         decline_discount: None,
     };
     let options = options.unwrap_or(&empty);
-    let targets: &[String] = options.targets.as_deref().unwrap_or(&[]);
+    let targets: &[Str] = options.targets.as_deref().unwrap_or(&[]);
 
     // Wallop — "you may spend a buff as an additional cost. If you do, ignore
     // this spell's cost": R356.1.b.1's zeroed base cost, earned by paying.
@@ -1348,9 +1386,9 @@ pub fn total_cost_of(state: &GameState, player_id: &PlayerId, card_id: &str, opt
     let mut total: Cost = if let Some(alternate) = &options.alternate_cost {
         alternate.clone()
     } else if options.ignore_base_cost == Some(true) || ignored_by_paying {
-        Cost { energy: 0, power: IndexMap::new(), any_power: 0 }
+        Cost { energy: 0, power: IndexMap::default(), any_power: 0 }
     } else {
-        characteristics_of(state, card_id, None).cost
+        chars(state, card_id).cost.clone()
     };
 
     // Fizz — the Energy half of the base cost, and only that half. Applied
@@ -1366,7 +1404,7 @@ pub fn total_cost_of(state: &GameState, player_id: &PlayerId, card_id: &str, opt
     // Chronobreak — "pay any amount of Power": that many [A] (R135.2.e.5).
     if let Some(pay_x) = options.pay_x {
         if pay_x > 0 && pays_any_amount_of_power(state, card_id) {
-            total = add_costs(&total, &Cost { energy: 0, power: IndexMap::new(), any_power: pay_x });
+            total = add_costs(&total, &Cost { energy: 0, power: IndexMap::default(), any_power: pay_x });
         }
     }
     // Starry-Eyed Songstress — the resource half of the Legend's cost, if any.
@@ -1415,7 +1453,7 @@ pub fn total_cost_of(state: &GameState, player_id: &PlayerId, card_id: &str, opt
             .iter()
             .any(|ability| matches!(ability, Ability::CostModifier { ignore_deflect: Some(_), .. }))
     });
-    let deflected: &[String] = if ignores_deflect { &[] } else { targets };
+    let deflected: &[Str] = if ignores_deflect { &[] } else { targets };
     for target_id in deflected {
         if !state.permanents.contains_key(target_id.as_str()) {
             continue;
@@ -1423,9 +1461,9 @@ pub fn total_cost_of(state: &GameState, player_id: &PlayerId, card_id: &str, opt
         if controller_of(state, target_id) == *player_id {
             continue;
         }
-        let value = characteristics_of(state, target_id, None).deflect;
+        let value = chars(state, target_id).deflect;
         if value > 0 {
-            total = add_costs(&total, &Cost { energy: 0, power: IndexMap::new(), any_power: value });
+            total = add_costs(&total, &Cost { energy: 0, power: IndexMap::default(), any_power: value });
         }
     }
 

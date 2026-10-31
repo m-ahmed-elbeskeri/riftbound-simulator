@@ -4,6 +4,11 @@
 //! `legal_actions` for the player to move, the two things a game needs. Prints
 //! decisions per second and how the time splits, to compare with the
 //! TypeScript baseline in `plan/STATUS.md` (`sim/cli/bench-engine.ts`).
+//!
+//! `--sample <out.txt>` also profiles the run (`sampler.rs`, Windows only).
+
+#[cfg(windows)]
+mod sampler;
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -59,10 +64,15 @@ fn main() {
     let games: Vec<Game> = files.iter().map(load).collect();
 
     // The engine recurses as the TypeScript does: run on a big stack.
+    let sample = arg(&args, "--sample");
     let worker = std::thread::Builder::new().stack_size(256 * 1024 * 1024).spawn(move || {
+        #[cfg(windows)]
+        let sampler = sample.as_ref().map(|_| sampler::start(sampler::this_thread(), 200_000));
         let (mut apply, mut legal) = (Duration::ZERO, Duration::ZERO);
         let (mut actions, mut decisions, mut options) = (0usize, 0usize, 0usize);
         let t0 = Instant::now();
+        #[cfg(windows)]
+        let cpu0 = sampler::cpu_seconds();
         for _ in 0..rounds {
             for game in &games {
                 let mut state = game.start.clone();
@@ -94,8 +104,14 @@ fn main() {
         let played = rounds * games.len();
         println!("{played} games, {decisions} decisions, {actions} actions in {total:.2}s on one core");
         println!("  {:.2} games/s  {:.0} decisions/s", played as f64 / total, decisions as f64 / total);
+        #[cfg(windows)]
+        println!("  {:.0} decisions per CPU second", decisions as f64 / (sampler::cpu_seconds() - cpu0));
         println!("  apply_action: {:.1} us each ({:.0}% of the time)", apply.as_secs_f64() * 1e6 / actions as f64, 100.0 * apply.as_secs_f64() / total);
         println!("  legal_actions: {:.1} us each ({:.0}% of the time), {:.1} options per decision", legal.as_secs_f64() * 1e6 / decisions as f64, 100.0 * legal.as_secs_f64() / total, options as f64 / decisions as f64);
+        #[cfg(windows)]
+        if let (Some(sampler), Some(out)) = (sampler, &sample) {
+            sampler.finish(out);
+        }
     });
     worker.unwrap().join().unwrap();
 }

@@ -21,9 +21,9 @@ pub(crate) fn burn_out(state: &GameState, player_id: &PlayerId, again: bool) -> 
     // R431.2.b — the recycle happens whoever ends up with the point.
     let mut seat = player.clone();
     seat.main_deck.extend(player.trash.iter().cloned());
-    seat.trash = Vec::new();
+    seat.trash = Vec::new().into();
     let mut recycled = state.clone();
-    recycled.players.insert(player_key(player_id).to_owned(), seat);
+    recycled.players.insert(player_key(player_id).into(), seat);
     let burned = GameEvent::BurnedOut { player_id: *player_id };
 
     // R431.2.c — "Chooses an opponent to gain 1 point." A Duel offers one
@@ -79,7 +79,7 @@ pub fn draw_cards(state: &GameState, player_id: &PlayerId, count: i64) -> Progre
         let mut seat = player.clone();
         seat.main_deck.remove(0);
         seat.hand.push(drawn_id.clone());
-        current.players.insert(player_key(player_id).to_owned(), seat);
+        current.players.insert(player_key(player_id).into(), seat);
         events.push(GameEvent::CardDrawn { player_id: *player_id, card_id: drawn_id });
         i += 1;
     }

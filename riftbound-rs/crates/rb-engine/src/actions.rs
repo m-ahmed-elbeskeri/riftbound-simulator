@@ -13,7 +13,7 @@ use serde::Serialize;
 
 use crate::prelude::*;
 
-use crate::abilities::{end_unit_gears_of, execute, gold_bonus, left_board_events, mode_of};
+use crate::abilities::{mode_arm, end_unit_gears_of, execute, gold_bonus, left_board_events, mode_of};
 use crate::chain::{chain_exists, leave_chain, newest_item, source_location_of};
 use crate::combat::kill_units;
 use crate::concede::concede;
@@ -26,14 +26,14 @@ use crate::decisions::legal_targets;
 use crate::enter::enter_board;
 use crate::events::exhausted_together;
 use crate::hidden::{hidden_play_effect_battlefield, hide as run_hide, narrow_to_hidden_battlefield};
-use crate::layers::{abilities_of, characteristics_of, controller_of, is_unit, keywords_of, might_of, movement_restricted};
+use crate::layers::{chars, has_keyword, abilities_of, controller_of, is_unit, keywords_of, might_of, movement_restricted};
 use crate::leave::{forget_departed, forget_objects};
 use crate::mighty::with_might_seen;
 use crate::play::{gear_play_locations, is_valid_play_location, next_unit_anywhere, played_with_reaction_timing};
 use crate::restrictions::cannot_play;
 use crate::show_off::{show_off_choices, snapshot_shown_off};
 use crate::showdown::{closed_to_outsiders, pass_focus as run_pass_focus};
-use crate::state::{
+use crate::state::{seat_ref, 
     legend_empowered, legend_exhausted, legend_seat, legends_in, next_in_turn_order, owner_of, played_by, same_location, seat_of, with_legend_status,
 };
 use crate::tasks::{
@@ -66,7 +66,7 @@ pub(crate) fn show_off_events(player_id: &PlayerId, card_id: &str, shown: Option
     }
     events.push(GameEvent::ShowedOff {
         player_id: *player_id,
-        card_id: card_id.to_owned(),
+        card_id: card_id.into(),
         shown_id: shown.card_id.clone(),
         name: shown.name.clone(),
         from: shown.from,
@@ -77,11 +77,11 @@ pub(crate) fn show_off_events(player_id: &PlayerId, card_id: &str, shown: Option
 /// R812.1.c — note a card as Finalized by this player on this turn.
 ///
 /// TypeScript: `engine/src/actions.ts:305` (`recordFinalized`).
-pub(crate) fn record_finalized(state: &GameState, player_id: &PlayerId, card_id: &str) -> IndexMap<String, Vec<String>> {
+pub(crate) fn record_finalized(state: &GameState, player_id: &PlayerId, card_id: &str) -> IndexMap<Str, Vec<Str>> {
     let mut played = (*state.played_this_turn).clone();
     let mut mine = played_by(state, player_id);
-    mine.push(card_id.to_owned());
-    played.insert(pid(player_id).to_owned(), mine);
+    mine.push(card_id.into());
+    played.insert(pid(player_id).into(), mine);
     played
 }
 
@@ -94,8 +94,8 @@ pub(crate) fn record_finalized(state: &GameState, player_id: &PlayerId, card_id:
 /// to surface any choice the newest chain item still owes.
 ///
 /// TypeScript: `engine/src/actions.ts:326` (`afterTasks`).
-pub(crate) fn after_tasks(current: &GameState, events: &[GameEvent]) -> ActionResult {
-    await_decisions(&ok_result(current.clone(), events.to_vec()))
+pub(crate) fn after_tasks(current: GameState, events: Vec<GameEvent>) -> ActionResult {
+    await_decisions(ok_result(current, events))
 }
 
 /// R347 — a play during a Showdown. Playing breaks R347.2.a's run of passes,
@@ -104,21 +104,18 @@ pub(crate) fn after_tasks(current: &GameState, events: &[GameEvent]) -> ActionRe
 /// Add ability (R346.1).
 ///
 /// TypeScript: `engine/src/actions.ts:351` (`showdownPlay`).
-pub(crate) fn showdown_play(before: &GameState, is_add: bool, result: &ActionResult) -> ActionResult {
-    let ActionResult::Ok(ok) = result else { return result.clone() };
+pub(crate) fn showdown_play(before: &GameState, is_add: bool, result: ActionResult) -> ActionResult {
+    let ActionResult::Ok(mut ok) = result else { return result };
     if before.showdown.is_none() {
-        return result.clone();
+        return ActionResult::Ok(ok);
     }
-    let Some(showdown) = &ok.state.showdown else { return result.clone() };
     let opened = before.chain.is_empty() && !ok.state.chain.is_empty() && !is_add;
-    let mut showdown = showdown.clone();
+    let Some(showdown) = &mut ok.state.showdown else { return ActionResult::Ok(ok) };
     showdown.consecutive_passes = 0;
     if opened {
         showdown.focus_pass_on_close = Some(True);
     }
-    let mut state = ok.state.clone();
-    state.showdown = Some(showdown);
-    ok_result(state, ok.events.clone())
+    ActionResult::Ok(ok)
 }
 
 /// R347.1.b — "When that Chain closes, the next Player in Turn Order gains
@@ -131,28 +128,26 @@ pub(crate) fn showdown_play(before: &GameState, is_add: bool, result: &ActionRes
 /// chain already closed passes it now (R340.2.a).
 ///
 /// TypeScript: `engine/src/actions.ts:377` (`permanentPlayFocus`).
-pub(crate) fn permanent_play_focus(before: &GameState, result: &ActionResult) -> ActionResult {
-    let ActionResult::Ok(ok) = result else { return result.clone() };
-    let Some(before_showdown) = &before.showdown else { return result.clone() };
+pub(crate) fn permanent_play_focus(before: &GameState, result: ActionResult) -> ActionResult {
+    let ActionResult::Ok(mut ok) = result else { return result };
+    let Some(before_showdown) = &before.showdown else { return ActionResult::Ok(ok) };
     if !before.chain.is_empty() {
-        return result.clone();
+        return ActionResult::Ok(ok);
     }
-    let Some(showdown) = &ok.state.showdown else { return result.clone() };
+    let Some(showdown) = &ok.state.showdown else { return ActionResult::Ok(ok) };
     if showdown.battlefield_id != before_showdown.battlefield_id {
-        return result.clone();
+        return ActionResult::Ok(ok);
     }
-    let mut state = ok.state.clone();
     if !ok.state.chain.is_empty() {
-        let mut showdown = showdown.clone();
+        let showdown = ok.state.showdown.as_mut().expect("read above");
         showdown.focus_pass_on_close = Some(True);
-        state.showdown = Some(showdown);
-        return ok_result(state, ok.events.clone());
+        return ActionResult::Ok(ok);
     }
-    let mut next = showdown.clone();
-    next.focus = next_in_turn_order(&ok.state, &showdown.focus);
-    next.consecutive_passes = 0;
-    state.showdown = Some(next);
-    ok_result(state, ok.events.clone())
+    let focus = next_in_turn_order(&ok.state, &showdown.focus);
+    let showdown = ok.state.showdown.as_mut().expect("read above");
+    showdown.focus = focus;
+    showdown.consecutive_passes = 0;
+    ActionResult::Ok(ok)
 }
 
 /// Hungry Wolf — "if you've chosen an enemy unit this turn". R355.5's choosing
@@ -160,7 +155,7 @@ pub(crate) fn permanent_play_focus(before: &GameState, result: &ActionResult) ->
 /// `triggeredThisTurn` so it clears as the turn opens.
 ///
 /// TypeScript: `engine/src/actions.ts:398` (`noteEnemyUnitChosen`).
-pub(crate) fn note_enemy_unit_chosen(state: &GameState, player_id: &PlayerId, targets: &[String], before: Option<&GameState>) -> GameState {
+pub(crate) fn note_enemy_unit_chosen(state: &GameState, player_id: &PlayerId, targets: &[Str], before: Option<&GameState>) -> GameState {
     let before = before.unwrap_or(state);
     let enemy_unit = targets
         .iter()
@@ -170,8 +165,8 @@ pub(crate) fn note_enemy_unit_chosen(state: &GameState, player_id: &PlayerId, ta
     }
     let key = format!("choseEnemyUnit:{}", pid(player_id));
     let mut next = state.clone();
-    let count = state.triggered_this_turn.get(&key).copied().unwrap_or(0) + 1;
-    next.triggered_this_turn.insert(key, count);
+    let count = state.triggered_this_turn.get(key.as_str()).copied().unwrap_or(0) + 1;
+    next.triggered_this_turn.insert(key.into(), count);
     next
 }
 
@@ -182,13 +177,13 @@ pub(crate) fn note_enemy_unit_chosen(state: &GameState, player_id: &PlayerId, ta
 /// Read off the state from before the play: a spell's source was in hand.
 ///
 /// TypeScript: `engine/src/actions.ts:415` (`withChoices`).
-pub(crate) fn with_choices(before: &GameState, player_id: &PlayerId, source_id: &str, targets: Option<&[String]>, result: &ActionResult) -> ActionResult {
-    let ActionResult::Ok(ok) = result else { return result.clone() };
-    let Some(targets) = targets else { return result.clone() };
+pub(crate) fn with_choices(before: &GameState, player_id: &PlayerId, source_id: &str, targets: Option<&[Str]>, result: ActionResult) -> ActionResult {
+    let ActionResult::Ok(ok) = result else { return result };
+    let Some(targets) = targets else { return ActionResult::Ok(ok) };
     if targets.is_empty() {
-        return result.clone();
+        return ActionResult::Ok(ok);
     }
-    let chosen: Vec<String> = targets
+    let chosen: Vec<Str> = targets
         .iter()
         .filter(|id| ok.state.permanents.contains_key(*id) || before.permanents.contains_key(*id))
         .cloned()
@@ -196,7 +191,7 @@ pub(crate) fn with_choices(before: &GameState, player_id: &PlayerId, source_id: 
     let events: Vec<GameEvent> = chosen
         .iter()
         .filter(|id| is_unit(before, id))
-        .map(|card_id| GameEvent::UnitChosen { player_id: *player_id, card_id: card_id.clone(), source_id: source_id.to_owned() })
+        .map(|card_id| GameEvent::UnitChosen { player_id: *player_id, card_id: card_id.clone(), source_id: source_id.into() })
         .collect();
     let source_type = before.cards.get(source_id).map(|card| card.r#type);
     let enemy = chosen.iter().any(|id| {
@@ -209,10 +204,10 @@ pub(crate) fn with_choices(before: &GameState, player_id: &PlayerId, source_id: 
     let unit_source = source_type == Some(CardType::Unit) || (before.permanents.contains_key(source_id) && is_unit(before, source_id));
     if enemy && (source_type == Some(CardType::Spell) || unit_source) {
         let key = format!("choseEnemies:{}", pid(player_id));
-        let count = state.triggered_this_turn.get(&key).copied().unwrap_or(0) + 1;
-        state.triggered_this_turn.insert(key, count);
+        let count = state.triggered_this_turn.get(key.as_str()).copied().unwrap_or(0) + 1;
+        state.triggered_this_turn.insert(key.into(), count);
     }
-    let mut all = ok.events.clone();
+    let mut all = ok.events;
     all.extend(events);
     ok_result(state, all)
 }
@@ -225,18 +220,21 @@ pub(crate) fn with_choices(before: &GameState, player_id: &PlayerId, source_id: 
 /// same triggers a second time and put two copies on the chain.
 ///
 /// TypeScript: `engine/src/actions.ts:443` (`thenCleanup`).
-pub(crate) fn then_cleanup(result: &ActionResult, __1: Option<&ThenCleanupN1>) -> ActionResult {
-    let ActionResult::Ok(ok) = result else { return result.clone() };
+pub(crate) fn then_cleanup(result: ActionResult, __1: Option<&ThenCleanupN1>) -> ActionResult {
+    let ActionResult::Ok(ok) = result else { return result };
     // A legality probe stops here: the action is already accepted (`tasks::Probing`).
     if crate::tasks::probing() {
-        return result.clone();
+        return ActionResult::Ok(ok);
     }
     let scanned = __1.and_then(|options| options.scanned).unwrap_or(false);
     let seed: &[GameEvent] = if scanned { &[] } else { &ok.events };
-    let worked = run_tasks(&enqueue_next(&ok.state, &[Task::Cleanup { chosen: None }]), Some(seed));
-    let mut events = ok.events.clone();
+    let mut queued = ok.state;
+    let waiting: Shared<Vec<Task>> = queued.tasks;
+    queued.tasks = std::iter::once(Task::Cleanup { chosen: None }).chain(waiting.iter().cloned()).collect();
+    let worked = crate::tasks::run_tasks_owned(queued, Some(seed));
+    let mut events = ok.events;
     events.extend(worked.events);
-    after_tasks(&worked.state, &events)
+    after_tasks(worked.state, events)
 }
 
 /// Records an answer a task was waiting on, then lets the queue carry on.
@@ -244,11 +242,11 @@ pub(crate) fn then_cleanup(result: &ActionResult, __1: Option<&ThenCleanupN1>) -
 /// TypeScript: `engine/src/actions.ts:457` (`resumeTasks`).
 pub(crate) fn resume_tasks(state: &GameState, card_id: &str, player_id: &PlayerId, with_extra: Option<bool>) -> ActionResult {
     let with_extra = with_extra.unwrap_or(false);
-    let chosen = GameEvent::TargetsChosen { player_id: *player_id, targets: vec![card_id.to_owned()] };
+    let chosen = GameEvent::TargetsChosen { player_id: *player_id, targets: vec![card_id.into()] };
     let worked = run_tasks(&apply_combat_assignment(state, card_id, Some(with_extra)), Some(&[chosen.clone()]));
     let mut events = vec![chosen];
     events.extend(worked.events);
-    after_tasks(&worked.state, &events)
+    after_tasks(worked.state, events)
 }
 
 /// R329.2 — a chain item stays Pending until its choices are made. Returns the
@@ -283,7 +281,7 @@ pub(crate) fn next_decision(state: &GameState) -> Option<PendingDecision> {
         // Aphelios, Exalted — "choose one that hasn't been chosen this turn".
         let all: Vec<i64> = (0..modes.len() as i64).collect();
         let untaken = |index: i64| -> bool {
-            state.triggered_this_turn.get(&format!("modeChosen:{}:{}", item.source_id, index)).copied().unwrap_or(0) == 0
+            state.triggered_this_turn.get(format!("modeChosen:{}:{}", item.source_id, index).as_str()).copied().unwrap_or(0) == 0
         };
         // Riven, Broken Blade — the same sentence, held to the letter: only an
         // arm not yet taken this turn that can still be put on the chain. With
@@ -334,7 +332,7 @@ pub(crate) fn next_decision(state: &GameState) -> Option<PendingDecision> {
 /// What a trigger's next target may be, given the targets it already has.
 ///
 /// TypeScript: `engine/src/actions.ts:563` (`triggerTargetChoices`).
-pub(crate) fn trigger_target_choices(state: &GameState, item: &TriggerTargetChoicesItem, filter: &TargetFilter) -> Vec<String> {
+pub(crate) fn trigger_target_choices(state: &GameState, item: &TriggerTargetChoicesItem, filter: &TargetFilter) -> Vec<Str> {
     // `chainItemCardId` of a trigger is its `sourceId`.
     let source_id = &item.source_id;
     let legal = legal_targets(
@@ -392,7 +390,7 @@ pub fn owes_decision(item: &ChainItem) -> bool {
 /// Domain, so it is always `[A]`.
 ///
 /// TypeScript: `engine/src/actions.ts:613` (`deflectTax`).
-pub(crate) fn deflect_tax(state: &GameState, player_id: &PlayerId, targets: &[String]) -> Option<AbilityCost> {
+pub(crate) fn deflect_tax(state: &GameState, player_id: &PlayerId, targets: &[Str]) -> Option<AbilityCost> {
     let mut owed = 0;
     for target_id in targets {
         if !state.permanents.contains_key(target_id) {
@@ -401,13 +399,13 @@ pub(crate) fn deflect_tax(state: &GameState, player_id: &PlayerId, targets: &[St
         if controller_of(state, target_id) == *player_id {
             continue;
         }
-        owed += characteristics_of(state, target_id, None).deflect;
+        owed += chars(state, target_id).deflect;
     }
     if owed == 0 {
         None
     } else {
         Some(AbilityCost::Pay {
-            cost: Cost { energy: 0, power: IndexMap::new(), any_power: owed },
+            cost: Cost { energy: 0, power: IndexMap::default(), any_power: owed },
             less_per_friendly: None,
             less_per_rune: None,
             less_by_might_of_target: None,
@@ -481,7 +479,7 @@ pub(crate) fn pay_trigger_deflect(state: &GameState, chain_index: i64, item: &Tr
         if controller_of(&current, &target_id) == item.controller {
             continue;
         }
-        let owed = characteristics_of(&current, &target_id, None).deflect;
+        let owed = chars(&current, &target_id).deflect;
         if owed <= 0 {
             continue;
         }
@@ -492,7 +490,7 @@ pub(crate) fn pay_trigger_deflect(state: &GameState, chain_index: i64, item: &Tr
         while k > 0 {
             let pool = spend(
                 &seat.rune_pool,
-                &Cost { energy: 0, power: IndexMap::new(), any_power: k },
+                &Cost { energy: 0, power: IndexMap::default(), any_power: k },
                 &PaymentPurpose::ActivateAbility { source_type: None, in_showdown: Some(current.showdown.is_some()) },
             );
             if let Some(pool) = pool {
@@ -505,7 +503,7 @@ pub(crate) fn pay_trigger_deflect(state: &GameState, chain_index: i64, item: &Tr
         let mut order = seat.runes.clone();
         order.sort_by_key(|id| !current.runes.get(id).is_some_and(|rune| rune.exhausted));
         if (order.len() as i64) < left {
-            targets[index] = NO_TARGET.to_owned();
+            targets[index] = NO_TARGET.into();
             continue;
         }
         let gone = js_take(&order, left);
@@ -516,12 +514,12 @@ pub(crate) fn pay_trigger_deflect(state: &GameState, chain_index: i64, item: &Tr
         seat.runes.retain(|id| !gone.contains(id));
         seat.rune_deck.extend(gone.iter().cloned());
         current.runes = runes;
-        current.players.insert(pid(&item.controller).to_owned(), seat);
+        current.players.insert(pid(&item.controller).into(), seat);
         events.extend(gone.iter().map(|card_id| GameEvent::RuneRecycled { player_id: item.controller, card_id: card_id.clone() }));
         events.push(GameEvent::CostPaid {
             player_id: item.controller,
             card_id: source_id.clone(),
-            cost: Cost { energy: 0, power: IndexMap::new(), any_power: owed },
+            cost: Cost { energy: 0, power: IndexMap::default(), any_power: owed },
             for_ability: None,
         });
     }
@@ -554,7 +552,7 @@ pub(crate) fn pay_from_runes(state: &GameState, controller: &PlayerId, source_id
     );
     let mut runes = state.runes.clone();
     let needed: HashSet<&str> = owed.power.iter().filter(|(_, n)| **n > 0).map(|(d, _)| d.as_str()).collect();
-    let mut ready: Vec<String> = seat.runes.iter().filter(|id| runes.get(*id).is_some_and(|rune| !rune.exhausted)).cloned().collect();
+    let mut ready: Vec<Str> = seat.runes.iter().filter(|id| runes.get(*id).is_some_and(|rune| !rune.exhausted)).cloned().collect();
     ready.sort_by_key(|id| !needed.contains(domain_str(&runes[id.as_str()].domain)));
     if (ready.len() as i64) < owed.energy {
         return None;
@@ -564,10 +562,10 @@ pub(crate) fn pay_from_runes(state: &GameState, controller: &PlayerId, source_id
             rune.exhausted = true;
         }
     }
-    let mut recycled: Vec<String> = Vec::new();
+    let mut recycled: Vec<Str> = Vec::new();
     // Exhausted runes first: a ready one still has Energy to give.
-    let pick_recycle = |recycled: &mut Vec<String>, runes: &IndexMap<String, RuneState>, domain: Option<&str>, count: i64| -> bool {
-        let mut pool: Vec<String> = seat
+    let pick_recycle = |recycled: &mut Vec<Str>, runes: &IndexMap<Str, RuneState>, domain: Option<&str>, count: i64| -> bool {
+        let mut pool: Vec<Str> = seat
             .runes
             .iter()
             .filter(|id| !recycled.contains(id) && (domain.is_none() || runes.get(*id).map(|rune| domain_str(&rune.domain)) == domain))
@@ -596,9 +594,9 @@ pub(crate) fn pay_from_runes(state: &GameState, controller: &PlayerId, source_id
     seat.rune_deck.extend(recycled.iter().cloned());
     let mut next = state.clone();
     next.runes = runes;
-    next.players.insert(pid(controller).to_owned(), seat);
+    next.players.insert(pid(controller).into(), seat);
     let mut events: Vec<GameEvent> = recycled.iter().map(|card_id| GameEvent::RuneRecycled { player_id: *controller, card_id: card_id.clone() }).collect();
-    events.push(GameEvent::CostPaid { player_id: *controller, card_id: source_id.to_owned(), cost: cost.clone(), for_ability: None });
+    events.push(GameEvent::CostPaid { player_id: *controller, card_id: source_id.into(), cost: cost.clone(), for_ability: None });
     Some(PayFromRunesResult { state: next, events })
 }
 
@@ -670,13 +668,13 @@ pub(crate) fn arm_can_be_taken(state: &GameState, item: &TriggerTargetChoicesIte
 /// nothing else can pay.
 ///
 /// TypeScript: `engine/src/actions.ts:826` (`triggerCostPool`).
-pub(crate) fn trigger_cost_pool(state: &GameState, item: &TriggerTargetChoicesItem, cost: &TriggerCostPoolCost, already: &[Vec<String>]) -> Vec<String> {
-    let taken: HashSet<&String> = already.iter().flatten().collect();
-    let pool: Vec<String> = choice_pool_for(state, &item.controller, cost, &item.source_id).into_iter().filter(|card_id| !taken.contains(card_id)).collect();
+pub(crate) fn trigger_cost_pool(state: &GameState, item: &TriggerTargetChoicesItem, cost: &TriggerCostPoolCost, already: &[Vec<Str>]) -> Vec<Str> {
+    let taken: HashSet<&Str> = already.iter().flatten().collect();
+    let pool: Vec<Str> = choice_pool_for(state, &item.controller, cost, &item.source_id).into_iter().filter(|card_id| !taken.contains(card_id)).collect();
     if cost.from.is_none() || cost.does == AbilityCostChosenDoes::Exhaust || cost.does == AbilityCostChosenDoes::SpendBuff {
         return pool;
     }
-    let spare: Vec<String> = pool.iter().filter(|card_id| !item.targets.contains(card_id)).cloned().collect();
+    let spare: Vec<Str> = pool.iter().filter(|card_id| !item.targets.contains(card_id)).cloned().collect();
     if (spare.len() as i64) >= count_of(&cost.count).unwrap_or(0) {
         spare
     } else {
@@ -691,12 +689,12 @@ pub(crate) fn trigger_cost_pool(state: &GameState, item: &TriggerTargetChoicesIt
 /// at all, before its controller is asked what to pay it with.
 ///
 /// TypeScript: `engine/src/actions.ts:848` (`payTriggerCostList`).
-pub(crate) fn pay_trigger_cost_list(state: &GameState, item: &TriggerTargetChoicesItem, context: &EffectContext, choices: &[Vec<String>], assume: bool) -> Option<PayTriggerCostListResult> {
+pub(crate) fn pay_trigger_cost_list(state: &GameState, item: &TriggerTargetChoicesItem, context: &EffectContext, choices: &[Vec<Str>], assume: bool) -> Option<PayTriggerCostListResult> {
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
-    let mut answers: Vec<Vec<String>> = Vec::new();
+    let mut answers: Vec<Vec<Str>> = Vec::new();
     for cost in trigger_costs_of(item) {
-        let mut chosen: Vec<String> = Vec::new();
+        let mut chosen: Vec<Str> = Vec::new();
         if let Some(chosen_cost) = chosen_cost_of(&cost) {
             let named = choices.get(answers.len());
             if let Some(named) = named {
@@ -776,7 +774,7 @@ pub(crate) fn trigger_cost_payable(state: &GameState, item: &TriggerTargetChoice
         }
         pool = credit_power(&pool, &rune.domain, 1, None);
     }
-    let mut sources: Vec<String> = state
+    let mut sources: Vec<Str> = state
         .permanents
         .values()
         .filter(|permanent| controller_of(state, &permanent.card_id) == controller)
@@ -785,7 +783,7 @@ pub(crate) fn trigger_cost_payable(state: &GameState, item: &TriggerTargetChoice
     // Every legend in the Legend Zone, one Neeko added included (R107.4.d.1).
     sources.extend(legends_in(&seat));
     for source_id in &sources {
-        for ability in abilities_of(state, source_id) {
+        for ability in abilities_of(state, source_id).iter() {
             let Ability::Activated { timing, costs: ability_costs, effect, .. } = &ability else { continue };
             if *timing != AbilityTiming::Reaction {
                 continue;
@@ -823,8 +821,8 @@ pub(crate) fn trigger_cost_payable(state: &GameState, item: &TriggerTargetChoice
     let mut funded = state.clone();
     let mut funded_seat = seat.clone();
     funded_seat.rune_pool = pool;
-    funded_seat.runes = Vec::new();
-    funded.players.insert(pid(&controller).to_owned(), funded_seat);
+    funded_seat.runes = Vec::new().into();
+    funded.players.insert(pid(&controller).into(), funded_seat);
     let context = effect_context(&controller, &item.source_id, item.targets.clone());
     pay_trigger_cost_list(&funded, item, &context, item.cost_choices.as_deref().unwrap_or(&[]), true).is_some()
 }
@@ -879,7 +877,7 @@ pub(crate) fn pay_trigger_costs(state: &GameState) -> Option<PayTriggerCostsResu
     };
 
     let choosing: Vec<TriggerCostPoolCost> = costs.iter().filter_map(chosen_cost_of).collect();
-    let mut choices: Vec<Vec<String>> = item.cost_choices.clone().unwrap_or_default();
+    let mut choices: Vec<Vec<Str>> = item.cost_choices.clone().unwrap_or_default();
     if choices.len() < choosing.len() {
         // Asked only of a cost that can be paid: an exhausted Legend or an empty
         // hand declines the ability here rather than after a pointless question.
@@ -937,18 +935,18 @@ pub(crate) fn pay_trigger_costs(state: &GameState) -> Option<PayTriggerCostsResu
 /// Attaches any outstanding decision to the state, blocking other actions.
 ///
 /// TypeScript: `engine/src/actions.ts:1083` (`awaitDecisions`).
-pub(crate) fn await_decisions(result: &ActionResult) -> ActionResult {
-    let ActionResult::Ok(ok) = result else { return result.clone() };
+pub(crate) fn await_decisions(result: ActionResult) -> ActionResult {
+    let ActionResult::Ok(ok) = result else { return result };
     // It never refuses, only asks: a legality probe has its answer (`tasks::Probing`).
     if crate::tasks::probing() {
-        return result.clone();
+        return ActionResult::Ok(ok);
     }
 
     // R194.2 — with a winner decided there is nothing left to decide. Asking
     // anyway leaves a prompt nobody can answer: every action is refused once the
     // game is over, so `legalActions` offers nothing back.
     if ok.state.winner.is_some() {
-        return result.clone();
+        return ActionResult::Ok(ok);
     }
 
     // R320.1 — a task-raised decision outranks anything on the chain, because
@@ -962,10 +960,10 @@ pub(crate) fn await_decisions(result: &ActionResult) -> ActionResult {
     // way out was passing priority to resolve a trigger that had never been
     // asked what it wanted.
     if !ok.state.tasks.is_empty() && ok.state.chain.is_empty() {
-        return result.clone();
+        return ActionResult::Ok(ok);
     }
 
-    let mut current = ok.state.clone();
+    let mut current = ok.state;
     let mut extra: Vec<GameEvent> = Vec::new();
     let mut pending = next_decision(&current);
     // Whether a trigger came off the chain without resolving (no legal target,
@@ -1041,11 +1039,10 @@ pub(crate) fn await_decisions(result: &ActionResult) -> ActionResult {
         pending = next_decision(&current);
     }
 
-    let mut events = ok.events.clone();
+    let mut events = ok.events;
     if !extra.is_empty() {
         events.extend(extra);
     }
-    let result_state = current.clone();
 
     // R383.2.c — a cost is a game action like any other, and what it did is
     // evaluated the same way: a card discarded to Deceiver is a discard its
@@ -1055,12 +1052,12 @@ pub(crate) fn await_decisions(result: &ActionResult) -> ActionResult {
     // queue here. Not while a task's own question stands: the queue is parked
     // on it and takes nothing until it is answered.
     if !cost_events.is_empty() && current.pending.as_ref().map_or(true, about_a_chain_item) {
-        let mut cleared = current.clone();
+        let mut cleared = current;
         cleared.pending = None;
         let worked = run_tasks(&enqueue_next(&cleared, &[Task::Cleanup { chosen: None }]), Some(&cost_events));
         let mut all = events;
         all.extend(worked.events);
-        return after_tasks(&worked.state, &all);
+        return after_tasks(worked.state, all);
     }
 
     // R323.8 stages a showdown at a contested battlefield during a cleanup, so
@@ -1070,9 +1067,9 @@ pub(crate) fn await_decisions(result: &ActionResult) -> ActionResult {
     // nothing to move, never fought: the turn ended with the battlefield
     // Contested and its controller scored a hold on it.
     if dropped && pending.is_none() && current.chain.is_empty() {
-        let mut cleared = current.clone();
+        let mut cleared = current;
         cleared.pending = None;
-        return then_cleanup(&ok_result(cleared, events), Some(&ThenCleanupN1 { scanned: Some(true) }));
+        return then_cleanup(ok_result(cleared, events), Some(&ThenCleanupN1 { scanned: Some(true) }));
     }
 
     let Some(pending) = pending else {
@@ -1084,19 +1081,19 @@ pub(crate) fn await_decisions(result: &ActionResult) -> ActionResult {
         // unasked in the same action, priority went on passing, and the spell it
         // was countering resolved and dealt its damage. The opponent was finally
         // asked whether to pay for it once the chain was already empty.
-        if let Some(standing) = &result_state.pending {
+        if let Some(standing) = &current.pending {
             if !about_a_chain_item(standing) {
-                return ok_result(result_state, events);
+                return ok_result(current, events);
             }
         }
-        let mut cleared = result_state;
+        let mut cleared = current;
         cleared.pending = None;
         return ok_result(cleared, events);
     };
 
     let player = pending.player;
-    let kind = prompt_kind(&pending.prompt).to_owned();
-    let mut next = result_state;
+    let kind = prompt_kind(&pending.prompt).into();
+    let mut next = current;
     next.pending = Some(pending);
     events.push(GameEvent::DecisionRequired { player_id: player, kind });
     ok_result(next, events)
@@ -1124,15 +1121,15 @@ pub fn decide(state: &GameState, player_id: &PlayerId, choice: &DecideChoice) ->
     }
 
     let prompt = &pending.prompt;
-    let chosen: Vec<String> = choice.targets.clone().unwrap_or_default();
-    let all_legal = |legal: &[String]| chosen.iter().all(|id| legal.contains(id));
+    let chosen: Vec<Str> = choice.targets.clone().unwrap_or_default();
+    let all_legal = |legal: &[Str]| chosen.iter().all(|id| legal.contains(id));
     let distinct = || chosen.iter().collect::<HashSet<_>>().len() == chosen.len();
     // The common tail of a task-raised answer: record it, then let the queue
     // carry on from where it suspended.
-    let resume = |answer: &[String]| -> ActionResult {
+    let resume = |answer: &[Str]| -> ActionResult {
         let Some(answered) = apply_resume_answer(state, answer) else { return rejected(&RejectionReason::NoDecision) };
         let worked = run_tasks(&answered, None);
-        after_tasks(&worked.state, &worked.events)
+        after_tasks(worked.state, worked.events)
     };
 
     match prompt {
@@ -1148,7 +1145,7 @@ pub fn decide(state: &GameState, player_id: &PlayerId, choice: &DecideChoice) ->
             let worked = run_tasks(&done.state, Some(&done.events));
             let mut events = done.events.clone();
             events.extend(worked.events);
-            return after_tasks(&worked.state, &events);
+            return after_tasks(worked.state, events);
         }
         // R323.12 — the Turn Player picks which staged battlefield opens.
         DecisionPrompt::ChooseStagedBattlefield { legal } => {
@@ -1161,7 +1158,7 @@ pub fn decide(state: &GameState, player_id: &PlayerId, choice: &DecideChoice) ->
             let worked = run_tasks(&opened.state, Some(&opened.events));
             let mut events = opened.events.clone();
             events.extend(worked.events);
-            return after_tasks(&worked.state, &events);
+            return after_tasks(worked.state, events);
         }
         // A task-raised decision belongs to the queue, not to a chain item: answer
         // it, then let the queue carry on from where it suspended.
@@ -1191,11 +1188,11 @@ pub fn decide(state: &GameState, player_id: &PlayerId, choice: &DecideChoice) ->
                 if !matches!(head, Task::Cleanup { .. } | Task::CombatResolution { .. }) {
                     let Some(answered) = apply_resume_answer(state, &[source_id.clone()]) else { return rejected(&RejectionReason::NoDecision) };
                     let resumed = run_tasks(&answered, None);
-                    return after_tasks(&resumed.state, &resumed.events);
+                    return after_tasks(resumed.state, resumed.events);
                 }
             }
             let worked = run_tasks(&apply_replacement_order(state, subject, source_id), None);
-            return after_tasks(&worked.state, &worked.events);
+            return after_tasks(worked.state, worked.events);
         }
         // A choice made mid-resolution belongs to the queue, like combat assignment.
         // R372 for damage — the full order, since which is applied first changes
@@ -1218,7 +1215,7 @@ pub fn decide(state: &GameState, player_id: &PlayerId, choice: &DecideChoice) ->
             // that lands nowhere leaves the same prompt on the table for ever.
             let Some(answered) = answered else { return rejected(&RejectionReason::NoDecision) };
             let worked = run_tasks(&answered, None);
-            return after_tasks(&worked.state, &worked.events);
+            return after_tasks(worked.state, worked.events);
         }
         // R436.1 — a Predict's Recycle choice. "Any number" includes none, so the
         // only check is that every named card was one of the revealed ones.
@@ -1265,10 +1262,10 @@ pub fn decide(state: &GameState, player_id: &PlayerId, choice: &DecideChoice) ->
             }
             next.pending = None;
             if item.ability.distinct_modes.is_some() || item.ability.modes_once_per_turn.is_some() {
-                let count = state.triggered_this_turn.get(&tally).copied().unwrap_or(0) + 1;
-                next.triggered_this_turn.insert(tally, count);
+                let count = state.triggered_this_turn.get(tally.as_str()).copied().unwrap_or(0) + 1;
+                next.triggered_this_turn.insert(tally.into(), count);
             }
-            return await_decisions(&ok_result(next, Vec::new()));
+            return await_decisions(ok_result(next, Vec::new()));
         }
         // R431.2.c — which opponent gains the point from a Burn Out. The recycle
         // has already happened; this is the sequence's third step.
@@ -1345,7 +1342,7 @@ pub fn decide(state: &GameState, player_id: &PlayerId, choice: &DecideChoice) ->
             // behind it; with a cleanup to run, a stale `pending` stops the
             // queue dead before it starts.
             next.pending = None;
-            return then_cleanup(&ok_result(next, vec![GameEvent::AbilityDeclined { player_id: *player_id, card_id: item.source_id.clone() }]), None);
+            return then_cleanup(ok_result(next, vec![GameEvent::AbilityDeclined { player_id: *player_id, card_id: item.source_id.clone() }]), None);
         }
 
         // Through the queue, not straight to `awaitDecisions`: R334's HOT comes
@@ -1360,7 +1357,7 @@ pub fn decide(state: &GameState, player_id: &PlayerId, choice: &DecideChoice) ->
         }
         next.pending = None;
         let worked = run_tasks(&next, None);
-        return after_tasks(&worked.state, &worked.events);
+        return after_tasks(worked.state, worked.events);
     }
 
     // R383.3.b — what one of the ability's choosing costs is paid with. Only
@@ -1383,7 +1380,7 @@ pub fn decide(state: &GameState, player_id: &PlayerId, choice: &DecideChoice) ->
             *cost_choices = Some(all);
         }
         next.pending = None;
-        return await_decisions(&ok_result(next, Vec::new()));
+        return await_decisions(ok_result(next, Vec::new()));
     }
 
     // One answer per prompt, appended in the order the card asks for them.
@@ -1424,13 +1421,13 @@ pub fn decide(state: &GameState, player_id: &PlayerId, choice: &DecideChoice) ->
     }
     let mut events = vec![GameEvent::TargetsChosen { player_id: *player_id, targets: targets.clone() }];
     events.extend(chosen_units);
-    await_decisions(&then_cleanup(&ok_result(next, events), None))
+    await_decisions(then_cleanup(ok_result(next, events), None))
 }
 
 /// TypeScript: `engine/src/actions.ts:1605` (`withPlayer`).
 pub(crate) fn with_player(state: &GameState, player_id: &PlayerId, player: &PlayerState) -> GameState {
     let mut next = state.clone();
-    next.players.insert(pid(player_id).to_owned(), player.clone());
+    next.players.insert(pid(player_id).into(), player.clone());
     next
 }
 
@@ -1444,7 +1441,7 @@ pub fn draw_card(state: &GameState, player_id: &PlayerId) -> ActionResult {
     let player = seat_of(state, player_id);
     let Some(drawn_id) = player.main_deck.first().cloned() else { return rejected(&RejectionReason::DeckEmpty) };
     let mut seat = player.clone();
-    seat.main_deck = player.main_deck[1..].to_vec();
+    seat.main_deck = player.main_deck[1..].to_vec().into();
     seat.hand.push(drawn_id.clone());
     ok_result(with_player(state, player_id, &seat), vec![GameEvent::CardDrawn { player_id: *player_id, card_id: drawn_id }])
 }
@@ -1456,21 +1453,22 @@ pub fn play_unit_from_hand(
     card_id: &str,
     destination: Option<&Location>,
     pay_optional: Option<bool>,
-    cost_choices: Option<&[Vec<String>]>,
+    cost_choices: Option<&[Vec<Str>]>,
     play_from: Option<i64>,
     show_off: Option<&str>,
     decline_discount: Option<bool>,
     exhaust_legend: Option<&str>,
 ) -> ActionResult {
     let destination: Location = destination.cloned().unwrap_or(Location::Base { player: *player_id });
+    let probing = crate::tasks::probing();
     let pay_optional = pay_optional.unwrap_or(false);
-    let cost_choices: &[Vec<String>] = cost_choices.unwrap_or(&[]);
+    let cost_choices: &[Vec<Str>] = cost_choices.unwrap_or(&[]);
     let play_from = play_from.unwrap_or(0);
     // R832.1.c (2026-10-09) — what [Show Off] shows, if the player shows anything.
     // Orianna, Mechanical Marvel — the "you may pay less" discount is passed up.
     let decline_discount = decline_discount.unwrap_or(false);
 
-    let player = seat_of(state, player_id);
+    let player = seat_ref(state, player_id);
     let Some(card) = state.cards.get(card_id) else { return rejected(&RejectionReason::CardNotFound) };
     // R355.1.a — passing up a discount that does not reach this play is not a
     // choice that exists, as `payLegend` and `payX` are refused on a card
@@ -1518,7 +1516,7 @@ pub fn play_unit_from_hand(
                 return rejected(&RejectionReason::InvalidDestination);
             }
         }
-        if !can_play_at_this_timing(state, player_id, &["reaction".to_owned()]) {
+        if !can_play_at_this_timing(state, player_id, &["reaction".into()]) {
             return rejected(&RejectionReason::WrongTiming);
         }
         if chain_exists(state) && state.priority != Some(*player_id) {
@@ -1528,20 +1526,20 @@ pub fn play_unit_from_hand(
         // R822.1.b — an Ambushing unit "has [Reaction] as long as I'm being played
         // to a battlefield where you control Units", so the timing it may be played
         // at depends on where it is going, not on the card alone.
-        if !can_play_at_this_timing(state, player_id, &["reaction".to_owned()]) {
+        if !can_play_at_this_timing(state, player_id, &["reaction".into()]) {
             return rejected(&RejectionReason::WrongTiming);
         }
         // R338.1 — while the chain is up, only the priority holder may act.
         if chain_exists(state) && state.priority != Some(*player_id) {
             return rejected(&RejectionReason::NotYourPriority);
         }
-    } else if keywords_of(state, card_id).contains(&Keyword::Action) {
+    } else if has_keyword(state, card_id, Keyword::Action) {
         // R806.1.c.1 — a permanent with [Action] "can be played during showdowns
         // on any player's turn", as an [Action] spell is. Jarvan IV, Martial
         // Paragon gives it to gear in hand ("Your gear with [Deploy] have
         // [Action]"); `keywordsOf` reads that grant where R711 hands back the
         // printed card. With a chain up only [Reaction] may act (R813).
-        if !can_play_at_this_timing(state, player_id, &["action".to_owned()]) {
+        if !can_play_at_this_timing(state, player_id, &["action".into()]) {
             return rejected(&RejectionReason::WrongTiming);
         }
     } else {
@@ -1646,6 +1644,18 @@ pub fn play_unit_from_hand(
     );
     let Some(remaining_pool) = remaining_pool else { return rejected(&RejectionReason::CannotAffordCost) };
 
+    let extra_costs = non_resource_costs_of(
+        state,
+        player_id,
+        card_id,
+        Some(&NonResourceCostsOfOptions { zone: Some(zone.clone()), pay_optional: Some(pay_optional), pay_repeats: None, pay_legend: None }),
+    );
+    // A legality probe: nothing past this point can refuse a play with no other
+    // cost to pay and no answer to place (`tasks::Probing`).
+    if probing && extra_costs.is_empty() && cost_choices.is_empty() && exhaust_legend.is_none() {
+        return accepted(state);
+    }
+
     let played_from: PlaySource = zone.source;
     // Whatever a waiting "your next card costs less" gave, it gave it to this
     // card and is spent. R354 step 1 then takes the card out of wherever it
@@ -1663,12 +1673,6 @@ pub fn play_unit_from_hand(
     let mut extra_events: Vec<GameEvent> = left.events.clone();
     let mut choice_index = 0usize;
     let mut legend_asked = false;
-    let extra_costs = non_resource_costs_of(
-        state,
-        player_id,
-        card_id,
-        Some(&NonResourceCostsOfOptions { zone: Some(zone.clone()), pay_optional: Some(pay_optional), pay_repeats: None, pay_legend: None }),
-    );
     for each in &extra_costs {
         // R355.1 — only a cost that names something consumes an answer, so the
         // cursor advances on those alone. `choosingCostsOf` walks the same list.
@@ -1693,6 +1697,9 @@ pub fn play_unit_from_hand(
     if cost_choices.len() > choice_index || (exhaust_legend.is_some() && !legend_asked) {
         return rejected(&RejectionReason::WrongCostChoiceCount);
     }
+    if probing {
+        return accepted(state);
+    }
 
     // R359.2 — it leaves the chain and enters the board. Built on
     // `afterExtras`, not on `state`: R356's costs are paid before the card
@@ -1716,14 +1723,14 @@ pub fn play_unit_from_hand(
         if let Some(landed) = entered_state.permanents.get_mut(card_id) {
             if landed.empowered.is_none() {
                 landed.empowered = Some(True);
-                entered_events.push(GameEvent::Empowered { player_id: *player_id, card_id: card_id.to_owned() });
+                entered_events.push(GameEvent::Empowered { player_id: *player_id, card_id: card_id.into() });
             }
         }
     }
     // R355.1 — what this play's choosing costs named, kept on the permanent for
     // a play effect that reads them back (Spirit of the Forge: "the Energy cost
     // of the gear you returned").
-    let paid_with: Vec<String> = cost_choices.iter().flatten().cloned().collect();
+    let paid_with: Vec<Str> = cost_choices.iter().flatten().cloned().collect();
     if !paid_with.is_empty() {
         if let Some(arrived) = entered_state.permanents.get_mut(card_id) {
             arrived.paid_with = Some(paid_with);
@@ -1731,7 +1738,7 @@ pub fn play_unit_from_hand(
     }
 
     let mut events = show_off_events(player_id, card_id, shown.as_ref());
-    events.push(GameEvent::CostPaid { player_id: *player_id, card_id: card_id.to_owned(), cost, for_ability: None });
+    events.push(GameEvent::CostPaid { player_id: *player_id, card_id: card_id.into(), cost, for_ability: None });
     // Costs of one play are paid as one: what they exhaust goes together.
     events.extend(exhausted_together(&extra_events));
     // R383.4.a.4 — a gear's own "when you play this" is a play effect too,
@@ -1745,7 +1752,7 @@ pub fn play_unit_from_hand(
 /// doesn't exist yet, so control itself is never set here.
 ///
 /// TypeScript: `engine/src/actions.ts:1925` (`applyContested`).
-pub(crate) fn apply_contested(state: &GameState, destination: &Location, mover: &PlayerId) -> IndexMap<String, BattlefieldState> {
+pub(crate) fn apply_contested(state: &GameState, destination: &Location, mover: &PlayerId) -> IndexMap<Str, BattlefieldState> {
     let Location::Battlefield { id } = destination else { return (*state.battlefields).clone() };
     let Some(battlefield) = state.battlefields.get(id) else { return (*state.battlefields).clone() };
     if battlefield.controller == Some(*mover) {
@@ -1763,8 +1770,8 @@ pub(crate) fn apply_contested(state: &GameState, destination: &Location, mover: 
 /// battlefield needs Ganking (R144.4.c / R810).
 ///
 /// TypeScript: `engine/src/actions.ts:1950` (`standardMove`).
-pub fn standard_move(state: &GameState, player_id: &PlayerId, card_id: &str, destination: &Location, also_move: Option<&[String]>) -> ActionResult {
-    let also_move: &[String] = also_move.unwrap_or(&[]);
+pub fn standard_move(state: &GameState, player_id: &PlayerId, card_id: &str, destination: &Location, also_move: Option<&[Str]>) -> ActionResult {
+    let also_move: &[Str] = also_move.unwrap_or(&[]);
     if state.turn.player != *player_id {
         return rejected(&RejectionReason::NotYourTurn);
     }
@@ -1784,9 +1791,9 @@ pub fn standard_move(state: &GameState, player_id: &PlayerId, card_id: &str, des
     // R144.3 — every unit in a group move is judged against the board as it
     // stands before any of them moves, and the move is one action: either all
     // of them go (R144.3.c pays every exhaust together) or none does.
-    let mut movers: Vec<String> = vec![card_id.to_owned()];
+    let mut movers: Vec<Str> = vec![card_id.into()];
     movers.extend(also_move.iter().filter(|id| id.as_str() != card_id).cloned());
-    if movers.iter().collect::<HashSet<_>>().len() != movers.len() {
+    if movers.len() > 1 && movers.iter().collect::<HashSet<_>>().len() != movers.len() {
         return rejected(&RejectionReason::InvalidTarget);
     }
     for id in &movers {
@@ -1797,9 +1804,10 @@ pub fn standard_move(state: &GameState, player_id: &PlayerId, card_id: &str, des
 
     // Mageseeker Investigator — an opponent's unit at the destination taxes a
     // group move there: its cost for each unit beyond the first.
+    let probing = crate::tasks::probing();
     let mut taxed: GameState = state.clone();
     if matches!(destination, Location::Battlefield { .. }) {
-        let mut tax = Cost { energy: 0, power: IndexMap::new(), any_power: 0 };
+        let mut tax = Cost { energy: 0, power: IndexMap::default(), any_power: 0 };
         for permanent in state.permanents.values() {
             if !same_location(&permanent.location, destination) {
                 continue;
@@ -1818,13 +1826,13 @@ pub fn standard_move(state: &GameState, player_id: &PlayerId, card_id: &str, des
             {
                 continue;
             }
-            for ability in abilities_of(state, &permanent.card_id) {
+            for ability in abilities_of(state, &permanent.card_id).iter() {
                 // Gravity Field — "Opponents must pay [1][A] to move one or more units
                 // to this battlefield": once for the move, however many units make it.
-                if let Ability::MoveTax { cost } = &ability {
+                if let Ability::MoveTax { cost } = ability {
                     tax = add_costs(&tax, cost);
                 }
-                let Ability::GroupMoveTax { per_extra_unit } = &ability else { continue };
+                let Ability::GroupMoveTax { per_extra_unit } = ability else { continue };
                 for _extra in 1..movers.len() {
                     tax = add_costs(&tax, per_extra_unit);
                 }
@@ -1837,6 +1845,10 @@ pub fn standard_move(state: &GameState, player_id: &PlayerId, card_id: &str, des
             seat.rune_pool = pool;
             taxed = with_player(state, player_id, &seat);
         }
+    }
+    // A legality probe: the tax was the last thing that could refuse.
+    if probing {
+        return accepted(state);
     }
 
     let mut permanents = taxed.permanents.clone();
@@ -1922,7 +1934,7 @@ pub(crate) fn standard_move_problem(state: &GameState, player_id: &PlayerId, car
     // R187.9 — the Baron Pit's "Units can move here from anywhere" is the one
     // battlefield that widens this from its own side.
     if let (Location::Battlefield { .. }, Location::Battlefield { id }) = (origin, destination) {
-        if !keywords_of(state, card_id).contains(&Keyword::Ganking) && !movable_here_from_anywhere(state, id) {
+        if !has_keyword(state, card_id, Keyword::Ganking) && !movable_here_from_anywhere(state, id) {
             return Some(RejectionReason::InvalidDestination);
         }
     }
@@ -1947,7 +1959,7 @@ pub fn pass_focus(state: &GameState, player_id: &PlayerId) -> ActionResult {
     }
 
     let progress = run_pass_focus(state, player_id);
-    then_cleanup(&ok_result(progress.state, progress.events), None)
+    then_cleanup(ok_result(progress.state, progress.events), None)
 }
 
 /// R421 — Hide. R811.1.c.2 keeps it off the chain, so it takes effect at once;
@@ -1958,7 +1970,7 @@ pub fn hide(state: &GameState, player_id: &PlayerId, card_id: &str, battlefield_
     let alternative_cost = alternative_cost.unwrap_or(false);
     match run_hide(state, player_id, card_id, battlefield_id, Some(alternative_cost)) {
         HideResult::Literal(reason) => rejected(&hide_rejection(reason)),
-        HideResult::HideOutcome(outcome) => then_cleanup(&ok_result(outcome.state, outcome.events), None),
+        HideResult::HideOutcome(outcome) => then_cleanup(ok_result(outcome.state, outcome.events), None),
     }
 }
 
@@ -1972,29 +1984,29 @@ pub fn play_spell(
     state: &GameState,
     player_id: &PlayerId,
     card_id: &str,
-    targets: Option<&[String]>,
+    targets: Option<&[Str]>,
     pay_optional: Option<bool>,
     pay_repeats: Option<&[i64]>,
     play_from: Option<i64>,
     modes: Option<&[i64]>,
-    cost_choices: Option<&[Vec<String>]>,
+    cost_choices: Option<&[Vec<Str>]>,
     show_off: Option<&str>,
     pay_legend: Option<bool>,
     pay_x: Option<i64>,
     exhaust_legend: Option<&str>,
 ) -> ActionResult {
-    let targets: &[String] = targets.unwrap_or(&[]);
+    let targets: &[Str] = targets.unwrap_or(&[]);
     let pay_optional = pay_optional.unwrap_or(false);
     let pay_repeats: &[i64] = pay_repeats.unwrap_or(&[]);
     let play_from = play_from.unwrap_or(0);
     let modes: &[i64] = modes.unwrap_or(&[]);
-    let cost_choices: &[Vec<String>] = cost_choices.unwrap_or(&[]);
+    let cost_choices: &[Vec<Str>] = cost_choices.unwrap_or(&[]);
     // Starry-Eyed Songstress — whether the Legend's cost on spells is paid.
     let pay_legend = pay_legend.unwrap_or(false);
     // Chronobreak — how much Power "pay any amount of Power" pays.
     let pay_x = pay_x.unwrap_or(0);
 
-    let player = seat_of(state, player_id);
+    let player = seat_ref(state, player_id);
     let Some(card) = state.cards.get(card_id) else { return rejected(&RejectionReason::CardNotFound) };
     if card.r#type != CardType::Spell {
         return rejected(&RejectionReason::WrongCardType);
@@ -2035,9 +2047,9 @@ pub fn play_spell(
     // be played from and nothing else about its timing.
     // Kai'Sa, Rebel — "your spells have [Reaction]" while she is in a showdown,
     // a timing keyword the board gives the spell as it is played.
-    let mut timing_keywords: Vec<String> = Vec::new();
+    let mut timing_keywords: Vec<Str> = Vec::new();
     if zone.grants_reaction.is_some() {
-        timing_keywords.push("reaction".to_owned());
+        timing_keywords.push("reaction".into());
     }
     timing_keywords.extend(card.keywords.iter().map(serde_name));
     timing_keywords.extend(timing_grants_for(state, player_id, card_id).iter().map(serde_name));
@@ -2119,7 +2131,7 @@ pub fn play_spell(
     // R355.9.c — an ability on the chain is a separate object from its
     // source, so choosing one (Not So Fast) does not choose the permanent
     // whose id names it.
-    let priced_targets: Vec<String> = if targets.is_empty() {
+    let priced_targets: Vec<Str> = if targets.is_empty() {
         Vec::new()
     } else {
         let all_filters: Vec<TargetFilter> = chosen_modes.iter().flat_map(|&mode| spell_targeting(state, card_id, Some(mode)).unwrap_or_default()).collect();
@@ -2178,13 +2190,23 @@ pub fn play_spell(
     // *first* step of playing, before R355's choices and R356's costs. Taking it
     // out of its zone here rather than at the end is what stops a discard cost
     // from being paid with the very card being played.
-    let left = leave_zone(&consume_discount(state, player_id, Some(card_id), None), player_id, card_id, &zone);
-    let after_zone = &left.state;
-    let mut seat = seat_of(after_zone, player_id);
-    seat.rune_pool = remaining_pool;
-    let mut after_extras: GameState = with_player(after_zone, player_id, &seat);
-    // R421.4's reveal, if the card was coming out of a Facedown Zone.
-    let mut extra_events: Vec<GameEvent> = left.events.clone();
+    // A legality probe with no other cost to pay needs none of the board after
+    // them: the checks that remain read the state before the play.
+    let probing = crate::tasks::probing();
+    let mut after_extras: GameState;
+    let mut extra_events: Vec<GameEvent>;
+    if probing && extra_costs.is_empty() {
+        after_extras = state.clone();
+        extra_events = Vec::new();
+    } else {
+        let left = leave_zone(&consume_discount(state, player_id, Some(card_id), None), player_id, card_id, &zone);
+        let after_zone = &left.state;
+        let mut seat = seat_of(after_zone, player_id);
+        seat.rune_pool = remaining_pool;
+        after_extras = with_player(after_zone, player_id, &seat);
+        // R421.4's reveal, if the card was coming out of a Facedown Zone.
+        extra_events = left.events;
+    }
     let mut choice_index = 0usize;
     let mut legend_asked = false;
     for each in &extra_costs {
@@ -2221,7 +2243,7 @@ pub fn play_spell(
         let mut offset = 0usize;
         for &mode in &chosen_modes {
             let filters = spell_targeting(state, card_id, Some(mode)).unwrap_or_default();
-            let mut chosen: Vec<String> = Vec::new();
+            let mut chosen: Vec<Str> = Vec::new();
             for (index, filter) in filters.iter().enumerate() {
                 let Some(target_id) = targets.get(offset + index) else { return rejected(&RejectionReason::WrongTargetCount) };
                 // R811.1.d.2 — a hidden spell chooses at the battlefield it was
@@ -2254,10 +2276,15 @@ pub fn play_spell(
         }
     }
 
-    let paid_with: Vec<String> = cost_choices.iter().flatten().cloned().collect();
+    // A legality probe: nothing past this point can refuse (`tasks::Probing`).
+    if probing {
+        return accepted(state);
+    }
+
+    let paid_with: Vec<Str> = cost_choices.iter().flatten().cloned().collect();
     let banish_this = state.cards.get(card_id).is_some_and(|card| card.abilities.iter().any(|a| matches!(a, Ability::Activated { banish_this: Some(_), .. })));
     let item = ChainItem::Spell {
-        card_id: card_id.to_owned(),
+        card_id: card_id.into(),
         controller: *player_id,
         targets: targets.to_vec(),
         paid_additional_cost: if pay_optional { Some(True) } else { None },
@@ -2293,10 +2320,10 @@ pub fn play_spell(
     next.played_this_turn = record_finalized(&after_extras, player_id, card_id).into();
 
     let mut events = show_off_events(player_id, card_id, shown.as_ref());
-    events.push(GameEvent::CostPaid { player_id: *player_id, card_id: card_id.to_owned(), cost: cost.clone(), for_ability: None });
+    events.push(GameEvent::CostPaid { player_id: *player_id, card_id: card_id.into(), cost: cost.clone(), for_ability: None });
     // Costs of one play are paid as one: what they exhaust goes together.
     events.extend(exhausted_together(&extra_events));
-    events.push(GameEvent::SpellPlayed { player_id: *player_id, card_id: card_id.to_owned(), from: Some(zone.source), spent_energy: Some(cost.energy) });
+    events.push(GameEvent::SpellPlayed { player_id: *player_id, card_id: card_id.into(), from: Some(zone.source), spent_energy: Some(cost.energy) });
     ok_result(next, events)
 }
 
@@ -2313,7 +2340,7 @@ pub fn play_spell(
 /// not caught — see the survey.
 ///
 /// TypeScript: `engine/src/actions.ts:2483` (`stillLegalTargets`).
-pub(crate) fn still_legal_targets(state: &GameState, item: &StillLegalTargetsItem) -> Vec<String> {
+pub(crate) fn still_legal_targets(state: &GameState, item: &StillLegalTargetsItem) -> Vec<Str> {
     let modes: Vec<i64> = item.modes.clone().unwrap_or_else(|| vec![0; (1 + item.repeats.unwrap_or(0)).max(0) as usize]);
     let mut out = item.targets.clone();
     let mut offset = 0usize;
@@ -2327,7 +2354,7 @@ pub(crate) fn still_legal_targets(state: &GameState, item: &StillLegalTargetsIte
             let so_far = js_slice(&item.targets, offset, offset + index);
             let legal = legal_targets(state, &item.controller, filter, Some(&item.card_id), None, None, None, Some(&so_far));
             if !legal.contains(id) {
-                out[offset + index] = NO_TARGET.to_owned();
+                out[offset + index] = NO_TARGET.into();
             }
         }
         offset += filters.len();
@@ -2342,7 +2369,7 @@ pub(crate) fn still_legal_targets(state: &GameState, item: &StillLegalTargetsIte
 /// triggering event's subject, or one with modes, keeps its targets as chosen.
 ///
 /// TypeScript: `engine/src/actions.ts:2520` (`stillLegalAbilityTargets`).
-pub(crate) fn still_legal_ability_targets(state: &GameState, item: &TriggerTargetChoicesItem) -> Vec<String> {
+pub(crate) fn still_legal_ability_targets(state: &GameState, item: &TriggerTargetChoicesItem) -> Vec<Str> {
     let Some(targeting) = &item.ability.targeting else { return item.targets.clone() };
     if item.ability.targets_subject.is_some() || item.ability.modes.is_some() {
         return item.targets.clone();
@@ -2372,7 +2399,7 @@ pub(crate) fn still_legal_ability_targets(state: &GameState, item: &TriggerTarge
             Some(&so_far),
         );
         if !legal.contains(id) {
-            out[index] = NO_TARGET.to_owned();
+            out[index] = NO_TARGET.into();
         }
     }
     out
@@ -2383,7 +2410,7 @@ pub(crate) fn still_legal_ability_targets(state: &GameState, item: &TriggerTarge
 /// needs a Neutral Open State on its controller's own Main Phase.
 ///
 /// TypeScript: `engine/src/actions.ts:2545` (`canPlayAtThisTiming`).
-pub(crate) fn can_play_at_this_timing(state: &GameState, player_id: &PlayerId, keywords: &[String]) -> bool {
+pub(crate) fn can_play_at_this_timing(state: &GameState, player_id: &PlayerId, keywords: &[Str]) -> bool {
     let has = |keyword: &str| keywords.iter().any(|each| each == keyword);
     if chain_exists(state) {
         return has("reaction");
@@ -2577,7 +2604,7 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
         }
     }
 
-    await_decisions(&then_cleanup(&ok_result(current, events), None))
+    await_decisions(then_cleanup(ok_result(current, events), None))
 }
 
 /// TypeScript: `engine/src/actions.ts:2744` (`endTurn`).
@@ -2599,7 +2626,7 @@ pub fn end_turn(state: &GameState, player_id: &PlayerId) -> ActionResult {
 /// Performs the game action a paid `chosen` cost names, on what it named.
 ///
 /// TypeScript: `engine/src/actions.ts:2770` (`performChosenCost`).
-pub(crate) fn perform_chosen_cost(state: &GameState, controller: &PlayerId, does: &AbilityCostChosenDoes, chosen: &[String]) -> PerformChosenCostResult {
+pub(crate) fn perform_chosen_cost(state: &GameState, controller: &PlayerId, does: &AbilityCostChosenDoes, chosen: &[Str]) -> PerformChosenCostResult {
     let player = seat_of(state, controller);
 
     match does {
@@ -2608,8 +2635,8 @@ pub(crate) fn perform_chosen_cost(state: &GameState, controller: &PlayerId, does
             let mut seat = player.clone();
             seat.hand = player.hand.iter().filter(|card_id| !chosen.contains(card_id)).cloned().collect();
             let landed = into_trash(state, &player, chosen);
-            seat.trash = landed.trash;
-            seat.banished = landed.banished;
+            seat.trash = landed.trash.into();
+            seat.banished = landed.banished.into();
             let mut events: Vec<GameEvent> = chosen.iter().map(|card_id| GameEvent::CardDiscarded { player_id: *controller, card_id: card_id.clone() }).collect();
             // Endless Riches — banished instead: a banish (Master of Shadows).
             events.extend(banished_instead_of_trash(state, controller, chosen));
@@ -2624,7 +2651,7 @@ pub(crate) fn perform_chosen_cost(state: &GameState, controller: &PlayerId, does
         // death therefore resolve in printed order rather than the controller's.
         // Written up as a deviation; it needs one unit carrying two of them.
         AbilityCostChosenDoes::Kill => {
-            let mut picks: IndexMap<String, String> = IndexMap::new();
+            let mut picks: IndexMap<Str, Str> = IndexMap::default();
             let mut outcome = kill_units(state, chosen, Some(&picks));
             while let Some(choice) = &outcome.choice {
                 picks.insert(choice.card_id.clone(), choice.options[0].source_id.clone());
@@ -2637,7 +2664,7 @@ pub(crate) fn perform_chosen_cost(state: &GameState, controller: &PlayerId, does
             let mut permanents = state.permanents.clone();
             // R414.1.b — only what was ready becomes exhausted (the pool offers
             // nothing else, `choicePoolFor`).
-            let mut became: Vec<String> = Vec::new();
+            let mut became: Vec<Str> = Vec::new();
             for card_id in chosen {
                 let Some(permanent) = permanents.get_mut(card_id) else { continue };
                 if !permanent.exhausted {
@@ -2721,7 +2748,7 @@ pub(crate) fn perform_chosen_cost(state: &GameState, controller: &PlayerId, does
                 if !token {
                     seat.hand.push(card_id.clone());
                 }
-                current.players.insert(pid(&owner).to_owned(), seat);
+                current.players.insert(pid(&owner).into(), seat);
                 events.push(GameEvent::ReturnedToHand { player_id: owner, card_id: card_id.clone(), from: Some(permanent.location.clone()) });
             }
             // R124.1 — off the board, nothing tracked on them carries over.
@@ -2778,9 +2805,9 @@ pub fn owed_on(state: &GameState, cost: &OwedOnCost, context: &EffectContext) ->
 /// Recurrent's "Recycle me") needs permanents to be recyclable first.
 ///
 /// TypeScript: `engine/src/actions.ts:2973` (`payAbilityCost`).
-pub fn pay_ability_cost(state: &GameState, cost: &AbilityCost, context: &EffectContext, chosen: Option<&[String]>) -> Option<PayAbilityCostResult> {
+pub fn pay_ability_cost(state: &GameState, cost: &AbilityCost, context: &EffectContext, chosen: Option<&[Str]>) -> Option<PayAbilityCostResult> {
     // R355.1 — what this cost's `chosen` entry named, if it names anything.
-    let chosen: &[String] = chosen.unwrap_or(&[]);
+    let chosen: &[Str] = chosen.unwrap_or(&[]);
     let controller = context.controller;
     let source_id = context.source_id.as_str();
     let player = seat_of(state, &controller);
@@ -2809,7 +2836,7 @@ pub fn pay_ability_cost(state: &GameState, cost: &AbilityCost, context: &EffectC
             seat.rune_pool = remaining;
             result(
                 with_player(state, &controller, &seat),
-                vec![GameEvent::CostPaid { player_id: controller, card_id: source_id.to_owned(), cost: owed, for_ability: Some(True) }],
+                vec![GameEvent::CostPaid { player_id: controller, card_id: source_id.into(), cost: owed, for_ability: Some(True) }],
             )
         }
 
@@ -2829,7 +2856,7 @@ pub fn pay_ability_cost(state: &GameState, cost: &AbilityCost, context: &EffectC
         AbilityCost::SpendBuff {} => {
             let permanent = permanent.filter(|permanent| permanent.buffed.is_some())?;
             // Fae Dragon — "When you spend a buff".
-            let spent = vec![GameEvent::BuffSpent { player_id: controller, card_id: source_id.to_owned() }];
+            let spent = vec![GameEvent::BuffSpent { player_id: controller, card_id: source_id.into() }];
             let mut next = state.clone();
             let mut updated = permanent.clone();
             if permanent.extra_buffs.unwrap_or(0) > 0 {
@@ -2837,7 +2864,7 @@ pub fn pay_ability_cost(state: &GameState, cost: &AbilityCost, context: &EffectC
             } else {
                 updated.buffed = None;
             }
-            next.permanents.insert(source_id.to_owned(), updated);
+            next.permanents.insert(source_id.into(), updated);
             result(next, spent)
         }
 
@@ -2853,7 +2880,7 @@ pub fn pay_ability_cost(state: &GameState, cost: &AbilityCost, context: &EffectC
                 }
                 return result(
                     with_legend_status(state, source_id, &WithLegendStatusStatus { exhausted: None, empowered: Some(false) }),
-                    vec![GameEvent::Disempowered { player_id: controller, card_id: source_id.to_owned() }],
+                    vec![GameEvent::Disempowered { player_id: controller, card_id: source_id.into() }],
                 );
             }
             let permanent = permanent.filter(|permanent| permanent.empowered.is_some())?;
@@ -2861,8 +2888,8 @@ pub fn pay_ability_cost(state: &GameState, cost: &AbilityCost, context: &EffectC
             updated.empowered = None;
             updated.empower_count = None;
             let mut next = state.clone();
-            next.permanents.insert(source_id.to_owned(), updated);
-            result(next, vec![GameEvent::Disempowered { player_id: controller, card_id: source_id.to_owned() }])
+            next.permanents.insert(source_id.into(), updated);
+            result(next, vec![GameEvent::Disempowered { player_id: controller, card_id: source_id.into() }])
         }
 
         // R355.1 — the choice was made as the card was played, so paying is a
@@ -2923,7 +2950,7 @@ pub fn pay_ability_cost(state: &GameState, cost: &AbilityCost, context: &EffectC
                 let mut next = state.clone();
                 let mut updated = rune.clone();
                 updated.exhausted = true;
-                next.runes.insert(source_id.to_owned(), updated);
+                next.runes.insert(source_id.into(), updated);
                 return result(next, Vec::new());
             }
             // R107.4.c — the Champion Legend has no permanent, so its exhausted
@@ -2942,9 +2969,9 @@ pub fn pay_ability_cost(state: &GameState, cost: &AbilityCost, context: &EffectC
                 let mut next = state.clone();
                 let mut updated = permanent.clone();
                 updated.exhausted = true;
-                next.permanents.insert(source_id.to_owned(), updated);
+                next.permanents.insert(source_id.into(), updated);
                 // "When I become exhausted" — paying with it is becoming exhausted.
-                return result(next, vec![GameEvent::Exhausted { player_id: controller, card_ids: vec![source_id.to_owned()] }]);
+                return result(next, vec![GameEvent::Exhausted { player_id: controller, card_ids: vec![source_id.into()] }]);
             }
             None
         }
@@ -2953,13 +2980,13 @@ pub fn pay_ability_cost(state: &GameState, cost: &AbilityCost, context: &EffectC
         // Deathknells see a death. A token then ceases to exist (R186.1).
         AbilityCost::KillSelf {} => {
             permanent?;
-            let sources = [source_id.to_owned()];
+            let sources = [source_id.into()];
             let killed = kill_units(state, &sources, None);
             // R372 cannot be asked partway through a cost; a death with two
             // replacements to order takes the first, as `performChosenCost` does.
             if let Some(choice) = &killed.choice {
-                let mut picks: IndexMap<String, String> = IndexMap::new();
-                picks.insert(source_id.to_owned(), choice.options[0].source_id.clone());
+                let mut picks: IndexMap<Str, Str> = IndexMap::default();
+                picks.insert(source_id.into(), choice.options[0].source_id.clone());
                 let picked = kill_units(state, &sources, Some(&picks));
                 return result(picked.state, picked.events);
             }
@@ -2975,11 +3002,11 @@ pub fn pay_ability_cost(state: &GameState, cost: &AbilityCost, context: &EffectC
             let mut theirs = seat_of(state, &owner);
             // R186.1 — a token banished ceases to exist rather than landing.
             if !state.cards.get(source_id).is_some_and(|card| card.is_token.is_some()) {
-                theirs.banished.push(source_id.to_owned());
+                theirs.banished.push(source_id.into());
             }
-            next.players.insert(pid(&owner).to_owned(), theirs);
+            next.players.insert(pid(&owner).into(), theirs);
             // R124.1 — off the board, nothing tracked on it carries over.
-            result(forget_objects(&next, &[source_id.to_owned()]), vec![GameEvent::Banished { player_id: owner, card_id: source_id.to_owned() }])
+            result(forget_objects(&next, &[source_id.into()]), vec![GameEvent::Banished { player_id: owner, card_id: source_id.into() }])
         }
 
         // R440.3.a — a Burn listed as a cost is performed like any other, and
@@ -3000,32 +3027,32 @@ pub fn pay_ability_cost(state: &GameState, cost: &AbilityCost, context: &EffectC
             if rune.is_none() && permanent.is_none() && player.trash.iter().any(|id| id == source_id) {
                 let mut seat = player.clone();
                 seat.trash.retain(|id| id != source_id);
-                seat.main_deck.push(source_id.to_owned());
-                return result(with_player(state, &controller, &seat), vec![GameEvent::CardRecycled { player_id: controller, card_id: source_id.to_owned() }]);
+                seat.main_deck.push(source_id.into());
+                return result(with_player(state, &controller, &seat), vec![GameEvent::CardRecycled { player_id: controller, card_id: source_id.into() }]);
             }
             rune?;
             let mut remaining_runes = state.runes.clone();
             remaining_runes.shift_remove(source_id);
             let mut seat = player.clone();
             seat.runes.retain(|id| id != source_id);
-            seat.rune_deck.push(source_id.to_owned());
+            seat.rune_deck.push(source_id.into());
             let mut next = with_player(state, &controller, &seat);
             next.runes = remaining_runes;
-            result(next, vec![GameEvent::RuneRecycled { player_id: controller, card_id: source_id.to_owned() }])
+            result(next, vec![GameEvent::RuneRecycled { player_id: controller, card_id: source_id.into() }])
         }
     }
 }
 
 /// TypeScript: `engine/src/actions.ts:3252` (`controlsSource`).
 pub(crate) fn controls_source(state: &GameState, player_id: &PlayerId, source_id: &str) -> bool {
-    let player = seat_of(state, player_id);
+    let player = seat_ref(state, player_id);
     player.runes.iter().any(|id| id == source_id)
         // R107.4.c — "The Champion Legend here is a Game Object", and several
         // print an activated ability. It is not a permanent and never will be:
         // R107.4.b makes the Legend Zone not a location, and R107.4.d says the
         // Legend cannot be moved out of it.
         // R107.4.d.1 (2026-10-09) — so is a legend an effect added beside it.
-        || legends_in(&player).iter().any(|id| id == source_id)
+        || legends_in(player).iter().any(|id| id == source_id)
         // R190.6 — a battlefield's controller is the "you" of its text.
         || state.battlefields.get(source_id).is_some_and(|battlefield| battlefield.controller == Some(*player_id))
         || (state.permanents.contains_key(source_id) && controller_of(state, source_id) == *player_id)
@@ -3037,9 +3064,9 @@ pub(crate) fn controls_source(state: &GameState, player_id: &PlayerId, source_id
 /// legend of its own takes it (Starry-Eyed Songstress's "exhaust me" does).
 ///
 /// TypeScript: `engine/src/actions.ts:3279` (`legendAnswer`).
-pub(crate) fn legend_answer(cost: &AbilityCost, legend: Option<&str>) -> Vec<String> {
+pub(crate) fn legend_answer(cost: &AbilityCost, legend: Option<&str>) -> Vec<Str> {
     match (cost, legend) {
-        (AbilityCost::ExhaustLegend { legend: None }, Some(legend)) => vec![legend.to_owned()],
+        (AbilityCost::ExhaustLegend { legend: None }, Some(legend)) => vec![legend.into()],
         _ => Vec::new(),
     }
 }
@@ -3050,24 +3077,26 @@ pub fn activate_ability(
     player_id: &PlayerId,
     source_id: &str,
     ability_index: i64,
-    targets: Option<&[String]>,
+    targets: Option<&[Str]>,
     mode: Option<i64>,
-    cost_choices: Option<&[Vec<String>]>,
+    cost_choices: Option<&[Vec<Str>]>,
     exhaust_legend: Option<&str>,
 ) -> ActionResult {
-    let targets: Vec<String> = targets.map(<[String]>::to_vec).unwrap_or_default();
+    let targets: Vec<Str> = targets.map(<[Str]>::to_vec).unwrap_or_default();
     let mode = mode.unwrap_or(0);
-    let cost_choices: &[Vec<String>] = cost_choices.unwrap_or(&[]);
+    let cost_choices: &[Vec<Str>] = cost_choices.unwrap_or(&[]);
 
     if !state.cards.contains_key(source_id) {
         return rejected(&RejectionReason::CardNotFound);
     }
 
-    let ability = js_index(&abilities_of(state, source_id), ability_index);
+    let abilities = abilities_of(state, source_id);
+    let ability = usize::try_from(ability_index).ok().and_then(|at| abilities.get(at));
     // Only activated abilities can be activated; triggered ones fire on their own.
     let Some(Ability::Activated { timing, costs, effect, modes, modes_once_per_turn, targeting, when, uses_per_turn, any_player, .. }) = ability else {
         return rejected(&RejectionReason::AbilityNotFound);
     };
+    let timing = *timing;
 
     if !controls_source(state, player_id, source_id)
         // Black Market — "Each player may use this ability ... (even if they
@@ -3112,9 +3141,9 @@ pub fn activate_ability(
     // "Use only once per turn." R383.3.e.1's shape for an activated ability:
     // once it has been used that many times it cannot be used again, so it stops
     // being a legal move rather than resolving to nothing.
-    let use_tally = format!("use:{}#{}", source_id, ability_index);
+    let use_tally = || format!("use:{}#{}", source_id, ability_index);
     if let Some(uses) = uses_per_turn {
-        if state.triggered_this_turn.get(&use_tally).copied().unwrap_or(0) >= uses {
+        if state.triggered_this_turn.get(use_tally().as_str()).copied().unwrap_or(0) >= *uses {
             return rejected(&RejectionReason::AbilityNotFound);
         }
     }
@@ -3122,10 +3151,10 @@ pub fn activate_ability(
     // R827.1.c.1 — "Play only if not Empowered." A printed restriction on
     // playing the ability at all, so it is checked before anything is chosen or
     // paid, and `legalActions` stops offering the move once it fails.
-    if let Some(when) = &when {
+    if let Some(when) = when {
         let context = ConditionContext {
             controller: *player_id,
-            source_id: source_id.to_owned(),
+            source_id: source_id.into(),
             targets: targets.clone(),
             source_location: None,
             source_alone: None,
@@ -3142,21 +3171,21 @@ pub fn activate_ability(
 
     // "Choose one —" is one of those choices too, and it comes first: which
     // targets the ability wants depends on the arm taken.
-    if let Some(modes) = &modes {
+    if let Some(modes) = modes {
         if mode < 0 || mode >= modes.len() as i64 {
             return rejected(&RejectionReason::InvalidMode);
         }
     }
     // Udyr, Wildman — "Choose one you've not chosen this turn".
-    let mode_tally = format!("activatedMode:{}#{}:{}", source_id, ability_index, mode);
-    if modes_once_per_turn.is_some() && state.triggered_this_turn.get(&mode_tally).copied().unwrap_or(0) > 0 {
+    let mode_tally = || format!("activatedMode:{}#{}:{}", source_id, ability_index, mode);
+    if modes_once_per_turn.is_some() && state.triggered_this_turn.get(mode_tally().as_str()).copied().unwrap_or(0) > 0 {
         return rejected(&RejectionReason::InvalidMode);
     }
 
     // R355.5 / R818.1.b.1 — an activated ability's choices are made as it is
     // activated, and Equip's chosen unit is one of them.
-    let arm = mode_of(&ModeOfAbility { effect: (*effect).clone(), targeting: targeting.clone(), modes: modes.clone() }, Some(mode));
-    let filters: Vec<TargetFilter> = arm.targeting.clone().map(|t| t.filters).unwrap_or_default();
+    let (arm_effect, arm_targeting) = mode_arm(effect, targeting.as_ref(), modes.as_deref(), mode);
+    let filters: &[TargetFilter] = arm_targeting.map_or(&[], |t| t.filters.as_slice());
     if targets.len() != filters.len() {
         return rejected(&RejectionReason::WrongTargetCount);
     }
@@ -3171,11 +3200,12 @@ pub fn activate_ability(
 
     let mut current = state.clone();
     if uses_per_turn.is_some() {
-        let count = state.triggered_this_turn.get(&use_tally).copied().unwrap_or(0) + 1;
-        current.triggered_this_turn.insert(use_tally, count);
+        let use_tally = use_tally();
+        let count = state.triggered_this_turn.get(use_tally.as_str()).copied().unwrap_or(0) + 1;
+        current.triggered_this_turn.insert(use_tally.into(), count);
     }
     if modes_once_per_turn.is_some() {
-        current.triggered_this_turn.insert(mode_tally, 1);
+        current.triggered_this_turn.insert(mode_tally().into(), 1);
     }
     let mut events: Vec<GameEvent> = Vec::new();
     // R809.1.c — "Spells and abilities an opponent controls that target [me]
@@ -3183,7 +3213,7 @@ pub fn activate_ability(
     let deflect = deflect_tax(state, player_id, &targets);
     // Piltovan Forge, Risen Altar — a battlefield's discount on this ability's
     // resource cost (R356.4), taken off its "pay" as it is activated.
-    let is_empower = matches!(arm.effect, Effect::EmpowerSelf { .. });
+    let is_empower = matches!(arm_effect, Effect::EmpowerSelf { .. });
     let discounted: Vec<AbilityCost> = costs
         .iter()
         .map(|each| match each {
@@ -3238,7 +3268,13 @@ pub fn activate_ability(
         return rejected(&RejectionReason::WrongCostChoiceCount);
     }
 
-    let parked = park(&execute(&current, &arm.effect, &context));
+    // A legality probe: adding resources refuses nothing and throws nothing, and
+    // it is what most candidates of most decisions are (`tasks::Probing`).
+    if crate::tasks::probing() && matches!(arm_effect, Effect::AddEnergy { .. } | Effect::AddPower { .. }) {
+        return accepted(state);
+    }
+
+    let parked = park(&execute(&current, arm_effect, &context));
 
     // Costs of one activation are paid as one: "exhaust me and two
     // friendly units" exhausts all three at the same time.
@@ -3246,7 +3282,7 @@ pub fn activate_ability(
     // Prize of Progress — "When you use an activated ability of a gear".
     // Runes are left out: they are activated constantly and nothing watches.
     if !state.runes.contains_key(source_id) {
-        all.push(GameEvent::AbilityActivated { player_id: *player_id, card_id: source_id.to_owned() });
+        all.push(GameEvent::AbilityActivated { player_id: *player_id, card_id: source_id.into() });
     }
     all.extend(parked.events);
     ok_result(parked.state, all)
@@ -3261,8 +3297,9 @@ pub fn adds_resources(state: &GameState, source_id: &str, ability_index: i64) ->
     if state.runes.contains_key(source_id) {
         return true;
     }
-    match js_index(&abilities_of(state, source_id), ability_index) {
-        Some(Ability::Activated { timing: AbilityTiming::Reaction, effect, .. }) => matches!(*effect, Effect::AddEnergy { .. } | Effect::AddPower { .. }),
+    let abilities = abilities_of(state, source_id);
+    match usize::try_from(ability_index).ok().and_then(|at| abilities.get(at)) {
+        Some(Ability::Activated { timing: AbilityTiming::Reaction, effect, .. }) => matches!(**effect, Effect::AddEnergy { .. } | Effect::AddPower { .. }),
         _ => false,
     }
 }
@@ -3271,13 +3308,39 @@ pub fn adds_resources(state: &GameState, source_id: &str, ability_index: i64) ->
 pub fn apply_action(state: &GameState, action: &Action) -> ActionResult {
     // R709 — the board is noted before the action when it never has been, so a
     // unit the action carries to 5 Might has something to have crossed from.
-    let result = apply_action_now(&with_might_seen(state), action);
+    let noted: GameState;
+    let before: &GameState = if state.might_seen.is_some() {
+        state
+    } else {
+        noted = with_might_seen(state);
+        &noted
+    };
+    let result = apply_action_now(before, action);
     let ActionResult::Ok(ok) = result else { return result };
     // Void Rush's banished card used to be drawn here once its permission
     // lapsed ("Draw any you did not play"). Spiritforged errata (2026-01-14):
     // "Draw any you didn't banish", so it stays in Banishment.
-    let lapsed = lapse_immediate_grants(state, action, &ok.state);
+    let lapsed = lapse_immediate_grants(state, action, ok.state);
     ok_result(lapsed, ok.events)
+}
+
+/// Whether `applyAction` would accept this action, and if not why: the same
+/// verdict for far less, because it stops as soon as nothing can refuse
+/// (`tasks::Probing`). What the action leads to is not worked out, so a throw in
+/// what it would have gone on to do comes only when it is applied.
+pub fn probe_action(state: &GameState, action: &Action) -> Result<(), RejectionReason> {
+    let _probing = crate::tasks::Probing::start();
+    let noted: GameState;
+    let before: &GameState = if state.might_seen.is_some() {
+        state
+    } else {
+        noted = with_might_seen(state);
+        &noted
+    };
+    match apply_action_now(before, action) {
+        ActionResult::Ok(_) => Ok(()),
+        ActionResult::Rejected(rejected) => Err(rejected.reason),
+    }
 }
 
 /// Fizz's "you may play a spell from your trash" is a grant standing in for a
@@ -3287,16 +3350,16 @@ pub fn apply_action(state: &GameState, action: &Action) -> ActionResult {
 /// gave, and a grant used by this action is already gone.
 ///
 /// TypeScript: `engine/src/actions.ts:3513` (`lapseImmediateGrants`).
-pub(crate) fn lapse_immediate_grants(before: &GameState, action: &Action, after: &GameState) -> GameState {
+pub(crate) fn lapse_immediate_grants(before: &GameState, action: &Action, after: GameState) -> GameState {
     if !before.chain.is_empty() {
-        return after.clone();
+        return after;
     }
     // Adding the resources to pay for the granted play (tapping or recycling a
     // rune for Fizz's Power cost) is part of making that play, not "another
     // action"; lapsing on it made every spell with a Power cost unplayable.
     if let Action::ActivateAbility { source_id, ability_index, .. } = action {
         if adds_resources(before, source_id, *ability_index) {
-            return after.clone();
+            return after;
         }
     }
     let player = pid(&action_player(action));
@@ -3314,9 +3377,9 @@ pub(crate) fn lapse_immediate_grants(before: &GameState, action: &Action, after:
         .cloned()
         .collect();
     if kept.len() == after.modifiers.len() {
-        return after.clone();
+        return after;
     }
-    let mut next = after.clone();
+    let mut next = after;
     next.modifiers = kept.into();
     next
 }
@@ -3334,7 +3397,7 @@ pub(crate) fn apply_action_now(state: &GameState, action: &Action) -> ActionResu
             return rejected(&RejectionReason::NotYourTurn);
         }
         let left = concede(state, player_id);
-        return then_cleanup(&ok_result(left.state, left.events), Some(&ThenCleanupN1 { scanned: Some(true) }));
+        return then_cleanup(ok_result(left.state, left.events), Some(&ThenCleanupN1 { scanned: Some(true) }));
     }
     // R320.1 — nothing finalizes or resolves while a choice is outstanding.
     // R357.1.a is the exception: while paying a cost, its payer "can use
@@ -3370,7 +3433,7 @@ pub(crate) fn apply_action_now(state: &GameState, action: &Action) -> ActionResu
     }
 
     match action {
-        Action::DrawCard { player_id } => then_cleanup(&draw_card(state, player_id), None),
+        Action::DrawCard { player_id } => then_cleanup(draw_card(state, player_id), None),
         Action::PlayUnitFromHand { player_id, card_id, destination, pay_optional, play_from, cost_choices, show_off, decline_discount, exhaust_legend } => {
             // R347.2.a — a unit played during a showdown (a hidden one flipped at
             // Reaction speed, or an [Ambush]) is a play like a spell: the passes in
@@ -3388,10 +3451,10 @@ pub(crate) fn apply_action_now(state: &GameState, action: &Action) -> ActionResu
                 Some(decline_discount.is_some()),
                 exhaust_legend.as_deref(),
             );
-            permanent_play_focus(state, &then_cleanup(&showdown_play(state, false, &played), None))
+            permanent_play_focus(state, then_cleanup(showdown_play(state, false, played), None))
         }
         Action::StandardMove { player_id, card_id, destination, also_move } => {
-            then_cleanup(&standard_move(state, player_id, card_id, destination, also_move.as_deref()), None)
+            then_cleanup(standard_move(state, player_id, card_id, destination, also_move.as_deref()), None)
         }
         Action::PassFocus { player_id } => pass_focus(state, player_id),
         Action::Hide { player_id, card_id, battlefield_id, alternative_cost } => hide(state, player_id, card_id, battlefield_id, Some(alternative_cost.is_some())),
@@ -3413,14 +3476,14 @@ pub(crate) fn apply_action_now(state: &GameState, action: &Action) -> ActionResu
                 *pay_x,
                 exhaust_legend.as_deref(),
             );
-            then_cleanup(&showdown_play(state, false, &with_choices(state, player_id, card_id, targets.as_deref(), &played)), None)
+            then_cleanup(showdown_play(state, false, with_choices(state, player_id, card_id, targets.as_deref(), played)), None)
         }
         // endTurn drives the queue itself, so its events are already scanned.
-        Action::EndTurn { player_id } => then_cleanup(&end_turn(state, player_id), Some(&ThenCleanupN1 { scanned: Some(true) })),
+        Action::EndTurn { player_id } => then_cleanup(end_turn(state, player_id), Some(&ThenCleanupN1 { scanned: Some(true) })),
         Action::ActivateAbility { targets, mode, player_id, source_id, ability_index, cost_choices, exhaust_legend } => {
             let is_add = adds_resources(state, source_id, *ability_index);
             let activated = activate_ability(state, player_id, source_id, *ability_index, targets.as_deref(), *mode, cost_choices.as_deref(), exhaust_legend.as_deref());
-            then_cleanup(&showdown_play(state, is_add, &with_choices(state, player_id, source_id, targets.as_deref(), &activated)), None)
+            then_cleanup(showdown_play(state, is_add, with_choices(state, player_id, source_id, targets.as_deref(), activated)), None)
         }
         Action::Concede { .. } => unreachable!("conceding is answered above"),
     }
@@ -3430,6 +3493,12 @@ pub(crate) fn apply_action_now(state: &GameState, action: &Action) -> ActionResu
 // Helpers with no TypeScript function of their own: language features, and the
 // conversions between generated types that are one type in TypeScript.
 // ---------------------------------------------------------------------------
+
+/// What a legality probe answers once nothing can refuse the action any more:
+/// no caller reads the state of a probe (`tasks::Probing`).
+fn accepted(state: &GameState) -> ActionResult {
+    ok_result(state.clone(), Vec::new())
+}
 
 fn ok_result(state: GameState, events: Vec<GameEvent>) -> ActionResult {
     ActionResult::Ok(ActionResultOk { ok: True, state, events })
@@ -3458,9 +3527,9 @@ fn domain_str(domain: &Domain) -> &'static str {
 }
 
 /// The string a string-union value has in TypeScript (`"reaction"`).
-fn serde_name<T: Serialize>(value: &T) -> String {
+fn serde_name<T: Serialize>(value: &T) -> Str {
     match serde_json::to_value(value) {
-        Ok(serde_json::Value::String(text)) => text,
+        Ok(serde_json::Value::String(text)) => text.into(),
         other => panic!("not a string union: {other:?}"),
     }
 }
@@ -3521,10 +3590,10 @@ fn hide_rejection(reason: HideResultLiteral) -> RejectionReason {
 }
 
 /// An `EffectContext` with only the three fields every one has.
-fn effect_context(controller: &PlayerId, source_id: &str, targets: Vec<String>) -> EffectContext {
+fn effect_context(controller: &PlayerId, source_id: &str, targets: Vec<Str>) -> EffectContext {
     EffectContext {
         controller: *controller,
-        source_id: source_id.to_owned(),
+        source_id: source_id.into(),
         targets,
         source_location: None,
         event_location: None,
@@ -3644,7 +3713,7 @@ fn spell_of(item: &ChainItem) -> Option<StillLegalTargetsItem> {
 }
 
 /// `chainItemCardId`, for an item already in hand: a spell's card, a trigger's source.
-fn chain_item_id(item: &ChainItem) -> String {
+fn chain_item_id(item: &ChainItem) -> Str {
     match item {
         ChainItem::Spell { card_id, .. } => card_id.clone(),
         ChainItem::Trigger { source_id, .. } => source_id.clone(),
@@ -3663,13 +3732,13 @@ fn chain_item_shown_off(item: &ChainItem) -> Option<&ShownOff> {
     }
 }
 
-fn chain_item_targets(item: &ChainItem) -> &Vec<String> {
+fn chain_item_targets(item: &ChainItem) -> &Vec<Str> {
     match item {
         ChainItem::Spell { targets, .. } | ChainItem::Trigger { targets, .. } => targets,
     }
 }
 
-fn set_chain_item_targets(item: &mut ChainItem, value: Vec<String>) {
+fn set_chain_item_targets(item: &mut ChainItem, value: Vec<Str>) {
     match item {
         ChainItem::Spell { targets, .. } | ChainItem::Trigger { targets, .. } => *targets = value,
     }

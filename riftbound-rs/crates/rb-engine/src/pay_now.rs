@@ -35,17 +35,17 @@ pub(crate) fn spend_what_it_can(pool: &RunePool, cost: &Cost, purpose: &PaymentP
         }
         0
     };
-    let energy = cost.energy - covered(cost.energy, &|count| Cost { energy: count, power: IndexMap::new(), any_power: 0 });
-    let mut power: IndexMap<String, i64> = IndexMap::new();
+    let energy = cost.energy - covered(cost.energy, &|count| Cost { energy: count, power: IndexMap::default(), any_power: 0 });
+    let mut power: IndexMap<Str, i64> = IndexMap::default();
     for (domain, amount) in &cost.power {
         let paid = covered(*amount, &|count| {
-            let mut one: IndexMap<String, i64> = IndexMap::new();
+            let mut one: IndexMap<Str, i64> = IndexMap::default();
             one.insert(domain.clone(), count);
             Cost { energy: 0, power: one, any_power: 0 }
         });
         power.insert(domain.clone(), *amount - paid);
     }
-    let any_power = cost.any_power - covered(cost.any_power, &|count| Cost { energy: 0, power: IndexMap::new(), any_power: count });
+    let any_power = cost.any_power - covered(cost.any_power, &|count| Cost { energy: 0, power: IndexMap::default(), any_power: count });
     (left, Cost { energy, power, any_power })
 }
 
@@ -66,12 +66,12 @@ pub fn pay_now(state: &GameState, controller: &PlayerId, source_id: &str, cost: 
     let pooled = spend(&seat.rune_pool, cost, &purpose);
     if let Some(pooled) = pooled {
         let mut next = state.clone();
-        next.players.insert(player_key(controller).to_string(), PlayerState { rune_pool: pooled, ..seat });
+        next.players.insert(player_key(controller).to_string().into(), PlayerState { rune_pool: pooled, ..seat });
         return Some(PayNowResult {
             state: next,
             events: vec![GameEvent::CostPaid {
                 player_id: *controller,
-                card_id: source_id.to_string(),
+                card_id: source_id.to_string().into(),
                 cost: cost.clone(),
                 for_ability: None,
             }],
@@ -88,7 +88,7 @@ pub fn pay_now(state: &GameState, controller: &PlayerId, source_id: &str, cost: 
         .map(|(domain, _)| domain.as_str())
         .collect();
     let is_needed = |rune: Option<&RuneState>| rune.is_some_and(|rune| needed.contains(&domain_key(&rune.domain)));
-    let mut ready: Vec<String> = seat
+    let mut ready: Vec<Str> = seat
         .runes
         .iter()
         .filter(|id| runes.get(id.as_str()).is_some_and(|rune| !rune.exhausted))
@@ -109,9 +109,9 @@ pub fn pay_now(state: &GameState, controller: &PlayerId, source_id: &str, cost: 
         }
     }
 
-    let mut recycled: Vec<String> = Vec::new();
-    let mut pick = |runes: &IndexMap<String, RuneState>, domain: Option<&str>, count: i64| -> bool {
-        let mut pool: Vec<String> = seat
+    let mut recycled: Vec<Str> = Vec::new();
+    let mut pick = |runes: &IndexMap<Str, RuneState>, domain: Option<&str>, count: i64| -> bool {
+        let mut pool: Vec<Str> = seat
             .runes
             .iter()
             .filter(|id| {
@@ -151,10 +151,10 @@ pub fn pay_now(state: &GameState, controller: &PlayerId, source_id: &str, cost: 
     next.runes = runes;
     let mut rune_deck = seat.rune_deck.clone();
     rune_deck.extend(recycled.iter().cloned());
-    let seat_runes: Vec<String> = seat.runes.iter().filter(|id| !recycled.contains(id)).cloned().collect();
+    let seat_runes: Vec<Str> = seat.runes.iter().filter(|id| !recycled.contains(id)).cloned().collect();
     next.players.insert(
-        player_key(controller).to_string(),
-        PlayerState { rune_pool: rest, runes: seat_runes, rune_deck, ..seat.clone() },
+        player_key(controller).to_string().into(),
+        PlayerState { rune_pool: rest, runes: seat_runes.into(), rune_deck, ..seat.clone() },
     );
     let mut events: Vec<GameEvent> = recycled
         .iter()
@@ -162,7 +162,7 @@ pub fn pay_now(state: &GameState, controller: &PlayerId, source_id: &str, cost: 
         .collect();
     events.push(GameEvent::CostPaid {
         player_id: *controller,
-        card_id: source_id.to_string(),
+        card_id: source_id.to_string().into(),
         cost: cost.clone(),
         for_ability: None,
     });

@@ -112,7 +112,7 @@ fn permanent<'a>(state: &'a GameState, id: &str) -> &'a PermanentState {
     state.permanents.get(id).unwrap_or_else(|| panic!("fixture: no permanent {id}"))
 }
 
-fn permanents_named(state: &GameState, ids: &[String]) -> Vec<PermanentState> {
+fn permanents_named(state: &GameState, ids: &[Str]) -> Vec<PermanentState> {
     ids.iter().map(|id| permanent(state, id).clone()).collect()
 }
 
@@ -135,10 +135,10 @@ fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value) -> Result<
         "banishesInsteadOfTrash" => check(expected, &banishes_instead_of_trash(st(), &arg(case, 0))),
         "intoTrash" => {
             let player: PlayerId = arg(case, 0);
-            let ids: Vec<String> = arg(case, 1);
+            let ids: Vec<Str> = arg(case, 1);
             check(expected, &into_trash(st(), crate::state::seat_ref(st(), &player), &ids))
         }
-        "banishedInsteadOfTrash" => check(expected, &banished_instead_of_trash(st(), &arg(case, 0), &arg::<Vec<String>>(case, 1))),
+        "banishedInsteadOfTrash" => check(expected, &banished_instead_of_trash(st(), &arg(case, 0), &arg::<Vec<Str>>(case, 1))),
 
         // draw.ts
         "burnOut" => check(expected, &burn_out(st(), &arg(case, 0), false)),
@@ -183,7 +183,7 @@ fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value) -> Result<
         "passFocus" => check(expected, &pass_focus(st(), &arg(case, 0))),
         "releaseUntilLeaves" => check(expected, &release_until_leaves(st())),
         "runCleanup" => {
-            let chosen: Option<IndexMap<String, String>> = arg(case, 0);
+            let chosen: Option<IndexMap<Str, Str>> = arg(case, 0);
             check(expected, &run_cleanup(st(), chosen.as_ref()))
         }
 
@@ -200,49 +200,49 @@ fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value) -> Result<
             let named: Option<Seen> = arg(case, 1);
             check(expected, &paid_death_choice(st(), &id(0), named.as_ref()))
         }
-        "replacementChoices" => check(expected, &replacement_choices(st(), &id(0), &arg::<Vec<String>>(case, 1))),
+        "replacementChoices" => check(expected, &replacement_choices(st(), &id(0), &arg::<Vec<Str>>(case, 1))),
         "unitsAt" => check(expected, &units_at(st(), &id(0))),
         "isCombatAt" => check(expected, &is_combat_at(st(), &id(0))),
         "nextAssignable" => {
-            let targets = permanents_named(st(), &arg::<Vec<String>>(case, 0));
+            let targets = permanents_named(st(), &arg::<Vec<Str>>(case, 0));
             check(expected, &next_assignable(st(), &targets, &arg::<Vec<Assignment>>(case, 1), arg(case, 2)))
         }
         "assignDamage" => {
-            let targets = permanents_named(st(), &arg::<Vec<String>>(case, 1));
+            let targets = permanents_named(st(), &arg::<Vec<Str>>(case, 1));
             check(expected, &assign_damage(st(), arg(case, 0), &targets))
         }
         "ambiguousCombatDamage" => {
-            check(expected, &ambiguous_combat_damage(st(), &arg::<Vec<Assignment>>(case, 0), &arg::<IndexMap<String, Vec<String>>>(case, 1)))
+            check(expected, &ambiguous_combat_damage(st(), &arg::<Vec<Assignment>>(case, 0), &arg::<IndexMap<Str, Vec<Str>>>(case, 1)))
         }
         "dealAssigned" => {
-            let ordered: Option<IndexMap<String, Vec<String>>> = arg(case, 1);
+            let ordered: Option<IndexMap<Str, Vec<Str>>> = arg(case, 1);
             check(expected, &deal_assigned(st(), &arg::<Vec<Assignment>>(case, 0), ordered.as_ref()))
         }
         "killUnits" => {
-            let chosen: Option<IndexMap<String, String>> = arg(case, 1);
-            check(expected, &kill_units(st(), &arg::<Vec<String>>(case, 0), chosen.as_ref()))
+            let chosen: Option<IndexMap<Str, Str>> = arg(case, 1);
+            check(expected, &kill_units(st(), &arg::<Vec<Str>>(case, 0), chosen.as_ref()))
         }
-        "killOutright" => check(expected, &kill_outright(st(), &arg::<Vec<String>>(case, 0))),
+        "killOutright" => check(expected, &kill_outright(st(), &arg::<Vec<Str>>(case, 0))),
         "killUnitsUnasked" => {
-            let answered: Option<IndexMap<String, String>> = arg(case, 1);
-            check(expected, &kill_units_unasked(st(), &arg::<Vec<String>>(case, 0), answered.as_ref()))
+            let answered: Option<IndexMap<Str, Str>> = arg(case, 1);
+            check(expected, &kill_units_unasked(st(), &arg::<Vec<Str>>(case, 0), answered.as_ref()))
         }
         "ignoresTankAt" => check(expected, &ignores_tank_at(st(), &arg(case, 0), &id(1))),
         "assignDesignations" => check(expected, &assign_designations(st(), &id(0), &arg(case, 1))),
         "defenderAt" => check(expected, &defender_at(st(), &id(0), &arg(case, 1))),
         "combatSides" => check(expected, &combat_sides(st(), &id(0), &arg(case, 1))),
         "resolveCombatAftermath" => {
-            let chosen: Option<IndexMap<String, String>> = arg(case, 2);
+            let chosen: Option<IndexMap<Str, Str>> = arg(case, 2);
             check(expected, &resolve_combat_aftermath(st(), &id(0), &arg(case, 1), chosen.as_ref()))
         }
         "clearDesignations" => check(expected, &clear_designations(st())),
         "killLethalUnits" => {
-            let chosen: Option<IndexMap<String, String>> = arg(case, 0);
+            let chosen: Option<IndexMap<Str, Str>> = arg(case, 0);
             check(expected, &kill_lethal_units(st(), chosen.as_ref()))
         }
-        "payersNamed" => check(expected, &payers_named(st(), &arg::<IndexMap<String, String>>(case, 0))),
+        "payersNamed" => check(expected, &payers_named(st(), &arg::<IndexMap<Str, Str>>(case, 0))),
         "lethallyDamaged" => check(expected, &lethally_damaged(st())),
-        "ambiguousDeath" => check(expected, &ambiguous_death(st(), &arg::<IndexMap<String, String>>(case, 0))),
+        "ambiguousDeath" => check(expected, &ambiguous_death(st(), &arg::<IndexMap<Str, Str>>(case, 0))),
         "healAllUnits" => check(expected, &heal_all_units(st())),
         "attackerRecallsAll" => check(expected, &attacker_recalls_all(st(), &arg(case, 0))),
         "withDealer" => {

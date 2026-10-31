@@ -8,6 +8,13 @@ members = ["crates/rb-data", "crates/rb-core", "crates/rb-engine", "crates/rb-di
 default-members = ["crates/rb-data", "crates/rb-core", "crates/rb-engine", "crates/rb-diff", "crates/rb-bench", "crates/rb-sim"]
 resolver = "2"
 
+# What trains and what is timed: about 10% faster than `release` (plan A7), for a
+# full build of about 8 minutes on this PC. `--profile fast`.
+[profile.fast]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+
 [workspace.package]
 edition = "2021"
 license = "MIT"
@@ -16,3 +23,4 @@ license = "MIT"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
 indexmap = { version = "2", features = ["serde"] }
+mimalloc = { version = "0.1", default-features = false }

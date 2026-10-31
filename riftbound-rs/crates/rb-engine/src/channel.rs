@@ -51,7 +51,7 @@ pub(crate) fn extra_exhausted_runes(state: &GameState, player_id: &PlayerId) -> 
         if controller_of(state, &permanent.card_id) != *player_id {
             continue;
         }
-        for ability in abilities_of(state, &permanent.card_id) {
+        for ability in abilities_of(state, &permanent.card_id).iter() {
             if is_channel_extra(&ability) {
                 extra += 1;
             }
@@ -94,7 +94,7 @@ pub fn channel_runes(state: &GameState, player_id: &PlayerId, count: i64, exhaus
         let mut seat = player.clone();
         seat.rune_deck.remove(0);
         seat.runes.push(rune_id.clone());
-        current.players.insert(player_key(player_id).to_owned(), seat);
+        current.players.insert(player_key(player_id).into(), seat);
         current.runes.insert(rune_id.clone(), RuneState { card_id: rune_id.clone(), domain, exhausted: enters_exhausted });
         events.push(GameEvent::RuneChanneled { player_id: *player_id, card_id: rune_id });
         channelled += 1;

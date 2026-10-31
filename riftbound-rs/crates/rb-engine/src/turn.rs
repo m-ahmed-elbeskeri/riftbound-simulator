@@ -105,7 +105,7 @@ pub(crate) fn awaken(progress: &Progress, player: &PlayerId) -> Progress {
     // R107.4.c — the Champion Legend is a Game Object too, so it readies here
     // along with everything else its controller has exhausted.
     let mut players = state.players.clone();
-    let key = player_key(player).to_owned();
+    let key: Str = player_key(player).into();
     if player_state.legend_exhausted == Some(true) {
         let mut seat = player_state.clone();
         seat.legend_exhausted = Some(false);
@@ -172,7 +172,7 @@ pub(crate) fn scoring_step(progress: &Progress, player: &PlayerId) -> Progress {
 /// TypeScript: `engine/src/turn.ts:137` (`fireWhenHolds`).
 pub(crate) fn fire_when_holds(progress: &Progress, holder: &PlayerId) -> Progress {
     let holder_key = player_key(holder);
-    let is_due = |entry: &DelayedEffect| entry.at == DelayedTiming::WhenPlayerHolds && entry.targets.first().map(String::as_str) == Some(holder_key);
+    let is_due = |entry: &DelayedEffect| entry.at == DelayedTiming::WhenPlayerHolds && entry.targets.first().map(Str::as_str) == Some(holder_key);
     let due: Vec<DelayedEffect> = progress.state.delayed.iter().filter(|entry| is_due(entry)).cloned().collect();
     if due.is_empty() {
         return progress.clone();
@@ -299,7 +299,7 @@ pub(crate) fn empty_all_pools(progress: &Progress) -> Progress {
         if !seat.rune_pool.buckets.is_empty() {
             let mut emptied = seat.clone();
             emptied.rune_pool = RunePool { buckets: Vec::new() };
-            players.insert(player_key(id).to_owned(), emptied);
+            players.insert(player_key(id).into(), emptied);
             events.push(GameEvent::PoolEmptied { player_id: *id });
         }
     }
@@ -319,21 +319,21 @@ pub fn open_turn(state: &GameState, player: &PlayerId, number: i64) -> Progress 
     next.turn.player = *player;
     next.turn.number = number;
     // A new record in turn order: a seat not in the turn order is dropped.
-    let mut players: IndexMap<String, PlayerState> = IndexMap::new();
+    let mut players: IndexMap<Str, PlayerState> = IndexMap::default();
     for id in &state.turn_order {
         let mut seat = seat_ref(state, id).clone();
         seat.scored_this_turn = Vec::new();
         seat.power_spent_this_turn = Some(0);
         seat.drawn_this_turn = Some(Vec::new());
         seat.spell_energy_peak_this_turn = Some(0);
-        players.insert(player_key(id).to_owned(), seat);
+        players.insert(player_key(id).into(), seat);
     }
     next.players = players.into();
     // R812.1.c's "on the same turn" — every player's list, since a card can
     // be finalized on someone else's turn with [Reaction] timing.
-    next.played_this_turn = state.turn_order.iter().map(|id| (player_key(id).to_owned(), Vec::new())).collect();
+    next.played_this_turn = state.turn_order.iter().map(|id| (player_key(id).into(), Vec::new())).collect();
     // R383.3.e.1 — "each turn" counts reset with the turn.
-    next.triggered_this_turn = IndexMap::new().into();
+    next.triggered_this_turn = IndexMap::default().into();
     // Astral Heron (erratad) — "the next card you play this turn": an
     // unspent discount ends with the turn.
     next.pending_discounts = Vec::new().into();
