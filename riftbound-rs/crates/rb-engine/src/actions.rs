@@ -26,7 +26,7 @@ use crate::decisions::legal_targets;
 use crate::enter::enter_board;
 use crate::events::exhausted_together;
 use crate::hidden::{hidden_play_effect_battlefield, hide as run_hide, narrow_to_hidden_battlefield};
-use crate::layers::{chars, has_keyword, abilities_of, characteristics_of, controller_of, is_unit, keywords_of, might_of, movement_restricted};
+use crate::layers::{chars, has_keyword, abilities_of, controller_of, is_unit, keywords_of, might_of, movement_restricted};
 use crate::leave::{forget_departed, forget_objects};
 use crate::mighty::with_might_seen;
 use crate::play::{gear_play_locations, is_valid_play_location, next_unit_anywhere, played_with_reaction_timing};

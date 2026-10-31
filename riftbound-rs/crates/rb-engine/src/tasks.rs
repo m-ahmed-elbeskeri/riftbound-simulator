@@ -20,7 +20,6 @@ use crate::combat::{
 use crate::draw::draw_cards;
 use crate::hidden::overfull_facedown;
 use crate::layers::{controller_of, is_unit};
-use crate::mighty::observe_might;
 use crate::prelude::*;
 use crate::showdown::{open_showdown, run_cleanup, staged_battlefields};
 use crate::state::{player_key, seat_of, seat_ref};
@@ -764,7 +763,7 @@ pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progre
         unscanned = Vec::new();
         // R383.3.e.1's counts advance whether or not anything fired, so they are
         // carried back even when the harvest is empty.
-        current.triggered_this_turn = harvest.triggered_this_turn.into();
+        current.triggered_this_turn = harvest.triggered_this_turn;
         // R430.2 (2026-10-09) — an Add trigger resolves here and now; what it
         // did is scanned with the next batch.
         let adds = resolve_adds_at_once(&current, &harvest.items);
@@ -790,7 +789,7 @@ pub fn run_tasks(state: &GameState, seed_events: Option<&[GameEvent]>) -> Progre
     while !unscanned.is_empty() && round < 8 {
         current = note_moves(&current, &unscanned);
         let harvest = harvest_triggers(&current, &unscanned);
-        current.triggered_this_turn = harvest.triggered_this_turn.into();
+        current.triggered_this_turn = harvest.triggered_this_turn;
         let adds = resolve_adds_at_once(&current, &harvest.items);
         current = adds.state;
         events.extend(adds.events);

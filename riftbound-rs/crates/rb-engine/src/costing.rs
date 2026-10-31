@@ -8,7 +8,7 @@
 use crate::conditions::{holds, tags_among_units};
 use crate::cost::{add_costs, domain_key, free, player_key};
 use crate::decisions::legal_targets;
-use crate::layers::{chars, has_keyword, characteristics_of, controller_of, is_unit, keywords_of, might_of, resource_part_of};
+use crate::layers::{chars, has_keyword, controller_of, is_unit, might_of, resource_part_of};
 use crate::play::permission_surcharge;
 use crate::prelude::*;
 use crate::state::{legends_in, legends_of, seat_of};

@@ -10,7 +10,7 @@ use crate::prelude::*;
 use crate::conditions::holds;
 use crate::cost::spend;
 use crate::decisions::legal_targets;
-use crate::layers::{has_keyword, controller_of, is_unit, keywords_of, might_of, next_unit_keywords, off_hand_grants_from, restricted, tags_of};
+use crate::layers::{has_keyword, controller_of, is_unit, might_of, next_unit_keywords, off_hand_grants_from, restricted, tags_of};
 use crate::pay_now::pay_now;
 use crate::state::{legend_exhausted, legends_in, player_key, same_location};
 

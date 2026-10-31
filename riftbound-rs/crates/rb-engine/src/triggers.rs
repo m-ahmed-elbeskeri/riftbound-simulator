@@ -11,7 +11,7 @@
 
 use crate::conditions::holds;
 use crate::events::{event_battlefield_id, event_card_id, event_player_id};
-use crate::layers::{chars, abilities_of, characteristics_of, controller_of, is_unit, might_of, tags_of};
+use crate::layers::{chars, abilities_of, controller_of, is_unit, might_of, tags_of};
 use crate::prelude::*;
 use crate::state::{is_seated, legend_seat, legends_in, parse_player, player_key, same_location};
 
@@ -666,8 +666,8 @@ pub(crate) fn subject_of(event: &GameEvent) -> Vec<Str> {
 ///
 /// TypeScript: `engine/src/triggers.ts:1202` (`triggerSources`).
 pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<TriggerSource> {
-    let source = |source_id: &str, controller: PlayerId| TriggerSource {
-        source_id: source_id.into(),
+    let source = |source_id: Str, controller: PlayerId| TriggerSource {
+        source_id,
         controller,
         location: None,
         might: None,
@@ -678,7 +678,7 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
         uses: None,
     };
     let mut sources: Vec<TriggerSource> =
-        state.permanents.values().map(|permanent| source(&permanent.card_id, controller_of(state, &permanent.card_id))).collect();
+        state.permanents.values().map(|permanent| source(permanent.card_id, controller_of(state, &permanent.card_id))).collect();
 
     // R107.4.c — the Champion Legend in the Legend Zone is a Game Object, and it
     // never leaves (R107.4.d), so its abilities are always watching. It is not a
@@ -688,7 +688,7 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
     // Blending In) watches as the Champion Legend does, while it is there.
     for player in state.players.values() {
         for legend_id in legends_in(player) {
-            sources.push(source(&legend_id, player.id));
+            sources.push(source(legend_id, player.id));
         }
     }
 
@@ -697,11 +697,11 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
         // R190.6.d — with no controller, "you" refers to nobody and the ability's
         // instructions are ignored, so an uncontrolled battlefield watches nothing.
         match controller {
-            Some(controller) => sources.push(source(battlefield_id, controller)),
+            Some(controller) => sources.push(source(*battlefield_id, controller)),
             None => {
                 // R190.6.b — unless the ability needs no "you" or names its own player;
                 // then the Turn Player stands in as its controller.
-                sources.push(TriggerSource { unheld: Some(True), ..source(battlefield_id, state.turn.player) });
+                sources.push(TriggerSource { unheld: Some(True), ..source(*battlefield_id, state.turn.player) });
             }
         }
     }
@@ -713,7 +713,7 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
                 might: Some(*might),
                 alone: *alone,
                 abilities: Some(abilities.clone()),
-                ..source(card_id, *player_id)
+                ..source(*card_id, *player_id)
             });
         }
         // Runeblade Anvil — "when this leaves the board", for a way out that is
@@ -724,7 +724,7 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
                 location: Some(location.clone()),
                 abilities: Some(abilities.clone()),
                 only: Some(TriggerSourceOnly::LeftBoard),
-                ..source(card_id, *player_id)
+                ..source(*card_id, *player_id)
             });
         }
         // Scrapheap — "when this is discarded": a card in the trash can watch
@@ -742,7 +742,7 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
                 .cloned()
                 .collect();
             if !own.is_empty() {
-                sources.push(TriggerSource { abilities: Some(own), ..source(card_id, *player_id) });
+                sources.push(TriggerSource { abilities: Some(own), ..source(*card_id, *player_id) });
             }
         }
     }
@@ -750,33 +750,46 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
     // Abilities that work from a zone other than the board: Super Mega Death
     // Rocket! from the trash, Nocturne, Horrifying from the Main Deck. Only the
     // abilities marked for that zone are read there.
-    for player_id in &state.turn_order {
-        let Some(seat) = state.players.get(player_key(player_id)) else { continue };
-        for (from_trash, cards) in [(true, &seat.trash), (false, &seat.main_deck)] {
-            for card_id in cards {
-                let own: Vec<Ability> = state
-                    .cards
-                    .get(card_id)
-                    .map(|card| card.abilities.as_slice())
-                    .unwrap_or(&[])
-                    .iter()
-                    .filter(|ability| match ability {
-                        Ability::Triggered { from_trash: trash, from_deck: deck, .. } => {
-                            if from_trash {
-                                trash.is_some()
-                            } else {
-                                deck.is_some()
-                            }
+    // Looked up once per set of memo inputs: a walk over both whole decks, for
+    // what is nearly always nothing.
+    let from_zones = crate::layers::memo_slot(
+        state,
+        |entry| &mut entry.zone_triggers,
+        || {
+            let mut found: Vec<(PlayerId, Str, Vec<Ability>)> = Vec::new();
+            for player_id in state.turn_order.iter() {
+                let Some(seat) = state.players.get(player_key(player_id)) else { continue };
+                for (from_trash, cards) in [(true, &seat.trash), (false, &seat.main_deck)] {
+                    for card_id in cards {
+                        let own: Vec<Ability> = state
+                            .cards
+                            .get(card_id)
+                            .map(|card| card.abilities.as_slice())
+                            .unwrap_or(&[])
+                            .iter()
+                            .filter(|ability| match ability {
+                                Ability::Triggered { from_trash: trash, from_deck: deck, .. } => {
+                                    if from_trash {
+                                        trash.is_some()
+                                    } else {
+                                        deck.is_some()
+                                    }
+                                }
+                                _ => false,
+                            })
+                            .cloned()
+                            .collect();
+                        if !own.is_empty() {
+                            found.push((*player_id, *card_id, own));
                         }
-                        _ => false,
-                    })
-                    .cloned()
-                    .collect();
-                if !own.is_empty() {
-                    sources.push(TriggerSource { abilities: Some(own), ..source(card_id, *player_id) });
+                    }
                 }
             }
-        }
+            std::rc::Rc::new(found)
+        },
+    );
+    for (player_id, card_id, own) in from_zones.iter() {
+        sources.push(TriggerSource { abilities: Some(own.clone()), ..source(*card_id, *player_id) });
     }
 
     // Rally the Troops — "When a friendly unit is played this turn, buff it."
@@ -793,7 +806,7 @@ pub(crate) fn trigger_sources(state: &GameState, events: &[GameEvent]) -> Vec<Tr
             abilities: Some(vec![(**ability).clone()]),
             // R383.1 — "the next three times": counted per grant, by its id.
             uses: times.map(|most| TriggerSourceUses { key: format!("uses:{}", modifier.id).into(), most }),
-            ..source(source_id, controller)
+            ..source(*source_id, controller)
         });
     }
 
@@ -929,15 +942,15 @@ pub(crate) fn triggered_of(ability: &Ability) -> Option<TriggeredAbility> {
 /// TypeScript: `engine/src/triggers.ts:1343` (`harvestTriggers`).
 pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarvest {
     let mut found: Vec<(PlayerId, ChainItem)> = Vec::new();
-    // Copied only when a count changes in TypeScript (the layers' memo is keyed
-    // on the object); Rust has no memo, so one map is updated in place.
-    let mut counts: IndexMap<Str, i64> = (*state.triggered_this_turn).clone();
+    // Copied only when a count changes, as in TypeScript: the layers' memo is keyed
+    // on it.
+    let mut counts: Shared<IndexMap<Str, i64>> = state.triggered_this_turn.clone();
 
     for TriggerSource { source_id, controller, location, might, alone, abilities, unheld, only, uses } in trigger_sources(state, events) {
         let source_id = source_id.as_str();
         // A killed source uses the rules text noted before it left the board;
         // anything still there is read live through the layers.
-        let mut harvest_one = |ability: &TriggeredAbility, index: usize, inciting: &GameEvent, counts: &mut IndexMap<Str, i64>| {
+        let mut harvest_one = |ability: &TriggeredAbility, index: usize, inciting: &GameEvent, counts: &mut Shared<IndexMap<Str, i64>>| {
             // Abandoned Hall's "when a player plays a spell, **they** may…" — the
             // ability belongs to whoever acted, and every "you" in it follows.
             // A death's player is its controller as it died (Black Rose Sanctum's
@@ -1094,18 +1107,17 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
                 &live
             }
         };
-        for (index, ability) in abilities.iter().enumerate() {
-            let Some(ability) = triggered_of(ability) else { continue };
-            if unheld.is_some() && ability.uncontrolled.is_none() {
+        for (index, printed) in abilities.iter().enumerate() {
+            let Ability::Triggered { trigger, uncontrolled, each_event, .. } = printed else { continue };
+            if unheld.is_some() && uncontrolled.is_none() {
                 continue;
             }
-            if only.is_some_and(|only| trigger_on(&ability.trigger) != only) {
+            if only.is_some_and(|only| trigger_on(trigger) != only) {
                 continue;
             }
             // "When another friendly unit becomes exhausted" is asked of each unit
             // an `exhausted` event names, so the event is read one object at a
             // time; "three or more at the same time" (`atLeast`) reads it whole.
-            let trigger = &ability.trigger;
             let per_object = matches!(trigger, TriggerCondition::Exhausted { at_least: None, .. });
             let split: Vec<GameEvent>;
             let scanned: &[GameEvent] = if per_object {
@@ -1133,7 +1145,11 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
             // its own occurrence of the condition. "When you play a card" and "when
             // you play a spell" too: Chronobreak plays several units back in one
             // resolution, and each is a card played.
-            let per_event = ability.each_event.is_some()
+            if matching.is_empty() {
+                continue;
+            }
+            let Some(ability) = triggered_of(printed) else { continue };
+            let per_event = each_event.is_some()
                 || matches!(
                     trigger,
                     TriggerCondition::UnitPlayed { .. } | TriggerCondition::CardPlayed { .. } | TriggerCondition::SpellPlayed { .. } | TriggerCondition::MightReduced { .. }

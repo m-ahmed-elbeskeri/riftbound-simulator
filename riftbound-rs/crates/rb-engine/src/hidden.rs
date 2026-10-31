@@ -3,7 +3,7 @@
 
 use crate::cost::spend;
 use crate::decisions::NO_TARGET;
-use crate::layers::{has_keyword, abilities_of, controller_of, keywords_of};
+use crate::layers::{has_keyword, abilities_of, controller_of};
 use crate::prelude::*;
 use crate::restrictions::cannot_be_revealed;
 use crate::state::{legends_of, player_key, seat_ref, FACEDOWN_CAPACITY};

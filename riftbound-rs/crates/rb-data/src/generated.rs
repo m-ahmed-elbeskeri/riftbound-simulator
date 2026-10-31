@@ -10991,7 +10991,7 @@ pub struct TriggerHarvest {
     pub items: Vec<ChainItem>,
     /// R383.3.e.1 — updated counts for anything that triggers "each turn".
     #[serde(rename = "triggeredThisTurn")]
-    pub triggered_this_turn: IndexMap<Str, i64>,
+    pub triggered_this_turn: Shared<IndexMap<Str, i64>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

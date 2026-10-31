@@ -9,7 +9,7 @@ use crate::prelude::*;
 
 use crate::combat::{assign_designations, clear_designations, combat_sides, is_combat_at, kill_lethal_units};
 use crate::hidden::sweep_facedown;
-use crate::layers::{has_keyword, controller_of, expire_modifiers, is_unit, keywords_of};
+use crate::layers::{has_keyword, controller_of, expire_modifiers, is_unit};
 use crate::scoring::{check_for_winner, score};
 use crate::state::{next_in_turn_order, permanents_at, same_location};
 

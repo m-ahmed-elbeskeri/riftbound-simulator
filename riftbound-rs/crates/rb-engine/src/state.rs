@@ -74,10 +74,16 @@ pub fn same_location(a: &Location, b: &Location) -> bool {
 /// `seatOf` without the copy: the same lookup and the same throw, borrowed.
 /// [`seat_of`] keeps the stub's owned signature for callers that want one.
 pub fn seat_ref<'a>(state: &'a GameState, player_id: &PlayerId) -> &'a PlayerState {
-    match state.players.get(player_key(player_id)) {
+    match seat_named(state, player_key(player_id)) {
         Some(player) => player,
         None => panic!("no player {} in this game", player_key(player_id)),
     }
+}
+
+/// `state.players[key]`: a walk over at most four keys beats hashing one.
+#[inline]
+pub(crate) fn seat_named<'a>(state: &'a GameState, key: &str) -> Option<&'a PlayerState> {
+    state.players.iter().find(|(seat, _)| seat.as_str() == key).map(|(_, player)| player)
 }
 
 /// The `PlayerState` for a seated player. Throws for one who is not in this
@@ -96,7 +102,7 @@ pub fn seat_of(state: &GameState, player_id: &PlayerId) -> PlayerState {
 ///
 /// TypeScript: `engine/src/state.ts:856` (`legendsOf`).
 pub fn legends_of(state: &GameState, player_id: &PlayerId) -> Vec<Str> {
-    match state.players.get(player_key(player_id)) {
+    match seat_named(state, player_key(player_id)) {
         None => Vec::new(),
         Some(seat) => legends_in(seat),
     }
@@ -130,7 +136,7 @@ pub fn legend_seat(state: &GameState, card_id: Option<&str>) -> Option<PlayerId>
     state
         .turn_order
         .iter()
-        .find(|id| match state.players.get(player_key(id)) {
+        .find(|id| match seat_named(state, player_key(id)) {
             None => false,
             Some(seat) => {
                 seat.legend.as_deref() == Some(card_id)

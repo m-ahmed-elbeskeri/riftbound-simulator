@@ -956,10 +956,6 @@ fn chosen_cost_of(cost: &AbilityCost) -> Option<TriggerCostPoolCost> {
 /// over the ordered costs a *play* assembles from four rules.
 ///
 /// TypeScript: `engine/src/legal.ts:789` (`abilityCostChoiceTuples`).
-pub(crate) fn ability_cost_choice_tuples(state: &GameState, player_id: &PlayerId, source_id: &str, ability: &ActivatedAbility) -> Vec<Vec<Vec<Str>>> {
-    cost_list_choice_tuples(state, player_id, source_id, &ability.costs)
-}
-
 fn cost_list_choice_tuples(state: &GameState, player_id: &PlayerId, source_id: &str, costs: &[AbilityCost]) -> Vec<Vec<Vec<Str>>> {
     let mut out: Vec<Vec<Vec<Str>>> = vec![Vec::new()];
     for cost in costs {
@@ -976,11 +972,6 @@ fn cost_list_choice_tuples(state: &GameState, player_id: &PlayerId, source_id: &
 /// ability being offered here is already in hand, mode and all.
 ///
 /// TypeScript: `engine/src/legal.ts:814` (`abilityTargetTuples`).
-pub(crate) fn ability_target_tuples(state: &GameState, player_id: &PlayerId, source_id: &str, ability: &ActivatedAbility, mode: i64) -> Vec<Vec<Str>> {
-    let (_, targeting) = mode_arm(&ability.effect, ability.targeting.as_ref(), ability.modes.as_deref(), mode);
-    filter_target_tuples(state, player_id, source_id, targeting.map_or(&[], |t| t.filters.as_slice()))
-}
-
 fn filter_target_tuples(state: &GameState, player_id: &PlayerId, source_id: &str, filters: &[TargetFilter]) -> Vec<Vec<Str>> {
     if filters.is_empty() {
         return vec![Vec::new()];

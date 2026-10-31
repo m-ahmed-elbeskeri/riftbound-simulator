@@ -18,7 +18,7 @@ use crate::decisions::{legal_targets, location_named_by, NO_TARGET};
 use crate::draw::draw_cards;
 use crate::enter::enter_board;
 use crate::events::exhausted_together;
-use crate::layers::{chars, characteristics_of, controller_of, copy_root_of, is_unit, might_of};
+use crate::layers::{chars, controller_of, copy_root_of, is_unit, might_of};
 use crate::pay_now::pay_now;
 use crate::play::{gear_play_locations, valid_play_locations};
 use crate::prelude::*;

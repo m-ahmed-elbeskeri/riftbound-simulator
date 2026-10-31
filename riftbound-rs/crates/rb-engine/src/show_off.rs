@@ -18,7 +18,7 @@
 //! (mechanic-survey.md).
 #![allow(clippy::too_many_arguments)]
 
-use crate::layers::{chars, characteristics_of, controller_of, is_unit};
+use crate::layers::{chars, controller_of, is_unit};
 use crate::prelude::*;
 use crate::state::{legends_in, seat_ref};
 

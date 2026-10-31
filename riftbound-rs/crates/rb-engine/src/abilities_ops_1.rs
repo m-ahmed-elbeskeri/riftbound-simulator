@@ -18,7 +18,7 @@ use crate::decisions::{legal_targets, location_named_by};
 use crate::draw::{burn_out, draw_cards};
 use crate::enter::{enter_board, take_next_unit_riders};
 use crate::layers::{chars, 
-    abilities_of, characteristics_of, controller_of, copy_root_of, is_unit, might_of, movement_restricted, next_unit_keywords, off_hand_grants_from, restricted,
+    abilities_of, controller_of, copy_root_of, is_unit, might_of, movement_restricted, next_unit_keywords, off_hand_grants_from, restricted,
 };
 use crate::leave::forget_objects;
 use crate::play::next_unit_anywhere;

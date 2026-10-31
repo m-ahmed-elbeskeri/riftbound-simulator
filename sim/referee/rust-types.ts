@@ -249,6 +249,7 @@ const SHARED_FIELDS: Record<string, Set<string>> = {
   PlayerState: new Set(["mainDeck", "hand", "trash", "banished", "runeDeck", "runes"]),
   CardInstance: new Set(["abilities"]),
   Characteristics: new Set(["abilities"]),
+  TriggerHarvest: new Set(["triggeredThisTurn"]),
 };
 
 function shareStateFields(): void {
