@@ -64,7 +64,7 @@ then `rb-diff traces --dir runs/fuzz/t0 --jobs 8`.
 and legality, the deal, `legalMoves`, the random agent, the game loop,
 `rb-sim-bench`), and `rb-py`, a vectorised environment for Phase B on PyO3 0.30.
 Details and commands: `port/SIM.md`. **Not built:** `rb-node` and `--engine rust`,
-`mutate` and `crossover`, greedy and the search agents, observations as arrays.
+the `mcts`, `expert`, `tree` and `oracle` agents, observations as arrays.
 
 | Check against the TypeScript | Result |
 |---|---|
@@ -74,6 +74,46 @@ Details and commands: `port/SIM.md`. **Not built:** `rb-node` and `--engine rust
 | Fresh random-agent games on random legal decks, all 58 Legends | 464 agree (66,577 decisions), every decision, end hash and winner |
 
 `rb-py` ran 32 games from Python, not yet the plan's 4,096. Speed is in A7.
+
+**The bots in Rust (2026-10-31):** the value and policy models (linear, small network,
+entity network), `greedy`, `policy@value=...;policy=...`, `gumbel:...@...`, the deck
+search's `mutate`, `crossover`, `deckKey`, `diffDecks`, and `rb-sim-arena`. Floats agree
+bit for bit, and no check below has a mismatch.
+
+| Check against the TypeScript | Result |
+|---|---|
+| `Math.exp`, `log`, `tanh`, `expm1`, `sqrt` | 4,000,000 seeded values and 105 special inputs, same bits |
+| Every number in the model files | 217,203 numbers in 5 files, same bits |
+| Every decision of real games: features and entities for both seats, values, rows, logits, priors, own-goal flags, greedy's scores, next state hash | 120 games (40 proper decks, 80 random legal decks), 17,059 decisions, same bits |
+| Whole games, greedy and the policy network picking, 14 pairs of agents, both seats | 282 games (224 proper decks, 58 random legal decks), 41,232 decisions: same picks, same `lastValue`, same end hash |
+| The recorded games, greedy seats now choosing for themselves | 30 games, 4,766 picks agree |
+| Gumbel with a simulation cap and a fixed seed, `lastSearch` included | 44 games, 5,363 decisions: 34 whole games with 8 or 16 simulations, 2 whole games at the benchmark's 96, 8 random-deck games to 50 decisions, 2 more at 96 to 30 |
+| `mutate`, `crossover`, `deckKey`, `diffDecks` | 1,296 mutations of all 4 kinds, 90 crossovers |
+| `rb-sim-arena` against `npm run arena`, same seeds | 112 games identical in winner, steps, turns, points and every action |
+
+Speed, `rb-sim-arena` beside `npm run arena` at the same time on 2 threads each, seconds
+inside games, `release`-based profile, other builds running:
+
+| A against B | Games | TypeScript | Rust | Rust games/s (2 threads) |
+|---|---:|---:|---:|---:|
+| `policy@V` against `greedy@V` | 64 | 654 | 93 (7.0x) | 1.37 |
+| `greedy` (linear) against `random` | 40 | 108 | 20 (5.4x) | 3.78 |
+| `policy@V` against `policy@V` | 40 | 91 | 17 (5.3x) | about 2.3 |
+| `gumbel:sims=8@V` against `policy@V` | 8 | 3,861 | 878 (4.4x) | 0.02 |
+
+The network is the smaller part now: playing policy against policy, the network is 22%
+of the time (`entitynet.rs` vectorises without reordering a sum), the move list 30%, and
+applying each move and settling it to build its row 40%. So this is less than the move
+list's 18x (A7): every legal move's next state is built and settled, which is what the
+list's own speed work avoids, and what A7's remaining design work would help.
+
+**A finding for the plan's gate:** a time cap does not carry over. `gumbel:ms=2200,sims=96`
+ran 8.0 simulations per searched decision in TypeScript and 48.5 in Rust on this PC, with
+other work running (4 games and 8). The frozen benchmark's "96 simulations" was never
+reached within 2.2 s in either. So in Rust the same spec is a much stronger bot than the
+one the ladder rated, and a B5 gate run against it would be harder than the plan assumes.
+To measure against the bot as it was, name a simulation count (about `sims=8`, or measure
+it on the machine that rated it, and drop `ms`). A person should choose which it is.
 
 ### A7. Speed (started 2026-10-30)
 

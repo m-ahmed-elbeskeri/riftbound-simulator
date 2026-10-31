@@ -13,15 +13,23 @@ is that from Python (plan B2). The TypeScript stays the oracle, as for
 | `rb-sim/src/deck.rs` | `sim/deck.ts` | `DeckSpec` (key order kept), `instantiate`, `validate_spec`, `sideboard_errors`, `sideboarded`, `random_deck`, `sync_extra_legends` |
 | `rb-sim/src/setup.rs` | `sim/setup.ts` | `duel_setup`, and `deal` for `startGame(duelSetup(...))` |
 | `rb-sim/src/moves.rs`, `labels.rs` | `sim/moves.ts` | `who_acts`, `legal_moves`: rune payment, group moves, dedupe, same order; labels on request |
-| `rb-sim/src/agents.rs` | `sim/agents/index.ts` | the `Agent` trait and `RandomAgent` |
-| `rb-sim/src/game.rs` | `sim/game.ts`, `decisionAt` in `sim/referee/trace.ts` | `Game`: one game between decisions, `apply(pick)` or `play(agents, rng)`; the 4,000-decision cap; a throw ends the game as `error` |
+| `rb-sim/src/deck.rs` | `sim/deck.ts` | also `mutate`, `crossover`, `deck_key`, `diff_decks` (the deck search, plan C1) |
+| `rb-sim/src/agents.rs` | `sim/agents/index.ts` | the `Agent` trait, `make_agent(spec)`, `RandomAgent`, `GreedyAgent`, `PolicyAgent`, `GumbelAgent`, `determinize` |
+| `rb-sim/src/game.rs` | `sim/game.ts`, `decisionAt` in `sim/referee/trace.ts` | `Game`: one game between decisions, `apply(pick)`, `step(agents, rng)` or `play(agents, rng)`; the 4,000-decision cap; a throw, from the engine or an agent's look-ahead, ends the game as `error` |
+| `rb-sim/src/features.rs`, `entities.rs` | `sim/features.ts`, `sim/entities.ts` | a position as numbers and as entities, read through the layered controller (R477.1.a) |
+| `rb-sim/src/settle.rs` | `sim/agents/settle.ts` | `settle` |
+| `rb-sim/src/value.rs`, `policy.rs` | `sim/value.ts`, `sim/policy.ts` | loading the model files, `value`, `hold_threat`, `move_rows`, `is_own_goal`, `priors` |
+| `rb-sim/src/nn.rs`, `entitynet.rs` | `sim/nn.ts`, `sim/entitynet.ts` | the small networks and the entity networks, forward only |
+| `rb-sim/src/jsmath.rs` | V8's `base/ieee754.cc` | `Math.exp`, `log`, `expm1`, `tanh` to the last bit |
 | `rb-sim/src/bin/rb-sim-bench.rs` | `sim/cli/bench-engine.ts` | the same measure, one core |
+| `rb-sim/src/bin/rb-sim-arena.rs` | `sim/cli/arena.ts`, `arenaPlan` in `sim/gate.ts` | two agent specs on N threads: win rates per matchup, confidence intervals, games/s |
 | `rb-py/src/lib.rs` | none | `VecEnv`, and `play_random`, `random_deck_json`, `validate_deck_json`, `proper_deck`, `mix` |
 
-**Not ported yet:** `mutate`, `crossover`, `deckKey`, `diffDecks`, `describe`
-(the deck search, plan C1), `runeMoves` (for people), and every agent but random
-(greedy needs the value model). `--engine rust` and `rb-node` (A8 item 1) do not
-exist. Observations as arrays wait for the network design (B3).
+**Not ported yet:** `describe` (a deck as text), `runeMoves` (for people), the
+`mcts`, `expert`, `tree` and `oracle` agents (`make_agent` refuses them by name),
+training of any kind (`fit`, `trainMlp`, `trainPolicy`). `--engine rust` and
+`rb-node` (A8 item 1) do not exist. Observations as arrays wait for the network
+design (B3).
 
 ## The pool's order
 
@@ -67,21 +75,121 @@ All in `cargo test -p rb-sim` (see below for what a debug build leaves out):
 | `tests/setup.rs` | `port/rng-vectors.json`'s `duelSetup`: both seats' shuffled decks, battlefields, start hash |
 | `tests/traces.rs` | `port/traces`, reproduced from seed and decks: start hash, every `lm`, the agent stream's pick for random seats (a greedy seat takes the recorded pick and draws nothing), kind, label, actions, the hash after each action, end hash |
 | `tests/fresh_games.rs` | `tests/fresh-games.jsonl` (`sim-diff.ts games`): random-agent games on random legal decks for every Legend, deck text, start and end hash, winner, points, and a hash of every decision |
+| `tests/deck.rs`, `deck_operators_agree` | `tests/deck-ops.jsonl` (`sim-diff.ts deckops`): `mutate` chains from a random deck of every Legend, `crossover`s of them, a Neeko list keeping its legends in step; each list's hash, the mutation's text, `deckKey`, `diffDecks`, `validateSpec` |
+| `tests/bots.rs` | see "The bots" below |
+
+`tests/traces.rs` also holds a greedy seat to the recorded pick, with `models/value.json`.
 
 `port/traces` lives only in the main checkout, and the tests look for it up the
 tree; they skip with a message if it is absent. When the oracle's behaviour
-changes, re-record `port/traces` and regenerate both fixtures:
+changes, re-record `port/traces` and regenerate the fixtures:
 
 ```
 npx tsx sim/cli/export-sim-data.ts
 npx tsx sim/cli/sim-diff.ts decks --seed 90000 --out riftbound-rs/crates/rb-sim/tests/deck-oracle.jsonl
 npx tsx sim/cli/sim-diff.ts games --games 464 --from 0 --seed 70000 --out riftbound-rs/crates/rb-sim/tests/fresh-games.jsonl
+npx tsx sim/cli/sim-diff.ts deckops --seed 130000 --out riftbound-rs/crates/rb-sim/tests/deck-ops.jsonl
 ```
 
-`games` takes `--from`, so several processes can split a run (concatenate their
-files in order), and `RB_SIM_FRESH=<file or folder>` points the test at another
-run. A game that disagrees can be recorded in full with
+and the bots' recordings, below. `games` takes `--from`, so several processes can
+split a run (concatenate their files in order), and `RB_SIM_FRESH=<file or folder>`
+points the test at another run. A game that disagrees can be recorded in full with
 `trace-record.ts --seed S --decks random:A,random:B --agents random,random`.
+
+## The bots
+
+`greedy` (any model), `policy@value=...;policy=...` (the "network only" spec the
+plan's gate names), `gumbel:...@...` and `random` play in Rust, consuming the game's
+RNG exactly as TypeScript does. Specs read as they do in `makeAgent`, `hold=0`,
+`rest=0` and `settle=1` included; model paths are relative to the working directory,
+so run from the repository root. Every model file the differential loads is read as
+TypeScript reads it: entity networks, small networks widened to today's features,
+linear models realigned by name, a missing policy falling back on the value model.
+
+**Floats agree bit for bit,** everywhere checked. What that took:
+
+- `Math.exp` and friends are V8's fdlibm (`jsmath.rs`): a platform's `exp` may differ
+  in the last place. `x ** 2` is `x * x`: fdlibm's `pow` special-cases 2, and
+  `sim-diff.ts math` checks that on this Node. Those bits are Node 22's; if a Node
+  upgrade changes V8's `ieee754.cc`, `math_agrees_with_v8` fails.
+- Model files parse exactly because `serde_json`'s `float_roundtrip` is on.
+- Entity rows are `f32`, as the TypeScript's `Float32Array`s are, widened when read.
+- Rust does not fuse multiply-adds or reorder sums. `entitynet.rs` does vectorise (AVX2
+  if the CPU has it, detected at run time), by running matrix products input by input
+  across all outputs: each output's sum still adds the same terms in the same order.
+
+**Differences on purpose:** `usesMight` is not cached per card, because a hand is rarely
+walked. An effect is read as JSON in `is_own_goal`, since the TypeScript reads it as an
+untyped node. `Math.log2` in the search's round count is an integer ceiling, exact for
+the counts it sees. A panic inside an agent ends the game as `error`, as `runGame`'s `try`
+does (`Game::step`); the panic's text is not the TypeScript's message.
+
+**A time cap means something else here.** `gumbel:ms=2200,sims=96` is
+the benchmark bot as frozen, and Rust gets more simulations in those 2.2 seconds than
+TypeScript did: see "Numbers" in `plan/STATUS.md`, A8. The cap is checked after at least
+one pass over the live moves, so strength depends on the machine. To measure against the
+bot as it was, name the number of simulations, not the milliseconds.
+
+**What looks odd in the TypeScript, copied as written:**
+
+- `sim/agents/index.ts` says of `ROLLOUT_MODEL` that playouts use "a cheap linear model" and
+  the value network "judges only the leaf". That holds only for a small network: the test is
+  `model.mlp !== undefined`, and an entity model has no `mlp`, so the benchmark bot calls its
+  entity network on every legal move at every playout step. It is why 2.2 s buys so few
+  simulations, and it may not be what was meant.
+- `entities.ts` has inputs `slot0` and `slot1` only, so a unit at a third battlefield (Baron
+  Pit) is marked "at a battlefield" with no slot; `moveTag` does tell the slots apart.
+- `targetSigns` in `policy.ts` declares `effect?` on its node type and never walks it, so an
+  effect wrapped that way is not seen by the own-goal check.
+- `gumbelAgent` takes the parent's value unsettled, where `treeAgent` settles it first.
+
+### How it is checked
+
+All in `tests/bots.rs`, `cargo test -p rb-sim --test bots` (a debug build checks
+`Math`, the model numbers, 10 decisions of one game and one whole game; `RB_SIM_ALL=1` or an
+optimized profile runs everything, about half an hour with other work running):
+
+| Test | Against | What |
+|---|---|---|
+| `math_agrees_with_v8` | `bots-math.jsonl` (`sim-diff.ts math`) | 4,000,000 seeded values and 105 special inputs (`exp`, `log`, `tanh`, `expm1`, `sqrt`) |
+| `models_load_exactly` | `bots-models.jsonl` (`sim-diff.ts models`) | every number in `models/benchmark-v9`, `models/value.json`, `models/exit2/best-*` |
+| `decisions_agree_with_typescript` | `bots-cases.jsonl` (`sim-diff.ts cases`) | at every decision: features and entities for both seats, values under the benchmark and linear models, `holdThreat`, kinds, tags, own-goal flags, rows, logits, priors with and without a policy, greedy's scores under both models, next state hash: all as exact bits |
+| `games_agree_with_typescript` | `bots-games.jsonl` (`sim-diff.ts botgames --set core`) | 14 pairs of agents through `runGame`, both seats, the proper decks and random legal decks: pick, list size, kind, `lastValue` at every decision; steps, reason, winner, points, turn, end hash |
+| `gumbel_games_agree_with_typescript` | `gumbel-games.jsonl` (`botgames --set gumbel`, `--set gumbel96`) | the same, also `lastSearch` (rows, improved policy, q), with a simulation cap and a fixed seed |
+
+To regenerate (each takes `--from` and `--games`, to split over processes and concatenate
+in order; run from the repository root, with tsx):
+
+```
+T=riftbound-rs/crates/rb-sim/tests
+npx tsx sim/cli/sim-diff.ts math --out $T/bots-math.jsonl
+npx tsx sim/cli/sim-diff.ts models --out $T/bots-models.jsonl
+npx tsx sim/cli/sim-diff.ts cases --games 120 --from 0 --seed 110000 --out $T/bots-cases.jsonl
+npx tsx sim/cli/sim-diff.ts botgames --set core --games 282 --from 0 --seed 120000 --out $T/bots-games.jsonl
+# gumbel-games.jsonl is these, concatenated. TypeScript took hours on this PC.
+npx tsx sim/cli/sim-diff.ts botgames --set gumbel --games 32 --from 0 --seed 120000 --out a.jsonl
+npx tsx sim/cli/sim-diff.ts botgames --set gumbel --games 8 --from 128 --max-steps 50 --seed 120000 --out b.jsonl
+npx tsx sim/cli/sim-diff.ts botgames --set gumbel96 --games 2 --from 0 --max-steps 30 --seed 120000 --out c.jsonl
+npx tsx sim/cli/sim-diff.ts botgames --set gumbel96 --games 2 --from 8 --seed 120000 --out d.jsonl
+```
+
+When a hash differs: `--dump <dir>` writes the text behind it, one file a game, and
+`RB_BOTS_DUMP=<dir>` with `RB_BOTS_ONLY=<g,...>` writes Rust's, to `diff`. `RB_BOTS_CASES`,
+`RB_BOTS_GAMES` and `RB_GUMBEL_GAMES` point the tests at other recordings.
+
+### The arena
+
+```
+rb-sim-arena --a <spec> --b <spec> [--decks yi,vex,kennen,irelia] [--deals 4] [--seed 31000]
+             [--threads 8] [--schedule matchups|arena] [--games 40] [--out games.jsonl]
+```
+
+Run from the repository root. `--schedule matchups` (the default) is `arenaPlan`, the
+gate's: A plays the first deck of every directed matchup, `--deals` deals each, both seats,
+one seed a deal. `--schedule arena` is `sim/cli/arena.ts`'s rotation, to compare with `npm
+run arena` game for game. `--out` writes one line a game, with a hash of its actions.
+`RB_SAMPLE=<out.txt>` profiles the first thread (build with `debug="line-tables-only"`,
+and set `_NT_SYMBOL_PATH` to the folder of the `.pdb` if names do not resolve).
 
 ## How to run it
 
