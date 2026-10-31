@@ -39,7 +39,7 @@ know is refused.
 the live network (kept), or an opponent (not kept). Each is one batched call. A move with
 one legal option needs nobody (`ppo.skip_forced`).
 
-**Rollouts.** `rollout.py` keeps rows in use, about 2.8 KB a decision on `pool`. A seat's
+**Rollouts.** `rollout.py` keeps rows in use, about 2.6 KB a decision on `pool`. A seat's
 last decision in a window is held over, because nobody has seen its successor yet: it
 bootstraps the one before it now, and is trained on next window. GAE runs over a seat's
 own decisions. Game end gives +1 or 0, and no reward otherwise. A game with no winner
@@ -83,9 +83,18 @@ optimizer, scaler, league, RNG streams, update count, rows held over, and each g
 progress as its seed and moves, which `env.restore` replays. On CPU in deterministic mode a
 resumed run is bit-for-bit the run that did not stop (`test_ppo`). On a GPU it is the same
 games and the same state, but floating point is not promised to repeat. Loading refuses a
-checkpoint from another observation, card table or effect vocabulary, and a different `seed`,
-`env` or `net`. Adding a card to a run in progress needs remapping by name, as
-`python/entity_net.py`'s `widen_embedding` does, which is not built.
+checkpoint from another observation, card table or effect vocabulary, and resuming refuses a
+different `seed`, `env` or `net`, or games in progress on other lists: `decks: pool` is whatever
+`decks/pool/manifest.json` says that day, through `rb_py`. After the lists change, start a new run
+with `init_from`, which keeps the network if the cards are the same. After a card changes, that is
+refused too, and it needs remapping by name, as `python/entity_net.py`'s `widen_embedding` does,
+which is not built.
+
+**The file.** `torch.load(path, weights_only=False)`: a dict with `format` (`rift-ppo/1`),
+`update`, `config`, `identity` (`schema`, `effect_vocab`, `card_ids`, `card_names`,
+`card_table_sha256`), `net` (a state dict on the CPU), and the rest for resuming. `rift.evaluate`
+and `init_from` read only `config`, `identity`, `net`, so a behaviour-cloning run that writes those
+can be played and trained on.
 
 ## Reading the log
 

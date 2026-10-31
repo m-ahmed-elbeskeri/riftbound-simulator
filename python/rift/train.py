@@ -9,6 +9,7 @@ Run from `python/`. Everything goes under `runs/ppo/<run>/`: `latest.pt`, kept c
 `README.md`.
 """
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -362,6 +363,16 @@ class Trainer:
         self.log.record("eval", self.update, record)
         return record
 
+    def deals_digest(self):
+        """What the games in progress are: every slot's seed and both lists."""
+        digest = hashlib.sha256()
+        for g in range(self.cfg.env.games):
+            info = self.env.info(g)
+            digest.update(str(info["seed"]).encode())
+            for deck in info["decks"]:
+                digest.update(deck.encode())
+        return digest.hexdigest()
+
     def save_checkpoint(self, name="latest.pt"):
         cuda = torch.cuda.get_rng_state_all() if self.device == "cuda" else None
         state = dict(
@@ -379,6 +390,7 @@ class Trainer:
             episode=self.episode.copy(),
             journal=[np.array(moves, dtype=np.int16) for moves in self.journal],
             held=self.rollout._select(np.arange(self.rollout.size)),
+            deals=self.deals_digest(),
             rng_numpy={name: rng.bit_generator.state for name, rng in self.rngs.items()},
             rng_torch=torch.get_rng_state(),
             rng_cuda=cuda,
@@ -402,6 +414,10 @@ class Trainer:
         self.episode = state["episode"].copy()
         self.journal = [moves.tolist() for moves in state["journal"]]
         self.env.restore([(g, int(self.episode[g]), moves) for g, moves in enumerate(self.journal)])
+        # A replay can succeed on the wrong game: the card table says nothing of the pool's
+        # lists, and `pool` is whatever the manifest says today.
+        if state.get("deals") is not None and state["deals"] != self.deals_digest():
+            raise SystemExit(f"{path} was made with other decks: the games in progress are not the same lists. The pool may have changed: start a new run, with init_from to keep the network")
         self.rollout.load_held(state["held"])
         for name, value in state["rng_numpy"].items():
             self.rngs[name].bit_generator.state = value

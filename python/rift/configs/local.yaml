@@ -10,6 +10,8 @@
 #                                   of 200 updates at 50 would have four snapshots.
 #   3 active snapshots              A forward pass costs about 60 ms whatever its size, so each
 #                                   extra network asked per step is expensive (League.rotate).
+#
+# Measured: about 27 s an update, 4.4 games/s, 1.6 GB of GPU (plan/STATUS.md, B5).
 device: cuda
 torch_threads: 2
 env:

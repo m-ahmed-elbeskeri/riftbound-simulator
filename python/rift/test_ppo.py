@@ -763,6 +763,15 @@ class Training(unittest.TestCase):
             with self.assertRaises(SystemExit) as caught:
                 trainer.resume(bad)
             self.assertIn("vocabulary", str(caught.exception))
+            # The cards are the same but the pool's lists changed: a replay alone may not notice.
+            state = checkpoint_module.load_file(path)
+            state["deals"] = "another pool"
+            checkpoint_module.atomic_save(state, bad)
+            third = trainer_at(folder)
+            with self.assertRaises(SystemExit) as caught:
+                third.resume(bad)
+            third.log.close()
+            self.assertIn("other decks", str(caught.exception))
             trainer.log.close()
             with self.assertRaises(SystemExit):
                 other = trainer_at(folder, tiny_config(env=dict(games=6, threads=2, decks=["yi", "vex"])))
