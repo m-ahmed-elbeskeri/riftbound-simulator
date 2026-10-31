@@ -23,7 +23,7 @@ use rb_core::Rng;
 use rb_data::{CardType, DecisionPrompt, GameEvent, GameState, Keyword, PlayerId, Str};
 use rb_engine::state::player_key;
 use rb_sim::deck_pool::{self, Split};
-use rb_sim::obs::{ObsCards, ObsMemory};
+use rb_sim::obs::{encode, ObsCards, ObsMemory, OwnedObs, TABLES};
 use rb_sim::search::{Eval, Request, Sampler, SearchInput, SearchJob, SearchResult, SearchSettings};
 use rb_sim::{decision_at, on_big_stack, Agent, DeckSpec, Game, MoveKind, Pool, RandomAgent};
 use serde_json::Value;
@@ -124,6 +124,45 @@ fn another_card(state: &GameState, id: &str) -> rb_data::CardInstance {
     card
 }
 
+/// Where a world's first reading differs from the real one's, for a failure message.
+fn root_difference(state: &GameState, me: PlayerId, memory: &ObsMemory) -> String {
+    let table = ObsCards::standard();
+    let decision = decision_at(state).unwrap();
+    let mut real = OwnedObs::default();
+    encode(table, state, me, &decision.moves, memory, None, &mut real.view());
+    let sk = rb_sim::search::skeleton(state, me, memory);
+    let cards = table.len();
+    let key = rb_sim::search::tree::obs_key(&real);
+    let hidden: Vec<f32> = (0..24 * cards).map(|i| 2.0 * unit(key, i as u64 + 100_000)).collect();
+    let deck: Vec<f32> = (0..5 * cards).map(|i| 2.0 * unit(key, i as u64 + 200_000)).collect();
+    let heads = rb_sim::search::Heads { hidden: &hidden, hidden_rows: 24, cards, deck: &deck };
+    for w in 0..16 {
+        let seed = i64::from(rb_core::mix(424242, &[rb_sim::search::WORLD_SALT, w]));
+        let world = rb_sim::search::sample_world(&sk, seed, Some(&heads));
+        let d = decision_at(&world.state).unwrap();
+        let mut read = OwnedObs::default();
+        encode(table, &world.state, me, &d.moves, &world.memory, None, &mut read.view());
+        for (t, info) in TABLES.iter().enumerate() {
+            if real.masks[t] != read.masks[t] || real.tables[t] != read.tables[t] {
+                let width = info.columns.len();
+                let at = real.tables[t].iter().zip(&read.tables[t]).position(|(x, y)| x != y).unwrap_or(0);
+                let opp = &world.state.players[player_key(&other(me))];
+                let names: Vec<Str> = opp.hand.iter().map(|id| world.state.cards[id.as_str()].name).collect();
+                let labels: Vec<String> = decision.moves.iter().map(|m| m.label(state)).collect();
+                let world_labels: Vec<String> = d.moves.iter().map(|m| m.label(&world.state)).collect();
+                return format!("world {w}: {} row {} column {}: {} against {}; {} moves against {}; their hand {names:?}\nreal moves {labels:?}\nworld moves {world_labels:?}\nfacedown {:?}", info.name, at / width, info.columns[at % width], real.tables[t][at], read.tables[t][at], decision.moves.len(), d.moves.len(), world.state.facedown);
+            }
+        }
+        if real.ability_effect != read.ability_effect || real.gained_effect != read.gained_effect {
+            return format!("world {w}: effects; chain {:?}", state.chain);
+        }
+        if rb_sim::search::tree::obs_key(&read) != key {
+            return format!("world {w}: the same arrays hash differently: {:?} {:?}", real.bytes() == read.bytes(), TABLES.iter().enumerate().map(|(t, i)| (i.name, real.tables[t] == read.tables[t], real.masks[t] == read.masks[t])).collect::<Vec<_>>());
+        }
+    }
+    "none of those worlds differs".to_owned()
+}
+
 #[derive(Default, Debug)]
 struct Coverage {
     states: usize,
@@ -149,7 +188,7 @@ fn check_state(state: &GameState, me: PlayerId, memory: &ObsMemory, sampler: Sam
     let opp = other(me);
     let (base, n_moves) = search(state, me, memory, sampler, debug);
     assert_eq!(base.stats.errors, 0, "{at}: {:?}", base.stats.first_error);
-    assert!(!base.stats.root_mismatch, "{at}: a world's root read differently from the real decision");
+    assert!(!base.stats.root_mismatch, "{at}: a world's root read differently from the real decision: {}", root_difference(state, me, memory));
     assert_eq!(base.stats.unmatched_moves, 0, "{at}: a world's root offers other moves");
     cover.states += 1;
     cover.cut_seen += base.stats.cuts;

@@ -712,6 +712,7 @@ fn play_random<'py>(py: Python<'py>, seed: i64, deck_a: &str, deck_b: &str) -> P
 fn rb_py(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<VecEnv>()?;
     m.add_class::<match_env::MatchEnv>()?;
+    m.add_class::<search::SearchJob>()?;
     m.add_function(wrap_pyfunction!(obs::obs_schema, m)?)?;
     m.add_function(wrap_pyfunction!(obs::card_table, m)?)?;
     m.add_function(wrap_pyfunction!(proper_deck, m)?)?;

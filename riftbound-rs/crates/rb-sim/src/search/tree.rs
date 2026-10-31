@@ -20,7 +20,7 @@ use super::regret::{regret_match, Solved};
 use super::SearchSettings;
 use crate::game::{decision_at, panic_text, MAX_STEPS};
 use crate::moves::Move;
-use crate::obs::{encode, ObsCards, ObsMemory, OwnedObs, ACTION_CAP, TABLES, T_ACTION};
+use crate::obs::{encode, ObsCards, ObsMemory, OwnedObs, TABLES, T_ACTION};
 
 /// What the network said of a position, as it said it.
 #[derive(Debug, Clone)]
@@ -141,7 +141,7 @@ pub(super) fn position_key(state: &GameState) -> u128 {
 }
 
 /// An observation, in use or not: two the same read the same to the network.
-pub(super) fn obs_key(obs: &OwnedObs) -> u128 {
+pub fn obs_key(obs: &OwnedObs) -> u128 {
     let mut h = Fx128::default();
     for (table, mask) in obs.tables.iter().zip(&obs.masks) {
         h.i16s(table);
@@ -224,7 +224,6 @@ fn advance(state: &GameState, memory: &ObsMemory, m: &Move, me: PlayerId, table:
                 s = next.state;
             }
             _ => {
-                decision.moves.truncate(ACTION_CAP);
                 return Advanced { state: s, memory, actor: decision.actor, moves: decision.moves, terminal: None };
             }
         }
@@ -245,8 +244,9 @@ pub(super) struct WorldTree {
 }
 
 impl WorldTree {
-    pub fn new(state: GameState, memory: ObsMemory, actor: PlayerId, mut moves: Vec<Move>, budget: usize, ctx_positions: bool) -> WorldTree {
-        moves.truncate(ACTION_CAP);
+    /// `moves` whole, past `ACTION_CAP` too: the observation counts them, and only those
+    /// with a row get an edge, as only those are offered to the network alone.
+    pub fn new(state: GameState, memory: ObsMemory, actor: PlayerId, moves: Vec<Move>, budget: usize, ctx_positions: bool) -> WorldTree {
         let mut positions: HashMap<u128, u32, FxBuild> = HashMap::default();
         if ctx_positions {
             positions.insert(position_key(&state), 0);

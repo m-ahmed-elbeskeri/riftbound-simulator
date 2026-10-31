@@ -47,7 +47,7 @@ pub use world::{sample_world, skeleton, Heads, HiddenSlot, Skeleton, World};
 use tree::{action_rows, obs_key, Cache, Ctx, WorldTree};
 
 /// A world's seed from the decision's.
-const WORLD_SALT: i64 = 0x70d1;
+pub const WORLD_SALT: i64 = 0x70d1;
 
 /// Where the cards of a world come from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
