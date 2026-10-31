@@ -397,7 +397,12 @@ fn hidden_rows(state: &GameState, me: PlayerId, memory: &ObsMemory, look: bool) 
     rows
 }
 
-fn may_look(state: &GameState, me: PlayerId) -> bool {
+/// The cards a prompt offers its player.
+pub(crate) fn prompt_cards(prompt: &DecisionPrompt) -> &[Str] {
+    prompt_summary(prompt).4
+}
+
+pub(crate) fn may_look(state: &GameState, me: PlayerId) -> bool {
     let key = player_key(&me);
     state.modifiers.iter().any(|m| m.target_id == key && matches!(m.modification, Modification::SeeFacedown { .. }))
 }

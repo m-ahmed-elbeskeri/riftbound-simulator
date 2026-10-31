@@ -477,14 +477,48 @@ class RiftNet(nn.Module):
         """`act` from `env.observe()`'s NumPy arrays, for these games (an index array):
         sorts and cuts on the CPU, so a pass moves only rows in use and never stops to ask
         the GPU how long a table is. Returns (policy (B, A), value (B)) on the device."""
+        batch = len(games)
+        columns = max(1, int(obs["action_mask"][games].sum(1).max()))
+        policy = None
+        value = None
+        for at, t in self._cut_chunks(obs, games, chunk, device):
+            with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
+                out = self(t, heads="policy_value", cut=True)
+            if policy is None:
+                policy = out["policy"].new_full((batch, columns), float("-inf"))
+                value = out["value"].new_zeros(batch)
+            where = torch.from_numpy(at).to(device)
+            policy[where, : out["policy"].shape[1]] = out["policy"]
+            value[where] = out["value"]
+        return policy, value
+
+    def search_heads(self, obs, games, chunk=256, device="cpu", amp=False):
+        """As `act_arrays`, adding what a search samples worlds from (plan B6), for the same
+        games. Returns NumPy arrays, float32: policy (B, A), value (B), hidden (B, H, cards)
+        with H the hidden rows in use in the batch, opp_deck (B, cards, 5)."""
+        batch = len(games)
+        columns = max(1, int(obs["action_mask"][games].sum(1).max()))
+        rows = int(obs["hidden_mask"][games].sum(1).max())
+        cards = self.cards.n_cards
+        policy = np.full((batch, columns), float("-inf"), dtype=np.float32)
+        value = np.zeros(batch, dtype=np.float32)
+        hidden = np.zeros((batch, rows, cards), dtype=np.float32)
+        deck = np.zeros((batch, cards, COPY_CLASSES), dtype=np.float32)
+        for at, t in self._cut_chunks(obs, games, chunk, device):
+            with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
+                out = self(t, heads="search", cut=True)
+            policy[at, : out["policy"].shape[1]] = out["policy"].float().cpu().numpy()
+            value[at] = out["value"].float().cpu().numpy()
+            hidden[at, : out["hidden"].shape[1]] = out["hidden"].float().cpu().numpy()
+            deck[at] = out["opp_deck"].float().cpu().numpy()
+        return policy, value, hidden, deck
+
+    def _cut_chunks(self, obs, games, chunk, device):
+        """Chunks of these games, sorted by size and cut on the CPU: (positions in `games`, tensors)."""
         counts = {t: obs[f"{t}_mask"][games].sum(1) for t in self.BOARD_TABLES}
         actions = obs["action_mask"][games].sum(1)
         order = np.argsort(sum(counts.values()) + 4 * actions, kind="stable")
-        batch = len(games)
-        columns = max(1, int(actions.max()))
-        policy = None
-        value = None
-        for start in range(0, batch, chunk):
+        for start in range(0, len(games), chunk):
             at = order[start:start + chunk]
             part = games[at]
             t = {"game": torch.from_numpy(obs["game"][part]).to(device)}
@@ -499,15 +533,7 @@ class RiftNet(nn.Module):
                     effects = torch.from_numpy(obs[effect][part, :rows])
                     t[effect] = effects.to(device) if rows else effects
             t["game_mask"] = torch.from_numpy(obs["game_mask"][part, : int(counts["game"][at].max())]).to(device)
-            with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
-                out = self(t, heads="policy_value", cut=True)
-            if policy is None:
-                policy = out["policy"].new_full((batch, columns), float("-inf"))
-                value = out["value"].new_zeros(batch)
-            where = torch.from_numpy(at).to(device)
-            policy[where, : out["policy"].shape[1]] = out["policy"]
-            value[where] = out["value"]
-        return policy, value
+            yield at, t
 
     def act(self, obs, chunk=256):
         """Policy and value for a large batch, in chunks of games of about the same
@@ -536,7 +562,8 @@ class RiftNet(nn.Module):
         `heads="all"`: `match_value` (B), `opp_next_verb` (B, verbs), `opp_next_card`
         (B, cards), `hidden` (B, H, cards) with H the hidden rows in use, `opp_deck`
         (B, cards, 5) over copies 0..3 and 4+, `opp_battlefield` (B, cards).
-        `heads="ppo"` leaves out the two that wait for the match layer (plan B8).
+        `heads="ppo"` leaves out the two that wait for the match layer (plan B8), and
+        `heads="search"` is the policy, value, hidden cards and decklist alone (plan B6).
         `cut`: the caller promises every table is exactly as long as this batch's longest,
         as `act_arrays` and a rollout's minibatches make them."""
         self._cut = cut
@@ -562,8 +589,9 @@ class RiftNet(nn.Module):
         if heads == "policy_value":
             return result
         keys = self._card_keys()
-        result["opp_next_verb"] = self.opp_verb(pooled)
-        result["opp_next_card"] = self.opp_card(pooled) @ keys.T
+        if heads != "search":
+            result["opp_next_verb"] = self.opp_verb(pooled)
+            result["opp_next_card"] = self.opp_card(pooled) @ keys.T
         start, rows = layout["hidden"]
         if rows:
             result["hidden"] = self.hidden_card(out[:, start:start + rows]) @ keys.T
@@ -571,7 +599,7 @@ class RiftNet(nn.Module):
             result["hidden"] = out.new_zeros(out.shape[0], 0, keys.shape[0])
         guess = self.deck_guess(pooled).view(-1, COPY_CLASSES, self.cfg.width)
         result["opp_deck"] = (guess @ keys.T).transpose(1, 2)
-        if heads == "ppo":
+        if heads in ("ppo", "search"):
             return result
         result["match_value"] = self.match_value(pooled).squeeze(-1)
         bf = self.battlefield_guess(pooled) @ keys.T

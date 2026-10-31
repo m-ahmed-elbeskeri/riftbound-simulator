@@ -2,6 +2,7 @@
 
     python -m rift.evaluate --a runs/ppo/x/latest.pt --b runs/ppo/x/u0.pt --deals 200
     python -m rift.evaluate --a runs/ppo/x/latest.pt --b benchmark --decks exam,proper
+    python -m rift.evaluate --a runs/ppo/x/latest.pt --agent net+search:sims=64,worlds=16 --b net --decks proper --group 16
 
 Run from `python/`. Each deal is played twice with the same seed and decks, the players
 swapping seats. A pair's score is the mean of its two games, and the confidence interval
@@ -21,6 +22,7 @@ from .config import from_dict
 from .env import load_rb_py, resolve_decks
 from .league import NetworkOpponent, context, make_fixed
 from .net import NetConfig, RiftNet
+from .search import SPEC_PREFIX, SearchOpponent, parse_spec
 
 #: A 95% interval, normal approximation.
 Z = 1.96
@@ -80,6 +82,28 @@ def play_pairs(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng
     return dict(scores=scores, reasons=reasons, steps=steps, turns=turns, errors=errors, agent_errors=agent_errors)
 
 
+def play_groups(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng, group=0, on_group=None, max_steps=4000):
+    """`play_pairs` a group of deals at a time, each group with a seed of its own, the first
+    with `seed`: for players that hold a search tree per game, where all the deals at once
+    would not fit in memory. Results come together as one. `on_group` is told each time."""
+    size = deals if group <= 0 else min(group, deals)
+    merged = None
+    for g, start in enumerate(range(0, deals, size)):
+        part = play_pairs(rb_py, a, b, decks, min(size, deals - start), seed + 7919 * g, threads, device, amp, chunk, rng, max_steps=max_steps)
+        if merged is None:
+            merged = part
+        else:
+            merged["scores"] = np.concatenate([merged["scores"], part["scores"]])
+            for key in ("steps", "turns", "errors"):
+                merged[key].extend(part[key])
+            merged["agent_errors"] += part["agent_errors"]
+            for reason, count in part["reasons"].items():
+                merged["reasons"][reason] = merged["reasons"].get(reason, 0) + count
+        if on_group is not None:
+            on_group(merged)
+    return merged
+
+
 def summarize(result):
     """Win rate with a paired confidence interval, and by seat."""
     scores = result["scores"]
@@ -131,10 +155,20 @@ def net_config(cfg):
     return net
 
 
+def player(spec, net, greedy, threads):
+    """`net` is the network alone, `net+search:...` the network with play-time search."""
+    if spec == "net":
+        return NetworkOpponent(net, "net", greedy)
+    if spec.startswith(SPEC_PREFIX):
+        return SearchOpponent(net, spec, parse_spec(spec), threads)
+    raise ValueError(f"no agent {spec}: net, or {SPEC_PREFIX}:sims=N,worlds=K")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--a", required=True, help="a checkpoint")
-    ap.add_argument("--b", default="random", help="a checkpoint, or a fixed opponent: random, uniform, greedy, benchmark, a make_agent spec")
+    ap.add_argument("--agent", default="net", help=f"how --a plays: net, or {SPEC_PREFIX}:sims=N,worlds=K (rift/README.md)")
+    ap.add_argument("--b", default="random", help=f"a checkpoint, net or {SPEC_PREFIX}:... around --a's network, or a fixed opponent: random, uniform, greedy, benchmark, a make_agent spec")
     ap.add_argument("--dll", default=None)
     ap.add_argument("--decks", default="exam,proper", help="comma-separated: exam, proper, pool, random")
     ap.add_argument("--deals", type=int, default=128, help="deals per deck set and mode; each is played twice")
@@ -144,7 +178,8 @@ def main():
     ap.add_argument("--chunk", type=int, default=256)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--no-amp", action="store_true")
-    ap.add_argument("--json", default=None, help="also write the results here")
+    ap.add_argument("--group", type=int, default=0, help="play this many deals at a time, each group on a seed of its own; 0 is all at once")
+    ap.add_argument("--json", default=None, help="also write the results here, and after each group")
     args = ap.parse_args()
 
     rb_py = load_rb_py(args.dll)
@@ -152,7 +187,8 @@ def main():
     net_a, state_a = network_from_checkpoint(args.a, rb_py, args.device)
     print(f"a: {args.a}, update {state_a.get('update')}")
     net_b = None
-    if args.b != "random" and os.path.exists(args.b):
+    b_is_a = args.b == "net" or args.b.startswith(SPEC_PREFIX)
+    if not b_is_a and args.b != "random" and os.path.exists(args.b):
         net_b, state_b = network_from_checkpoint(args.b, rb_py, args.device)
         print(f"b: {args.b}, update {state_b.get('update')}")
     results = []
@@ -160,13 +196,24 @@ def main():
         decks = resolve_decks(deck_set, rb_py)
         for mode in args.modes.split(","):
             greedy = mode == "greedy"
-            a = NetworkOpponent(net_a, "a", greedy)
-            b = NetworkOpponent(net_b, "b", greedy) if net_b is not None else make_fixed(args.b)
+            a = player(args.agent, net_a, greedy, args.threads)
+            b = player(args.b, net_a, greedy, args.threads) if b_is_a else NetworkOpponent(net_b, "b", greedy) if net_b is not None else make_fixed(args.b)
             rng = np.random.default_rng([args.seed, 1])
-            result = summarize(play_pairs(rb_py, a, b, decks, args.deals, args.seed, args.threads, args.device, amp, args.chunk, rng))
-            result.update(decks=deck_set, mode=mode)
+
+            def partial(merged):
+                # A long run on a machine under load: keep what has been played.
+                if args.json:
+                    row = summarize(merged)
+                    row.update(decks=deck_set, mode=mode, partial=True, search=[p.summary() for p in (a, b) if isinstance(p, SearchOpponent)])
+                    with open(args.json, "w", encoding="utf-8") as f:
+                        json.dump(results + [row], f, indent=1)
+
+            result = summarize(play_groups(rb_py, a, b, decks, args.deals, args.seed, args.threads, args.device, amp, args.chunk, rng, group=args.group, on_group=partial))
+            result.update(decks=deck_set, mode=mode, search=[p.summary() for p in (a, b) if isinstance(p, SearchOpponent)])
             results.append(result)
             print(f"{deck_set:7} {mode:8} a wins {result['win_rate']:.3f} ({result['ci_low']:.3f}, {result['ci_high']:.3f}) over {result['pairs']} pairs; as p1 {result['seats']['p1']['win_rate']:.3f}, as p2 {result['seats']['p2']['win_rate']:.3f}; both {result['pairs_won_both']}, split {result['pairs_split']}, neither {result['pairs_lost_both']}; {result['mean_decisions']:.0f} decisions, {result['mean_turns']:.1f} turns; {result['reasons']}")
+            for row in result["search"]:
+                print(f"        search: {row['decisions']} decisions at {row['decisions_per_s']:.2f}/s while searching; {row['sims_per_decision']:.0f} sims, {row['evals_per_decision']:.1f} evals, {row['cache_share']:.2f} of positions from the table; time {row['share_network']:.2f} network, {row['share_rust_wall']:.2f} Rust; of Rust's CPU {row['share_engine']:.2f} engine, {row['share_encode']:.2f} encoding, {row['share_tree']:.2f} tree; {row['cuts_per_decision']:.2f} cuts; {row['errors']} errors")
     if args.json:
         with open(args.json, "w", encoding="utf-8") as f:
             json.dump(results, f, indent=1)
