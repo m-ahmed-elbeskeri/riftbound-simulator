@@ -1,0 +1,51 @@
+{
+  "name": "Voli Dragons (riftdecks.com, dan in progress)",
+  "legend": "relentless-storm",
+  "champion": "volibear-furious",
+  "main": {
+    "volibear-furious": 1,
+    "bilgewater-tracker": 3,
+    "kinkou-initiate": 3,
+    "herald-of-scales": 2,
+    "blazing-scorcher": 3,
+    "dune-drake": 3,
+    "minotaur-reckoner": 1,
+    "rengar-trophy-hunter": 3,
+    "direwing": 2,
+    "seraphic-wyvern": 3,
+    "gentle-gemdragon": 3,
+    "kadregrin-the-infernal": 3,
+    "elder-dragon": 3,
+    "portable-portal": 1,
+    "challenge": 2,
+    "falling-star": 1,
+    "sky-splitter": 3
+  },
+  "battlefields": [
+    "dragon-roost",
+    "forgotten-monument",
+    "sigil-of-the-storm"
+  ],
+  "runes": {
+    "body": 6,
+    "fury": 6
+  },
+  "sideboard": {
+    "punch-first": 1,
+    "repulse": 2,
+    "sabotage": 2,
+    "challenge": 1,
+    "falling-star": 1,
+    "avalanche": 1,
+    "minotaur-reckoner": 1,
+    "thermo-beam": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-voli-dragons-340211",
+  "event": "Nexus Nights at Zulu's, Bo3",
+  "date": "2026-10-27",
+  "players": 37,
+  "placing": "3rd 3-0-0",
+  "player": "dan in progress",
+  "tier": 1,
+  "field": true
+}

@@ -1,0 +1,57 @@
+{
+  "name": "Nexus Night Constructed, LDXP Sacramento 4th (riftdecks.com, Taro)",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "bedeviling-stranger": 1,
+    "evelynn": 1,
+    "tideturner": 3,
+    "traveling-merchant": 3,
+    "reckless-innovator": 3,
+    "stellacorn-herder": 3,
+    "vex-apathetic": 1,
+    "irelia-fervent": 2,
+    "blade-of-the-exile": 3,
+    "defy": 3,
+    "en-garde": 1,
+    "gust": 1,
+    "ki-burst": 2,
+    "battle-preparations": 1,
+    "discipline": 3,
+    "flash": 1,
+    "not-so-fast": 1,
+    "ride-the-wind": 2,
+    "sirens-song": 1,
+    "switcheroo": 1,
+    "back-off": 1,
+    "star-crossed": 1
+  },
+  "battlefields": [
+    "star-spring",
+    "valley-of-idols",
+    "windswept-hillock"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 2,
+    "not-so-fast": 1,
+    "rebuke": 1,
+    "star-crossed": 1,
+    "akali-silent": 2,
+    "vex-apathetic": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-336845",
+  "event": "Nexus Night Constructed, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 64,
+  "placing": "4th",
+  "player": "Taro",
+  "tier": 1,
+  "field": true
+}

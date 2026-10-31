@@ -12,6 +12,8 @@ rb-engine = { path = "../rb-engine" }
 serde.workspace = true
 serde_json.workspace = true
 indexmap.workspace = true
+# Shards of logged games (`src/bc_log.rs`): zlib, which Python reads with its standard library.
+flate2 = "1"
 
 [dev-dependencies]
 rb-diff = { path = "../rb-diff" }

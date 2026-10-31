@@ -1,0 +1,53 @@
+{
+  "name": "Riftbound Showdown 25k, LDXP Sacramento 8th (runesandrift.com, Daniel Vu)",
+  "legend": "pridestalker",
+  "champion": "rengar-trophy-hunter",
+  "main": {
+    "rengar-trophy-hunter": 1,
+    "elnuk-herd": 2,
+    "ferrous-forerunner": 1,
+    "first-mate": 2,
+    "grim-apothecary": 2,
+    "inferna": 3,
+    "irresistible-faefolk": 3,
+    "kaisa": 3,
+    "kinkou-initiate": 3,
+    "nidalee": 2,
+    "noxus-hopeful": 3,
+    "pit-rookie": 3,
+    "punch-first": 3,
+    "pyke": 2,
+    "rampage": 2,
+    "sabotage": 2,
+    "thrill-of-the-hunt": 3
+  },
+  "battlefields": [
+    "emperors-dais",
+    "seat-of-power",
+    "star-spring"
+  ],
+  "runes": {
+    "body": 8,
+    "fury": 4
+  },
+  "sideboard": {
+    "bilgewater-tracker": 1,
+    "brittle-steel": 1,
+    "brynhir-thundersong": 1,
+    "decree-of-strength": 1,
+    "ferrous-forerunner": 1,
+    "graves-blasting-through": 1,
+    "lost-to-the-sands": 1,
+    "noxian-demolitionist": 1,
+    "rampage": 1,
+    "sabotage": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-sacramento-top-8-decklists/",
+  "event": "Riftbound Showdown 25k, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 755,
+  "placing": "8th",
+  "player": "Daniel Vu",
+  "tier": 1,
+  "field": true
+}

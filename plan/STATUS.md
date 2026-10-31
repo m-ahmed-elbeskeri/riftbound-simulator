@@ -381,11 +381,15 @@ the chain" limit misread R354 and is removed. No engine change.
 ### B1 to B3. Deck pool, observations, network (2026-10-31)
 
 **Built** (`port/OBS.md` is the format, for whoever writes the trainer):
-- **B1:** `decks/pool/manifest.json`: 57 real lists in `train` (`decks/meta`, the proper
-  decks, the Piltover Archive Yasuo lists), 51 with a sideboard, every one through
-  `validate_spec`; none illegal; exam is exactly `decks/exam`. `VecEnv(decks="pool")`.
-  9 Legends have no list. **The exam decks are random legal decks, not real lists**, and
-  no real list is held out of `train`.
+- **B1:** `decks/pool/manifest.json`: `train` is now 80 real lists from `decks/tournament`
+  (Radiance-format results, 2026-10-18 to 10-30), every one through `validate_spec`; none
+  illegal; all 58 Legends have a list (52 from a tournament, 6 from Piltover Archive).
+  `heldout` is 11 real lists the network never trains on, `decks="heldout"`. The older
+  lists (`decks/meta`, `decks/proper`, the Yasuo lists) moved to `archive`, which nothing samples. Exam is
+  exactly `decks/exam`: **still random legal decks, not real lists.** Riven is 16 of the 80
+  and 53 Legends have one list each: drawn uniformly, a game sees one of those Legends at
+  under 2% a seat. The trainer can weight by `legendLists`. `decks/tournament/README.md` has
+  the events and tiers.
 - **B2:** `rb-sim/src/obs`: one decision for the acting seat as 16 fixed tables of `int16`
   with masks, 15.7 KB per game allocated and about 2.1 KB in use. `env.observe()` fills
   NumPy arrays on the worker threads, interpreter released, no JSON.
@@ -528,6 +532,92 @@ vocabulary, card table, list of decks, `seed`, `env` or `net`.
   from the old network if the cards are the same. Remapping by name for changed cards is not built.
 - Promotion through `gate.ts`, and the exam decks being random lists rather than real ones held out,
   as in B1 above.
+
+### B4. Warm start (2026-10-31)
+
+**The check is not passed, narrowly.** The small network alone (2.0M parameters) against the old
+network alone (`benchmark`, `policy@...`), favourite move, 200 deals each played in both seats on one
+seed, interval over pairs, from `rift.evaluate`:
+
+| Decks | New network's score | 95% interval | Won both / split / lost both | As seat 1 / seat 2 |
+|---|---:|---:|---:|---:|
+| proper | 45.5% | 41.4 to 49.6 | 26 / 130 / 44 | 54.0% / 37.0% |
+| exam | 44.8% | 41.0 to 48.5 | 19 / 141 / 40 | 50.0% / 39.5% |
+
+About 30 to 35 Elo short, and 50% is outside both intervals. No game lacked a winner. **The pool and an
+errata audit are changing: this run proves the machinery, and the warm start has to be rerun.**
+
+```
+python -m rift.bc_warmstart --config python/rift/configs/bc-small.yaml    # from the repository root
+```
+
+Build, generate, train, check, from one file, each step resumable (`port/BC.md`). The checkpoint is
+`runs/bc/run-small/final.pt`, also in the main checkout's `runs/bc/`; PPO starts from it with
+`init_from`, which ran one update from it. `configs/bc-cloud.yaml` is the rented GPU's, **never run**.
+
+**To rerun on a new pool or after a card changes:** all of it, with new paths. The shards hold card rows
+and effect token ids, and the network's identity includes the table, so neither carries over; `rift.bc`
+and `generate` refuse them, and `init_from` refuses the checkpoint. A change of lists alone leaves files
+readable but on the wrong decks. Not to rerun: the code and its tests. `benchmark-v9` is also a teacher
+that never trained on the new lists, so copying it there may teach less than these numbers suggest.
+
+**The dataset**, on `decks="pool"`, both seats, from `rb-bc-log` on `bc-fast`, other agents running:
+
+| Source | Why | Games | Decisions | Speed |
+|---|---|---:|---:|---|
+| `policy@` | what the check compares with, and cheap | 12,000 | 1,797,023 | 6.4 games/s on 8 threads |
+| `policy@`, 5% random moves, labelled with the bot's choice | positions the network reaches after a mistake | 3,000 | 449,527 | about the same |
+| `gumbel:sims=8@` | the bot as rated | 217 (an hour) | 31,429 | 0.057 games/s on 6 threads, about 90x slower |
+| Expert | plan step 2 | 44 listed | 254 kept of 6,056 moves | |
+| `policy@`, kept out of training | the value head, below | 3,000 | about 450,000 | |
+
+**A thousand games: 17 MB on disk, 355 MB unpacked** (2.4 KB a decision unpacked, about 113 bytes
+packed), so streaming costs little. No game ended in an engine error after the fix below.
+
+**Expert games are mostly left out, because the rules moved.** They replay from seed and actions, and 43
+of 44 stop on a rejected action, as early as move 3, in `sim/expert.ts` as in Rust. Rust keeps 334 decisions
+before a rejection with 10 unmatched, the TypeScript's totals over all 44; game by game 43 were compared and
+agree, one line being missed by the comparison. `rb-bc-log expert` keeps less, stopping at the first bot move
+whose option count differs from the log's: **254**. That is about 0.01% of the data, with no weight on the
+value because the human won every one. A person's own option count includes tapping runes by hand, so it says
+nothing and is not compared. No guess is made past those points.
+
+**Training:** `small` preset, 120 minutes, 5.04M decisions, 15,180 steps, 0 out of memory, peak GPU 1.2 GB,
+about 1,500 decisions/s with the GPU to itself and down to about 300 while builds took the RAM (it pauses under
+300 MB free, on the clock). Validation is whole shards, by game: 4 policy shards, 2 noisy, 3 Gumbel.
+
+| On validation | Top-1, real choices | Top-1, all | Policy loss | Value Brier | Log loss | Winner accuracy |
+|---|---:|---:|---:|---:|---:|---:|
+| `policy@` games | **79.2%** | 87.6% | 0.570 | 0.161 | 0.485 | 76.1% |
+| Noisy games | 78.9% | 87.8% | 0.582 | 0.174 | 0.514 | 73.2% |
+| Gumbel games | 63.9% | 79.5% | 1.143 | 0.168 | 0.504 | 74.1% |
+| Constant predictor | | | | 0.250 | 0.693 | |
+
+**The Gumbel row flatters a little:** the split moved when `val_every` changed on resuming, so 2 of its 3
+validation shards fed the first 21 minutes. The Gumbel bot is a different target too, which is why it is lower.
+
+**Two value problems, found by validation.** (1) Groups of few games with all their decisions taught the head
+who won those games: 0.19 in training, 1.09 on validation. Groups are now many games, a sixth of the decisions.
+(2) Even so 15,000 games are 15,000 labels: log loss fell to 0.53 at 35 minutes and rose to 1.22 by the end, Brier
+0.235, while policy kept improving. So training now ends by fitting a new value head, body frozen, on the 3,000
+unseen games (`final-before-refit.json` is the 1.22). **`best.pt` keeps the overfitted head: use `final.pt`.**
+The first 21 of the 120 minutes used the bad groups; that run was resumed, not restarted. The head has not been
+tried as a PPO critic beyond one update.
+
+**A bug in the observation, fixed:** `encode` panicked at 26 hidden cards (`at == HIDDEN_CAP`), which a pool game
+reached, and would have failed `VecEnv.observe()` too. Not a rules change. `tests/obs.rs` holds it.
+
+**Checks:** `cargo test -p rb-sim`, debug, all pass. `rb-py/bc_log_test.py`: 12,000-plus decisions across
+random, the benchmark network, off-policy moves and Gumbel byte-identical to `VecEnv.observe()`, picks reproducing
+winner, reason, steps, turn and points. Selecting a share of a shard gives the same arrays.
+
+**What I would change, in order:** the default preset and more games (top-1 was still rising at the time limit,
+and data is cheap); more noisy games or a real DAgger round, since the network is judged off the bot's path;
+the Gumbel bot's improved policy as a soft target. One gap may not close: the old policy reads each move's settled
+next position, and the new network sees only the current one and the action.
+
+**Not verified:** the `build` step inside the one command (cargo was run directly); `sampled` mode; per-matchup
+rates, which `rift.evaluate` does not give; a PPO run from this checkpoint past one update.
 
 ### Before B1
 

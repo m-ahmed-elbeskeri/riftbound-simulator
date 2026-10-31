@@ -1,0 +1,48 @@
+{
+  "name": "Riftbound Showdown 25k, LDXP Sacramento 284th 4-3-0 (riftdecks.com, Herman Cosie)",
+  "legend": "keeper-of-the-hammer",
+  "champion": "poppy-paragon",
+  "main": {
+    "poppy-paragon": 1,
+    "mordekaiser-dominating": 1,
+    "elder-dragon": 3,
+    "forge-of-the-future": 3,
+    "platewyrm-egg": 3,
+    "dazzling-aurora": 3,
+    "flurry-of-blades": 3,
+    "blood-money": 3,
+    "confront": 3,
+    "mobilize": 3,
+    "salvage": 1,
+    "rampage": 2,
+    "catalyst-of-aeons": 3,
+    "avalanche": 3,
+    "wild-claw": 3,
+    "the-ruination": 2
+  },
+  "battlefields": [
+    "forgotten-monument",
+    "frozen-fortress",
+    "the-papertree"
+  ],
+  "runes": {
+    "body": 8,
+    "order": 4
+  },
+  "sideboard": {
+    "decree-of-strength": 1,
+    "repulse": 2,
+    "sabotage": 2,
+    "decree-of-unity": 2,
+    "salvage": 2,
+    "mordekaiser-dominating": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-poppy-keeper-of-the-hammer-337549",
+  "event": "Riftbound Showdown 25k, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 755,
+  "placing": "284th 4-3-0",
+  "player": "Herman Cosie",
+  "tier": 1,
+  "field": false
+}

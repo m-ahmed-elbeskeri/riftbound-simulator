@@ -1,0 +1,55 @@
+{
+  "name": "Nexus Night Constructed, LDXP Sacramento 13th (riftdecks.com, Jordan Neumayer)",
+  "legend": "piltover-enforcer",
+  "champion": "vi-peacekeeper",
+  "main": {
+    "vi-peacekeeper": 1,
+    "gem-jammer": 3,
+    "inferna": 3,
+    "trifarian-captain": 3,
+    "bilgewater-tracker": 3,
+    "grim-apothecary": 1,
+    "kennen-keeper-of-balance": 1,
+    "noxus-saboteur": 1,
+    "pyke": 1,
+    "rek-sai-breacher": 2,
+    "rengar-pouncing": 1,
+    "kaisa": 3,
+    "ferrous-forerunner": 2,
+    "seal-of-rage": 1,
+    "long-sword": 1,
+    "hextech-gauntlets": 3,
+    "vault-breaker": 2,
+    "deathgrip": 2,
+    "falling-star": 2,
+    "hidden-blade": 2,
+    "tactical-retreat": 1,
+    "perfect-execution": 1
+  },
+  "battlefields": [
+    "forge-of-the-fluft",
+    "star-spring",
+    "vilemaws-lair"
+  ],
+  "runes": {
+    "fury": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "decree-of-unity": 2,
+    "forge-of-the-future": 1,
+    "salvage": 2,
+    "vi-destructive": 1,
+    "grim-apothecary": 1,
+    "solari-sunhawk": 1,
+    "ashe-focused": 2
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-vi-piltover-enforcer-336849",
+  "event": "Nexus Night Constructed, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 64,
+  "placing": "13th",
+  "player": "Jordan Neumayer",
+  "tier": 1,
+  "field": false
+}

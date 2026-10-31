@@ -1,0 +1,44 @@
+{
+  "name": "Garen Control (piltoverarchive.com, schurkle84)",
+  "legend": "might-of-demacia",
+  "champion": "garen-commander",
+  "main": {
+    "garen-commander": 1,
+    "concert-poster": 3,
+    "sabotage": 3,
+    "confront": 3,
+    "noxian-emissary": 3,
+    "sneaky-zeebles": 3,
+    "cull-the-weak": 3,
+    "for-demacia": 3,
+    "vanguard-captain": 3,
+    "rousing-display": 2,
+    "decisive-strike": 2,
+    "imperial-decree": 2,
+    "corina-veraza": 3,
+    "dune-devourer": 1,
+    "raucous-anthem": 2,
+    "vanguard-armory": 3
+  },
+  "battlefields": [
+    "trifarian-war-camp",
+    "forbidding-waste",
+    "the-papertree"
+  ],
+  "runes": {
+    "order": 8,
+    "body": 4
+  },
+  "sideboard": {
+    "unyielding-spirit": 3,
+    "forge-of-the-future": 2,
+    "salvage": 3
+  },
+  "source": "https://piltoverarchive.com/decks/view/677e6348-7e20-4052-8c79-1bd3b1d79b2e",
+  "event": "Piltover Archive, most viewed list with Radiance cards",
+  "date": "2026-10-31",
+  "placing": "2.3k views",
+  "player": "schurkle84",
+  "tier": 2,
+  "field": false
+}

@@ -1,0 +1,49 @@
+{
+  "name": "Radiance Set Release Case Tournament, Runes & Rift 6th (runesandrift.com, Sna1L)",
+  "legend": "deceiver",
+  "champion": "leblanc-fragmented",
+  "main": {
+    "leblanc-fragmented": 1,
+    "soaring-scout": 3,
+    "harnessed-dragon": 3,
+    "baited-hook": 3,
+    "glasc-mixologist": 3,
+    "ruined-rex": 3,
+    "black-rose-dignitary": 3,
+    "sacrifice": 3,
+    "watchful-sentry": 2,
+    "honest-broker": 2,
+    "deathgrip": 2,
+    "rift-herald": 2,
+    "mirror-image": 2,
+    "chakram-dancer": 1,
+    "atakhan": 1,
+    "karthus-eternal": 3,
+    "vi-peacekeeper": 3
+  },
+  "battlefields": [
+    "windswept-hillock",
+    "dusk-rose-lab",
+    "star-spring"
+  ],
+  "runes": {
+    "order": 8,
+    "mind": 4
+  },
+  "sideboard": {
+    "decree-of-unity": 3,
+    "thousand-tailed-watcher": 2,
+    "salvage": 2,
+    "leblanc-everywhere": 1,
+    "atakhan": 1,
+    "mirror-image": 1
+  },
+  "source": "https://runesandrift.com/radiance-set-release-tournament-top-8-decklists/",
+  "event": "Radiance Set Release Case Tournament, Runes & Rift",
+  "date": "2026-10-25",
+  "players": 105,
+  "placing": "6th",
+  "player": "Sna1L",
+  "tier": 1,
+  "field": true
+}

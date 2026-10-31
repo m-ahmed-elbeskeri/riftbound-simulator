@@ -1,0 +1,48 @@
+{
+  "name": "奎 (riftdecks.com, 壹色)",
+  "legend": "pride-of-nazumah",
+  "champion": "k-sante-dauntless",
+  "main": {
+    "k-sante-dauntless": 1,
+    "lonely-poro": 3,
+    "mutated-mouser": 3,
+    "scuttle-crab": 2,
+    "stalwart-goatherd": 2,
+    "stellacorn-herder": 3,
+    "graves-blasting-through": 3,
+    "rengar-trophy-hunter": 2,
+    "nazuman-ntofo": 2,
+    "zhonyas-hourglass": 2,
+    "defy": 3,
+    "en-garde": 2,
+    "punch-first": 2,
+    "discipline": 3,
+    "ntofo-strikes": 3,
+    "resonating-strike": 2,
+    "back-off": 2
+  },
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "packed-amphitheater",
+    "sandswept-tomb"
+  ],
+  "runes": {
+    "body": 6,
+    "calm": 6
+  },
+  "sideboard": {
+    "sabotage": 2,
+    "unyielding-spirit": 2,
+    "stoic-ferryman": 2,
+    "k-sante-courageous": 1,
+    "ruin-runner": 3
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-kui-340177",
+  "event": "Mint Meow Card Ranked Tournament, BO1",
+  "date": "2026-10-28",
+  "players": 10,
+  "placing": "6th",
+  "player": "壹色",
+  "tier": 1,
+  "field": false
+}

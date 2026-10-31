@@ -23,6 +23,7 @@ use rb_sim::game::{panic_text, EndReason};
 use rb_sim::obs::{ObsCards, ObsMemory};
 use rb_sim::{make_agent, on_big_stack, random_deck, validate_spec, Agent, DeckSpec, Game, Pool, RandomAgent, BIG_STACK, MAX_STEPS};
 
+mod bc;
 mod match_env;
 mod search;
 
@@ -159,8 +160,8 @@ fn give_agent(spec: &str, agent: PooledAgent) {
 
 /// N games stepped together.
 ///
-/// `decks`: `"random"` for a random legal deck per seat, `"pool"` or `"exam"` for
-/// `decks/pool/manifest.json`'s lists, a list where each item is a proper deck alias
+/// `decks`: `"random"` for a random legal deck per seat, `"pool"`, `"exam"` or `"heldout"`
+/// for `decks/pool/manifest.json`'s lists, a list where each item is a proper deck alias
 /// (`yi`, `vex`, `kennen`, `irelia`) or a deck's JSON text, or `{"p1": [...], "p2":
 /// [...]}` for each seat to draw from its own list. `threads`: worker threads for
 /// `step` and `observe`.
@@ -211,6 +212,8 @@ pub(crate) fn deck_source(decks: Option<Bound<'_, PyAny>>) -> PyResult<DeckSourc
                     DeckSource::Fixed(deck_pool::specs(Split::Train).map_err(PyValueError::new_err)?)
                 } else if text == "exam" {
                     DeckSource::Fixed(deck_pool::specs(Split::Exam).map_err(PyValueError::new_err)?)
+                } else if text == "heldout" {
+                    DeckSource::Fixed(deck_pool::specs(Split::Heldout).map_err(PyValueError::new_err)?)
                 } else {
                     DeckSource::Fixed(vec![resolve_deck(&text)?])
                 }
@@ -713,6 +716,8 @@ fn rb_py(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<VecEnv>()?;
     m.add_class::<match_env::MatchEnv>()?;
     m.add_class::<search::SearchJob>()?;
+    m.add_function(wrap_pyfunction!(bc::log_games, m)?)?;
+    m.add_function(wrap_pyfunction!(bc::obs_fingerprint, m)?)?;
     m.add_function(wrap_pyfunction!(obs::obs_schema, m)?)?;
     m.add_function(wrap_pyfunction!(obs::card_table, m)?)?;
     m.add_function(wrap_pyfunction!(proper_deck, m)?)?;

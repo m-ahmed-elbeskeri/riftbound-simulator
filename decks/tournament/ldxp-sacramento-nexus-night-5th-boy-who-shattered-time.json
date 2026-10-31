@@ -1,0 +1,54 @@
+{
+  "name": "Nexus Night Constructed, LDXP Sacramento 5th (riftdecks.com, Big Nonsense)",
+  "legend": "boy-who-shattered-time",
+  "champion": "ekko-ingenious",
+  "main": {
+    "ekko-ingenious": 2,
+    "blastcone-fae": 3,
+    "bilgewater-tracker": 3,
+    "card-sharp": 1,
+    "lecturing-yordle": 2,
+    "riptide-mage": 1,
+    "brynhir-thundersong": 2,
+    "thousand-tailed-watcher": 3,
+    "the-empyrean": 2,
+    "orb-of-regret": 2,
+    "bellows-breath": 2,
+    "retreat": 1,
+    "stupefy": 3,
+    "chronobreak": 1,
+    "falling-star": 2,
+    "temporal-breach": 3,
+    "eclipse": 1,
+    "shock-blast": 2,
+    "rocket-barrage": 2,
+    "singularity": 1,
+    "time-warp": 1
+  },
+  "battlefields": [
+    "rippers-bay",
+    "rockfall-path",
+    "void-gate"
+  ],
+  "runes": {
+    "fury": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "brittle-steel": 2,
+    "pickpocket": 1,
+    "annie-fiery": 1,
+    "ekko-revolutionary": 2,
+    "singularity": 1,
+    "unchecked-power": 2,
+    "time-warp": 1
+  },
+  "source": "https://riftdecks.com/riftbound-metagame/deck-ekko-boy-who-shattered-time-336846",
+  "event": "Nexus Night Constructed, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 64,
+  "placing": "5th",
+  "player": "Big Nonsense",
+  "tier": 1,
+  "field": true
+}

@@ -1,0 +1,54 @@
+{
+  "name": "Runes & Rift Open 25 3rd (runesandrift.com, AA Romomo)",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "defy": 3,
+    "discipline": 3,
+    "zhonyas-hourglass": 3,
+    "stellacorn-herder": 3,
+    "astral-heron": 3,
+    "reckless-innovator": 3,
+    "bedeviling-stranger": 3,
+    "blade-of-the-exile": 3,
+    "meditation": 2,
+    "tideturner": 2,
+    "scuttle-crab": 2,
+    "battle-preparations": 2,
+    "gust": 1,
+    "rebuke": 1,
+    "star-crossed": 1,
+    "abandon": 1,
+    "baron-nashor": 1,
+    "ki-burst": 1,
+    "sirens-song": 1
+  },
+  "battlefields": [
+    "star-spring",
+    "valley-of-idols",
+    "hunters-circle"
+  ],
+  "runes": {
+    "chaos": 7,
+    "calm": 5
+  },
+  "sideboard": {
+    "hunker-down": 2,
+    "an-offer-you-cant-refuse": 2,
+    "gust": 1,
+    "rebuke": 1,
+    "not-so-fast": 1,
+    "star-crossed": 1,
+    "decree-of-focus": 1,
+    "hush": 1
+  },
+  "source": "https://runesandrift.com/riftbound-top-8-decklists-rro-25/",
+  "event": "Runes & Rift Open 25",
+  "date": "2026-10-18",
+  "players": 22,
+  "placing": "3rd",
+  "player": "AA Romomo",
+  "tier": 1,
+  "field": true
+}

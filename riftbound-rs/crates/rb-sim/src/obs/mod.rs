@@ -631,7 +631,7 @@ pub fn encode(table: &'static ObsCards, state: &GameState, me: PlayerId, moves: 
     // ---- hidden cards: a marker and public facts only ----
     let mut hidden_cut = 0i16;
     for (at, hidden_row) in hidden_rows(state, me, memory, look).into_iter().enumerate() {
-        if at == HIDDEN_CAP {
+        if at >= HIDDEN_CAP {
             hidden_cut += 1;
             continue;
         }

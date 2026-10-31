@@ -1,0 +1,52 @@
+{
+  "name": "Riftbound Showdown 25k, LDXP Sacramento 3rd (runesandrift.com, Alex Gorica)",
+  "legend": "rogue-assassin",
+  "champion": "akali-deadly-weapon",
+  "main": {
+    "akali-deadly-weapon": 1,
+    "astral-heron": 3,
+    "back-off": 2,
+    "blitzcrank-impassive": 2,
+    "block": 1,
+    "defy": 3,
+    "discipline": 3,
+    "falling-star": 3,
+    "kaisa": 3,
+    "long-sword": 3,
+    "mischievous-marai": 1,
+    "mournful-witness": 3,
+    "not-so-fast": 1,
+    "noxus-hopeful": 1,
+    "shuriken-flip": 3,
+    "stellacorn-herder": 3,
+    "tomb-raider-barbara": 1,
+    "zhonyas-hourglass": 3
+  },
+  "battlefields": [
+    "forgotten-monument",
+    "sigil-of-the-storm",
+    "void-gate"
+  ],
+  "runes": {
+    "calm": 5,
+    "fury": 7
+  },
+  "sideboard": {
+    "akali-silent": 1,
+    "decree-of-focus": 1,
+    "decree-of-rage": 2,
+    "ferrous-forerunner": 1,
+    "irelia-fervent": 2,
+    "not-so-fast": 1,
+    "thermo-beam": 1,
+    "tomb-raider-barbara": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-sacramento-top-8-decklists/",
+  "event": "Riftbound Showdown 25k, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 755,
+  "placing": "3rd",
+  "player": "Alex Gorica",
+  "tier": 1,
+  "field": true
+}

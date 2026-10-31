@@ -350,6 +350,28 @@ fn facedown_and_gained_abilities_and_the_chain() {
 /// Real games with random decks through the encoder, checking every array makes
 /// sense, and reporting how full the tables get. An optimized run prints what
 /// `port/OBS.md` quotes.
+/// A pool game reached 26 unseen cards in a hand (`port/BC.md`, seed 77, slot 197). Past the
+/// table's rows they are counted, not written.
+#[test]
+fn more_hidden_cards_than_rows_are_cut() {
+    on_big_stack(|| {
+        let mut s = open_board();
+        let p = s.players.get_mut("p2").unwrap();
+        let mut hand = p.hand.to_vec();
+        let mut deck = p.main_deck.to_vec();
+        hand.extend(deck.drain(..obs::HIDDEN_CAP + 3 - hand.len()));
+        p.hand = hand.into();
+        p.main_deck = deck.into();
+        let table = ObsCards::standard();
+        let memory = ObsMemory::new(table, &s);
+        let moves = legal_moves(&s, PlayerId::P1);
+        let mut out = OwnedObs::default();
+        encode(table, &s, PlayerId::P1, &moves, &memory, None, &mut out.view());
+        assert_eq!(out.present(T_HIDDEN), obs::HIDDEN_CAP);
+        assert_eq!(out.cell(T_GAME, 0, obs::game::hidden_cut), 3);
+    });
+}
+
 #[test]
 fn whole_games_fill_the_tables_sensibly() {
     on_big_stack(|| {
