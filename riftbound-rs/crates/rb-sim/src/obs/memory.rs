@@ -135,7 +135,7 @@ pub fn record_of(cards: &ObsCards, prev: &GameState, state: &GameState, event: &
             private_id = Some(seat_code(Some(*player_id)));
             set(Ev::CardRecycled, Some(*player_id), Some(card_id), None, 0, 0)
         }
-        G::EnergyAdded { .. } | G::PowerAdded { .. } | G::PhaseBegan { .. } | G::ObjectReadied { .. } | G::ObjectExhausted { .. } | G::PoolEmptied { .. } | G::DecisionRequired { .. } | G::ModifiersExpired { .. } => return None,
+        G::SpellCompleted { .. } | G::EnergyAdded { .. } | G::PowerAdded { .. } | G::PhaseBegan { .. } | G::ObjectReadied { .. } | G::ObjectExhausted { .. } | G::PoolEmptied { .. } | G::DecisionRequired { .. } | G::ModifiersExpired { .. } => return None,
         G::CostPaid { player_id, card_id, cost, .. } => set(Ev::CostPaid, Some(*player_id), Some(card_id), None, cost.energy, 0),
         G::TurnBegan { player_id, turn } => set(Ev::TurnBegan, Some(*player_id), None, None, *turn, 0),
         G::Exhausted { player_id, card_ids } => set(Ev::Exhausted, Some(*player_id), card_ids.first(), card_ids.get(1), card_ids.len() as i64, 0),

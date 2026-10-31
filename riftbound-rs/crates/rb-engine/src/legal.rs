@@ -124,6 +124,14 @@ pub(crate) fn target_tuples(state: &GameState, player_id: &PlayerId, card_id: &s
         return vec![Vec::new()];
     }
 
+    // Icathian Rain — the same choice six times over is n^6 answers.
+    if filters.len() > 2 && filters[1..].iter().all(|filter| filter.again.is_some()) {
+        let legal = legal_targets(state, player_id, &filters[0], Some(card_id), None, None, None, None);
+        let hidden_at = zone.and_then(hidden_battlefield_of);
+        let units = narrow_to_hidden_battlefield(state, &legal, hidden_at.as_deref());
+        return spread_tuples(state, player_id, &units, filters.len());
+    }
+
     let mut tuples: Vec<Vec<Str>> = vec![Vec::new()];
     for filter in &filters {
         // R811.1.d.2 — played from facedown, each filter chooses at the
@@ -146,6 +154,88 @@ pub(crate) fn target_tuples(state: &GameState, player_id: &PlayerId, card_id: &s
         }
     }
     tuples
+}
+
+/// How many ways of spreading a repeated choice over enemy units are offered.
+const SPREAD_TUPLE_MAX: usize = 64;
+
+/// Icathian Rain's offered answers. The order of the choices changes nothing, so
+/// only how many fall on each unit is enumerated: first every even split over
+/// each set of enemy units, fewest units first, then the uneven splits while
+/// under the bound, then every friendly unit taking all of them. Like a repeated
+/// spell's bound (`REPEAT_TUPLE_MAX`), this keeps the card discoverable without
+/// listing every answer; `applyAction` accepts any legal combination.
+///
+/// TypeScript: `engine/src/legal.ts` (`spreadTuples`).
+fn spread_tuples(state: &GameState, player_id: &PlayerId, units: &[Str], choices: usize) -> Vec<Vec<Str>> {
+    let foes: Vec<&Str> = units.iter().filter(|id| controller_of(state, id) != *player_id).collect();
+    let friends: Vec<&Str> = units.iter().filter(|id| controller_of(state, id) == *player_id).collect();
+    fn sets<'a>(foes: &[&'a Str], size: usize, start: usize, picked: &mut Vec<&'a Str>, out: &mut Vec<Vec<&'a Str>>) {
+        if picked.len() == size {
+            out.push(picked.clone());
+            return;
+        }
+        for index in start..foes.len() {
+            picked.push(foes[index]);
+            sets(foes, size, index + 1, picked, out);
+            picked.pop();
+        }
+    }
+    fn shares(parts: usize, total: usize) -> Vec<Vec<usize>> {
+        if parts == 1 {
+            return vec![vec![total]];
+        }
+        let mut out = Vec::new();
+        for first in 1..=(total - parts + 1) {
+            for rest in shares(parts - 1, total - first) {
+                let mut share = vec![first];
+                share.extend(rest);
+                out.push(share);
+            }
+        }
+        out
+    }
+    let widest = choices.min(foes.len());
+    let mut offered: Vec<Vec<Str>> = Vec::new();
+    let offer = |tuple: Vec<Str>, offered: &mut Vec<Vec<Str>>| {
+        if offered.len() < SPREAD_TUPLE_MAX && !offered.contains(&tuple) {
+            offered.push(tuple);
+        }
+    };
+    // Even splits: the earlier units take any remainder.
+    for size in 1..=widest {
+        let mut all = Vec::new();
+        sets(&foes, size, 0, &mut Vec::new(), &mut all);
+        for set in all {
+            let mut tuple: Vec<Str> = Vec::new();
+            for (index, id) in set.iter().enumerate() {
+                let count = choices / size + if index < choices % size { 1 } else { 0 };
+                tuple.extend(std::iter::repeat_n((*id).clone(), count));
+            }
+            offer(tuple, &mut offered);
+        }
+    }
+    // Uneven splits, with `choices` shared out over the set in every way.
+    for size in 2..=widest {
+        if offered.len() >= SPREAD_TUPLE_MAX {
+            break;
+        }
+        let mut all = Vec::new();
+        sets(&foes, size, 0, &mut Vec::new(), &mut all);
+        for set in all {
+            for share in shares(size, choices) {
+                let mut tuple: Vec<Str> = Vec::new();
+                for (index, id) in set.iter().enumerate() {
+                    tuple.extend(std::iter::repeat_n((*id).clone(), share[index]));
+                }
+                offer(tuple, &mut offered);
+            }
+        }
+    }
+    for id in friends {
+        offered.push(std::iter::repeat_n(id.clone(), choices).collect());
+    }
+    offered
 }
 
 /// How many target tuples a repeated spell will have its executions enumerated

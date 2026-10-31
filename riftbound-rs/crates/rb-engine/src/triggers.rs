@@ -373,7 +373,7 @@ pub(crate) fn matches(state: &GameState, condition: &TriggerCondition, event: &G
         }
         TriggerCondition::AbilityActivated { subject, source_type } => {
             matches!(event, GameEvent::AbilityActivated { player_id, card_id }
-                if (source_type.is_none() || state.cards.get(card_id).map(|card| card.r#type) == *source_type)
+                if source_type.is_none_or(|kind| crate::state::card_is_type(state.cards.get(card_id), kind))
                     && subject_matches(subject, card_id, player_id, source_id, controller))
         }
         TriggerCondition::AbilityPaid { subject, min_energy } => {
@@ -397,17 +397,18 @@ pub(crate) fn matches(state: &GameState, condition: &TriggerCondition, event: &G
             let (player_id, card_id) = match event {
                 // R185: "Tokens are not cards", so a played token is no card played.
                 GameEvent::UnitPlayed { token: Some(_), .. } => return false,
-                GameEvent::UnitPlayed { player_id, card_id, .. } | GameEvent::SpellPlayed { player_id, card_id, .. } => (player_id, card_id),
+                GameEvent::UnitPlayed { player_id, card_id, .. } | GameEvent::SpellCompleted { player_id, card_id, .. } => (player_id, card_id),
                 _ => return false,
             };
-            (from_facedown.is_none() || played_from_facedown(state, card_id))
+            let noted_facedown = matches!(event, GameEvent::UnitPlayed { from: Some(PlaySource::Facedown), .. } | GameEvent::SpellCompleted { from: Some(PlaySource::Facedown), .. });
+            (from_facedown.is_none() || noted_facedown || played_from_facedown(state, card_id))
                 && (not_from_hand.is_none() || played_from_zone(state, &played_event_of(event)) != Some(PlaySource::Hand))
                 && (min_power.is_none() || printed_power_pips(state, card_id) >= min_power.unwrap_or(0))
                 && (min_energy.is_none() || printed_energy(state, card_id) >= min_energy.unwrap_or(0))
                 && subject_matches(subject, card_id, player_id, source_id, controller)
         }
         TriggerCondition::SpellPlayed { subject, min_energy, min_energy_spent } => {
-            matches!(event, GameEvent::SpellPlayed { player_id, card_id, spent_energy, .. }
+            matches!(event, GameEvent::SpellCompleted { player_id, card_id, spent_energy, .. }
                 if (min_energy.is_none() || printed_energy(state, card_id) >= min_energy.unwrap_or(0))
                     && (min_energy_spent.is_none() || spent_energy.unwrap_or(0) >= min_energy_spent.unwrap_or(0))
                     && subject_matches(subject, card_id, player_id, source_id, controller))
@@ -434,7 +435,7 @@ pub(crate) fn matches(state: &GameState, condition: &TriggerCondition, event: &G
                 && (other.is_none() || card_id != source_id)
                 && (in_combat.is_none() || died_in_combat.is_some())
                 && (card_type.is_none()
-                    || card.map(|card| card.r#type) == *card_type
+                    || card_type.is_some_and(|kind| crate::state::card_is_type(card, kind))
                     // Lady of Clockwork — a unit gear died as a unit too.
                     || (*card_type == Some(CardType::Unit) && unit_gear.is_some()))
                 && (buffed.is_none() || died_buffed.is_some())
@@ -455,6 +456,12 @@ pub(crate) fn matches(state: &GameState, condition: &TriggerCondition, event: &G
             if let GameEvent::ConquerEffectsActivated { card_ids, .. } = event {
                 // Nothing "an opponent" did: these are the unit's own conquer effects.
                 if by.is_some() {
+                    return false;
+                }
+                // Unleashed FAQ (2026-04-29), Yone, Blademaster — the rest of the
+                // condition is still checked, and a battlefield you hold was not
+                // uncontrolled.
+                if uncontrolled.is_some() {
                     return false;
                 }
                 // Skyfall of Areion — its unit's hold effects are conquer effects too.
@@ -606,7 +613,7 @@ pub(crate) fn played_from_facedown(state: &GameState, card_id: &str) -> bool {
 /// TypeScript: `engine/src/triggers.ts:1149` (`playedFromZone`).
 pub(crate) fn played_from_zone(state: &GameState, event: &PlayedFromZoneEvent) -> Option<PlaySource> {
     let (card_id, from) = match event {
-        PlayedFromZoneEvent::UnitPlayed { card_id, from, .. } | PlayedFromZoneEvent::SpellPlayed { card_id, from, .. } => (card_id, from),
+        PlayedFromZoneEvent::UnitPlayed { card_id, from, .. } | PlayedFromZoneEvent::SpellCompleted { card_id, from, .. } => (card_id, from),
     };
     if from.is_some() {
         return *from;
@@ -637,8 +644,8 @@ fn played_event_of(event: &GameEvent) -> PlayedFromZoneEvent {
             token: *token,
             no_play_effects: *no_play_effects,
         },
-        GameEvent::SpellPlayed { player_id, card_id, from, spent_energy } => {
-            PlayedFromZoneEvent::SpellPlayed { player_id: *player_id, card_id: card_id.clone(), from: *from, spent_energy: *spent_energy }
+        GameEvent::SpellCompleted { player_id, card_id, from, spent_energy } => {
+            PlayedFromZoneEvent::SpellCompleted { player_id: *player_id, card_id: card_id.clone(), from: *from, spent_energy: *spent_energy }
         }
         _ => unreachable!("played_event_of: not a play event"),
     }
@@ -976,8 +983,46 @@ pub(crate) fn triggered_of(ability: &Ability) -> Option<TriggeredAbility> {
 /// choice; board order is used, which is one of the legal orderings.
 ///
 /// TypeScript: `engine/src/triggers.ts:1343` (`harvestTriggers`).
+/// Where `inciting` falls among `events`. An `exhausted` event read one object
+/// at a time is a copy (`harvest_triggers`), so it is found by what it names.
+fn event_order(events: &[GameEvent], inciting: &GameEvent) -> i64 {
+    // `inciting` is an element of `events` unless it is such a copy: by address,
+    // as `indexOf` is by identity.
+    if let Some(index) = events.iter().position(|event| std::ptr::eq(event, inciting)) {
+        return index as i64;
+    }
+    if let GameEvent::Exhausted { card_ids, .. } = inciting {
+        return events
+            .iter()
+            .position(|event| matches!(event, GameEvent::Exhausted { card_ids: all, .. } if all.contains(&card_ids[0])))
+            .map_or(-1, |index| index as i64);
+    }
+    -1
+}
+
+/// Vendetta FAQ (2026-08-14), R370.1.b.1 — Svellsongur's and Shady Spectacles'
+/// copy comes after the attach event it replaces it with, so text copied by this
+/// attach is too late to see it: Aphelios does not trigger twice for his own
+/// Svellsongur, and a unit that has just become his copy does not trigger at all.
+/// Earlier Svellsongurs' copies are there already, so only the last copy of the
+/// ability is passed over.
+fn copied_by_this_attach(state: &GameState, event: &GameEvent, trigger: &TriggerCondition, printed: &Ability, abilities: &[Ability], index: usize) -> bool {
+    let GameEvent::Attached { card_id, to, .. } = event else { return false };
+    if !matches!(trigger, TriggerCondition::AttachedTo { .. }) {
+        return false;
+    }
+    let Some(gear) = state.cards.get(card_id.as_str()).and_then(|card| card.attachment.as_ref()) else { return false };
+    if gear.copies_linked_unit.is_some() && state.permanents.get(card_id.as_str()).and_then(|p| p.linked_copy.as_ref()).is_some_and(|linked| linked.host == *to) {
+        return true;
+    }
+    if gear.copies_host_text.is_none() {
+        return false;
+    }
+    abilities.iter().rposition(|each| each == printed) == Some(index)
+}
+
 pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarvest {
-    let mut found: Vec<(PlayerId, ChainItem)> = Vec::new();
+    let mut found: Vec<(PlayerId, ChainItem, i64)> = Vec::new();
     // Copied only when a count changes, as in TypeScript: the layers' memo is keyed
     // on it.
     let mut counts: Shared<IndexMap<Str, i64>> = state.triggered_this_turn.clone();
@@ -1095,10 +1140,11 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
                     // played, for "if you showed off" and what that text reads.
                     shown_off: state.permanents.get(source_id).and_then(|permanent| permanent.shown_off.clone()),
                 },
+                event_order(events, inciting),
             ));
 
             // Each echo is the item just found, again (`{ ...last.item }`).
-            fn echo(found: &mut Vec<(PlayerId, ChainItem)>, echoes: i64) {
+            fn echo(found: &mut Vec<(PlayerId, ChainItem, i64)>, echoes: i64) {
                 let last = found.last().expect("the item just found").clone();
                 for _ in 0..echoes {
                     found.push(last.clone());
@@ -1176,6 +1222,7 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
                 .filter(|event| {
                     (killed.is_none() || matches!(event, GameEvent::UnitKilled { card_id, .. } if card_id == source_id))
                         && matches(state, trigger, event, source_id, &controller, Some(events))
+                        && !copied_by_this_attach(state, event, trigger, printed, abilities, index)
                 })
                 .collect();
             // Imperial Decree — "When any unit takes damage": one trigger for each
@@ -1204,9 +1251,14 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
         }
     }
 
+    // Radiance FAQ (2026-10-26), item 9 (R203) — triggers go on the chain in the
+    // order of the events that fired them: a Standard Move's exhaust triggers,
+    // from its cost, before its move triggers. Stable, so triggers of one event
+    // stay in source order.
+    found.sort_by_key(|(_, _, at)| *at);
     let turn_player = state.turn.player;
-    let mut items: Vec<ChainItem> = found.iter().filter(|(controller, _)| *controller == turn_player).map(|(_, item)| item.clone()).collect();
-    items.extend(found.iter().filter(|(controller, _)| *controller != turn_player).map(|(_, item)| item.clone()));
+    let mut items: Vec<ChainItem> = found.iter().filter(|(controller, _, _)| *controller == turn_player).map(|(_, item, _)| item.clone()).collect();
+    items.extend(found.iter().filter(|(controller, _, _)| *controller != turn_player).map(|(_, item, _)| item.clone()));
     TriggerHarvest { items, triggered_this_turn: counts }
 }
 

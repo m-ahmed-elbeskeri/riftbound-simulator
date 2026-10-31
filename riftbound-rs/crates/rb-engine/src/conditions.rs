@@ -196,7 +196,7 @@ pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContex
         Condition::Revealed { r#type, tag } => state.revealed.iter().any(|card_id| {
             let Some(card) = state.cards.get(card_id.as_str()) else { return false };
             if let Some(t) = r#type {
-                if card.r#type != *t {
+                if card.r#type != *t && card.also_type != Some(*t) {
                     return false;
                 }
             }
@@ -315,7 +315,7 @@ pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContex
                         return false;
                     }
                     let Some(card) = state.cards.get(permanent.card_id.as_str()) else { return false };
-                    if !card_types.contains(&card.r#type) {
+                    if !card_types.iter().any(|t| crate::state::card_is_type(Some(card), *t)) {
                         return false;
                     }
                     if controller_of(state, &permanent.card_id) != context.controller {
@@ -490,7 +490,7 @@ pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContex
                         .filter(|id| {
                             let card = state.cards.get(id.as_str());
                             card.is_some_and(|card| {
-                                card.r#type == *card_type && !(non_token.is_some() && card.is_token.is_some())
+                                crate::state::card_is_type(Some(card), *card_type) && !(non_token.is_some() && card.is_token.is_some())
                             })
                         })
                         .count() as i64
@@ -629,12 +629,13 @@ pub fn holds(state: &GameState, condition: &Condition, context: &ConditionContex
 
         Condition::CardsPlayedThisTurn { count } => played_by(state, &context.controller).len() as i64 == *count,
 
-        Condition::ControlsCardType { card_type, at_least } => {
+        Condition::ControlsCardType { card_type, at_least, other } => {
             state
                 .permanents
                 .values()
                 .filter(|permanent| {
-                    state.cards.get(permanent.card_id.as_str()).is_some_and(|c| c.r#type == *card_type)
+                    crate::state::card_is_type(state.cards.get(permanent.card_id.as_str()), *card_type)
+                        && !(other.is_some() && permanent.card_id == context.source_id)
                         && controller_of(state, &permanent.card_id) == context.controller
                 })
                 .count() as i64

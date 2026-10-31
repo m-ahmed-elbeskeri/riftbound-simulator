@@ -160,6 +160,7 @@ pub fn token_definitions() -> Vec<(TokenKind, &'static TokenDefinition)> {
 fn bare_card(id: &str, name: &str, r#type: CardType) -> CardInstance {
     CardInstance {
         id: id.into(),
+        also_type: None,
         name: name.into(),
         r#type,
         cost: free(),

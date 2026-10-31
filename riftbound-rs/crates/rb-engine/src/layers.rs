@@ -644,7 +644,7 @@ pub(crate) fn in_scope(state: &GameState, ability: &Ability, source: &PermanentS
             if source_controller != controller_of(state, &subject.card_id) {
                 return false;
             }
-            if state.cards.get(subject.card_id.as_str()).map(|c| c.r#type) != Some(CardType::Gear) {
+            if !crate::state::card_is_type(state.cards.get(subject.card_id.as_str()), CardType::Gear) {
                 return false;
             }
             if *here == Some(true) {
@@ -782,7 +782,7 @@ pub(crate) fn holds(state: &GameState, condition: Option<&PassiveCondition>, sub
                     continue;
                 }
                 let Some(card) = state.cards.get(p.card_id.as_str()) else { continue };
-                if !card_types.contains(&card.r#type) {
+                if !card_types.iter().any(|t| crate::state::card_is_type(Some(card), *t)) {
                     continue;
                 }
                 if !same_location(&p.location, &subject.location) {
@@ -2264,8 +2264,9 @@ fn compute_abilities_of(state: &GameState, card_id: &str) -> Shared<Vec<Ability>
                 "kind": "activated",
                 "timing": "default",
                 "costs": costs,
+                // Vendetta FAQ (2026-08-14) and the Radiance rules update: it can still
+                // be activated at the limit, and then nothing happens.
                 "effect": { "op": "empowerSelf", "upTo": up_to },
-                "when": { "kind": "empoweredFewerThan", "count": up_to },
             }));
             EMPOWER_ABILITIES.with(|known| known.borrow_mut().push((each.costs.clone(), each.up_to, made.clone())));
             derived.push(made);
@@ -2684,6 +2685,20 @@ pub fn hand_grants_from(state: &GameState, player_id: &PlayerId, card_id: &str) 
 /// printed type; an effect that makes a gear a unit as well (Lady of Clockwork)
 /// teaches this function and those readers follow.
 ///
+/// Heisho, Shell of the World — "Players ignore [Deflect] while paying for spells
+/// and abilities choosing something here": true when any of `targets` stands at
+/// such a battlefield (Vendetta FAQ, 2026-08-14).
+///
+/// TypeScript: `engine/src/layers.ts` (`deflectIgnoredFor`).
+pub fn deflect_ignored_for(state: &GameState, targets: &[Str]) -> bool {
+    targets.iter().any(|id| match state.permanents.get(id).map(|p| &p.location) {
+        Some(Location::Battlefield { id: at }) => state.cards.get(at.as_str()).is_some_and(|card| {
+            card.abilities.iter().any(|ability| matches!(ability, Ability::Passive { modification: m, .. } if matches!(**m, Modification::IgnoreDeflect { .. })))
+        }),
+        _ => false,
+    })
+}
+
 /// TypeScript: `engine/src/layers.ts:2820` (`isUnit`).
 pub fn is_unit(state: &GameState, card_id: &str) -> bool {
     let Some(card) = state.cards.get(card_id) else { return false };

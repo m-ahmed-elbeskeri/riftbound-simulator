@@ -7,7 +7,7 @@
 use indexmap::IndexSet;
 
 use crate::abilities::{
-    ask_play_extra, chosen_opponent, contest_on_arrival, each_in_turn, execute, extra_chosen, pay_chosen_extra, pay_move_tax, play_out_of_trash,
+    ask_play_extra, chosen_opponent, extra_minus_might_for, harm_replaced, contest_on_arrival, each_in_turn, execute, extra_chosen, pay_chosen_extra, pay_move_tax, play_out_of_trash,
     power_pips, return_to_owners, revealed_from_deck, trash_candidates, with_pool,
 };
 use crate::actions::{owed_on, pay_ability_cost};
@@ -550,6 +550,27 @@ pub fn op_swap_might(state: &GameState, effect: &Effect, context: &EffectContext
     let raise = if might_a < might_b { a } else { b };
     let lower = if might_a < might_b { b } else { a };
 
+    // Vendetta FAQ (2026-08-14), Switcheroo: the difference is reckoned first,
+    // then the two effects are applied. Gangplank, Naval replaces the decrease
+    // with +3 this turn and the other unit still gains the difference; Mel,
+    // Newly Awakened makes the decrease 1 greater.
+    if let Some(replaced) = harm_replaced(state, lower, context) {
+        let mut next = replaced.state;
+        let id = format!("swap-up-{}-{raise}", next.modifiers.len());
+        next.modifiers.push(Modifier {
+            id: id.into(),
+            target_id: raise.clone(),
+            modification: Modification::AddMight { layer: ModificationAddMightLayer::Arithmetic, amount: difference, floor: None },
+            duration: duration.clone(),
+            until_leaves: None,
+            until_ending_phase_of: None,
+        });
+        let mut events = vec![GameEvent::MightModified { player_id: context.controller, card_id: raise.clone(), amount: difference, duration: duration.clone() }];
+        events.extend(replaced.events);
+        return outcome(next, events);
+    }
+    let decrease = difference + extra_minus_might_for(state, &context.controller);
+
     let count = state.modifiers.len();
     let mut next = state.clone();
     next.modifiers.push(Modifier {
@@ -563,7 +584,7 @@ pub fn op_swap_might(state: &GameState, effect: &Effect, context: &EffectContext
     next.modifiers.push(Modifier {
         id: format!("swap-down-{count}-{lower}").into(),
         target_id: lower.clone(),
-        modification: Modification::AddMight { layer: ModificationAddMightLayer::Arithmetic, amount: -difference, floor: None },
+        modification: Modification::AddMight { layer: ModificationAddMightLayer::Arithmetic, amount: -decrease, floor: None },
         duration: duration.clone(),
         until_leaves: None,
         until_ending_phase_of: None,
@@ -572,10 +593,10 @@ pub fn op_swap_might(state: &GameState, effect: &Effect, context: &EffectContext
         next,
         vec![
             GameEvent::MightModified { player_id: context.controller, card_id: raise.clone(), amount: difference, duration: duration.clone() },
-            GameEvent::MightModified { player_id: context.controller, card_id: lower.clone(), amount: -difference, duration: duration.clone() },
+            GameEvent::MightModified { player_id: context.controller, card_id: lower.clone(), amount: -decrease, duration: duration.clone() },
             // R433.1.b applies the swap as a decrease to the higher unit: a -[M]
             // effect, so its Might was reduced (Ahri, Confident).
-            GameEvent::MightReduced { player_id: context.controller, card_id: lower.clone(), amount: difference, passive: None },
+            GameEvent::MightReduced { player_id: context.controller, card_id: lower.clone(), amount: decrease, passive: None },
         ],
     )
 }
@@ -912,7 +933,11 @@ pub fn op_look_at_top(state: &GameState, effect: &Effect, context: &EffectContex
             let card = state.cards.get(*id);
             let printed_type = card.map(|card| card.r#type);
             let energy = card.map_or(0, |card| card.cost.energy);
-            (only_type.is_none() || printed_type == *only_type || (or_type.is_some() && printed_type == *or_type))
+            (only_type.is_none()
+                || printed_type == *only_type
+                || (or_type.is_some() && printed_type == *or_type)
+                || (only_type.is_some() && card.and_then(|card| card.also_type) == *only_type)
+                || (or_type.is_some() && card.and_then(|card| card.also_type) == *or_type))
                 && min_energy.is_none_or(|min| energy >= min)
                 // Trifarian Captain — printed costs (R711: the cards are in a deck).
                 && max_energy.is_none_or(|max| energy <= max)
@@ -1808,7 +1833,7 @@ pub fn op_empower(state: &GameState, effect: &Effect, context: &EffectContext) -
 /// `case "banishThenPlay"`: TypeScript `engine/src/abilities.ts:7494-7586`.
 /// `effect` is always Effect::BanishThenPlay { .. }; destructure it with `let ... = effect else { unreachable!() }`.
 pub fn op_banish_then_play(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
-    let Effect::BanishThenPlay { target_index, destination_index, to_base } = effect else { unreachable!() };
+    let Effect::BanishThenPlay { target_index, destination_index, to_base, by_controller } = effect else { unreachable!() };
     let Some((target_id, permanent)) = target_at(context, *target_index).and_then(|id| state.permanents.get(id).map(|p| (id, p))) else {
         return nothing(state);
     };
@@ -1848,17 +1873,30 @@ pub fn op_banish_then_play(state: &GameState, effect: &Effect, context: &EffectC
     // choice being a fight two other people were already having. Found by a
     // soak of 520 games — once, in a three-seat game, and unreachable in a
     // Duel where there is no third side to be.
+    // Ekko, Revolutionary — "play me to your base": whoever activated him
+    // plays him (Radiance FAQ, 2026-10-26, item 14). Everywhere else the card
+    // says "its owner plays it".
+    let player = if by_controller.is_some() { context.controller } else { owner };
+    // Vendetta FAQ (2026-08-14), Temporal Breach "to the same location": a
+    // unit cannot be played to the base of a player other than its controller.
+    // A stolen unit in its new controller's base cannot come back, and stays
+    // in Banishment.
+    let nowhere = destination_index.is_none()
+        && to_base.is_none()
+        && matches!(&permanent.location, Location::Base { player: there } if *there != player);
     let destination = match battlefield_id {
-        Some(id) if to_base.is_none() && state.battlefields.contains_key(id) && !closed_to_outsiders(state, id, &owner) => Location::Battlefield { id: id.clone() },
-        _ => Location::Base { player: owner },
+        Some(id) if to_base.is_none() && state.battlefields.contains_key(id) && !closed_to_outsiders(state, id, &player) => Location::Battlefield { id: id.clone() },
+        _ => Location::Base { player },
     };
-    // R419.3.b / R355.1.a — it is played again, so its owner is offered its
-    // optional additional cost again ([Accelerate]); what was paid the
+    // R419.3.b / R355.1.a — it is played again, so whoever plays it is offered
+    // its optional additional cost again ([Accelerate]); what was paid the
     // first time belongs to that play, not this one.
-    if let Some(asked) = ask_play_extra(state, context, effect, target_id, Some(&owner)) {
-        return asked;
+    if !nowhere {
+        if let Some(asked) = ask_play_extra(state, context, effect, target_id, Some(&player)) {
+            return asked;
+        }
     }
-    let extra = pay_chosen_extra(state, context, target_id, &PlaySource::Banished, Some(&owner));
+    let extra = pay_chosen_extra(state, context, target_id, &PlaySource::Banished, Some(&player));
     // R124 — Banishment is a Non-Board Zone (R56.1), so what comes back is
     // a new object: R124.1 ends its damage, its buff, its statuses and every
     // modifier and granted keyword it carried, whatever their duration. It
@@ -1873,6 +1911,13 @@ pub fn op_banish_then_play(state: &GameState, effect: &Effect, context: &EffectC
         }
     }
     let off = forget_objects(&left, std::slice::from_ref(target_id));
+    if nowhere {
+        let mut next = off;
+        let mut seat = next.players.get(player_key(&owner)).expect("a seated owner").clone();
+        seat.banished.push(target_id.clone());
+        next.players.insert(player_key(&owner).into(), seat);
+        return outcome(next, vec![GameEvent::Banished { player_id: owner, card_id: target_id.clone() }]);
+    }
     // R419.3.b — "all steps of Play as normal": it enters as any played
     // unit does (R359.2.c exhausted, unless something has it enter ready),
     // its owner controlling it (R56), and R190.3.a.1 has it apply Contested
@@ -1882,16 +1927,23 @@ pub fn op_banish_then_play(state: &GameState, effect: &Effect, context: &EffectC
     // played from [Hidden]" does not fire again.
     let entered = enter_board(
         &off,
-        &owner,
+        &player,
         target_id,
         &destination,
         &EnterBoardOptions { played_from: PlaySource::Banished, paid_additional_cost: if extra.paid { Some(true) } else { None }, shown_off: None },
     );
+    // R56 — still its owner's card, wherever it goes when it leaves.
+    let mut owned = entered.state;
+    if player != owner {
+        if let Some(placed) = owned.permanents.get_mut(target_id) {
+            placed.owner = Some(owner);
+        }
+    }
     let mut events = extra.events;
     events.push(GameEvent::Banished { player_id: owner, card_id: target_id.clone() });
     // A real play, so R383.4.a's play effects trigger off it.
     events.extend(entered.events);
-    outcome(entered.state, events)
+    outcome(owned, events)
 }
 
 /// `case "recycleRevealed"`: TypeScript `engine/src/abilities.ts:7587-7615`.

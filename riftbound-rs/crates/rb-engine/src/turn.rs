@@ -278,7 +278,9 @@ pub(crate) fn fire_delayed(progress: &Progress, at: &DelayedTiming, only: Option
     let mut events: Vec<GameEvent> = Vec::new();
 
     for entry in &due {
-        let parked = park(&execute(&state, &entry.effect, &plain_context(&entry.controller, &entry.source_id, entry.targets.clone())));
+        let mut context = plain_context(&entry.controller, &entry.source_id, entry.targets.clone());
+        context.event_location = entry.event_location.clone();
+        let parked = park(&execute(&state, &entry.effect, &context));
         state = parked.state;
         events.extend(parked.events);
     }

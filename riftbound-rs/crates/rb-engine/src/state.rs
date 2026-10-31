@@ -268,6 +268,16 @@ pub fn turn_order_from(state: &GameState, player_id: &PlayerId) -> Vec<PlayerId>
     out
 }
 
+/// R178.3 — whether a card is of this type, as either of its types.
+///
+/// TypeScript: `engine/src/state.ts` (`cardIsType`).
+pub fn card_is_type<C: std::ops::Deref<Target = CardInstance>>(card: Option<&C>, card_type: CardType) -> bool {
+    card.is_some_and(|card| {
+        let card: &CardInstance = card;
+        card.r#type == card_type || card.also_type == Some(card_type)
+    })
+}
+
 /// R56 / R183 — where a card goes when it leaves the board.
 ///
 /// TypeScript: `engine/src/state.ts:992` (`ownerOf`).

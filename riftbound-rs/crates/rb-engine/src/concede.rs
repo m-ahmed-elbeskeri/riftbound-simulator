@@ -25,6 +25,7 @@ use crate::state::{owner_of, player_key, seat_ref};
 pub(crate) fn token_battlefield(card_id: &str) -> CardInstance {
     CardInstance {
         id: card_id.into(),
+        also_type: None,
         name: "Abandoned Ground".into(),
         r#type: CardType::Battlefield,
         cost: Cost { energy: 0, power: IndexMap::default(), any_power: 0 },
