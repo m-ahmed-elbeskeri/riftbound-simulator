@@ -72,6 +72,9 @@ class Search(unittest.TestCase):
         self.advance(env, 12)
         for _ in range(12):
             obs, games = self.games_with_a_choice(env)
+            if len(games) == 0:
+                self.advance(env, 1)
+                continue
             ctx = context(env, obs, self.rng, "cpu", False, 8)
             wanted = play_network(self.net, obs, games, ctx, greedy=True)[0]
             search = SearchOpponent(self.net, "s", dict(sims=0, worlds=1), threads=2)

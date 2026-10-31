@@ -565,10 +565,10 @@ fn a_chain_gets_a_payoff_table() {
 fn a_time_cap_stops_a_search() {
     on_big_stack(|| {
         let position = searched_position(44, |_, step| step > 20).expect("a position");
-        let settings = SearchSettings { sims: 100_000, worlds: 2, threads: 2, ms: 300.0, ..SearchSettings::default() };
+        let settings = SearchSettings { sims: 100_000_000, worlds: 2, threads: 2, ms: 300.0, ..SearchSettings::default() };
         let started = std::time::Instant::now();
         let (result, _) = run_search(&position, settings, 1, &mut hash_net);
-        assert!(result.visits.iter().sum::<u64>() < 100_000);
+        assert!(result.visits.iter().sum::<u64>() < 100_000_000);
         assert!(started.elapsed().as_secs() < 240, "took {:?}", started.elapsed());
         assert!(result.policy.iter().sum::<f64>() > 0.99);
     });

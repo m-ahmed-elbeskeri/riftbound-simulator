@@ -46,6 +46,8 @@ pub(super) struct Ctx<'a> {
     /// the way the seat tells them apart.
     pub real_rows: &'a [Vec<i16>],
     pub real_key: u128,
+    /// From a time cap: a tree can spin on positions already known, asking nobody.
+    pub deadline: Option<Instant>,
 }
 
 /// What a simulation path costs, and what happened along it.
@@ -304,6 +306,10 @@ impl WorldTree {
             }
         }
         while self.budget > 0 {
+            if ctx.deadline.is_some_and(|d| Instant::now() >= d) {
+                self.stop();
+                return;
+            }
             match self.descend(ctx) {
                 Reached::Value(path, value) => self.backup(&path, value),
                 Reached::Leaf(path, node) => {

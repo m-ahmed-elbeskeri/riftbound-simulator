@@ -410,7 +410,8 @@ impl SearchJob {
             items.extend(worlds.iter_mut().filter(|w| !w.finished()).map(|w| (shared, w)));
         }
         par_for(settings.threads, items, |(shared, world)| {
-            let ctx = Ctx { settings, cache: &shared.cache, me: shared.me, horizon: shared.horizon, table, real_rows: &shared.real_rows, real_key: shared.real_key };
+            let deadline = (settings.ms > 0.0).then(|| shared.started + std::time::Duration::from_secs_f64(settings.ms / 1000.0));
+            let ctx = Ctx { settings, cache: &shared.cache, me: shared.me, horizon: shared.horizon, table, real_rows: &shared.real_rows, real_key: shared.real_key, deadline };
             world.step(&ctx);
         });
         // In a fixed order, so a batch does not depend on which thread finished first.
@@ -439,7 +440,7 @@ impl SearchJob {
                 }
                 let shared = &game.shared;
                 let n = shared.n_moves;
-                let ctx = Ctx { settings: &self.settings, cache: &shared.cache, me: shared.me, horizon: shared.horizon, table, real_rows: &shared.real_rows, real_key: shared.real_key };
+                let ctx = Ctx { settings: &self.settings, cache: &shared.cache, me: shared.me, horizon: shared.horizon, table, real_rows: &shared.real_rows, real_key: shared.real_key, deadline: None };
                 let mut out = SearchResult { visits: vec![0; n], policy: vec![0.0; n], q: vec![0.0; n], prior: vec![0.0; n], rounds: shared.rounds, build_ns: shared.build_ns, ..SearchResult::default() };
                 // The network's own view of the real decision.
                 let top = shared.real_logits.iter().fold(f32::NEG_INFINITY, |a, &b| a.max(b));
