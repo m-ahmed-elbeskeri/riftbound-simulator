@@ -1646,7 +1646,8 @@ pub fn op_detach(state: &GameState, effect: &Effect, context: &EffectContext) ->
 
     let mut next = state.clone();
     next.permanents.insert(target_id.clone(), PermanentState { attached_to: None, ..gear.clone() });
-    outcome(next, vec![GameEvent::Detached { player_id: gear.controller, card_id: target_id.clone(), from_card_id: host.clone() }])
+    // R477.1.a, R718.5.f — the gear's own current controller.
+    outcome(next, vec![GameEvent::Detached { player_id: controller_of(state, target_id), card_id: target_id.clone(), from_card_id: host.clone() }])
 }
 
 /// `case "channel"`: TypeScript `engine/src/abilities.ts:7290-7322`.

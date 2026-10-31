@@ -2491,7 +2491,8 @@ pub fn op_steal_gear(state: &GameState, effect: &Effect, context: &EffectContext
     }
     let mut events: Vec<GameEvent> = Vec::new();
     if let Some(host) = &gear.attached_to {
-        events.push(GameEvent::Detached { player_id: gear.controller, card_id: gear_id.clone(), from_card_id: host.clone() });
+        // R477.1.a — who has it as it comes off, before this take.
+        events.push(GameEvent::Detached { player_id: controller_of(state, gear_id), card_id: gear_id.clone(), from_card_id: host.clone() });
     }
     events.push(GameEvent::ControlTaken { player_id: context.controller, card_id: gear_id.clone(), duration: Duration::Permanent });
     // R107.1.c — a permanent resides in its controller's base, which is

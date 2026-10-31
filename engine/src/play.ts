@@ -192,8 +192,9 @@ function validUnpaid(state: GameState, playerId: PlayerId, cardId: CardId, locat
  */
 function grantedPermissions(state: GameState, playerId: PlayerId, cardId: CardId): PlayPermission[] {
   if (state.cards[cardId]?.type !== "unit") return [];
+  // R477.1.a — the permanent's current controller: a stolen Miss Fortune helps her taker.
   return Object.values(state.permanents)
-    .filter((permanent) => permanent.controller === playerId)
+    .filter((permanent) => controllerOf(state, permanent.cardId) === playerId)
     .flatMap((permanent) =>
       (state.cards[permanent.cardId]?.abilities ?? []).flatMap((ability) =>
         ability.kind === "playPermission" && ability.forFriendlyUnits === true ? [ability.permission] : [],
@@ -265,12 +266,12 @@ export function validPlayLocations(
   }
 
   // Miss Fortune, Buccaneer — permissions a friendly permanent grants every
-  // unit its controller plays.
+  // unit its controller plays (R477.1.a, its current controller).
   const granted: PlayPermission[] =
     state.cards[cardId]?.type !== "unit"
       ? []
       : Object.values(state.permanents)
-          .filter((permanent) => permanent.controller === playerId)
+          .filter((permanent) => controllerOf(state, permanent.cardId) === playerId)
           .flatMap((permanent) =>
             (state.cards[permanent.cardId]?.abilities ?? []).flatMap((ability) =>
               ability.kind === "playPermission" && ability.forFriendlyUnits === true ? [ability.permission] : [],

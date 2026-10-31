@@ -427,8 +427,22 @@ export function runCleanup(
   const recalled: GameState["permanents"] = { ...current.permanents };
   let recalledAny = false;
   for (const [cardId, permanent] of Object.entries(current.permanents)) {
-    if (permanent.location.kind !== "battlefield") continue;
     if (permanent.attachedTo !== undefined) continue;
+    // R323.6 (2026-10-09) — "Unattached Permanents and Runes in Bases other than their
+    // controller's"; R149.3 (2026-10-09), "or in another player's base". Attached, R107.1.c.1
+    // lets it stay: the gear on a unit Possession took rides along, and comes home
+    // here once that unit dies or it comes off. R830.1.b.3's [Deploy] exception is
+    // for battlefields only. A rune has no controller to differ from: `RuneState`
+    // lives in its seat's list and no effect gives one away.
+    if (permanent.location.kind === "base") {
+      const controller = controllerOf(current, cardId);
+      if (permanent.location.player === controller) continue;
+      recalled[cardId] = { ...permanent, location: { kind: "base", player: controller } };
+      recalledAny = true;
+      events.push({ type: isUnit(current, cardId) ? "unitRecalled" : "gearRecalled", playerId: controller, cardId });
+      continue;
+    }
+    if (permanent.location.kind !== "battlefield") continue;
     // R152.2 allows a Gear that *is* a Unit to be at a battlefield on its
     // own; `CardType` is one value per card, so "gear" already excludes it.
     if (current.cards[cardId]?.type !== "gear") continue;

@@ -15,6 +15,8 @@
 
 use crate::prelude::*;
 
+use crate::layers::controller_of;
+use crate::leave::forget_objects;
 use crate::state::{owner_of, player_key, seat_ref};
 
 /// The card that stands in for a battlefield whose owner has gone (R652.2.a).
@@ -102,14 +104,27 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
     // still playing.
     let mut permanents: IndexMap<String, PermanentState> = IndexMap::new();
     let mut banished_by: IndexMap<PlayerId, Vec<String>> = IndexMap::new();
+    let mut departed: Vec<String> = Vec::new();
     for (card_id, permanent) in &state.permanents {
         let owner = owner_of(permanent);
-        if permanent.controller != *gone && owner != *gone {
-            permanents.insert(card_id.clone(), permanent.clone());
+        // R477.1.a — "currently control" is the layered controller, not the stored one.
+        if controller_of(state, card_id) != *gone && owner != *gone {
+            // Stored under them but held by someone else now (their copy of another's
+            // card, taken): it stays, and goes to its owner when that hold ends (R651.3).
+            let mut kept = permanent.clone();
+            if kept.controller == *gone {
+                kept.controller = owner;
+            }
+            permanents.insert(card_id.clone(), kept);
             continue;
         }
         events.push(GameEvent::Banished { player_id: owner, card_id: card_id.clone() });
+        departed.push(card_id.clone());
         if owner == *gone {
+            continue;
+        }
+        // R186.1 — a stolen token ceases to exist; it reaches no banishment.
+        if state.cards.get(card_id).is_some_and(|card| card.is_token.is_some()) {
             continue;
         }
         banished_by.entry(owner).or_default().push(card_id.clone());
@@ -236,8 +251,19 @@ pub fn remove_player(state: &GameState, gone: &PlayerId) -> Progress {
     };
     // Nor can the queue keep work that only they could do.
     current.tasks = state.tasks.iter().filter(|task| !belongs_to(task, gone)).cloned().collect();
-    current.modifiers = state.modifiers.iter().filter(|modifier| modifier.target_id != gone_key).cloned().collect();
+    // R651.3 — nor can they hold anything: a claim of theirs under someone else's
+    // must not come back to name a seat that is gone when that hold ends.
+    current.modifiers = state
+        .modifiers
+        .iter()
+        .filter(|modifier| {
+            modifier.target_id != gone_key && !matches!(&modifier.modification, Modification::SetController { player, .. } if player == gone)
+        })
+        .cloned()
+        .collect();
     current.delayed = state.delayed.iter().filter(|entry| entry.controller != *gone).cloned().collect();
+    // R124 — what was banished is a new object if it ever returns, as for any banish.
+    current = forget_objects(&current, &departed);
 
     // R652.5 — proceed with the game. Each of the three handoffs is written as
     // "the next Player in order", which `turnOrder` now no longer contains them

@@ -3443,7 +3443,9 @@ function dealt(
       ...replaced.events,
       {
         type: "damageDealt",
-        playerId: context.controller,
+        // The damaged unit's controller, as in combat: "a friendly unit is dealt
+        // damage" asks about the unit (R477.1.a), and `damagedBy` above holds the dealer.
+        playerId: controllerOf(base, targetId),
         cardId: targetId,
         amount: replaced.amount,
       },
@@ -7357,7 +7359,8 @@ function executeEffect(
         events: [
           {
             type: "detached",
-            playerId: gear.controller,
+            // R477.1.a, R718.5.f — the gear's own current controller.
+            playerId: controllerOf(state, targetId),
             cardId: targetId,
             fromCardId: host,
           },
@@ -11774,7 +11777,8 @@ function executeEffect(
       }
       const { attachedTo: host, ...loose } = gear;
       const events: GameEvent[] = [];
-      if (host !== undefined) events.push({ type: "detached", playerId: gear.controller, cardId: gearId, fromCardId: host });
+      // R477.1.a — who has it as it comes off, before this take.
+      if (host !== undefined) events.push({ type: "detached", playerId: controllerOf(state, gearId), cardId: gearId, fromCardId: host });
       events.push({ type: "controlTaken", playerId: context.controller, cardId: gearId, duration: "permanent" });
       // R107.1.c — a permanent resides in its controller's base, which is
       // where "move … to your base" puts it.
