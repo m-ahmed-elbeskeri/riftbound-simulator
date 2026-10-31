@@ -418,3 +418,55 @@ describe("R149.3, R323.6: a cleanup recalls what stands in a base other than its
   });
 });
 
+describe("`damageDealt.playerId` is the damaged unit's controller, whoever dealt it", () => {
+  const ZAP = spellDoing("zap", dealDamage(1));
+  const ZAP2 = spellDoing("zap2", dealDamage(1));
+  // No printed card watches a friendly or enemy unit being damaged: the pool's
+  // are `self` and `any`. These show what the subject reads, R477.1.a.
+  const watching = (id: string, subject: "friendly" | "enemy"): CardInstance =>
+    unit(id, { abilities: [{ kind: "triggered", trigger: { on: "damaged", subject }, effect: draw(1) }] });
+
+  const board = (cards: CardInstance[], permanents: NonNullable<Parameters<typeof makeState>[0]>["permanents"]) =>
+    makeState({
+      p1: { hand: ["zap", "pos"], runePool: RICH, mainDeck: ["d1"] },
+      p2: { hand: ["zap2"], runePool: RICH, mainDeck: ["d2"] },
+      cards: [ZAP, ZAP2, POSSESSION, unit("d1"), unit("d2"), unit("mine", { might: 5 }), unit("theirs", { might: 5 }), ...cards],
+      permanents: [{ cardId: "mine" }, { cardId: "theirs", controller: "p2" }, ...(permanents ?? [])],
+      battlefields: [["bf-north", "p2"]],
+    });
+
+  it("a spell on an enemy unit: the event names its controller, not the caster", () => {
+    const done = cast(board([], []), "zap", ["theirs"]);
+    expect(done.events).toContainEqual({ type: "damageDealt", playerId: "p2", cardId: "theirs", amount: 1 });
+  });
+
+  it("a stolen unit: the event names its taker", () => {
+    const state = board([unit("loot", { might: 5 }), unit("guard")], [
+      { cardId: "loot", controller: "p2", location: NORTH },
+      { cardId: "guard", controller: "p2", location: NORTH },
+    ]);
+    const taken = cast(state, "pos", ["loot"]).state;
+    const done = cast(onTurn(taken, "p2"), "zap2", ["loot"], "p2");
+    expect(done.events).toContainEqual({ type: "damageDealt", playerId: "p1", cardId: "loot", amount: 1 });
+  });
+
+  it("a `friendly` watcher fires for its own unit under an enemy spell, not for the enemy's under its own", () => {
+    const state = board([watching("w1", "friendly"), watching("w2", "friendly")], [
+      { cardId: "w1" },
+      { cardId: "w2", controller: "p2" },
+    ]);
+    const done = cast(state, "zap", ["theirs"]).state;
+    expect(seatOf(done, "p2").hand).toContain("d2");
+    expect(seatOf(done, "p1").hand).not.toContain("d1");
+  });
+
+  it("an `enemy` watcher fires for the enemy's unit under its own spell", () => {
+    const state = board([watching("w1", "enemy"), watching("w2", "enemy")], [
+      { cardId: "w1" },
+      { cardId: "w2", controller: "p2" },
+    ]);
+    const done = cast(state, "zap", ["theirs"]).state;
+    expect(seatOf(done, "p1").hand).toContain("d1");
+    expect(seatOf(done, "p2").hand).not.toContain("d2");
+  });
+});

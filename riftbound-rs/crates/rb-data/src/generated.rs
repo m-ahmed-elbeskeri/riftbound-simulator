@@ -9708,6 +9708,7 @@ pub enum GameEvent {
         #[serde(rename = "cardId")]
         card_id: String,
     },
+    ///  `playerId` is the damaged unit's controller, whoever dealt it.
     #[serde(rename = "damageDealt")]
     DamageDealt {
         #[serde(rename = "playerId")]

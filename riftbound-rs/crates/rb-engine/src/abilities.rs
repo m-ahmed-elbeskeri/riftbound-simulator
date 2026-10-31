@@ -355,7 +355,9 @@ pub(crate) fn dealt(base: &GameState, permanent: &PermanentState, replaced: &Dea
     let mut state = base.clone();
     state.permanents.insert(target_id.to_owned(), hit);
     let mut events = replaced.events.clone();
-    events.push(GameEvent::DamageDealt { player_id: context.controller, card_id: target_id.to_owned(), amount: replaced.amount });
+    // The damaged unit's controller, as in combat: "a friendly unit is dealt
+    // damage" asks about the unit (R477.1.a), and `damagedBy` above holds the dealer.
+    events.push(GameEvent::DamageDealt { player_id: controller_of(base, target_id), card_id: target_id.to_owned(), amount: replaced.amount });
     EffectOutcome { state, events, pause: None }
 }
 

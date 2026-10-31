@@ -3443,7 +3443,9 @@ function dealt(
       ...replaced.events,
       {
         type: "damageDealt",
-        playerId: context.controller,
+        // The damaged unit's controller, as in combat: "a friendly unit is dealt
+        // damage" asks about the unit (R477.1.a), and `damagedBy` above holds the dealer.
+        playerId: controllerOf(base, targetId),
         cardId: targetId,
         amount: replaced.amount,
       },

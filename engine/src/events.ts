@@ -349,6 +349,7 @@ export type GameEvent =
   | { type: "empowered"; playerId: PlayerId; cardId: CardId }
   /** R442 — the Empowered status removed. */
   | { type: "disempowered"; playerId: PlayerId; cardId: CardId }
+  /** `playerId` is the damaged unit's controller, whoever dealt it. */
   | { type: "damageDealt"; playerId: PlayerId; cardId: CardId; amount: number }
   /**
    * Prize of Progress — "When you use an activated ability of a gear". The
