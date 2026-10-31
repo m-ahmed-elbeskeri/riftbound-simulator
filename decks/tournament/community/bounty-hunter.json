@@ -1,0 +1,54 @@
+{
+  "name": "Miss Fortune - F**K AURORA (piltoverarchive.com, kiarav76)",
+  "legend": "bounty-hunter",
+  "champion": "miss-fortune-buccaneer",
+  "main": {
+    "miss-fortune-buccaneer": 1,
+    "sabotage": 1,
+    "punch-first": 2,
+    "bedeviling-stranger": 1,
+    "grim-resolve": 2,
+    "irresistible-faefolk": 3,
+    "overzealous-fan": 1,
+    "spirit-wheel": 2,
+    "tideturner": 1,
+    "treasure-hunter": 2,
+    "ride-the-wind": 2,
+    "rebuke": 1,
+    "switcheroo": 1,
+    "first-mate": 2,
+    "hold-em": 1,
+    "rampage": 2,
+    "reckless-innovator": 3,
+    "nidalee": 2,
+    "the-good-stuff": 1,
+    "onslaught": 1,
+    "khazix": 3,
+    "rengar-trophy-hunter": 3,
+    "seraphic-wyvern": 2
+  },
+  "battlefields": [
+    "targons-peak",
+    "sandswept-tomb",
+    "hunters-circle"
+  ],
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "repulse": 2,
+    "an-offer-you-cant-refuse": 2,
+    "hard-bargain": 1,
+    "lucian-merciless": 2,
+    "ruin-runner": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/92dfa7e6-54b6-4c13-8278-25097cdfdf39",
+  "event": "Piltover Archive, most viewed list with Radiance cards",
+  "date": "2026-10-31",
+  "placing": "12.2k views",
+  "player": "kiarav76",
+  "tier": 2,
+  "field": false
+}
