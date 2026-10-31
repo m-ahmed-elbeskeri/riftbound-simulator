@@ -1,0 +1,54 @@
+# This PC: RTX 3050 Ti 4 GB, 7.7 GB RAM of which often only 1 GB is free, 16 logical cores,
+# other agents building. What differs from the plan's table and why:
+#
+#   games 512, not 4,096 to 8,192   RAM. 210 KB a game, 110 MB here. 4,096 would fit alone
+#                                   (port/OBS.md), not next to torch and other agents.
+#   small preset, 2M parameters     Not the plan's 5-10M. The GPU fits the default, but it
+#                                   trains several times slower, and this run has 1 to 2 hours.
+#   steps 32, epochs 3              The low end of the plan's range: more updates for the time.
+#   snapshot every 25, not 50       An update here is a tenth of the plan's size, and a run
+#                                   of 200 updates at 50 would have four snapshots.
+#   3 active snapshots              A forward pass costs about 60 ms whatever its size, so each
+#                                   extra network asked per step is expensive (League.rotate).
+#
+# Measured: about 27 s an update, 4.4 games/s, 1.6 GB of GPU (plan/STATUS.md, B5).
+device: cuda
+torch_threads: 2
+env:
+  games: 512
+  threads: 8
+  decks: pool
+net:
+  preset: small
+ppo:
+  steps_per_update: 32
+  epochs: 3
+  minibatches: 4
+  act_chunk: 1024
+  # 1.3 GB of GPU at 512, which with other agents' use leaves room.
+  chunk: 512
+  train_tokens: 60000
+  lr: 3.0e-4
+  lr_warmup_updates: 10
+  lr_final: 1.0e-4
+  entropy: 0.01
+  entropy_final: 0.002
+league:
+  snapshot_every: 25
+  max_snapshots: 10
+  active_snapshots: 3
+  rotate_every: 8
+  fixed: [random, greedy, benchmark]
+eval:
+  every: 50
+  deals: 40
+  deck_sets: [exam, proper]
+  modes: [greedy, sampled]
+  opponents: [random, benchmark]
+run:
+  updates: 300
+  max_minutes: 115
+  checkpoint_every: 25
+  checkpoint_minutes: 10
+  keep_every: 100
+  ram_stop_mb: 150
