@@ -3290,7 +3290,11 @@ pub enum Effect {
     /// engine writes it when a deck runs dry, and the burned-out player's answer
     /// says which opponent gains it. With one opponent it never has to ask.
     #[serde(rename = "burnOutPoint")]
-    BurnOutPoint {},
+    BurnOutPoint {
+        /// R432.3.b — not the first Burn Out in this sequence, so nothing can prevent its point.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        unpreventable: Option<True>,
+    },
     /// R194.3.a — "Some game modes or card effects may alter the Victory Score."
     /// Aspirant's Climb: "Increase the points needed to win the game by 1."
     #[serde(rename = "raiseVictoryScore")]
@@ -12057,8 +12061,8 @@ pub struct AssignDamageResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: AssignDamageResultIterator11,
-    #[serde(rename = "__@toStringTag@4688")]
-    pub ___to_string_tag_4688: String,
+    #[serde(rename = "__@toStringTag@4689")]
+    pub ___to_string_tag_4689: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12219,8 +12223,8 @@ pub struct PayersNamedResult {
     /// Iterates over values in the set.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: PayersNamedResultIterator11,
-    #[serde(rename = "__@toStringTag@4688")]
-    pub ___to_string_tag_4688: String,
+    #[serde(rename = "__@toStringTag@4689")]
+    pub ___to_string_tag_4689: String,
 }
 
 /// Appends a new element with a specified value to the end of the Set.
@@ -12584,8 +12588,8 @@ pub struct SharedMemoResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: SharedMemoResultIterator11,
-    #[serde(rename = "__@toStringTag@4688")]
-    pub ___to_string_tag_4688: String,
+    #[serde(rename = "__@toStringTag@4689")]
+    pub ___to_string_tag_4689: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12776,8 +12780,8 @@ pub struct UnitsAtByControllerResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: UnitsAtByControllerResultIterator11,
-    #[serde(rename = "__@toStringTag@4688")]
-    pub ___to_string_tag_4688: String,
+    #[serde(rename = "__@toStringTag@4689")]
+    pub ___to_string_tag_4689: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

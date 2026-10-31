@@ -20,6 +20,7 @@ import { viktorLeader } from "../src/decks/order-ogn.js";
 import { gravityField } from "../src/decks/mind-rad.js";
 import { ravenbornTome } from "../src/decks/fury-ogn.js";
 import { astralHeron, thresholdOfTheGray } from "../src/decks/vex.js";
+import { tiannaCrownguard } from "../src/decks/calm-sfd.js";
 import { cost } from "./fixtures.js";
 import { firestorm } from "../src/decks/fury-ogn.js";
 import { dancingGrenade, lotusTrap } from "../src/decks/fury-unl.js";
@@ -758,5 +759,37 @@ describe("Threshold of the Gray pays the attacker and defender", () => {
     expect(paid).toEqual(["p2", "p3"]);
     const energy = (id: PlayerId) => seatOf(moved, id).runePool.buckets.reduce((sum, b) => sum + b.energy, 0);
     expect([energy("p1"), energy("p2"), energy("p3")]).toEqual([0, 1, 1]);
+  });
+});
+
+describe("a burn out's point and Tianna Crownguard (R432.2.c, R432.3.b)", () => {
+  const board = (who: PlayerId, count: number, trash: string[]) => {
+    const seat = { mainDeck: [], trash, hand: ["draw"], runePool: RICH };
+    const base = makeState({
+      p1: who === "p1" ? seat : { mainDeck: ["d1"] },
+      p2: who === "p2" ? seat : { mainDeck: ["d1"] },
+      cards: [as(tiannaCrownguard, "tianna"), spellDoing("draw", { op: "draw", count }, []), unit("old"), unit("older"), unit("d1")],
+      permanents: [{ cardId: "tianna", location: NORTH }],
+      battlefields: [["bf-north", "p1"]],
+    });
+    return { ...base, turn: { player: who, phase: "main" as const, number: who === "p1" ? 1 : 2 } } as GameState;
+  };
+
+  it("her controller burning out gives the opponent no point, and the draw completes", () => {
+    const { state: done, events } = settle(play(board("p1", 1, ["old"]), "draw"));
+    expect(events.some((e) => e.type === "burnedOut")).toBe(true);
+    expect(seatOf(done, "p2").points).toBe(0);
+    expect(seatOf(done, "p1").hand).toEqual(["old"]);
+  });
+
+  it("her opponent burning out still gives her controller the point", () => {
+    expect(seatOf(settle(play(board("p2", 1, ["old"]), "draw", "p2")).state, "p1").points).toBe(1);
+  });
+
+  it("a second burn out in sequence cannot be prevented", () => {
+    // Draw 2 with one card in the trash: burn out, draw it, burn out again.
+    const { state: done, events } = settle(play(board("p1", 2, ["old"]), "draw"));
+    expect(events.filter((e) => e.type === "burnedOut")).toHaveLength(2);
+    expect(seatOf(done, "p2").points).toBe(1);
   });
 });

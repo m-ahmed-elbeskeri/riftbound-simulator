@@ -432,7 +432,7 @@ pub fn op_banish_top_to_play(state: &GameState, effect: &Effect, context: &Effec
     // first: the trash is recycled, an opponent gains a point, and the
     // instruction then completes with whatever that gave the deck.
     if seat_ref(&current, &context.controller).main_deck.is_empty() {
-        let burned = burn_out(&current, &context.controller);
+        let burned = burn_out(&current, &context.controller, false);
         current = burned.state;
         events.extend(burned.events);
     }

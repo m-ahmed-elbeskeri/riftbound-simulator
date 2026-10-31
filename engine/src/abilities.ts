@@ -1240,7 +1240,11 @@ export type Effect =
    * engine writes it when a deck runs dry, and the burned-out player's answer
    * says which opponent gains it. With one opponent it never has to ask.
    */
-  | { op: "burnOutPoint" }
+  | {
+      op: "burnOutPoint";
+      /** R432.3.b — not the first Burn Out in this sequence, so nothing can prevent its point. */
+      unpreventable?: true;
+    }
   /**
    * R194.3.a — "Some game modes or card effects may alter the Victory Score."
    * Aspirant's Climb: "Increase the points needed to win the game by 1."
@@ -6764,6 +6768,7 @@ function executeEffect(
       // rest." So the burn out does not consume one of the burns: the count is
       // of cards actually burned, and the loop goes round again after it.
       let burned = 0;
+      let again = false;
       while (burned < effect.count) {
         const player = seatOf(current, chosen);
         const [top, ...rest] = player.mainDeck;
@@ -6773,7 +6778,8 @@ function executeEffect(
           // nothing to recycle and no progress to be made, so this stops
           // rather than burning out forever for a point a time.
           if (player.trash.length === 0) break;
-          const out = burnOut(current, chosen);
+          const out = burnOut(current, chosen, again);
+          again = true;
           current = out.state;
           events.push(...out.events);
           continue;
@@ -7409,11 +7415,15 @@ function executeEffect(
               player: context.controller,
               prompt: { kind: "chooseOpponent", legal: opponents },
             },
-            resume: { op: "burnOutPoint" },
+            resume: effect,
             context,
           },
         };
       }
+
+      // Tianna Crownguard — "opponents can't gain points". R432.3.b leaves the
+      // first Burn Out's point open to prevention; those after it are not.
+      if (effect.unpreventable !== true && cannotGainPoints(state, chosen)) return { state, events: [] };
 
       const them = seatOf(state, chosen);
       return {

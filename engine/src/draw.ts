@@ -15,7 +15,12 @@ import type { Task } from "./tasks.js";
  */
 export { burnOut };
 
-function burnOut(state: GameState, playerId: PlayerId): Progress {
+function burnOut(
+  state: GameState,
+  playerId: PlayerId,
+  /** R432.3.b — an earlier Burn Out of this same instruction came first. */
+  again = false,
+): Progress {
   const player = seatOf(state, playerId);
   // R431.2.b — the recycle happens whoever ends up with the point.
   const recycled: GameState = {
@@ -40,7 +45,7 @@ function burnOut(state: GameState, playerId: PlayerId): Progress {
     sourceId: playerId,
     targets: [],
   };
-  const outcome = execute(recycled, { op: "burnOutPoint" }, context);
+  const outcome = execute(recycled, again ? { op: "burnOutPoint", unpreventable: true } : { op: "burnOutPoint" }, context);
   if (outcome.pause === undefined) {
     return { state: outcome.state, events: [burned, ...outcome.events] };
   }
@@ -72,10 +77,12 @@ export function drawCards(
 ): Progress {
   let current = state;
   const events: GameEvent[] = [];
+  let again = false;
 
   for (let i = 0; i < count; i += 1) {
     if (seatOf(current, playerId).mainDeck.length === 0) {
-      const burned = burnOut(current, playerId);
+      const burned = burnOut(current, playerId, again);
+      again = true;
       current = burned.state;
       events.push(...burned.events);
       // R431.2.d completes the draw afterwards — but only if the recycled
