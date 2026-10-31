@@ -1,0 +1,24 @@
+# Warm start (plan B4) on this PC: RTX 3050 Ti 4 GB, often part of it held by a PPO run,
+# 7.7 GB RAM of which often 1 GB is free. `python -m rift.bc --config python/rift/configs/bc-small.yaml`
+# from the repository root, RB_PY_DLL set to a built rb_py.dll.
+run_dir: runs/bc/run-small
+net:
+  preset: small
+sources:
+  # The bot the check compares with, and most of the data.
+  - {name: policy, path: runs/bc/policy, shards_per_group: 3}
+  # With a little noise: places the network reaches once it has made a mistake.
+  - {name: noisy, path: runs/bc/noisy, shards_per_group: 1, val_every: 8}
+  # The search on top of the same networks.
+  - {name: gumbel, path: runs/bc/gumbel, shards_per_group: 1, val_every: 5}
+  # Only the human's moves, and they won every game: nothing to learn about the value.
+  - {name: expert, path: runs/bc/expert, shards_per_group: 1, val_every: 0, value_weight: 0.0}
+val_every: 10
+val_decisions: 20000
+batch: 384
+tokens: 40000
+lr: 3.0e-4
+lr_final: 2.0e-5
+max_minutes: 120
+eval_minutes: 10
+checkpoint_minutes: 10
