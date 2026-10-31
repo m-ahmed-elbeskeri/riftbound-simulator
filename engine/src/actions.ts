@@ -24,6 +24,7 @@ import {
   timingGrantsFor,
   totalCostOf,
 } from "./costing.js";
+import { spendWhatItCan } from "./pay-now.js";
 import { killUnits } from "./combat.js";
 import { enterBoard } from "./enter.js";
 import { forgetDeparted, forgetObjects } from "./leave.js";
@@ -729,10 +730,11 @@ function payTriggerDeflect(
 /**
  * R357.1.a — a triggered ability's resource cost comes due as the engine
  * finalizes it, when the player has no step of their own to tap runes in.
- * When the pool can't cover it, the runes pay directly: ready runes are
- * exhausted for the Energy, then runes are recycled for the Power (a rune
- * exhausted for Energy may still be recycled, as a player could). Runes of a
- * Domain the Power needs are exhausted first so they can pay both halves.
+ * When the pool can't cover it, it pays what it can (R357.1) and the runes pay
+ * the rest directly: ready runes are exhausted for the Energy, then runes are
+ * recycled for the Power (a rune exhausted for Energy may still be recycled,
+ * as a player could). Runes of a Domain the Power needs are exhausted first so
+ * they can pay both halves.
  * Without this, answering "yes" to Blade Dancer while another trigger was
  * still being decided left its [A] unpaid and the trigger declined.
  */
@@ -743,13 +745,19 @@ function payFromRunes(
   cost: Cost,
 ): { state: GameState; events: GameEvent[] } | undefined {
   let seat = seatOf(state, controller);
+  const { pool: rest, owed } = spendWhatItCan(seat.runePool, cost, {
+    kind: "activateAbility",
+    // As `payAbilityCost` asks: Fire Below the Mountain's "…or use gear abilities".
+    ...(state.cards[sourceId] === undefined ? {} : { sourceType: state.cards[sourceId].type }),
+    inShowdown: state.showdown !== null,
+  });
   const runes = { ...state.runes };
-  const needed = new Set(Object.entries(cost.power).filter(([, n]) => Number(n ?? 0) > 0).map(([d]) => d));
+  const needed = new Set(Object.entries(owed.power).filter(([, n]) => Number(n ?? 0) > 0).map(([d]) => d));
   const ready = seat.runes
     .filter((id) => runes[id]?.exhausted === false)
     .sort((a, b) => (needed.has(runes[b]!.domain) ? 1 : 0) - (needed.has(runes[a]!.domain) ? 1 : 0));
-  if (ready.length < cost.energy) return undefined;
-  for (const id of ready.slice(0, cost.energy)) runes[id] = { ...runes[id]!, exhausted: true };
+  if (ready.length < owed.energy) return undefined;
+  for (const id of ready.slice(0, owed.energy)) runes[id] = { ...runes[id]!, exhausted: true };
   const recycled: CardId[] = [];
   // Exhausted runes first: a ready one still has Energy to give.
   const pickRecycle = (domain: string | undefined, count: number): boolean => {
@@ -760,12 +768,12 @@ function payFromRunes(
     recycled.push(...pool.slice(0, count));
     return true;
   };
-  for (const [domain, n] of Object.entries(cost.power)) {
+  for (const [domain, n] of Object.entries(owed.power)) {
     if (!pickRecycle(domain, Number(n ?? 0))) return undefined;
   }
-  if (!pickRecycle(undefined, cost.anyPower)) return undefined;
+  if (!pickRecycle(undefined, owed.anyPower)) return undefined;
   for (const id of recycled) delete runes[id];
-  seat = { ...seat, runes: seat.runes.filter((id) => !recycled.includes(id)), runeDeck: [...seat.runeDeck, ...recycled] };
+  seat = { ...seat, runePool: rest, runes: seat.runes.filter((id) => !recycled.includes(id)), runeDeck: [...seat.runeDeck, ...recycled] };
   return {
     state: { ...state, runes, players: { ...state.players, [controller]: seat } },
     events: [

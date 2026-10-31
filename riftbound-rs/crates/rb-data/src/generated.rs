@@ -12665,6 +12665,13 @@ pub struct ShowOffAnswersResult {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct SpendWhatItCanResult {
+    pub pool: RunePool,
+    pub owed: Cost,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct PayNowResult {
     pub state: GameState,
     pub events: Vec<GameEvent>,

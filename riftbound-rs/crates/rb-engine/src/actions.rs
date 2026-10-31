@@ -535,8 +535,9 @@ pub(crate) fn pay_trigger_deflect(state: &GameState, chain_index: i64, item: &Tr
 
 /// R357.1.a — a triggered ability's resource cost comes due as the engine
 /// finalizes it, when the player has no step of their own to tap runes in.
-/// When the pool can't cover it, the runes pay directly: ready runes are
-/// exhausted for the Energy, then runes are recycled for the Power (a rune
+/// When the pool can't cover it, it pays what it can (R357.1) and the runes pay
+/// the rest directly: ready runes are exhausted for the Energy, then runes are
+/// recycled for the Power (a rune
 /// exhausted for Energy may still be recycled, as a player could). Runes of a
 /// Domain the Power needs are exhausted first so they can pay both halves.
 /// Without this, answering "yes" to Blade Dancer while another trigger was
@@ -545,14 +546,20 @@ pub(crate) fn pay_trigger_deflect(state: &GameState, chain_index: i64, item: &Tr
 /// TypeScript: `engine/src/actions.ts:739` (`payFromRunes`).
 pub(crate) fn pay_from_runes(state: &GameState, controller: &PlayerId, source_id: &str, cost: &Cost) -> Option<PayFromRunesResult> {
     let mut seat = seat_of(state, controller);
+    let (rest, owed) = crate::pay_now::spend_what_it_can(
+        &seat.rune_pool,
+        cost,
+        // As `payAbilityCost` asks: Fire Below the Mountain's "…or use gear abilities".
+        &PaymentPurpose::ActivateAbility { source_type: state.cards.get(source_id).map(|card| card.r#type), in_showdown: Some(state.showdown.is_some()) },
+    );
     let mut runes = state.runes.clone();
-    let needed: HashSet<&str> = cost.power.iter().filter(|(_, n)| **n > 0).map(|(d, _)| d.as_str()).collect();
+    let needed: HashSet<&str> = owed.power.iter().filter(|(_, n)| **n > 0).map(|(d, _)| d.as_str()).collect();
     let mut ready: Vec<String> = seat.runes.iter().filter(|id| runes.get(*id).is_some_and(|rune| !rune.exhausted)).cloned().collect();
     ready.sort_by_key(|id| !needed.contains(domain_str(&runes[id.as_str()].domain)));
-    if (ready.len() as i64) < cost.energy {
+    if (ready.len() as i64) < owed.energy {
         return None;
     }
-    for id in js_take(&ready, cost.energy) {
+    for id in js_take(&ready, owed.energy) {
         if let Some(rune) = runes.get_mut(&id) {
             rune.exhausted = true;
         }
@@ -573,17 +580,18 @@ pub(crate) fn pay_from_runes(state: &GameState, controller: &PlayerId, source_id
         recycled.extend(js_take(&pool, count));
         true
     };
-    for (domain, n) in &cost.power {
+    for (domain, n) in &owed.power {
         if !pick_recycle(&mut recycled, &runes, Some(domain.as_str()), *n) {
             return None;
         }
     }
-    if !pick_recycle(&mut recycled, &runes, None, cost.any_power) {
+    if !pick_recycle(&mut recycled, &runes, None, owed.any_power) {
         return None;
     }
     for id in &recycled {
         runes.shift_remove(id);
     }
+    seat.rune_pool = rest;
     seat.runes.retain(|id| !recycled.contains(id));
     seat.rune_deck.extend(recycled.iter().cloned());
     let mut next = state.clone();

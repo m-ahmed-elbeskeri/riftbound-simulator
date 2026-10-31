@@ -17,6 +17,8 @@ import { bulletTime, twistedFateGambler } from "../src/decks/chaos-ogn.js";
 import { dealDamage } from "../src/builders.js";
 import { kiBarrier } from "../src/decks/order-ven.js";
 import { viktorLeader } from "../src/decks/order-ogn.js";
+import { gravityField } from "../src/decks/mind-rad.js";
+import { cost } from "./fixtures.js";
 import { firestorm } from "../src/decks/fury-ogn.js";
 import { dancingGrenade, lotusTrap } from "../src/decks/fury-unl.js";
 import { counterStrike } from "../src/decks/calm-sfd.js";
@@ -559,5 +561,69 @@ describe("a dead unit's triggers watch its own death, not its batch (R383.2.c.2,
     // It saw the spell played, while on the board, and only that once.
     expect(events.filter((e) => e.type === "abilityTriggered" && e.cardId === "watcher")).toHaveLength(1);
     expect(done.permanents.watcher).toBeUndefined();
+  });
+});
+
+describe("a price paid mid-effect combines the pool with the runes (R357.1, R357.1.a)", () => {
+  const swap = spellDoing("swap", { op: "swapLocations", targetIndex: 0, otherIndex: 1 }, [{ type: "unit" }, { type: "unit" }]);
+  // p2's move through Gravity Field's [1][A]: `payNow`, in the middle of a swap.
+  const gravity = (p2: Partial<GameState["players"]["p2"]>, runes: { id: string; exhausted: boolean }[]) => {
+    const base = makeState({
+      p1: { mainDeck: ["d1", "d2"] },
+      p2: { mainDeck: ["d3", "d4"], hand: ["swap"], runes: runes.map((r) => r.id), ...p2 },
+      cards: [as(gravityField, "gf"), swap, unit("r1"), unit("own"), unit("d1"), unit("d2"), unit("d3"), unit("d4"), ...runes.map((r) => runeCard(r.id, "mind"))],
+      permanents: [{ cardId: "gf", location: NORTH }, { cardId: "own", location: NORTH }, { cardId: "r1", controller: "p2" }],
+      battlefields: [["bf-north", "p1"]],
+    });
+    return {
+      ...base,
+      turn: { player: "p2", phase: "main", number: 2 },
+      runes: Object.fromEntries(runes.map((r) => [r.id, { cardId: r.id, domain: "mind" as const, exhausted: r.exhausted }])),
+    } as GameState;
+  };
+  const cast = (state: GameState) => settle(play(state, "swap", "p2", { targets: ["r1", "own"] })).state;
+  const energy = (state: GameState, id: PlayerId) => seatOf(state, id).runePool.buckets.reduce((sum, b) => sum + b.energy, 0);
+
+  it("[1] in the pool pays the Energy and an exhausted rune is recycled for the [A]", () => {
+    const done = cast(gravity({ runePool: pool({ energy: 1 }) }, [{ id: "rr", exhausted: true }]));
+    expect(done.permanents.r1?.location).toEqual(NORTH);
+    expect(energy(done, "p2")).toBe(0);
+    expect(seatOf(done, "p2").runes).toEqual([]);
+    expect(seatOf(done, "p2").runeDeck).toEqual(["rr"]);
+  });
+
+  it("what floats in the pool is spent before a ready rune is touched", () => {
+    const done = cast(gravity({ runePool: pool({ energy: 1 }) }, [{ id: "rr", exhausted: false }, { id: "keep", exhausted: false }]));
+    expect(done.permanents.r1?.location).toEqual(NORTH);
+    expect(energy(done, "p2")).toBe(0);
+    // The [A] takes one rune; the Energy was already there, so the other stays ready.
+    expect(seatOf(done, "p2").runes).toHaveLength(1);
+    expect(done.runes[seatOf(done, "p2").runes[0]!]?.exhausted).toBe(false);
+  });
+
+  it("nothing is taken when the two together still fall short", () => {
+    const state = gravity({ runePool: pool({ energy: 1 }) }, []);
+    const done = cast(state);
+    expect(done.permanents.r1?.location).toEqual({ kind: "base", player: "p2" });
+    expect(energy(done, "p2")).toBe(1);
+  });
+
+  it("a trigger's 'you may pay [2]': [1] in the pool and one ready rune pay it", () => {
+    // Asked because `triggerCostPayable` already adds the two together; then
+    // the payment read the pool alone or the runes alone, and declined.
+    const payer = unit("payer", {
+      abilities: [{ kind: "triggered", trigger: { on: "unitPlayed", subject: "self" }, optional: true, costs: [{ kind: "pay", cost: cost({ energy: 2 }) }], effect: { op: "draw", count: 1 } }],
+    });
+    const base = makeState({
+      p1: { hand: ["payer"], mainDeck: ["d1", "d2"], runes: ["rr"], runePool: pool({ energy: 1 }) },
+      cards: [payer, unit("d1"), unit("d2"), runeCard("rr", "mind")],
+    });
+    const state: GameState = { ...base, runes: { rr: { cardId: "rr", domain: "mind", exhausted: false } } };
+    const yes = (options: Action[]) => options.find((a) => a.type === "decide" && a.perform === true);
+    const { state: done, events } = settle(take(state, { type: "playUnitFromHand", playerId: "p1", cardId: "payer", destination: { kind: "base", player: "p1" } }), yes);
+    expect(events.some((e) => e.type === "abilityDeclined")).toBe(false);
+    expect(seatOf(done, "p1").hand).toEqual(["d1"]);
+    expect(energy(done, "p1")).toBe(0);
+    expect(done.runes.rr?.exhausted).toBe(true);
   });
 });
