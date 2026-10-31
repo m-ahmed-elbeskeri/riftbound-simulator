@@ -21,6 +21,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::Instant;
 
+#[cfg(windows)]
+#[path = "../../../rb-bench/src/sampler.rs"]
+#[allow(dead_code)]
+mod sampler;
+
 use rb_core::{canon, fnv64, mix, Rng};
 use rb_data::{Action, PlayerId};
 use rb_sim::agents::{make_agent, Agent, SEARCH_DECISIONS, SEARCH_SIMS};
@@ -185,14 +190,28 @@ fn main() {
         let keep_actions = out_path.is_some();
         let t0 = Instant::now();
         std::thread::scope(|scope| {
-            for _ in 0..threads {
+            for t in 0..threads {
+                let (next, results, plan, decks, spec_a, spec_b) = (&next, &results, &plan, &decks, &spec_a, &spec_b);
                 std::thread::Builder::new()
                     .stack_size(BIG_STACK)
-                    .spawn_scoped(scope, || loop {
-                        let i = next.fetch_add(1, Ordering::Relaxed);
-                        let Some(game) = plan.get(i) else { break };
-                        let played = play_one(pool, game, &decks, [spec_a.as_str(), spec_b.as_str()], keep_actions);
-                        *results[i].lock().unwrap() = Some(played);
+                    .spawn_scoped(scope, move || {
+                        // `RB_SAMPLE=<out.txt>` profiles the first thread (Windows only).
+                        #[cfg(windows)]
+                        let sample = std::env::var("RB_SAMPLE").ok().filter(|_| t == 0);
+                        #[cfg(windows)]
+                        let running = sample.as_ref().map(|_| sampler::start(sampler::this_thread(), 400_000));
+                        #[cfg(not(windows))]
+                        let _ = t;
+                        loop {
+                            let i = next.fetch_add(1, Ordering::Relaxed);
+                            let Some(game) = plan.get(i) else { break };
+                            let played = play_one(pool, game, decks, [spec_a.as_str(), spec_b.as_str()], keep_actions);
+                            *results[i].lock().unwrap() = Some(played);
+                        }
+                        #[cfg(windows)]
+                        if let (Some(running), Some(out)) = (running, &sample) {
+                            running.finish(out);
+                        }
                     })
                     .expect("a worker thread starts");
             }

@@ -404,6 +404,8 @@ function playBotGames(): void {
   const games = num(args.games, 16 * pairs.length + legendIds.length);
   const from = num(args.from, 0);
   const base = num(args.seed, 120000);
+  // A search is slow in TypeScript: a game can stop early, and agree up to there.
+  const maxSteps = args["max-steps"] !== undefined ? Number(args["max-steps"]) : undefined;
   if (args.dump !== undefined) mkdirSync(args.dump, { recursive: true });
   const out: string[] = [];
   for (let g = from; g < from + games; g += 1) {
@@ -430,7 +432,7 @@ function playBotGames(): void {
       return agent;
     }) as [Agent, Agent];
     const t0 = Date.now();
-    const rec = runGame({ seed, decks, agents: watched, model: LINEAR });
+    const rec = runGame({ seed, decks, agents: watched, model: LINEAR, ...(maxSteps !== undefined ? { maxSteps } : {}) });
     const ms = Date.now() - t0;
     const started = startGame(duelSetup(decks[0], decks[1], seed));
     if (!started.ok) throw new Error(`setup: ${JSON.stringify(started.errors)}`);
@@ -442,7 +444,7 @@ function playBotGames(): void {
     }
     const reason = rec.error !== undefined ? (rec.error.startsWith("no legal moves") ? "noMoves" : "error") : rec.winner !== null ? "winner" : "maxSteps";
     if (args.dump !== undefined) writeFileSync(`${args.dump}/game-${g}.txt`, `${lines.join("\n")}\n`);
-    out.push(JSON.stringify({ g, seed, refs, agents: specs, decks: decks.map((d) => fnv64(JSON.stringify(d))), steps: rec.steps, reason, winner: rec.winner, points: rec.points, turn: rec.turns, h: stateHash(state), ...(rec.error !== undefined ? { error: rec.error } : {}), picks: hashLines(lines), ms }));
+    out.push(JSON.stringify({ g, seed, refs, agents: specs, ...(maxSteps !== undefined ? { maxSteps } : {}), decks: decks.map((d) => fnv64(JSON.stringify(d))), steps: rec.steps, reason, winner: rec.winner, points: rec.points, turn: rec.turns, h: stateHash(state), ...(rec.error !== undefined ? { error: rec.error } : {}), picks: hashLines(lines), ms }));
     console.log(`bot game ${g} seed ${seed} ${refs.join(" v ")} [${specs.join(" | ")}]: ${rec.steps} decisions, ${reason}, winner ${rec.winner}, ${ms} ms`);
   }
   writeFileSync(args.out ?? "bots-games.jsonl", `${out.join("\n")}\n`);

@@ -315,6 +315,9 @@ fn check_game(row: &Value) -> Result<usize, String> {
     let linear = load_model("models/value.json").unwrap();
     let mut agents: Vec<Box<dyn Agent + Send>> = row["agents"].as_array().unwrap().iter().map(|s| make_agent(s.as_str().unwrap(), Some(linear.clone())).unwrap()).collect();
     let mut game = rb_sim::Game::deal(pool, &decks[0], &decks[1], seed, [None, None]).map_err(|e| format!("{at}: {e}"))?;
+    if let Some(cap) = row.get("maxSteps").and_then(Value::as_u64) {
+        game = rb_sim::Game::new(game.state, cap as usize);
+    }
     let mut r = rb_sim::Game::agent_rng(seed);
     let mut lines = Vec::new();
     while let Some(decision) = game.decision.clone() {
