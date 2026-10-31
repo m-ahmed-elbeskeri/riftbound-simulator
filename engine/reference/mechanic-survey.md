@@ -3014,7 +3014,7 @@ built when a card asks for it.
   - *Rell, Magnetic plays nothing if she has left the board* by the time the
     trigger resolves; "If you do, then do this: Attach it to me" would let the
     Equipment be played with nothing to attach to.
-- **R323.6's recall of runes is not built.** "Non-Unit Runes located at
+- **R323.6's recall of runes (2026-10-09) is not built.** "Non-Unit Runes located at
   Battlefields" and "Runes in Bases other than their controller's" have nothing
   to act on: a rune is kept in its seat's list (`RuneState` has no location or
   controller) and no effect moves one or gives it away. The permanents half of

@@ -387,8 +387,8 @@ pub fn run_cleanup(state: &GameState, chosen: Option<&IndexMap<String, String>>)
         if permanent.attached_to.is_some() {
             continue;
         }
-        // R323.6 — "Unattached Permanents and Runes in Bases other than their
-        // controller's"; R149.3, "or in another player's base". Attached, R107.1.c.1
+        // R323.6 (2026-10-09) — "Unattached Permanents and Runes in Bases other than their
+        // controller's"; R149.3 (2026-10-09), "or in another player's base". Attached, R107.1.c.1
         // lets it stay: the gear on a unit Possession took rides along, and comes home
         // here once that unit dies or it comes off. R830.1.b.3's [Deploy] exception is
         // for battlefields only. A rune has no controller to differ from: `RuneState`
