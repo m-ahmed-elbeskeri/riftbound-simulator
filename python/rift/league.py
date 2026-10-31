@@ -2,8 +2,8 @@
 about half with PFSP, and fixed opponents at low weight.
 
 An **opponent** is anything with `act(ctx, games)` returning a move index for each of
-those games. That is all the trainer and the evaluator know of it, so a seat played by
-a Rust agent is one more class: see `RustAgent`, and `make_fixed` for naming one.
+those games. That is all the trainer and the evaluator know of it. `make_fixed` names
+them: `uniform`, or any Rust agent (`random`, `greedy`, `benchmark`, a spec).
 """
 import os
 from types import SimpleNamespace
@@ -13,6 +13,10 @@ import torch
 
 #: The id of the current network in `League` and in a seat's assignment.
 LIVE = 0
+REPOSITORY = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+#: Short names for Rust agents. `benchmark` is what B5's gate has to beat: benchmark-v9's
+#: networks with no search (models/benchmark-v9/README.txt).
+AGENTS = {"benchmark": "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json"}
 
 
 def play_network(net, obs, games, ctx, greedy=False):
@@ -41,10 +45,12 @@ class Opponent:
         raise NotImplementedError
 
 
-class RandomOpponent(Opponent):
-    """Uniform over all the game's legal moves, including any past the action rows."""
+class UniformOpponent(Opponent):
+    """Uniform over all the game's legal moves, including any past the action rows. Not
+    the project's random agent, `RustAgent("random")`, which is told to pass less: this
+    one ends its turn so often that a game hardly develops, so it is easy to beat."""
 
-    name = "random"
+    name = "uniform"
 
     def act(self, ctx, games):
         counts = np.array(ctx.env.move_counts())[games]
@@ -61,28 +67,40 @@ class NetworkOpponent(Opponent):
         return play_network(self.net, ctx.obs, games, ctx, self.greedy)[0]
 
 
+def agent_spec(name):
+    """`rb_sim::make_agent`'s spec for a fixed opponent's name, with its model paths made
+    absolute, since they would otherwise be read from wherever Python was started. With no
+    `value=`, every kind of agent, even `random`, reads `models/value.json`. A missing file
+    is refused here because `make_agent` would not refuse it: it plays a hand-tuned model
+    instead, or no policy, as the TypeScript does, and a gate would pass against that."""
+    head, _, models = AGENTS.get(name, name).partition("@")
+    parts = []
+    for part in models.split(";") if models else []:
+        key, equals, path = part.rpartition("=")
+        path = path if os.path.isabs(path) else os.path.join(REPOSITORY, path)
+        if not os.path.exists(path):
+            raise ValueError(f"agent {name}: no file {path}")
+        parts.append(f"{key}{equals}{path}")
+    if not any(p.startswith("value=") or "=" not in p for p in parts):
+        parts.append("value=" + os.path.join(REPOSITORY, "models", "value.json"))
+    return head + "@" + ";".join(parts)
+
+
 class RustAgent(Opponent):
-    """A seat played by a Rust agent (`greedy`, `policy@<file>`, the `rb-sim` `Agent`
-    trait), through a binding this expects of `rb_py`, which does not exist yet:
+    """A seat played by a Rust agent, on `rb_py`'s worker threads: anything in `AGENTS`,
+    or a `rb_sim::make_agent` spec with paths from the repository's root."""
 
-        picks = env.agent_picks(spec, games)   # a move index per game, on the worker threads
-
-    Once it does, naming one in `league.fixed` or `eval.opponents` is all that is left."""
-
-    def __init__(self, spec):
-        self.name = spec
+    def __init__(self, name):
+        self.name = name
+        self.spec = agent_spec(name)
 
     def act(self, ctx, games):
-        return np.asarray(ctx.env.agent_picks(self.name, games.tolist()))
+        return np.asarray(ctx.env.agent_picks(self.spec, games.tolist()), dtype=np.int64)
 
 
-def make_fixed(name, env_class=None):
+def make_fixed(name):
     """A fixed opponent by name."""
-    if name == "random":
-        return RandomOpponent()
-    if env_class is not None and not hasattr(env_class, "agent_picks"):
-        raise ValueError(f"no opponent {name}: this rb_py has no VecEnv.agent_picks, so random is all there is (see league.RustAgent)")
-    return RustAgent(name)
+    return UniformOpponent() if name == "uniform" else RustAgent(name)
 
 
 def state_copy(net):
@@ -113,17 +131,17 @@ class Entry:
 class League:
     """Entries are kept by id. `draw` deals a game's seats; `record` is told how it went."""
 
-    def __init__(self, cfg, env_class=None):
+    def __init__(self, cfg):
         self.cfg = cfg
         self.entries = {LIVE: Entry(LIVE, "live", "live")}
         self.next_id = 1
         # The snapshots new games draw from just now: see `rotate`.
         self.active = []
         for name in cfg.fixed:
-            self.add_fixed(name, env_class)
+            self.add_fixed(name)
 
-    def add_fixed(self, name, env_class=None):
-        entry = Entry(self.next_id, "fixed", name, make_fixed(name, env_class))
+    def add_fixed(self, name):
+        entry = Entry(self.next_id, "fixed", name, make_fixed(name))
         self.entries[entry.id] = entry
         self.next_id += 1
         return entry
@@ -224,13 +242,13 @@ class League:
             rows.append(dict(id=e.id, kind=e.kind, name=e.name, update=e.update, retired=e.retired, wins=e.wins, games=e.games, total_games=e.total_games, seat_wins=list(e.seat_wins), seat_games=list(e.seat_games), path=getattr(e, "path", None)))
         return dict(rows=rows, next_id=self.next_id, active=list(self.active))
 
-    def load_state_dict(self, state, run_dir, net_factory, env_class=None):
+    def load_state_dict(self, state, run_dir, net_factory):
         self.entries = {}
         for row in state["rows"]:
             if row["kind"] == "live":
                 entry = Entry(row["id"], "live", "live")
             elif row["kind"] == "fixed":
-                entry = Entry(row["id"], "fixed", row["name"], make_fixed(row["name"], env_class))
+                entry = Entry(row["id"], "fixed", row["name"], make_fixed(row["name"]))
             else:
                 file = os.path.join(run_dir, row["path"])
                 if not os.path.exists(file):

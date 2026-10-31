@@ -1,7 +1,7 @@
 """Two checkpoints against each other, or one against random, on paired seeds:
 
     python -m rift.evaluate --a runs/ppo/x/latest.pt --b runs/ppo/x/u0.pt --deals 200
-    python -m rift.evaluate --a runs/ppo/x/latest.pt --b random --decks exam,proper
+    python -m rift.evaluate --a runs/ppo/x/latest.pt --b benchmark --decks exam,proper
 
 Run from `python/`. Each deal is played twice with the same seed and decks, the players
 swapping seats. A pair's score is the mean of its two games, and the confidence interval
@@ -45,6 +45,7 @@ def play_pairs(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng
     steps = []
     turns = []
     errors = []
+    agent_errors = 0
     for side in (0, 1):
         env = rb_py.VecEnv(deals, seed=seed, decks=decks, threads=threads, max_steps=max_steps)
         done = np.zeros(deals, dtype=bool)
@@ -73,7 +74,10 @@ def play_pairs(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng
                 scores[g, side] = 0.5 if winner is None else float((winner == "p1") == (side == 0))
                 steps.append(game["steps"])
                 turns.append(game["turn"])
-    return dict(scores=scores, reasons=reasons, steps=steps, turns=turns, errors=errors)
+        agent_errors += env.agent_errors
+        if env.agent_errors:
+            errors.append(env.agent_error_text)
+    return dict(scores=scores, reasons=reasons, steps=steps, turns=turns, errors=errors, agent_errors=agent_errors)
 
 
 def summarize(result):
@@ -101,6 +105,7 @@ def summarize(result):
         seats=seats,
         reasons=result["reasons"],
         errors=len(result["errors"]),
+        agent_errors=result.get("agent_errors", 0),
         mean_decisions=float(np.mean(result["steps"])) if result["steps"] else float("nan"),
         mean_turns=float(np.mean(result["turns"])) if result["turns"] else float("nan"),
     )
@@ -129,7 +134,7 @@ def net_config(cfg):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--a", required=True, help="a checkpoint")
-    ap.add_argument("--b", default="random", help="a checkpoint, or random")
+    ap.add_argument("--b", default="random", help="a checkpoint, or a fixed opponent: random, uniform, greedy, benchmark, a make_agent spec")
     ap.add_argument("--dll", default=None)
     ap.add_argument("--decks", default="exam,proper", help="comma-separated: exam, proper, pool, random")
     ap.add_argument("--deals", type=int, default=128, help="deals per deck set and mode; each is played twice")
@@ -156,7 +161,7 @@ def main():
         for mode in args.modes.split(","):
             greedy = mode == "greedy"
             a = NetworkOpponent(net_a, "a", greedy)
-            b = NetworkOpponent(net_b, "b", greedy) if net_b is not None else make_fixed(args.b, rb_py.VecEnv)
+            b = NetworkOpponent(net_b, "b", greedy) if net_b is not None else make_fixed(args.b)
             rng = np.random.default_rng([args.seed, 1])
             result = summarize(play_pairs(rb_py, a, b, decks, args.deals, args.seed, args.threads, args.device, amp, args.chunk, rng))
             result.update(decks=deck_set, mode=mode)

@@ -12,6 +12,7 @@ import argparse
 import json
 import math
 import os
+import re
 import signal
 import sys
 import time
@@ -25,7 +26,7 @@ from .checkpoint import atomic_save, check_identity, identity, load_file
 from .config import draw_value, entropy_at, load, lr_at
 from .env import load_rb_py, resolve_decks
 from .evaluate import net_config, play_pairs, summarize
-from .league import LIVE, League, NetworkOpponent, context, make_fixed, play_network, state_copy
+from .league import LIVE, League, NetworkOpponent, RustAgent, context, make_fixed, play_network, state_copy
 from .net import RiftNet
 from .rollout import DROPPED, Rollout
 
@@ -88,7 +89,8 @@ class Trainer:
         self.rngs = {name: np.random.default_rng([cfg.seed, 11, i]) for i, name in enumerate(STREAMS)}
         n = cfg.env.games
         self.env = self.rb_py.VecEnv(n, seed=cfg.seed, decks=resolve_decks(cfg.env.decks, self.rb_py), threads=cfg.env.threads, max_steps=cfg.env.max_steps)
-        self.league = League(cfg.league, self.rb_py.VecEnv)
+        self.league = League(cfg.league)
+        self.check_opponents(self.league.fixed())
         self.assign = np.zeros((n, 2), dtype=np.int32)
         self.episode = np.zeros(n, dtype=np.int64)
         # A game is its seed and its moves: what a checkpoint keeps of the environment.
@@ -102,6 +104,13 @@ class Trainer:
         self.stop_reason = None
         self.low_memory_since = None
         self.draw_score = draw_value(cfg.ppo.no_winner)
+
+    def check_opponents(self, entries):
+        """A misspelt agent or a missing model file should stop a run now, not at the first
+        game against it, however much later that is."""
+        for entry in entries:
+            if isinstance(entry.opponent, RustAgent):
+                self.env.agent_picks(entry.opponent.spec, [])
 
     def new_network(self):
         return RiftNet(self.schema, self.table, self.net_cfg).to(self.device).eval()
@@ -283,6 +292,7 @@ class Trainer:
             games_total=self.totals["games"],
             decisions_total=self.totals["decisions"],
             errors_total=self.totals["errors"],
+            agent_errors_total=self.env.agent_errors,
             no_winner_total=self.totals["no_winner"],
             seconds_total=self.seconds,
             games_per_second=games / max(collect_s + update_s, 1e-9),
@@ -328,9 +338,9 @@ class Trainer:
                 for name in cfg.eval.opponents:
                     rng = np.random.default_rng([cfg.eval.seed, self.update])
                     agent = NetworkOpponent(self.net, "live", mode == "greedy")
-                    opponent = make_fixed(name, self.rb_py.VecEnv)
+                    opponent = make_fixed(name)
                     result = summarize(play_pairs(self.rb_py, agent, opponent, decks, cfg.eval.deals, cfg.eval.seed, cfg.env.threads, self.device, self.amp, cfg.ppo.act_chunk, rng, cfg.env.max_steps))
-                    tag = f"{name}_{deck_set if isinstance(deck_set, str) else 'listed'}_{mode}"
+                    tag = re.sub(r"[^\w.-]+", "_", f"{name}_{deck_set if isinstance(deck_set, str) else 'listed'}_{mode}")
                     record[f"{tag}_win_rate"] = result["win_rate"]
                     record[f"{tag}_ci_low"] = result["ci_low"]
                     record[f"{tag}_ci_high"] = result["ci_high"]
@@ -339,6 +349,7 @@ class Trainer:
                     record[f"{tag}_decisions"] = result["mean_decisions"]
                     record[f"{tag}_turns"] = result["mean_turns"]
                     record[f"{tag}_errors"] = result["errors"]
+                    record[f"{tag}_agent_errors"] = result["agent_errors"]
                     record[f"{tag}_no_winner"] = sum(v for k, v in result["reasons"].items() if k not in ("winner", "error"))
                     self.say(f"  eval u{self.update} {tag}: {result['win_rate']:.3f} ({result['ci_low']:.3f}, {result['ci_high']:.3f}), p1 {result['seats']['p1']['win_rate']:.3f}, p2 {result['seats']['p2']['win_rate']:.3f}, {result['mean_decisions']:.0f} decisions")
         record["seconds"] = time.perf_counter() - t0
@@ -380,7 +391,7 @@ class Trainer:
         self.net.load_state_dict(state["net"])
         self.optimizer.load_state_dict(state["optimizer"])
         self.scaler.load_state_dict(state["scaler"])
-        self.league.load_state_dict(state["league"], self.run_dir, self.new_network, self.rb_py.VecEnv)
+        self.league.load_state_dict(state["league"], self.run_dir, self.new_network)
         self.assign = state["assign"].copy()
         self.episode = state["episode"].copy()
         self.journal = [moves.tolist() for moves in state["journal"]]

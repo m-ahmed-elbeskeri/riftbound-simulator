@@ -10,8 +10,8 @@
 
 mod obs;
 
-use std::collections::HashSet;
-use std::sync::Mutex;
+use std::collections::{HashMap, HashSet};
+use std::sync::{Mutex, OnceLock};
 
 use pyo3::exceptions::{PyIndexError, PyValueError};
 use pyo3::prelude::*;
@@ -21,7 +21,7 @@ use rb_engine::state::player_key;
 use rb_sim::deck_pool::{self, Split};
 use rb_sim::game::{panic_text, EndReason};
 use rb_sim::obs::{ObsCards, ObsMemory};
-use rb_sim::{on_big_stack, random_deck, validate_spec, Agent, DeckSpec, Game, Pool, RandomAgent, BIG_STACK, MAX_STEPS};
+use rb_sim::{make_agent, on_big_stack, random_deck, validate_spec, Agent, DeckSpec, Game, Pool, RandomAgent, BIG_STACK, MAX_STEPS};
 
 mod match_env;
 
@@ -131,6 +131,28 @@ pub(crate) fn run_on_threads<T: Send>(threads: usize, items: Vec<T>, work: impl 
 
 /// Games a worker takes from the queue at once while observing.
 const OBSERVE_CHUNK: usize = 16;
+/// Games a worker takes from the queue at once for an agent's picks.
+const AGENT_CHUNK: usize = 4;
+/// Salt for an agent's stream at one decision, apart from `rb_sim::AGENT_SALT`.
+const AGENT_SALT: i64 = 0xa6e7;
+
+type PooledAgent = Box<dyn Agent + Send>;
+
+/// Agents made so far by spec, shared by every environment in the process, since a model
+/// is slow to read and an agent is used by one thread at a time.
+static AGENTS: OnceLock<Mutex<HashMap<String, Vec<PooledAgent>>>> = OnceLock::new();
+
+fn take_agent(spec: &str) -> Result<PooledAgent, String> {
+    let pool = AGENTS.get_or_init(Default::default);
+    if let Some(agent) = pool.lock().expect("no worker panics holding the pool").get_mut(spec).and_then(Vec::pop) {
+        return Ok(agent);
+    }
+    make_agent(spec, None)
+}
+
+fn give_agent(spec: &str, agent: PooledAgent) {
+    AGENTS.get_or_init(Default::default).lock().expect("no worker panics holding the pool").entry(spec.to_owned()).or_default().push(agent);
+}
 
 /// N games stepped together.
 ///
@@ -149,6 +171,8 @@ struct VecEnv {
     finished_total: usize,
     /// Made by the first `observe`, overwritten by every one after it.
     buffers: Option<obs::ObsBuffers>,
+    agent_errors: usize,
+    agent_error_text: Option<String>,
 }
 
 pub(crate) fn resolve_deck(text: &str) -> PyResult<DeckSpec> {
@@ -289,7 +313,7 @@ impl VecEnv {
         let mut dealt = dealt.into_inner().expect("no worker panicked");
         dealt.sort_by_key(|row| row.0);
         let slots = dealt.into_iter().map(|(_, slot)| slot.map_err(PyValueError::new_err)).collect::<PyResult<Vec<_>>>()?;
-        Ok(VecEnv { slots, source, base_seed: seed, threads, max_steps, finished_total: 0, buffers: None })
+        Ok(VecEnv { slots, source, base_seed: seed, threads, max_steps, finished_total: 0, buffers: None, agent_errors: 0, agent_error_text: None })
     }
 
     fn __len__(&self) -> usize {
@@ -508,6 +532,76 @@ impl VecEnv {
             Some(message) => Err(PyValueError::new_err(message)),
             None => Ok(()),
         }
+    }
+
+    /// A Rust agent's move for each of `games`, on the worker threads, without taking
+    /// them: answer with `step`, like any other pick. `spec` is `rb_sim::make_agent`'s:
+    /// `random`, `greedy`, `policy@value=...;policy=...`, `gumbel:...@...`. Paths are
+    /// relative to the working directory, and with no `value=` the agent reads
+    /// `models/value.json` from there, whatever its kind. Each pick draws from a stream
+    /// named by the game's seed and step, so a game replayed by `restore` goes on the
+    /// same way. A panic picks move 0 and counts in `agent_errors`.
+    fn agent_picks(&mut self, py: Python<'_>, spec: &str, games: Vec<usize>) -> PyResult<Vec<usize>> {
+        for &game in &games {
+            self.slot(game)?;
+        }
+        give_agent(spec, take_agent(spec).map_err(PyValueError::new_err)?);
+        let mut position = vec![usize::MAX; self.slots.len()];
+        for (at, &game) in games.iter().enumerate() {
+            if position[game] != usize::MAX {
+                return Err(PyValueError::new_err(format!("game {game} named twice")));
+            }
+            position[game] = at;
+        }
+        let mut wanted: Vec<(usize, &Slot)> = self.slots.iter().enumerate().filter(|(i, _)| position[*i] != usize::MAX).map(|(i, s)| (position[i], s)).collect();
+        let mut work: Vec<Vec<(usize, &Slot)>> = Vec::new();
+        while !wanted.is_empty() {
+            let rest = wanted.split_off(wanted.len().min(AGENT_CHUNK));
+            work.push(std::mem::replace(&mut wanted, rest));
+        }
+        let picks: Mutex<Vec<usize>> = Mutex::new(vec![0; games.len()]);
+        let errors: Mutex<Vec<String>> = Mutex::new(Vec::new());
+        let threads = self.threads;
+        py.detach(|| {
+            run_on_threads(threads, work, |chunk| {
+                let mut agent = match take_agent(spec) {
+                    Ok(agent) => agent,
+                    Err(message) => {
+                        errors.lock().expect("a worker never panics holding the list").push(message);
+                        return;
+                    }
+                };
+                for (at, slot) in chunk {
+                    let Some(decision) = slot.game.decision.as_ref() else { continue };
+                    let mut r = Rng::new(i64::from(mix(slot.seed, &[AGENT_SALT, slot.game.steps as i64])));
+                    let chosen = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| agent.choose(&slot.game.state, decision.actor, &decision.moves, &mut r)));
+                    match chosen {
+                        Ok(pick) if pick < decision.moves.len() => picks.lock().expect("a worker never panics holding the list")[at] = pick,
+                        Ok(pick) => errors.lock().expect("a worker never panics holding the list").push(format!("{spec}: move {pick} of {}", decision.moves.len())),
+                        Err(payload) => errors.lock().expect("a worker never panics holding the list").push(format!("{spec}: {}", panic_text(&*payload))),
+                    }
+                }
+                give_agent(spec, agent);
+            });
+        });
+        let errors = errors.into_inner().expect("no worker panicked");
+        self.agent_errors += errors.len();
+        if self.agent_error_text.is_none() {
+            self.agent_error_text = errors.into_iter().next();
+        }
+        Ok(picks.into_inner().expect("no worker panicked"))
+    }
+
+    /// Agent choices that panicked or named no move, and so took move 0.
+    #[getter]
+    fn agent_errors(&self) -> usize {
+        self.agent_errors
+    }
+
+    /// The first of those.
+    #[getter]
+    fn agent_error_text(&self) -> Option<String> {
+        self.agent_error_text.clone()
     }
 
     /// Every waiting game takes the random agent's move, drawn from that game's

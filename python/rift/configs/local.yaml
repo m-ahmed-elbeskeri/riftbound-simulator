@@ -36,14 +36,16 @@ league:
   max_snapshots: 10
   active_snapshots: 3
   rotate_every: 8
+  fixed: [random, greedy, benchmark]
 eval:
-  every: 25
-  deals: 48
+  every: 50
+  deals: 40
   deck_sets: [exam, proper]
   modes: [greedy, sampled]
+  opponents: [random, benchmark]
 run:
-  updates: 400
-  max_minutes: 100
+  updates: 300
+  max_minutes: 115
   checkpoint_every: 25
   checkpoint_minutes: 10
   keep_every: 100

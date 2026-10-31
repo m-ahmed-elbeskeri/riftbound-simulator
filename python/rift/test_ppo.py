@@ -18,7 +18,7 @@ from . import checkpoint as checkpoint_module
 from . import config as config_module
 from . import ppo as ppo_module
 from .evaluate import play_pairs, summarize, wilson
-from .league import LIVE, League, Opponent, RandomOpponent, RustAgent, context, make_fixed, play_network, state_copy
+from .league import LIVE, League, Opponent, RustAgent, UniformOpponent, agent_spec, context, make_fixed, play_network, state_copy
 from .rollout import DROPPED, CompactObs, Ragged, Rollout, gae
 
 DLL = os.environ.get("RB_PY_DLL")
@@ -410,18 +410,24 @@ class Leagues(unittest.TestCase):
         league.drop_unused(np.array([[LIVE, LIVE]]))
         self.assertNotIn(entries[0].id, league.entries)
 
-    def test_a_rust_agent_is_a_small_addition(self):
-        with self.assertRaises(ValueError):
-            make_fixed("greedy", SimpleNamespace)
-        env = SimpleNamespace(agent_picks=lambda spec, games: [len(spec)] * len(games))
-        ctx = context(env, None, None, "cpu", False, 8)
-        self.assertEqual(RustAgent("greedy").act(ctx, np.array([1, 2])).tolist(), [6, 6])
+    def test_agent_specs(self):
+        root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        self.assertEqual(agent_spec("greedy"), "greedy@value=" + os.path.join(root, "models", "value.json"))
+        self.assertTrue(agent_spec("random").startswith("random@value="))
+        benchmark = agent_spec("benchmark")
+        self.assertTrue(benchmark.startswith("policy@value=" + root))
+        self.assertIn(";policy=" + root, benchmark)
+        self.assertEqual(agent_spec("gumbel:sims=8@value=models/value.json").count("value="), 1)
+        with self.assertRaises(ValueError, msg="make_agent would quietly play a hand-tuned model"):
+            agent_spec("policy@value=/nothing/here.json")
+        self.assertIsInstance(make_fixed("uniform"), UniformOpponent)
+        self.assertIsInstance(make_fixed("greedy"), RustAgent)
 
     def test_random_is_within_each_games_moves(self):
         env = SimpleNamespace(move_counts=lambda: [1, 200, 3])
         ctx = context(env, None, np.random.default_rng(1), "cpu", False, 8)
         for _ in range(50):
-            picks = RandomOpponent().act(ctx, np.array([0, 2]))
+            picks = UniformOpponent().act(ctx, np.array([0, 2]))
             self.assertEqual(picks[0], 0)
             self.assertLess(picks[1], 3)
 
@@ -504,7 +510,7 @@ class Evaluation(unittest.TestCase):
             self.assertEqual(one.info(g)["decks"], two.info(g)["decks"])
             self.assertEqual(one.info(g)["seed"], two.info(g)["seed"])
         rng = np.random.default_rng(1)
-        result = play_pairs(rb, RandomOpponent(), RandomOpponent(), ["yi", "vex"], 16, 3, 2, "cpu", False, 8, rng)
+        result = play_pairs(rb, UniformOpponent(), RustAgent("random"), ["yi", "vex"], 16, 3, 2, "cpu", False, 8, rng)
         self.assertEqual(result["scores"].shape, (16, 2))
         self.assertTrue(np.isfinite(result["scores"]).all())
         self.assertEqual(sum(result["reasons"].values()), 32, "each deal counts once per side")
@@ -545,6 +551,34 @@ class Environment(unittest.TestCase):
                 np.testing.assert_array_equal(la[key], lb[key], err_msg=key)
             picks = rng.integers(0, np.array(one.move_counts())).tolist()
             self.assertEqual(one.step(picks), two.step(picks))
+
+    def test_rust_agents_answer_every_game_and_a_replay_answers_the_same(self):
+        rb = rb_py()
+        for name in ("random", "greedy", "benchmark"):
+            env = rb.VecEnv(6, seed=2, decks=["yi", "vex"], threads=2)
+            spec = RustAgent(name).spec
+            journal = [[] for _ in range(6)]
+            for _ in range(25):
+                # In another order than the games, to see that answers come back in the order asked.
+                games = list(range(5, -1, -1))
+                picks = env.agent_picks(spec, games)
+                self.assertEqual(env.agent_picks(spec, games), picks, f"{name}: the same decision, the same pick")
+                counts = env.move_counts()
+                answers = dict(zip(games, picks))
+                for g in games:
+                    self.assertLess(answers[g], counts[g])
+                    journal[g].append(answers[g])
+                self.assertEqual(env.step(answers), [], "no game ends this soon")
+            other = rb.VecEnv(6, seed=2, decks=["yi", "vex"], threads=2)
+            other.restore([(g, 0, journal[g]) for g in range(6)])
+            self.assertEqual(env.agent_picks(spec, list(range(6))), other.agent_picks(spec, list(range(6))))
+            self.assertEqual(env.agent_errors, 0, env.agent_error_text)
+
+    def test_a_bad_agent_is_refused_at_once(self):
+        rb = rb_py()
+        env = rb.VecEnv(2, seed=2, decks=["yi", "vex"], threads=2)
+        with self.assertRaises(ValueError):
+            env.agent_picks(RustAgent("nonsense").spec, [])
 
     def test_restore_refuses_a_game_it_cannot_replay(self):
         rb = rb_py()

@@ -72,7 +72,7 @@ DEFAULTS = {
         "live_share": 0.5,
         "snapshot_share": 0.45,
         "fixed_share": 0.05,
-        # Any name `make_fixed` knows: random now, greedy or policy@... when rb_py has them.
+        # Anything `league.make_fixed` knows: random, uniform, greedy, benchmark, a make_agent spec.
         "fixed": ["random"],
         "snapshot_every": 50,
         "max_snapshots": 16,
