@@ -511,8 +511,8 @@ class Trainer:
                 if score < best:
                     best, best_state = score, {k: v.detach().clone() for k, v in self.net.value.state_dict().items()}
         self.net.value.load_state_dict(best_state)
-        result = dict(games=len(names), decisions=len(games), held_out_log_loss=best, seconds=time.perf_counter() - began)
-        self.say(f"value head refitted on {len(names)} unseen games, {len(games)} decisions: held-out log loss {best:.4f}, {result['seconds']:.0f}s")
+        result = dict(games=len(names), decisions=len(games), held_out_log_loss=best, took=time.perf_counter() - began)
+        self.say(f"value head refitted on {len(names)} unseen games, {len(games)} decisions: held-out log loss {best:.4f}, {result['took']:.0f}s")
         self.record("value_refit", **result)
         del x, z, features
         return result
