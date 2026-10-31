@@ -9,7 +9,7 @@ Audited 2026-10-30 against the engine at `oracle-v1`.
 
 | Where | What | In Rust |
 |---|---|---|
-| `engine/src/deck.ts` `BANNED_CARDS` | The Standard ban list, by printed name (13 cards). | Data: `cards.json` `banned`, `CardTable::is_banned`. |
+| `engine/src/deck.ts` `BANNED_CARDS` | The Standard ban list, by printed name (12 names: 7 cards, 5 battlefields). | Data: `cards.json` `banned`, `CardTable::is_banned`. |
 | `engine/src/abilities.ts` `goldBonus` | Chem-Baroness's bonus applies to a source that is a token named `"Gold"`. The bonus itself is data (`goldExtraEnergy` on the Legend). | Compare the source's `NameId` with `name_id("Gold")`. |
 | `engine/src/abilities.ts` `replaceWithBrush` | A battlefield already named `"Brush"` is not replaced by another Brush. | Compare with `name_id("Brush")`. |
 | `engine/src/enter.ts` `baronPitOnBoard` | R187.9: at most one Baron Pit; found by the name `"Baron Pit"`. | Compare with `name_id("Baron Pit")`. |

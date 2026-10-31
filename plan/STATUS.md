@@ -773,3 +773,9 @@ network passes B5's gate, a share of training games use the builder's fresh
 decks, the builder learns from their results, and opponents' decks come from
 a league of decks with a Nash metagame mix (PSRO applied to decks). Today's
 training (`exit.ts`, `ci.ts`) only draws from fixed lists or `randomDeck`.
+
+## Errata and FAQ audit (2026-10-31)
+
+Bans confirmed against the Rules Hub. Errata audited card by card (`engine/reference/errata-audit.md`).
+Radiance, Vendetta and part of the Unleashed and Spiritforged FAQs checked and fixed in both engines.
+Play triggers now wait for the spell to resolve (R420.4.a), which changes games: fixtures re-recorded.

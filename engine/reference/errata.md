@@ -8,6 +8,7 @@ file wins.** Radiance's own errata are in `radiance-rules-update.md`.
 Sources:
 - [Riftbound: Origins Card Errata](https://playriftbound.com/en-us/news/rules-and-releases/riftbound-origins-card-errata/) (2025-10-28)
 - [Riftbound Spiritforged Errata](https://playriftbound.com/en-us/news/rules-and-releases/riftbound-spiritforged-errata) (2026-01-14; Origins and Spiritforged cards)
+- [Unleashed Errata Updates](https://playriftbound.com/en-us/news/rules-and-releases/unleashed-errata-updates/) (2026-04-03; Spiritforged and Unleashed cards)
 - [Vendetta Errata Updates](https://playriftbound.com/en-us/news/announcements/vendetta-errata-updates/) (2026-07-23; Spiritforged, Unleashed and Vendetta cards)
 - [Radiance Errata Updates](https://playriftbound.com/en-us/news/announcements/radiance-errata-updates) (2026-10-09; see `radiance-rules-update.md`)
 
@@ -70,6 +71,22 @@ lines are left out.
 | Void Burrower | When you conquer, you may exhaust me to reveal the top 2 cards of your Main Deck. You may play one. Then recycle the rest. | When you conquer, you may exhaust me to reveal the top 2 cards of your Main Deck. You may banish one, then play it. Recycle the rest. |
 | Void Rush | Reveal the top 2 cards of your Main Deck. You may play one of them, reducing its cost by [2]. Draw any you did not play this way. | Reveal the top 2 cards of your Main Deck. You may banish one, then play it, reducing its cost by [2]. Draw any you didn't banish. |
 | Yone, Blademaster | When I conquer an open battlefield, deal damage equal to my Might to an enemy unit in a base. | When I conquer a battlefield that was uncontrolled, deal damage equal to my Might to an enemy unit in a base. |
+
+## Unleashed Errata Updates (2026-04-03)
+
+Found in the 2026-10-31 audit (`errata-audit.md`). What changed, in brief; the wording
+is in `riftbound-cards-full.json`.
+
+| Card | Change |
+|---|---|
+| Guards! (Spiritforged) | "Then do this:" before the payment |
+| Relentless Pursuit (Spiritforged) | "up to one" Equipment |
+| Death from Below (Unleashed) | "do this:" before the replay |
+| Bone Skewer (Unleashed) | "If they do, then do this:" for "When they do," |
+| LeBlanc, Deceiver (Unleashed) | "Then do this:" before the copy |
+| Mirror Image (Unleashed) | "Then do this:" before the copy |
+| Keeper of Masks (Unleashed) | "Then do this:" before the copies |
+| Rengar, Trophy Hunter (Unleashed) | "can [Ambush]" for "can be played" |
 
 ## Vendetta Errata Updates (2026-07-23)
 

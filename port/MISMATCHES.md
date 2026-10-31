@@ -508,3 +508,7 @@ its standard move (`sim/moves.ts:71`), could not pay costs for its taker, and th
 board view put it on its old side. **Fixed:** `moves.ts`, `features.ts`, `entities.ts`, `policy.ts`,
 `viewer/frames.ts`, and `rb-sim/src/moves.rs` read `controllerOf` for a permanent (R477.1.a); tests in
 `sim/controller.test.ts`. Reads of a battlefield's or facedown card's `controller` are right as they are.
+
+### 2026-10-31, errata audit: the oracle changed first
+
+The errata and FAQ fixes went into TypeScript with tests, then into `rb-engine`. See `engine/reference/errata-audit.md` and `older-faqs-audit.md`. Parity results are in the commit that re-records the fixtures.

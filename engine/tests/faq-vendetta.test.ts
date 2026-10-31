@@ -561,7 +561,7 @@ describe("V27. Perched Grimwyrm: can't beats can", () => {
       battlefields: [["roost", "p1"], ["rock", "p1"]],
     });
     const seat = seatOf(state, "p1");
-    return { ...state, players: { ...state.players, p1: { ...seat, scoredThisTurn: conquered } }, conqueredThisTurn: { p1: conquered } } as GameState;
+    return { ...state, players: { ...state.players, p1: { ...seat, scoredThisTurn: conquered } } };
   };
   it("not conquered, it cannot be played to Dragon Roost for the additional cost", () => {
     const state = board([]);

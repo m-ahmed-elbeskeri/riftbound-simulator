@@ -9,6 +9,7 @@ import { legalActions } from "../src/legal.js";
 import type { CardId, CardInstance, GameState, Location, PlayerId } from "../src/state.js";
 import { seatOf } from "../src/state.js";
 import { packOfWonders } from "../src/decks/chaos-ogn.js";
+import { theSyren } from "../src/decks/diana.js";
 import { avaAchiever } from "../src/decks/mind-ogn.js";
 import { icathianRain } from "../src/decks/multi.js";
 import { deathgrip, karmaChanneler } from "../src/decks/order-sfd.js";
@@ -174,6 +175,19 @@ describe("Pack of Wonders (Origins errata, 2025-10-28): 'or facedown card'", () 
     expect(offered).toContain("ally");
     expect(offered).not.toContain("theirs");
     expect(applyAction(board(), activate("theirs")).ok).toBe(false);
+  });
+});
+
+describe("The Syren (Origins errata, 2025-10-28): 'to its base'", () => {
+  it("moves a friendly unit at a battlefield to its base", () => {
+    const state = makeState({
+      p1: { runePool: RICH },
+      cards: [as(theSyren, "syren"), unit("ally")],
+      permanents: [{ cardId: "syren" }, { cardId: "ally", location: NORTH }],
+      battlefields: [["bf-north", "p1"]],
+    });
+    const done = settle(take(state, { type: "activateAbility", playerId: "p1", sourceId: "syren", abilityIndex: 0, targets: ["ally"] })).state;
+    expect(done.permanents.ally?.location).toEqual({ kind: "base", player: "p1" });
   });
 });
 

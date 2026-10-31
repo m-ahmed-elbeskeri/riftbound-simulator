@@ -1001,8 +1001,8 @@ built when a card asks for it.
   ids persist across zones), and R811.1.d.2's "at that battlefield", because
   a spell's chain item does not record where it was hidden. Triggered
   abilities' targets are not re-judged.
-- **R419.4.a — "when you play a card" triggers as the card is played, not
-  when it resolves.** The rule has play triggers wait for "the resolution of
+- ~~**R419.4.a — "when you play a card" triggers as the card is played.**~~
+  Closed (2026-10-31): see "Errata and FAQ audit" at the end of this file. Before: the rule has play triggers wait for "the resolution of
   the card", and R419.4.a.1 says a countered spell never triggers them. The
   engine collects them from `spellPlayed`, before anything can respond.
   Moving them to `spellResolved` was tried and backed out: a spell whose
@@ -1303,7 +1303,7 @@ built when a card asks for it.
     Order. "Recycle it" puts the rune on the bottom of the rune deck.
   - *Bullet Time* — the amount is chosen on resolution and paid from Power
     already in the pool, then by recycling runes, exhausted ones first.
-  - *Pack of Wonders* does not offer facedown cards (erratad wording
+  - ~~*Pack of Wonders* does not offer facedown cards~~ Closed (2026-10-31). (erratad wording
     "facedown card", was "[Hidden] card"): a facedown card is not a permanent
     and nothing in targeting can name one.
   - *Treasure Trove* — "leaves the board" is read as dying.
@@ -1821,7 +1821,7 @@ built when a card asks for it.
   - *Three Power pips.* Icathian Rain's three are read as one of each of its
     domains plus [A], extending "Two-domain Power" above. Wrong only if the
     printing puts two pips in one domain.
-  - *Icathian Rain chooses as it resolves.* "Deal 2 to a unit" six times is
+  - ~~*Icathian Rain chooses as it resolves.*~~ Closed (2026-10-31), see the end of this file. "Deal 2 to a unit" six times is
     six R355.5 choices made as the spell is played. Six target slots over every
     unit on the board is a legal-action list in the millions, so each 2 is
     aimed as its own instruction resolves instead (R355.17's form): the caster
@@ -3009,8 +3009,7 @@ built when a card asks for it.
     number of simultaneous deaths. The allowance stays because it is what
     keeps R370.2 for an Hourglass made a unit gear (above), so one Hourglass
     saves one of several units dying together.
-  - *Pack of Wonders still can't return a facedown card* (entry above); the
-    errata only renamed "[Hidden] card" to "facedown card".
+  - ~~*Pack of Wonders still can't return a facedown card*~~ Closed (2026-10-31).
   - *Rell, Magnetic plays nothing if she has left the board* by the time the
     trigger resolves; "If you do, then do this: Attach it to me" would let the
     Equipment be played with nothing to attach to.
@@ -3050,3 +3049,31 @@ built when a card asks for it.
     units carry a designation at that battlefield as its trigger resolves
     (R323.2, R464.2.c.3). It resolves at once (R430.2), so that is the moment
     combat starts.
+
+- **Errata and FAQ audit (2026-10-31).** `errata-audit.md`, `radiance-faq.md`,
+  `older-faqs-audit.md` say what was checked. Readings and limits it left:
+  - *R420.4.a is built.* "When you play a spell" reads `spellCompleted`, the last
+    step of the spell's own `seq`, so it waits for every question the spell asks,
+    a countered spell fires nothing, and the spell's controller as it resolved is
+    who played it. `spellPlayed` stays as the finalization report. Virtuoso takes
+    the spell from the trash, since it has left the chain by then.
+  - *Triggers follow event order.* Within one batch they go on the chain by the
+    event that fired them, then by source. The Radiance FAQ only rules on a Standard
+    Move's exhaust and move triggers; the general order is my reading.
+  - *Icathian Rain's offered list is bounded.* Six target slots are chosen as it is
+    played, as the Spiritforged FAQ says. `legalActions` offers at most 64 splits over
+    enemy units, plus each friendly unit taking all six; `applyAction` takes any.
+  - *A two-typed card* (R178, Patched Porobot's `alsoType`) is read through
+    `cardIsType`. Hwei's two answers run in a fixed order, not one its controller
+    picks. The network's card vector sees only its first type, `unit`.
+  - *Unleashed errata's "do this"* (Guards!, Death from Below, Bone Skewer, Deceiver,
+    Mirror Image, Keeper of Masks) run inline, as the older ones do. Deceiver chooses
+    its copy target as the trigger finalizes, not on the reflexive trigger.
+  - *Astral Heron's "first card"* counts cards finalized this turn, so a reaction on
+    top of your first card leaves neither as "first".
+  - *Temporal Breach with Dragon Roost (Vendetta FAQ)*: not built. An effect's play is
+    not offered Roost's additional cost, so "choose either location" cannot arise.
+  - *Rebuttal's new choices*: still only the first choice is asked, against the Radiance
+    rule that all decisions are made anew.
+  - *2v2* has no deck check because it has no mode (`modes-of-play.ts`).
+    `BANNED_IN_2V2_ONLY` records Master Yi, Wuju Bladesman for whoever builds it.
