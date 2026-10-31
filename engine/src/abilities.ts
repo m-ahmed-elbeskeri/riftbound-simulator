@@ -6101,7 +6101,14 @@ function executeEffect(
     case "addEnergyToEach": {
       let current = state;
       const events: GameEvent[] = [];
-      for (const playerId of ["p1", "p2"] as const) {
+      // Threshold of the Gray — "the attacker and defender each": the players
+      // whose units are designated at the battlefield combat started at (R323.2,
+      // R464.2.c.3), in turn order.
+      const where = context.eventLocation;
+      const fighting = Object.values(state.permanents)
+        .filter((p) => where !== undefined && sameLocation(p.location, where) && p.designation !== undefined)
+        .map((p) => controllerOf(state, p.cardId));
+      for (const playerId of state.turnOrder.filter((id) => fighting.includes(id))) {
         current = withPool(current, playerId, (pool) =>
           creditEnergy(pool, effect.amount),
         );

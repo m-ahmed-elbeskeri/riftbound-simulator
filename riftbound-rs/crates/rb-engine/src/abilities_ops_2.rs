@@ -509,11 +509,20 @@ pub fn op_gain_xp(state: &GameState, effect: &Effect, context: &EffectContext) -
 
 /// `case "addEnergyToEach"`: TypeScript `engine/src/abilities.ts:6036-6047`.
 /// `effect` is always Effect::AddEnergyToEach { .. }; destructure it with `let ... = effect else { unreachable!() }`.
-pub fn op_add_energy_to_each(state: &GameState, effect: &Effect, _context: &EffectContext) -> EffectOutcome {
+pub fn op_add_energy_to_each(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::AddEnergyToEach { amount } = effect else { unreachable!() };
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
-    for player_id in [PlayerId::P1, PlayerId::P2] {
+    // Threshold of the Gray — "the attacker and defender each": the players
+    // whose units are designated at the battlefield combat started at (R323.2,
+    // R464.2.c.3), in turn order.
+    let fighting: Vec<PlayerId> = state
+        .permanents
+        .values()
+        .filter(|p| context.event_location.as_ref().is_some_and(|place| same_location(&p.location, place)) && p.designation.is_some())
+        .map(|p| controller_of(state, &p.card_id))
+        .collect();
+    for player_id in state.turn_order.iter().filter(|id| fighting.contains(id)).copied() {
         current = with_pool(&current, &player_id, &|pool| add_energy(pool, *amount, None));
         events.push(GameEvent::EnergyAdded { player_id, amount: *amount });
     }

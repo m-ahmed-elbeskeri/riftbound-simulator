@@ -19,7 +19,7 @@ import { kiBarrier } from "../src/decks/order-ven.js";
 import { viktorLeader } from "../src/decks/order-ogn.js";
 import { gravityField } from "../src/decks/mind-rad.js";
 import { ravenbornTome } from "../src/decks/fury-ogn.js";
-import { astralHeron } from "../src/decks/vex.js";
+import { astralHeron, thresholdOfTheGray } from "../src/decks/vex.js";
 import { cost } from "./fixtures.js";
 import { firestorm } from "../src/decks/fury-ogn.js";
 import { dancingGrenade, lotusTrap } from "../src/decks/fury-unl.js";
@@ -739,5 +739,24 @@ describe("a 'this combat' damage replacement ending is reported (R466.7.c)", () 
     const { state: done, events } = settle(take(state, { type: "standardMove", playerId: "p1", cardId: "raider", destination: NORTH }));
     expect(done.damageReplacements).toEqual([]);
     expect(events.some((e) => e.type === "modifiersExpired" && e.duration === "thisCombat")).toBe(true);
+  });
+});
+
+describe("Threshold of the Gray pays the attacker and defender", () => {
+  it("in a three-player game, p2 attacking p3 pays p2 and p3 and not p1", () => {
+    const base = makeState({
+      p1: { mainDeck: ["d1", "d2"] },
+      p2: { mainDeck: ["d3", "d4"] },
+      p3: { mainDeck: ["d5", "d6"] },
+      cards: [{ ...thresholdOfTheGray, id: "bf-north" }, unit("raider", { might: 3 }), unit("guard", { might: 1 }), ...["d1", "d2", "d3", "d4", "d5", "d6"].map((id) => unit(id))],
+      permanents: [{ cardId: "raider", controller: "p2" }, { cardId: "guard", controller: "p3", location: NORTH }],
+      battlefields: [["bf-north", "p3"]],
+    });
+    const state: GameState = { ...base, turn: { player: "p2", phase: "main", number: 2 } };
+    const { state: moved, events } = take(state, { type: "standardMove", playerId: "p2", cardId: "raider", destination: NORTH });
+    const paid = events.flatMap((e) => (e.type === "energyAdded" ? [e.playerId] : []));
+    expect(paid).toEqual(["p2", "p3"]);
+    const energy = (id: PlayerId) => seatOf(moved, id).runePool.buckets.reduce((sum, b) => sum + b.energy, 0);
+    expect([energy("p1"), energy("p2"), energy("p3")]).toEqual([0, 1, 1]);
   });
 });
