@@ -18,7 +18,7 @@
  * does the same, so recording and replaying are the same computation.
  */
 import { applyAction, legalActions, startGame } from "../engine.js";
-import type { Action, GameState, PlayerId } from "../engine.js";
+import type { Action, GameEvent, GameState, PlayerId } from "../engine.js";
 import type { Agent } from "../agents/index.js";
 import type { DeckSpec } from "../deck.js";
 import { legalMoves, whoActs } from "../moves.js";
@@ -165,6 +165,8 @@ export interface RecordOptions {
   snapshotEvery?: number;
   oracle?: string;
   write: (line: TraceLine) => void;
+  /** Told the dealt state, then each state a move reached and that move's events. */
+  observe?: (state: GameState, events: readonly GameEvent[]) => void;
 }
 
 const points = (state: GameState): number[] => state.turnOrder.map((p) => state.players[p]?.points ?? 0);
@@ -208,6 +210,7 @@ export function recordTrace(opts: RecordOptions): TraceEnd {
   const started = startGame(duelSetup(decks[0], decks[1], seed, picks));
   if (!started.ok) return finish(undefined, 0, "error", `setup: ${JSON.stringify(started.errors)}`);
   let state = started.state;
+  opts.observe?.(state, []);
   const r = rng(mix(seed, AGENT_SALT));
   let step = 0;
   try {
@@ -225,6 +228,7 @@ export function recordTrace(opts: RecordOptions): TraceEnd {
         throw new Error(`step ${step}: applying the move's actions one by one gave ${after.hashes[after.hashes.length - 1]}, legalMoves' next state ${viaMoves}`);
       }
       state = after.state;
+      opts.observe?.(state, move.events);
       decision = decisionAt(state);
       write({
         type: "step",

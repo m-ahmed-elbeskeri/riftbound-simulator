@@ -3,6 +3,9 @@
  *
  *   npx tsx sim/cli/sim-diff.ts games --games 348 --from 0 --seed 70000 --out games.jsonl
  *   npx tsx sim/cli/sim-diff.ts decks --seed 90000 --out deck-oracle.jsonl
+ *   npx tsx sim/cli/sim-diff.ts matches --from 0 --count 55 --seed 80000 --out bo3-matches.jsonl
+ *
+ * `matches`: whole best-of-three Matches (sim-diff-matches.ts).
  *
  * `games` plays seeded random-agent games on random legal decks, cycling
  * through every Legend in both seats, and writes one line per game: the deck
@@ -30,6 +33,7 @@ import { recordTrace } from "../referee/trace.js";
 import type { TraceLine } from "../referee/trace.js";
 import { fnv64, hashLines } from "../../engine/referee/canon.js";
 import { num, parseArgs } from "./args.js";
+import { recordMatches } from "./sim-diff-matches.js";
 
 const mode = process.argv[2] ?? "games";
 const args = parseArgs(process.argv.slice(3));
@@ -163,4 +167,5 @@ function deckCases(): void {
 
 if (mode === "games") playGames();
 else if (mode === "decks") deckCases();
-else throw new Error(`unknown mode '${mode}' (games, decks)`);
+else if (mode === "matches") recordMatches(args);
+else throw new Error(`unknown mode '${mode}' (games, decks, matches)`);
