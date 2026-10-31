@@ -11,8 +11,6 @@ from types import SimpleNamespace
 import numpy as np
 import torch
 
-from .env import observation_tensors
-
 #: The id of the current network in `League` and in a seat's assignment.
 LIVE = 0
 
@@ -22,9 +20,7 @@ def play_network(net, obs, games, ctx, greedy=False):
     log-probabilities, value logits), NumPy, for the rows in `games`' order. Sampling
     draws from `ctx.rng` on the CPU, so a run repeats on any device."""
     with torch.inference_mode():
-        t = observation_tensors(obs, ctx.device, games)
-        with torch.autocast("cuda", dtype=torch.float16, enabled=ctx.amp):
-            policy, value = net.act(t, chunk=ctx.chunk)
+        policy, value = net.act_arrays(obs, games, chunk=ctx.chunk, device=ctx.device, amp=ctx.amp)
         logp = torch.log_softmax(policy.float(), 1).cpu().numpy()
         value = value.float().cpu().numpy()
     if greedy:
@@ -121,6 +117,8 @@ class League:
         self.cfg = cfg
         self.entries = {LIVE: Entry(LIVE, "live", "live")}
         self.next_id = 1
+        # The snapshots new games draw from just now: see `rotate`.
+        self.active = []
         for name in cfg.fixed:
             self.add_fixed(name, env_class)
 
@@ -174,10 +172,24 @@ class League:
         weights = np.array([(1.0 - e.win_rate()) ** self.cfg.pfsp_power for e in entries], dtype=np.float64)
         return weights / weights.sum()
 
+    def rotate(self, rng):
+        """Choose by PFSP, without replacement, the few snapshots new games draw from for
+        a while. Each network a step has to ask costs a forward pass of its own, about 60 ms
+        of fixed cost at any batch on this PC's GPU (port/OBS.md), so one per snapshot in
+        the league would take most of a step. Every `rotate_every` updates a new set comes
+        in, and games against the last set finish."""
+        snapshots = self.snapshots()
+        if not snapshots:
+            self.active = []
+            return
+        take = min(self.cfg.active_snapshots, len(snapshots))
+        picked = rng.choice(len(snapshots), size=take, replace=False, p=self.pfsp_weights(snapshots))
+        self.active = [snapshots[i].id for i in picked.tolist()]
+
     def draw(self, rng):
         """A new game's controllers: (seat 0's id, seat 1's id)."""
         u = rng.random()
-        snapshots = self.snapshots()
+        snapshots = [self.entries[i] for i in self.active if i in self.entries and not self.entries[i].retired]
         fixed = self.fixed()
         opponent = None
         if u >= self.cfg.live_share:
@@ -210,7 +222,7 @@ class League:
         rows = []
         for e in self.entries.values():
             rows.append(dict(id=e.id, kind=e.kind, name=e.name, update=e.update, retired=e.retired, wins=e.wins, games=e.games, total_games=e.total_games, seat_wins=list(e.seat_wins), seat_games=list(e.seat_games), path=getattr(e, "path", None)))
-        return dict(rows=rows, next_id=self.next_id)
+        return dict(rows=rows, next_id=self.next_id, active=list(self.active))
 
     def load_state_dict(self, state, run_dir, net_factory, env_class=None):
         self.entries = {}
@@ -235,6 +247,7 @@ class League:
             entry.seat_wins, entry.seat_games = list(row["seat_wins"]), list(row["seat_games"])
             self.entries[entry.id] = entry
         self.next_id = state["next_id"]
+        self.active = list(state["active"])
 
 
 def context(env, obs, rng, device, amp, chunk):

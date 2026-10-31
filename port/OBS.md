@@ -204,10 +204,24 @@ table's vectors for the input tokens are computed per batch, with gradients.
 The **side task** is `net.cards.side_task()`: predict a card's Energy, Power, type and
 keywords from its effect alone, returning `(loss, parts)`. Not yet tried to convergence.
 
-`net(obs, heads="all")` computes all seven, `heads="policy_value"` the first two. Tables
-are cut to the rows the batch uses, which one outlier defeats: `net.act(obs, chunk)` sorts
-games by size and runs chunks, which took a batch of 1,024 from 291 to about 1,000
-decisions/s. A PPO update will want the same sorting.
+`net(obs, heads="all")` computes all seven, `heads="policy_value"` the first two,
+`heads="ppo"` all but the two that wait for B8. Tables are cut to the rows the batch uses,
+which one outlier defeats: `net.act(obs, chunk)` sorts games by size and runs chunks, which
+took a batch of 1,024 from 291 to about 1,000 decisions/s. `net.act_arrays(obs, games,
+chunk, device, amp)` does that from the NumPy arrays, cutting on the CPU, so a pass moves
+only rows in use and never waits on the GPU to learn a table's length: that is what the
+trainer uses. A PPO update sorts each minibatch the same way (`rift/ppo.py`, `chunks_of`).
+
+**A forward pass has a fixed cost:** on the small preset with the GPU idle, about 50 ms at
+128 games and 116 ms at 1,024, so 2,600 and 8,800 decisions/s. That is why local training
+uses hundreds of games and long chunks, and why a league can ask only a few snapshots per
+step.
+
+**While training, name dropout is fixed for a window:** `net.cards.hide_names(mask)` holds
+through playing and that window's update, because PPO has to score a move with the network
+that played it (`rift/test_ppo.py` checks the ratio is 1). `begin_batch` encodes each card
+once per forward pass; before it, a training pass ran the effect encoder once per card
+column.
 
 ## Measurements
 

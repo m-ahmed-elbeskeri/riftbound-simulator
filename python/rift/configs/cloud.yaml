@@ -1,0 +1,55 @@
+# A rented GPU: the plan's table at the plan's size. **Never run.** Renting one is the
+# user's decision. Nothing here has been measured, and these are the things to check in
+# the first ten minutes there, each of which only this PC's numbers suggest:
+#
+#   - That 8,192 games fit: 210 KB a game is 1.7 GB, plus the arrays, measured to 4,096 for
+#     about 80 steps. A rollout of 8,192 x 64 is about 290,000 rows at 2.3 KB, 700 MB.
+#   - `env.labels()` runs on one thread, with the interpreter held. It cost nothing to
+#     notice at 512 games. Watch `time_labels` in the log at 8,192.
+#   - `chunk` and `train_tokens` below are scaled from 1.3 GB at 512 rows on the small
+#     preset. The default preset is twice as wide and twice as deep: GPU memory has not
+#     been measured for training on it, only for playing (about 450 MB at chunks of 256).
+#   - The trainer's Python per-row loops (`Rollout.close`, `note_moves`) have never run at
+#     this size: `time_store` and a slow first update would show it.
+#   - 16 snapshots of the default preset on the GPU is about 640 MB, plus each one's cached
+#     card table, and each active one costs a pass per step.
+#   - Whether the settings that suit 2M parameters and 512 games suit this: this is the
+#     plan's starting table, not something tuned.
+#
+# What changes from local.yaml: games, threads, preset, steps, chunks, snapshot every 50.
+device: cuda
+torch_threads: 4
+env:
+  games: 8192
+  threads: 32
+  decks: pool
+net:
+  preset: default
+ppo:
+  steps_per_update: 64
+  epochs: 3
+  minibatches: 8
+  act_chunk: 4096
+  chunk: 1024
+  train_tokens: 200000
+  lr: 3.0e-4
+  lr_warmup_updates: 10
+  lr_final: 1.0e-4
+  entropy: 0.01
+  entropy_final: 0.001
+league:
+  snapshot_every: 50
+  max_snapshots: 16
+  active_snapshots: 4
+  rotate_every: 8
+eval:
+  every: 50
+  deals: 256
+  deck_sets: [exam, proper]
+  modes: [greedy, sampled]
+run:
+  updates: 5000
+  checkpoint_every: 25
+  checkpoint_minutes: 15
+  keep_every: 500
+  ram_stop_mb: 1000

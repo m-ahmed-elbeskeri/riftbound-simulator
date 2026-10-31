@@ -2,17 +2,18 @@
 # the second, should beat random far better than untrained, in minutes.
 device: cuda
 env:
-  games: 128
+  games: 256
   threads: 8
   decks: {p1: [yi], p2: [vex]}
 net:
   preset: small
   overrides: {name_dropout: 0.0}
 ppo:
-  steps_per_update: 48
+  steps_per_update: 32
   epochs: 3
   minibatches: 4
-  chunk: 256
+  chunk: 512
+  train_tokens: 60000
   lr: 1.0e-3
   lr_final: 3.0e-4
   lr_warmup_updates: 5
@@ -25,6 +26,6 @@ eval:
   deck_sets: [{p1: [yi], p2: [vex]}]
   modes: [greedy, sampled]
 run:
-  updates: 60
+  updates: 40
   checkpoint_every: 20
   keep_every: 0

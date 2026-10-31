@@ -123,7 +123,7 @@ temporary folder under that name. A training script would do the same or use
 maturin.
 
 ```python
-env = rb_py.VecEnv(4096, seed=1, decks="pool", threads=8)   # or "random", "exam", a list of aliases or deck JSON
+env = rb_py.VecEnv(4096, seed=1, decks="pool", threads=8)   # or "random", "exam", a list of aliases or deck JSON, {"p1": [...], "p2": [...]}
 env.observe()             # every decision as NumPy arrays, port/OBS.md: what training reads
 env.labels()              # training labels for the auxiliary heads, never inputs
 env.awaiting()            # the games waiting on a decision: normally all of them
@@ -134,6 +134,7 @@ env.state_json(g)         # the whole state as JSON text
 env.info(g)               # seed, episode, steps, turn, both decks as JSON
 finished = env.step({g: move_index, ...})   # or a list with one index per awaiting game
 finished = env.step_random()                # every game takes the random agent's move
+env.restore([(g, episode, moves), ...])     # deal that episode again and replay its moves: a resumed trainer's games
 ```
 
 `step` releases the interpreter and works on `threads` scoped threads, each on a

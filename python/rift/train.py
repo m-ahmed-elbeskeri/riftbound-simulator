@@ -10,6 +10,7 @@ Run from `python/`. Everything goes under `runs/ppo/<run>/`: `latest.pt`, kept c
 """
 import argparse
 import json
+import math
 import os
 import signal
 import sys
@@ -32,6 +33,8 @@ MB = 1024 * 1024
 REPOSITORY = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 #: RNG streams, one per purpose, so that a new use of one leaves the others alone.
 STREAMS = ["act", "opponent", "league", "batches", "names"]
+#: Instead of an opponent's id: a game with one legal move.
+FORCED = -1
 
 
 class Log:
@@ -46,6 +49,8 @@ class Log:
             self.writer = SummaryWriter(os.path.join(run_dir, "tb"), flush_secs=30)
 
     def record(self, kind, step, values):
+        # NaN (nothing to measure this time) is not JSON.
+        values = {k: None if isinstance(v, float) and math.isnan(v) else v for k, v in values.items()}
         self.file.write(json.dumps(dict(type=kind, update=step, time=round(time.time(), 1), **values)) + "\n")
         self.file.flush()
         if self.writer is not None:
@@ -111,9 +116,10 @@ class Trainer:
     def start(self):
         """A new run: the first games' seats, and the untrained network as the league's
         first snapshot and the head-to-head's starting point."""
+        self.take_snapshot()
+        self.league.rotate(self.rngs["league"])
         for g in range(self.cfg.env.games):
             self.assign[g] = self.league.draw(self.rngs["league"])
-        self.take_snapshot()
         self.save_checkpoint("u0.pt")
 
     def take_snapshot(self):
@@ -152,10 +158,13 @@ class Trainer:
             seats = obs["actor"][waiting].astype(np.int64)
             who = self.assign[waiting, seats]
             picks = np.zeros(len(waiting), dtype=np.int64)
+            if cfg.ppo.skip_forced:
+                # One legal move is no decision: move 0, no network, no row.
+                who = np.where(np.array(env.move_counts())[waiting] == 1, FORCED, who)
             live = who == LIVE
             if live.any():
                 games = waiting[live]
-                ctx = context(env, obs, self.rngs["act"], self.device, self.amp, cfg.ppo.chunk)
+                ctx = context(env, obs, self.rngs["act"], self.device, self.amp, cfg.ppo.act_chunk)
                 t3 = clock()
                 chosen, logp, value = play_network(self.net, obs, games, ctx)
                 t4 = clock()
@@ -165,8 +174,8 @@ class Trainer:
                 timers["store"] += clock() - t4
                 picks[live] = chosen
             t3 = clock()
-            ctx = context(env, obs, self.rngs["opponent"], self.device, self.amp, cfg.ppo.chunk)
-            for id in np.unique(who[~live]).tolist():
+            ctx = context(env, obs, self.rngs["opponent"], self.device, self.amp, cfg.ppo.act_chunk)
+            for id in np.unique(who[(who != LIVE) & (who != FORCED)]).tolist():
                 chosen = who == id
                 picks[chosen] = self.league.entries[id].opponent.act(ctx, waiting[chosen])
             t4 = clock()
@@ -213,29 +222,18 @@ class Trainer:
         self.journal[g] = []
         self.assign[g] = self.league.draw(self.rngs["league"])
 
-    def value_accuracy(self):
-        """Over rows of games the window saw end: did the value head call the winner?"""
-        f = self.rollout.fields
-        right = total = 0
-        for (game, episode), scores in self.rollout.ended.items():
-            if scores is DROPPED or scores[0] == scores[1]:
-                continue
-            rows = np.nonzero((f["game"][: self.rollout.size] == game) & (f["episode"][: self.rollout.size] == episode))[0]
-            won = np.array(scores)[f["seat"][rows]] > 0.5
-            right += int(((f["value"][rows] > 0.5) == won).sum())
-            total += len(rows)
-        return right / total if total else float("nan")
-
     def one_update(self):
         cfg = self.cfg
         if self.device == "cuda":
             torch.cuda.reset_peak_memory_stats()
         t0 = time.perf_counter()
+        if self.update % cfg.league.rotate_every == 0:
+            self.league.rotate(self.rngs["league"])
         self.collect()
         t1 = time.perf_counter()
-        accuracy = self.value_accuracy() if len(self.rollout.ended) <= 2000 else float("nan")
         stored = dict(rollout_mb_used=self.rollout.nbytes_used / MB, rollout_mb_allocated=self.rollout.nbytes_allocated / MB, decisions_stored=self.rollout.size, bytes_per_decision=self.rollout.obs.nbytes_used / max(1, self.rollout.size))
         window = self.rollout.close(cfg.ppo.gamma, cfg.ppo.lam)
+        accuracy = window.value_accuracy
         returns = window.returns
         values = self.rollout.fields["value"][window.index]
         explained = 1.0 - float(np.var(returns - values)) / max(float(np.var(returns)), 1e-9) if len(returns) else float("nan")
@@ -318,7 +316,7 @@ class Trainer:
                     rng = np.random.default_rng([cfg.eval.seed, self.update])
                     agent = NetworkOpponent(self.net, "live", mode == "greedy")
                     opponent = make_fixed(name, self.rb_py.VecEnv)
-                    result = summarize(play_pairs(self.rb_py, agent, opponent, decks, cfg.eval.deals, cfg.eval.seed, cfg.env.threads, self.device, self.amp, cfg.ppo.chunk, rng, cfg.env.max_steps))
+                    result = summarize(play_pairs(self.rb_py, agent, opponent, decks, cfg.eval.deals, cfg.eval.seed, cfg.env.threads, self.device, self.amp, cfg.ppo.act_chunk, rng, cfg.env.max_steps))
                     tag = f"{name}_{deck_set if isinstance(deck_set, str) else 'listed'}_{mode}"
                     record[f"{tag}_win_rate"] = result["win_rate"]
                     record[f"{tag}_ci_low"] = result["ci_low"]

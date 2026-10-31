@@ -16,6 +16,7 @@ riftbound-rs/crates/rb-sim/tests/obs_hidden.rs).
 import math
 from dataclasses import asdict, dataclass
 
+import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -357,6 +358,7 @@ class RiftNet(nn.Module):
         match_columns = schema["tables"]["match"]["columns"]
         self.opp_bf_columns = [match_columns.index(c) for c in ["opp_bf0", "opp_bf1", "opp_bf2"]]
         self.key_scale = math.sqrt(w)
+        self._cut = False
 
         # Where a pointer lands: positions of the ref tables laid end to end.
         offset = 0
@@ -398,8 +400,8 @@ class RiftNet(nn.Module):
         device = obs["game"].device
         at = 1
         for t in self.BOARD_TABLES:
+            rows = self._rows_used(obs[f"{t}_mask"])
             mask = obs[f"{t}_mask"]
-            rows = int(mask.sum(1).max().item())
             layout[t] = (at, rows)
             if rows == 0:
                 continue
@@ -442,7 +444,7 @@ class RiftNet(nn.Module):
     def score_actions(self, obs, out, keep, layout, pooled):
         """Policy head: a logit per legal action, -inf elsewhere."""
         mask = obs["action_mask"]
-        rows = max(1, int(mask.sum(1).max().item()))
+        rows = max(1, self._rows_used(mask))
         x = obs["action"][:, :rows]
         mask = mask[:, :rows]
         q = self.action_reader(x, self.cards)
@@ -466,6 +468,47 @@ class RiftNet(nn.Module):
     def _card_keys(self):
         return self.card_key(self.cards.table_vectors()) / self.key_scale
 
+    def _rows_used(self, mask):
+        """The rows some game of the batch uses. `cut` tables are already that long, and
+        this is where a pass otherwise waits for the GPU, once per table."""
+        return mask.shape[1] if self._cut else int(mask.sum(1).max().item())
+
+    def act_arrays(self, obs, games, chunk=256, device="cpu", amp=False):
+        """`act` from `env.observe()`'s NumPy arrays, for these games (an index array):
+        sorts and cuts on the CPU, so a pass moves only rows in use and never stops to ask
+        the GPU how long a table is. Returns (policy (B, A), value (B)) on the device."""
+        counts = {t: obs[f"{t}_mask"][games].sum(1) for t in self.BOARD_TABLES}
+        actions = obs["action_mask"][games].sum(1)
+        order = np.argsort(sum(counts.values()) + 4 * actions, kind="stable")
+        batch = len(games)
+        columns = max(1, int(actions.max()))
+        policy = None
+        value = None
+        for start in range(0, batch, chunk):
+            at = order[start:start + chunk]
+            part = games[at]
+            t = {"game": torch.from_numpy(obs["game"][part]).to(device)}
+            for name, used in list(counts.items()) + [("action", actions)]:
+                if name == "game":
+                    continue
+                rows = int(used[at].max())
+                values, mask = torch.from_numpy(obs[name][part, :rows]), torch.from_numpy(obs[f"{name}_mask"][part, :rows])
+                t[name], t[f"{name}_mask"] = (values.to(device), mask.to(device)) if rows else (values, mask)
+                effect = {"ability": "ability_effect", "gained": "gained_effect"}.get(name)
+                if effect:
+                    effects = torch.from_numpy(obs[effect][part, :rows])
+                    t[effect] = effects.to(device) if rows else effects
+            t["game_mask"] = torch.from_numpy(obs["game_mask"][part, : int(counts["game"][at].max())]).to(device)
+            with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
+                out = self(t, heads="policy_value", cut=True)
+            if policy is None:
+                policy = out["policy"].new_full((batch, columns), float("-inf"))
+                value = out["value"].new_zeros(batch)
+            where = torch.from_numpy(at).to(device)
+            policy[where, : out["policy"].shape[1]] = out["policy"]
+            value[where] = out["value"]
+        return policy, value
+
     def act(self, obs, chunk=256):
         """Policy and value for a large batch, in chunks of games of about the same
         size. One game with 96 legal moves would otherwise pad every other game of the
@@ -487,13 +530,16 @@ class RiftNet(nn.Module):
             value[games] = out["value"]
         return policy, value
 
-    def forward(self, obs, heads="all"):
+    def forward(self, obs, heads="all", cut=False):
         """`obs`: `rift.env.observation_tensors`. Returns a dict of logits:
         `policy` (B, A) over action rows, `value` (B) win probability logit, and with
         `heads="all"`: `match_value` (B), `opp_next_verb` (B, verbs), `opp_next_card`
         (B, cards), `hidden` (B, H, cards) with H the hidden rows in use, `opp_deck`
         (B, cards, 5) over copies 0..3 and 4+, `opp_battlefield` (B, cards).
-        `heads="ppo"` leaves out the two that wait for the match layer (plan B8)."""
+        `heads="ppo"` leaves out the two that wait for the match layer (plan B8).
+        `cut`: the caller promises every table is exactly as long as this batch's longest,
+        as `act_arrays` and a rollout's minibatches make them."""
+        self._cut = cut
         if self.training:
             self._begin_card_batch(obs)
         try:
@@ -504,7 +550,7 @@ class RiftNet(nn.Module):
     def _begin_card_batch(self, obs):
         rows = []
         for t, reader in list(self.readers.items()) + [("action", self.action_reader)]:
-            used = int(obs[f"{t}_mask"].sum(1).max().item())
+            used = self._rows_used(obs[f"{t}_mask"])
             if used and reader.cards:
                 rows.append(obs[t][:, :used][..., reader.cards].long().clamp(min=0).flatten())
         if rows:

@@ -185,12 +185,14 @@ FIELDS = {
 
 class Window:
     """What one rollout window produced for the update: row numbers into the `Rollout`'s
-    stores, each with its advantage and return."""
+    stores, each with its advantage and return. `value_accuracy`: over the decisions of
+    games the window saw end with a winner, how often the value head called the winner."""
 
-    def __init__(self, index, advantages, returns):
+    def __init__(self, index, advantages, returns, value_accuracy=float("nan")):
         self.index = index
         self.advantages = advantages
         self.returns = returns
+        self.value_accuracy = value_accuracy
 
 
 class Rollout:
@@ -281,12 +283,16 @@ class Rollout:
         keys = np.stack([f["game"][:n][order], f["episode"][:n][order], f["seat"][:n][order]], 1)
         cuts = np.nonzero((keys[1:] != keys[:-1]).any(1))[0] + 1 if n > 1 else np.array([], dtype=np.int64)
         values = f["value"]
+        called = calls = 0
         for rows in np.split(order, cuts) if n else []:
             first = rows[0]
             result = self.ended.get((int(f["game"][first]), int(f["episode"][first])))
             if result is DROPPED:
                 continue
             terminal = None if result is None else result[int(f["seat"][first])]
+            if result is not None and result[0] != result[1]:
+                called += int(((values[rows] > 0.5) == (terminal > 0.5)).sum())
+                calls += len(rows)
             a, r = gae(values[rows], terminal, gamma, lam)
             if terminal is None:
                 tails.append(rows[-1])
@@ -296,7 +302,7 @@ class Rollout:
             trained[rows] = True
         self.held = self._select(np.sort(np.array(tails, dtype=np.int64)))
         index = np.nonzero(trained)[0]
-        return Window(index, advantages[index], returns[index])
+        return Window(index, advantages[index], returns[index], called / calls if calls else float("nan"))
 
     def _select(self, index):
         return {

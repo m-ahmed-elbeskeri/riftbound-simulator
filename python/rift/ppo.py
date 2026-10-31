@@ -154,7 +154,7 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                 verb = torch.from_numpy(f["opp_verb"][chunk].astype(np.int64)).to(device)
                 card = torch.from_numpy(f["opp_card"][chunk].astype(np.int64)).to(device)
                 with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
-                    out = net(t, heads="ppo")
+                    out = net(t, heads="ppo", cut=True)
                     logp, entropy = masked_policy(out["policy"], actions)
                     ratio = torch.exp(logp - old_logp)
                     policy_loss = -torch.min(ratio * adv, ratio.clamp(1 - ppo.clip, 1 + ppo.clip) * adv).sum()

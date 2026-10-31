@@ -28,13 +28,19 @@ DEFAULTS = {
     },
     "ppo": {
         "steps_per_update": 48,
+        # A move with no alternative is taken without the network and is not a row. About
+        # 45% of decisions are like that, so this halves both playing and training, and a
+        # seat's trajectory is its real choices. The value head never trains on those
+        # states, and nothing reads it there.
+        "skip_forced": True,
         "gamma": 1.0,
         "lam": 0.95,
         "clip": 0.2,
         "epochs": 3,
         "minibatches": 4,
-        # Games per forward pass, playing and training, and a bound on games x tokens
+        # Games per forward pass, playing and then training, and a bound on games x tokens
         # per training pass: what holds the GPU's memory down.
+        "act_chunk": 1024,
         "chunk": 256,
         "train_tokens": 40000,
         "lr": 3.0e-4,
@@ -70,6 +76,10 @@ DEFAULTS = {
         "fixed": ["random"],
         "snapshot_every": 50,
         "max_snapshots": 16,
+        # New games draw from this many snapshots at a time, chosen by PFSP, changed every
+        # `rotate_every` updates (`League.rotate`).
+        "active_snapshots": 3,
+        "rotate_every": 8,
         "pfsp_power": 2.0,
         # The share of old results kept per new one: 0.995 remembers about 200 games.
         "pfsp_decay": 0.995,

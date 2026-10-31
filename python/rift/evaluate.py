@@ -54,11 +54,14 @@ def play_pairs(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng
             seats = obs["actor"][active].astype(np.int64)
             ctx = context(env, obs, rng, device, amp, chunk)
             picks = np.zeros(len(active), dtype=np.int64)
-            is_a = seats == side
+            # One legal move needs nobody's opinion.
+            choice = np.array(env.move_counts())[active] > 1
+            is_a = (seats == side) & choice
+            is_b = (seats != side) & choice
             if is_a.any():
                 picks[is_a] = a.act(ctx, active[is_a])
-            if (~is_a).any():
-                picks[~is_a] = b.act(ctx, active[~is_a])
+            if is_b.any():
+                picks[is_b] = b.act(ctx, active[is_b])
             for game in env.step(dict(zip(active.tolist(), picks.tolist()))):
                 g = game["game"]
                 done[g] = True

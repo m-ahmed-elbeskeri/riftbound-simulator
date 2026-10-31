@@ -264,6 +264,13 @@ class Compact(unittest.TestCase):
         legal = torch.isfinite(full["policy"])
         self.assertTrue(torch.allclose(compact["policy"][legal], full["policy"][legal], atol=1e-3))
         self.assertTrue(torch.allclose(compact["value"], full["value"], atol=1e-3))
+        # And choosing moves from the arrays, cut on the CPU, in chunks, reads the same.
+        with torch.no_grad():
+            arrays_policy, arrays_value = net.act_arrays(obs, games[::-1].copy(), chunk=5)
+        flipped = full["policy"].flip(0)
+        self.assertTrue(torch.allclose(arrays_policy[flipped.isfinite()], flipped[flipped.isfinite()], atol=1e-3))
+        self.assertTrue((arrays_policy.isfinite() == flipped.isfinite()).all())
+        self.assertTrue(torch.allclose(arrays_value, full["value"].flip(0), atol=1e-3))
 
 
 class Masking(unittest.TestCase):
@@ -325,7 +332,7 @@ class FakeOpponent(Opponent):
 
 
 def league_config(**values):
-    return SimpleNamespace(**{**dict(live_share=0.5, snapshot_share=0.45, fixed_share=0.05, fixed=["random"], max_snapshots=3, pfsp_power=2.0, pfsp_decay=0.99), **values})
+    return SimpleNamespace(**{**dict(live_share=0.5, snapshot_share=0.45, fixed_share=0.05, fixed=["random"], max_snapshots=3, active_snapshots=3, pfsp_power=2.0, pfsp_decay=0.99), **values})
 
 
 class TinyNet(torch.nn.Module):
@@ -354,6 +361,7 @@ class Leagues(unittest.TestCase):
         league = League(league_config())
         snapshot = league.add_snapshot(small_factory, state_copy(TinyNet()), 0)
         rng = np.random.default_rng(1)
+        league.rotate(rng)
         draws = [league.draw(rng) for _ in range(4000)]
         both = sum(a == LIVE and b == LIVE for a, b in draws) / 4000
         against = sum(snapshot.id in (a, b) for a, b in draws) / 4000
@@ -366,6 +374,22 @@ class Leagues(unittest.TestCase):
         self.assertAlmostEqual(first / max(first + second, 1), 0.5, delta=0.05)
         for a, b in draws:
             self.assertIn(LIVE, (a, b), "every game has the live network in it")
+
+    def test_only_the_active_snapshots_are_drawn(self):
+        league = League(league_config(fixed=[], active_snapshots=2, max_snapshots=5))
+        entries = [league.add_snapshot(small_factory, state_copy(TinyNet()), u) for u in range(5)]
+        for _ in range(200):
+            league.record((LIVE, entries[0].id), (0.0, 1.0))
+            league.record((LIVE, entries[1].id), (1.0, 0.0))
+        rng = np.random.default_rng(1)
+        chosen = []
+        for _ in range(300):
+            league.rotate(rng)
+            self.assertEqual(len(league.active), 2)
+            chosen.extend(league.active)
+            ids = {i for draw in [league.draw(rng) for _ in range(20)] for i in draw}
+            self.assertLessEqual(ids - {LIVE}, set(league.active))
+        self.assertGreater(chosen.count(entries[0].id), chosen.count(entries[1].id) * 2, "PFSP chooses who beats us")
 
     def test_with_no_snapshots_those_games_are_self_play(self):
         league = League(league_config(fixed=[]))
@@ -574,14 +598,20 @@ class Training(unittest.TestCase):
             entry = trainer.league.fixed()[0]
             real = entry.opponent
             entry.opponent = FakeOpponent(entry.id, seen)
+            for _ in range(10):
+                trainer.env.step(np.zeros(8, dtype=np.int64).tolist())
             obs = trainer.env.observe()
-            expected = [g for g in range(8) if trainer.assign[g, obs["actor"][g]] == entry.id]
+            counts = trainer.env.move_counts()
+            choices = [g for g in range(8) if counts[g] > 1]
+            self.assertTrue(choices)
+            expected = [g for g in choices if trainer.assign[g, obs["actor"][g]] == entry.id]
             trainer.cfg.ppo.steps_per_update = 1
             trainer.collect()
             self.assertEqual(sorted(seen), expected)
             entry.opponent = real
-            # And only the live network's decisions are kept.
-            self.assertEqual(trainer.rollout.size, 8 - len(expected))
+            # And only the live network's decisions are kept, and only real choices.
+            self.assertEqual(trainer.rollout.size, len(choices) - len(expected))
+            self.assertTrue((trainer.rollout.fields["legal"][: trainer.rollout.size] > 1).all())
             self.assertTrue((trainer.assign[trainer.rollout.fields["game"][: trainer.rollout.size], trainer.rollout.fields["seat"][: trainer.rollout.size]] == LIVE).all())
             trainer.log.close()
 
