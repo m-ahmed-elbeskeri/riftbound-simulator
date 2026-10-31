@@ -8,9 +8,11 @@
 
 pub mod agents;
 pub mod deck;
+pub mod deck_pool;
 pub mod game;
 mod labels;
 pub mod moves;
+pub mod obs;
 pub mod pool;
 pub mod setup;
 

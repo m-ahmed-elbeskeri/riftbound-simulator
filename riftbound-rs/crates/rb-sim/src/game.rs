@@ -7,7 +7,7 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use rb_core::{mix, Rng};
-use rb_data::{GameState, PlayerId};
+use rb_data::{GameEvent, GameState, PlayerId};
 
 use crate::agents::Agent;
 use crate::deck::DeckSpec;
@@ -95,13 +95,15 @@ pub struct Game {
     pub steps: usize,
     pub max_steps: usize,
     pub end: Option<GameEnd>,
+    /// What the last decision's final action reported (`Move.events`), until a reader takes it (`rb_sim::obs`).
+    pub last_events: Vec<GameEvent>,
 }
 
 impl Game {
     /// A game from a dealt state, at its first decision. A deal that fails is
     /// the caller's to report (`setup: ...`), as it is in `runGame`.
     pub fn new(state: GameState, max_steps: usize) -> Game {
-        let mut game = Game { state, decision: None, steps: 0, max_steps, end: None };
+        let mut game = Game { state, decision: None, steps: 0, max_steps, end: None, last_events: Vec::new() };
         game.reach_decision();
         game
     }
@@ -157,6 +159,7 @@ impl Game {
             Err(payload) => self.fail(&*payload),
             Ok(outcome) => {
                 self.state = outcome.state;
+                self.last_events = outcome.events;
                 self.steps += 1;
                 self.reach_decision();
             }
