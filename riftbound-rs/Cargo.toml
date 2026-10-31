@@ -5,6 +5,13 @@
 members = ["crates/rb-data", "crates/rb-core", "crates/rb-engine", "crates/rb-diff", "crates/rb-bench", "crates/rb-sim"]
 resolver = "2"
 
+# What trains and what is timed: about 10% faster than `release` (plan A7), for a
+# full build of about 8 minutes on this PC. `--profile fast`.
+[profile.fast]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+
 [workspace.package]
 edition = "2021"
 license = "MIT"

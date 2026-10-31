@@ -52,6 +52,38 @@ checkout writes the same `rb-diff.exe`. Modes: `states` (recorded states:
 summary and layers), `golden` (scenarios from the engine tests), `traces`
 (`--dir .../port/traces`, whole games).
 
+## Speed (A7): what changed for code using `rb-engine`
+
+- **Ids and names are `rb_data::Str`**, an interned `&'static str`, wherever the
+  types had `String`. It is `Copy`, reads as a `str`, and compares with `str`,
+  `&str` and `String`. From text: `.into()`. A `String` key will not look up in a
+  map keyed by `Str`; use `.as_str()`. The table of texts never shrinks, which is
+  fine for the game's vocabulary; do not intern free text in a loop.
+- **`rb_data::IndexMap`** has a fast hash, so `IndexMap::new()` is
+  `IndexMap::default()`. Its order does not depend on the hash.
+- **Copy-on-write fields** read as before: `PlayerState`'s `main_deck`, `hand`,
+  `trash`, `banished`, `rune_deck`, `runes`; `CardInstance.abilities`;
+  `Characteristics.abilities`; `GameState.might_seen`, `reductions_seen`;
+  `TriggerHarvest.triggered_this_turn`. Assign with `.into()`, copy out with `.to_vec()`.
+- **`layers::abilities_of` returns `Shared<Vec<Ability>>`**, memoized. Looping by
+  value copies every ability: use `.iter()`.
+- **New:** `actions::probe_action(state, action) -> Result<(), RejectionReason>`,
+  the verdict of `apply_action`, and `legal::plausible_candidates`, `candidates`
+  without what is refused on sight for a reason other than cost.
+- **A legality probe stops as soon as nothing can refuse** (`tasks::Probing`).
+  Anything added after such a point in `play_unit_from_hand`, `play_spell`,
+  `standard_move` or `activate_ability` must not refuse an action; the ones a probe
+  stops at say so. An effect that adds resources is skipped by a probe, so such an
+  effect must not throw.
+- **The layer memo's key** (`MemoEntry` in `layers.rs`) has every state field the
+  layers and conditions read. A new read of a field outside it has to be added to
+  `matches`. A seat's `rune_pool` is left out, and `runes` and `rune_deck` count only
+  once `note_rune_count_read` has been called: **a new condition reading how many
+  runes a seat has must call it**, and one reading anything else about them, or the
+  pool, needs the key changed (`same_seat` names every field).
+- `rb-data` declares mimalloc as the global allocator, which needs a C compiler to
+  build (the MSVC or gcc already needed to link).
+
 ## Decisions and notes
 
 (each part adds a section here: changed signatures, type problems, identity

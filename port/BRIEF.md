@@ -23,7 +23,7 @@ wrong, unless a person decides the TypeScript is.
   TypeScript, with its doc comments. Same field names in snake_case, the JSON
   names kept by serde. Unions with a tag (`op`, `kind`, ...) are enums
   (`Effect::DealDamage { amount, target_index, .. }`); string unions are plain
-  enums; `Record<K, V>` is `IndexMap<String, V>`; `x?: T` is `Option<T>`;
+  enums; `Record<K, V>` is `IndexMap<Str, V>` (`Str` is an interned string, port/PORT-LOG.md, Speed); `x?: T` is `Option<T>`;
   `x?: true` is `Option<True>`; results tagged `ok` are
   `ActionResult::Ok(..)` / `ActionResult::Rejected(..)`. If a generated type
   is wrong or unusable, say so in `port/PORT-LOG.md`; do not edit it.

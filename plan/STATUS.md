@@ -67,13 +67,45 @@ Same 30 recorded games, one core, nothing hashed (`rb-bench`,
 | Rust, straight port | 9 | every clone deep-copied every card's abilities; no layer memo |
 | + copy-on-write fields (`Shared<T>`) | 196 | |
 | + layer memo keyed by field identity | 265 | key wider than TypeScript's, so a hit equals computing afresh |
-| + legality probe (`tasks::Probing`), shared characteristics | 475 | `legal_actions` skips the task queue, which never decides acceptance |
+| + legality probe (`tasks::Probing`), shared characteristics | 475 | `legal_actions` skips the task queue, which never decides acceptance; about 890 with nothing else running |
+| + mimalloc | 933 | half the profile's samples were in the Windows heap |
+| + interned strings (`Str`), Fx hash | 1,253 | an id is a `&'static str`: free to copy, nothing to drop, `==` compares addresses |
+| + shared zones and abilities, offers refused on sight skipped, probes stop early | 2,209 | |
+| + memo survives a harvest, rune pool out of its key | 4,808 | every harvest gave `triggeredThisTurn` a new identity, which cleared the memo after every action |
+| + queue moves its state, harvest walks only what can trigger | 5,645 | |
+| + a quiet look at Might is not repeated | 5,954 | |
+| + rune counts out of the memo's key until read | 6,395 | |
+| same, `--profile fast` (fat LTO, one codegen unit) | 6,981 | `fast` in `riftbound-rs/Cargo.toml`, for what trains; a full build takes about 8 minutes |
 
-Each step is rechecked against the recordings. The plan's target is 1,000
-random games/s per core; today's 468 decisions/s is about 3 games/s. Cost is
-now spread across deep clones of effects and abilities, string ids, and
-`compute_characteristics`. Direct legal-move generation (A3's design) is still
-open: `legal_actions` tries 76 candidates per decision.
+These are decisions per CPU second, the steadiest number on a PC doing other
+things. `rb-bench --sample <out.txt>` profiles a run (`crates/rb-bench/src/sampler.rs`:
+no admin rights, nothing to install), and `RB_SAMPLE=<out.txt> rb-sim-bench` does
+the same for the move list.
+
+What a training game costs is the move list, which also applies rune uses and
+tries each play on the payments it could use. `rb-sim-bench`, random against
+random on the proper decks, one core:
+
+| Engine | Games/s | Note |
+|---|---:|---|
+| TypeScript | 1.32 | `sim/cli/bench-engine.ts` |
+| Rust before this work | 0.78 to 1.0 | every accepted action applied in full |
+| + `probe_action`, and everything above to that point | 9.33 | |
+| + queue and harvest | 13.56 | |
+| + quiet looks | 16.66 | |
+| + rune counts out of the memo's key | 21.3 | payments are 52% of the time, and a recycled rune no longer starts the memo again |
+| same, `--profile fast` | 23.5 | about 4,200 decisions/s, 18x TypeScript |
+
+Each step is rechecked against the recordings (traces, states, golden, the oracle
+tests, rb-sim's own). The plan's target of 1,000 random games/s per core is 40x
+further on. No one thing stands in the way now: the profile's largest self time
+is under 8%. Most of what is left is the design: a state copied per probe (17
+atomic counts each way, 8% of the time), map lookups by text (about 15%), layers
+recomputed from scratch when the board changes (11%), and candidates tried one at
+a time rather than generated legal (`legal_actions` is still most of a decision).
+Getting there means integer ids in the hot paths, characteristics updated
+incrementally, and direct legal-move generation, which A3 wanted and which would
+have to be proven equal candidate by candidate.
 
 Build notes for this low-memory PC are in `port/PORT-LOG.md`. Suspected
 TypeScript bugs found while porting are in `port/MISMATCHES.md` (24 so far);
