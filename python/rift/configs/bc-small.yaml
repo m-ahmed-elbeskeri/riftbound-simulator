@@ -19,6 +19,9 @@ sources:
   # Only the human's moves, and they won every game: nothing to learn about the value.
   - {name: expert, path: runs/bc/expert, shards_per_group: 1, val_every: 0, value_weight: 0.0,
      generate: {expert: models/expert/sources.json, log: runs/bc/human/games.jsonl}}
+  # Games the body never trains on, for the value head afterwards (rift.bc, refit_value).
+  - {name: refit, path: runs/bc/refit, shards_per_group: 0, val_every: 0, value_refit: true,
+     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 3000, seed: 44, threads: 6, shard_games: 250}}
 val_every: 12
 val_decisions: 20000
 # About 1.15 GB of GPU, and the process about 1.4 GB of RAM. With a PPO run holding about
@@ -32,6 +35,7 @@ max_minutes: 120
 eval_minutes: 10
 checkpoint_minutes: 10
 check:
+  checkpoint: final.pt
   sets: proper,exam
   deals: 50
   slots: 128

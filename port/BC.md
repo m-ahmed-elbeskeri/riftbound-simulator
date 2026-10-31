@@ -111,10 +111,16 @@ with `RB_PY_DLL` set. `DEFAULTS` in `bc.py` is every setting; another key is ref
 - **Targets.** Policy: cross-entropy over legal rows toward `label`, on decisions with a real
   choice and `label` under the cap. Value: the seat deciding won, 0.5 if nobody did. `forced_keep`
   keeps a share of one-move decisions, on top of `keep`, for the value.
+- **The value head is fitted twice.** 15,000 games are 15,000 win or loss labels, and the network
+  learns them: validation log loss fell to 0.53 and rose past a constant's 0.69 while the policy kept
+  improving. So training ends by freezing the body and fitting a new value head on games kept out of
+  training (`value_refit: true`), with a fifth of them saying when to stop. `final-before-refit.json`
+  and `final.json` are the two. **The checkpoint to use is `final.pt`.** `best.pt` is chosen by
+  policy loss and keeps the overfitted head.
 - **Out of memory:** the batch splits and the limits drop by a fifth. At 32 decisions it waits
   and tries again until `max_minutes`.
 - **Checkpoints:** `latest.pt` with the optimizer and streams for `--resume`, `best.pt` by policy
-  loss on the validation sample, `final.pt`, `final.json`. `log.jsonl` has every line.
+  loss on the validation sample, `final.pt` with the refitted value head. `log.jsonl` has every line.
 
 **Starting PPO from one:** `network_state` in `bc_checkpoint.py` writes `identity` (schema, effect
 vocabulary, card ids and names, hash of the card table) and `net` (a `state_dict`), the same keys

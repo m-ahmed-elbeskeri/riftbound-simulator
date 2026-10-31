@@ -106,7 +106,7 @@ def train(cfg, path, env):
 
 def check(cfg, env):
     plan = cfg["check"]
-    checkpoint = os.path.join(cfg["run_dir"], plan.get("checkpoint", "best.pt"))
+    checkpoint = os.path.join(cfg["run_dir"], plan.get("checkpoint", "final.pt"))
     command = [sys.executable, "-u", "-m", "rift.bc_eval", "--checkpoint", checkpoint, "--sets", plan.get("sets", "proper,exam"), "--deals", plan.get("deals", 50), "--slots", plan.get("slots", 128), "--threads", plan.get("threads", 8), "--out", os.path.join(cfg["run_dir"], "check.json")]
     if plan.get("spec"):
         command += ["--spec", plan["spec"]]

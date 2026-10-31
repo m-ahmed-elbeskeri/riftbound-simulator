@@ -57,6 +57,11 @@ DEFAULTS = {
     # Whichever comes first. The learning rate follows max_minutes.
     "max_minutes": 120,
     "max_steps": None,
+    # After training: the value head again on games kept out of training. `value_refit: true` on
+    # a source sets those games apart, with shards_per_group 0 and val_every 0.
+    "value_refit_keep": 0.25,
+    "value_refit_steps": 3000,
+    "value_refit_lr": 1.0e-3,
     "eval_minutes": 10,
     "checkpoint_minutes": 10,
     "log_steps": 100,
@@ -452,7 +457,67 @@ class Trainer:
             self.val_quick = (data, sample)
         return self.val_quick
 
-    def final_validation(self):
+    def refit_value(self):
+        """The value head again, from nothing, with the body frozen, on games the body never
+        trained on (sources with `value_refit: true`). 15,000 games are 15,000 win or loss labels,
+        and a network of this size learns those games: its log loss on validation fell to 0.53
+        and rose past a constant's 0.69 while the policy kept improving. On unseen games what
+        the body remembers does not help, so the head can only learn what generalises."""
+        cfg = self.cfg
+        refit = [s for s, source in enumerate(cfg["sources"]) if source.get("value_refit")]
+        paths = [p for s in refit for p in self.train_shards[s]]
+        if not paths:
+            return None
+        began = time.perf_counter()
+        share = cfg["value_refit_keep"]
+        forced = cfg["forced_keep"]
+        data = Decisions(paths, self.source_of, lambda path, legal: self.rng.random(len(legal)) < share * np.where(legal > 1, 1.0, forced))
+        wins = data.seat_won()
+        features = np.zeros((len(data), self.net.value[0].in_features), dtype=np.float32)
+        captured = []
+        hook = self.net.value.register_forward_pre_hook(lambda module, args: captured.append(args[0]))
+        self.net.eval()
+        with torch.no_grad():
+            for at in batches_of(data.sizes, np.arange(len(data)), cfg["eval_batch"], cfg["eval_tokens"], cfg["eval_batch"] * 8, self.rng):
+                captured.clear()
+                with torch.autocast("cuda", dtype=torch.float16, enabled=self.amp):
+                    self.net(to_device(data.arrays(at), self.device), heads="policy_value", cut=True)
+                features[at] = captured[0].float().cpu().numpy()
+        hook.remove()
+        games = data.column("game_index")
+        del data
+        for layer in self.net.value:
+            if hasattr(layer, "reset_parameters"):
+                layer.reset_parameters()
+        # A held-out fifth of these games says when to stop.
+        names = np.unique(games)
+        held = np.isin(games, self.rng.permutation(names)[: max(1, len(names) // 5)])
+        x = torch.from_numpy(features).to(self.device)
+        z = torch.from_numpy(wins).to(self.device)
+        fit, stop = torch.from_numpy(np.nonzero(~held)[0]).to(self.device), torch.from_numpy(np.nonzero(held)[0]).to(self.device)
+        optimizer = torch.optim.AdamW(self.net.value.parameters(), lr=cfg["value_refit_lr"], weight_decay=0.05)
+        steps = cfg["value_refit_steps"]
+        best, best_state = float("inf"), None
+        self.net.train()
+        for step in range(steps):
+            at = fit[torch.randint(len(fit), (1024,), device=self.device)]
+            loss = F.binary_cross_entropy_with_logits(self.net.value(x[at]).squeeze(-1), z[at])
+            optimizer.zero_grad(set_to_none=True)
+            loss.backward()
+            optimizer.step()
+            if (step + 1) % 100 == 0:
+                with torch.no_grad():
+                    score = F.binary_cross_entropy_with_logits(self.net.value(x[stop]).squeeze(-1), z[stop]).item()
+                if score < best:
+                    best, best_state = score, {k: v.detach().clone() for k, v in self.net.value.state_dict().items()}
+        self.net.value.load_state_dict(best_state)
+        result = dict(games=len(names), decisions=len(games), held_out_log_loss=best, seconds=time.perf_counter() - began)
+        self.say(f"value head refitted on {len(names)} unseen games, {len(games)} decisions: held-out log loss {best:.4f}, {result['seconds']:.0f}s")
+        self.record("value_refit", **result)
+        del x, z, features
+        return result
+
+    def final_validation(self, suffix=""):
         """Every validation shard, a source at a time."""
         out = {}
         for s, source in enumerate(self.cfg["sources"]):
@@ -476,7 +541,7 @@ class Trainer:
             mix["value_base"] = rows[0]["value_base"]
             combined[name] = mix
         self.record("final", result=combined)
-        with open(os.path.join(self.run_dir, "final.json"), "w", encoding="utf8") as f:
+        with open(os.path.join(self.run_dir, f"final{suffix}.json"), "w", encoding="utf8") as f:
             json.dump(dict(step=self.step, samples=self.samples, seconds=self.seconds, oom=self.oom_count, waited=self.waited, result=combined), f, indent=1)
         for name, mix in combined.items():
             self.say(f"final {name}: {mix}")
@@ -536,10 +601,12 @@ class Trainer:
             gc.collect()
         self.clock()
         self.save("latest.pt")
-        self.save("final.pt", keep_trainer=False)
         self.say(f"trained: {self.step} steps, {self.samples} decisions, {self.seconds / 60:.1f} minutes, {self.oom_count} out of memory, {self.waited:.0f}s waited")
         self.val_quick = None
-        self.final_validation()
+        self.final_validation("-before-refit")
+        if self.refit_value():
+            self.final_validation()
+        self.save("final.pt", keep_trainer=False)
 
 
 def main():
@@ -547,15 +614,24 @@ def main():
     parser.add_argument("--config", required=True)
     parser.add_argument("--resume", nargs="?", const="latest", default=None, help="continue from this checkpoint, the run's latest.pt by default")
     parser.add_argument("--only-final", action="store_true", help="skip training: read final.pt (or --resume's file) and run the final validation")
+    parser.add_argument("--refit-value", action="store_true", help="skip training: read final.pt, refit the value head, validate, and write final.pt again")
     args = parser.parse_args()
     cfg = read_config(args.config)
     resume = None
     if args.resume:
         resume = os.path.join(cfg["run_dir"], "latest.pt") if args.resume == "latest" else args.resume
-    elif not args.only_final and os.path.exists(os.path.join(cfg["run_dir"], "latest.pt")):
+    elif not args.only_final and not args.refit_value and os.path.exists(os.path.join(cfg["run_dir"], "latest.pt")):
         raise SystemExit(f"{cfg['run_dir']} already has a run: pass --resume, or use another run_dir")
-    trainer = Trainer(cfg, None if args.only_final else resume)
-    if args.only_final:
+    trainer = Trainer(cfg, None if args.only_final or args.refit_value else resume)
+    if args.refit_value:
+        state = torch.load(resume or os.path.join(cfg["run_dir"], "final.pt"), map_location="cpu", weights_only=False)
+        trainer.net.load_state_dict(state["net"])
+        trainer.value_mean, trainer.step, trainer.samples, trainer.seconds, trainer.best = state.get("value_mean"), state["step"], state["samples"], state["seconds"], state.get("best")
+        trainer.tick = time.perf_counter()
+        trainer.refit_value()
+        trainer.final_validation()
+        trainer.save("final.pt", keep_trainer=False)
+    elif args.only_final:
         state = torch.load(resume or os.path.join(cfg["run_dir"], "best.pt"), map_location="cpu", weights_only=False)
         trainer.net.load_state_dict(state["net"])
         trainer.value_mean = state.get("value_mean")

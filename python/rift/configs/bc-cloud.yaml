@@ -18,6 +18,8 @@ sources:
      generate: {spec: "gumbel:sims=8@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 4000, seed: 43, threads: 16, shard_games: 25, max_seconds: 7200}}
   - {name: expert, path: runs/bc/cloud-expert, shards_per_group: 1, val_every: 0, value_weight: 0.0,
      generate: {expert: models/expert/sources.json}}
+  - {name: refit, path: runs/bc/cloud-refit, shards_per_group: 0, val_every: 0, value_refit: true,
+     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 10000, seed: 44, threads: 16, shard_games: 250}}
 val_every: 12
 val_decisions: 20000
 batch: 1024
@@ -33,6 +35,7 @@ eval_minutes: 15
 checkpoint_minutes: 15
 ram_low_mb: 500
 check:
+  checkpoint: final.pt
   sets: proper,exam
   deals: 100
   slots: 512
