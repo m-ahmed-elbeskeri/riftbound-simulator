@@ -230,10 +230,16 @@ fn decide_label(state: &GameState, a: &Action) -> String {
         }
         _ => String::new(),
     };
-    let waiting = state.tasks.iter().find_map(|task| match task {
+    let mut waiting = state.tasks.iter().find_map(|task| match task {
         Task::ResumeEffect { effect, answer: None, .. } => Some(effect),
         _ => None,
     });
+    // A spell's effect is a sequence ending in R420.4.a's completion: the
+    // question being asked is the first step of what is left.
+    while let Some(Effect::Seq { steps }) = waiting {
+        let Some(first) = steps.first() else { break };
+        waiting = Some(first);
+    }
     // Bushwhack Trap gone (R107.3.b.2): the cards named go to the trash.
     if matches!(prompt, Some(DecisionPrompt::ChooseFromRevealed { .. })) && matches!(waiting, Some(Effect::TrimFacedown { .. })) {
         return format!("chooseFromRevealed trash from face down {what}");

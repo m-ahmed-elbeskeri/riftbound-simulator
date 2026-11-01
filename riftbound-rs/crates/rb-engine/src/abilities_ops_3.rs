@@ -124,6 +124,11 @@ fn has_type(state: &GameState, id: &str, card_type: CardType) -> bool {
     state.cards.get(id).map(|card| card.r#type) == Some(card_type)
 }
 
+/// R178.3 — either of a card's types (`cardIsType`).
+fn is_type(state: &GameState, id: &str, card_type: CardType) -> bool {
+    crate::state::card_is_type(state.cards.get(id), card_type)
+}
+
 /// `state.cards[id]?.might ?? 0`.
 fn printed_might(state: &GameState, id: &str) -> i64 {
     state.cards.get(id).and_then(|card| card.might).unwrap_or(0)
@@ -604,7 +609,7 @@ pub fn op_reveal_banish_play(state: &GameState, effect: &Effect, context: &Effec
     let eligible: Vec<Str> = revealed
         .iter()
         .filter(|id| {
-            only_type.is_none_or(|only| has_type(state, id, only)) || or_type.is_some_and(|or_type| has_type(state, id, or_type))
+            only_type.is_none_or(|only| is_type(state, id, only)) || or_type.is_some_and(|or_type| is_type(state, id, or_type))
         })
         .filter(|id| max_might.is_none_or(|max| printed_might(state, id) <= max))
         .cloned()
@@ -732,13 +737,15 @@ pub fn op_add_chosen_legend(state: &GameState, effect: &Effect, context: &Effect
     }
     // R440.3.b (2026-10-09) — "while I'm on the board": with its source gone already,
     // the duration is over before it begins, and nothing is created.
-    let Some(source) = state.permanents.get(&context.source_id) else { return unchanged(state) };
-    // "Those legends": the ones chosen for the deck this Neeko belongs to
-    // (R103.1; R440.3.c's choices "made by a Linked Ability during deck
-    // building"), so its owner's, even when another player played it
-    // (Kharox) and adds one to their own Legend Zone.
-    let owner_seat = seat_ref(state, &owner_of(source));
-    let open: Vec<Str> = owner_seat
+    if !state.permanents.contains_key(&context.source_id) {
+        return unchanged(state);
+    }
+    // "Those legends": the ones its controller chose for their own deck
+    // (R103.1). Radiance FAQ (2026-10-26), item 1: a player who plays an
+    // opponent's Neeko through Kharox adds a legend *they* chose, as if the
+    // Neeko were their own, and none of its owner's; with no Neeko in their
+    // own deck they chose nothing, and the instruction is ignored.
+    let open: Vec<Str> = seat
         .chosen_legends
         .as_deref()
         .unwrap_or(&[])
@@ -790,7 +797,7 @@ pub fn op_reveal_top_draw_if(state: &GameState, effect: &Effect, context: &Effec
     let mut events = vec![shown];
     events.extend(lifted.events.iter().cloned());
     let mut seat = player.clone();
-    if has_type(state, &top, *card_type) && mighty_enough {
+    if is_type(state, &top, *card_type) && mighty_enough {
         seat.main_deck = rest.into();
         seat.hand.push(top.clone());
         let mut next = state.clone();
@@ -1353,7 +1360,7 @@ pub fn op_banish_from_trash_then(state: &GameState, effect: &Effect, context: &E
     for player in &trashes {
         legal.extend(seat_ref(state, player).trash.iter().cloned());
     }
-    legal.retain(|id| card_type.is_none_or(|card_type| has_type(state, id, card_type)));
+    legal.retain(|id| card_type.is_none_or(|card_type| is_type(state, id, card_type)));
     if legal.is_empty() {
         return unchanged(state);
     }
@@ -1640,7 +1647,7 @@ fn keep_pool_of(state: &GameState, seat: &PlayerState, player: &PlayerId, kept: 
         EffectKeepChosenNextKinds::Gear => state
             .permanents
             .values()
-            .filter(|p| has_type(state, &p.card_id, CardType::Gear) && !kept.contains(&p.card_id) && controller_of(state, &p.card_id) == *player)
+            .filter(|p| is_type(state, &p.card_id, CardType::Gear) && !kept.contains(&p.card_id) && controller_of(state, &p.card_id) == *player)
             .map(|p| p.card_id.clone())
             .collect(),
     }
@@ -1768,7 +1775,7 @@ pub fn op_kill_own_chosen(state: &GameState, effect: &Effect, context: &EffectCo
             Some(card_type) => {
                 controller_of(state, &p.card_id) == who
                     // "A unit they control": a unit gear (Lady of Clockwork) is one.
-                    && (if card_type == CardType::Unit { is_unit(state, &p.card_id) } else { has_type(state, &p.card_id, card_type) })
+                    && (if card_type == CardType::Unit { is_unit(state, &p.card_id) } else { is_type(state, &p.card_id, card_type) })
             }
             None => is_unit(state, &p.card_id),
         })

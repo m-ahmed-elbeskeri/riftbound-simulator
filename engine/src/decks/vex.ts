@@ -397,10 +397,11 @@ export const astralHeron: CardInstance = {
     {
       kind: "triggered",
       trigger: { on: "cardPlayed", subject: "friendly" },
-      // R383.3.e — "the first … each turn". R383.2.a.1 — "if I'm at a
+      // R383.3.e — "the first … each turn": a Heron that arrives as the second
+      // card does not wait for the third. R383.2.a.1 — "if I'm at a
       // battlefield" gates the trigger, since it follows the condition.
       oncePerTurn: true,
-      requires: atBattlefield,
+      requires: { kind: "all", of: [{ kind: "cardsPlayedThisTurn", count: 1 }, atBattlefield] },
       effect: discountNextCard({ energy: 2, power: {}, anyPower: 2 }),
     },
   ],

@@ -1469,7 +1469,9 @@ pub fn op_modify_might_per_tags(state: &GameState, effect: &Effect, context: &Ef
 
 /// `case "pullEnemyHere"`: TypeScript `engine/src/abilities.ts:10840-10862`.
 pub fn op_pull_enemy_here(state: &GameState, _effect: &Effect, context: &EffectContext) -> EffectOutcome {
-    let here = state.permanents.get(&context.source_id).map(|p| &p.location);
+    // Vendetta FAQ (2026-08-14), R359.3.f.3 — Iascylla's "this battlefield" is
+    // the one she held, read off the trigger's condition, wherever she is now.
+    let here = context.event_location.as_ref().or(state.permanents.get(&context.source_id).map(|p| &p.location));
     let Some(here @ Location::Battlefield { id: here_id }) = here else { return unchanged(state) };
     let legal: Vec<Str> = state
         .permanents
@@ -1595,13 +1597,8 @@ pub fn op_restore_battlefield(state: &GameState, _effect: &Effect, context: &Eff
 pub fn op_banish_spell_with_source(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::BanishSpellWithSource { target_index } = effect else { unreachable!() };
     let Some(spell_id) = target_at(context, *target_index) else { return unchanged(state) };
-    let index = state.chain.iter().position(|item| matches!(item, ChainItem::Spell { card_id, .. } if card_id == spell_id));
-    let Some(index) = index else { return unchanged(state) };
-    let mut next = state.clone();
-    if let ChainItem::Spell { banish_with, .. } = &mut next.chain[index] {
-        *banish_with = Some(ChainItemSpellBanishWith { source_id: context.source_id.clone(), controller: context.controller });
-    }
-    outcome(next, Vec::new())
+    let done = crate::chain::banish_spell_with(state, spell_id, &context.source_id, &context.controller);
+    outcome(done.state, done.events)
 }
 
 /// `case "killUnitsWithin"`: TypeScript `engine/src/abilities.ts:10980-11003`.
@@ -1751,9 +1748,9 @@ pub fn op_each_unit_here(state: &GameState, effect: &Effect, context: &EffectCon
         })
         .filter(|p| {
             if gear_only.is_some() {
-                has_type(state, &p.card_id, CardType::Gear)
+                crate::state::card_is_type(state.cards.get(&p.card_id), CardType::Gear)
             } else {
-                is_unit(state, &p.card_id) || (include_gear.is_some() && has_type(state, &p.card_id, CardType::Gear))
+                is_unit(state, &p.card_id) || (include_gear.is_some() && crate::state::card_is_type(state.cards.get(&p.card_id), CardType::Gear))
             }
         })
         .filter(|p| match controller {
@@ -2065,8 +2062,8 @@ pub fn op_promise_cast(state: &GameState, effect: &Effect, context: &EffectConte
         // Time Warp — "Banish this" (R829.1.b.1's shape, as `playSpell` sets it).
         banish_on_leave: banish_this.as_ref().map(|_| True),
         recycle_on_leave: None,
-        banish_with: None,
         played_from: Some(PlaySource::Banished),
+        spent_energy: Some(cost.energy),
         hidden_at: None,
         shown_off: None,
     });
@@ -2663,6 +2660,8 @@ pub fn op_grenade_again(state: &GameState, effect: &Effect, context: &EffectCont
         GameEvent::SpellPlayed { player_id: *player, card_id: context.source_id.clone(), from: None, spent_energy: Some(spent_energy) },
     ];
     events.append(&mut again.events);
+    // Dancing Grenade replays as it resolves: played and resolved at once.
+    events.push(GameEvent::SpellCompleted { player_id: *player, card_id: context.source_id.clone(), from: None, spent_energy: Some(spent_energy) });
     again.events = events;
     again
 }
@@ -2750,7 +2749,10 @@ pub fn op_place_on_deck(state: &GameState, effect: &Effect, context: &EffectCont
 
 /// `case "moveFriendlyTokensHere"`: TypeScript `engine/src/abilities.ts:11898-11922`.
 pub fn op_move_friendly_tokens_here(state: &GameState, _effect: &Effect, context: &EffectContext) -> EffectOutcome {
-    let here = state.permanents.get(&context.source_id).map(|p| &p.location).or(context.source_location.as_ref());
+    // Vendetta FAQ (2026-08-14) — Azir, Sovereign's "this battlefield" is where
+    // he stands as this resolves: nothing is read off his attack trigger, and
+    // if he is not at a battlefield the instruction is ignored.
+    let here = state.permanents.get(&context.source_id).map(|p| &p.location);
     let Some(here @ Location::Battlefield { id: here_id }) = here else { return unchanged(state) };
     let legal: Vec<Str> = state
         .permanents
@@ -2778,6 +2780,33 @@ pub fn op_move_friendly_tokens_here(state: &GameState, _effect: &Effect, context
 }
 
 /// `case "mayPayThen"`: TypeScript `engine/src/abilities.ts:11923-11944`.
+/// R420.4.a — the act of playing the spell is complete: its resolution has
+/// finished, every question it asked included.
+///
+/// TypeScript: `engine/src/abilities.ts` (`case "spellCompleted"`).
+pub fn op_spell_completed(state: &GameState, effect: &Effect, _context: &EffectContext) -> EffectOutcome {
+    let Effect::SpellCompleted { player, card_id, from, spent_energy } = effect else { unreachable!() };
+    outcome(state.clone(), vec![GameEvent::SpellCompleted { player_id: *player, card_id: card_id.clone(), from: *from, spent_energy: *spent_energy }])
+}
+
+/// Riven, Broken Blade — "Spend my buff to ..." that is not the first part of the
+/// ability's effect: paid as it resolves (R383.3.b; Radiance FAQ, 2026-10-26, item 8).
+///
+/// TypeScript: `engine/src/abilities.ts` (`case "spendOwnBuffThen"`).
+pub fn op_spend_own_buff_then(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
+    let Effect::SpendOwnBuffThen { then } = effect else { unreachable!() };
+    if state.permanents.get(&context.source_id).and_then(|p| p.buffed).is_none() {
+        return unchanged(state);
+    }
+    let mut on_source = context.clone();
+    on_source.targets = vec![context.source_id.clone()];
+    let spent = execute(state, &Effect::RemoveBuff { target_index: 0 }, &on_source);
+    let rest = execute(&spent.state, then, context);
+    let mut events = spent.events;
+    events.extend(rest.events);
+    EffectOutcome { state: rest.state, events, pause: rest.pause }
+}
+
 pub fn op_may_pay_then(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::MayPayThen { cost, then, on_newest_token } = effect else { unreachable!() };
     let newest = if on_newest_token.is_some() {

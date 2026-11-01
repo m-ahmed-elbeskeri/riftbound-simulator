@@ -1,30 +1,30 @@
 {
  "dir": "port/golden",
- "files": 140,
- "tests": 4109,
- "testsWithScenarios": 2889,
- "testsClean": 2889,
+ "files": 144,
+ "tests": 4198,
+ "testsWithScenarios": 2977,
+ "testsClean": 2977,
  "testsPartial": 0,
  "testsFailed": 0,
- "testsWithoutScenarios": 1220,
- "scenarios": 3470,
- "scenariosClean": 3470,
- "steps": 194518,
+ "testsWithoutScenarios": 1221,
+ "scenarios": 3574,
+ "scenariosClean": 3574,
+ "steps": 198289,
  "failures": {},
  "cleanByTopModule": {
   "2": 42,
   "3": 6,
-  "4": 332,
+  "4": 333,
   "5": 114,
-  "6": 747,
-  "7": 435,
-  "8": 321,
-  "9": 38,
-  "10": 121,
-  "11": 1314
+  "6": 787,
+  "7": 438,
+  "8": 338,
+  "9": 42,
+  "10": 123,
+  "11": 1351
  },
  "testsWithoutScenariosBySubject": {
-  "(no engine call)": 474,
+  "(no engine call)": 475,
   "layers": 180,
   "abilities": 162,
   "costing": 77,
@@ -171,7 +171,7 @@
   "damage-replacement.jsonl": 16,
   "death-replacement.jsonl": 1,
   "deceiver.jsonl": 1,
-  "deck.jsonl": 16,
+  "deck.jsonl": 17,
   "decks.jsonl": 364,
   "deflect.jsonl": 3,
   "delayed.jsonl": 4,
@@ -256,5 +256,5 @@
   "weaponmaster.jsonl": 1,
   "zone-actions.jsonl": 11
  },
- "seconds": 350
+ "seconds": 910
 }

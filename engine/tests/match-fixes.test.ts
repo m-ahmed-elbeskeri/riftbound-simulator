@@ -618,10 +618,10 @@ describe("7. Ravenbloom Student: when you play a spell, give me +1 [M] this turn
     expect(run.events).toContainEqual(expect.objectContaining({ type: "mightModified", cardId: "student", amount: 1 }));
   });
 
-  it("a spell that is countered was still played: she is 3, and 4 after Ride the Wind", () => {
+  it("a spell that is countered never completes its play (R420.4.a.1): she stays at 2, and is 3 after Ride the Wind", () => {
     let run = take(start(board()), { type: "playSpell", playerId: "p1", cardId: "smoke", targets: ["foe"] });
-    // Her trigger is above Smoke Screen; p2 answers the spell with Defy.
-    for (let guard = 0; guard < 6 && run.state.chain.length > 1 && run.state.priority === "p1"; guard += 1) {
+    // p2 answers the spell with Defy.
+    for (let guard = 0; guard < 6 && run.state.priority === "p1"; guard += 1) {
       run = take(run, { type: "passPriority", playerId: "p1" });
     }
     const defyNow = legalActions(run.state, "p2").find((a) => a.type === "playSpell" && a.cardId === "defy");
@@ -629,11 +629,11 @@ describe("7. Ravenbloom Student: when you play a spell, give me +1 [M] this turn
     run = resolve(take(run, defyNow!));
     expect(run.events.some((e) => e.type === "spellCountered" && e.cardId === "smoke")).toBe(true);
     expect(mightOf(run.state, "foe")).toBe(6);
-    expect(mightOf(run.state, "student")).toBe(3);
+    expect(mightOf(run.state, "student")).toBe(2);
 
     run = resolve(take(run, { type: "playSpell", playerId: "p1", cardId: "ride", targets: ["student", "bf-north"] }));
     expect(run.state.permanents.student?.location).toEqual(NORTH);
-    expect(mightOf(run.state, "student")).toBe(4);
+    expect(mightOf(run.state, "student")).toBe(3);
   });
 
   it("the +1 ends with the turn (R317.2.c)", () => {

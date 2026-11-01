@@ -22,9 +22,9 @@ use crate::trash::{banished_instead_of_trash, into_trash};
 /// A triggered ability has no card to move, so this is spells only; its source
 /// stays wherever it is.
 ///
-/// TypeScript: `engine/src/chain.ts:164` (`leaveChain`).
+/// TypeScript: `engine/src/chain.ts` (`leaveChain`).
 pub fn leave_chain(state: &GameState, item: &ChainItem, reason: &ChainExit) -> LeaveChainResult {
-    let ChainItem::Spell { card_id, controller, recycle_on_leave, banish_with, banish_on_leave, .. } = item else {
+    let ChainItem::Spell { card_id, controller, recycle_on_leave, banish_on_leave, .. } = item else {
         return LeaveChainResult { state: state.clone(), events: Vec::new() };
     };
 
@@ -45,50 +45,6 @@ pub fn leave_chain(state: &GameState, item: &ChainItem, reason: &ChainExit) -> L
             state: next,
             events: vec![GameEvent::CardRecycled { player_id: owner, card_id: card_id.clone() }],
         };
-    }
-
-    // Virtuoso — banished once it has resolved; a countered spell goes to the
-    // trash as usual. "Then, if there are four spells banished with me, put
-    // each in its trash, channel 4 runes, and draw 1."
-    if let (Some(with), ChainExit::Resolved) = (banish_with, reason) {
-        let source_id = &with.source_id;
-        let with_controller = with.controller;
-        let mut pile: Vec<Str> =
-            state.banished_with.as_ref().and_then(|all| all.get(source_id.as_str())).cloned().unwrap_or_default();
-        pile.push(card_id.clone());
-        let mut next = state.clone();
-        let mut seat = player.clone();
-        seat.banished.push(card_id.clone());
-        next.players.insert(player_key(&owner).into(), seat);
-        let mut banished_with = state.banished_with.clone().unwrap_or_default();
-        banished_with.insert(source_id.clone(), pile.clone());
-        next.banished_with = Some(banished_with);
-        let events = vec![GameEvent::Banished { player_id: owner, card_id: card_id.clone() }];
-        if pile.len() < 4 {
-            return LeaveChainResult { state: next, events };
-        }
-        for each in &pile {
-            let holder = next.players.values().find(|p| p.banished.contains(each)).cloned();
-            let Some(holder) = holder else { continue };
-            // Endless Riches — bound for the trash from Banishment, so it is banished instead (`intoTrash`).
-            // It never leaves Banishment, so no new `banished` event: nothing was banished that was not already.
-            let mut without = holder.clone();
-            without.banished.retain(|id| id != each);
-            let moved = into_trash(&next, &without, std::slice::from_ref(each));
-            let mut seat = holder.clone();
-            seat.trash = moved.trash.into();
-            seat.banished = moved.banished.into();
-            next.players.insert(player_key(&holder.id).into(), seat);
-        }
-        let mut banished_with = next.banished_with.clone().unwrap_or_default();
-        banished_with.insert(source_id.clone(), Vec::new());
-        next.banished_with = Some(banished_with);
-        let channelled = channel_runes(&next, &with_controller, 4, None);
-        let drawn = draw_cards(&channelled.state, &with_controller, 1);
-        let mut all = events;
-        all.extend(channelled.events);
-        all.extend(drawn.events);
-        return LeaveChainResult { state: drawn.state, events: all };
     }
 
     if banish_on_leave.is_some() && *reason != ChainExit::ItsOwnExecution {
@@ -185,4 +141,57 @@ pub fn is_closed_state(state: &GameState) -> bool {
 /// TypeScript: `engine/src/chain.ts:308` (`newestItem`).
 pub fn newest_item(state: &GameState) -> Option<ChainItem> {
     state.chain.last().cloned()
+}
+
+/// Virtuoso — "you may banish it. Then, if there are four spells banished with
+/// me, put each in its trash, channel 4 runes, and draw 1." R420.4.a: the trigger
+/// comes after the spell has resolved, so "it" is in its owner's trash by now, or
+/// already banished if Endless Riches sent it there instead.
+///
+/// TypeScript: `engine/src/chain.ts` (`banishSpellWith`).
+pub fn banish_spell_with(state: &GameState, card_id: &Str, source_id: &Str, controller: &PlayerId) -> LeaveChainResult {
+    let owner = state.spell_owners.as_ref().and_then(|owners| owners.get(card_id.as_str())).copied().unwrap_or(*controller);
+    let player = seat_of(state, &owner);
+    let in_trash = player.trash.contains(card_id);
+    if !in_trash && !player.banished.contains(card_id) {
+        return LeaveChainResult { state: state.clone(), events: Vec::new() };
+    }
+    let mut pile: Vec<Str> = state.banished_with.as_ref().and_then(|all| all.get(source_id.as_str())).cloned().unwrap_or_default();
+    pile.push(card_id.clone());
+    let mut next = state.clone();
+    if in_trash {
+        let mut seat = player.clone();
+        seat.trash.retain(|id| id != card_id);
+        seat.banished.push(card_id.clone());
+        next.players.insert(player_key(&owner).into(), seat);
+    }
+    let mut banished_with = state.banished_with.clone().unwrap_or_default();
+    banished_with.insert(source_id.clone(), pile.clone());
+    next.banished_with = Some(banished_with);
+    let events = if in_trash { vec![GameEvent::Banished { player_id: owner, card_id: card_id.clone() }] } else { Vec::new() };
+    if pile.len() < 4 {
+        return LeaveChainResult { state: next, events };
+    }
+    for each in &pile {
+        let holder = next.players.values().find(|p| p.banished.contains(each)).cloned();
+        let Some(holder) = holder else { continue };
+        // Endless Riches — bound for the trash from Banishment, so it is banished instead (`intoTrash`).
+        // It never leaves Banishment, so no new `banished` event: nothing was banished that was not already.
+        let mut without = holder.clone();
+        without.banished.retain(|id| id != each);
+        let moved = into_trash(&next, &without, std::slice::from_ref(each));
+        let mut seat = holder.clone();
+        seat.trash = moved.trash.into();
+        seat.banished = moved.banished.into();
+        next.players.insert(player_key(&holder.id).into(), seat);
+    }
+    let mut banished_with = next.banished_with.clone().unwrap_or_default();
+    banished_with.insert(source_id.clone(), Vec::new());
+    next.banished_with = Some(banished_with);
+    let channelled = channel_runes(&next, controller, 4, None);
+    let drawn = draw_cards(&channelled.state, controller, 1);
+    let mut all = events;
+    all.extend(channelled.events);
+    all.extend(drawn.events);
+    LeaveChainResult { state: drawn.state, events: all }
 }

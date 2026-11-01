@@ -244,6 +244,9 @@ export const patchedPorobot: CardInstance = {
   tags: ["Mech", "Poro", "Piltover"],
   text: "(I enter exhausted.) When you play me, if you control 3 or more other gear, draw 1.",
   type: "unit",
+  // R178 — a unit and a gear (Vendetta FAQ, 2026-08-14: Hwei, Brooding Painter
+  // and Swain, Visionary read it as both). The card gallery lists only "unit".
+  alsoType: "gear",
   cost: cost(2),
   might: 2,
   domains: ["mind"],
@@ -252,9 +255,9 @@ export const patchedPorobot: CardInstance = {
     {
       kind: "triggered",
       trigger: { on: "unitPlayed", subject: "self" },
-      // R383.2.a.1 — the "if" is part of the trigger condition. I am a unit,
-      // so every gear is an "other" gear.
-      requires: { kind: "controlsCardType", cardType: "gear", atLeast: 3 },
+      // R383.2.a.1 — the "if" is part of the trigger condition. I am a gear
+      // too, so "other" leaves me out.
+      requires: { kind: "controlsCardType", cardType: "gear", atLeast: 3, other: true },
       effect: draw(1),
     },
   ],

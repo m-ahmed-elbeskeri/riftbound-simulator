@@ -867,14 +867,14 @@ describe("Riven, Broken Blade", () => {
     return options.buffed === true ? patch(state, "riven", { buffed: true }) : state;
   };
 
-  it("unbuffed, only \"[Buff] me\" can be chosen; it buffs her", () => {
+  it("unbuffed, any arm can be chosen, since a spend is paid as it resolves (Radiance FAQ, item 8); \"[Buff] me\" buffs her", () => {
     const offered: number[][] = [];
     const done = settle(play(board(), "tire1", { targets: ["riven"] }), arm(0, offered));
-    expect(offered).toEqual([[0]]);
+    expect(offered).toEqual([[0, 1, 2]]);
     expect(done.state.permanents.riven?.buffed).toBe(true);
   });
 
-  it("buffed: spend her buff to [Stun] an enemy unit (R383.3.b: the arm's cost, paid as it finalizes)", () => {
+  it("buffed: spend her buff to [Stun] an enemy unit (R383.3.b: paid as it resolves, Radiance FAQ, item 8)", () => {
     const offered: number[][] = [];
     const done = settle(play(board({ buffed: true }), "tire1", { targets: ["riven"] }), either(arm(1, offered), naming("foe")));
     expect(offered).toEqual([[0, 1, 2]]);
@@ -902,11 +902,12 @@ describe("Riven, Broken Blade", () => {
     expect(second.state.permanents.riven?.exhausted).toBe(false);
     expect(second.state.permanents.riven?.buffed).toBeUndefined();
 
-    // "[Buff] me" was chosen, and both other arms need a buff she no longer has.
-    const third = settle(play(second.state, "tire3", { targets: ["riven"] }));
-    expect(declined(third.events, "riven")).toBe(true);
+    // The stun arm alone is left, and with no buff left to spend it does nothing.
+    const third = settle(play(second.state, "tire3", { targets: ["riven"] }), arm(1, offered));
+    expect(offered[1]).toEqual([1]);
     expect(third.state.permanents.riven?.exhausted).toBe(true);
     expect(third.state.permanents.riven?.buffed).toBeUndefined();
+    expect(third.state.permanents.foe?.stunned).toBeUndefined();
   });
 
   it("becoming exhausted by a cost counts: Ki Burst's", () => {

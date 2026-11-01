@@ -6,7 +6,7 @@ import type {
   Effect,
   PassiveAbility,
 } from "./abilities.js";
-import { legendSeat, legendsOf, sameLocation, seatOf } from "./state.js";
+import { legendSeat, legendsOf, sameLocation, seatOf, cardIsType } from "./state.js";
 import type {
   CardId,
   CardInstance,
@@ -695,6 +695,11 @@ export interface Modifier {
 export type DelayedTiming = "endOfTurn" | "nextMainPhase" | "whenPlayerHolds";
 
 export interface DelayedEffect {
+  /**
+   * R359.3.f.3 — the location the scheduling trigger read off its condition:
+   * Iascylla's "this battlefield" is the one she held, wherever she has gone.
+   */
+  eventLocation?: Location;
   id: string;
   at: DelayedTiming;
   controller: PlayerId;
@@ -1263,7 +1268,7 @@ function inScope(
     // controls (R718), so it is reached where it sits.
     case "friendlyGear": {
       if (sourceController !== controllerOf(state, subject.cardId)) return false;
-      if (state.cards[subject.cardId]?.type !== "gear") return false;
+      if (!cardIsType(state.cards[subject.cardId], "gear")) return false;
       if (ability.scope.here === true) {
         return sameLocation(source.location, subject.location);
       }
@@ -1395,7 +1400,7 @@ function holds(
       for (const p of Object.values(state.permanents)) {
         if (p.cardId === subject.cardId) continue;
         const card = state.cards[p.cardId];
-        if (card === undefined || !condition.cardTypes.includes(card.type)) continue;
+        if (card === undefined || !condition.cardTypes.some((type) => cardIsType(card, type))) continue;
         if (!sameLocation(p.location, subject.location)) continue;
         if (controllerOf(state, p.cardId) !== mine) continue;
         if (condition.withKeyword !== undefined && !card.keywords.includes(condition.withKeyword)) continue;
@@ -2532,8 +2537,9 @@ export function abilitiesOf(state: GameState, cardId: CardId): Ability[] {
         kind: "activated",
         timing: "default",
         costs: each.costs,
+        // Vendetta FAQ (2026-08-14) and the Radiance rules update: it can still
+        // be activated at the limit, and then nothing happens.
         effect: { op: "empowerSelf", upTo: each.upTo },
-        when: { kind: "empoweredFewerThan", count: each.upTo },
       });
       continue;
     }
@@ -2854,6 +2860,21 @@ export function handGrantsFrom(state: GameState, playerId: PlayerId, cardId: Car
  * printed type; an effect that makes a gear a unit as well (Lady of Clockwork)
  * teaches this function and those readers follow.
  */
+/**
+ * Heisho, Shell of the World — "Players ignore [Deflect] while paying for spells
+ * and abilities choosing something here": true when any of `targets` stands at
+ * such a battlefield (Vendetta FAQ, 2026-08-14).
+ */
+export function deflectIgnoredFor(state: GameState, targets: readonly CardId[]): boolean {
+  return targets.some((id) => {
+    const at = state.permanents[id]?.location;
+    return (
+      at?.kind === "battlefield" &&
+      (state.cards[at.id]?.abilities ?? []).some((ability) => ability.kind === "passive" && ability.modification.op === "ignoreDeflect")
+    );
+  });
+}
+
 export function isUnit(state: GameState, cardId: CardId): boolean {
   const card = state.cards[cardId];
   if (card === undefined) return false;

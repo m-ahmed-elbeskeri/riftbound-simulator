@@ -52,6 +52,11 @@ export function enterBoard(
   let current = state;
   const events: GameEvent[] = [];
   let location = destination;
+  // R355.2 — where the unit was played, which is what "units you play to
+  // battlefields you control" reads (Riven, the Exile). Baron Nashor's
+  // replacement changes where he enters, not where he was played: he enters
+  // ready at the Pit either way (Radiance FAQ, 2026-10-26, item 7).
+  let playedTo = destination;
 
   // Baron Nashor — R369's own example: "The last sentence of his ability is a
   // replacement effect that replaces the event of him entering at his original
@@ -95,6 +100,7 @@ export function enterBoard(
     closedToOutsiders(current, location.id, playerId)
   ) {
     location = { kind: "base", player: playerId };
+    playedTo = location;
   }
 
   const permanent: PermanentState = {
@@ -109,7 +115,7 @@ export function enterBoard(
           ...(options.paidAdditionalCost !== undefined
             ? { paidAdditionalCost: options.paidAdditionalCost }
             : {}),
-          entryLocation: location,
+          entryLocation: playedTo,
           playedFrom: options.playedFrom,
           ...(options.shownOff !== undefined ? { shownOff: options.shownOff } : {}),
         }),
@@ -134,7 +140,7 @@ export function enterBoard(
     !isGear &&
     entersUnableToMove(current, playerId, cardId, {
       ...(options.paidAdditionalCost !== undefined ? { paidAdditionalCost: options.paidAdditionalCost } : {}),
-      entryLocation: location,
+      entryLocation: playedTo,
       ...(options.shownOff !== undefined ? { shownOff: options.shownOff } : {}),
     })
   ) {

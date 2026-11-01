@@ -266,13 +266,13 @@ describe("Heart of the Tempest", () => {
     expect(triggered(played.events, "legend")).toBe(false);
   });
 
-  it("is empowered by a [Flow] spell played from the trash", () => {
-    const played = take(board(), {
+  it("is empowered by a [Flow] spell played from the trash, once it has resolved (R420.4.a)", () => {
+    const played = settle(take(board(), {
       type: "playSpell",
       playerId: "p1",
       cardId: "rush",
       playFrom: 0,
-    });
+    }));
     expect(triggered(played.events, "legend")).toBe(true);
   });
 

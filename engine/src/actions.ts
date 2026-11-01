@@ -56,6 +56,7 @@ import {
   keywordsOf,
   mightOf,
   movementRestricted,
+  deflectIgnoredFor,
 } from "./layers.js";
 import { holds as conditionHolds } from "./conditions.js";
 import { banishedInsteadOfTrash, intoTrash } from "./trash.js";
@@ -617,6 +618,7 @@ function deflectTax(
   targets: CardId[],
 ): AbilityCost | undefined {
   let owed = 0;
+  if (deflectIgnoredFor(state, targets)) return undefined;
   for (const targetId of targets) {
     if (state.permanents[targetId] === undefined) continue;
     if (controllerOf(state, targetId) === playerId) continue;
@@ -689,6 +691,7 @@ function payTriggerDeflect(
   let current = state;
   const events: GameEvent[] = [];
   const sourceId = chainItemCardId(item);
+  if (deflectIgnoredFor(state, targets)) return { state, events, targets };
   targets.forEach((targetId, index) => {
     if (targetId === NO_TARGET || current.permanents[targetId] === undefined) return;
     if (controllerOf(current, targetId) === item.controller) return;
@@ -2435,6 +2438,8 @@ export function playSpell(
           targets,
           ...(payOptional ? { paidAdditionalCost: true as const } : {}),
           ...(costChoices.flat().length > 0 ? { paidWith: costChoices.flat() } : {}),
+          // Forgotten Library's "if you spent", read as the spell completes.
+          spentEnergy: cost.energy,
           // R820.3 — how many *additional* times the instructions run.
           ...(payRepeats.length > 0 ? { repeats: payRepeats.length } : {}),
           // Chronobreak — what its "pay any amount of Power" paid.
@@ -2646,10 +2651,29 @@ export function passPriority(
       steps.push(shiftTargets(arm.effect, offset));
       offset += arm.targeting?.filters.length ?? 0;
     }
-    const effect: Effect =
+    // R420.4.a — "when you play a spell" waits for the end of its resolution,
+    // and a countered spell never gets here. Last in the sequence, so a spell
+    // that stops to ask is not complete until it has its answers.
+    const body: Effect =
       steps.length === 1
         ? steps[0]!
         : { op: "seq" as const, steps };
+    const effect: Effect =
+      item.kind === "spell"
+        ? {
+            op: "seq",
+            steps: [
+              body,
+              {
+                op: "spellCompleted",
+                player: item.controller,
+                cardId: item.cardId,
+                ...(item.playedFrom === undefined ? {} : { from: item.playedFrom }),
+                ...(item.spentEnergy === undefined ? {} : { spentEnergy: item.spentEnergy }),
+              },
+            ],
+          }
+        : body;
 
     const sourceLocation = sourceLocationOf(current, item);
 

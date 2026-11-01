@@ -114,11 +114,10 @@ const strategistEffect = seq(
 );
 
 const strategistTargeting = {
-  // "an enemy unit here". Optional, so a Teemo with nobody to hit still
-  // reveals and recycles (R355.8 would otherwise take the trigger back off).
-  filters: [
-    { type: "unit" as const, controller: "enemy" as const, atSource: true as const, optional: true as const },
-  ],
+  // "choose an enemy unit here", erratad to a required choice: with nobody to
+  // hit the ability does not reach the chain (R355.8; Spiritforged FAQ,
+  // 2026-01-14, on Janna, Savior), so nothing is revealed or recycled.
+  filters: [{ type: "unit" as const, controller: "enemy" as const, atSource: true as const }],
 };
 
 export const teemoStrategist: CardInstance = {

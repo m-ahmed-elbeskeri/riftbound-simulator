@@ -8,8 +8,7 @@ import {
   RUNE_DECK_SIZE,
   copies,
   startGame,
-  validateDeck,
-} from "../src/deck.js";
+  validateDeck, BANNED_CARDS, BANNED_IN_2V2_ONLY } from "../src/deck.js";
 import type { Deck } from "../src/deck.js";
 import { drawCards } from "../src/draw.js";
 import { checkForWinner } from "../src/scoring.js";
@@ -103,6 +102,27 @@ function registry(cards: CardInstance[]): Record<CardId, CardInstance> {
   for (const card of cards) out[card.id] = card;
   return out;
 }
+
+describe("the Standard ban list (Rules Hub, last updated 2026-09-18)", () => {
+  it("is the official twelve names, seven cards and five battlefields", () => {
+    expect([...BANNED_CARDS].sort()).toEqual(
+      [
+        "Called Shot",
+        "Draven, Vanquisher",
+        "Ekko, Recurrent",
+        "Fight or Flight",
+        "Scrapheap",
+        "Stacked Deck",
+        "Stealthy Pursuer",
+        "Aspirant's Climb",
+        "Obelisk of Power",
+        "Reaver's Row",
+        "The Arena's Greatest",
+        "The Dreaming Tree",
+      ].sort(),
+    );
+  });
+});
 
 describe("deck construction (R103)", () => {
   it("accepts a legal deck", () => {
@@ -202,6 +222,10 @@ describe("deck construction (R103)", () => {
       ),
     ).toContain("bannedCard");
     expect(validateDeck(deck, registry(cards))).not.toContain("bannedCard");
+    // Banned in 2v2 only (Rules Hub, 2026-09-18): legal in 1v1 Standard.
+    const yi = unit("yi-legend", { name: BANNED_IN_2V2_ONLY[0]!, type: "legend" });
+    expect(BANNED_CARDS).not.toContain(yi.name);
+    expect(validateDeck({ ...deck, legend: yi.id }, registry([...cards, yi]))).not.toContain("bannedCard");
   });
 
   it("requires three battlefields with distinct names (R103.4.c/R485.4.a)", () => {

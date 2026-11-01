@@ -805,7 +805,7 @@ describe("Neeko, Blending In: when you play me, add one of the deck's legends", 
     expect(applyAction(spent, { type: "playSpell", playerId: "p1", cardId: "bolt", payLegend: true }).ok).toBe(false);
   });
 
-  it("ruling: a Neeko another player plays adds one of its owner's chosen legends, to that player's Legend Zone", () => {
+  it("Radiance FAQ (2026-10-26), item 1: a Neeko another player plays adds one of that player's chosen legends, never its owner's", () => {
     // Kharox's "Choose a unit in their trash and play it, ignoring its cost".
     const raid = spellDoing("raid", { op: "playFromOpponentTrash" });
     const start = neekoBoard(["leg-a"], []);
@@ -816,14 +816,15 @@ describe("Neeko, Blending In: when you play me, add one of the deck's legends", 
       players: {
         ...start.players,
         p1: { ...seatOf(start, "p1"), trash: ["neeko"] },
-        p2: { ...seatOf(start, "p2"), legend: "home-2", hand: ["raid", "zap"], runePool: RICH },
+        // p2's own deck has a Neeko, so p2 chose legends for it.
+        p2: { ...seatOf(start, "p2"), legend: "home-2", hand: ["raid", "zap"], runePool: RICH, chosenLegends: ["leg-b"] },
       },
     };
     const run = settle(take(state, { type: "playSpell", playerId: "p2", cardId: "raid" }), naming("neeko"));
     expect(run.state.permanents.neeko?.controller).toBe("p2");
     // R56: still p1's card.
     expect(run.state.permanents.neeko?.owner).toBe("p1");
-    expect(legendsOf(run.state, "p2")).toEqual(["home-2", "leg-a"]);
+    expect(legendsOf(run.state, "p2")).toEqual(["home-2", "leg-b"]);
     expect(legendsOf(run.state, "p1")).toEqual(["home"]);
     // Gone, its legend goes with it, and the card to its owner's trash.
     const killed = settle(take(run.state, { type: "playSpell", playerId: "p2", cardId: "zap", targets: ["neeko"] })).state;

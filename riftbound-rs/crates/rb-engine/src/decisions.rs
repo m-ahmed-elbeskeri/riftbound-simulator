@@ -73,7 +73,11 @@ fn or_type_card(t: TargetFilterOrType) -> CardType {
 pub fn legal_targets(state: &GameState, controller: &PlayerId, filter: &TargetFilter, source_id: Option<&str>, event_location: Option<&Location>, move_endpoints: Option<&[Location]>, event_subjects: Option<&[Str]>, chosen_so_far: Option<&[Str]>) -> Vec<Str> {
     let subjects = event_subjects.unwrap_or(&[]);
     let chosen = chosen_so_far.unwrap_or(&[]);
-    let mut found: Vec<Str> = legal_subjects(state, controller, filter, source_id, event_location, move_endpoints)
+    let mut candidates = legal_subjects(state, controller, filter, source_id, event_location, move_endpoints);
+    if filter.or_facedown.is_some() {
+        candidates.extend(own_facedown(state, controller));
+    }
+    let mut found: Vec<Str> = candidates
         .into_iter()
         .filter(|id| !(filter.exclude_event_subject.is_some() && subjects.contains(id)))
         .filter(|id| relative_to_earlier(state, filter, id, chosen))
@@ -84,6 +88,41 @@ pub fn legal_targets(state: &GameState, controller: &PlayerId, filter: &TargetFi
         found.push(NO_TARGET.to_string().into());
     }
     found
+}
+
+/// Pack of Wonders — the facedown cards `controller` may choose. R421.4 makes
+/// the reveal a prerequisite of a facedown card changing zones, so one that
+/// cannot be revealed where it is (Noxus Saboteur) cannot be chosen to leave.
+///
+/// TypeScript: `engine/src/decisions.ts` (`ownFacedown`).
+fn own_facedown(state: &GameState, controller: &PlayerId) -> Vec<Str> {
+    let mut zones: Vec<Str> = state.facedown.keys().cloned().collect();
+    if let Some(extra) = &state.facedown_extra {
+        for id in extra.keys() {
+            if !zones.contains(id) {
+                zones.push(id.clone());
+            }
+        }
+    }
+    let mut out: Vec<Str> = Vec::new();
+    for battlefield_id in zones {
+        if crate::restrictions::cannot_be_revealed(state, controller, &battlefield_id) {
+            continue;
+        }
+        if let Some(entry) = state.facedown.get(&battlefield_id) {
+            if entry.controller == *controller {
+                out.push(entry.card_id.clone());
+            }
+        }
+        if let Some(more) = state.facedown_extra.as_ref().and_then(|extra| extra.get(&battlefield_id)) {
+            for entry in more {
+                if entry.controller == *controller {
+                    out.push(entry.card_id.clone());
+                }
+            }
+        }
+    }
+    out
 }
 
 /// The half of a filter that is about an earlier choice rather than the board.
@@ -451,16 +490,16 @@ pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &
     // leaves it on printed values, so its printed type and tags are what match.
     let waiting: Option<Str> = if filter.or_champion_zone.is_some() { seat_of(state, controller).champion } else { None };
     // Decree of Unity's "unit or gear" — either type answers the same search.
-    let type_matches = |kind: Option<CardType>| -> bool {
-        let Some(kind) = kind else {
-            return false;
-        };
-        filter_card_type(filter.r#type) == Some(kind) || filter.or_type.is_some_and(|or| or_type_card(or) == kind)
+    // R178.3 — a card with two types answers to either.
+    let type_matches = |card_id: &str| -> bool {
+        let card = state.cards.get(card_id);
+        filter_card_type(filter.r#type).is_some_and(|kind| crate::state::card_is_type(card, kind))
+            || filter.or_type.is_some_and(|or| crate::state::card_is_type(card, or_type_card(or)))
     };
     let champion: Vec<Str> = match &waiting {
         Some(waiting)
             if filter.controller != Some(ConditionAloneThereUnits::Enemy)
-                && type_matches(card_type_of(waiting))
+                && type_matches(waiting)
                 && filter.tag.as_ref().is_none_or(|tag| printed_tags(waiting).contains(tag)) =>
         {
             vec![waiting.clone()]
@@ -474,7 +513,7 @@ pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &
         .values()
         .filter(|permanent| {
             let card_id = permanent.card_id.as_str();
-            if !type_matches(card_type_of(card_id))
+            if !type_matches(card_id)
                 // Lady of Clockwork — a gear that is a unit as well answers "a unit".
                 && !(wants_unit && is_unit(state, card_id))
             {

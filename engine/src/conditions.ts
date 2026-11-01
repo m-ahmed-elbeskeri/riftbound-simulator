@@ -1,5 +1,5 @@
 import { controllerOf, isUnit, keywordsOf, mightOf, tagsOf } from "./layers.js";
-import { legendEmpowered, legendSeat, opponentsOf, permanentsAt, playedBy, seatOf } from "./state.js";
+import { legendEmpowered, legendSeat, opponentsOf, permanentsAt, playedBy, seatOf, cardIsType } from "./state.js";
 import { victoryScore } from "./scoring.js";
 import type {
   CardId,
@@ -289,7 +289,7 @@ export type Condition =
    */
   | { kind: "unitsAtTarget"; targetIndex: number; atLeast: number }
   /** Dropboarder — "if you control two or more gear": permanents of a card type. */
-  | { kind: "controlsCardType"; cardType: CardType; atLeast: number }
+  | { kind: "controlsCardType"; cardType: CardType; atLeast: number; other?: true }
   /** The Zero Drive — "(Use only if unattached.)": the source is attached to nothing. */
   | { kind: "sourceUnattached" }
   /**
@@ -535,7 +535,7 @@ export function holds(
       return state.revealed.some((cardId) => {
         const card = state.cards[cardId];
         if (card === undefined) return false;
-        if (condition.type !== undefined && card.type !== condition.type) {
+        if (condition.type !== undefined && !cardIsType(card, condition.type)) {
           return false;
         }
         return (
@@ -651,8 +651,8 @@ export function holds(
       if (here === undefined) return false;
       const found = permanentsAt(state, here).filter((permanent) => {
         if (permanent.cardId === context.sourceId) return false;
-        const type = state.cards[permanent.cardId]?.type;
-        if (type === undefined || !condition.cardTypes.includes(type)) return false;
+        const card = state.cards[permanent.cardId];
+        if (!condition.cardTypes.some((type) => cardIsType(card, type))) return false;
         if (controllerOf(state, permanent.cardId) !== context.controller) return false;
         return condition.withKeyword === undefined || keywordsOf(state, permanent.cardId).includes(condition.withKeyword);
       }).length;
@@ -787,7 +787,7 @@ export function holds(
     case "playedTypeThisTurn": {
       const count = (state.playedThisTurn[context.controller] ?? []).filter((id) => {
         const card = state.cards[id];
-        return card?.type === condition.cardType && !(condition.nonToken === true && card.isToken === true);
+        return cardIsType(card, condition.cardType) && !(condition.nonToken === true && card?.isToken === true);
       }).length;
       if (condition.exactly !== undefined) return count === condition.exactly;
       return count >= (condition.atLeast ?? 1);
@@ -911,7 +911,8 @@ export function holds(
       return (
         Object.values(state.permanents).filter(
           (permanent) =>
-            state.cards[permanent.cardId]?.type === condition.cardType &&
+            cardIsType(state.cards[permanent.cardId], condition.cardType) &&
+            !(condition.other === true && permanent.cardId === context.sourceId) &&
             controllerOf(state, permanent.cardId) === context.controller,
         ).length >= condition.atLeast
       );

@@ -391,8 +391,15 @@ describe("friendly and enemy subjects", () => {
     const { state } = run(start, [
       { type: "playSpell", playerId: "p1", cardId: "bolt", targets: [] },
     ]);
-
-    expect(state.chain.map(chainItemCardId)).toContain("seer");
+    // R420.4.a — it waits for the spell to resolve.
+    expect(state.chain.map(chainItemCardId)).not.toContain("seer");
+    let current = state;
+    for (let guard = 0; guard < 4 && current.chain.some((item) => chainItemCardId(item) === "bolt"); guard += 1) {
+      const passed = applyAction(current, { type: "passPriority", playerId: current.priority! });
+      if (!passed.ok) throw new Error(passed.reason);
+      current = passed.state;
+    }
+    expect(current.chain.map(chainItemCardId)).toContain("seer");
   });
 });
 

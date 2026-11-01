@@ -98,7 +98,7 @@ export const blastCone: CardInstance = {
 export const boneSkewer: CardInstance = {
   id: "bone-skewer",
   name: "Bone Skewer",
-  text: "[Hidden] Choose a battlefield. An opponent reveals their hand. You may choose a unit from it. They play that unit to that battlefield, ignoring any and all costs. When they do, [Stun] it.",
+  text: "[Hidden] Choose a battlefield. An opponent reveals their hand. You may choose a unit from it. They play that unit to that battlefield, ignoring any and all costs. If they do, then do this: [Stun] it.",
   type: "spell",
   cost: cost(2, "chaos", 1),
   domains: ["chaos"],
@@ -164,7 +164,7 @@ export const deathFromBelow: CardInstance = {
   name: "Death from Below",
   supertypes: ["signature"],
   tags: ["Pyke"],
-  text: "Kill a unit at a battlefield. Then, if it had 3 [M] or less, you may play this from your trash for [A].",
+  text: "Kill a unit at a battlefield. Then, if it had 3 [M] or less, do this: You may play this from your trash for [A].",
   type: "spell",
   // One Power pip on a two-domain card is [A] (mechanic-survey.md).
   cost: { energy: 4, power: {}, anyPower: 1 },

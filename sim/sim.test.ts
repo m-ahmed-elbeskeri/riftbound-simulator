@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { checkInvariants } from "../engine/tests/invariants.js";
+import { makeState, runeCard, unit } from "../engine/tests/fixtures.js";
+import { starCrossed, vexApathetic } from "../engine/src/decks/vex.js";
 import { makeAgent } from "./agents/index.js";
 import { CARD_POOL, legends } from "./cards.js";
 import { crossover, deckKey, mutate, randomDeck, stockDecks, validateSpec } from "./deck.js";
@@ -77,41 +78,26 @@ describe("moves", () => {
   // Star-Crossed pairing listed after the one naming her recycled two runes,
   // because the payment plan for her [Deflect] tax was reused for the rest.
   it("charges the [Deflect] tax only on moves that target the Deflecting unit", () => {
-    const g = readFileSync("runs/human/games.jsonl", "utf8").trim().split("\n").map((l) => JSON.parse(l) as { seed: number; decks: [never, never]; battlefields?: never; actions: never[] }).find((x) => x.seed === 269156573);
-    expect(g, "the logged game this position comes from").toBeDefined();
-    let s = (startGame({ ...duelSetup(g!.decks[0], g!.decks[1], g!.seed, g!.battlefields), allowBanned: true }) as { ok: true; state: import("./engine.js").GameState }).state;
-    let checked = 0;
-    for (const a of g!.actions) {
-      if (checked === 0 && s.turn.number >= 9 && s.turn.player === "p1" && whoActs(s) === "p1" && s.chain.length === 0 && !s.pending) {
-        const casts = legalMoves(s, "p1").filter((m) => m.label.startsWith("cast Star-Crossed"));
-        for (const m of casts) {
-          const recycled = Number(/recycle (\d+)/.exec(m.label)?.[1] ?? 0);
-          expect(recycled, m.label).toBe(/Vex, Apathetic/.test(m.label) ? 2 : 1);
-          checked += 1;
-        }
-      }
-      // The log predates R346 (Focus passes when a played chain resolves in a
-      // showdown), so its passes can name the wrong player now. Bridge them:
-      // let the current holder pass first, and drop passes for a showdown
-      // that has already closed. Nothing else in the log needs it.
-      let res = applyAction(s, a);
-      if (!res.ok && (a as { type: string }).type === "passFocus") {
-        if (s.showdown === null) continue;
-        const first = applyAction(s, { type: "passFocus", playerId: s.showdown.focus });
-        if (first.ok) {
-          s = first.state;
-          res = s.showdown === null ? { ok: true, state: s, events: [] } : applyAction(s, a);
-        }
-      }
-      // It also predates the engine no longer asking a "you may" whose
-      // trigger has no legal target (R355.8): skip an answer to a question
-      // that is not asked now.
-      if (!res.ok && (a as { type: string }).type === "decide" && s.pending === null) continue;
-      if (!res.ok) break;
-      s = res.state;
+    const runes = ["r1", "r2", "r3", "r4", "r5", "r6", "r7"];
+    const base = makeState({
+      p1: { hand: ["sc"], runes },
+      cards: [
+        { ...starCrossed, id: "sc" },
+        unit("mine", { name: "Mine" }),
+        { ...vexApathetic, id: "vex" },
+        unit("other", { name: "Other" }),
+        ...runes.map((id) => runeCard(id, "chaos")),
+      ],
+      permanents: [{ cardId: "mine" }, { cardId: "vex", controller: "p2" }, { cardId: "other", controller: "p2" }],
+    });
+    const s = { ...base, runes: Object.fromEntries(runes.map((id) => [id, { cardId: id, domain: "chaos" as const, exhausted: false }])) };
+    const casts = legalMoves(s, "p1").filter((m) => m.label.startsWith("cast Star-Crossed"));
+    expect(casts.length).toBeGreaterThan(1);
+    for (const m of casts) {
+      const recycled = Number(/recycle (\d+)/.exec(m.label)?.[1] ?? 0);
+      expect(recycled, m.label).toBe(/Vex, Apathetic/.test(m.label) ? 2 : 1);
     }
-    expect(checked).toBeGreaterThan(4);
-  }, 120_000);
+  });
 
   it("every offered move is legal, never a bare rune tap, and keeps the engine's invariants", () => {
     const decks = stockDecks();

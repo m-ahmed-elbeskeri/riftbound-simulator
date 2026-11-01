@@ -392,6 +392,9 @@ pub fn owes_decision(item: &ChainItem) -> bool {
 /// TypeScript: `engine/src/actions.ts:613` (`deflectTax`).
 pub(crate) fn deflect_tax(state: &GameState, player_id: &PlayerId, targets: &[Str]) -> Option<AbilityCost> {
     let mut owed = 0;
+    if crate::layers::deflect_ignored_for(state, targets) {
+        return None;
+    }
     for target_id in targets {
         if !state.permanents.contains_key(target_id) {
             continue;
@@ -471,7 +474,11 @@ pub(crate) fn pay_trigger_deflect(state: &GameState, chain_index: i64, item: &Tr
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
     let source_id = item.source_id.clone();
+    let deflect_ignored = crate::layers::deflect_ignored_for(state, &targets);
     for index in 0..targets.len() {
+        if deflect_ignored {
+            break;
+        }
         let target_id = targets[index].clone();
         if target_id == NO_TARGET || !current.permanents.contains_key(&target_id) {
             continue;
@@ -2298,7 +2305,8 @@ pub fn play_spell(
         // item is what carries it off the chain.
         banish_on_leave: if zone.banish_on_leave.is_some() || banish_this { Some(True) } else { None },
         recycle_on_leave: if zone.recycle_on_leave.is_some() { Some(True) } else { None },
-        banish_with: None,
+        // Forgotten Library's "if you spent", read as the spell completes.
+        spent_energy: Some(cost.energy),
         played_from: Some(zone.source),
         // R811.1.d.3 — where it was hidden, for a unit it plays.
         hidden_at: hidden_battlefield_of(&zone),
@@ -2493,7 +2501,16 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
             steps.push(crate::abilities::shift_targets(&arm.effect, offset));
             offset += arm.targeting.map_or(0, |t| t.filters.len() as i64);
         }
-        let effect: Effect = if steps.len() == 1 { steps.remove(0) } else { Effect::Seq { steps } };
+        // R420.4.a — "when you play a spell" waits for the end of its resolution,
+        // and a countered spell never gets here. Last in the sequence, so a spell
+        // that stops to ask is not complete until it has its answers.
+        let body: Effect = if steps.len() == 1 { steps.remove(0) } else { Effect::Seq { steps } };
+        let effect: Effect = match &item {
+            ChainItem::Spell { controller, card_id, played_from, spent_energy, .. } => Effect::Seq {
+                steps: vec![body, Effect::SpellCompleted { player: *controller, card_id: card_id.clone(), from: *played_from, spent_energy: *spent_energy }],
+            },
+            ChainItem::Trigger { .. } => body,
+        };
 
         let source_location = source_location_of(&current, &item);
 
@@ -3685,7 +3702,7 @@ fn spell_of(item: &ChainItem) -> Option<StillLegalTargetsItem> {
         modes,
         banish_on_leave,
         recycle_on_leave,
-        banish_with,
+        spent_energy,
         played_from,
         hidden_at,
         shown_off,
@@ -3705,7 +3722,7 @@ fn spell_of(item: &ChainItem) -> Option<StillLegalTargetsItem> {
         modes: modes.clone(),
         banish_on_leave: *banish_on_leave,
         recycle_on_leave: *recycle_on_leave,
-        banish_with: banish_with.clone(),
+        spent_energy: *spent_energy,
         played_from: *played_from,
         hidden_at: hidden_at.clone(),
         shown_off: shown_off.clone(),

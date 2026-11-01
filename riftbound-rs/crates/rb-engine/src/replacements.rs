@@ -553,7 +553,7 @@ pub(crate) fn replacement_covers(state: &GameState, scope: &PassiveScope, source
             if controller_of(state, &source.card_id) != controller_of(state, &dying.card_id) {
                 return false;
             }
-            if state.cards.get(&dying.card_id).map(|card| card.r#type) != Some(CardType::Gear) {
+            if !crate::state::card_is_type(state.cards.get(&dying.card_id), CardType::Gear) {
                 return false;
             }
             if *here == Some(true) {

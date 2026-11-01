@@ -380,7 +380,12 @@ pub fn op_counter_spell(state: &GameState, effect: &Effect, context: &EffectCont
     // controller is that owner — and it is the one thing still known about a
     // card that has just left every zone.
     let mut events = vec![GameEvent::SpellCountered { player_id: context.controller, card_id: target_id.clone() }];
-    let left = if matches!(to, Some(EffectCounterSpellTo::Hand)) {
+    // R829.1.b.1; Vendetta FAQ (2026-08-14) — a spell played for its [Flow] cost
+    // is banished however it leaves the chain, unless its own execution says
+    // otherwise, and the same goes for Kai'Sa, Evolutionary's and Fizz, Trickster's
+    // "then recycle it". So it is never returned to hand.
+    let leaves_its_own_way = matches!(countered, ChainItem::Spell { banish_on_leave: Some(_), .. } | ChainItem::Spell { recycle_on_leave: Some(_), .. });
+    let left = if matches!(to, Some(EffectCounterSpellTo::Hand)) && matches!(countered, ChainItem::Spell { .. }) && !leaves_its_own_way {
         let mut seat = seat_of(&off, &owns);
         seat.hand.push(target_id.clone());
         events.push(GameEvent::ReturnedToHand { player_id: owns, card_id: target_id.clone(), from: None });
@@ -640,8 +645,31 @@ pub fn op_branch_on_card_type(state: &GameState, effect: &Effect, context: &Effe
         events.extend(lifted.events);
     }
 
-    let arm = current.cards.get(&found).and_then(|card| arms.get(&card_type_str(&card.r#type)));
-    let Some(arm) = arm else { return done(current, events) };
+    // Hwei, Brooding Painter — "do the following based on the discarded
+    // card's type", no "one of": a card of two types runs both arms (R387.1.b;
+    // Vendetta FAQ, 2026-08-14). They run in a fixed order rather than one its
+    // controller picks (mechanic-survey.md).
+    let mut matching: Vec<Effect> = Vec::new();
+    if let Some(card) = current.cards.get(&found) {
+        if let Some(arm) = arms.get(&card_type_str(&card.r#type)) {
+            matching.push(arm.clone());
+        }
+        if let Some(also) = &card.also_type {
+            if let Some(arm) = arms.get(&card_type_str(also)) {
+                matching.push(arm.clone());
+            }
+        }
+    }
+    if matching.is_empty() {
+        return done(current, events);
+    }
+    let both: Effect;
+    let arm: &Effect = if matching.len() == 1 {
+        &matching[0]
+    } else {
+        both = Effect::Seq { steps: matching.clone() };
+        &both
+    };
 
     // The answer named the discard; the arm is a fresh instruction.
     let outcome = if picked.is_some() { execute(&current, arm, &without_answer(context)) } else { execute(&current, arm, context) };
@@ -690,7 +718,18 @@ pub fn op_modify_might_each(state: &GameState, effect: &Effect, context: &Effect
     let mut events: Vec<GameEvent> = Vec::new();
     for card_id in caught {
         let was = might_of(&current, &card_id);
-        let mut limited = was + amount;
+        // Vendetta FAQ (2026-08-14), Moonfall: Mel, Newly Awakened replaces -[M]
+        // only on a unit the spell chooses, and Gangplank, Naval the same.
+        let chosen = context.targets.contains(&card_id);
+        if chosen && *amount < 0 {
+            if let Some(replaced) = harm_replaced(&current, &card_id, context) {
+                current = replaced.state;
+                events.extend(replaced.events);
+                continue;
+            }
+        }
+        let asked = if chosen && *amount < 0 { *amount - extra_minus_might_for(&current, &mine) } else { *amount };
+        let mut limited = was + asked;
         // R477.3.b: "to a minimum of M" limits the decrease, it is not an
         // instruction to raise anything. A unit already under the floor (a
         // 0 [M] unit under Thousand-Tailed Watcher) stays where it is.
@@ -1301,6 +1340,8 @@ pub fn op_delay(state: &GameState, effect: &Effect, context: &EffectContext) -> 
         effect: (**scheduled).clone(),
         // R355.5 — the choices were made when this was scheduled.
         targets: context.targets.clone(),
+        // R359.3.f.3 — what the trigger read off its condition stays linked.
+        event_location: context.event_location.clone(),
     });
     done(next, vec![GameEvent::EffectScheduled { player_id: context.controller, card_id: context.source_id.clone(), at: *at }])
 }
@@ -1334,6 +1375,19 @@ pub fn op_return_to_hand(state: &GameState, effect: &Effect, context: &EffectCon
         seat.champion = None;
         seat.hand.push(target_id.clone());
         return done(with_seat(state, &waiting, seat), vec![GameEvent::ReturnedToHand { player_id: waiting, card_id: target_id.clone(), from: None }]);
+    }
+    // Pack of Wonders — a facedown card returned to its owner's hand. R421.4: it
+    // is revealed as it changes zones (`own_facedown` has already ruled out one
+    // that cannot be).
+    let hidden = target_id.and_then(|id| crate::hidden::every_facedown(state).into_iter().find(|entry| entry.card_id == *id));
+    if let (Some(target_id), Some(hidden)) = (target_id, hidden) {
+        let shown = crate::hidden::reveal_facedown(state, target_id, &hidden.battlefield_id, &hidden.controller);
+        let out = crate::hidden::clear_facedown(&shown.state, &hidden.battlefield_id, Some(target_id));
+        let mut seat = seat_of(&out, &hidden.controller);
+        seat.hand.push(target_id.clone());
+        let mut events = shown.events;
+        events.push(GameEvent::ReturnedToHand { player_id: hidden.controller, card_id: target_id.clone(), from: None });
+        return done(with_seat(&out, &hidden.controller, seat), events);
     }
     let (Some(target_id), Some(permanent)) = (target_id, permanent) else { return unchanged(state) };
     // Gangplank, Naval — "would … return me to hand, give me +3 [M] instead".
@@ -1665,6 +1719,15 @@ pub fn op_kill(state: &GameState, effect: &Effect, context: &EffectContext) -> E
         return EffectOutcome { state: then.state, events, pause: then.pause };
     }
     let Some(draws) = controller_draws else { return killed_outcome(killed) };
+    // Vendetta FAQ (2026-08-14): a unit another effect has taken off the board
+    // in place of its death (Smite's banish) has no controller left to read,
+    // so nobody draws. One whose death was replaced but who stands on the
+    // board (Zhonya's Hourglass), and one that died, still have one.
+    if !killed.state.permanents.contains_key(target_id)
+        && !killed.events.iter().any(|event| matches!(event, GameEvent::UnitKilled { card_id, .. } if card_id == target_id))
+    {
+        return killed_outcome(killed);
+    }
     let drawn = draw_cards(&killed.state, &its, *draws);
     let mut events = killed.events;
     events.extend(drawn.events);
@@ -2119,6 +2182,7 @@ pub fn op_banish_picked_until_hold(state: &GameState, effect: &Effect, context: 
         source_id: context.source_id.clone(),
         effect: Effect::ReturnBanishedToHand { target_index: 1 },
         targets: vec![player_key(player).into(), picked.clone()],
+        event_location: None,
     });
     done(banished, vec![GameEvent::Banished { player_id: *player, card_id: picked.clone() }])
 }

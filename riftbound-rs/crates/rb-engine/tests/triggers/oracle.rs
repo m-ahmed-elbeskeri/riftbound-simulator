@@ -288,7 +288,7 @@ fn check_probes(inputs: &Inputs, probes: &Probes) -> Vec<(&'static str, Result<(
                 let mut entry = serde_json::Map::new();
                 entry.insert("subjectOf".into(), serde_json::to_value(subject_of(event)).unwrap());
                 entry.insert("locationNamedBy".into(), serde_json::to_value(location_named_by(event)).unwrap());
-                if let GameEvent::UnitPlayed { card_id, .. } | GameEvent::SpellPlayed { card_id, .. } = event {
+                if let GameEvent::UnitPlayed { card_id, .. } | GameEvent::SpellCompleted { card_id, .. } = event {
                     entry.insert("playedFromFacedown".into(), Value::Bool(played_from_facedown(&state, card_id)));
                     let played: PlayedFromZoneEvent = serde_json::from_value(serde_json::to_value(event).unwrap()).unwrap();
                     entry.insert("playedFromZone".into(), serde_json::to_value(played_from_zone(&state, &played)).unwrap());

@@ -319,9 +319,11 @@ export const ekkoRevolutionary: CardInstance = {
     entersReady(),
     // R806 — an [Action] ability. R428 (2026-10-09) banish, then R420.3's
     // play: a new object (R124), so it enters ready again by its own text.
+    // Radiance FAQ (2026-10-26), item 14: "your base" is the activator's, and
+    // a player who took him with Possession controls him when he comes back.
     activated(
       [discardCost(1), { kind: "pay", cost: cost(1, 1) }],
-      onSource({ op: "banishThenPlay", targetIndex: 0, toBase: true }),
+      onSource({ op: "banishThenPlay", targetIndex: 0, toBase: true, byController: true }),
       "action",
     ),
   ],

@@ -543,13 +543,13 @@ describe("Chemtech Cask", () => {
     expect(cast.events.some((e) => e.type === "abilityTriggered" && e.cardId === "cask")).toBe(false);
     expect(cast.state.pending).toBeNull();
   });
-  it("the Gold arrives exhausted, ahead of the spell that earned it, and the spell still resolves", () => {
+  it("the Gold arrives exhausted, once the spell that earned it has resolved (R420.4.a)", () => {
     const passed = take(answering().state, { type: "passPriority", playerId: "p2" }).state;
-    const asked = play(passed, "pre").state;
-    // R383.3.a — "you may" is asked as the trigger goes on the chain, above the spell.
-    expect(asked.pending?.prompt.kind).toBe("confirmOptional");
-    expect(asked.chain.map((item) => item.kind)).toEqual(["spell", "spell", "trigger"]);
-    const done = settle({ state: asked, events: [] }, yes).state;
+    const played = play(passed, "pre").state;
+    // Nothing is asked while the spell is on the chain.
+    expect(played.pending).toBeNull();
+    expect(played.chain.map((item) => item.kind)).toEqual(["spell", "spell"]);
+    const done = settle({ state: played, events: [] }, yes).state;
     expect(named(done, "Gold", "p1").map((p) => p.exhausted)).toEqual([true]);
     expect(seatOf(done, "p1").hand).toEqual(["d1", "d2", "d3"]);
   });

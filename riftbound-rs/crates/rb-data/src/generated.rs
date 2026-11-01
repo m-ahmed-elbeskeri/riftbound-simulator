@@ -34,6 +34,12 @@ pub struct CardInstance {
     /// same field; both are already expressed here by `type` and `isToken`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub supertypes: Option<Vec<Supertype>>,
+    /// R178 — a second printed type. Patched Porobot is a unit and a gear (Vendetta
+    /// FAQ, 2026-08-14): R178.1.a.1 has it enter exhausted and move as a unit, and
+    /// R178.3 lets anything that reads either type see it. Read through
+    /// `cardIsType`, never by comparing `type`.
+    #[serde(rename = "alsoType", default, skip_serializing_if = "Option::is_none")]
+    pub also_type: Option<CardType>,
     /// "Your deck can have any number of cards named Spiderling": a card that
     /// sets aside R103.2.b's three-copy limit for its own name. Deck building
     /// reads it; nothing in play does.
@@ -1507,6 +1513,8 @@ pub enum Condition {
         card_type: CardType,
         #[serde(rename = "atLeast")]
         at_least: i64,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        other: Option<True>,
     },
     ///  The Zero Drive — "(Use only if unattached.)": the source is attached to nothing.
     #[serde(rename = "sourceUnattached")]
@@ -1659,6 +1667,12 @@ pub struct TargetFilter {
     /// both.
     #[serde(rename = "orType", default, skip_serializing_if = "Option::is_none")]
     pub or_type: Option<TargetFilterOrType>,
+    /// Pack of Wonders — "another friendly gear, unit, **or facedown card**"
+    /// (Origins errata). R108: a facedown card's presence is public, so it can be
+    /// chosen, though its face cannot be read; it is named by its id, and only its
+    /// controller's filter ever offers it.
+    #[serde(rename = "orFacedown", default, skip_serializing_if = "Option::is_none")]
+    pub or_facedown: Option<True>,
     /// Decree of Unity — "an enemy **Chaos** unit or gear". Printed domains, the
     /// same reading `menacedByDomain` takes: nothing in the pool changes a
     /// card's domain, and R185.3.b gives a token none at all.
@@ -2998,6 +3012,11 @@ pub enum Effect {
         /// Portal Rescue — "then play it **to base**": its owner's base, whatever was chosen.
         #[serde(rename = "toBase", default, skip_serializing_if = "Option::is_none")]
         to_base: Option<True>,
+        /// Ekko, Revolutionary — "Banish me, then play me to **your** base": the
+        /// ability's controller plays it, and controls it when it comes back,
+        /// owner or not (Radiance FAQ, 2026-10-26, item 14; R378, R191.2).
+        #[serde(rename = "byController", default, skip_serializing_if = "Option::is_none")]
+        by_controller: Option<True>,
     },
     ///  R434 / R818.1.c.2 — "[Cost]: Attach this gear to a unit you control."
     #[serde(rename = "attachSelf")]
@@ -4807,6 +4826,26 @@ pub enum Effect {
     /// battlefield": chosen on resolution, to the source's battlefield.
     #[serde(rename = "moveFriendlyTokensHere")]
     MoveFriendlyTokensHere {},
+    /// R420.4.a — the last step of a spell's resolution, so what follows a question
+    /// the spell asked is still before it (`seq` carries it through the pause).
+    #[serde(rename = "spellCompleted")]
+    SpellCompleted {
+        player: PlayerId,
+        #[serde(rename = "cardId")]
+        card_id: Str,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from: Option<PlaySource>,
+        #[serde(rename = "spentEnergy", default, skip_serializing_if = "Option::is_none")]
+        spent_energy: Option<i64>,
+    },
+    /// Riven, Broken Blade — "Spend my buff to ..." that is not the first part of
+    /// the ability's effect: a cost within instructions, paid as it resolves
+    /// (R383.3.b; Radiance FAQ, 2026-10-26, item 8). With no buff by then, `then`
+    /// does not happen.
+    #[serde(rename = "spendOwnBuffThen")]
+    SpendOwnBuffThen {
+        then: Box<Effect>,
+    },
     /// Guards! — "You may pay [Order] to ready it." A payment offered while the
     /// effect resolves, rather than a cost of playing it. R444.2.c lets the
     /// player add resources while the question is open. `onNewestToken` aims
@@ -8846,14 +8885,12 @@ pub enum ChainItem {
         /// play, so the item is what carries it.
         #[serde(rename = "recycleOnLeave", default, skip_serializing_if = "Option::is_none")]
         recycle_on_leave: Option<True>,
-        /// Virtuoso — "you may banish it": the spell is banished *with* this
-        /// source as it leaves the chain after resolving, instead of going to
-        /// the trash. Set by the trigger, so it belongs to this play.
-        #[serde(rename = "banishWith", default, skip_serializing_if = "Option::is_none")]
-        banish_with: Option<ChainItemSpellBanishWith>,
         /// Which zone the spell was played from — Back Off asks (R811.1.b).
         #[serde(rename = "playedFrom", default, skip_serializing_if = "Option::is_none")]
         played_from: Option<PlaySource>,
+        /// The Energy paid for it: Forgotten Library reads it as the spell completes.
+        #[serde(rename = "spentEnergy", default, skip_serializing_if = "Option::is_none")]
+        spent_energy: Option<i64>,
         /// R811.1.d — the battlefield this spell was hidden at, when it was
         /// played from Hidden. R811.1.d.3: a unit it plays must go there.
         #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
@@ -8925,14 +8962,6 @@ pub enum ChainItem {
         #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
         shown_off: Option<ShownOff>,
     },
-}
-
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct ChainItemSpellBanishWith {
-    #[serde(rename = "sourceId")]
-    pub source_id: Str,
-    pub controller: PlayerId,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -9067,6 +9096,10 @@ pub struct Modifier {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DelayedEffect {
+    /// R359.3.f.3 — the location the scheduling trigger read off its condition:
+    /// Iascylla's "this battlefield" is the one she held, wherever she has gone.
+    #[serde(rename = "eventLocation", default, skip_serializing_if = "Option::is_none")]
+    pub event_location: Option<Location>,
     pub id: Str,
     pub at: DelayedTiming,
     pub controller: PlayerId,
@@ -9737,6 +9770,20 @@ pub enum GameEvent {
     /// as it is played: Forgotten Library's "if you spent [4] or more".
     #[serde(rename = "spellPlayed")]
     SpellPlayed {
+        #[serde(rename = "playerId")]
+        player_id: PlayerId,
+        #[serde(rename = "cardId")]
+        card_id: Str,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        from: Option<PlaySource>,
+        #[serde(rename = "spentEnergy", default, skip_serializing_if = "Option::is_none")]
+        spent_energy: Option<i64>,
+    },
+    /// R420.4.a — the act of playing the spell has been completed by its resolution.
+    /// "When you play a spell" reads this, with the spell's controller as it
+    /// resolved (Vendetta FAQ, 2026-08-14); `spellPlayed` is its finalization.
+    #[serde(rename = "spellCompleted")]
+    SpellCompleted {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
@@ -11625,14 +11672,12 @@ pub struct StillLegalTargetsItem {
     /// play, so the item is what carries it.
     #[serde(rename = "recycleOnLeave", default, skip_serializing_if = "Option::is_none")]
     pub recycle_on_leave: Option<True>,
-    /// Virtuoso — "you may banish it": the spell is banished *with* this
-    /// source as it leaves the chain after resolving, instead of going to
-    /// the trash. Set by the trigger, so it belongs to this play.
-    #[serde(rename = "banishWith", default, skip_serializing_if = "Option::is_none")]
-    pub banish_with: Option<ChainItemSpellBanishWith>,
     /// Which zone the spell was played from — Back Off asks (R811.1.b).
     #[serde(rename = "playedFrom", default, skip_serializing_if = "Option::is_none")]
     pub played_from: Option<PlaySource>,
+    /// The Energy paid for it: Forgotten Library reads it as the spell completes.
+    #[serde(rename = "spentEnergy", default, skip_serializing_if = "Option::is_none")]
+    pub spent_energy: Option<i64>,
     /// R811.1.d — the battlefield this spell was hidden at, when it was
     /// played from Hidden. R811.1.d.3: a unit it plays must go there.
     #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
@@ -12033,6 +12078,13 @@ pub struct PlayThisFromTrashForOptions {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct BanishSpellWithResult {
+    pub state: GameState,
+    pub events: Vec<GameEvent>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct LeaveChainResult {
     pub state: GameState,
     pub events: Vec<GameEvent>,
@@ -12061,8 +12113,8 @@ pub struct AssignDamageResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: AssignDamageResultIterator11,
-    #[serde(rename = "__@toStringTag@4689")]
-    pub ___to_string_tag_4689: Str,
+    #[serde(rename = "__@toStringTag@4715")]
+    pub ___to_string_tag_4715: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12223,8 +12275,8 @@ pub struct PayersNamedResult {
     /// Iterates over values in the set.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: PayersNamedResultIterator11,
-    #[serde(rename = "__@toStringTag@4689")]
-    pub ___to_string_tag_4689: Str,
+    #[serde(rename = "__@toStringTag@4715")]
+    pub ___to_string_tag_4715: Str,
 }
 
 /// Appends a new element with a specified value to the end of the Set.
@@ -12588,8 +12640,8 @@ pub struct SharedMemoResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: SharedMemoResultIterator11,
-    #[serde(rename = "__@toStringTag@4689")]
-    pub ___to_string_tag_4689: Str,
+    #[serde(rename = "__@toStringTag@4715")]
+    pub ___to_string_tag_4715: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12780,8 +12832,8 @@ pub struct UnitsAtByControllerResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: UnitsAtByControllerResultIterator11,
-    #[serde(rename = "__@toStringTag@4689")]
-    pub ___to_string_tag_4689: Str,
+    #[serde(rename = "__@toStringTag@4715")]
+    pub ___to_string_tag_4715: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12941,10 +12993,11 @@ pub enum PlayedFromZoneEvent {
         #[serde(rename = "noPlayEffects", default, skip_serializing_if = "Option::is_none")]
         no_play_effects: Option<True>,
     },
-    /// `spentEnergy` — the Energy actually paid to play it (R356's total), noted
-    /// as it is played: Forgotten Library's "if you spent [4] or more".
-    #[serde(rename = "spellPlayed")]
-    SpellPlayed {
+    /// R420.4.a — the act of playing the spell has been completed by its resolution.
+    /// "When you play a spell" reads this, with the spell's controller as it
+    /// resolved (Vendetta FAQ, 2026-08-14); `spellPlayed` is its finalization.
+    #[serde(rename = "spellCompleted")]
+    SpellCompleted {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]

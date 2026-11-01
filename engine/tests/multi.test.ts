@@ -205,19 +205,14 @@ describe("Final Spark", () => {
 });
 
 describe("Icathian Rain", () => {
-  it("six separate 2s, each to a unit chosen as it resolves; one unit may take several", () => {
+  it("six separate 2s, each to a unit chosen as it is played; one unit may take several", () => {
     const state = makeState({
       p1: { hand: ["ir"], runePool: RICH },
       cards: [as(multi.icathianRain, "ir"), unit("e1", { might: 20 }), unit("e2", { might: 20 })],
       permanents: [{ cardId: "e1", controller: "p2" }, { cardId: "e2", controller: "p2", location: NORTH }],
       battlefields: ["bf-north"],
     });
-    let asked = 0;
-    const done = settle(play(state, "ir"), (options) => {
-      asked += 1;
-      return naming(asked <= 4 ? "e1" : "e2")(options);
-    }).state;
-    expect(asked).toBe(6);
+    const done = settle(play(state, "ir", { targets: ["e1", "e1", "e1", "e1", "e2", "e2"] })).state;
     expect(done.permanents.e1?.damage).toBe(8);
     expect(done.permanents.e2?.damage).toBe(4);
   });

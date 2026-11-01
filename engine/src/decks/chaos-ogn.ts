@@ -531,9 +531,8 @@ export const packOfWonders: CardInstance = {
   keywords: [],
   abilities: [
     {
-      // A facedown card is not offered (mechanic-survey.md).
       ...activated([{ kind: "exhaustSelf" }], returnToHand(0)),
-      targeting: { filters: [{ type: "unit", orType: "gear", controller: "friendly", excludeSource: true }] },
+      targeting: { filters: [{ type: "unit", orType: "gear", orFacedown: true, controller: "friendly", excludeSource: true }] },
     },
   ],
 };

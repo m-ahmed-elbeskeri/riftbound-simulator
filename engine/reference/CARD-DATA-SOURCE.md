@@ -77,6 +77,9 @@ kept) and `cardImage.accessibilityText`. Only those two fields changed.
   they were: Baited Hook, Blind Fury, Convergent Mutation, Dune Drake, Kinkou
   Monk, Ravenborn Tome, The Dreaming Tree, Falling Star, Icathian Rain and
   Reinforce.
+- 2026-10-31: the eight cards of the Unleashed Errata Updates post (2026-04-03),
+  missing until then, carry their wording too. Patched Porobot is typed `unit` in
+  the gallery and here; the code adds `alsoType: "gear"` from the Vendetta FAQ.
 - Re-fetching from the gallery (or re-running the Radiance build's "older cards
   refreshed" step) brings the printed wording back. Apply `errata.md` again
   afterwards: it wins over the gallery.

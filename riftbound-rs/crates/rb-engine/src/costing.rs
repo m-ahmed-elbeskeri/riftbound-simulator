@@ -162,7 +162,7 @@ pub(crate) fn discount_reaches(state: &GameState, entry: &GameStatePendingDiscou
     };
     match card_id {
         None => false,
-        Some(card_id) => state.cards.get(card_id).map(|card| card.r#type) == Some(card_type),
+        Some(card_id) => crate::state::card_is_type(state.cards.get(card_id), card_type),
     }
 }
 
@@ -387,7 +387,7 @@ pub(crate) fn apply_discounts(state: &GameState, player_id: &PlayerId, card_id: 
                 .permanents
                 .values()
                 .filter(|permanent| {
-                    state.cards.get(&permanent.card_id).map(|card| card.r#type) == Some(CardType::Gear)
+                    crate::state::card_is_type(state.cards.get(&permanent.card_id), CardType::Gear)
                         && controller_of(state, &permanent.card_id) == *player_id
                 })
                 .count() as i64
@@ -700,7 +700,7 @@ pub fn non_resource_costs_of(state: &GameState, player_id: &PlayerId, card_id: &
 ///
 /// TypeScript: `engine/src/costing.ts:551` (`choicePoolFor`).
 pub fn choice_pool_for(state: &GameState, controller: &PlayerId, cost: &TriggerCostPoolCost, source_id: &str) -> Vec<Str> {
-    let type_of = |id: &str| state.cards.get(id).map(|card| card.r#type);
+    let is_kind = |id: &str, kind: Option<CardType>| kind.is_some_and(|kind| crate::state::card_is_type(state.cards.get(id), kind));
     // R416.1 — the trash is a public zone, so there is nothing to filter by
     // beyond being in it.
     if cost.from_trash.is_some() {
@@ -712,8 +712,7 @@ pub fn choice_pool_for(state: &GameState, controller: &PlayerId, cost: &TriggerC
             Some(trash_type) => trash
                 .into_iter()
                 .filter(|id| {
-                    type_of(id) == Some(trash_type)
-                        || (cost.or_trash_type.is_some() && type_of(id) == cost.or_trash_type)
+                    is_kind(id, Some(trash_type)) || is_kind(id, cost.or_trash_type)
                 })
                 .collect(),
         };
@@ -725,7 +724,7 @@ pub fn choice_pool_for(state: &GameState, controller: &PlayerId, cost: &TriggerC
         // Mel, Defiant Soul — "Discard **a spell**".
         return match cost.hand_type {
             None => hand.to_vec(),
-            Some(hand_type) => hand.into_iter().filter(|id| type_of(id) == Some(hand_type)).collect(),
+            Some(hand_type) => hand.into_iter().filter(|id| is_kind(id, Some(hand_type))).collect(),
         };
     };
 
@@ -849,7 +848,7 @@ pub(crate) fn cost_keywords_of(state: &GameState, card_id: &str, keyword: &Modif
 
             if let Some(r#match) = r#match {
                 if let Some(match_type) = r#match.r#type {
-                    if card.r#type != match_type {
+                    if !crate::state::card_is_type(Some(card), match_type) {
                         continue;
                     }
                 }
@@ -916,7 +915,7 @@ pub fn timing_grants_for(state: &GameState, player_id: &PlayerId, card_id: &str)
                 continue;
             }
             if let Some(match_type) = r#match.as_ref().and_then(|m| m.r#type) {
-                if card.r#type != match_type {
+                if !crate::state::card_is_type(Some(card), match_type) {
                     continue;
                 }
             }
@@ -1074,7 +1073,7 @@ pub(crate) fn cost_aura_entries_for(state: &GameState, player_id: &PlayerId, car
                             let other = state.cards.get(id.as_str());
                             id != card_id
                                 && other.is_some_and(|other| {
-                                    (r#match.r#type.is_none() || Some(other.r#type) == r#match.r#type)
+                                    (r#match.r#type.is_none_or(|kind| crate::state::card_is_type(Some(other), kind)))
                                         && !(r#match.non_token.is_some() && other.is_token.is_some())
                                 })
                         })
@@ -1453,7 +1452,9 @@ pub fn total_cost_of(state: &GameState, player_id: &PlayerId, card_id: &str, opt
             .iter()
             .any(|ability| matches!(ability, Ability::CostModifier { ignore_deflect: Some(_), .. }))
     });
-    let deflected: &[Str] = if ignores_deflect { &[] } else { targets };
+    // Vendetta FAQ (2026-08-14), Heisho, Shell of the World — while one target is
+    // there, every [Deflect] on this spell's targets is inactive, wherever they are.
+    let deflected: &[Str] = if ignores_deflect || crate::layers::deflect_ignored_for(state, targets) { &[] } else { targets };
     for target_id in deflected {
         if !state.permanents.contains_key(target_id.as_str()) {
             continue;
@@ -1487,7 +1488,7 @@ pub fn total_cost_of(state: &GameState, player_id: &PlayerId, card_id: &str, opt
             continue;
         };
         if let Some(match_type) = r#match.r#type {
-            if card.r#type != match_type {
+            if !crate::state::card_is_type(Some(card), match_type) {
                 continue;
             }
         }

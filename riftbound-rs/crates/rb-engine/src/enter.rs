@@ -26,6 +26,11 @@ pub fn enter_board(state: &GameState, player_id: &PlayerId, card_id: &str, desti
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
     let mut location = destination.clone();
+    // R355.2 — where the unit was played, which is what "units you play to
+    // battlefields you control" reads (Riven, the Exile). Baron Nashor's
+    // replacement changes where he enters, not where he was played: he enters
+    // ready at the Pit either way (Radiance FAQ, 2026-10-26, item 7).
+    let mut played_to = destination.clone();
 
     // Baron Nashor — R369's own example: "The last sentence of his ability is a
     // replacement effect that replaces the event of him entering at his original
@@ -59,6 +64,7 @@ pub fn enter_board(state: &GameState, player_id: &PlayerId, card_id: &str, desti
     if let Location::Battlefield { id } = &location {
         if closed_to_outsiders(&current, id, player_id) {
             location = Location::Base { player: *player_id };
+            played_to = location.clone();
         }
     }
 
@@ -79,7 +85,7 @@ pub fn enter_board(state: &GameState, player_id: &PlayerId, card_id: &str, desti
                 &EntersReadyContext {
                     paid_additional_cost: options.paid_additional_cost,
                     shown_off: options.shown_off.clone(),
-                    entry_location: Some(location.clone()),
+                    entry_location: Some(played_to.clone()),
                     played_from: Some(options.played_from),
                 },
             )
@@ -125,7 +131,7 @@ pub fn enter_board(state: &GameState, player_id: &PlayerId, card_id: &str, desti
             &EntersUnableToMoveContext {
                 paid_additional_cost: options.paid_additional_cost,
                 shown_off: options.shown_off.clone(),
-                entry_location: Some(location.clone()),
+                entry_location: Some(played_to.clone()),
             },
         )
     {

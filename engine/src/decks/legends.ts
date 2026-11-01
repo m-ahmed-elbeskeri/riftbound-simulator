@@ -555,9 +555,9 @@ export const virtuoso: CardInstance = {
       // other additional costs in (R356.2) and its discounts out (R356.4). A
       // [2] spell repeated for [2] counts; a printed [4] played from Hidden
       // ("ignoring its base cost", R356.1.b) or made cheaper does not. The
-      // same reading as Forgotten Library and Jhin, Meticulous Killer. The
-      // spell is marked here and banished once it has resolved, in place of
-      // going to the trash (see `leaveChain`).
+      // same reading as Forgotten Library and Jhin, Meticulous Killer. R420.4.a:
+      // it triggers once the spell has resolved, so "it" is taken from the trash
+      // (see `banishSpellWith`).
       kind: "triggered",
       trigger: { on: "spellPlayed", subject: "friendly", minEnergySpent: 4 },
       optional: true,

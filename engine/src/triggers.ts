@@ -18,7 +18,7 @@ import type {
   PlayerId,
   PlaySource,
 } from "./state.js";
-import { sameLocation } from "./state.js";
+import { sameLocation, cardIsType } from "./state.js";
 import { isSeated, legendSeat, legendsIn } from "./state.js";
 
 /**
@@ -873,7 +873,7 @@ function matches(
     case "abilityActivated":
       return (
         event.type === "abilityActivated" &&
-        (condition.sourceType === undefined || state.cards[event.cardId]?.type === condition.sourceType) &&
+        (condition.sourceType === undefined || cardIsType(state.cards[event.cardId], condition.sourceType)) &&
         subjectMatches(condition.subject, event.cardId, event.playerId, sourceId, controller)
       );
     case "abilityPaid":
@@ -903,10 +903,11 @@ function matches(
 
     case "cardPlayed":
       return (
-        (event.type === "unitPlayed" || event.type === "spellPlayed") &&
+        (event.type === "unitPlayed" || event.type === "spellCompleted") &&
         // R185: "Tokens are not cards", so a played token is no card played.
         !(event.type === "unitPlayed" && event.token === true) &&
         (condition.fromFacedown !== true ||
+          event.from === "facedown" ||
           playedFromFacedown(state, event.cardId)) &&
         (condition.notFromHand !== true ||
           playedFromZone(state, event) !== "hand") &&
@@ -924,7 +925,7 @@ function matches(
       );
     case "spellPlayed":
       return (
-        event.type === "spellPlayed" &&
+        event.type === "spellCompleted" &&
         (condition.minEnergy === undefined ||
           (state.cards[event.cardId]?.cost.energy ?? 0) >= condition.minEnergy) &&
         (condition.minEnergySpent === undefined || (event.spentEnergy ?? 0) >= condition.minEnergySpent) &&
@@ -944,7 +945,7 @@ function matches(
         (condition.other !== true || event.cardId !== sourceId) &&
         (condition.inCombat !== true || event.inCombat === true) &&
         (condition.cardType === undefined ||
-          state.cards[event.cardId]?.type === condition.cardType ||
+          cardIsType(state.cards[event.cardId], condition.cardType) ||
           // Lady of Clockwork — a unit gear died as a unit too.
           (condition.cardType === "unit" && event.unitGear === true)) &&
         (condition.buffed !== true || event.buffed === true) &&
@@ -974,6 +975,10 @@ function matches(
       if (event.type === "conquerEffectsActivated") {
         // Nothing "an opponent" did: these are the unit's own conquer effects.
         if (condition.by === "opponent") return false;
+        // Unleashed FAQ (2026-04-29), Yone, Blademaster — the rest of the
+        // condition is still checked, and a battlefield you hold was not
+        // uncontrolled.
+        if (condition.uncontrolled === true) return false;
         return (
           // Skyfall of Areion — its unit's hold effects are conquer effects too.
           (condition.method !== "hold" ||
@@ -1148,7 +1153,7 @@ function playedFromFacedown(state: GameState, cardId: CardId): boolean {
  */
 function playedFromZone(
   state: GameState,
-  event: Extract<GameEvent, { type: "unitPlayed" | "spellPlayed" }>,
+  event: Extract<GameEvent, { type: "unitPlayed" | "spellCompleted" }>,
 ): PlaySource | undefined {
   if (event.from !== undefined) return event.from;
   const permanent = state.permanents[event.cardId];
@@ -1343,6 +1348,38 @@ function holdEchoes(
   return echoes;
 }
 
+/**
+ * Vendetta FAQ (2026-08-14), R370.1.b.1 — Svellsongur's and Shady Spectacles'
+ * copy comes after the attach event it replaces it with, so text copied by this
+ * attach is too late to see it: Aphelios does not trigger twice for his own
+ * Svellsongur, and a unit that has just become his copy does not trigger at all.
+ * Earlier Svellsongurs' copies are there already, so only the last copy of the
+ * ability is passed over.
+ */
+function copiedByThisAttach(
+  state: GameState,
+  event: GameEvent,
+  ability: TriggeredAbility,
+  abilities: readonly Ability[],
+  index: number,
+): boolean {
+  if (event.type !== "attached" || ability.trigger.on !== "attachedTo") return false;
+  const gear = state.cards[event.cardId]?.attachment;
+  if (gear?.copiesLinkedUnit === true && state.permanents[event.cardId]?.linkedCopy?.host === event.to) return true;
+  if (gear?.copiesHostText !== true) return false;
+  return abilities.lastIndexOf(ability) === index;
+}
+
+/**
+ * Where `inciting` falls among `events`. An `exhausted` event read one object
+ * at a time is a copy (`harvestTriggers`), so it is found by what it names.
+ */
+function eventOrder(events: GameEvent[], inciting: GameEvent): number {
+  const exact = events.indexOf(inciting);
+  if (exact >= 0 || inciting.type !== "exhausted") return exact;
+  return events.findIndex((event) => event.type === "exhausted" && event.cardIds.includes(inciting.cardIds[0]!));
+}
+
 export function collectTriggers(state: GameState, events: GameEvent[]): ChainItem[] {
   return harvestTriggers(state, events).items;
 }
@@ -1351,7 +1388,7 @@ export function harvestTriggers(
   state: GameState,
   events: GameEvent[],
 ): TriggerHarvest {
-  const found: { controller: PlayerId; item: ChainItem }[] = [];
+  const found: { controller: PlayerId; item: ChainItem; at: number }[] = [];
   // Copied only when a count changes: the layers' memo is keyed on this
   // object (layers.ts INPUTS), so a harvest that fires nothing keeps it.
   let counts = state.triggeredThisTurn;
@@ -1430,6 +1467,7 @@ export function harvestTriggers(
 
       found.push({
         controller: actor,
+        at: eventOrder(events, inciting),
         item: {
           kind: "trigger",
           sourceId,
@@ -1467,14 +1505,14 @@ export function harvestTriggers(
       if (inciting.type === "battlefieldScored" && inciting.method === "hold" && !theirHold) {
         const echoes = holdEchoes(state, actor, inciting.battlefieldId);
         const last = found[found.length - 1]!;
-        for (let n = 0; n < echoes; n += 1) found.push({ controller: last.controller, item: { ...last.item } });
+        for (let n = 0; n < echoes; n += 1) found.push({ ...last, item: { ...last.item } });
       }
       // Red Brambleback — "Your conquer effects for conquering here trigger an
       // additional time" (R383.3): the conquer form of the same echo.
       if (inciting.type === "battlefieldScored" && inciting.method === "conquer") {
         const echoes = holdEchoes(state, actor, inciting.battlefieldId, "conquerHere");
         const last = found[found.length - 1]!;
-        for (let n = 0; n < echoes; n += 1) found.push({ controller: last.controller, item: { ...last.item } });
+        for (let n = 0; n < echoes; n += 1) found.push({ ...last, item: { ...last.item } });
       }
       // Karthus, Eternal — "Your [Deathknell] effects trigger an additional
       // time". R808.1.c makes a Deathknell "when I die", so any trigger on its
@@ -1493,7 +1531,7 @@ export function harvestTriggers(
       ) {
         const echoes = inciting.deathknellEchoes ?? 0;
         const last = found[found.length - 1]!;
-        for (let n = 0; n < echoes; n += 1) found.push({ controller: last.controller, item: { ...last.item } });
+        for (let n = 0; n < echoes; n += 1) found.push({ ...last, item: { ...last.item } });
       }
     };
     (abilities ?? abilitiesOf(state, sourceId)).forEach((ability, index) => {
@@ -1515,7 +1553,8 @@ export function harvestTriggers(
       const matching = scanned.filter(
         (event) =>
           (killed !== true || (event.type === "unitKilled" && event.cardId === sourceId)) &&
-          matches(state, ability.trigger, event, sourceId, controller, events),
+          matches(state, ability.trigger, event, sourceId, controller, events) &&
+          !copiedByThisAttach(state, event, ability, abilities ?? abilitiesOf(state, sourceId), index),
       );
       // Imperial Decree — "When any unit takes damage": one trigger for each
       // matching event rather than one for the batch (`eachEvent`).
@@ -1537,11 +1576,16 @@ export function harvestTriggers(
     });
   }
 
+  // Radiance FAQ (2026-10-26), item 9 (R203) — triggers go on the chain in the
+  // order of the events that fired them: a Standard Move's exhaust triggers,
+  // from its cost, before its move triggers. Stable, so triggers of one event
+  // stay in source order.
+  const ordered = [...found].sort((a, b) => a.at - b.at);
   const turnPlayer = state.turn.player;
   return {
     items: [
-      ...found.filter((f) => f.controller === turnPlayer).map((f) => f.item),
-      ...found.filter((f) => f.controller !== turnPlayer).map((f) => f.item),
+      ...ordered.filter((f) => f.controller === turnPlayer).map((f) => f.item),
+      ...ordered.filter((f) => f.controller !== turnPlayer).map((f) => f.item),
     ],
     triggeredThisTurn: counts,
   };

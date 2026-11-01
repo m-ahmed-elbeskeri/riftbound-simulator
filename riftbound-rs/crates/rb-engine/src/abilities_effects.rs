@@ -292,6 +292,8 @@ pub fn execute_effect(state: &GameState, effect: &Effect, context: &EffectContex
         Effect::PlaceOnDeck { .. } => crate::abilities_ops_4::op_place_on_deck(state, effect, context),
         Effect::MoveFriendlyTokensHere { .. } => crate::abilities_ops_4::op_move_friendly_tokens_here(state, effect, context),
         Effect::MayPayThen { .. } => crate::abilities_ops_4::op_may_pay_then(state, effect, context),
+        Effect::SpellCompleted { .. } => crate::abilities_ops_4::op_spell_completed(state, effect, context),
+        Effect::SpendOwnBuffThen { .. } => crate::abilities_ops_4::op_spend_own_buff_then(state, effect, context),
         Effect::PaidThen { .. } => crate::abilities_ops_4::op_paid_then(state, effect, context),
         Effect::CreateTokensAtChosen { .. } => crate::abilities_ops_4::op_create_tokens_at_chosen(state, effect, context),
         Effect::GrantPlayerTrigger { .. } => crate::abilities_ops_4::op_grant_player_trigger(state, effect, context),

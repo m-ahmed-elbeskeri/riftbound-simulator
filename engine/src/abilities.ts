@@ -31,9 +31,9 @@ import type {
   PermanentState,
   ShownOff,
 } from "./state.js";
-import { leaveChain } from "./chain.js";
+import { leaveChain, banishSpellWith } from "./chain.js";
 import { anyDamageIsLethal, healed, killUnits, killUnitsUnasked, paidDeathChoice, payersNamed, withDealer } from "./combat.js";
-import { isSeated, opponentsOf, ownerOf, playedBy, sameLocation, seatOf, turnOrderFrom } from "./state.js";
+import { isSeated, opponentsOf, ownerOf, playedBy, sameLocation, seatOf, turnOrderFrom, cardIsType } from "./state.js";
 import { legendEmpowered, legendExhausted, legendSeat, legendsOf, withLegendStatus } from "./state.js";
 import { burnOut, drawCards } from "./draw.js";
 import { abilitiesOf, characteristicsOf, controllerOf, copyRootOf, isUnit, mightOf, movementRestricted, offHandGrantsFrom, restricted } from "./layers.js";
@@ -59,7 +59,7 @@ import { cannotBeCountered, cannotGainPoints, cannotPlay } from "./restrictions.
 import type { PendingDecision } from "./decisions.js";
 import type { Condition } from "./conditions.js";
 import { channelRunes } from "./channel.js";
-import { trimFacedown } from "./hidden.js";
+import { clearFacedown, everyFacedown, revealFacedown, trimFacedown } from "./hidden.js";
 import { payNow } from "./pay-now.js";
 import { banishedInsteadOfTrash, intoTrash } from "./trash.js";
 
@@ -991,6 +991,12 @@ export type Effect =
       destinationIndex?: number;
       /** Portal Rescue — "then play it **to base**": its owner's base, whatever was chosen. */
       toBase?: true;
+      /**
+       * Ekko, Revolutionary — "Banish me, then play me to **your** base": the
+       * ability's controller plays it, and controls it when it comes back,
+       * owner or not (Radiance FAQ, 2026-10-26, item 14; R378, R191.2).
+       */
+      byController?: true;
     }
   /** R434 / R818.1.c.2 — "[Cost]: Attach this gear to a unit you control." */
   | { op: "attachSelf"; targetIndex: number }
@@ -2258,6 +2264,18 @@ export type Effect =
   | { op: "moveFriendlyTokensHere" }
   /** Its answer. */
   | { op: "moveChosenTo"; legal: CardId[]; battlefieldId: CardId }
+  /**
+   * R420.4.a — the last step of a spell's resolution, so what follows a question
+   * the spell asked is still before it (`seq` carries it through the pause).
+   */
+  | { op: "spellCompleted"; player: PlayerId; cardId: CardId; from?: PlaySource; spentEnergy?: number }
+  /**
+   * Riven, Broken Blade — "Spend my buff to ..." that is not the first part of
+   * the ability's effect: a cost within instructions, paid as it resolves
+   * (R383.3.b; Radiance FAQ, 2026-10-26, item 8). With no buff by then, `then`
+   * does not happen.
+   */
+  | { op: "spendOwnBuffThen"; then: Effect }
   /**
    * Guards! — "You may pay [Order] to ready it." A payment offered while the
    * effect resolves, rather than a cost of playing it. R444.2.c lets the
@@ -3898,9 +3916,13 @@ function executeEffect(
       // own controller's zones and never changes decks, so the item's
       // controller is that owner — and it is the one thing still known about a
       // card that has just left every zone.
+      // R829.1.b.1; Vendetta FAQ (2026-08-14) — a spell played for its [Flow]
+      // cost is banished however it leaves the chain, unless its own execution
+      // says otherwise, and the same goes for Kai'Sa, Evolutionary's and Fizz,
+      // Trickster's "then recycle it". So it is never returned to hand.
       const owns = countered.controller;
       const left =
-        effect.to === "hand"
+        effect.to === "hand" && countered.kind === "spell" && countered.banishOnLeave !== true && countered.recycleOnLeave !== true
           ? {
               state: {
                 ...off,
@@ -4235,9 +4257,14 @@ function executeEffect(
         events.push(...lifted.events);
       }
 
-      const type = current.cards[found]?.type;
-      const arm = type === undefined ? undefined : effect.arms[type];
-      if (arm === undefined) return { state: current, events };
+      // Hwei, Brooding Painter — "do the following based on the discarded
+      // card's type", no "one of": a card of two types runs both arms (R387.1.b;
+      // Vendetta FAQ, 2026-08-14). They run in a fixed order rather than one its
+      // controller picks (mechanic-survey.md).
+      const foundCard = current.cards[found];
+      const arms = [foundCard?.type, foundCard?.alsoType].flatMap((type) => (type === undefined || effect.arms[type] === undefined ? [] : [effect.arms[type]!]));
+      if (arms.length === 0) return { state: current, events };
+      const arm: Effect = arms.length === 1 ? arms[0]! : { op: "seq", steps: arms };
 
       // The answer named the discard; the arm is a fresh instruction.
       const { answer: _named, ...rest } = context;
@@ -4273,7 +4300,19 @@ function executeEffect(
       const events: GameEvent[] = [];
       for (const permanent of caught) {
         const was = mightOf(current, permanent.cardId);
-        let limited = was + effect.amount;
+        // Vendetta FAQ (2026-08-14), Moonfall: Mel, Newly Awakened replaces -[M]
+        // only on a unit the spell chooses, and Gangplank, Naval the same.
+        const chosen = context.targets.includes(permanent.cardId);
+        if (chosen && effect.amount < 0) {
+          const replaced = harmReplaced(current, permanent.cardId, context);
+          if (replaced !== undefined) {
+            current = replaced.state;
+            events.push(...replaced.events);
+            continue;
+          }
+        }
+        const asked = chosen && effect.amount < 0 ? effect.amount - extraMinusMightFor(current, mine) : effect.amount;
+        let limited = was + asked;
         // R477.3.b: "to a minimum of M" limits the decrease, it is not an
         // instruction to raise anything. A unit already under the floor (a
         // 0 [M] unit under Thousand-Tailed Watcher) stays where it is.
@@ -4925,6 +4964,8 @@ function executeEffect(
               effect: effect.effect,
               // R355.5 — the choices were made when this was scheduled.
               targets: [...context.targets],
+              // R359.3.f.3 — what the trigger read off its condition stays linked.
+              ...(context.eventLocation !== undefined ? { eventLocation: context.eventLocation } : {}),
             },
           ],
         },
@@ -4989,6 +5030,19 @@ function executeEffect(
           events: [
             { type: "returnedToHand", playerId: waiting, cardId: targetId },
           ],
+        };
+      }
+      // Pack of Wonders — a facedown card returned to its owner's hand. R421.4:
+      // it is revealed as it changes zones (`ownFacedown` has already ruled out
+      // one that cannot be).
+      const hidden = targetId === undefined ? undefined : everyFacedown(state).find((entry) => entry.cardId === targetId);
+      if (targetId !== undefined && hidden !== undefined) {
+        const shown = revealFacedown(state, targetId, hidden.battlefieldId, hidden.controller);
+        const out = clearFacedown(shown.state, hidden.battlefieldId, targetId);
+        const seat = seatOf(out, hidden.controller);
+        return {
+          state: { ...out, players: { ...out.players, [hidden.controller]: { ...seat, hand: [...seat.hand, targetId] } } },
+          events: [...shown.events, { type: "returnedToHand", playerId: hidden.controller, cardId: targetId }],
         };
       }
       if (targetId === undefined || permanent === undefined) {
@@ -5391,6 +5445,13 @@ function executeEffect(
         return { ...then, events: [...killed.events, ...then.events] };
       }
       if (effect.controllerDraws === undefined) return killed;
+      // Vendetta FAQ (2026-08-14): a unit another effect has taken off the board
+      // in place of its death (Smite's banish) has no controller left to read,
+      // so nobody draws. One whose death was replaced but who stands on the
+      // board (Zhonya's Hourglass), and one that died, still have one.
+      if (killed.state.permanents[targetId] === undefined && !killed.events.some((e) => e.type === "unitKilled" && e.cardId === targetId)) {
+        return killed;
+      }
       const drawn = drawCards(killed.state, its, effect.controllerDraws);
       return { state: drawn.state, events: [...killed.events, ...drawn.events] };
     }
@@ -6140,6 +6201,33 @@ function executeEffect(
       const raise = mightA < mightB ? a : b;
       const lower = mightA < mightB ? b : a;
 
+      // Vendetta FAQ (2026-08-14), Switcheroo: the difference is reckoned first,
+      // then the two effects are applied. Gangplank, Naval replaces the decrease
+      // with +3 this turn and the other unit still gains the difference; Mel,
+      // Newly Awakened makes the decrease 1 greater.
+      const replacedLow = harmReplaced(state, lower, context);
+      if (replacedLow !== undefined) {
+        return {
+          state: {
+            ...replacedLow.state,
+            modifiers: [
+              ...replacedLow.state.modifiers,
+              {
+                id: `swap-up-${replacedLow.state.modifiers.length}-${raise}`,
+                targetId: raise,
+                modification: { layer: "arithmetic", op: "addMight", amount: difference },
+                duration: effect.duration,
+              },
+            ],
+          },
+          events: [
+            { type: "mightModified", playerId: context.controller, cardId: raise, amount: difference, duration: effect.duration },
+            ...replacedLow.events,
+          ],
+        };
+      }
+      const decrease = difference + extraMinusMightFor(state, context.controller);
+
       return {
         state: {
           ...state,
@@ -6161,7 +6249,7 @@ function executeEffect(
               modification: {
                 layer: "arithmetic",
                 op: "addMight",
-                amount: -difference,
+                amount: -decrease,
               },
               duration: effect.duration,
             },
@@ -6179,12 +6267,12 @@ function executeEffect(
             type: "mightModified",
             playerId: context.controller,
             cardId: lower,
-            amount: -difference,
+            amount: -decrease,
             duration: effect.duration,
           },
           // R433.1.b applies the swap as a decrease to the higher unit: a -[M]
           // effect, so its Might was reduced (Ahri, Confident).
-          { type: "mightReduced", playerId: context.controller, cardId: lower, amount: difference },
+          { type: "mightReduced", playerId: context.controller, cardId: lower, amount: decrease },
         ],
       };
     }
@@ -6540,8 +6628,8 @@ function executeEffect(
       const eligible = revealed.filter(
         (id) =>
           (effect.onlyType === undefined ||
-            state.cards[id]?.type === effect.onlyType ||
-            (effect.orType !== undefined && state.cards[id]?.type === effect.orType)) &&
+            cardIsType(state.cards[id], effect.onlyType) ||
+            cardIsType(state.cards[id], effect.orType)) &&
           (effect.minEnergy === undefined || (state.cards[id]?.cost.energy ?? 0) >= effect.minEnergy) &&
           // Trifarian Captain — printed costs (R711: the cards are in a deck).
           (effect.maxEnergy === undefined || (state.cards[id]?.cost.energy ?? 0) <= effect.maxEnergy) &&
@@ -7620,19 +7708,32 @@ function executeEffect(
       // choice being a fight two other people were already having. Found by a
       // soak of 520 games — once, in a three-seat game, and unreachable in a
       // Duel where there is no third side to be.
+      // Ekko, Revolutionary — "play me to your base": whoever activated him
+      // plays him (Radiance FAQ, 2026-10-26, item 14). Everywhere else the card
+      // says "its owner plays it".
+      const player = effect.byController === true ? context.controller : owner;
+      // Vendetta FAQ (2026-08-14), Temporal Breach "to the same location": a
+      // unit cannot be played to the base of a player other than its controller.
+      // A stolen unit in its new controller's base cannot come back, and stays
+      // in Banishment.
+      const nowhere =
+        effect.destinationIndex === undefined &&
+        effect.toBase !== true &&
+        permanent.location.kind === "base" &&
+        permanent.location.player !== player;
       const destination: Location =
         effect.toBase === true ||
         battlefieldId === undefined ||
         state.battlefields[battlefieldId] === undefined ||
-        closedToOutsiders(state, battlefieldId, owner)
-          ? { kind: "base", player: owner }
+        closedToOutsiders(state, battlefieldId, player)
+          ? { kind: "base", player }
           : { kind: "battlefield", id: battlefieldId };
-      // R419.3.b / R355.1.a — it is played again, so its owner is offered its
-      // optional additional cost again ([Accelerate]); what was paid the
+      // R419.3.b / R355.1.a — it is played again, so whoever plays it is offered
+      // its optional additional cost again ([Accelerate]); what was paid the
       // first time belongs to that play, not this one.
-      const ask = askPlayExtra(state, context, effect, targetId, owner);
+      const ask = nowhere ? undefined : askPlayExtra(state, context, effect, targetId, player);
       if (ask !== undefined) return ask;
-      const extra = payChosenExtra(state, context, targetId, "banished", owner);
+      const extra = payChosenExtra(state, context, targetId, "banished", player);
       state = extra.state;
       // R124 — Banishment is a Non-Board Zone (R56.1), so what comes back is
       // a new object: R124.1 ends its damage, its buff, its statuses and every
@@ -7647,6 +7748,13 @@ function executeEffect(
         others[otherId] = loose;
       }
       const off = forgetObjects({ ...state, permanents: others }, [targetId]);
+      if (nowhere) {
+        const seat = seatOf(off, owner);
+        return {
+          state: { ...off, players: { ...off.players, [owner]: { ...seat, banished: [...seat.banished, targetId] } } },
+          events: [{ type: "banished", playerId: owner, cardId: targetId }],
+        };
+      }
       // R419.3.b — "all steps of Play as normal": it enters as any played
       // unit does (R359.2.c exhausted, unless something has it enter ready),
       // its owner controlling it (R56), and R190.3.a.1 has it apply Contested
@@ -7654,12 +7762,18 @@ function executeEffect(
       // into a showdown or a combat (R323.8, R323.9). It comes back from
       // Banishment, which is none of R811.3's play sources, so a "when I'm
       // played from [Hidden]" does not fire again.
-      const entered = enterBoard(off, owner, targetId, destination, {
+      const entered = enterBoard(off, player, targetId, destination, {
         playedFrom: "banished",
         ...(extra.paid ? { paidAdditionalCost: true } : {}),
       });
+      // R56 — still its owner's card, wherever it goes when it leaves.
+      const placed = entered.state.permanents[targetId];
+      const owned =
+        player !== owner && placed !== undefined
+          ? { ...entered.state, permanents: { ...entered.state.permanents, [targetId]: { ...placed, owner } } }
+          : entered.state;
       return {
-        state: entered.state,
+        state: owned,
         events: [
           ...extra.events,
           { type: "banished", playerId: owner, cardId: targetId },
@@ -8164,8 +8278,8 @@ function executeEffect(
       const eligible = revealed.filter(
         (id) =>
           effect.onlyType === undefined ||
-          state.cards[id]?.type === effect.onlyType ||
-          (effect.orType !== undefined && state.cards[id]?.type === effect.orType),
+          cardIsType(state.cards[id], effect.onlyType) ||
+          cardIsType(state.cards[id], effect.orType),
       ).filter((id) => effect.maxMight === undefined || (state.cards[id]?.might ?? 0) <= effect.maxMight);
       return {
         state,
@@ -8290,11 +8404,12 @@ function executeEffect(
       // the duration is over before it begins, and nothing is created.
       const source = state.permanents[context.sourceId];
       if (source === undefined) return { state, events: [] };
-      // "Those legends": the ones chosen for the deck this Neeko belongs to
-      // (R103.1; R440.3.c's choices "made by a Linked Ability during deck
-      // building"), so its owner's, even when another player played it
-      // (Kharox) and adds one to their own Legend Zone.
-      const choices = seatOf(state, ownerOf(source)).chosenLegends ?? [];
+      // "Those legends": the ones its controller chose for their own deck
+      // (R103.1). Radiance FAQ (2026-10-26), item 1: a player who plays an
+      // opponent's Neeko through Kharox adds a legend *they* chose, as if the
+      // Neeko were their own, and none of its owner's; with no Neeko in their
+      // own deck they chose nothing, and the instruction is ignored.
+      const choices = seat.chosenLegends ?? [];
       const open = choices.filter((legendId) => !inPlay.has(legendId) && state.cards[legendId]?.type === "legend");
       const named = effect.chosen === true ? (context.answer ?? [])[0] : open.length === 1 ? open[0] : undefined;
       if (named === undefined || !open.includes(named)) {
@@ -8339,7 +8454,7 @@ function executeEffect(
       const rest = player.mainDeck.slice(1);
       // Raving Witness — "[Mighty]": printed Might 5+ (R708, R711).
       const mightyEnough = effect.mighty !== true || (state.cards[top]?.might ?? 0) >= 5;
-      if (state.cards[top]?.type === effect.cardType && mightyEnough) {
+      if (cardIsType(state.cards[top], effect.cardType) && mightyEnough) {
         return {
           state: { ...state, players: { ...state.players, [context.controller]: { ...player, mainDeck: rest, hand: [...player.hand, top] } } },
           events: [shown, ...lifted.events, { type: "cardDrawn", playerId: context.controller, cardId: top }],
@@ -8397,7 +8512,7 @@ function executeEffect(
       const rest = player.mainDeck.filter((id) => id !== top);
       const shown: GameEvent = { type: "cardRevealed", playerId: context.controller, cardId: top };
       // "If it has that type": the card's printed type (R711, it is in a Main Deck).
-      if (lifted.state.cards[top]?.type === effect.guess) {
+      if (cardIsType(lifted.state.cards[top], effect.guess)) {
         // R416.1 — recycled to the bottom of the Main Deck.
         return {
           state: { ...lifted.state, players: { ...lifted.state.players, [context.controller]: { ...player, mainDeck: [...rest, top] } } },
@@ -8822,7 +8937,7 @@ function executeEffect(
       const trashes = effect.anyTrash === true ? turnOrderFrom(state, context.controller) : [context.controller];
       const legal = trashes
         .flatMap((p) => seatOf(state, p).trash)
-        .filter((id) => effect.cardType === undefined || state.cards[id]?.type === effect.cardType);
+        .filter((id) => effect.cardType === undefined || cardIsType(state.cards[id], effect.cardType));
       if (legal.length === 0) return { state, events: [] };
       return {
         state,
@@ -9093,7 +9208,7 @@ function executeEffect(
         Object.values(state.permanents)
           .filter(
             (p) =>
-              (type === "unit" ? isUnit(state, p.cardId) : state.cards[p.cardId]?.type === type && !kept.includes(p.cardId)) &&
+              (type === "unit" ? isUnit(state, p.cardId) : cardIsType(state.cards[p.cardId], type) && !kept.includes(p.cardId)) &&
               controllerOf(state, p.cardId) === player,
           )
           .map((p) => p.cardId);
@@ -9214,7 +9329,7 @@ function executeEffect(
           effect.op === "killOwnChosen"
             ? controllerOf(state, p.cardId) === who &&
               // "A unit they control": a unit gear (Lady of Clockwork) is one.
-              (effect.cardType === "unit" ? isUnit(state, p.cardId) : state.cards[p.cardId]?.type === effect.cardType)
+              (effect.cardType === "unit" ? isUnit(state, p.cardId) : cardIsType(state.cards[p.cardId], effect.cardType))
             : isUnit(state, p.cardId),
         )
         .map((p) => p.cardId);
@@ -10928,7 +11043,9 @@ function executeEffect(
     }
 
     case "pullEnemyHere": {
-      const here = state.permanents[context.sourceId]?.location;
+      // Vendetta FAQ (2026-08-14), R359.3.f.3 — Iascylla's "this battlefield" is
+      // the one she held, read off the trigger's condition, wherever she is now.
+      const here = context.eventLocation ?? state.permanents[context.sourceId]?.location;
       if (here?.kind !== "battlefield") return { state, events: [] };
       const legal = Object.values(state.permanents)
         .filter(
@@ -11052,19 +11169,7 @@ function executeEffect(
     case "banishSpellWithSource": {
       const spellId = context.targets[effect.targetIndex];
       if (spellId === undefined) return { state, events: [] };
-      const index = state.chain.findIndex((item) => item.kind === "spell" && item.cardId === spellId);
-      if (index === -1) return { state, events: [] };
-      return {
-        state: {
-          ...state,
-          chain: state.chain.map((item, i) =>
-            i === index && item.kind === "spell"
-              ? { ...item, banishWith: { sourceId: context.sourceId, controller: context.controller } }
-              : item,
-          ),
-        },
-        events: [],
-      };
+      return banishSpellWith(state, spellId, context.sourceId, context.controller);
     }
 
     case "killUnitsWithin": {
@@ -11166,8 +11271,8 @@ function executeEffect(
                   ? p.location.kind === "base"
                   : sameLocation(p.location, here!))) &&
             (effect.gearOnly === true
-              ? state.cards[p.cardId]?.type === "gear"
-              : isUnit(state, p.cardId) || (effect.includeGear === true && state.cards[p.cardId]?.type === "gear")),
+              ? cardIsType(state.cards[p.cardId], "gear")
+              : isUnit(state, p.cardId) || (effect.includeGear === true && cardIsType(state.cards[p.cardId], "gear"))),
         )
         .filter((p) =>
           effect.controller === undefined
@@ -11437,6 +11542,7 @@ function executeEffect(
               // Time Warp — "Banish this" (R829.1.b.1's shape, as `playSpell` sets it).
               ...(ability.banishThis === true ? { banishOnLeave: true as const } : {}),
               playedFrom: "banished" as const,
+              spentEnergy: cost.energy,
             },
           ],
           priority: effect.player,
@@ -11903,6 +12009,8 @@ function executeEffect(
           { type: "costPaid", playerId: effect.player, cardId: context.sourceId, cost: price },
           { type: "spellPlayed", playerId: effect.player, cardId: context.sourceId, spentEnergy: price.energy },
           ...again.events,
+          // Dancing Grenade replays as it resolves: played and resolved at once.
+          { type: "spellCompleted", playerId: effect.player, cardId: context.sourceId, spentEnergy: price.energy },
         ],
       };
     }
@@ -11987,7 +12095,10 @@ function executeEffect(
     }
 
     case "moveFriendlyTokensHere": {
-      const here = state.permanents[context.sourceId]?.location ?? context.sourceLocation;
+      // Vendetta FAQ (2026-08-14) — Azir, Sovereign's "this battlefield" is where
+      // he stands as this resolves: nothing is read off his attack trigger, and
+      // if he is not at a battlefield the instruction is ignored.
+      const here = state.permanents[context.sourceId]?.location;
       if (here?.kind !== "battlefield") return { state, events: [] };
       const legal = Object.values(state.permanents)
         .filter(
@@ -12008,6 +12119,33 @@ function executeEffect(
           resume: { op: "moveChosenTo", legal, battlefieldId: here.id },
           context,
         },
+      };
+    }
+
+    case "spellCompleted":
+      // R420.4.a — the act of playing the spell is complete: its resolution has
+      // finished, every question it asked included.
+      return {
+        state,
+        events: [
+          {
+            type: "spellCompleted",
+            playerId: effect.player,
+            cardId: effect.cardId,
+            ...(effect.from === undefined ? {} : { from: effect.from }),
+            ...(effect.spentEnergy === undefined ? {} : { spentEnergy: effect.spentEnergy }),
+          },
+        ],
+      };
+
+    case "spendOwnBuffThen": {
+      if (state.permanents[context.sourceId]?.buffed !== true) return { state, events: [] };
+      const spent = execute(state, { op: "removeBuff", targetIndex: 0 }, { ...context, targets: [context.sourceId] });
+      const rest = execute(spent.state, effect.then, context);
+      return {
+        state: rest.state,
+        events: [...spent.events, ...rest.events],
+        ...(rest.pause === undefined ? {} : { pause: rest.pause }),
       };
     }
 

@@ -550,7 +550,8 @@ describe("a dead unit's triggers watch its own death, not its batch (R383.2.c.2,
   });
 
   it("a trigger on some other event in the same scan does not fire from the dead unit", () => {
-    // "When you play a spell" on the unit that the spell's own resolution kills.
+    // "When you play a spell" on the unit that the spell's own resolution kills:
+    // R420.4.a waits for the end of that resolution, so it is gone by then.
     const watcher = unit("watcher", {
       might: 1,
       abilities: [{ kind: "triggered", trigger: { on: "spellPlayed", subject: "friendly" }, effect: { op: "draw", count: 1 } }],
@@ -561,8 +562,7 @@ describe("a dead unit's triggers watch its own death, not its batch (R383.2.c.2,
       permanents: [{ cardId: "watcher" }],
     });
     const { state: done, events } = settle(play(state, "ping", "p1", { targets: ["watcher"] }));
-    // It saw the spell played, while on the board, and only that once.
-    expect(events.filter((e) => e.type === "abilityTriggered" && e.cardId === "watcher")).toHaveLength(1);
+    expect(events.filter((e) => e.type === "abilityTriggered" && e.cardId === "watcher")).toHaveLength(0);
     expect(done.permanents.watcher).toBeUndefined();
   });
 });

@@ -471,7 +471,7 @@ export const dragUnder: CardInstance = {
 export const guards: CardInstance = {
   id: "guards",
   name: "Guards!",
-  text: "[Hidden] Play a 2 [M] Sand Soldier unit token. You may pay [Order] to ready it.",
+  text: "[Hidden] Play a 2 [M] Sand Soldier unit token. Then do this: You may pay [Order] to ready it.",
   type: "spell",
   cost: cost(3),
   domains: ["order"],
