@@ -533,7 +533,40 @@ vocabulary, card table, list of decks, `seed`, `env` or `net`.
 - Promotion through `gate.ts`, and the exam decks being random lists rather than real ones held out,
   as in B1 above.
 
-### B4. Warm start (2026-10-31)
+### B4. Warm start (rerun 2026-11-01)
+
+**Level with the old network, not shown better.** The rerun, on the tournament pool, the errata and FAQ rules
+and after-state inputs, the same small network, 120 minutes of training on this PC. Against `benchmark`
+(`policy@...`), favourite move, 200 deals each played in both seats on one seed, interval over pairs:
+
+| Decks | New network's score | 95% interval | Won both / split / lost both | As seat 1 / seat 2 |
+|---|---:|---:|---:|---:|
+| proper | 50.5% | 46.2 to 54.8 | 40 / 122 / 38 | 60.0% / 41.0% |
+| exam | 50.8% | 47.2 to 54.3 | 27 / 149 / 24 | 54.5% / 47.0% |
+
+50% is inside both intervals. Every game had a winner, no errors. **Read it with care:** the old network
+trained on the rules before the audit, so it plays these rules worse than it played its own, and its move rows
+read its own true top card on a draw (38 of 917 cards differ under deck order on one board), which the new network's
+do not. Nothing here measures which of those matters more.
+
+| Validation, whole games | Top-1, real choices | Top-1, all | Policy loss | Value accuracy | Brier | Log loss |
+|---|---:|---:|---:|---:|---:|---:|
+| `policy@` games | 84.6% | 91.1% | 0.431 | 75.4% | 0.166 | 0.498 |
+| noisy games | 84.8% | 91.4% | 0.427 | 72.8% | 0.176 | 0.522 |
+| `gumbel:sims=8@` games | 66.9% | 81.3% | 1.285 | 69.1% | 0.200 | 0.583 |
+
+Value numbers are after the refit on 2,999 unseen games (75,519 decisions); before it the `policy@` log loss
+was 0.842, worse than the constant 0.693. The value head is still weaker than the network without after-state
+(below), and that stays unexplained. Top-1 on Gumbel games is low, as a copy of the favourite move should be:
+those games are 0.8% of the data.
+
+Dataset: 12,000 `policy@` games (1,926,414 decisions), 3,000 noisy (481,771), 224 Gumbel in the hour (36,585),
+3,000 kept out for the refit, 0 dropped on an engine error. **No expert source:** `rb-bc-log expert` writes no
+after-state tables, and it gave 254 decisions. Trained 13,064 steps, 4.34M decisions, no out-of-memory. The PC slept
+for 84 minutes mid-run, and the clock does not count that. `runs/bc/run-small/final.pt`, git-ignored; PPO starts
+from it with `init_from`. The old rules' run is in `runs/bc-old-rules/`. Not measured: this network with search.
+
+The first run, kept below for what it found about the machinery:
 
 **The check is not passed, narrowly.** The small network alone (2.0M parameters) against the old
 network alone (`benchmark`, `policy@...`), favourite move, 200 deals each played in both seats on one
@@ -724,7 +757,7 @@ Results: `runs/search/final/*.json` (local), the first tables and the heads in `
 **It works, and it is on by default.** The new network now reads where each legal move leads, as the old
 one does, computed so the seat learns nothing it could not know. **All on the rules before the errata audit:**
 the audit changes the card data and the vocabulary, which refuses these shards and checkpoints, so the warm start
-has to be rerun after it (B4 says how). The gap to the old network is closed, not passed.
+has to be rerun after it (done: B4 has the numbers, 50.5% and 50.8%). The gap to the old network is closed, not passed.
 
 The A/B: `configs/bc-after-on.yaml` and `bc-after-off.yaml` differ in one setting. One set of shards, logged once with
 after-state, `decks="pool"` (the tournament pool), the same seed, so the same groups and batches, 120 minutes each, the
