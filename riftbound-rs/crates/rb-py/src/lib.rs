@@ -25,6 +25,7 @@ use rb_sim::{make_agent, on_big_stack, random_deck, validate_spec, Agent, DeckSp
 
 mod bc;
 mod match_env;
+mod search;
 
 /// Salt for the deck pairing of a dealt game, apart from every salt `sim/` uses.
 const DECK_SALT: i64 = 0xd3c;
@@ -136,6 +137,8 @@ const OBSERVE_CHUNK: usize = 16;
 const AGENT_CHUNK: usize = 4;
 /// Salt for an agent's stream at one decision, apart from `rb_sim::AGENT_SALT`.
 const AGENT_SALT: i64 = 0xa6e7;
+/// Salt for a search's worlds at one decision.
+const SEARCH_SALT: i64 = 0x5ea2;
 
 type PooledAgent = Box<dyn Agent + Send>;
 
@@ -595,6 +598,30 @@ impl VecEnv {
         Ok(picks.into_inner().expect("no worker panicked"))
     }
 
+    /// Start a search of these games' decisions (plan B6; `rb-py/src/search.rs` says how
+    /// to run it). Each decision's worlds come from `seed` and the game's seed and step, so
+    /// a fixed `sims` repeats. `ms` caps a decision's time as well and breaks that: use
+    /// `sims` for anything measured. `sampler`: `uniform` or `heads`.
+    #[pyo3(signature = (games, sims=64, worlds=16, seed=0, threads=None, c_puct=1.5, fpu=0.0, surprise=0.65, table=0, rm_iterations=64, ms=0.0, sampler="uniform", transpositions=true))]
+    #[allow(clippy::too_many_arguments)]
+    fn search(&self, games: Vec<usize>, sims: usize, worlds: usize, seed: i64, threads: Option<usize>, c_puct: f64, fpu: f64, surprise: f64, table: usize, rm_iterations: usize, ms: f64, sampler: &str, transpositions: bool) -> PyResult<search::SearchJob> {
+        let sampler = match sampler {
+            "uniform" => rb_sim::search::Sampler::Uniform,
+            "heads" => rb_sim::search::Sampler::Heads,
+            other => return Err(PyValueError::new_err(format!("no sampler {other}: uniform or heads"))),
+        };
+        let settings = rb_sim::search::SearchSettings { sims, worlds: worlds.max(1), c_puct, fpu, surprise, table, rm_iterations: rm_iterations.max(1), ms, sampler, transpositions, threads: threads.unwrap_or(self.threads).max(1) };
+        let mut inputs = Vec::with_capacity(games.len());
+        for game in games {
+            let slot = self.slot(game)?;
+            let Some(decision) = slot.game.decision.as_ref() else {
+                return Err(PyValueError::new_err(format!("game {game} is not waiting on a decision")));
+            };
+            inputs.push(rb_sim::search::SearchInput { state: slot.game.state.clone(), me: decision.actor, moves: decision.moves.clone(), memory: slot.memory.clone(), seed: i64::from(mix(slot.seed, &[SEARCH_SALT, seed, slot.game.steps as i64])) });
+        }
+        Ok(search::SearchJob::new(settings, inputs))
+    }
+
     /// Agent choices that panicked or named no move, and so took move 0.
     #[getter]
     fn agent_errors(&self) -> usize {
@@ -688,6 +715,7 @@ fn play_random<'py>(py: Python<'py>, seed: i64, deck_a: &str, deck_b: &str) -> P
 fn rb_py(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<VecEnv>()?;
     m.add_class::<match_env::MatchEnv>()?;
+    m.add_class::<search::SearchJob>()?;
     m.add_function(wrap_pyfunction!(bc::log_games, m)?)?;
     m.add_function(wrap_pyfunction!(bc::obs_fingerprint, m)?)?;
     m.add_function(wrap_pyfunction!(obs::obs_schema, m)?)?;

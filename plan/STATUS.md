@@ -619,6 +619,107 @@ next position, and the new network sees only the current one and the action.
 **Not verified:** the `build` step inside the one command (cargo was run directly); `sampled` mode; per-matchup
 rates, which `rift.evaluate` does not give; a PPO run from this checkpoint past one update.
 
+### B6. Play-time search (2026-11-01)
+
+**Built:** `rb_sim::search` and `env.search(...)` (`rb-py/src/search.rs`), driven by `rift/search.py`;
+`python -m rift.evaluate --agent net+search:sims=N,worlds=K`, settings in `python/rift/README.md`.
+Each decision samples worlds, runs pUCT in each to the end of the opponent's next turn, averages
+what the worlds would play and plays the best. Trees run on worker threads until they need the
+network, then one pass answers every world of every game. No thread waits, so a fixed `sims`
+repeats whatever the threads do. A position two worlds ask about is asked once, keyed by its observation.
+
+**What search gained over the network alone.** `runs/bc/final.pt` (2M, about 45% against
+benchmark-v9's `policy@`), the proper decks (`yi`, `vex`, `kennen`, `irelia`, mirrors included),
+paired deals in both seats, argmax for the network, uniform sampling, no payoff tables. 95% intervals:
+
+| Search | Pairs | Against the network alone | Decisions/s | Time per decision |
+|---|---:|---|---:|---:|
+| `sims=16,worlds=4` | 96 | 0.490 (0.457, 0.522) | 15.9 | 63 ms |
+| `sims=64,worlds=16` | 128 | 0.492 (0.466, 0.519) | 7.5 | 133 ms |
+| `sims=64,worlds=4` | 64 | 0.523 (0.477, 0.569) | 8.8 | 114 ms |
+| `sims=256,worlds=16` | 64 | **0.570 (0.517, 0.623)** | 3.3 | 300 ms |
+| `sims=1024,worlds=16` | 24 | **0.625 (0.537, 0.713)** | 0.4 | 2.5 s |
+
+So search gains nothing up to 64 simulations (4 to 16 per world), and gains at 256 and more: about
++50 Elo at 256 going by the win rate, and about +90 at 1024 on few games. Only a searched decision is
+counted, in groups of 32 games at 16 and 64, 16 at 256, 8 at 1024, on this PC's GPU with other agents
+running at times, so the times are rough and a bigger batch would be cheaper per decision.
+The 16 and 64 rows ran with `table=8`, which their few visits never reach, so they are plain pUCT.
+
+| Against | Network alone | `sims=64,worlds=16` | `sims=256,worlds=16` |
+|---|---|---|---|
+| `policy@` of benchmark-v9 | 0.443 (0.389, 0.497), 96 pairs | 0.458 (0.403, 0.514), 96 pairs | 0.521 (0.444, 0.598), 48 pairs |
+| `greedy` | 0.648 (0.577, 0.720), 64 pairs | 0.641 (0.567, 0.715), 64 pairs | not run |
+
+**Where the time goes:** the network 57% of the wall clock at 64 simulations, 71% at 256, 79% at
+1024; the rest is Rust. Of Rust's CPU time the engine is 76% at 64 and 92% at 1024, encoding 4%, the
+tree and the world building the rest (21% at 64, 4% at 1024). A decision at 256 asks about 133
+positions, about half of its simulations, in batches of about 34.
+
+**Regret matching does not earn its place, so it is off by default (`table=0`).** At first it solved
+a table from the first visits: `sims=64,worlds=16` scored 0.441 (0.392, 0.491) against 0.492 without,
+and `sims=16,worlds=4` 0.395 (0.345, 0.444). A table of one noisy visit a cell picks noise over the
+priors. It now waits for two visits a cell, and at 256 it is 0.547 (0.495, 0.599) against 0.570 (0.517,
+0.623) off: no gain, and 15% slower. It has not been tried past 256, nor with a network of good values.
+
+**The heads do not earn theirs yet (`sampler=uniform`).** `sampler=heads` scored 0.418 (0.370, 0.466)
+against uniform's 0.441 (0.392, 0.491), the same 128 deals, both with those first tables: no better,
+and 40% slower in decisions per second. Not rerun on the final code, nor tried with a checkpoint
+whose heads are better trained.
+
+**The leak rule** (`surprise=0.65`), as implemented: an opponent's move at a node of the tree that shows
+a card they held privately, hand or facedown, to play it, pay with it or answer with it, and that the
+policy at that node gave under 65%, is evaluated and never searched past. The plan does not say which
+head "the network gave" means; this is the policy, seen from their seat in that world. Moves that show
+nothing are never cut. It fires about 2 times a decision at 64 simulations, 13 at 256 and 53 at 1024.
+Its effect on strength has not been measured by itself.
+
+**The test that matters most** (`rb-sim/tests/search_leak.rs`, with a network that hashes every byte of
+every observation it is shown, for both seats). Whole search, fixed seed and count (24 simulations, 4
+worlds, tables on), same move, same visits per world, same values to the last bit, on 209 states of 12
+real games from the pool, a third of them sampling from hashed heads:
+
+| Changed, nothing else | Times |
+|---|---:|
+| Both decks' order, both rune decks' order | 209 |
+| Their hand for a card of their deck | 196 |
+| Their hand's ids being other cards | 196 |
+| A facedown card for one of their deck, or being another card | 19 each |
+| What is in their rune deck | 124 |
+| Through the whole game, states and events: a hand card with a deck card | 54 |
+| The same with a facedown card | 19 |
+| The same, two cards of their deck; of my deck; of a rune deck | 59; 57; 66 |
+| A card they hold being another card since the deal, which changes the list in their memory | 59 |
+| By hand: a second facedown card, Neeko's chosen legends, the ids drawn this turn | 1 each |
+| Something public (their points), which has to change the search | 196 |
+
+Four leaks put in on purpose all fail it or its neighbour: my deck's real order kept, their hand read as
+known, their private events kept for their own view, no cut after a surprise. It found a real bug of mine:
+a root past 96 moves read differently from the real decision, which is why worlds' roots are compared too.
+
+**Also checked** (`tests/search.rs`, `rift/test_search.py`): 1,480 sampled worlds on 185 states: a legal list
+by `validate_spec`, 40 cards, at most 3 copies, every card seen still there under its id, the same sizes,
+board and trash, my hand the same and my deck the same cards, the public state hashing as the real one's,
+the seat's observation byte-identical, the same move count, and every move applied. Random play goes on from
+them without a throw. My deck reshuffles and the real order leaves no mark. One world and no simulations picks
+what the network picks, from Rust and from Python on real arrays. Fixed counts repeat with 1 or 4 threads,
+alone or batched with other games. Nothing is searched past a cut or the horizon. 0 engine errors and 0
+root mismatches in every measured game.
+
+**Not done or not verified:**
+- Measured on proper decks with one behaviour-cloned checkpoint, which predates the new pool. Not on
+  held-out decks, and not on a PPO network: the plan's +100 to 150 Elo was for a strong one.
+- `sims=1024` is 24 pairs of a planned 32, stopped by the session, and the search's own cost there is not what a game could afford.
+- Neeko's chosen legends are not sampled: in a world, a sampled Neeko has none to add. Lists that have them
+  are left out of the legality test, and its legends' rule is unverified there.
+- The unseen rune split is a guess from `randomDeck`'s 4 to 8, and has no head.
+- What a seat knows of its own deck's top (a Predict) is forgotten by the reshuffle, conservatively.
+- A world's opponent knows the world (strategy fusion), which the leak rule only limits.
+- A time cap (`ms`) is tested as a cap, not measured for strength, as A8 says it should not be.
+- Moves past the 96 action rows are not offered, as for the network alone.
+
+Results: `runs/search/final/*.json` (local), the first tables and the heads in `runs/search/*.json`.
+
 ### Before B1
 
 Plan v2.1 (2026-10-30) added B8, the match decisions: which

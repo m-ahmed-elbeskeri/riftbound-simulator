@@ -23,6 +23,7 @@ pub mod nn;
 pub mod obs;
 pub mod policy;
 pub mod pool;
+pub mod search;
 pub mod settle;
 pub mod setup;
 pub mod value;

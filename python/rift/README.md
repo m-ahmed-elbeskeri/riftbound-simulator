@@ -96,6 +96,39 @@ which is not built.
 and `init_from` read only `config`, `identity`, `net`, so a behaviour-cloning run that writes those
 can be played and trained on.
 
+## Play-time search (plan B6)
+
+`net+search:sims=N,worlds=K` is the network with search around it, for `rift.evaluate`:
+
+```
+python -m rift.evaluate --a ../runs/ppo/mine/latest.pt --agent net+search:sims=64,worlds=16 --b net --decks proper --modes greedy --group 16
+python -m rift.evaluate --a ../runs/ppo/mine/latest.pt --agent net+search:sims=64,worlds=16 --b benchmark --decks proper --modes greedy --group 16
+python -m unittest rift.test_search
+```
+
+`--b net` is the same checkpoint alone. `--group` plays that many deals at a time, each group
+on a seed of its own, because a search holds a tree per world per game. `--json` is written
+after every group, with what the search cost.
+
+| Setting | Default | What |
+|---|---|---|
+| `sims` | 64 | Simulations per decision, over all its worlds. The root's own evaluation is free |
+| `worlds` | 16 | Fillings of what the seat cannot see. Each is also a deck order, so a draw's "RNG seed" |
+| `sampler` | `uniform` | `uniform`: `randomDeck`'s recipe around what has been seen. `heads`: the hidden-card and decklist heads, within the same limits |
+| `c_puct` | 1.5 | pUCT's exploration |
+| `fpu` | 0 | How far below the network's value an unvisited move reads |
+| `surprise` | 0.65 | The opponent shows a private card that the network gave under this: nothing below is searched. 0 is off |
+| `table` | 0 | Options per side at a chain or a showdown, solved by regret matching once a table has about two visits a cell. 0 is plain pUCT there, and measured no worse |
+| `rm_iterations` | 64 | Regret matching's iterations (four times that for the final answer at the root) |
+| `ms` | 0 | A time cap per decision, checked between batches. **Measure with `sims`**: a time cap does not carry over between machines, and breaks repeating (`plan/STATUS.md`, A8) |
+| `transpositions` | 1 | Lines that reach one position share a node |
+| `seed` | 0 | With the game's seed and step, what every world is drawn from |
+
+**How it runs.** `rift/search.py` calls `env.search(games, ...)`, then answers `job.requests()`
+with one network pass until it returns 0. The trees run in Rust between calls (`rb_sim::search`),
+each until it needs the network, so one batch covers every world of every game, and a position
+two worlds ask about, or one seen before, is asked once. `plan/STATUS.md`, B6, has what it costs.
+
 ## Reading the log
 
 `log.jsonl` has a line per update, `eval` pass, `engine_error`, `resume` and `end`. TensorBoard

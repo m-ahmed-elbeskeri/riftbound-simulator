@@ -336,7 +336,7 @@ pub fn sideboarded(pool: &Pool, registered: &DeckSpec, swaps: &[(String, String)
 }
 
 /// Spiderling: "your deck can have any number of cards named Spiderling".
-fn copy_cap(c: &CardInstance) -> i64 {
+pub(crate) fn copy_cap(c: &CardInstance) -> i64 {
     if c.any_number_in_deck.is_some() {
         return i64::MAX;
     }

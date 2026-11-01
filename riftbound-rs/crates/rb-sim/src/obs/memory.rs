@@ -271,6 +271,11 @@ pub struct ObsMemory {
     known: [Vec<Str>; 2],
     /// Each seat's registered main deck: table row and copies, by row.
     decklists: [Vec<(i16, i16)>; 2],
+    /// Every card both seats have been able to read at some point, wherever it
+    /// is now. The observation does not read this; `search::world` does (plan B6).
+    public_seen: Vec<Str>,
+    /// What only this seat has been shown: a look at a deck, a prompt's options.
+    private_seen: [Vec<Str>; 2],
     pub step: i32,
 }
 
@@ -308,7 +313,101 @@ impl ObsMemory {
             rows.sort_unstable();
             memory.decklists[at] = rows;
         }
+        memory.note_seen(state, &[]);
         memory
+    }
+
+    /// Write down what this state and these events let each seat read. Only ever
+    /// adds: a card shuffled back into a deck is still a card that seat has seen.
+    fn note_seen(&mut self, state: &GameState, events: &[GameEvent]) {
+        fn note(list: &mut Vec<Str>, id: Str) {
+            if !list.contains(&id) {
+                list.push(id);
+            }
+        }
+        let public = &mut self.public_seen;
+        for id in state.permanents.keys() {
+            note(public, *id);
+        }
+        for id in state.revealed.iter() {
+            note(public, *id);
+        }
+        for p in state.players.values() {
+            p.trash.iter().chain(p.banished.iter()).chain(p.runes.iter()).chain(p.champion.iter()).chain(p.chosen_champion.iter()).for_each(|id| note(public, *id));
+        }
+        for item in state.chain.iter() {
+            match item {
+                rb_data::ChainItem::Spell { card_id, .. } => note(public, *card_id),
+                rb_data::ChainItem::Trigger { source_id, .. } => note(public, *source_id),
+            }
+        }
+        for event in events {
+            match event {
+                GameEvent::CardRevealed { card_id, .. } => note(public, *card_id),
+                GameEvent::ShowedOff { shown_id, .. } => note(public, *shown_id),
+                GameEvent::ReturnedToHand { card_id, from: Some(_), .. } => note(public, *card_id),
+                GameEvent::PlacedInDeck { card_id, .. } => note(public, *card_id),
+                GameEvent::CardsSeen { player_id, card_ids } => card_ids.iter().for_each(|id| note(&mut self.private_seen[seat_index(*player_id)], *id)),
+                _ => {}
+            }
+        }
+        if let Some(pending) = &state.pending {
+            let seat = seat_index(pending.player);
+            for id in super::prompt_cards(&pending.prompt) {
+                if state.cards.contains_key(id.as_str()) {
+                    note(&mut self.private_seen[seat], *id);
+                }
+            }
+        }
+        if !state.facedown.is_empty() || state.facedown_extra.is_some() {
+            for seat in seat_ids() {
+                if super::may_look(state, seat) {
+                    let opponent = if seat == PlayerId::P1 { PlayerId::P2 } else { PlayerId::P1 };
+                    for entry in rb_engine::hidden::every_facedown(state).into_iter().filter(|e| e.controller == opponent) {
+                        note(&mut self.private_seen[seat_index(seat)], entry.card_id);
+                    }
+                }
+            }
+        }
+    }
+
+    /// Every card id this seat has been able to read, in the order it first could.
+    pub fn seen_by(&self, seat: PlayerId) -> impl Iterator<Item = Str> + '_ {
+        self.public_seen.iter().chain(self.private_seen[seat_index(seat)].iter()).copied()
+    }
+
+    /// This memory with everything `seat` may not know about `other` gone: `other`'s
+    /// hand ids and what only `other` was shown, their list, and the identities in
+    /// events private to them, which `other`'s own view would otherwise read back in
+    /// a world where they hold other cards. What a world is built from (plan B6).
+    pub fn without_secrets_of(&self, other: PlayerId) -> ObsMemory {
+        let at = seat_index(other);
+        let mut copy = self.clone();
+        let code = seat_code(Some(other));
+        for rec in copy.events.iter_mut() {
+            if rec.card_private == code {
+                rec.card = CARD_HIDDEN;
+            }
+            if rec.other_private == code {
+                rec.other = CARD_HIDDEN;
+            }
+        }
+        for (i, slot) in copy.hands[at].iter_mut().enumerate() {
+            if !self.known[at].contains(&slot.0) {
+                slot.0 = Str::from(format!("__h{i}"));
+            }
+        }
+        copy.decklists[at] = Vec::new();
+        copy.private_seen[at] = Vec::new();
+        copy
+    }
+
+    /// Set `seat`'s hand ids by position, and its list: `other`'s side of a sampled world.
+    pub(crate) fn fill_seat(&mut self, seat: PlayerId, hand: &[Str], decklist: Vec<(i16, i16)>) {
+        let at = seat_index(seat);
+        let before = std::mem::take(&mut self.hands[at]);
+        self.hands[at] = hand.iter().enumerate().map(|(i, id)| (*id, before.get(i).map_or(0, |slot| slot.1))).collect();
+        self.decklists[at] = decklist;
     }
 
     /// One decision was taken: `prev` is the state it was taken in, `events` what
@@ -363,6 +462,7 @@ impl ObsMemory {
             }
             self.known[at] = known;
         }
+        self.note_seen(state, events);
     }
 
     /// The events, oldest first.
