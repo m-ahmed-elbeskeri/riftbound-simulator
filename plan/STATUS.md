@@ -779,3 +779,5 @@ training (`exit.ts`, `ci.ts`) only draws from fixed lists or `randomDeck`.
 Bans confirmed against the Rules Hub. Errata audited card by card (`engine/reference/errata-audit.md`).
 Radiance, Vendetta and part of the Unleashed and Spiritforged FAQs checked and fixed in both engines.
 Play triggers now wait for the spell to resolve (R420.4.a), which changes games: fixtures re-recorded.
+Parity after merging main: golden 3575, traces 30, states 2832, fuzz 500, all 0 mismatch. Stale until re-recorded: `rb-sim/tests/gumbel-games.jsonl` (`port/SIM.md`, hours in TypeScript), so `gumbel_games_agree_with_typescript` fails. The effect vocabulary changed, so saved checkpoints fail `python/rift/checkpoint.py`'s identity check.
+
