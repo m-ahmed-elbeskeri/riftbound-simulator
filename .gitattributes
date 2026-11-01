@@ -2,3 +2,5 @@
 # on every checkout.
 port/cards.json text eol=lf
 riftbound-rs/crates/rb-data/src/generated.rs text eol=lf
+# Run on the rented Linux machine.
+*.sh text eol=lf

@@ -19,6 +19,8 @@
 # What changes from local.yaml: games, threads, preset, steps, chunks, snapshot every 50.
 device: cuda
 torch_threads: 4
+# The warm start at this size, from configs/bc-cloud.yaml (port/CLOUD.md).
+init_from: runs/bc/run-cloud/final.pt
 env:
   games: 8192
   threads: 32

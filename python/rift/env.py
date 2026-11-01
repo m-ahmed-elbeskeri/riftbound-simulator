@@ -12,10 +12,11 @@ _loaded = None
 
 
 def load_rb_py(dll=None):
-    """Import rb_py from a built rb_py.dll. Cargo writes a .dll and Python imports a
-    .pyd, so this copies it to a fresh temporary folder under the right name; a
-    build running at the same time can then overwrite the original. `dll`, or the
-    RB_PY_DLL environment variable, names the file (port/SIM.md, Python)."""
+    """Import rb_py from a built rb_py.dll, or librb_py.so on Linux. Cargo writes those
+    and Python imports a .pyd or .so named rb_py, so this copies it to a fresh temporary
+    folder under the right name; a build running at the same time can then overwrite the
+    original. `dll`, or the RB_PY_DLL environment variable, names the file (port/SIM.md,
+    Python)."""
     global _loaded
     if _loaded is not None:
         return _loaded
@@ -28,7 +29,7 @@ def load_rb_py(dll=None):
     if path is None:
         raise SystemExit("rb_py is not built or not found: pass --dll <target dir>/<profile>/rb_py.dll or set RB_PY_DLL (port/SIM.md)")
     folder = tempfile.mkdtemp(prefix="rb_py_")
-    shutil.copy(path, os.path.join(folder, "rb_py.pyd"))
+    shutil.copy(path, os.path.join(folder, "rb_py.pyd" if os.name == "nt" else "rb_py.so"))
     sys.path.insert(0, folder)
     _loaded = importlib.import_module("rb_py")
     return _loaded
