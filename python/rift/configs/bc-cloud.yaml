@@ -2,8 +2,7 @@
 # numbers need checking against that machine. From the repository root:
 #   python -m rift.bc_warmstart --config python/rift/configs/bc-cloud.yaml
 # What differs from bc-small.yaml: the default preset (9.7M parameters), more games, larger batches.
-# models/benchmark-v9 has to be on the machine. runs/human/games.jsonl is not in git: without it,
-# drop the expert source (on this pool it gave 254 decisions, plan/STATUS.md B4).
+# models/benchmark-v9 has to be on the machine.
 run_dir: runs/bc/run-cloud
 profile: bc-fast
 profile_inherits: fast
@@ -18,8 +17,7 @@ sources:
      generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 10000, seed: 42, threads: 16, shard_games: 250, noise: 0.05, after: true}}
   - {name: gumbel, path: runs/bc/cloud-gumbel, shards_per_group: 3, keep: 0.5, val_every: 4,
      generate: {spec: "gumbel:sims=8@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 4000, seed: 43, threads: 16, shard_games: 25, max_seconds: 7200, after: true}}
-  - {name: expert, path: runs/bc/cloud-expert, shards_per_group: 1, val_every: 0, value_weight: 0.0,
-     generate: {expert: models/expert/sources.json}}
+  # No expert source: `rb-bc-log expert` writes no after-state tables, and it gave 254 decisions on this pool.
   - {name: refit, path: runs/bc/cloud-refit, shards_per_group: 0, val_every: 0, value_refit: true,
      generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 10000, seed: 44, threads: 16, shard_games: 250, after: true}}
 val_every: 12
