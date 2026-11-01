@@ -372,6 +372,21 @@ class AfterState(unittest.TestCase):
             play_network(net, blind.observe(), np.arange(4), ctx)
 
     @unittest.skipUnless(DLL, "needs RB_PY_DLL")
+    def test_a_ppo_update_scores_moves_as_they_were_played(self):
+        cfg = tiny_config(net=dict(preset="small", overrides=dict(TINY_NET, name_dropout=0.15, after_state=True)))
+        with tempfile.TemporaryDirectory() as folder:
+            trainer = trainer_at(folder, cfg)
+            trainer.start()
+            trainer.collect()
+            window = trainer.rollout.close(1.0, 0.95)
+            ratios = []
+            ppo_module.update(trainer.net, trainer.optimizer, trainer.scaler, trainer.rollout, window, trainer.cfg, 0.01, np.random.default_rng(1), "cpu", False, check_ratio=ratios)
+            fresh = np.concatenate([r[~c] for r, c in ratios])
+            self.assertGreater(len(fresh), 0)
+            self.assertLess(np.abs(fresh - 1).max(), 2e-3)
+            trainer.log.close()
+
+    @unittest.skipUnless(DLL, "needs RB_PY_DLL")
     def test_off_leaves_the_tables_empty_and_the_network_as_it_was(self):
         from .net import NetConfig, RiftNet
 

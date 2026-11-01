@@ -20,6 +20,8 @@ env:
   decks: pool
 net:
   preset: small
+  # The position each move leads to (port/OBS.md, plan/STATUS.md "After-state inputs").
+  overrides: {after_state: true}
 ppo:
   steps_per_update: 32
   epochs: 3

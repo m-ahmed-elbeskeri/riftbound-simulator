@@ -17,7 +17,7 @@ use serde_json::{json, Value};
 use crate::bc_log::{Columns, GameLog, ShardWriter};
 use crate::deck::DeckSpec;
 use crate::moves::legal_moves;
-use crate::obs::{encode, ObsCards, ObsMemory, OwnedObs};
+use crate::obs::{encode_with, ObsCards, ObsMemory, OwnedObs};
 use crate::pool::Pool;
 use crate::setup::duel_setup;
 
@@ -121,7 +121,7 @@ pub fn replay(pool: &Pool, record: &Value, skip: &[usize], columns: &mut Columns
                 Some(j) if legal.len() > 1 => {
                     out.before_rejection += 1;
                     if out.differs_at.is_none() {
-                        encode(cards, &state, human, &legal, &memory, None, &mut obs.view());
+                        encode_with(cards, &state, human, &legal, &memory, None, true, &mut obs.view());
                         columns.push(&obs, i, human, legal.len(), j, j);
                         out.decisions += 1;
                     }
@@ -164,7 +164,7 @@ pub fn write_expert(pool: &Pool, sources: &Path, out_dir: &Path, log_override: O
         let record: Value = serde_json::from_str(line).map_err(|e| e.to_string())?;
         records.insert(record["seed"].as_i64().ok_or("a game with no seed")?, record);
     }
-    let meta = json!({"source": "expert", "spec": "human", "base_seed": 0, "noise": 0.0, "max_steps": 0});
+    let meta = json!({"source": "expert", "spec": "human", "base_seed": 0, "noise": 0.0, "max_steps": 0, "after": true});
     let mut writer = ShardWriter::new(out_dir, meta)?;
     let mut results = Vec::new();
     for (index, game) in src["games"].as_array().ok_or("sources.json lists no games")?.iter().enumerate() {

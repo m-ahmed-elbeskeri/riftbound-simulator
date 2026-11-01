@@ -108,7 +108,7 @@ use** on average.
 | `action` | 96 | One per legal move | 3.8 |
 | `after` | 96 | **Empty unless asked for.** Where each legal move leads, row for row with `action` | 3.8 |
 | `after_now` | 1 | **Empty unless asked for.** The same columns for the position now | 0.55 |
-| `after_card` | 240 | **Empty unless asked for.** The cards a move changes, each naming its `action_row` | |
+| `after_card` | 240 | **Empty unless asked for.** The cards a move changes, each naming its `action_row` | 8.7, in the old bot's games, where `action` is 5.1 |
 
 **Column kinds, by name.** `*_idx` is a row of the static table: 0 nothing, 1 hidden, 2
 unknown, 3 on a card. `*_ref` is a pointer: a token's place in `card`, `hidden`,
@@ -180,6 +180,9 @@ full set of after-state tokens per move:** a decision's board is about 70 tokens
 that is one more body pass per move, about 5x the network's cost, and this PC trains on a time budget. The
 vector holds all the old bot reads and the card list holds what it does not, what changes and to which card. The rest
 of the position is the same as now, and the board's tokens are in view of the action already.
+
+**Memory:** these tables take the arrays from 15.7 KB to 54 KB a game as allocated, on or off. On, they add about
+2.1 KB a decision in use.
 
 **What a checkpoint's identity says:** the schema changed, so every checkpoint from before this is refused.
 
