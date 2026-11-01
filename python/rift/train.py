@@ -89,7 +89,7 @@ class Trainer:
         self.scaler = torch.amp.GradScaler("cuda", enabled=self.amp)
         self.rngs = {name: np.random.default_rng([cfg.seed, 11, i]) for i, name in enumerate(STREAMS)}
         n = cfg.env.games
-        self.env = self.rb_py.VecEnv(n, seed=cfg.seed, decks=resolve_decks(cfg.env.decks, self.rb_py), threads=cfg.env.threads, max_steps=cfg.env.max_steps)
+        self.env = self.rb_py.VecEnv(n, seed=cfg.seed, decks=resolve_decks(cfg.env.decks, self.rb_py), threads=cfg.env.threads, max_steps=cfg.env.max_steps, after=self.net_cfg.after_state)
         self.league = League(cfg.league)
         self.check_opponents(self.league.fixed())
         self.assign = np.zeros((n, 2), dtype=np.int32)
@@ -346,7 +346,7 @@ class Trainer:
                     rng = np.random.default_rng([cfg.eval.seed, self.update])
                     agent = NetworkOpponent(self.net, "live", mode == "greedy")
                     opponent = make_fixed(name)
-                    result = summarize(play_pairs(self.rb_py, agent, opponent, decks, cfg.eval.deals, cfg.eval.seed, cfg.env.threads, self.device, self.amp, cfg.ppo.act_chunk, rng, cfg.env.max_steps))
+                    result = summarize(play_pairs(self.rb_py, agent, opponent, decks, cfg.eval.deals, cfg.eval.seed, cfg.env.threads, self.device, self.amp, cfg.ppo.act_chunk, rng, cfg.env.max_steps, after=self.net_cfg.after_state))
                     tag = re.sub(r"[^\w.-]+", "_", f"{name}_{deck_set if isinstance(deck_set, str) else 'listed'}_{mode}")
                     record[f"{tag}_win_rate"] = result["win_rate"]
                     record[f"{tag}_ci_low"] = result["ci_low"]

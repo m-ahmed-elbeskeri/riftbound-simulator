@@ -312,6 +312,95 @@ class Masking(unittest.TestCase):
             self.assertTrue((greedy < env.observe()["action_mask"].sum(1)).all())
 
 
+class AfterState(unittest.TestCase):
+    """A network that reads where each move leads (rift/after.py, port/OBS.md)."""
+
+    @unittest.skipUnless(DLL, "needs RB_PY_DLL")
+    def test_it_plays_trains_and_refuses_to_play_blind(self):
+        from .net import NetConfig, RiftNet
+
+        rb = rb_py()
+        schema, table = rb.obs_schema(), rb.card_table()
+        torch.manual_seed(3)
+        net = RiftNet(schema, table, NetConfig(**TINY_NET, after_state=True)).eval()
+        env = rb.VecEnv(12, seed=6, decks="pool", threads=2, after=True)
+        ctx = SimpleNamespace(device="cpu", amp=False, chunk=6, rng=np.random.default_rng(1))
+        games = np.arange(12)
+        for _ in range(25):
+            obs = env.observe()
+            self.assertTrue((obs["after_mask"].sum(1) == obs["action_mask"].sum(1)).all(), "a row per action")
+            picks, logp, _ = play_network(net, obs, games, ctx)
+            self.assertTrue((picks < obs["action_mask"].sum(1)).all() and np.isfinite(logp).all())
+            env.step(picks.tolist())
+        obs = env.observe()
+        columns = schema["tables"]["after"]["columns"]
+        choices = obs["action_mask"].sum(1) > 1
+        self.assertTrue(choices.any())
+        resolved = obs["after"][..., columns.index("resolved")] > 0
+        self.assertTrue(resolved[choices].any())
+        self.assertFalse(resolved[~choices].any(), "a forced move is not looked into")
+
+        # A batch or chunks of games give the same scores, and it learns from them.
+        t = {k: torch.from_numpy(np.array(v, copy=True)) for k, v in obs.items()}
+        with torch.no_grad():
+            whole = net(t, heads="policy_value")["policy"]
+            chunked, _ = net.act(t, chunk=5)
+        legal = torch.isfinite(whole)
+        self.assertTrue(torch.allclose(chunked[legal], whole[legal], atol=2e-3, rtol=1e-3))
+
+        # The other moves' results change a move's score only through its own row.
+        changed = {k: v.clone() for k, v in t.items()}
+        game = int(np.nonzero(choices)[0][0])
+        changed["after"][game, 0, columns.index("points_me")] += 3
+        with torch.no_grad():
+            moved = net(changed, heads="policy_value")["policy"]
+        self.assertNotEqual(moved[game, 0].item(), whole[game, 0].item())
+        self.assertEqual(moved[game, 1].item(), whole[game, 1].item())
+
+        net.train()
+        net.zero_grad()
+        out = net(t, heads="ppo")
+        (torch.log_softmax(out["policy"], 1)[legal].sum() * 1e-3 + out["value"].sum() * 1e-3).backward()
+        reached = [n for n, p in net.after.named_parameters() if p.grad is not None and p.grad.abs().sum() > 0]
+        self.assertTrue(any(n.startswith("vector") for n in reached))
+        self.assertTrue(any(n.startswith("card_mlp") for n in reached), "the changed cards reach the score")
+
+        # An environment that fills nothing is refused, not played badly.
+        net.eval()
+        blind = rb.VecEnv(4, seed=6, decks="pool", threads=2)
+        with self.assertRaises(ValueError):
+            play_network(net, blind.observe(), np.arange(4), ctx)
+
+    @unittest.skipUnless(DLL, "needs RB_PY_DLL")
+    def test_a_ppo_update_scores_moves_as_they_were_played(self):
+        cfg = tiny_config(net=dict(preset="small", overrides=dict(TINY_NET, name_dropout=0.15, after_state=True)))
+        with tempfile.TemporaryDirectory() as folder:
+            trainer = trainer_at(folder, cfg)
+            trainer.start()
+            trainer.collect()
+            window = trainer.rollout.close(1.0, 0.95)
+            ratios = []
+            ppo_module.update(trainer.net, trainer.optimizer, trainer.scaler, trainer.rollout, window, trainer.cfg, 0.01, np.random.default_rng(1), "cpu", False, check_ratio=ratios)
+            fresh = np.concatenate([r[~c] for r, c in ratios])
+            self.assertGreater(len(fresh), 0)
+            self.assertLess(np.abs(fresh - 1).max(), 2e-3)
+            trainer.log.close()
+
+    @unittest.skipUnless(DLL, "needs RB_PY_DLL")
+    def test_off_leaves_the_tables_empty_and_the_network_as_it_was(self):
+        from .net import NetConfig, RiftNet
+
+        rb = rb_py()
+        schema, table = rb.obs_schema(), rb.card_table()
+        env = rb.VecEnv(6, seed=6, decks="pool", threads=2)
+        obs = env.observe()
+        for name in ("after", "after_now", "after_card"):
+            self.assertFalse(obs[f"{name}_mask"].any(), name)
+        net = RiftNet(schema, table, NetConfig(**TINY_NET))
+        self.assertIsNone(net.after)
+        self.assertFalse(any(n.startswith("after") for n in net.state_dict()))
+
+
 class Chunks(unittest.TestCase):
     def test_bounds(self):
         sizes = np.array([100, 10, 10, 10, 10, 90])

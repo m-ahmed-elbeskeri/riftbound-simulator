@@ -13,7 +13,7 @@ use rb_engine::hidden::every_facedown;
 use rb_engine::state::player_key;
 use rb_sim::deck_pool::{self, Split};
 use rb_sim::moves::base_id;
-use rb_sim::obs::{action, encode, ObsCards, ObsMemory, OwnedObs, T_ACTION};
+use rb_sim::obs::{action, encode, encode_with, ObsCards, ObsMemory, OwnedObs, T_ACTION, T_AFTER};
 use rb_sim::search::{sample_world, skeleton, Eval, Heads, Request, SearchInput, SearchJob, SearchResult, SearchSettings, World};
 use rb_sim::{decision_at, on_big_stack, validate_spec, Agent, DeckSpec, Game, MoveKind, Pool, RandomAgent};
 use serde_json::Value;
@@ -197,10 +197,31 @@ fn check_world(real: &GameState, me: PlayerId, memory: &ObsMemory, world: &World
     encode(table, real, me, &real_decision.moves, memory, None, &mut a.view());
     encode(table, &world.state, me, &decision.moves, &world.memory, None, &mut b.view());
     assert_eq!(a.bytes(), b.bytes(), "{at}: the seat reads a world differently from the real state");
+    let (mut a, mut b) = (OwnedObs::default(), OwnedObs::default());
+    encode_with(table, real, me, &real_decision.moves, memory, None, true, &mut a.view());
+    encode_with(table, &world.state, me, &decision.moves, &world.memory, None, true, &mut b.view());
+    for (t, info) in rb_sim::obs::TABLES.iter().enumerate() {
+        if a.masks[t] != b.masks[t] || a.tables[t] != b.tables[t] {
+            let width = info.columns.len();
+            let cell = a.tables[t].iter().zip(&b.tables[t]).position(|(x, y)| x != y).unwrap_or(0);
+            let label = real_decision.moves.get(cell / width).map(|m| m.label(real)).unwrap_or_default();
+            let text = format!("{at}: the seat reads where a move leads differently in a world: {} row {} column {}: {} against {}; move {label}", info.name, cell / width, info.columns[cell % width], a.tables[t][cell], b.tables[t][cell]);
+            // A world reshuffles the seat's deck, cards it is looking at included, so a move that reads the top of it can go otherwise.
+            assert!(!real.revealed.is_empty() || real.pending.is_some(), "{text}");
+            let n = AFTER_DIFFERS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            if n < 12 {
+                eprintln!("{text}");
+            }
+            break;
+        }
+    }
     for m in &decision.moves {
         let _ = m.next_state(&world.state);
     }
 }
+
+/// Worlds whose after-state tables read differently, at a reveal or a prompt.
+static AFTER_DIFFERS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 #[test]
 fn sampled_worlds_are_legal_and_read_the_same() {
@@ -275,7 +296,8 @@ fn sampled_worlds_are_legal_and_read_the_same() {
                 }
             });
         }
-        println!("states {states}, worlds {tried}, facedown slots {facedown}, forced {forced}, states naming hidden cards {refs}");
+        let differs = AFTER_DIFFERS.load(std::sync::atomic::Ordering::Relaxed);
+        println!("states {states}, worlds {tried}, facedown slots {facedown}, forced {forced}, states naming hidden cards {refs}, after-state differs in {differs}");
         assert!(states > 0 && tried > 0);
     });
 }
@@ -571,6 +593,26 @@ fn a_time_cap_stops_a_search() {
         assert!(result.visits.iter().sum::<u64>() < 100_000_000);
         assert!(started.elapsed().as_secs() < 240, "took {:?}", started.elapsed());
         assert!(result.policy.iter().sum::<f64>() > 0.99);
+    });
+}
+
+#[test]
+fn after_state_tables_reach_every_request() {
+    on_big_stack(|| {
+        let debug = common::debug_limit(1).is_some();
+        let position = searched_position(5150, |_, moves| moves > 3).expect("a position with a choice");
+        let settings = SearchSettings { sims: if debug { 8 } else { 64 }, worlds: 4, after: true, threads: 1, ..SearchSettings::default() };
+        let mut asked = 0usize;
+        let (result, _) = run_search(&position, settings, 3, &mut |request| {
+            asked += 1;
+            if request.moves > 0 {
+                assert!(request.obs.present(T_AFTER) > 0, "a request with moves and no after-state rows");
+            }
+            hash_net(request)
+        });
+        assert!(asked > 0);
+        assert!(!result.stats.root_mismatch, "a world's root reads differently with after-state");
+        assert_eq!(result.stats.errors, 0);
     });
 }
 

@@ -12,6 +12,12 @@
 //!   apart, which also catches a leak through the event memory: paying for a Hide
 //!   names the card, and the events of the real game have to be read back.
 //!
+//! **The position each move leads to is held to the same bytes** (`rb_sim::obs::after`):
+//! every observation here carries the after-state tables, so every swap below covers them.
+//! `every_card_played_against_swapped_hidden_cards` plays every card of the pool from hand on one
+//! board, and asks the same again on the real state, unblanked: there the swaps have to change the
+//! bytes, or these checks are not reaching what they claim to.
+//!
 //! Debug builds play a few short games; an optimized profile or `RB_SIM_ALL=1` plays more.
 
 mod common;
@@ -20,7 +26,7 @@ use rb_core::Rng;
 use rb_data::{CardType, DecisionPrompt, GameEvent, GameState, Keyword, PlayerId, Str};
 use rb_engine::state::player_key;
 use rb_sim::deck_pool::{self, Split};
-use rb_sim::obs::{encode, ObsCards, ObsMemory, OwnedObs, TABLES};
+use rb_sim::obs::{after, after_row, encode_refs, encode_with, ObsCards, ObsMemory, OwnedObs, TABLES, T_AFTER, T_AFTER_CARD, T_AFTER_NOW};
 use rb_sim::{decision_at, on_big_stack, Agent, DeckSpec, Game, MoveKind, Pool, RandomAgent};
 use serde_json::Value;
 
@@ -37,8 +43,29 @@ fn observe(state: &GameState, me: PlayerId, memory: &ObsMemory) -> (OwnedObs, us
     let decision = decision_at(state).expect("a decision");
     assert_eq!(decision.actor, me, "who decides must not depend on hidden cards");
     let mut out = OwnedObs::default();
-    encode(ObsCards::standard(), state, me, &decision.moves, memory, None, &mut out.view());
+    encode_with(ObsCards::standard(), state, me, &decision.moves, memory, None, true, &mut out.view());
     (out, decision.moves.len())
+}
+
+/// The observation with each move resolved on the real state: what the rule prevents. A test
+/// that sees no difference here under a swap would not see a leak either.
+fn observe_unblanked(state: &GameState, me: PlayerId, memory: &ObsMemory) -> OwnedObs {
+    let decision = decision_at(state).expect("a decision");
+    let mut out = OwnedObs::default();
+    let table = ObsCards::standard();
+    let refs = encode_refs(table, state, me, &decision.moves, memory, None, &mut out.view());
+    after::encode_after_from(table, state, me, &decision.moves, &refs, &mut out.view());
+    out
+}
+
+/// The after-state tables alone.
+fn after_bytes(o: &OwnedObs) -> Vec<u8> {
+    let mut bytes = Vec::new();
+    for t in [T_AFTER, T_AFTER_NOW, T_AFTER_CARD] {
+        bytes.extend(o.tables[t].iter().flat_map(|v| v.to_le_bytes()));
+        bytes.extend(&o.masks[t]);
+    }
+    bytes
 }
 
 /// Where two observations differ, for a failure message.
@@ -119,6 +146,37 @@ struct Coverage {
     twin_opp_deck: usize,
     twin_rune_deck: usize,
     events_hidden: usize,
+    /// Moves written in the after-state tables, and those the view refused.
+    after_moves: usize,
+    after_refused: usize,
+    /// Moves that end with an unknown card in hand, and moves whose real resolution reveals a card.
+    after_draws: usize,
+    after_reveals: usize,
+    /// States where a swap changes the arrays once moves resolve on the real state.
+    unblanked_deck_differs: usize,
+    unblanked_hand_differs: usize,
+}
+
+fn count_after(state: &GameState, base: &OwnedObs, me: PlayerId, cover: &mut Coverage) {
+    let Some(decision) = decision_at(state) else { return };
+    let now = base.cell(T_AFTER_NOW, 0, after_row::hand_unknown);
+    for (at, m) in decision.moves.iter().enumerate().take(rb_sim::obs::ACTION_CAP) {
+        if base.present(T_AFTER_NOW) == 0 {
+            return;
+        }
+        cover.after_moves += 1;
+        if base.cell(T_AFTER, at, after_row::resolved) == 0 {
+            cover.after_refused += 1;
+            continue;
+        }
+        if base.cell(T_AFTER, at, after_row::hand_unknown) > now {
+            cover.after_draws += 1;
+        }
+        if m.resolve(state).events.iter().any(|e| matches!(e, GameEvent::CardRevealed { .. })) {
+            cover.after_reveals += 1;
+        }
+    }
+    let _ = me;
 }
 
 fn check_state(state: &GameState, me: PlayerId, memory: &ObsMemory, cover: &mut Coverage, at: &str) {
@@ -127,6 +185,7 @@ fn check_state(state: &GameState, me: PlayerId, memory: &ObsMemory, cover: &mut 
     cover.states += 1;
     let (my_key, opp_key) = (player_key(&me), player_key(&opp));
     let shown = shown_to(state, me, memory);
+    count_after(state, &base, me, cover);
 
     // Both deck orders.
     let mut s = state.clone();
@@ -143,6 +202,9 @@ fn check_state(state: &GameState, me: PlayerId, memory: &ObsMemory, cover: &mut 
     assert_eq!(moves, n_moves, "{at}: the deck's order changed how many moves there are");
     assert_same("both decks' order", &base, &changed, at);
     cover.deck_reversals += 1;
+    if after_bytes(&observe_unblanked(state, me, memory)) != after_bytes(&observe_unblanked(&s, me, memory)) {
+        cover.unblanked_deck_differs += 1;
+    }
 
     // The opponent's hand contents: a card out of their hand for one out of their deck.
     let hand = state.players[opp_key].hand.to_vec();
@@ -171,6 +233,9 @@ fn check_state(state: &GameState, me: PlayerId, memory: &ObsMemory, cover: &mut 
         let (changed, _) = observe(&s, me, memory);
         assert_same("the opponent's hand being other cards", &base, &changed, at);
         cover.opp_hand_renames += 1;
+        if after_bytes(&observe_unblanked(state, me, memory)) != after_bytes(&observe_unblanked(&s, me, memory)) {
+            cover.unblanked_hand_differs += 1;
+        }
     }
 
     // Facedown identities.
@@ -507,6 +572,7 @@ fn nothing_hidden_reaches_the_observation() {
         assert!(cover.facedown_swaps > 0 && cover.facedown_renames > 0, "no facedown card turned up in these games: {cover:?}");
         assert!(cover.public_changes > 0 && cover.twin_hand > 0 && cover.twin_opp_deck > 0 && cover.twin_own_deck > 0 && cover.twin_rune_deck > 0, "{cover:?}");
         assert!(cover.twin_facedown > 0, "no twin with a facedown card: {cover:?}");
+        assert!(cover.after_moves > 0 && cover.after_refused * 10 < cover.after_moves, "the view refuses too many moves: {cover:?}");
     });
 }
 
@@ -595,4 +661,204 @@ fn private_events_hide_their_card() {
         assert_eq!(a.card_private, 2, "{one:?}");
         assert_eq!(b.card_private, 2, "{two:?}");
     }
+}
+
+/// A real board from the middle of a game, the seat to move at an open state with a facedown card
+/// of theirs on it: what every card below is played on.
+fn midgame(seed: i64) -> (GameState, ObsMemory, PlayerId) {
+    let table = ObsCards::standard();
+    let pool = Pool::standard();
+    let decks = deck_pool::specs(Split::Train).unwrap();
+    let mut with_hidden: Vec<&DeckSpec> = decks.iter().filter(|d| has_hidden_cards(pool, d) >= 3).collect();
+    with_hidden.sort_by_key(|d| std::cmp::Reverse(has_hidden_cards(pool, d)));
+    let (a, b) = (with_hidden[0], with_hidden[1 % with_hidden.len()]);
+    for attempt in 0..64 {
+        let seed = seed + attempt;
+        let mut game = Game::deal(pool, a, b, seed, [None, None]).expect("the deal");
+        let mut memory = ObsMemory::new(table, &game.state);
+        let mut rng = Game::agent_rng(seed);
+        let mut chooser = Rng::new(seed ^ 0x5eed);
+        for _ in 0..600 {
+            let Some(decision) = game.decision.as_ref() else { break };
+            let me = decision.actor;
+            let s = &game.state;
+            let units_of = |p: PlayerId| s.permanents.values().filter(|x| rb_engine::layers::is_unit(s, &x.card_id) && rb_engine::layers::controller_of(s, &x.card_id) == p).count();
+            let down = s.facedown.values().any(|f| f.controller != me);
+            if s.pending.is_none() && s.chain.is_empty() && s.showdown.is_none() && s.turn.player == me && s.turn.phase == rb_data::Phase::Main && units_of(me) >= 2 && units_of(other(me)) >= 2 && down && !s.players[player_key(&other(me))].hand.is_empty() && !s.players[player_key(&me)].hand.is_empty() {
+                return (game.state.clone(), memory, me);
+            }
+            let hide = decision.moves.iter().position(|m| m.kind == MoveKind::Hide);
+            let pick = match hide {
+                Some(i) if chooser.next_f64() < 0.7 => i,
+                _ => RandomAgent.choose(&game.state, me, &decision.moves, &mut rng),
+            };
+            let prev = game.state.clone();
+            game.apply(pick);
+            let events = std::mem::take(&mut game.last_events);
+            memory.record(table, &prev, &events, &game.state);
+        }
+    }
+    panic!("no game reached a board with a facedown card of theirs");
+}
+
+const THEIR_DECK: &str = "every card of their deck being another";
+/// The seat knows what its own deck holds, so the deck table reads this. Only where a move
+/// leads may not: which card comes next is not known.
+const MY_DECK: &str = "every card of my deck being another";
+
+/// Every swap of `check_state` that can reach a move's result, on one board.
+fn swaps_of(state: &GameState, me: PlayerId, memory: &ObsMemory) -> Vec<(&'static str, GameState)> {
+    let (my_key, opp_key) = (player_key(&me), player_key(&other(me)));
+    let shown = shown_to(state, me, memory);
+    let mut out = Vec::new();
+    // Both decks in another order, main and runes.
+    let mut s = state.clone();
+    for key in [my_key, opp_key] {
+        let p = s.players.get_mut(key).unwrap();
+        let mut deck = p.main_deck.to_vec();
+        deck.reverse();
+        p.main_deck = deck.into();
+        let mut runes = p.rune_deck.to_vec();
+        runes.reverse();
+        p.rune_deck = runes.into();
+    }
+    out.push(("both decks' order", s));
+    // Their hand and facedown cards being other cards, and my own next draw another card.
+    let mut s = state.clone();
+    for id in state.players[opp_key].hand.iter().filter(|id| !shown.contains(id)) {
+        *s.cards.get_mut(id.as_str()).unwrap() = another_card(state, id).into();
+    }
+    out.push(("their hand being other cards", s));
+    let mut s = state.clone();
+    for f in state.facedown.values().filter(|f| f.controller != me) {
+        *s.cards.get_mut(f.card_id.as_str()).unwrap() = another_card(state, &f.card_id).into();
+    }
+    out.push(("their facedown cards being other cards", s));
+    for (what, key) in [(THEIR_DECK, opp_key), (MY_DECK, my_key)] {
+        let mut s = state.clone();
+        for id in state.players[key].main_deck.iter().filter(|id| !shown.contains(id)) {
+            *s.cards.get_mut(id.as_str()).unwrap() = another_card(state, id).into();
+        }
+        out.push((what, s));
+    }
+    out
+}
+
+/// Every card of the pool, made free and put in the seat's hand on a real board, so its effect
+/// resolves under the eye of every swap: a draw, a reveal, a look at a deck, a discard from
+/// their hand, a trigger on their facedown card. Played games reach only part of the pool.
+#[test]
+fn every_card_played_against_swapped_hidden_cards() {
+    on_big_stack(|| {
+        let pool = Pool::standard();
+        let (board, memory, me) = midgame(4100);
+        let my_key = player_key(&me);
+        let debug = common::debug_limit(1).is_some();
+        let step = if debug { 13 } else { 1 };
+        let hand = board.players[my_key].hand[0];
+        let (mut tried, mut offered, mut moves, mut refused, mut draws) = (0usize, 0usize, 0usize, 0usize, 0usize);
+        let mut differ = std::collections::BTreeMap::<&str, usize>::new();
+        let mut old_bot = std::collections::BTreeMap::<&str, usize>::new();
+        for card in pool.cards().iter().step_by(step) {
+            if !matches!(card.r#type, CardType::Unit | CardType::Spell | CardType::Gear) {
+                continue;
+            }
+            tried += 1;
+            let mut s = board.clone();
+            let mut body = card.clone();
+            body.id = hand;
+            body.cost = rb_data::Cost { energy: 0, power: Default::default(), any_power: 0 };
+            *s.cards.get_mut(hand.as_str()).unwrap() = body.into();
+            let Some(decision) = decision_at(&s) else { continue };
+            if decision.actor != me {
+                continue;
+            }
+            let base = {
+                let mut out = OwnedObs::default();
+                encode_with(ObsCards::standard(), &s, me, &decision.moves, &memory, None, true, &mut out.view());
+                out
+            };
+            let played: Vec<usize> = decision.moves.iter().enumerate().filter(|(_, m)| m.card.is_some_and(|c| c == rb_sim::base_id(hand.as_str()) || c == hand)).map(|(i, _)| i).collect();
+            offered += usize::from(!played.is_empty());
+            let now = base.cell(T_AFTER_NOW, 0, after_row::hand_unknown);
+            for at in 0..decision.moves.len().min(rb_sim::obs::ACTION_CAP) {
+                moves += 1;
+                if base.present(T_AFTER_NOW) == 0 {
+                    continue;
+                }
+                if base.cell(T_AFTER, at, after_row::resolved) == 0 {
+                    refused += 1;
+                } else if base.cell(T_AFTER, at, after_row::hand_unknown) > now {
+                    draws += 1;
+                }
+            }
+            let unblanked = observe_unblanked(&s, me, &memory);
+            let rows = rb_sim::policy::move_rows(&s, me, &decision.moves);
+            for (what, changed) in swaps_of(&s, me, &memory) {
+                let (twin, _) = observe(&changed, me, &memory);
+                if what == MY_DECK {
+                    assert_eq!(after_bytes(&base), after_bytes(&twin), "hidden information reached the after-state: {what}, {} in hand", card.name);
+                } else {
+                    assert_same(what, &base, &twin, &format!("{} in hand", card.name));
+                }
+                if after_bytes(&observe_unblanked(&changed, me, &memory)) != after_bytes(&unblanked) {
+                    *differ.entry(what).or_default() += 1;
+                }
+                if rb_sim::policy::move_rows(&changed, me, &decision_at(&changed).unwrap().moves) != rows {
+                    *old_bot.entry(what).or_default() += 1;
+                }
+            }
+        }
+        println!("{tried} cards tried, {offered} playable, {moves} moves, {refused} refused by the view, {draws} ending with an unknown card in hand");
+        println!("unblanked, the swaps change the arrays: {differ:?}");
+        println!("the old bot's rows differ under the swaps: {old_bot:?}");
+        assert!(draws > 0, "no card drew");
+        assert!(differ.values().sum::<usize>() > 0, "resolving on the real state changed nothing under the swaps: this test does not reach the leak it is for");
+    });
+}
+
+/// What the old network reads: its rows come from the real next state (`policy.rs`, `move_row`),
+/// so a move that draws shows the type and cost of the true top card. **This is a fact about
+/// the frozen bot, written down.** The new network must not do it, and the test above says it
+/// does not. If this one starts failing, the bot changed.
+#[test]
+fn the_old_bots_rows_read_the_real_top_card() {
+    on_big_stack(|| {
+        let pool = Pool::standard();
+        let (board, _, me) = midgame(4100);
+        let my_key = player_key(&me);
+        let hand = board.players[my_key].hand[0];
+        let mut found = false;
+        for card in pool.cards().iter().filter(|c| c.r#type == CardType::Spell) {
+            let text = serde_json::to_string(&card.abilities).unwrap();
+            if !text.contains("\"op\":\"draw\"") {
+                continue;
+            }
+            let mut s = board.clone();
+            let mut body = card.clone();
+            body.id = hand;
+            body.cost = rb_data::Cost { energy: 0, power: Default::default(), any_power: 0 };
+            *s.cards.get_mut(hand.as_str()).unwrap() = body.into();
+            let deck = s.players[my_key].main_deck.to_vec();
+            let (Some(unit), Some(spell)) = (deck.iter().copied().find(|id| s.cards[id.as_str()].r#type == CardType::Unit), deck.iter().copied().find(|id| s.cards[id.as_str()].r#type == CardType::Spell)) else { continue };
+            let with_top = |top: Str| {
+                let mut t = s.clone();
+                let mut order: Vec<Str> = deck.iter().copied().filter(|id| *id != top).collect();
+                order.insert(0, top);
+                t.players.get_mut(my_key).unwrap().main_deck = order.into();
+                t
+            };
+            let (one, two) = (with_top(unit), with_top(spell));
+            let (Some(d1), Some(d2)) = (decision_at(&one), decision_at(&two)) else { continue };
+            if d1.actor != me || d1.moves.len() != d2.moves.len() {
+                continue;
+            }
+            if rb_sim::policy::move_rows(&one, me, &d1.moves) != rb_sim::policy::move_rows(&two, me, &d2.moves) {
+                println!("{}: the old bot's row reads whether the top card is a unit or a spell", card.name);
+                found = true;
+                break;
+            }
+        }
+        assert!(found, "no card drew in a way the old rows could read");
+    });
 }

@@ -1,0 +1,30 @@
+# The baseline arm of the after-state A/B: `bc-after-on.yaml`, not reading it. See there.
+run_dir: runs/after/run-off
+profile: after-rel
+profile_inherits: release
+net:
+  preset: small
+  after_state: false
+sources:
+  - {name: policy, path: runs/after/shards/policy, shards_per_group: 24, keep: 0.167,
+     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 12000, seed: 41, threads: 8, shard_games: 250, after: true}}
+  - {name: noisy, path: runs/after/shards/noisy, shards_per_group: 6, keep: 0.167, val_every: 6, value_weight: 0.5,
+     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 3000, seed: 42, threads: 8, shard_games: 250, noise: 0.05, after: true}}
+  - {name: refit, path: runs/after/shards/refit, shards_per_group: 0, val_every: 0, value_refit: true,
+     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 3000, seed: 44, threads: 6, shard_games: 250, after: true}}
+val_every: 12
+val_decisions: 20000
+batch: 384
+tokens: 40000
+torch_threads: 1
+lr: 3.0e-4
+lr_final: 2.0e-5
+max_minutes: 120
+eval_minutes: 10
+checkpoint_minutes: 10
+check:
+  checkpoint: final.pt
+  sets: proper,exam
+  deals: 200
+  modes: greedy
+  threads: 8

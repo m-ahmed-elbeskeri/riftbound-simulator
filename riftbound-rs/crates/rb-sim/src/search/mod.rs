@@ -38,7 +38,7 @@ use rb_data::{FxBuild, GameState, PlayerId};
 
 use crate::game::{decision_at, panic_text};
 use crate::moves::Move;
-use crate::obs::{encode, ObsCards, ObsMemory, OwnedObs, T_ACTION};
+use crate::obs::{encode_with, ObsCards, ObsMemory, OwnedObs, T_ACTION};
 use crate::BIG_STACK;
 
 pub use tree::{Eval, WorldStats};
@@ -79,12 +79,14 @@ pub struct SearchSettings {
     pub sampler: Sampler,
     /// Share a node between lines that reach one position (the position hash table).
     pub transpositions: bool,
+    /// Fill the after-state tables, for a network that reads them (`obs/after.rs`).
+    pub after: bool,
     pub threads: usize,
 }
 
 impl Default for SearchSettings {
     fn default() -> Self {
-        SearchSettings { sims: 64, worlds: 16, c_puct: 1.5, fpu: 0.0, surprise: 0.65, table: 0, rm_iterations: 64, ms: 0.0, sampler: Sampler::Uniform, transpositions: true, threads: 4 }
+        SearchSettings { sims: 64, worlds: 16, c_puct: 1.5, fpu: 0.0, surprise: 0.65, table: 0, rm_iterations: 64, ms: 0.0, sampler: Sampler::Uniform, transpositions: true, after: false, threads: 4 }
     }
 }
 
@@ -307,12 +309,13 @@ impl SearchJob {
 
     fn encode_roots(&mut self) {
         let table = ObsCards::standard();
+        let with_after = self.settings.after;
         let done: Mutex<Vec<(usize, Request, Vec<Vec<i16>>)>> = Mutex::new(Vec::new());
         let items: Vec<(usize, &GameSearch)> = self.games.iter().enumerate().filter(|(_, g)| !g.trivial).collect();
         par_for(self.settings.threads, items, |(at, game)| {
             let input = game.input.as_ref().expect("not started");
             let mut obs = Box::<OwnedObs>::default();
-            encode(table, &input.state, input.me, &input.moves, &input.memory, None, &mut obs.view());
+            encode_with(table, &input.state, input.me, &input.moves, &input.memory, None, with_after, &mut obs.view());
             let rows = action_rows(&obs);
             let key = obs_key(&obs);
             let moves = obs.present(T_ACTION);

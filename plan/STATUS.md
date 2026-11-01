@@ -719,6 +719,90 @@ root mismatches in every measured game.
 - Moves past the 96 action rows are not offered, as for the network alone.
 
 Results: `runs/search/final/*.json` (local), the first tables and the heads in `runs/search/*.json`.
+### After-state inputs (2026-11-01)
+
+**It works, and it is on by default.** The new network now reads where each legal move leads, as the old
+one does, computed so the seat learns nothing it could not know. **All on the rules before the errata audit:**
+the audit changes the card data and the vocabulary, which refuses these shards and checkpoints, so the warm start
+has to be rerun after it (B4 says how). The gap to the old network is closed, not passed.
+
+The A/B: `configs/bc-after-on.yaml` and `bc-after-off.yaml` differ in one setting. One set of shards, logged once with
+after-state, `decks="pool"` (the tournament pool), the same seed, so the same groups and batches, 120 minutes each, the
+same body (`small`; the arm with after-state has 2.17M parameters against 1.96M, for reading it). The hour of Gumbel
+games and the expert games are left out of both, about 1.4% of the data in B4. Favourite move, 200 deals played in both
+seats on one seed, interval over pairs, from `rift.evaluate`:
+
+| Against `policy@` benchmark-v9 | Without | With |
+|---|---:|---:|
+| proper decks | 49.5% (45.2 to 53.8), 38 / 122 / 40 | **53.5% (49.0 to 58.0)**, 49 / 116 / 35 |
+| exam decks | 40.5% (36.6 to 44.4), 16 / 130 / 54 | **50.5% (47.0 to 54.0)**, 26 / 150 / 24 |
+
+Won both / split / lost both after each interval. Every game had a winner, no engine or agent errors. **With against
+without, straight:** 56.0% (51.9 to 60.1) on proper, 60.5% (57.1 to 63.9) on exam. So against the old network it moved from
+below 50% on exam and level on proper to level on both: 50% is inside both of its intervals, and it is not shown to be better.
+The arms against the old network are not paired game for game, because the moves differ. The straight match is what
+settles this one. As seat 1 and seat 2 the new network still scores 60.0% / 47.0% and 56.5% / 44.5%.
+
+| On validation, whole games, same shards | Top-1, real choices | Top-1, all | Policy loss | Value accuracy | Brier | Log loss |
+|---|---:|---:|---:|---:|---:|---:|
+| Without, `policy@` games | 79.1% | 87.9% | 0.569 | **77.4%** | **0.153** | **0.465** |
+| **With**, `policy@` games | **85.4%** | 91.5% | 0.405 | 75.0% | 0.167 | 0.500 |
+| Without, noisy games | 79.1% | 88.2% | 0.570 | **75.7%** | **0.161** | **0.484** |
+| **With**, noisy games | **85.8%** | 92.0% | 0.400 | 73.5% | 0.173 | 0.515 |
+
+**The value head is worse with it, and I do not know why.** Both are after the refit on 3,000 unseen games, on 91,303 real
+decisions. The value head does not read after-state, so the likely cause is that the shared body is spending itself on
+the policy, or the arm's 17% fewer decisions (below), and neither was tested. It matters for a PPO critic and for search, and
+not for the favourite-move matches above. The without arm was stopped by the PC at 71 minutes and resumed from `latest.pt`.
+Trained: with 4.56M decisions, 13,768 steps, 9 waits for RAM; without 5.51M, 16,630 steps, 2 waits, the clock running through
+them. Same budget in minutes, so the with arm's numbers are after fewer decisions. At equal decisions (about 4.45M) top-1 on the
+quick sample was 86.0% against 79.2%.
+
+**The design:** a row per action and a list of the cards it changes. `port/OBS.md` has all of it, and why not a full token
+set. The row holds a settled position, per battlefield at rest and live, and the old bot's own 59 features from
+`features.rs`. `settle.rs` is the same as the old bot's, because its rows come from a settled state. The list is what those
+numbers cannot say: which card died or moved.
+
+**No leak, by construction and by test.** Nothing resolves on the real state: `obs/after.rs`, `public_view`, makes every card the
+seat cannot read a blank first, so the result cannot depend on them. `tests/obs_hidden.rs`, optimized: 2,241 states, 7,113 moves
+looked into, 922 ending with an unknown card in hand, 125 whose real resolution reveals a card, the whole-game twins, all
+byte-identical, and the view refused none of them. On 282 of those states the deck order would have shown had the moves resolved on the real state. Then every card of the pool, free, in hand on one real board: 953 cards tried, 917
+playable, 4,418 moves, 90 ending with an unknown card in hand, none refused, all byte-identical under both decks' order, their hand
+and facedown being other cards, and either deck being other cards. **Switching the rule off fails both tests at once**, tried by hand:
+`f_handUnitsMe` differs on the first state. The test also resolves on the real state every time and requires differences (44 cards on
+deck order, 42 on deck contents, 75 on their facedown cards, 1 on their hand), so it can see what it looks for.
+
+**Could not be made fully true, so it reads as blank:** a card that looks into a deck. "Reveal the top card; if it is a unit..." reads
+no, and a search finds nothing. The action token still names the card. Nothing else had to be dropped.
+
+**The old bot leaks: it reads its own next card.** `move_row` resolves on the real state, so a move that draws shows the true top
+card's type and cost in `handUnitsMe`, `handSpellsMe`, `affordableMe`, `reactionsReadyMe`, `actionsReadyMe`. Back Off in hand is enough:
+`the_old_bots_rows_read_the_real_top_card` holds it. On the one board above, of 917 cards, its rows differ under the deck order for 38 and under
+their hand being other cards for 1, a card I did not identify, and never under their facedown cards. `sim/` is frozen and was not changed. **So 50%
+against it is against a bot that peeks at the next card when a move draws**, and the labels here were made by that bot, though no input
+carries what it saw. How much the peek is worth was not measured.
+
+**The price** (other agents running, so noisy; each pair measured in turn, more than once):
+
+| | Without | With | |
+|---|---:|---:|---|
+| Logging the old bot's games, 8 threads, `after-rel` | 9.9 games/s | 6.3 games/s | 0.63x |
+| Environment alone, random, 512 games | 4,830 decisions/s | 2,500 decisions/s | 0.52x; `observe` 15 to 125 ms a step |
+| Network playing, untrained, small, 256 games | 1,296 decisions/s, 8.1 games/s | 772 decisions/s, 5.4 games/s | 0.60x and 0.67x; one busy round left out |
+| A forward pass in that | 111 ms | 140 ms | |
+| PPO, `local.yaml`, 8 updates | 14.1 s playing + 19.7 s training | 29.0 s + 24.4 s | 1.6x an update |
+| Behaviour cloning, 120 minutes | 5.51M decisions | 4.56M decisions | 0.83x |
+| Peak GPU: playing, PPO, cloning | 233, 1,448, 1,235 MB | 259, 1,528, 1,309 MB | |
+| RAM: PPO process, cloning process (private bytes) | 5.8 GB, 4.6 GB | 6.0 GB, 5.1 GB | one reading each |
+| A shard, 1,000 games | 17 MB on disk, 373 MB raw | 37 MB, 720 MB | |
+| Arrays, allocated whichever way, per game | 54 KB, up from 15.7 KB | | 4,096 games is 160 MB more |
+
+**Not verified:** a PPO run past 8 updates with it; whether the value head's loss holds with equal decisions; per-matchup rates;
+`sampled` play; the `default` preset; `bc-small.yaml`'s `build` to `check` as the default, though `bc-after-on.yaml` ran all of it, and `rb-bc-log
+expert` writing after-state, which compiles and has not run. Random agents and one board reach only part of what a card can do.
+Every checkpoint from before this is refused, by design.
+
+Both final checkpoints and results: `runs/after/` in the main checkout.
 
 ### Before B1
 

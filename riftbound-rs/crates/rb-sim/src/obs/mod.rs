@@ -59,6 +59,8 @@ columns!(r#match: game_number, wins_me, wins_opp, g1_first, g1_winner, g2_first,
 columns!(sideboard: card_idx, copies_in_side, copies_in_main);
 columns!(seen: card_idx, game_number, copies);
 columns!(action: verb, source_idx, source_ref, dest_kind, dest_slot, target_ref0, target_ref1, target_ref2, target_ref3, target_idx0, target_idx1, n_targets, n_also, legal_pos, perform, mode, n_modes, pay_tap, pay_recycle, pay_recycle_mask, pay_other, pay_optional, pay_repeats, pay_legend, pay_x, cost_ref0, cost_ref1, n_cost_choices, show_off_ref, play_from, decline_discount, alt_cost, exhaust_legend_ref, fizzles);
+columns!(after_row: resolved, wins_next, loses_next, wins, loses, pending_kind, pending_mine, turn_mine, phase, chain_depth, showdown, showdown_slot, priority_mine, points_me, points_opp, hand_me, hand_unknown, hand_opp, deck_me, deck_opp, trash_me, trash_opp, runes_me, runes_opp, ready_me, ready_opp, ready_fury, ready_calm, ready_mind, ready_body, ready_chaos, ready_order, pool_energy, pool_power, left_me, left_might_me, left_opp, left_might_opp, cards_cut, bf0_controller_me, bf0_controller_opp, bf0_contested_me, bf0_contested_opp, bf0_showdown, bf0_scored_me, bf0_scored_opp, bf0_units_me, bf0_units_opp, bf0_might_me, bf0_might_opp, bf0_ready_me, bf0_ready_opp, bf0_facedown_me, bf0_facedown_opp, bf0_live_might_me, bf0_live_might_opp, bf1_controller_me, bf1_controller_opp, bf1_contested_me, bf1_contested_opp, bf1_showdown, bf1_scored_me, bf1_scored_opp, bf1_units_me, bf1_units_opp, bf1_might_me, bf1_might_opp, bf1_ready_me, bf1_ready_opp, bf1_facedown_me, bf1_facedown_opp, bf1_live_might_me, bf1_live_might_opp, bf2_controller_me, bf2_controller_opp, bf2_contested_me, bf2_contested_opp, bf2_showdown, bf2_scored_me, bf2_scored_opp, bf2_units_me, bf2_units_opp, bf2_might_me, bf2_might_opp, bf2_ready_me, bf2_ready_opp, bf2_facedown_me, bf2_facedown_opp, bf2_live_might_me, bf2_live_might_opp, bf3_controller_me, bf3_controller_opp, bf3_contested_me, bf3_contested_opp, bf3_showdown, bf3_scored_me, bf3_scored_opp, bf3_units_me, bf3_units_opp, bf3_might_me, bf3_might_opp, bf3_ready_me, bf3_ready_opp, bf3_facedown_me, bf3_facedown_opp, bf3_live_might_me, bf3_live_might_opp, f_bias, f_pointsMe, f_pointsOpp, f_toWinMe, f_toWinOpp, f_bfControlMe, f_bfControlOpp, f_unitsBfMe, f_unitsBfOpp, f_mightBfMe, f_mightBfOpp, f_unitsBaseMe, f_unitsBaseOpp, f_mightBaseMe, f_mightBaseOpp, f_readyUnitsMe, f_readyUnitsOpp, f_gearMe, f_gearOpp, f_handMe, f_handOpp, f_runesMe, f_runesOpp, f_readyRunesMe, f_deckMe, f_deckOpp, f_xpMe, f_xpOpp, f_facedownMe, f_facedownOpp, f_championInZoneMe, f_championInZoneOpp, f_myTurn, f_turnNumber, f_damagedUnitsMe, f_damagedUnitsOpp, f_bfMightLeadMe, f_bfMightLeadOpp, f_bfEmpty, f_bfMightMarginMe, f_affordableMe, f_handUnitsMe, f_handSpellsMe, f_legendReadyMe, f_legendReadyOpp, f_maxMightMe, f_maxMightOpp, f_pointDiff, f_pointsProduct, f_readyRunesOpp, f_reactionsReadyMe, f_actionsReadyMe, f_loneHoldsMe, f_loneHoldsOpp, f_safeHoldsMe, f_safeHoldsOpp, f_scoredThisTurnMe, f_holdWinsMe, f_holdWinsOpp);
+columns!(after_card: action_row, card_idx, card_ref, mine, zone_from, zone_to, slot_to, might, might_delta, damage, exhausted, stunned, keyword_lo, keyword_hi);
 
 pub const DECK_CAP: usize = 40;
 pub const CARD_CAP: usize = 96;
@@ -72,6 +74,9 @@ pub const PLAYER_CAP: usize = 2;
 pub const SIDEBOARD_CAP: usize = 10;
 pub const SEEN_CAP: usize = 32;
 pub const ACTION_CAP: usize = 96;
+/// Cards a move's after-state names, all moves together, and per move (`obs/after.rs`).
+pub const AFTER_CARD_CAP: usize = 240;
+pub const AFTER_CARD_PER_MOVE: usize = 12;
 /// Effect tokens per ability on the chain or gained in play.
 pub const ABILITY_EFFECT_LEN: usize = 48;
 /// Most trash shown per seat, newest first. The count is on the player token.
@@ -119,7 +124,12 @@ tables! {
     T_SIDEBOARD = "sideboard" SIDEBOARD_CAP, sideboard::NAMES;
     T_SEEN = "seen" SEEN_CAP, seen::NAMES;
     T_ACTION = "action" ACTION_CAP, action::NAMES;
+    T_AFTER = "after" ACTION_CAP, after_row::NAMES;
+    T_AFTER_NOW = "after_now" 1, after_row::NAMES;
+    T_AFTER_CARD = "after_card" AFTER_CARD_CAP, after_card::NAMES;
 }
+
+pub mod after;
 
 /// A `*_ref` column points at a token by its place in these tables laid end to
 /// end, so one index reaches any card the seat can read about. -1 is nothing.
@@ -322,7 +332,7 @@ fn slot_of(state: &GameState, id: &str) -> Option<usize> {
 }
 
 /// Filled as the card rows are written: where each visible card's token is.
-type Refs = HashMap<Str, i16, FxBuild>;
+pub type Refs = HashMap<Str, i16, FxBuild>;
 
 struct CardRows<'o, 'a> {
     out: &'o mut GameObs<'a>,
@@ -409,9 +419,23 @@ pub(crate) fn may_look(state: &GameState, me: PlayerId) -> bool {
 
 /// Encode one decision for the seat that makes it.
 pub fn encode(table: &'static ObsCards, state: &GameState, me: PlayerId, moves: &[Move], memory: &ObsMemory, matched: Option<&MatchObs>, out: &mut GameObs<'_>) {
+    encode_refs(table, state, me, moves, memory, matched, out);
+}
+
+/// [`encode`], and with `with_after` the position each move leads to (`obs/after.rs`).
+#[allow(clippy::too_many_arguments)]
+pub fn encode_with(table: &'static ObsCards, state: &GameState, me: PlayerId, moves: &[Move], memory: &ObsMemory, matched: Option<&MatchObs>, with_after: bool, out: &mut GameObs<'_>) {
+    let refs = encode_refs(table, state, me, moves, memory, matched, out);
+    if with_after {
+        after::encode_after(table, state, me, moves, memory, &refs, out);
+    }
+}
+
+/// [`encode`], giving back where each visible card's token is.
+pub fn encode_refs(table: &'static ObsCards, state: &GameState, me: PlayerId, moves: &[Move], memory: &ObsMemory, matched: Option<&MatchObs>, out: &mut GameObs<'_>) -> Refs {
     out.clear();
     let opp = other(state, me);
-    let (Some(my), Some(their)) = (state.players.get(player_key(&me)), state.players.get(player_key(&opp))) else { return };
+    let (Some(my), Some(their)) = (state.players.get(player_key(&me)), state.players.get(player_key(&opp))) else { return Refs::default() };
     let viewer = seat_code(Some(me));
     let look = may_look(state, me);
 
@@ -917,6 +941,7 @@ pub fn encode(table: &'static ObsCards, state: &GameState, me: PlayerId, moves: 
     row[game::actions_cut] = actions_cut;
     row[game::abilities_cut] = abilities_cut;
     row[game::gained_cut] = gained_cut;
+    refs
 }
 
 fn encode_action(table: &ObsCards, state: &GameState, m: &Move, refs: &Refs, row: &mut [i16]) {

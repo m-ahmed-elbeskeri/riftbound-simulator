@@ -66,7 +66,7 @@ fn hash_heads(request: &Request) -> Option<(Vec<f32>, usize, usize, Vec<f32>)> {
 fn settings(sampler: Sampler, debug: bool) -> SearchSettings {
     let (sims, worlds) = if debug { (6, 3) } else { (24, 4) };
     // With the payoff tables on, which are off by default: they read the same trees.
-    SearchSettings { sims, worlds, sampler, table: 8, threads: if debug { 2 } else { 4 }, ..SearchSettings::default() }
+    SearchSettings { sims, worlds, sampler, table: 8, after: true, threads: if debug { 2 } else { 4 }, ..SearchSettings::default() }
 }
 
 fn search(state: &GameState, me: PlayerId, memory: &ObsMemory, sampler: Sampler, debug: bool) -> (SearchResult, usize) {

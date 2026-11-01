@@ -20,7 +20,7 @@ use super::regret::{regret_match, Solved};
 use super::SearchSettings;
 use crate::game::{decision_at, panic_text, MAX_STEPS};
 use crate::moves::Move;
-use crate::obs::{encode, ObsCards, ObsMemory, OwnedObs, TABLES, T_ACTION};
+use crate::obs::{encode_with, ObsCards, ObsMemory, OwnedObs, TABLES, T_ACTION};
 
 /// What the network said of a position, as it said it.
 #[derive(Debug, Clone)]
@@ -352,7 +352,7 @@ impl WorldTree {
         let started = Instant::now();
         let node = &self.nodes[at as usize];
         let mut obs = Box::<OwnedObs>::default();
-        encode(ctx.table, &node.state, node.actor, &node.moves, &node.memory, None, &mut obs.view());
+        encode_with(ctx.table, &node.state, node.actor, &node.moves, &node.memory, None, ctx.settings.after, &mut obs.view());
         let key = obs_key(&obs);
         self.stats.encode_ns += started.elapsed().as_nanos() as u64;
         (key, obs)

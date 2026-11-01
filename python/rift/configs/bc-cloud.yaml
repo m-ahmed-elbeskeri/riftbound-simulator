@@ -9,17 +9,19 @@ profile: bc-fast
 profile_inherits: fast
 net:
   preset: default
+  # The position each move leads to (port/OBS.md, plan/STATUS.md "After-state inputs").
+  after_state: true
 sources:
   - {name: policy, path: runs/bc/cloud-policy, shards_per_group: 24, keep: 0.167,
-     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 40000, seed: 41, threads: 16, shard_games: 250}}
+     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 40000, seed: 41, threads: 16, shard_games: 250, after: true}}
   - {name: noisy, path: runs/bc/cloud-noisy, shards_per_group: 6, keep: 0.167, val_every: 6, value_weight: 0.5,
-     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 10000, seed: 42, threads: 16, shard_games: 250, noise: 0.05}}
+     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 10000, seed: 42, threads: 16, shard_games: 250, noise: 0.05, after: true}}
   - {name: gumbel, path: runs/bc/cloud-gumbel, shards_per_group: 3, keep: 0.5, val_every: 4,
-     generate: {spec: "gumbel:sims=8@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 4000, seed: 43, threads: 16, shard_games: 25, max_seconds: 7200}}
+     generate: {spec: "gumbel:sims=8@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 4000, seed: 43, threads: 16, shard_games: 25, max_seconds: 7200, after: true}}
   - {name: expert, path: runs/bc/cloud-expert, shards_per_group: 1, val_every: 0, value_weight: 0.0,
      generate: {expert: models/expert/sources.json}}
   - {name: refit, path: runs/bc/cloud-refit, shards_per_group: 0, val_every: 0, value_refit: true,
-     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 10000, seed: 44, threads: 16, shard_games: 250}}
+     generate: {spec: "policy@value=models/benchmark-v9/best-value.json;policy=models/benchmark-v9/best-policy.json", games: 10000, seed: 44, threads: 16, shard_games: 250, after: true}}
 val_every: 12
 val_decisions: 20000
 batch: 1024

@@ -379,6 +379,8 @@ Once everything is ported:
 
 Start from `python/entity_net.py`.
 
+**After-state (2026-11-01):** each action also reads the position it leads to, resolved on a state where what the seat cannot read is blank (`port/OBS.md`, `plan/STATUS.md` "After-state inputs"). On by default.
+
 **Inputs: one token per thing, from the player's own seat only:**
 
 | Token | Contents |

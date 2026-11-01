@@ -39,9 +39,10 @@ def wilson(wins, games):
     return (mid - half, mid + half)
 
 
-def play_pairs(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng, max_steps=4000):
+def play_pairs(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng, max_steps=4000, after=False):
     """Every deal twice: `a` in seat 0 and `b` in seat 1, then swapped. Returns the
-    dict `summarize` reads: `a`'s score per (deal, side), NaN for an engine error."""
+    dict `summarize` reads: `a`'s score per (deal, side), NaN for an engine error. `after`: the
+    environment fills the after-state tables, for a network that reads them."""
     scores = np.full((deals, 2), np.nan)
     reasons = {}
     steps = []
@@ -49,7 +50,7 @@ def play_pairs(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng
     errors = []
     agent_errors = 0
     for side in (0, 1):
-        env = rb_py.VecEnv(deals, seed=seed, decks=decks, threads=threads, max_steps=max_steps)
+        env = rb_py.VecEnv(deals, seed=seed, decks=decks, threads=threads, max_steps=max_steps, after=after)
         done = np.zeros(deals, dtype=bool)
         while not done.all():
             obs = env.observe()
@@ -82,14 +83,14 @@ def play_pairs(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng
     return dict(scores=scores, reasons=reasons, steps=steps, turns=turns, errors=errors, agent_errors=agent_errors)
 
 
-def play_groups(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng, group=0, on_group=None, max_steps=4000):
+def play_groups(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng, group=0, on_group=None, max_steps=4000, after=False):
     """`play_pairs` a group of deals at a time, each group with a seed of its own, the first
     with `seed`: for players that hold a search tree per game, where all the deals at once
     would not fit in memory. Results come together as one. `on_group` is told each time."""
     size = deals if group <= 0 else min(group, deals)
     merged = None
     for g, start in enumerate(range(0, deals, size)):
-        part = play_pairs(rb_py, a, b, decks, min(size, deals - start), seed + 7919 * g, threads, device, amp, chunk, rng, max_steps=max_steps)
+        part = play_pairs(rb_py, a, b, decks, min(size, deals - start), seed + 7919 * g, threads, device, amp, chunk, rng, max_steps=max_steps, after=after)
         if merged is None:
             merged = part
         else:
@@ -192,6 +193,7 @@ def main():
         net_b, state_b = network_from_checkpoint(args.b, rb_py, args.device)
         print(f"b: {args.b}, update {state_b.get('update')}")
     results = []
+    after = net_a.cfg.after_state or (net_b is not None and net_b.cfg.after_state)
     for deck_set in args.decks.split(","):
         decks = resolve_decks(deck_set, rb_py)
         for mode in args.modes.split(","):
@@ -208,7 +210,7 @@ def main():
                     with open(args.json, "w", encoding="utf-8") as f:
                         json.dump(results + [row], f, indent=1)
 
-            result = summarize(play_groups(rb_py, a, b, decks, args.deals, args.seed, args.threads, args.device, amp, args.chunk, rng, group=args.group, on_group=partial))
+            result = summarize(play_groups(rb_py, a, b, decks, args.deals, args.seed, args.threads, args.device, amp, args.chunk, rng, group=args.group, on_group=partial, after=after))
             result.update(decks=deck_set, mode=mode, search=[p.summary() for p in (a, b) if isinstance(p, SearchOpponent)])
             results.append(result)
             print(f"{deck_set:7} {mode:8} a wins {result['win_rate']:.3f} ({result['ci_low']:.3f}, {result['ci_high']:.3f}) over {result['pairs']} pairs; as p1 {result['seats']['p1']['win_rate']:.3f}, as p2 {result['seats']['p2']['win_rate']:.3f}; both {result['pairs_won_both']}, split {result['pairs_split']}, neither {result['pairs_lost_both']}; {result['mean_decisions']:.0f} decisions, {result['mean_turns']:.1f} turns; {result['reasons']}")

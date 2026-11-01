@@ -52,6 +52,8 @@ From Python: `rb_py.log_games(out, spec, n_games, seed=1, decks="pool", threads=
 - **Starting again goes on.** A run skips slots its directory already holds. A crash loses the
   games not yet in a shard, never part of one (a shard is written and then renamed).
 - **`--max-seconds`** starts no game after that long, for a slow bot.
+- **`--after`** writes where each move leads too (`port/OBS.md`), which a network with `after_state` needs and refuses a shard
+  without. A network without it reads the same shards and leaves those tables out of memory. About 2x the raw size.
 - **`--noise p`**: with chance `p` at a real decision, play a uniformly random move instead.
   The bot still chooses, on its own stream, and `label` says what it chose. So the network sees
   positions off the bot's own path with the bot's answer to them. The winner of such a game is

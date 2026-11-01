@@ -66,7 +66,7 @@ class SearchOpponent(Opponent):
 
     def act(self, ctx, games):
         started = time.perf_counter()
-        job = ctx.env.search(games.tolist(), threads=self.threads, **self.settings)
+        job = ctx.env.search(games.tolist(), threads=self.threads, after=self.net.cfg.after_state, **self.settings)
         network = 0.0
         while True:
             n, obs = job.requests()

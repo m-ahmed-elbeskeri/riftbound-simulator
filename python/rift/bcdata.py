@@ -12,6 +12,9 @@ import numpy as np
 import torch
 
 MAGIC = b"RBBC1\n"
+#: The position each move leads to (rift/after.py). Left out of a batch unless asked for, and
+#: never counted in a decision's size, so a network with and one without read the same batches.
+AFTER_TABLES = ("after", "after_now", "after_card")
 
 
 def read_header(path):
@@ -39,13 +42,15 @@ class Decisions:
     """Shards in memory, end to end: per-decision columns, `counts (n, tables)`, each
     table's rows in use, and `offsets (n, tables)` where each decision's rows start."""
 
-    def __init__(self, paths, source_of=None, select=None):
+    def __init__(self, paths, source_of=None, select=None, after=False):
         """`paths` in order. `source_of(path)` gives a small integer kept per decision.
         `select(path, legal)` gives a bool per decision of a shard: only those are kept in
-        memory, so many games can be read a few decisions each."""
+        memory, so many games can be read a few decisions each. `after`: read the after-state
+        tables too, which a network without it has no use for."""
         headers = [read_header(p) for p in paths]
         first = headers[0][0]
         self.table_names = [t["name"] for t in first["tables"]]
+        self.skipped = () if after else AFTER_TABLES
         self.widths = {t["name"]: len(t["columns"]) for t in first["tables"]}
         tables = self.table_names
         keep = []
@@ -65,6 +70,8 @@ class Decisions:
         at = {}
         for item in first["arrays"]:
             name = item["name"]
+            if name in self.skipped:
+                continue
             if name in tables:
                 count = rows[tables.index(name)]
             elif name == "ability_effect":
@@ -83,6 +90,8 @@ class Decisions:
             counts = read_array(path, start, items["counts"])
             everything = mask.all()
             for name, item in items.items():
+                if name in self.skipped:
+                    continue
                 part = read_array(path, start, item)
                 if not everything:
                     if name in tables or name in ("ability_effect", "gained_effect"):
@@ -104,7 +113,8 @@ class Decisions:
         self.offsets = np.zeros(self.counts.shape, dtype=np.int64)
         self.offsets[1:] = np.cumsum(self.counts[:-1].astype(np.int64), axis=0)
         # Rows in use, as `RiftNet.act` sorts by: what padding costs.
-        self.sizes = self.counts.astype(np.int64).sum(1) + 3 * self.counts[:, self.table_names.index("action")].astype(np.int64)
+        board = [t for t, name in enumerate(self.table_names) if name not in AFTER_TABLES]
+        self.sizes = self.counts[:, board].astype(np.int64).sum(1) + 3 * self.counts[:, self.table_names.index("action")].astype(np.int64)
 
     def __len__(self):
         return self.counts.shape[0]
@@ -123,6 +133,8 @@ class Decisions:
         out = {}
         batch = len(at)
         for t, name in enumerate(self.table_names):
+            if name in self.skipped:
+                continue
             n = self.counts[at, t].astype(np.int64)
             rows = int(n.max()) if batch else 0
             values = np.zeros((batch, rows, self.widths[name]), dtype=np.int16)

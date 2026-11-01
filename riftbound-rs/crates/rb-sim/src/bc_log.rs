@@ -25,7 +25,7 @@ use serde_json::{json, Value};
 use crate::agents::make_agent;
 use crate::deck::DeckSpec;
 use crate::game::{panic_text, EndReason, Game, MAX_STEPS};
-use crate::obs::{encode, ObsCards, ObsMemory, OwnedObs, ABILITY_EFFECT_LEN, T_ABILITY, T_GAINED, TABLES};
+use crate::obs::{encode_with, ObsCards, ObsMemory, OwnedObs, ABILITY_EFFECT_LEN, T_ABILITY, T_GAINED, TABLES};
 use crate::pool::Pool;
 use crate::setup::deal;
 use crate::BIG_STACK;
@@ -222,6 +222,8 @@ pub struct LogConfig {
     pub noise: f64,
     /// Start no game after this long.
     pub max_seconds: Option<f64>,
+    /// Write the position each move leads to as well (`obs/after.rs`). A shard says which.
+    pub after: bool,
 }
 
 /// One game with `spec` in both seats. A throw anywhere ends it as `error`, kept in the
@@ -257,7 +259,7 @@ fn play_into(pool: &Pool, config: &LogConfig, seed: i64, decks: &[DeckSpec; 2], 
     while let Some(decision) = game.decision.as_ref() {
         let actor = decision.actor;
         let legal = decision.moves.len();
-        encode(cards, &game.state, actor, &decision.moves, &memory, None, &mut obs.view());
+        encode_with(cards, &game.state, actor, &decision.moves, &memory, None, config.after, &mut obs.view());
         let seat = usize::from(actor != PlayerId::P1);
         let chosen = agents[seat].choose(&game.state, actor, &decision.moves, &mut r);
         let label = if chosen < legal { chosen } else { 0 };
@@ -506,7 +508,7 @@ pub fn log_games(config: &LogConfig, draw: impl Fn(i64) -> [DeckSpec; 2] + Sync)
     let pool = Pool::standard();
     let done = games_done(&config.out)?;
     let plan: Vec<usize> = (config.first..config.first + config.games).filter(|i| !done.contains(i)).collect();
-    let meta = json!({"source": config.source, "spec": config.spec, "base_seed": config.base_seed, "noise": config.noise, "max_steps": config.max_steps});
+    let meta = json!({"source": config.source, "spec": config.spec, "base_seed": config.base_seed, "noise": config.noise, "max_steps": config.max_steps, "after": config.after});
     let writer = Mutex::new(ShardWriter::new(&config.out, meta)?);
     let next = AtomicUsize::new(0);
     let stop = AtomicBool::new(false);
