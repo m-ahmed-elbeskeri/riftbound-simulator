@@ -147,8 +147,15 @@ describe("Icathian Rain (Spiritforged errata and FAQ, 2026-01-14)", () => {
 describe("Pack of Wonders (Origins errata, 2025-10-28): 'or facedown card'", () => {
   const board = () => {
     const state = makeState({
-      cards: [as(packOfWonders, "pow"), unit("ally"), unit("secret", { keywords: ["hidden"] }), unit("theirs", { keywords: ["hidden"] })],
-      permanents: [{ cardId: "pow" }, { cardId: "ally" }],
+      cards: [as(packOfWonders, "pow"), unit("ally"), unit("holder"), unit("rival"), unit("secret", { keywords: ["hidden"] }), unit("theirs", { keywords: ["hidden"] })],
+      // R190.4.a — each battlefield is held by a unit standing on it, or its
+      // facedown card would not outlast the cleanup after the activation.
+      permanents: [
+        { cardId: "pow" },
+        { cardId: "ally" },
+        { cardId: "holder", location: NORTH },
+        { cardId: "rival", controller: "p2", location: { kind: "battlefield", id: "bf-south" } },
+      ],
       battlefields: [["bf-north", "p1"], ["bf-south", "p2"]],
     });
     return {

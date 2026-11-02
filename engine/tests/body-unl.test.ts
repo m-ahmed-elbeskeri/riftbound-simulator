@@ -659,8 +659,8 @@ describe("Call to Battle needs a battlefield you control", () => {
 });
 
 describe("Repulse: abilities, and only a unit at a battlefield", () => {
-  // Activated abilities resolve without the chain in this engine (survey, Not
-  // So Fast), so the ability Repulse can meet there is a triggered one.
+  // A triggered ability here; `activated-chain.test.ts` has it meet an activated
+  // one, which R377.3 puts on the chain as well.
   const board = () => {
     const base = makeState({
       p1: { hand: ["rp"], runePool: RICH },

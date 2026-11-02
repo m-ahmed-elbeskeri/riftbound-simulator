@@ -19,7 +19,7 @@ import type {
   PlaySource,
 } from "./state.js";
 import { sameLocation, cardIsType } from "./state.js";
-import { isSeated, legendSeat, legendsIn } from "./state.js";
+import { isSeated, legendsIn } from "./state.js";
 
 /**
  * Who a trigger is watching, relative to its own source. Riftbound's card text
@@ -352,12 +352,14 @@ export type TriggerCondition =
   | { on: "combatEnded"; subject: "self" }
   /**
    * Curator of the Sands — "an activated ability with Energy cost [7] or
-   * more", read off the cost its controller paid for it.
+   * more", read off the cost its controller paid for it, as it resolves
+   * (R377.2.a).
    */
   | { on: "abilityPaid"; subject: TriggerSubject; minEnergy: number }
   /**
    * Prize of Progress — "When **you** use an activated ability **of a gear**".
    * `subject` is about whose source it was; `sourceType` narrows the source.
+   * R377.2.a — fulfilled as the ability resolves, so a countered one never is.
    */
   | { on: "abilityActivated"; subject: TriggerSubject; sourceType?: CardType }
   /**
@@ -872,20 +874,17 @@ function matches(
       );
     case "abilityActivated":
       return (
-        event.type === "abilityActivated" &&
+        event.type === "abilityResolved" &&
         (condition.sourceType === undefined || cardIsType(state.cards[event.cardId], condition.sourceType)) &&
         subjectMatches(condition.subject, event.cardId, event.playerId, sourceId, controller)
       );
     case "abilityPaid":
-      // An ability's cost, paid by a source on the board (or by the Legend).
-      // A card's own play cost is not one: the unit or gear is on the board
-      // by the time this is read, so telling them apart by where the card is
-      // counted one play twice (Curator of the Sands asked twice for Nasus).
+      // R377.2.a — "play" is fulfilled as the ability resolves, and only an
+      // activated ability reports that, so a card's own play cost is never
+      // read as one (Curator of the Sands asked twice for Nasus when it was).
       return (
-        event.type === "costPaid" &&
-        event.forAbility === true &&
-        event.cost.energy >= condition.minEnergy &&
-        (state.permanents[event.cardId] !== undefined || legendSeat(state, event.cardId) === event.playerId) &&
+        event.type === "abilityResolved" &&
+        event.paidEnergy >= condition.minEnergy &&
         subjectMatches(condition.subject, event.cardId, event.playerId, sourceId, controller)
       );
     case "empowered":

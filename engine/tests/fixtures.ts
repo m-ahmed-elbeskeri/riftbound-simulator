@@ -1,4 +1,6 @@
+import { applyAction } from "../src/actions.js";
 import { basicRune } from "../src/builders.js";
+import type { GameEvent } from "../src/events.js";
 import { EMPTY_POOL, FREE } from "../src/cost.js";
 import { modeFor } from "../src/modes-of-play.js";
 import type {
@@ -35,6 +37,24 @@ export function pool(...specs: BucketSpec[]): RunePool {
       universalPower: spec.universalPower ?? 0,
     })),
   };
+}
+
+/**
+ * R339.1 / R377.3.b.3 — every player passes in sequence, so the newest item on
+ * the chain resolves and only that one: a trigger it raises is left waiting. For
+ * tests about what an activated ability does, which now takes this step.
+ */
+export function resolveTop(from: { state: GameState; events: GameEvent[] }): { state: GameState; events: GameEvent[] } {
+  let state = from.state;
+  const events = [...from.events];
+  for (let left = state.turnOrder.length - state.priorityPasses; left > 0; left -= 1) {
+    if (state.priority === null || state.pending !== null) break;
+    const passed = applyAction(state, { type: "passPriority", playerId: state.priority });
+    if (!passed.ok) throw new Error(`refused passPriority: ${passed.reason}`);
+    state = passed.state;
+    events.push(...passed.events);
+  }
+  return { state, events };
 }
 
 export function unit(id: string, partial: Partial<CardInstance> = {}): CardInstance {

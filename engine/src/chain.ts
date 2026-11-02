@@ -4,6 +4,7 @@ import { drawCards } from "./draw.js";
 import type { GameEvent } from "./events.js";
 import { mightOf } from "./layers.js";
 import { banishedInsteadOfTrash, intoTrash } from "./trash.js";
+import type { ActivatedAbility } from "./abilities.js";
 import type { TriggeredAbility } from "./triggers.js";
 import type {
   CardId,
@@ -140,6 +141,32 @@ export type ChainItem =
        * showed off, …" still knows once the unit has left the board.
        */
       shownOff?: ShownOff;
+    }
+  | {
+      /**
+       * R377.3 — "Activated Abilities use the chain", with no card to represent
+       * them (R377.3.a.1). R145.2.a.1 / R151.2.a.1: once activated it "behaves
+       * like a spell without an associated card". An Add never gets here: it
+       * resolves as it is finalized (R337.2, R401.2, `addAbility` in actions.ts).
+       */
+      kind: "ability";
+      sourceId: CardId;
+      /**
+       * The ability itself, as a trigger's item carries its own: R355.9.c makes
+       * it a separate object from its source, so it still knows what it does
+       * once the source has gone or lost the text (R407.5).
+       */
+      ability: ActivatedAbility;
+      controller: PlayerId;
+      /** Chosen as it was activated (R403.2), judged again on resolution. */
+      targets: CardId[];
+      /** Which arm of a "Choose one —" was taken (R403.2). */
+      mode?: number;
+      /**
+       * The Energy paid for it, kept for Curator of the Sands: R377.2.a fulfils
+       * "when you play an activated ability" as it resolves, after the payment.
+       */
+      paidEnergy: number;
     };
 
 /**

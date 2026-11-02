@@ -5,7 +5,7 @@ import { legalActions } from "../src/legal.js";
 import { FREE } from "../src/cost.js";
 import { seatOf } from "../src/state.js";
 import type { CardInstance, GameState } from "../src/state.js";
-import { makeState, pool, unit } from "./fixtures.js";
+import { makeState, pool, resolveTop, unit } from "./fixtures.js";
 
 /**
  * R107.4.c — "The Champion Legend here is a Game Object."
@@ -63,9 +63,11 @@ describe("a Legend's activated ability", () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(seatOf(result.state, "p1").hand).toHaveLength(1);
     // R107.4.c — the exhausted state lives on the player, not a permanent.
     expect(seatOf(result.state, "p1").legendExhausted).toBe(true);
+    // R377.3 — a Legend's ability uses the chain like any other.
+    expect(seatOf(result.state, "p1").hand).toHaveLength(0);
+    expect(seatOf(resolveTop(result).state, "p1").hand).toHaveLength(1);
   });
 
   /** R414.1.b — and once exhausted it cannot pay the cost again. */

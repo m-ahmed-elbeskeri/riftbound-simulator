@@ -56,7 +56,7 @@ import {
 } from "../src/decks/kennen.js";
 import { legalActions } from "../src/legal.js";
 import { astralHeron, evelynn, khazix, rebuke, starCrossed, vexApathetic, vilemaw } from "../src/decks/vex.js";
-import { makeState, pool, unit } from "./fixtures.js";
+import { resolveTop, makeState, pool, unit } from "./fixtures.js";
 import { TARGETED } from "./targeted-abilities.js";
 
 /**
@@ -809,13 +809,13 @@ describe("the Teemo list's hard-to-reach abilities", () => {
       battlefields: [["bf-north", "p1"], "bf-south"],
     });
 
-    const { state: after } = take(state, {
+    const { state: after } = resolveTop(take(state, {
       type: "activateAbility",
       playerId: "p1",
       sourceId: "subject",
       abilityIndex: 1,
       targets: ["host"],
-    });
+    }));
 
     expect(after.permanents.subject?.attachedTo).toBe("host");
   });
@@ -831,13 +831,13 @@ describe("the Teemo list's hard-to-reach abilities", () => {
       ],
     });
 
-    const { state: after } = take(state, {
+    const { state: after } = resolveTop(take(state, {
       type: "activateAbility",
       playerId: "p1",
       sourceId: "subject",
       abilityIndex: 0,
       targets: ["host"],
-    });
+    }));
 
     expect(after.permanents.subject?.attachedTo).toBe("host");
   });
@@ -1269,12 +1269,15 @@ describe("the Kennen list's abilities, and two the soak stopped reaching", () =>
       permanents: [{ cardId: "subject", controller: "p1" }],
       battlefields: ["bf-north", "bf-south"],
     });
-    const { events } = take(state, {
+    const opened = take(state, {
       type: "activateAbility",
       playerId: "p1",
       sourceId: "subject",
       abilityIndex: 2,
     });
+    // Through `take`, so what it fires reaches this file's ledger.
+    const passed = take(opened.state, { type: "passPriority", playerId: "p1" });
+    const { events } = take(passed.state, { type: "passPriority", playerId: "p2" });
     expect(fired(events)).toContain("subject");
   });
 });

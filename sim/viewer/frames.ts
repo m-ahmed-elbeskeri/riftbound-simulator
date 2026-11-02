@@ -310,7 +310,13 @@ export function boardView(state: GameState, deckNames: string[], hideHandOf?: Pl
     battlefields,
     chain: state.chain.map((item) => {
       const id = item.kind === "spell" ? item.cardId : (item as { sourceId: string }).sourceId;
-      const targets = ((item as { targets?: string[] }).targets ?? []).map((t) => state.cards[t]?.name ?? t);
+      // Pack of Wonders can be waiting with a facedown card chosen: R421.4 reveals
+      // it only as it resolves, so the person it is hidden from reads no name.
+      const concealed = (t: string): boolean =>
+        [state.facedown, ...Object.values(state.facedownExtra ?? {})].some((zone) =>
+          Object.values(zone).some((entry) => entry.cardId === t && entry.controller === hideHandOf),
+        );
+      const targets = ((item as { targets?: string[] }).targets ?? []).map((t) => (concealed(t) ? "a facedown card" : (state.cards[t]?.name ?? t)));
       // Whether the optional additional cost was paid (Rampage's +2) and how many
       // [Repeat]s: a player answering the spell needs both to judge it.
       const paid = item as { paidAdditionalCost?: true; repeats?: number };

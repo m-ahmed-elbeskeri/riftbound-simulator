@@ -245,6 +245,8 @@ export function renderEvent(
       return `${event.playerId} chooses ${named(event.cardId)}`;
     case "abilityActivated":
       return `${event.playerId} uses ${named(event.cardId)}`;
+    case "abilityResolved":
+      return `${named(event.cardId)}'s ability resolves`;
     case "combatResolved":
       return event.winner === null
         ? `combat at ${named(event.battlefieldId)} ends with no result`

@@ -16,7 +16,7 @@ import { legalActions } from "../src/legal.js";
 import { abilitiesOf, keywordsOf, mightOf } from "../src/layers.js";
 import { seatOf } from "../src/state.js";
 import type { CardInstance, GameState, PlayerState } from "../src/state.js";
-import { makeState, pool, unit } from "./fixtures.js";
+import { makeState, pool, resolveTop, unit } from "./fixtures.js";
 
 /**
  * R828.1.b.1 — "[Empowered][>] [Text]" is "While I have the Empowered status,
@@ -209,11 +209,14 @@ describe("[Empower] (R827)", () => {
     const result = applyAction(board(), EMPOWER);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-
-    expect(result.state.permanents.hero?.empowered).toBe(true);
+    // R405 — charged as it is activated; R377.3 — empowered as it resolves.
     expect(seatOf(result.state, "p1").runePool.buckets[0]!.energy).toBe(7);
+    expect(result.state.permanents.hero?.empowered).toBeUndefined();
+    const done = resolveTop(result);
+
+    expect(done.state.permanents.hero?.empowered).toBe(true);
     // R827.2.a — becoming Empowered is a referenceable event.
-    expect(result.events).toContainEqual({
+    expect(done.events).toContainEqual({
       type: "empowered",
       playerId: "p1",
       cardId: "hero",
@@ -228,7 +231,7 @@ describe("[Empower] (R827)", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
 
-    expect(mightOf(result.state, "ally")).toBe(3);
+    expect(mightOf(resolveTop(result).state, "ally")).toBe(3);
   });
 
   /** R441.1.b / R827.1.c.1 — "play only if not Empowered". */
@@ -237,7 +240,7 @@ describe("[Empower] (R827)", () => {
     expect(first.ok).toBe(true);
     if (!first.ok) return;
 
-    expect(applyAction(first.state, EMPOWER)).toEqual({
+    expect(applyAction(resolveTop(first).state, EMPOWER)).toEqual({
       ok: false,
       reason: "abilityNotFound",
     });
@@ -290,9 +293,10 @@ describe("[Empower] (R827)", () => {
       permanents: [{ cardId: "hero", controller: "p1" }],
     });
 
-    const result = applyAction(state, EMPOWER);
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    const activated = applyAction(state, EMPOWER);
+    expect(activated.ok).toBe(true);
+    if (!activated.ok) return;
+    const result = resolveTop(activated);
 
     expect(result.state.chain).toHaveLength(1);
     expect(result.events).toContainEqual({

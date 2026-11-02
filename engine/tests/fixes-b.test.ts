@@ -638,7 +638,7 @@ describe("two grants waiting on the same next play both land on it (R392, R356.4
       cards: [as(ravenbornTome, "tome1"), as(ravenbornTome, "tome2"), spellDoing("one", dealDamage(1, 0)), spellDoing("two", dealDamage(1, 0)), unit("theirs", { might: 99 }), unit("d1")],
       permanents: [{ cardId: "tome1" }, { cardId: "tome2" }, { cardId: "theirs", controller: "p2" }],
     });
-    const exhaust = (from: GameState, id: string) => take(from, { type: "activateAbility", playerId: "p1", sourceId: id, abilityIndex: 0 }).state;
+    const exhaust = (from: GameState, id: string) => settle(take(from, { type: "activateAbility", playerId: "p1", sourceId: id, abilityIndex: 0 })).state;
     const armed = exhaust(exhaust(state, "tome1"), "tome2");
     const first = settle(play(armed, "one", "p1", { targets: ["theirs"] })).state;
     expect(first.permanents.theirs?.damage).toBe(3);
