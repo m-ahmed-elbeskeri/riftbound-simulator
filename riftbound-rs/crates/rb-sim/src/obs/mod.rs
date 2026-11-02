@@ -787,6 +787,34 @@ pub fn encode_refs(table: &'static ObsCards, state: &GameState, me: PlayerId, mo
                 row[ability::n_tokens] = len as i16;
                 ability_at += 1;
             }
+            // R377.3 — an activated ability on the chain: the same row, its effect
+            // reading `kind=activated`, with nothing left to answer or pay (R405).
+            ChainItem::Ability { source_id, ability: ab, controller, targets, mode, .. } => {
+                if ability_at == ABILITY_CAP {
+                    abilities_cut += 1;
+                    continue;
+                }
+                let start = ability_at * ABILITY_EFFECT_LEN;
+                let len = table.encode_ability(ab, &mut out.ability_effect[start..start + ABILITY_EFFECT_LEN]);
+                let row_idx = table.row_of(state, source_id);
+                let source_ref = reference(&refs, source_id);
+                let target = |i: usize| targets.get(i).map_or(REF_NONE, |t| reference(&refs, t));
+                let (t0, t1, t2) = (target(0), target(1), target(2));
+                let row = out.row(T_ABILITY, ability_at);
+                row[ability::source_idx] = row_idx;
+                row[ability::source_ref] = source_ref;
+                row[ability::mine] = is_mine(*controller, me);
+                row[ability::chain_pos] = pos as i16 + 1;
+                row[ability::target_ref0] = t0;
+                row[ability::target_ref1] = t1;
+                row[ability::target_ref2] = t2;
+                row[ability::n_targets] = targets.len() as i16;
+                row[ability::optional_answered] = 0;
+                row[ability::mode] = mode.map_or(0, |m| small(m + 1));
+                row[ability::costs_paid] = 1;
+                row[ability::n_tokens] = len as i16;
+                ability_at += 1;
+            }
         }
     }
     for (at, host) in attached {
@@ -795,7 +823,7 @@ pub fn encode_refs(table: &'static ObsCards, state: &GameState, me: PlayerId, mo
     if let Some(index) = chain_of_prompt {
         let source = usize::try_from(index).ok().and_then(|i| state.chain.get(i)).map(|item| match item {
             ChainItem::Spell { card_id, .. } => *card_id,
-            ChainItem::Trigger { source_id, .. } => *source_id,
+            ChainItem::Trigger { source_id, .. } | ChainItem::Ability { source_id, .. } => *source_id,
         });
         if let Some(source) = source {
             pending_summary.4 = reference(&refs, &source);

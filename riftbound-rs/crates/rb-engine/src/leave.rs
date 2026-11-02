@@ -114,7 +114,7 @@ pub fn forget_objects(state: &GameState, card_ids: &[Str]) -> GameState {
                 let mut item = item.clone();
                 let forgotten = forget(chain_targets(&item));
                 match &mut item {
-                    ChainItem::Spell { targets, .. } | ChainItem::Trigger { targets, .. } => *targets = forgotten,
+                    ChainItem::Spell { targets, .. } | ChainItem::Trigger { targets, .. } | ChainItem::Ability { targets, .. } => *targets = forgotten,
                 }
                 item
             })
@@ -165,7 +165,7 @@ pub fn forget_objects(state: &GameState, card_ids: &[Str]) -> GameState {
 /// A chain item's targets, whichever kind it is.
 fn chain_targets(item: &ChainItem) -> &[Str] {
     match item {
-        ChainItem::Spell { targets, .. } | ChainItem::Trigger { targets, .. } => targets,
+        ChainItem::Spell { targets, .. } | ChainItem::Trigger { targets, .. } | ChainItem::Ability { targets, .. } => targets,
     }
 }
 

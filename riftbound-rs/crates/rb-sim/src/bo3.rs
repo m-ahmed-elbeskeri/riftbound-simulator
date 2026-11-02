@@ -476,7 +476,7 @@ impl RevealTracker {
         for item in state.chain.iter() {
             match item {
                 ChainItem::Spell { card_id, .. } => self.note(*card_id),
-                ChainItem::Trigger { source_id, .. } => self.note(*source_id),
+                ChainItem::Trigger { source_id, .. } | ChainItem::Ability { source_id, .. } => self.note(*source_id),
             }
         }
         for &id in state.revealed.iter() {

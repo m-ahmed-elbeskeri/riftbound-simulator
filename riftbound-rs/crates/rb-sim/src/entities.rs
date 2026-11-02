@@ -377,7 +377,7 @@ pub fn entities(state: &GameState, me: PlayerId) -> EntitySet {
 fn chain_source(item: &ChainItem) -> (Str, PlayerId) {
     match item {
         ChainItem::Spell { card_id, controller, .. } => (*card_id, *controller),
-        ChainItem::Trigger { source_id, controller, .. } => (*source_id, *controller),
+        ChainItem::Trigger { source_id, controller, .. } | ChainItem::Ability { source_id, controller, .. } => (*source_id, *controller),
     }
 }
 

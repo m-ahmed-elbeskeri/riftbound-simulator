@@ -347,6 +347,39 @@ fn facedown_and_gained_abilities_and_the_chain() {
     });
 }
 
+/// R377.3 — an activated ability waiting on the chain is a row of `ability`, read as
+/// activated by its effect tokens, with nothing left to answer or pay.
+#[test]
+fn an_activated_ability_on_the_chain_is_an_ability_row() {
+    on_big_stack(|| {
+        let table = ObsCards::standard();
+        let mut s = open_board();
+        let source = s.players["p2"].legend.expect("a Legend");
+        let item = serde_json::json!({
+            "kind": "ability",
+            "sourceId": source.as_str(),
+            "ability": {"kind": "activated", "timing": "default", "costs": [], "effect": {"op": "draw", "count": 1}},
+            "controller": "p2",
+            "targets": [],
+            "paidEnergy": 3,
+        });
+        s.chain.push(serde_json::from_value(item).unwrap());
+        s.priority = Some(PlayerId::P1);
+        let memory = ObsMemory::new(table, &s);
+        let moves = legal_moves(&s, PlayerId::P1);
+        let mut o = OwnedObs::default();
+        encode(table, &s, PlayerId::P1, &moves, &memory, None, &mut o.view());
+        assert_eq!(o.present(obs::T_ABILITY), 1);
+        assert_eq!(o.cell(obs::T_ABILITY, 0, obs::ability::source_idx), table.row_of(&s, &source));
+        assert_eq!(o.cell(obs::T_ABILITY, 0, obs::ability::mine), 2, "theirs");
+        assert_eq!(o.cell(obs::T_ABILITY, 0, obs::ability::costs_paid), 1);
+        assert_eq!(o.cell(obs::T_ABILITY, 0, obs::ability::optional_answered), 0);
+        let len = o.cell(obs::T_ABILITY, 0, obs::ability::n_tokens) as usize;
+        let activated = table.vocab_id("kind=activated");
+        assert!(o.ability_effect[..len].iter().any(|t| token_id(*t) == activated), "its effect says what it is");
+    });
+}
+
 /// Real games with random decks through the encoder, checking every array makes
 /// sense, and reporting how full the tables get. An optimized run prints what
 /// `port/OBS.md` quotes.

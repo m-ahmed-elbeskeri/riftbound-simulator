@@ -72,7 +72,7 @@ pub(crate) fn targetable(state: &GameState) -> Vec<Str> {
     let mut out: Vec<Str> = state.permanents.keys().cloned().collect();
     out.extend(state.chain.iter().map(|item| match item {
         ChainItem::Spell { card_id, .. } => card_id.clone(),
-        ChainItem::Trigger { source_id, .. } => source_id.clone(),
+        ChainItem::Trigger { source_id, .. } | ChainItem::Ability { source_id, .. } => source_id.clone(),
     }));
     out
 }

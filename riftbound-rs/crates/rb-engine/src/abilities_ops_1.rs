@@ -115,7 +115,7 @@ fn with_seat(state: &GameState, id: &PlayerId, seat: PlayerState) -> GameState {
 /// The controller of a chain item, whichever kind it is.
 fn chain_item_controller(item: &ChainItem) -> PlayerId {
     match item {
-        ChainItem::Spell { controller, .. } | ChainItem::Trigger { controller, .. } => *controller,
+        ChainItem::Spell { controller, .. } | ChainItem::Trigger { controller, .. } | ChainItem::Ability { controller, .. } => *controller,
     }
 }
 
@@ -342,8 +342,9 @@ pub fn op_counter_spell(state: &GameState, effect: &Effect, context: &EffectCont
         }
         // R425.1.a — "does nothing and is cleared from the chain". An ability
         // is named by its source, so the newest of that source's is the one:
-        // two from one source on the chain at once is the only ambiguity.
-        let at = state.chain.iter().rposition(|item| matches!(item, ChainItem::Trigger { source_id, .. } if source_id == target_id));
+        // two from one source on the chain at once is the only ambiguity
+        // (mechanic-survey.md, Not So Fast).
+        let at = state.chain.iter().rposition(|item| matches!(item, ChainItem::Trigger { source_id, .. } | ChainItem::Ability { source_id, .. } if source_id == target_id));
         let Some(at) = at else { return unchanged(state) };
         // Mel, Newly Awakened's "your spells and abilities can't be countered".
         if cannot_be_countered(state, target_id, &chain_item_controller(&state.chain[at])) {

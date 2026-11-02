@@ -102,7 +102,7 @@ pub fn public_view(state: &GameState, me: PlayerId, memory: &ObsMemory) -> GameS
     for item in state.chain.iter() {
         shown.insert(match item {
             ChainItem::Spell { card_id, .. } => *card_id,
-            ChainItem::Trigger { source_id, .. } => *source_id,
+            ChainItem::Trigger { source_id, .. } | ChainItem::Ability { source_id, .. } => *source_id,
         });
     }
     let mut view = state.clone();

@@ -209,7 +209,7 @@ fn is_dead_buff(state: &GameState, me: PlayerId, effect: Option<&Value>, targets
     }
     // A response to an enemy spell or ability.
     let enemy_on_chain = state.chain.iter().any(|item| match item {
-        ChainItem::Spell { controller, .. } | ChainItem::Trigger { controller, .. } => *controller != me,
+        ChainItem::Spell { controller, .. } | ChainItem::Trigger { controller, .. } | ChainItem::Ability { controller, .. } => *controller != me,
     });
     if enemy_on_chain {
         return false;

@@ -87,6 +87,7 @@ pub(crate) fn event_card_id(event: &GameEvent) -> Option<&str> {
         | GameEvent::Disempowered { card_id, .. }
         | GameEvent::DamageDealt { card_id, .. }
         | GameEvent::AbilityActivated { card_id, .. }
+        | GameEvent::AbilityResolved { card_id, .. }
         | GameEvent::DamageReplaced { card_id, .. }
         | GameEvent::SpellPlayed { card_id, .. }
         | GameEvent::SpellCompleted { card_id, .. }
@@ -165,6 +166,7 @@ pub(crate) fn event_player_id(event: &GameEvent) -> Option<PlayerId> {
         | GameEvent::Disempowered { player_id, .. }
         | GameEvent::DamageDealt { player_id, .. }
         | GameEvent::AbilityActivated { player_id, .. }
+        | GameEvent::AbilityResolved { player_id, .. }
         | GameEvent::SpellPlayed { player_id, .. }
         | GameEvent::SpellCompleted { player_id, .. }
         | GameEvent::SpellResolved { player_id, .. }

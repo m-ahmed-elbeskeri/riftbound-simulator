@@ -3117,3 +3117,16 @@ ability". What is approximate:
   puts a cost's Deathknell below its spell, which R354.1 seems to contradict, since
   the card reaches the chain before its costs are paid. Left as it is: reported, not
   changed here.
+
+Found while doing this and not changed, because they are other rules:
+
+- **A winning Burn Out ends the game one action late.** R319.2 makes a cleanup
+  outstanding after each phase transition, and R194.2 wins in a cleanup. When a hold
+  trigger on the chain in the Beginning Phase is passed, the turn resumes from
+  `passPriority` and its draw step can burn the player out, giving the opponent their
+  eighth point, with no cleanup after it: the game goes on until the next action. Ending
+  a turn with no such trigger does win at once. Both engines, and the base commit, do
+  this. `sim/sim.test.ts` exempts exactly this case and says so.
+- **A controller loses an unoccupied battlefield in a Closed State.** R190.4.c and
+  R323.5 drop control only "if the turn is in an Open state" and with no Combat or
+  Showdown there. `runCleanup` asks neither, for a chain of any kind.

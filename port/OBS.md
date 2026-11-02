@@ -96,7 +96,7 @@ use** on average.
 | `battlefield` | 4 | Identity, controller, owner, contested, showdown, who scored, might, units, facedown counts | 2 |
 | `legend` | 8 | Each Legend, Neeko's added ones included: exhausted, empowered, `used_this_turn` | 2 |
 | `champion` | 2 | A chosen champion while it is in the Champion Zone | 0.9 |
-| `ability` | 12 | Triggers on the chain: source, controller, targets, plus `ability_effect (games, 12, 48)` | 0.4 |
+| `ability` | 12 | Abilities on the chain, triggered and activated (R377.3): source, controller, targets, plus `ability_effect (games, 12, 48)`, which reads `kind=triggered` or `kind=activated`. An activated one has `costs_paid` 1 and `optional_answered` 0: its choices and costs were made as it was activated | 0.4 before activated abilities used the chain |
 | `gained` | 8 | An ability a permanent has that it does not print: its row, plus `gained_effect (games, 8, 48)` | 0.7 |
 | `player` | 2 | You, then them: score, runes by domain, pool, deck and hand sizes, counters | 2 |
 | `opp_legend` | 1 | Their Legend, and how much of their list has shown; the network adds its archetype guess | 1 |
@@ -185,6 +185,8 @@ of the position is the same as now, and the board's tokens are in view of the ac
 2.1 KB a decision in use.
 
 **What a checkpoint's identity says:** the schema changed, so every checkpoint from before this is refused.
+
+**Activated abilities on the chain (2026-11-02)** need no new row or column, since the `ability` table already holds what they are. One event kind was added, `AbilityResolved` (`amount` is the Energy paid), appended so the older numbers keep their meaning. It is in `schema["events"]`, so every checkpoint from before it is refused, and in `obs_fingerprint`, so older BC shards are too: all of them learned a game where an activated ability could not be answered.
 
 ## The static table
 

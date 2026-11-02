@@ -1,30 +1,30 @@
 {
  "dir": "port/golden",
- "files": 144,
- "tests": 4198,
- "testsWithScenarios": 2977,
- "testsClean": 2977,
+ "files": 145,
+ "tests": 4381,
+ "testsWithScenarios": 3158,
+ "testsClean": 3158,
  "testsPartial": 0,
  "testsFailed": 0,
- "testsWithoutScenarios": 1221,
- "scenarios": 3574,
- "scenariosClean": 3574,
- "steps": 198289,
+ "testsWithoutScenarios": 1223,
+ "scenarios": 4067,
+ "scenariosClean": 4067,
+ "steps": 206392,
  "failures": {},
  "cleanByTopModule": {
   "2": 42,
   "3": 6,
-  "4": 333,
-  "5": 114,
-  "6": 787,
-  "7": 438,
-  "8": 338,
+  "4": 338,
+  "5": 115,
+  "6": 1055,
+  "7": 444,
+  "8": 389,
   "9": 42,
-  "10": 123,
-  "11": 1351
+  "10": 126,
+  "11": 1510
  },
  "testsWithoutScenariosBySubject": {
-  "(no engine call)": 475,
+  "(no engine call)": 477,
   "layers": 180,
   "abilities": 162,
   "costing": 77,
@@ -138,6 +138,7 @@
   "replacements.entryReplacementsOf": 1
  },
  "testsWithoutScenariosByFile": {
+  "activated-chain.jsonl": 2,
   "additional-costs.jsonl": 6,
   "akali-mechanics.jsonl": 14,
   "ambush.jsonl": 9,
@@ -256,5 +257,5 @@
   "weaponmaster.jsonl": 1,
   "zone-actions.jsonl": 11
  },
- "seconds": 910
+ "seconds": 8611
 }

@@ -85,7 +85,7 @@ pub fn leave_chain(state: &GameState, item: &ChainItem, reason: &ChainExit) -> L
 pub fn chain_item_card_id(item: &ChainItem) -> Str {
     match item {
         ChainItem::Spell { card_id, .. } => card_id.clone(),
-        ChainItem::Trigger { source_id, .. } => source_id.clone(),
+        ChainItem::Trigger { source_id, .. } | ChainItem::Ability { source_id, .. } => source_id.clone(),
     }
 }
 
@@ -105,7 +105,7 @@ pub fn source_location_of(state: &GameState, item: &ChainItem) -> Option<Locatio
     }
     match item {
         ChainItem::Trigger { source_location, .. } => source_location.clone(),
-        ChainItem::Spell { .. } => None,
+        ChainItem::Spell { .. } | ChainItem::Ability { .. } => None,
     }
 }
 
@@ -122,7 +122,7 @@ pub fn source_might_of(state: &GameState, item: &ChainItem) -> Option<i64> {
     }
     match item {
         ChainItem::Trigger { source_might, .. } => *source_might,
-        ChainItem::Spell { .. } => None,
+        ChainItem::Spell { .. } | ChainItem::Ability { .. } => None,
     }
 }
 

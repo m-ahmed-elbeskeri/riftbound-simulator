@@ -410,7 +410,7 @@ fn ever_shown(history: &History, me: PlayerId) -> Vec<Str> {
         for item in state.chain.iter() {
             match item {
                 rb_data::ChainItem::Spell { card_id, .. } => note(card_id),
-                rb_data::ChainItem::Trigger { source_id, .. } => note(source_id),
+                rb_data::ChainItem::Trigger { source_id, .. } | rb_data::ChainItem::Ability { source_id, .. } => note(source_id),
             }
         }
         if let Some(pending) = state.pending.as_ref().filter(|p| p.player == me) {
