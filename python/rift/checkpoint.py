@@ -50,6 +50,23 @@ def check_identity(saved, current, path):
         raise SystemExit(f"{path} was trained on a different observation, refusing it:\n  " + "\n  ".join(differences))
 
 
+#: What plan B8 reads for the first time. No checkpoint from before it ever ran these, because
+#: their tables were masked out in every game it saw, so they hold their first random weights
+#: and nothing is lost by replacing them. The warm start is such a checkpoint.
+NEVER_RAN = ("readers.match.", "readers.sideboard.", "readers.seen.", "side_done_bias")
+
+
+def load_network(net, weights):
+    """A network's weights from a checkpoint, including one from before plan B8. Anything but
+    `NEVER_RAN` has to be there and fit, or this refuses."""
+    own = net.state_dict()
+    kept = {k: v for k, v in weights.items() if not k.startswith(NEVER_RAN) or (k in own and own[k].shape == v.shape)}
+    missing, unexpected = net.load_state_dict(kept, strict=False)
+    bad = [k for k in list(missing) + list(unexpected) if not k.startswith(NEVER_RAN)]
+    if bad:
+        raise SystemExit(f"this checkpoint's network does not fit: {bad[:6]}")
+
+
 def replace(temporary, path):
     """`os.replace`, with retries: on Windows a virus scanner or indexer can hold the
     target open for a moment."""

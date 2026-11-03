@@ -11,7 +11,7 @@ use pyo3::types::{PyDict, PyList};
 use rb_sim::obs::cards::{col, CARD_TYPES, DOMAINS, KEYWORDS};
 use rb_sim::obs::{self, GameObs, ObsCards, ABILITY_CAP, ABILITY_EFFECT_LEN, CARD_EFFECT_LEN, DECK_CAP, GAINED_CAP, HIDDEN_CAP, REF_TABLES, TABLES};
 
-fn zeros<'py>(py: Python<'py>, shape: Vec<usize>, dtype: &str) -> PyResult<(Bound<'py, PyAny>, usize)> {
+pub(crate) fn zeros<'py>(py: Python<'py>, shape: Vec<usize>, dtype: &str) -> PyResult<(Bound<'py, PyAny>, usize)> {
     let numpy = py.import("numpy")?;
     let array = numpy.call_method1("zeros", (pyo3::types::PyTuple::new(py, shape)?, dtype))?;
     let pointer: usize = array.getattr("ctypes")?.getattr("data")?.extract()?;

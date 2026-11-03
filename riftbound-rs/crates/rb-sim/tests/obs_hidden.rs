@@ -18,17 +18,31 @@
 //! board, and asks the same again on the real state, unblanked: there the swaps have to change the
 //! bytes, or these checks are not reaching what they claim to.
 //!
+//! **Across a Match** (plan B8, the end of this file): what a side reads between games and of the
+//! match layer's tables is what the other side has shown in earlier games, and nothing else. Whole
+//! Matches are played twice, the other side having registered, brought in or held other cards.
+//!
 //! Debug builds play a few short games; an optimized profile or `RB_SIM_ALL=1` plays more.
 
 mod common;
 
+use std::cell::RefCell;
+use std::collections::{BTreeMap, HashSet};
+
 use rb_core::Rng;
 use rb_data::{CardType, DecisionPrompt, GameEvent, GameState, Keyword, PlayerId, Str};
 use rb_engine::state::player_key;
+use rb_sim::bo3::{Asked, Episode, EpisodeKind, Match, Side, SideRow, SideboardOption};
 use rb_sim::deck_pool::{self, Split};
-use rb_sim::obs::{after, after_row, encode_refs, encode_with, ObsCards, ObsMemory, OwnedObs, TABLES, T_AFTER, T_AFTER_CARD, T_AFTER_NOW};
-use rb_sim::{decision_at, on_big_stack, Agent, DeckSpec, Game, MoveKind, Pool, RandomAgent};
+use rb_sim::obs::matched::{encode_episode, match_obs};
+use rb_sim::obs::{after, after_row, encode_refs, encode_with, r#match, seen, MatchObs, ObsCards, ObsMemory, OwnedObs, TABLES, T_AFTER, T_AFTER_CARD, T_AFTER_NOW, T_SEEN};
+use rb_sim::{decision_at, on_big_stack, validate_spec, Agent, DeckSpec, Game, MoveKind, Pool, RandomAgent, MAX_STEPS};
 use serde_json::Value;
+
+thread_local! {
+    /// The match tables the observations of this thread's checks carry: `games_of_a_match_hide_what_single_games_hide`.
+    static MATCHED: RefCell<Option<MatchObs>> = const { RefCell::new(None) };
+}
 
 fn other(p: PlayerId) -> PlayerId {
     if p == PlayerId::P1 {
@@ -43,7 +57,7 @@ fn observe(state: &GameState, me: PlayerId, memory: &ObsMemory) -> (OwnedObs, us
     let decision = decision_at(state).expect("a decision");
     assert_eq!(decision.actor, me, "who decides must not depend on hidden cards");
     let mut out = OwnedObs::default();
-    encode_with(ObsCards::standard(), state, me, &decision.moves, memory, None, true, &mut out.view());
+    MATCHED.with(|matched| encode_with(ObsCards::standard(), state, me, &decision.moves, memory, matched.borrow().as_ref(), true, &mut out.view()));
     (out, decision.moves.len())
 }
 
@@ -860,5 +874,541 @@ fn the_old_bots_rows_read_the_real_top_card() {
             }
         }
         assert!(found, "no card drew in a way the old rows could read");
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Across the games of a Match (plan B8)
+// ---------------------------------------------------------------------------
+
+/// How a side answers, by what the options are and never by where they stand, so that a twin
+/// with other hidden cards answers the same way. It brings in the first cards it may, up to
+/// `swaps` before game 2 and before game 3.
+#[derive(Clone, Default)]
+struct Script {
+    swaps: [usize; 2],
+    /// Never brought in.
+    no_in: Vec<String>,
+    /// Never taken out.
+    no_out: Vec<String>,
+    /// No move that names one of these, by any copy.
+    no_play: Vec<String>,
+}
+
+struct Player {
+    scripts: [Script; 2],
+    picks: [Rng; 2],
+    games: [Rng; 2],
+    hides: [Rng; 2],
+}
+
+fn names_any(m: &rb_sim::Move, ids: &[String]) -> bool {
+    !ids.is_empty() && {
+        let text = serde_json::to_string(&m.actions).unwrap();
+        ids.iter().any(|id| text.contains(id.as_str()))
+    }
+}
+
+impl Player {
+    fn new(seed: i64, scripts: [Script; 2]) -> Player {
+        let stream = |salt: i64, side: i64| Rng::new(seed ^ (salt << 8) ^ side);
+        Player { scripts, picks: [stream(1, 0), stream(1, 1)], games: [stream(2, 0), stream(2, 1)], hides: [stream(3, 0), stream(3, 1)] }
+    }
+
+    /// The answer, or None if a side has nothing it may do but what it was told to leave alone.
+    fn answer(&mut self, ep: &Episode) -> Option<usize> {
+        let side = ep.asked_side()?.index();
+        let script = &self.scripts[side];
+        match ep.asked()? {
+            Asked::Battlefield { options, .. } => Some(self.picks[side].below(options.len())),
+            Asked::Order { .. } => Some(self.picks[side].below(2)),
+            Asked::Sideboard { options, .. } => {
+                let rows = ep.side_rows();
+                if ep.side_into().is_none() {
+                    let game = (ep.m.game_number() - 2).min(1);
+                    if ep.plan(ep.asked_side()?).swaps.len() >= script.swaps[game] {
+                        return Some(0);
+                    }
+                    return Some(rows.iter().position(|r| matches!(r, SideRow::BringIn(card) if !script.no_in.contains(card))).unwrap_or(0));
+                }
+                rows.iter().position(|r| matches!(r, SideRow::Flat(at) if matches!(&options[*at], SideboardOption::Exchange { out, champion: None, .. } if !script.no_out.contains(out))))
+            }
+            Asked::Game => {
+                let live = ep.game.as_ref()?;
+                let decision = live.decision.as_ref()?;
+                let allowed: Vec<usize> = (0..decision.moves.len()).filter(|&i| !names_any(&decision.moves[i], &script.no_play)).collect();
+                if allowed.is_empty() {
+                    return None;
+                }
+                if let Some(&hide) = allowed.iter().find(|&&i| decision.moves[i].kind == MoveKind::Hide) {
+                    if self.hides[side].next_f64() < 0.6 {
+                        return Some(hide);
+                    }
+                }
+                let moves: Vec<_> = allowed.iter().map(|&i| decision.moves[i].clone()).collect();
+                Some(allowed[RandomAgent.choose(&live.state, decision.actor, &moves, &mut self.games[side])])
+            }
+        }
+    }
+
+    /// How many options this side's script leaves it: two twins must agree, or they are no longer twins.
+    fn options_left(&self, ep: &Episode) -> usize {
+        let Some(side) = ep.asked_side() else { return 0 };
+        let script = &self.scripts[side.index()];
+        ep.game.as_ref().and_then(|g| g.decision.as_ref()).map_or(0, |d| d.moves.iter().filter(|m| !names_any(m, &script.no_play)).count())
+    }
+}
+
+fn episode_bytes(ep: &Episode, with_after: bool) -> OwnedObs {
+    let mut out = OwnedObs::default();
+    encode_episode(ObsCards::standard(), ep, with_after, &mut out.view());
+    out
+}
+
+/// Every card row a side's arrays name in the tables that come from the match layer. In a game the
+/// rest is `check_state`'s, so this reads `match`, `sideboard`, `seen`; between games, everything.
+fn rows_read(o: &OwnedObs, between: bool) -> Vec<(&'static str, i16)> {
+    let mut rows = Vec::new();
+    for (t, table) in TABLES.iter().enumerate() {
+        if !between && !["match", "sideboard", "seen"].contains(&table.name) {
+            continue;
+        }
+        let width = table.columns.len();
+        for at in 0..o.present(t) {
+            for (c, name) in table.columns.iter().enumerate() {
+                if name.ends_with("_idx") || ["my_bf0", "my_bf1", "my_bf2", "opp_bf0", "opp_bf1", "opp_bf2"].contains(name) {
+                    rows.push((table.name, o.tables[t][at * width + c]));
+                }
+            }
+        }
+    }
+    rows
+}
+
+fn row_of_base(id: &str) -> i16 {
+    let table = ObsCards::standard();
+    Pool::standard().get(id).map_or(0, |c| table.row_of_name(c.name))
+}
+
+/// What this side may read of a Match: its own registration, and what the opponent has shown.
+fn may_read(m: &Match, side: Side) -> HashSet<i16> {
+    let (me, opp) = (side.index(), side.other().index());
+    let mut allowed: HashSet<i16> = [0, 1, 2].into_iter().collect();
+    let mine = &m.registered[me];
+    let mut note = |id: &str| {
+        allowed.insert(row_of_base(id));
+    };
+    mine.main.keys().for_each(|id| note(id));
+    mine.sideboard.iter().flatten().for_each(|(id, _)| note(id));
+    mine.battlefields.iter().for_each(|id| note(id));
+    note(&mine.legend);
+    note(&mine.champion);
+    note(&m.registered[opp].legend);
+    for game in &m.history {
+        game.revealed[opp].keys().for_each(|id| note(id));
+        note(&game.presented[opp]);
+        note(&game.champion[opp]);
+    }
+    if let Some(picks) = m.revealed_picks() {
+        note(picks[opp]);
+    }
+    allowed
+}
+
+#[derive(Default, Debug)]
+struct MatchCoverage {
+    matches: usize,
+    games: usize,
+    between: usize,
+    in_game: usize,
+    seen_rows: usize,
+    seen_most: usize,
+    /// Cards of their sideboard or list that this test would have caught reaching the seat.
+    forbidden_cards: usize,
+    swaps: usize,
+}
+
+/// Every decision of a whole Match reads only what `may_read` allows, and `seen` is exactly what
+/// the earlier games revealed, card by card.
+fn check_whole_match(a: &DeckSpec, b: &DeckSpec, seed: i64, swaps: [usize; 2], cover: &mut MatchCoverage) {
+    let pool = Pool::standard();
+    let script = Script { swaps, ..Script::default() };
+    let mut player = Player::new(seed, [script.clone(), script]);
+    let mut ep = Episode::new(pool, EpisodeKind::Bo3, a.clone(), b.clone(), seed, MAX_STEPS).unwrap().with_side_steps();
+    while !ep.is_over() {
+        let side = ep.asked_side().unwrap();
+        let between = !matches!(ep.asked(), Some(Asked::Game));
+        // A game's own arrays are `check_state`'s, and costly: look at some of them here.
+        if between || ep.game.as_ref().is_some_and(|g| g.steps % 7 == 0) {
+            let o = episode_bytes(&ep, false);
+            let allowed = may_read(&ep.m, side);
+            for (table, row) in rows_read(&o, between) {
+                assert!(allowed.contains(&row), "side {} reads card row {row} in `{table}`, which the opponent has not shown, seed {seed}, game {}: {}", side.as_str(), ep.m.game_number(), ObsCards::standard().names[row as usize]);
+            }
+            let opp = side.other().index();
+            let theirs = ep.m.registered[opp].main.keys().chain(ep.m.registered[opp].sideboard.iter().flatten().map(|(id, _)| id));
+            cover.forbidden_cards += theirs.filter(|id| !allowed.contains(&row_of_base(id))).count();
+            // `seen`, exactly: a row per card shown, the latest game it showed in, the most copies.
+            let mut want: BTreeMap<i16, (i16, i16)> = BTreeMap::new();
+            for game in &ep.m.history {
+                for (id, &n) in &game.revealed[opp] {
+                    let at = want.entry(row_of_base(id)).or_insert((0, 0));
+                    at.0 = game.game as i16;
+                    at.1 = at.1.max(n as i16);
+                }
+            }
+            let mut got: BTreeMap<i16, (i16, i16)> = BTreeMap::new();
+            for at in 0..o.present(T_SEEN) {
+                got.insert(o.cell(T_SEEN, at, seen::card_idx), (o.cell(T_SEEN, at, seen::game_number), o.cell(T_SEEN, at, seen::copies)));
+            }
+            assert_eq!(got, want, "what side {} has seen, seed {seed}, game {}", side.as_str(), ep.m.game_number());
+            cover.seen_rows += got.len();
+            cover.seen_most = cover.seen_most.max(got.len());
+            if between {
+                cover.between += 1;
+            } else {
+                cover.in_game += 1;
+            }
+        }
+        let pick = player.answer(&ep).unwrap_or(0);
+        ep.answer(pool, pick).unwrap();
+    }
+    cover.matches += 1;
+    cover.games += ep.m.history.len();
+    cover.swaps += ep.m.history.iter().map(|g| g.swaps[0].len() + g.swaps[1].len()).sum::<usize>();
+}
+
+fn pool_pairs(n: usize) -> Vec<(DeckSpec, DeckSpec)> {
+    let decks = deck_pool::specs(Split::Train).unwrap();
+    (0..n).map(|i| (decks[(i * 11) % decks.len()].clone(), decks[(i * 17 + 3) % decks.len()].clone())).collect()
+}
+
+#[test]
+fn a_match_reads_only_what_was_shown() {
+    on_big_stack(|| {
+        let n = if common::debug_limit(1).is_some() { 2 } else { 24 };
+        let mut cover = MatchCoverage::default();
+        for (i, (a, b)) in pool_pairs(n).iter().enumerate() {
+            let swaps = [[0, 0], [1, 2], [3, 3], [10, 10]][i % 4];
+            check_whole_match(a, b, 7000 + i as i64, swaps, &mut cover);
+        }
+        println!("{cover:#?}");
+        assert!(cover.games >= 2 * cover.matches && cover.seen_rows > 0 && cover.between > 0 && cover.forbidden_cards > 0, "{cover:?}");
+        assert!(cover.seen_most < rb_sim::obs::SEEN_CAP, "the seen table may have cut a row: {cover:?}");
+    });
+}
+
+/// A card of the pool that may stand where `id` stands in `deck`'s list or its sideboard: `validate_spec`
+/// still passes, and it has another name and is in neither already.
+fn stand_in(deck: &DeckSpec, id: &str, sideboard: bool) -> Option<(String, DeckSpec)> {
+    let pool = Pool::standard();
+    let replace = |map: &mut indexmap::IndexMap<String, i64>, with: &str| {
+        let rebuilt: indexmap::IndexMap<String, i64> = map.iter().map(|(k, n)| (if k == id { with.to_owned() } else { k.clone() }, *n)).collect();
+        *map = rebuilt;
+    };
+    let name = pool.card(id).name;
+    let same_type = pool.card(id).r#type;
+    for card in pool.cards().iter().filter(|c| c.name != name && c.r#type == same_type) {
+        let with = card.id.as_str();
+        if deck.main.contains_key(with) || deck.sideboard.iter().flatten().any(|(k, _)| k == with) {
+            continue;
+        }
+        let mut twin = deck.clone();
+        if sideboard {
+            replace(twin.sideboard.as_mut().unwrap(), with);
+        } else {
+            replace(&mut twin.main, with);
+        }
+        if validate_spec(pool, &twin).is_empty() {
+            return Some((with.to_owned(), twin));
+        }
+    }
+    None
+}
+
+#[derive(Default, Debug)]
+struct TwinRun {
+    compared: usize,
+    between: usize,
+    deepest_game: usize,
+    ended: &'static str,
+}
+
+/// Has `side` been able to read one of these cards, now or in an earlier game?
+fn is_shown(ep: &Episode, side: Side, watch: &[&str]) -> bool {
+    if ep.m.history.iter().any(|g| watch.iter().any(|b| g.revealed[side.other().index()].contains_key(*b))) {
+        return true;
+    }
+    let (Some(memory), Some(first)) = (ep.memory.as_ref(), ep.first_side) else { return false };
+    let seat = if first == side { PlayerId::P1 } else { PlayerId::P2 };
+    memory.seen_by(seat).any(|id| watch.iter().any(|b| id.as_str().contains(b)))
+}
+
+/// The same Match twice, the second with `b` being `twin_b`. Both sides answer by `scripts`, and
+/// `viewer`'s arrays have to be the same bytes at each of its decisions, across the games, until
+/// one of `watch` is shown to it, when it would have every right to know.
+fn lock_step(a: &DeckSpec, b: &DeckSpec, twin_b: &DeckSpec, seed: i64, scripts: [Script; 2], viewer: Side, watch: &[&str], with_after: bool) -> TwinRun {
+    let pool = Pool::standard();
+    let mut one = Episode::new(pool, EpisodeKind::Bo3, a.clone(), b.clone(), seed, MAX_STEPS).unwrap().with_side_steps();
+    let mut two = Episode::new(pool, EpisodeKind::Bo3, a.clone(), twin_b.clone(), seed, MAX_STEPS).unwrap().with_side_steps();
+    let mut p1 = Player::new(seed, scripts.clone());
+    let mut p2 = Player::new(seed, scripts);
+    let mut run = TwinRun::default();
+    loop {
+        run.deepest_game = run.deepest_game.max(one.m.game_number());
+        if one.is_over() || two.is_over() {
+            run.ended = "the match ended";
+            return run;
+        }
+        if is_shown(&one, viewer, watch) || is_shown(&two, viewer, watch) {
+            run.ended = "a watched card was shown";
+            return run;
+        }
+        let at = format!("{} vs {}, seed {seed}, game {}", a.name, b.name, one.m.game_number());
+        assert_eq!(one.asked().map(Asked::kind), two.asked().map(Asked::kind), "{at}: the twins are asked different things");
+        assert_eq!(one.asked_side(), two.asked_side(), "{at}");
+        if one.asked_side() == Some(viewer) {
+            assert_same("what they registered and have not shown", &episode_bytes(&one, with_after), &episode_bytes(&two, with_after), &at);
+            run.compared += 1;
+            run.between += usize::from(!matches!(one.asked(), Some(Asked::Game)));
+        } else if p1.options_left(&one) != p2.options_left(&two) {
+            // Their hands differ, so their moves may. Then these are no longer twins, and what the
+            // viewer has been shown up to here is all this can say.
+            run.ended = "their options differ";
+            return run;
+        }
+        let (Some(pick_one), Some(pick_two)) = (p1.answer(&one), p2.answer(&two)) else {
+            run.ended = "a side had nothing left it may do";
+            return run;
+        };
+        if one.asked_side() != Some(viewer) {
+            // Paying a cost looks at the hand, so the same move can tap other runes. That is them
+            // playing differently, in public: not a leak, and the end of these being twins.
+            let told = |ep: &Episode, pick: usize| -> Option<String> {
+                let moves = &ep.game.as_ref()?.decision.as_ref()?.moves;
+                Some(watch.iter().fold(serde_json::to_string(&moves.get(pick)?.actions).unwrap(), |text, id| text.replace(id, "_")))
+            };
+            if told(&one, pick_one) != told(&two, pick_two) {
+                run.ended = "their moves differ";
+                return run;
+            }
+        }
+        one.answer(pool, pick_one).unwrap();
+        two.answer(pool, pick_two).unwrap();
+    }
+}
+
+/// What they registered and have not shown, over a whole Match: another card in their sideboard,
+/// a card they hold all along being another, a card they bring in and do not play being another.
+/// Side a's arrays do not change at any of its decisions in any of the games.
+#[test]
+fn nothing_unrevealed_of_their_list_reaches_the_seat_across_a_match() {
+    on_big_stack(|| {
+        let debug = common::debug_limit(1).is_some();
+        let n = if debug { 2 } else { 16 };
+        let (mut side_runs, mut main_runs, mut brought_runs) = (Vec::new(), Vec::new(), Vec::new());
+        for (i, (a, b)) in pool_pairs(n).iter().enumerate() {
+            let seed = 7300 + i as i64;
+            let side: Vec<String> = b.sideboard.iter().flatten().map(|(id, _)| id.clone()).collect();
+            let Some(first) = side.first().cloned() else { continue };
+            let mine = Script { swaps: [2, 2], ..Script::default() };
+            // Another card in their sideboard, which they never bring in.
+            if let Some(unused) = side.iter().find(|id| **id != first) {
+                if let Some((with, twin)) = stand_in(b, unused, true) {
+                    let theirs = Script { swaps: [1, 1], no_in: vec![unused.clone(), with.clone()], ..Script::default() };
+                    side_runs.push(lock_step(a, b, &twin, seed, [mine.clone(), theirs], Side::A, &[unused.as_str(), with.as_str()], !debug));
+                }
+            }
+            // A card of their main deck they never play or take out, being another card.
+            let held = b.main.keys().find(|id| **id != b.champion && !side.contains(id)).cloned().unwrap();
+            if let Some((with, twin)) = stand_in(b, &held, false) {
+                let both = vec![held.clone(), with.clone()];
+                let theirs = Script { swaps: [1, 1], no_out: both.clone(), no_play: both, ..Script::default() };
+                main_runs.push(lock_step(a, b, &twin, seed + 1000, [mine.clone(), theirs], Side::A, &[held.as_str(), with.as_str()], !debug));
+            }
+            // A card they bring in and do not play, being another card. Their sideboard's first.
+            if let Some((with, twin)) = stand_in(b, &first, true) {
+                let both = vec![first.clone(), with.clone()];
+                let theirs = Script { swaps: [1, 1], no_play: both, ..Script::default() };
+                brought_runs.push(lock_step(a, b, &twin, seed + 2000, [mine.clone(), theirs], Side::A, &[first.as_str(), with.as_str()], !debug));
+            }
+        }
+        let total = |runs: &[TwinRun]| -> (usize, usize, usize, usize) { (runs.len(), runs.iter().map(|r| r.compared).sum(), runs.iter().map(|r| r.between).sum(), runs.iter().filter(|r| r.deepest_game >= 2).count()) };
+        println!("their unused sideboard: {side_runs:?}");
+        println!("a main deck card they never play: {main_runs:?}");
+        println!("a card they brought in: {brought_runs:?}");
+        println!("runs, decisions compared, of them between games, runs reaching game 2: sideboard {:?}, main {:?}, brought in {:?}", total(&side_runs), total(&main_runs), total(&brought_runs));
+        assert!(total(&side_runs).1 > 0 && total(&side_runs).3 > 0, "no twin of their sideboard reached game 2");
+        assert!(total(&main_runs).1 > 0, "no twin of their main deck");
+        assert!(total(&brought_runs).1 > 0, "no twin of a card brought in");
+    });
+}
+
+/// Their plan and their pick, before they are shown. Side a is asked first, so this looks from
+/// side b, for whom side a's answers have been given and have to be held back.
+#[test]
+fn their_plan_and_pick_stay_secret_until_both_are_in() {
+    on_big_stack(|| {
+        let pool = Pool::standard();
+        let debug = common::debug_limit(1).is_some();
+        let n = if debug { 2 } else { 10 };
+        let (mut battlefields, mut plans, mut reveals) = (0usize, 0usize, 0usize);
+        for (i, (a, b)) in pool_pairs(n).iter().enumerate() {
+            let seed = 7500 + i as i64;
+            let new_episode = || Episode::new(pool, EpisodeKind::Bo3, a.clone(), b.clone(), seed, MAX_STEPS).unwrap().with_side_steps();
+            // Side a's battlefield, for side b.
+            let (mut one, mut twin) = (new_episode(), new_episode());
+            assert_eq!(one.asked_side(), Some(Side::A));
+            let options = one.option_count();
+            one.answer(pool, 0).unwrap();
+            twin.answer(pool, options - 1).unwrap();
+            assert_same("side a's battlefield, before both are in", &episode_bytes(&one, false), &episode_bytes(&twin, false), "game 1");
+            battlefields += 1;
+            one.answer(pool, 0).unwrap();
+            twin.answer(pool, 0).unwrap();
+            assert!(matches!(one.asked(), Some(Asked::Order { .. })));
+            if options > 1 {
+                assert_differs("both battlefields, once both are in", &episode_bytes(&one, false), &episode_bytes(&twin, false), "game 1");
+                reveals += 1;
+            }
+            // Side a's plan for game 2. Two runs of one past, up to its sideboard question.
+            let to_game_two = || {
+                let mut ep = new_episode();
+                let mut player = Player::new(seed, [Script::default(), Script::default()]);
+                while ep.m.history.is_empty() && !ep.is_over() {
+                    let pick = player.answer(&ep).unwrap_or(0);
+                    ep.answer(pool, pick).unwrap();
+                }
+                ep
+            };
+            let (mut quick, mut swapped) = (to_game_two(), to_game_two());
+            if !matches!(quick.asked(), Some(Asked::Sideboard { side: Side::A, .. })) {
+                continue;
+            }
+            quick.answer(pool, 0).unwrap();
+            let rows = swapped.side_rows();
+            let Some(in_row) = rows.iter().position(|r| matches!(r, SideRow::BringIn(_))) else { continue };
+            swapped.answer(pool, in_row).unwrap();
+            let Some(Asked::Sideboard { options, .. }) = swapped.asked().cloned() else { unreachable!() };
+            let rows = swapped.side_rows();
+            let plain = rows.iter().position(|r| matches!(r, SideRow::Flat(at) if matches!(&options[*at], SideboardOption::Exchange { champion: None, .. }))).unwrap();
+            swapped.answer(pool, plain).unwrap();
+            swapped.answer(pool, 0).unwrap();
+            assert_eq!(swapped.plan(Side::A).swaps.len(), 1);
+            // Side b's questions, and side a's battlefield on the way, up to the reveal.
+            while !matches!(quick.asked(), Some(Asked::Order { .. } | Asked::Game) | None) {
+                assert_eq!(quick.asked().map(Asked::kind), swapped.asked().map(Asked::kind));
+                if quick.asked_side() == Some(Side::B) {
+                    assert_same("side a's sideboard plan", &episode_bytes(&quick, false), &episode_bytes(&swapped, false), "game 2");
+                    plans += 1;
+                }
+                quick.answer(pool, 0).unwrap();
+                swapped.answer(pool, 0).unwrap();
+            }
+        }
+        println!("{battlefields} battlefields, {reveals} reveals, {plans} questions after a plan");
+        assert!(battlefields > 0 && reveals > 0 && plans > 0);
+    });
+}
+
+/// What was revealed has to reach the seat, and change the arrays: otherwise the tests above would
+/// pass on a network told nothing. The token too.
+#[test]
+fn what_was_shown_does_reach_the_seat() {
+    on_big_stack(|| {
+        let pool = Pool::standard();
+        let table = ObsCards::standard();
+        let (a, b) = &pool_pairs(1)[0];
+        let mut ep = Episode::new(pool, EpisodeKind::Bo3, a.clone(), b.clone(), 7700, MAX_STEPS).unwrap().with_side_steps();
+        let mut player = Player::new(7700, [Script::default(), Script::default()]);
+        while ep.m.history.is_empty() && !ep.is_over() {
+            let pick = player.answer(&ep).unwrap_or(0);
+            ep.answer(pool, pick).unwrap();
+        }
+        assert!(!ep.m.history.is_empty(), "a game was won");
+        let side = Side::A;
+        let base = match_obs(table, &ep.m, side, EpisodeKind::Bo3);
+        let token = base.token.unwrap();
+        assert_eq!(token[r#match::game_number], 2);
+        assert_eq!(i64::from(token[r#match::wins_me]) + i64::from(token[r#match::wins_opp]), 1);
+        assert_eq!(token[r#match::opp_bf0], row_of_base(&ep.m.history[0].presented[1]), "the battlefield they showed");
+        assert_eq!(token[r#match::opp_bf1], 0, "and not the two they kept");
+        assert_eq!(token[r#match::opp_bf_legal] & 1, 0, "R488.5: gone");
+        assert_eq!(token[r#match::my_bf_legal].count_ones(), 2, "R488.5: mine too");
+        let g1 = &ep.m.history[0];
+        assert_eq!(token[r#match::g1_winner], if g1.winner == side { 1 } else { 2 });
+        assert_eq!(token[r#match::g1_first], if g1.first == side { 1 } else { 2 });
+
+        // Their showing one more card.
+        let mut more = ep.m.clone();
+        let unseen = b.main.keys().find(|id| !more.history[0].revealed[1].contains_key(*id)).expect("a card they did not show").clone();
+        more.history[0].revealed[1].insert(unseen.clone(), 1);
+        let changed = match_obs(table, &more, side, EpisodeKind::Bo3);
+        assert_ne!(base.seen, changed.seen, "a revealed card shows");
+        assert!(changed.seen.iter().any(|s| s.0 == row_of_base(&unseen)));
+        // Which game it was seen in, and how many.
+        let mut later = more.clone();
+        let mut second = later.history[0].clone();
+        second.game = 2;
+        second.revealed[1] = [(unseen.clone(), 2)].into_iter().collect();
+        later.history.push(second);
+        let again = match_obs(table, &later, side, EpisodeKind::Bo3);
+        let row = again.seen.iter().find(|s| s.0 == row_of_base(&unseen)).unwrap();
+        assert_eq!((row.1, row.2), (2, 2), "the latest game, the most copies");
+        // My own plan reads, in the sideboard rows.
+        let first = a.sideboard.as_ref().unwrap().keys().next().unwrap();
+        let out = a.main.keys().find(|id| **id != a.champion).unwrap();
+        let mut planned = ep.m.clone();
+        planned.swaps[0] = vec![(first.clone(), out.clone())];
+        assert_ne!(base.sideboard, match_obs(table, &planned, side, EpisodeKind::Bo3).sideboard);
+    });
+}
+
+/// `check_state` and the whole-game twins on games 2 and 3 of real Matches: every hidden thing the
+/// single-game tests change, with the match tables filled.
+#[test]
+fn games_of_a_match_hide_what_single_games_hide() {
+    on_big_stack(|| {
+        let pool = Pool::standard();
+        let table = ObsCards::standard();
+        let debug = common::debug_limit(1).is_some();
+        let (n, every) = if debug { (2, 40) } else { (10, 6) };
+        let mut cover = Coverage::default();
+        let mut seen_filled = 0usize;
+        for (i, (a, b)) in pool_pairs(n).iter().enumerate() {
+            let seed = 7800 + i as i64;
+            let mut player = Player::new(seed, [Script { swaps: [2, 3], ..Script::default() }, Script { swaps: [1, 10], ..Script::default() }]);
+            let mut ep = Episode::new(pool, EpisodeKind::Bo3, a.clone(), b.clone(), seed, MAX_STEPS).unwrap().with_side_steps();
+            let mut history: Option<History> = None;
+            while !ep.is_over() {
+                if matches!(ep.asked(), Some(Asked::Game)) && ep.m.game_number() >= 2 {
+                    let live = ep.game.as_ref().unwrap();
+                    let me = live.decision.as_ref().unwrap().actor;
+                    let ctx = match_obs(table, &ep.m, ep.asked_side().unwrap(), EpisodeKind::Bo3);
+                    seen_filled += usize::from(!ctx.seen.is_empty());
+                    let at = format!("{} vs {}, seed {seed}, game {}, step {}", a.name, b.name, ep.m.game_number(), live.steps);
+                    MATCHED.with(|m| *m.borrow_mut() = Some(ctx));
+                    let memory = ep.memory.as_ref().unwrap();
+                    if live.steps % every == 0 {
+                        check_state(&live.state, me, memory, &mut cover, &at);
+                    }
+                    let h = history.get_or_insert_with(|| History { states: vec![live.state.clone()], events: Vec::new() });
+                    if h.states.len() == 41 && !debug {
+                        check_twins(h, &mut cover, &at);
+                    }
+                    MATCHED.with(|m| *m.borrow_mut() = None);
+                } else {
+                    history = None;
+                }
+                let pick = player.answer(&ep).unwrap_or(0);
+                ep.answer(pool, pick).unwrap();
+                if let (Some(h), Some(live)) = (history.as_mut(), ep.game.as_ref()) {
+                    h.states.push(live.state.clone());
+                    h.events.push(live.last_events.clone());
+                }
+            }
+        }
+        println!("{cover:#?}, {seen_filled} decisions with seen rows");
+        assert!(cover.states > 0 && cover.deck_reversals > 0 && cover.opp_hand_renames > 0 && seen_filled > 0, "{cover:?}");
     });
 }

@@ -129,9 +129,11 @@ class Search(unittest.TestCase):
         env = self.module.VecEnv(2, seed=14, decks=["yi", "vex"], threads=2)
         self.advance(env, 8)
         _, games = self.games_with_a_choice(env)
-        picks, search = self.run_search(env, games, sims=100000, worlds=2, ms=200.0)
+        # A budget no machine reaches in 200 ms. 100,000 was reached on a quiet PC: once the tree
+        # under the horizon is all cached, a simulation costs microseconds.
+        picks, search = self.run_search(env, games, sims=10_000_000, worlds=2, ms=200.0)
         for r in search.last:
-            self.assertLess(r["sims"], 100000)
+            self.assertLess(r["sims"], 10_000_000)
         self.assertEqual(len(picks), len(games))
 
     def test_in_a_game(self):

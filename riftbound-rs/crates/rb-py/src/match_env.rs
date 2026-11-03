@@ -12,6 +12,11 @@
 //! until both battlefields are in. Whichever is scored first, neither sees the
 //! other's. A policy can also score both at once, by reading `match_view` for both
 //! sides at side a's question and sending side b's answer on the next step.
+//!
+//! **Observations** (`observe`, `labels`): arrays as `VecEnv`'s, game decisions and match
+//! decisions alike, `rb_sim::obs::matched` says what a side reads between games, and a `kind` per
+//! slot says which it is. `actor` is the side here, not the seat: a controller plays one side for
+//! a whole episode, and who is `p1` changes from game to game.
 
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Mutex;
@@ -21,10 +26,14 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 use rb_core::{mix, Rng};
 use rb_engine::state::player_key;
-use rb_sim::bo3::{Asked, Episode, EpisodeKind, GameEnded, NoResult, PlayedGame, SeenCards, Side, SideboardOption};
+use rb_sim::bo3::{Asked, Episode, EpisodeKind, GameEnded, NoResult, PlayedGame, SeenCards, Side, SideRow, SideboardOption};
+use rb_sim::game::panic_text;
+use rb_sim::obs::matched::{encode_episode, kind_of, opponent_list_label};
+use rb_sim::obs::{hidden_truth, ObsCards};
 use rb_sim::{DeckSpec, Pool, MAX_STEPS};
 
-use crate::{deck_source, resolve_deck, run_on_threads, DeckSource};
+use crate::obs::{zeros, LabelBuffers, ObsBuffers};
+use crate::{deck_source, give_agent, resolve_deck, run_on_threads, take_agent, with_sampling, DeckSource, AGENT_CHUNK, AGENT_SALT, OBSERVE_CHUNK};
 
 /// Salts for an episode's seed from the environment's seed, its slot and its
 /// number, and for which kind it is, apart from every salt `sim/` uses.
@@ -43,12 +52,14 @@ enum Finished {
     Episode { slot: usize, number: i64, seed: i64, kind: EpisodeKind, winner: Option<Side>, wins: [i64; 2], no_result: Option<NoResult>, games: usize, legends: [String; 2] },
 }
 
-fn deal_slot(slot: usize, number: i64, base_seed: i64, source: &DeckSource, bo3_share: f64, max_steps: usize) -> Result<Slot, String> {
+#[allow(clippy::too_many_arguments)]
+fn deal_slot(slot: usize, number: i64, base_seed: i64, source: &DeckSource, bo3_share: f64, max_steps: usize, side_steps: bool) -> Result<Slot, String> {
     let seed = i64::from(mix(base_seed, &[EPISODE_SALT, slot as i64, number]));
     let [a, b] = source.deal(seed);
     let draw = Rng::new(i64::from(mix(seed, &[KIND_SALT]))).next_f64();
     let kind = if draw < bo3_share { EpisodeKind::Bo3 } else { EpisodeKind::Single };
-    Ok(Slot { episode: Episode::new(Pool::standard(), kind, a, b, seed, max_steps)?, seed, number })
+    let episode = Episode::new(Pool::standard(), kind, a, b, seed, max_steps)?;
+    Ok(Slot { episode: if side_steps { episode.with_side_steps() } else { episode }, seed, number })
 }
 
 fn side_of(text: &str) -> PyResult<Side> {
@@ -113,6 +124,12 @@ fn no_result_dict<'py>(py: Python<'py>, n: &NoResult) -> PyResult<Bound<'py, PyD
 /// episode's seed. 1.0 is all best-of-three, 0.0 all single games with a
 /// battlefield and turn-order choice. `decks` as `VecEnv`; a list with a
 /// `sideboard` has one to use, and a list without has no sideboard decisions.
+///
+/// `after`: fill the after-state tables in `observe`, as `VecEnv(after=True)`. `side_steps`:
+/// ask a sideboard exchange in two steps, a card to bring in and then what goes out, which is
+/// what a network chooses from: 250 exchanges will not fit the 96 action rows. `moves` lists
+/// `done`, `bring_in`, `champion` and `exchange` by step, and `step` takes an index into that.
+/// `deck_sampling`, `legend_share`: as `VecEnv`.
 #[pyclass]
 pub struct MatchEnv {
     slots: Vec<Slot>,
@@ -122,6 +139,14 @@ pub struct MatchEnv {
     threads: usize,
     max_steps: usize,
     finished_total: usize,
+    after: bool,
+    side_steps: bool,
+    /// Made by the first `observe`, overwritten by every one after it.
+    buffers: Option<ObsBuffers>,
+    /// `kind` in that dict.
+    kinds_at: usize,
+    agent_errors: usize,
+    agent_error_text: Option<String>,
 }
 
 impl MatchEnv {
@@ -132,7 +157,7 @@ impl MatchEnv {
     fn apply_on_threads<'py>(&mut self, py: Python<'py>, answers: Vec<(&mut Slot, usize, Option<usize>)>) -> PyResult<Bound<'py, PyList>> {
         let done: Mutex<Vec<(usize, usize, Finished)>> = Mutex::new(Vec::new());
         let failed: Mutex<Option<String>> = Mutex::new(None);
-        let (base_seed, bo3_share, max_steps, threads) = (self.base_seed, self.bo3_share, self.max_steps, self.threads);
+        let (base_seed, bo3_share, max_steps, threads, side_steps) = (self.base_seed, self.bo3_share, self.max_steps, self.threads, self.side_steps);
         let source = self.source.clone();
         py.detach(|| {
             run_on_threads(threads, answers, |(slot, index, pick)| {
@@ -160,7 +185,7 @@ impl MatchEnv {
                         games: m.history.len(),
                         legends: [m.registered[0].legend.clone(), m.registered[1].legend.clone()],
                     });
-                    match deal_slot(index, slot.number + 1, base_seed, &source, bo3_share, max_steps) {
+                    match deal_slot(index, slot.number + 1, base_seed, &source, bo3_share, max_steps, side_steps) {
                         Ok(next) => *slot = next,
                         Err(message) => *failed.lock().expect("a worker never panics holding the error") = Some(message),
                     }
@@ -219,21 +244,22 @@ impl MatchEnv {
 #[pymethods]
 impl MatchEnv {
     #[new]
-    #[pyo3(signature = (n_games, seed=1, decks=None, bo3_share=1.0, threads=4, max_steps=MAX_STEPS))]
-    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, bo3_share: f64, threads: usize, max_steps: usize) -> PyResult<Self> {
-        let source = deck_source(decks)?;
+    #[pyo3(signature = (n_games, seed=1, decks=None, bo3_share=1.0, threads=4, max_steps=MAX_STEPS, after=false, side_steps=false, deck_sampling="lists", legend_share=0.5))]
+    #[allow(clippy::too_many_arguments)]
+    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, bo3_share: f64, threads: usize, max_steps: usize, after: bool, side_steps: bool, deck_sampling: &str, legend_share: f64) -> PyResult<Self> {
+        let source = with_sampling(deck_source(decks)?, deck_sampling, legend_share)?;
         let threads = threads.max(1);
         let dealt: Mutex<Vec<(usize, Result<Slot, String>)>> = Mutex::new(Vec::with_capacity(n_games));
         py.detach(|| {
             run_on_threads(threads, (0..n_games).collect(), |i| {
-                let slot = deal_slot(i, 0, seed, &source, bo3_share, max_steps);
+                let slot = deal_slot(i, 0, seed, &source, bo3_share, max_steps, side_steps);
                 dealt.lock().expect("a worker never panics holding the list").push((i, slot));
             });
         });
         let mut dealt = dealt.into_inner().expect("no worker panicked");
         dealt.sort_by_key(|row| row.0);
         let slots = dealt.into_iter().map(|(_, slot)| slot.map_err(PyValueError::new_err)).collect::<PyResult<Vec<_>>>()?;
-        Ok(MatchEnv { slots, source, base_seed: seed, bo3_share, threads, max_steps, finished_total: 0 })
+        Ok(MatchEnv { slots, source, base_seed: seed, bo3_share, threads, max_steps, finished_total: 0, after, side_steps, buffers: None, kinds_at: 0, agent_errors: 0, agent_error_text: None })
     }
 
     fn __len__(&self) -> usize {
@@ -312,9 +338,9 @@ impl MatchEnv {
         match slot.episode.asked() {
             None => {}
             Some(Asked::Sideboard { options, .. }) => {
-                for option in options {
+                let flat = |option: &SideboardOption| -> PyResult<Bound<'py, PyDict>> {
                     match option {
-                        SideboardOption::Done => out.append(row("done", None, "done sideboarding".to_owned())?)?,
+                        SideboardOption::Done => row("done", None, "done sideboarding".to_owned()),
                         SideboardOption::Exchange { into, out: gone, champion } => {
                             let text = match champion {
                                 Some(c) => format!("bring in {}, take out {}, {} becomes the champion", name(into), name(gone), name(c)),
@@ -323,9 +349,22 @@ impl MatchEnv {
                             let d = row("exchange", Some(into), text)?;
                             d.set_item("out", gone)?;
                             d.set_item("champion", champion.as_deref())?;
-                            out.append(d)?;
+                            Ok(d)
                         }
-                        SideboardOption::Champion(id) => out.append(row("champion", Some(id), format!("{} becomes the champion", name(id)))?)?,
+                        SideboardOption::Champion(id) => row("champion", Some(id), format!("{} becomes the champion", name(id))),
+                    }
+                };
+                if slot.episode.has_side_steps() {
+                    for side_row in slot.episode.side_rows() {
+                        match side_row {
+                            SideRow::Done => out.append(flat(&SideboardOption::Done)?)?,
+                            SideRow::BringIn(card) => out.append(row("bring_in", Some(&card), format!("bring in {}", name(&card)))?)?,
+                            SideRow::Flat(at) => out.append(flat(&options[at])?)?,
+                        }
+                    }
+                } else {
+                    for option in options {
+                        out.append(flat(option)?)?;
                     }
                 }
             }
@@ -437,8 +476,200 @@ impl MatchEnv {
         let max_steps = self.max_steps;
         let number = self.slot(game)?.number;
         let episode = rb_sim::on_big_stack(|| Episode::new(Pool::standard(), kind, a, b, seed, max_steps)).map_err(PyValueError::new_err)?;
+        let episode = if self.side_steps { episode.with_side_steps() } else { episode };
         self.slots[game] = Slot { episode, seed, number };
         Ok(())
+    }
+
+    /// One decision per slot, as NumPy arrays, for the side that makes it: `VecEnv.observe`'s
+    /// dict (`port/OBS.md`), with `actor` the side (0 is a, 1 is b) and one more array, `kind`:
+    /// 0 a game decision, 1 sideboard, 2 battlefield, 3 order, -1 nothing. **The same arrays come
+    /// back from every call, overwritten.** Nothing here reads what the other side has kept
+    /// secret: `rb_sim::obs::matched`, `tests/obs_hidden.rs`.
+    fn observe<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        if self.buffers.is_none() {
+            let buffers = ObsBuffers::allocate(py, self.slots.len())?;
+            let (array, at) = zeros(py, vec![self.slots.len()], "int8")?;
+            buffers.dict.bind(py).set_item("kind", array)?;
+            self.kinds_at = at;
+            self.buffers = Some(buffers);
+        }
+        let threads = self.threads;
+        let with_after = self.after;
+        let kinds_at = self.kinds_at;
+        let buffers = self.buffers.as_ref().expect("just made");
+        let failed: Mutex<Option<String>> = Mutex::new(None);
+        let chunks: Vec<(usize, &[Slot])> = self.slots.chunks(OBSERVE_CHUNK).enumerate().map(|(i, c)| (i * OBSERVE_CHUNK, c)).collect();
+        py.detach(|| {
+            run_on_threads(threads, chunks, |(first, slots)| {
+                for (offset, slot) in slots.iter().enumerate() {
+                    let game = first + offset;
+                    // SAFETY: `game` is in range for the arrays, which the dict keeps
+                    // alive, and each slot belongs to one chunk and so to one thread.
+                    unsafe {
+                        let mut view = buffers.view(game);
+                        let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            encode_episode(ObsCards::standard(), &slot.episode, with_after, &mut view);
+                        }));
+                        if let Err(payload) = done {
+                            *failed.lock().expect("a worker never panics holding the error") = Some(format!("observe, slot {game}: {}", panic_text(&*payload)));
+                        }
+                        buffers.set_decision(game, slot.episode.asked_side().map(Side::index));
+                        *(kinds_at as *mut i8).add(game) = kind_of(&slot.episode);
+                    }
+                }
+            });
+        });
+        if let Some(message) = failed.into_inner().expect("no worker panicked") {
+            return Err(PyValueError::new_err(message));
+        }
+        Ok(self.buffers.as_ref().expect("just made").dict.bind(py).clone())
+    }
+
+    /// Targets for the auxiliary heads, as `VecEnv.labels`: fresh arrays, **never inputs**.
+    /// `last_move` names the side, not the seat. Between games `hidden_truth` is empty and
+    /// `opp_deck` is the opponent's list with their plan as it stands.
+    fn labels<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        let buffers = LabelBuffers::allocate(py, self.slots.len())?;
+        let table = ObsCards::standard();
+        for (at, slot) in self.slots.iter().enumerate() {
+            let episode = &slot.episode;
+            // SAFETY: `at` is in range and this is the only thread writing.
+            unsafe {
+                if let (Some(live), Some(memory)) = (episode.game.as_ref(), episode.memory.as_ref()) {
+                    if let Some(decision) = live.decision.as_ref() {
+                        hidden_truth(table, &live.state, decision.actor, memory, buffers.hidden(at));
+                    }
+                }
+                let rows = buffers.opp_deck(at);
+                for (i, &(row, copies)) in opponent_list_label(table, episode).iter().enumerate().take(rb_sim::obs::DECK_CAP) {
+                    rows[i * 2] = row;
+                    rows[i * 2 + 1] = copies;
+                }
+                if let Some((side, verb, card)) = episode.last_move {
+                    buffers.last(at).copy_from_slice(&[side + 1, verb, card]);
+                }
+            }
+        }
+        Ok(buffers.dict.bind(py).clone())
+    }
+
+    /// Put slots back where they were: each `(slot, episode number, answers)` deals that episode
+    /// again and gives every answer since it began, as `VecEnv.restore`. A trainer's journal is
+    /// that, whole Matches included. Not for an episode put there by `start`.
+    fn restore(&mut self, py: Python<'_>, games: Vec<(usize, i64, Vec<usize>)>) -> PyResult<()> {
+        let mut wanted: BTreeMap<usize, (i64, Vec<usize>)> = BTreeMap::new();
+        for (game, number, moves) in games {
+            self.slot(game)?;
+            if wanted.insert(game, (number, moves)).is_some() {
+                return Err(PyValueError::new_err(format!("slot {game} restored twice")));
+            }
+        }
+        let (base_seed, bo3_share, max_steps, threads, side_steps) = (self.base_seed, self.bo3_share, self.max_steps, self.threads, self.side_steps);
+        let source = self.source.clone();
+        let failed: Mutex<Option<String>> = Mutex::new(None);
+        let work: Vec<(usize, &mut Slot, i64, Vec<usize>)> = self.slots.iter_mut().enumerate().filter_map(|(i, s)| wanted.remove(&i).map(|(n, m)| (i, s, n, m))).collect();
+        py.detach(|| {
+            run_on_threads(threads, work, |(index, slot, number, moves)| {
+                let pool = Pool::standard();
+                let result = deal_slot(index, number, base_seed, &source, bo3_share, max_steps, side_steps).and_then(|mut next| {
+                    for (at, &pick) in moves.iter().enumerate() {
+                        next.episode.answer(pool, pick).map_err(|e| format!("slot {index} episode {number}: answer {at}: {e}"))?;
+                    }
+                    if next.episode.is_over() {
+                        return Err(format!("slot {index} episode {number}: over after its {} answers", moves.len()));
+                    }
+                    // Told already, before the checkpoint.
+                    next.episode.ended.clear();
+                    Ok(next)
+                });
+                match result {
+                    Ok(next) => *slot = next,
+                    Err(message) => *failed.lock().expect("a worker never panics holding the error") = Some(message),
+                }
+            });
+        });
+        match failed.into_inner().expect("no worker panicked") {
+            Some(message) => Err(PyValueError::new_err(message)),
+            None => Ok(()),
+        }
+    }
+
+    /// A Rust agent's answer for each of `slots`, without taking it, as `VecEnv.agent_picks`.
+    /// These agents only play games, so around a game they present a battlefield and choose the
+    /// turn order at random, from a stream named by the slot's seed and how far it has got, and
+    /// never sideboard. A panic answers 0 and counts in `agent_errors`.
+    fn agent_picks(&mut self, py: Python<'_>, spec: &str, slots: Vec<usize>) -> PyResult<Vec<usize>> {
+        for &slot in &slots {
+            self.slot(slot)?;
+        }
+        give_agent(spec, take_agent(spec).map_err(PyValueError::new_err)?);
+        let mut seen = HashSet::new();
+        for &slot in &slots {
+            if !seen.insert(slot) {
+                return Err(PyValueError::new_err(format!("slot {slot} named twice")));
+            }
+        }
+        let mut wanted: Vec<(usize, &Slot)> = slots.iter().enumerate().map(|(at, &slot)| (at, &self.slots[slot])).collect();
+        let mut work: Vec<Vec<(usize, &Slot)>> = Vec::new();
+        while !wanted.is_empty() {
+            let rest = wanted.split_off(wanted.len().min(AGENT_CHUNK));
+            work.push(std::mem::replace(&mut wanted, rest));
+        }
+        let picks: Mutex<Vec<usize>> = Mutex::new(vec![0; slots.len()]);
+        let errors: Mutex<Vec<String>> = Mutex::new(Vec::new());
+        let threads = self.threads;
+        py.detach(|| {
+            run_on_threads(threads, work, |chunk| {
+                let mut agent = match take_agent(spec) {
+                    Ok(agent) => agent,
+                    Err(message) => {
+                        errors.lock().expect("a worker never panics holding the list").push(message);
+                        return;
+                    }
+                };
+                for (at, slot) in chunk {
+                    let episode = &slot.episode;
+                    let number = episode.m.game_number() as i64;
+                    let chosen = match episode.asked() {
+                        None => Ok(0),
+                        Some(Asked::Sideboard { .. }) => Ok(0),
+                        Some(Asked::Battlefield { side, options }) => Ok(Rng::new(i64::from(mix(slot.seed, &[AGENT_SALT, number, side.index() as i64, 1]))).below(options.len())),
+                        Some(Asked::Order { side }) => Ok(Rng::new(i64::from(mix(slot.seed, &[AGENT_SALT, number, side.index() as i64, 2]))).below(2)),
+                        Some(Asked::Game) => {
+                            let live = episode.game.as_ref().expect("the question is about it");
+                            let decision = live.decision.as_ref().expect("the game waits on a decision");
+                            let mut r = Rng::new(i64::from(mix(slot.seed, &[AGENT_SALT, number, live.steps as i64])));
+                            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| agent.choose(&live.state, decision.actor, &decision.moves, &mut r))).map_err(|payload| format!("{spec}: {}", panic_text(&*payload)))
+                        }
+                    };
+                    match chosen {
+                        Ok(pick) if pick < episode.option_count().max(1) => picks.lock().expect("a worker never panics holding the list")[at] = pick,
+                        Ok(pick) => errors.lock().expect("a worker never panics holding the list").push(format!("{spec}: answer {pick} of {}", episode.option_count())),
+                        Err(message) => errors.lock().expect("a worker never panics holding the list").push(message),
+                    }
+                }
+                give_agent(spec, agent);
+            });
+        });
+        let errors = errors.into_inner().expect("no worker panicked");
+        self.agent_errors += errors.len();
+        if self.agent_error_text.is_none() {
+            self.agent_error_text = errors.into_iter().next();
+        }
+        Ok(picks.into_inner().expect("no worker panicked"))
+    }
+
+    /// Agent choices that panicked or named no answer, and so took answer 0.
+    #[getter]
+    fn agent_errors(&self) -> usize {
+        self.agent_errors
+    }
+
+    /// The first of those.
+    #[getter]
+    fn agent_error_text(&self) -> Option<String> {
+        self.agent_error_text.clone()
     }
 
     /// Answer decisions and step those slots on the worker threads: `{slot: option}`,

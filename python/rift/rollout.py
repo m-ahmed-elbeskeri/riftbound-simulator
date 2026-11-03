@@ -13,6 +13,14 @@ trajectory and gets its advantage. Dropping it instead would drop the decisions 
 by the longest gaps most often. Its log-probability stays the one it was played with,
 which is what the policy ratio needs even though the network has since moved, so its
 ratio is not 1 on the next update's first epoch; nothing else's differs.
+
+**Match decisions** (plan B8, `kind` above 0) are a trajectory of their own: one side's
+battlefields, turn orders and sideboard steps of one episode, ended by the match's result, with
+the match value head as the critic. A match outlasts many windows, and all its answer is at its
+end, so **every row waits until the match ends**, and is trained on then. By that time the network
+has moved and another set of names is hidden, so the ratio would be mostly noise on rows this rare;
+`ppo.refresh_match_rows` reads each row's log-probability and value again first. That treats a row
+played a few updates ago as played now, which is a small bias, and it is what lets them teach.
 """
 import numpy as np
 
@@ -166,6 +174,8 @@ class CompactObs:
 
 #: A game's result: it stopped on an engine error, so nothing of it is trained on.
 DROPPED = "dropped"
+#: `kind` of a battlefield decision (`MatchEnv.observe`).
+BATTLEFIELD = 2
 
 FIELDS = {
     "game": np.int32,
@@ -180,6 +190,10 @@ FIELDS = {
     "opp_card": np.int16,
     # Held over from the window before.
     "carried": np.bool_,
+    # 0 a game decision; 1 sideboard, 2 battlefield, 3 order. `episode` then counts matches.
+    "kind": np.int8,
+    # On a battlefield decision, the row of the battlefield the opponent presented, once shown.
+    "opp_bf": np.int16,
 }
 
 
@@ -208,7 +222,10 @@ class Rollout:
         self.size = 0
         # Rows waiting to hear the opponent's next move: by game, then by seat.
         self.waiting = [([], []) for _ in range(n_games)]
+        # Battlefield decisions waiting to hear what the opponent presented: the same.
+        self.bf_waiting = [([], []) for _ in range(n_games)]
         self.ended = {}
+        self.match_ended = {}
         self.held = None
 
     def _grow(self, need):
@@ -233,8 +250,9 @@ class Rollout:
                 card[rows] = c
                 rows.clear()
 
-    def add(self, obs, labels, games, seats, episodes, actions, logp, values, legal):
-        """The live network's decisions of one step, before the environment moves on."""
+    def add(self, obs, labels, games, seats, episodes, actions, logp, values, legal, kinds=None):
+        """The live network's decisions of one step, before the environment moves on.
+        `kinds`, from a `MatchEnv`: which are match decisions (`FIELDS`, `kind`)."""
         count = len(games)
         if count == 0:
             return
@@ -259,9 +277,15 @@ class Rollout:
         f["opp_verb"][start:end] = -1
         f["opp_card"][start:end] = -1
         f["carried"][start:end] = False
+        f["kind"][start:end] = 0 if kinds is None else kinds
+        f["opp_bf"][start:end] = -1
         self.size = end
         for i, (game, seat) in enumerate(zip(games.tolist(), seats.tolist())):
-            self.waiting[game][seat].append(start + i)
+            kind = 0 if kinds is None else kinds[i]
+            if kind == 0:
+                self.waiting[game][seat].append(start + i)
+            elif kind == BATTLEFIELD:
+                self.bf_waiting[game][seat].append(start + i)
 
     def end_game(self, game, episode, scores):
         """Game `game`, episode `episode` ended. `scores` is what each seat scored, or
@@ -270,21 +294,64 @@ class Rollout:
         self.waiting[game][0].clear()
         self.waiting[game][1].clear()
 
-    def close(self, gamma, lam):
+    def note_presented(self, game, rows_by_seat):
+        """Both battlefields of this slot's game are known: `rows_by_seat[s]` is the table row of
+        the one seat `s` presented. It answers the other seat's waiting decisions."""
+        for seat in (0, 1):
+            rows = self.bf_waiting[game][seat]
+            if rows:
+                self.fields["opp_bf"][rows] = rows_by_seat[1 - seat]
+                rows.clear()
+
+    def end_match(self, game, match, scores):
+        """Slot `game`'s match `match` ended. `scores` is what each side scored, or `DROPPED`."""
+        self.match_ended[(game, match)] = scores
+        self.bf_waiting[game][0].clear()
+        self.bf_waiting[game][1].clear()
+
+    def match_rows_ending(self):
+        """The match decisions this window's end will train on: `ppo.refresh_match_rows` reads them."""
+        f = self.fields
+        rows = np.nonzero(f["kind"][: self.size] > 0)[0]
+        keep = [r for r in rows.tolist() if self.match_ended.get((int(f["game"][r]), int(f["episode"][r])), DROPPED) is not DROPPED]
+        return np.array(keep, dtype=np.int64)
+
+    def _close_matches(self, rows, lam, advantages, returns, trained, held):
+        """Each ended match's rows get advantages and returns; a match still going keeps all its rows."""
+        f = self.fields
+        by_key = {}
+        for r in rows.tolist():
+            by_key.setdefault((int(f["game"][r]), int(f["episode"][r]), int(f["seat"][r])), []).append(r)
+        for (game, match, seat), part in by_key.items():
+            result = self.match_ended.get((game, match))
+            if result is DROPPED:
+                continue
+            if result is None:
+                held.extend(part)
+                continue
+            part = np.array(part, dtype=np.int64)
+            a, r = gae(f["value"][part], result[seat], 1.0, lam)
+            advantages[part] = a
+            returns[part] = r
+            trained[part] = True
+
+    def close(self, gamma, lam, match_lam=None):
         """End the window: advantages for all it can answer. Each open trajectory's last
-        row is held for the next window."""
+        row is held for the next window, and all of an open match's."""
         n = self.size
         f = self.fields
+        game_rows = f["kind"][:n] == 0
         order = np.lexsort((np.arange(n), f["seat"][:n], f["episode"][:n], f["game"][:n]))
+        order = order[game_rows[order]]
         advantages = np.zeros(n, dtype=np.float32)
         returns = np.zeros(n, dtype=np.float32)
         trained = np.zeros(n, dtype=bool)
         tails = []
         keys = np.stack([f["game"][:n][order], f["episode"][:n][order], f["seat"][:n][order]], 1)
-        cuts = np.nonzero((keys[1:] != keys[:-1]).any(1))[0] + 1 if n > 1 else np.array([], dtype=np.int64)
+        cuts = np.nonzero((keys[1:] != keys[:-1]).any(1))[0] + 1 if len(order) > 1 else np.array([], dtype=np.int64)
         values = f["value"]
         called = calls = 0
-        for rows in np.split(order, cuts) if n else []:
+        for rows in np.split(order, cuts) if len(order) else []:
             first = rows[0]
             result = self.ended.get((int(f["game"][first]), int(f["episode"][first])))
             if result is DROPPED:
@@ -300,6 +367,8 @@ class Rollout:
             advantages[rows] = a
             returns[rows] = r
             trained[rows] = True
+        if not game_rows.all():
+            self._close_matches(np.nonzero(~game_rows)[0], lam if match_lam is None else match_lam, advantages, returns, trained, tails)
         self.held = self._select(np.sort(np.array(tails, dtype=np.int64)))
         index = np.nonzero(trained)[0]
         return Window(index, advantages[index], returns[index], called / calls if calls else float("nan"))
@@ -319,7 +388,8 @@ class Rollout:
         self.deck.reset()
         self.size = 0
         self.ended = {}
-        for waiting in self.waiting:
+        self.match_ended = {}
+        for waiting in self.waiting + self.bf_waiting:
             waiting[0].clear()
             waiting[1].clear()
         if self.held is not None:
@@ -337,8 +407,11 @@ class Rollout:
         self.deck.extend(*held["deck"])
         self.size = count
         for i in range(count):
-            if self.fields["opp_verb"][i] < 0:
+            kind = int(self.fields["kind"][i])
+            if kind == 0 and self.fields["opp_verb"][i] < 0:
                 self.waiting[int(self.fields["game"][i])][int(self.fields["seat"][i])].append(i)
+            elif kind == BATTLEFIELD and self.fields["opp_bf"][i] < 0:
+                self.bf_waiting[int(self.fields["game"][i])][int(self.fields["seat"][i])].append(i)
         self.held = None
 
     @property

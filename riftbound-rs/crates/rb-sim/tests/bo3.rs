@@ -625,3 +625,55 @@ fn a_single_game_asks_battlefield_and_order_and_ends() {
         assert!(matches!(&episode.ended[0], GameEnded::NoWinner(n) if n.reason == "maxSteps" && n.steps == 12));
     });
 }
+
+/// A sideboard question in two steps offers exactly the flat list: done, each champion alone, and
+/// each exchange by its card and then what goes out. It fits the action rows on every list of the
+/// pool, and all 10 can come in by it.
+#[test]
+fn two_steps_offer_what_the_flat_list_offers() {
+    use rb_sim::bo3::{side_rows, SideRow, SideboardPlan};
+    use rb_sim::deck_pool::{self, Split};
+    use rb_sim::obs::ACTION_CAP;
+    let pool = Pool::standard();
+    let mut most = 0usize;
+    let mut all_in = 0usize;
+    for split in [Split::Train, Split::Heldout] {
+        for spec in deck_pool::specs(split).unwrap() {
+            let mut plan = SideboardPlan::default();
+            loop {
+                let options = sideboard_options(pool, &spec, &plan).unwrap();
+                let first = side_rows(&options, None);
+                assert!(first.len() <= ACTION_CAP, "{}", spec.name);
+                let mut offered = vec![0usize];
+                let mut choice = None;
+                for row in &first {
+                    match row {
+                        SideRow::Done => {}
+                        SideRow::Flat(at) => offered.push(*at),
+                        SideRow::BringIn(card) => {
+                            let second = side_rows(&options, Some(card));
+                            assert!(!second.is_empty() && second.len() <= ACTION_CAP, "{}: {} rows for {card}", spec.name, second.len());
+                            most = most.max(second.len());
+                            for row in second {
+                                let SideRow::Flat(at) = row else { panic!("the second step only names exchanges") };
+                                offered.push(at);
+                                if choice.is_none() && matches!(&options[at], SideboardOption::Exchange { champion: None, .. }) {
+                                    choice = Some(at);
+                                }
+                            }
+                        }
+                    }
+                }
+                offered.sort_unstable();
+                assert_eq!(offered, (0..options.len()).collect::<Vec<_>>(), "{}: every flat option once", spec.name);
+                let Some(at) = choice else { break };
+                plan.take(&options[at]);
+            }
+            let side: i64 = spec.sideboard.as_ref().map_or(0, |s| s.values().sum());
+            assert_eq!(plan.swaps.len() as i64, side, "{}: all of it can come in", spec.name);
+            all_in += usize::from(side == 10);
+        }
+    }
+    println!("most rows in a second step: {most}; {all_in} lists brought all 10 in");
+    assert!(all_in > 0);
+}

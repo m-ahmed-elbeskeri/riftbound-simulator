@@ -1,0 +1,51 @@
+# Plan B8 on this PC: battlefields and turn order in every game, a quarter of the episodes whole
+# best-of-threes with sideboarding, the warm start's network to begin from. Everything else is
+# `local.yaml`'s, for the same reasons. `--updates` and `--max-minutes` cut it down to a short run:
+#   python -m rift.train --config rift/configs/match-local.yaml --run mine
+#
+# `init_from` needs the warm start on these rules (port/BC.md). Set it to null for a new network.
+device: cuda
+torch_threads: 2
+init_from: ../runs/bc/run-small/final.pt
+env:
+  games: 512
+  threads: 8
+  decks: pool
+  match: true
+  bo3_share: 0.25
+  deck_sampling: {mode: mix, mix: 0.5}
+net:
+  preset: small
+  overrides: {after_state: true}
+ppo:
+  steps_per_update: 32
+  epochs: 3
+  minibatches: 4
+  act_chunk: 1024
+  chunk: 512
+  train_tokens: 60000
+  lr: 3.0e-4
+  lr_warmup_updates: 10
+  lr_final: 1.0e-4
+  entropy: 0.01
+  entropy_final: 0.002
+league:
+  snapshot_every: 25
+  max_snapshots: 10
+  active_snapshots: 3
+  rotate_every: 8
+  fixed: [random, greedy, benchmark]
+eval:
+  every: 50
+  deals: 40
+  deck_sets: [exam, proper]
+  modes: [greedy]
+  opponents: [random, benchmark]
+  match_deals: 32
+run:
+  updates: 300
+  max_minutes: 115
+  checkpoint_every: 25
+  checkpoint_minutes: 10
+  keep_every: 100
+  ram_stop_mb: 150

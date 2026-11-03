@@ -130,6 +130,7 @@ tables! {
 }
 
 pub mod after;
+pub mod matched;
 
 /// A `*_ref` column points at a token by its place in these tables laid end to
 /// end, so one index reaches any card the seat can read about. -1 is nothing.

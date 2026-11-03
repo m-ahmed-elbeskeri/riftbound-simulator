@@ -10,6 +10,9 @@
     the other six      value, opponent's next action, hidden cards, opponent's
                        decklist, match value, opponent's battlefield
 
+Decisions around a game (plan B8) are read the same way: the match, sideboard and seen tables
+are ordinary tables here, and a battlefield or a sideboard swap is an action token.
+
 No head reads an input a seat could not see: the arrays carry none (port/OBS.md,
 riftbound-rs/crates/rb-sim/tests/obs_hidden.rs).
 """
@@ -38,7 +41,16 @@ CATEGORIES = {
     "zone_from": "zones",
     "zone_to": "zones",
 }
-SMALL_CATEGORIES = {"dest_kind": 3, "perform": 3, "designation": 3, "controller": 3, "owner": 3, "contested_by": 3, "showdown": 3, "attacker": 3, "player": 3, "pay_optional": 3, "pay_legend": 3, "optional_answered": 3, "played_from": 8}
+SMALL_CATEGORIES = {"dest_kind": 3, "perform": 3, "designation": 3, "controller": 3, "owner": 3, "contested_by": 3, "showdown": 3, "attacker": 3, "player": 3, "pay_optional": 3, "pay_legend": 3, "optional_answered": 3, "played_from": 8, "game_number": 4, "g1_first": 3, "g1_winner": 3, "g2_first": 3, "g2_winner": 3}
+#: The match token's columns that name a card without ending in `_idx`, and its bit masks.
+CARD_COLUMNS = {"my_bf0", "my_bf1", "my_bf2", "opp_bf0", "opp_bf1", "opp_bf2"}
+BIT_COLUMNS = {"my_bf_legal": 3, "opp_bf_legal": 3}
+#: Where a sideboard's "done" starts, in logit: at about e^3 against one logit per card it can
+#: bring in, so about two times in three with 10 cards. A network that has never sideboarded
+#: offered 10 options and "done" would otherwise take random cards in for random cards out,
+#: and play games 2 and 3 with a broken list until it learned otherwise. It is a parameter: the
+#: network can learn away from it.
+SIDE_DONE_BIAS = 3.0
 
 
 @dataclass
@@ -255,10 +267,13 @@ class TableReader(nn.Module):
         self.cards, self.keyword_pairs, self.numeric = [], [], []
         self.category_columns = []
         self.categories = nn.ModuleList()
+        self.bit_columns = []
         lo = {c: i for i, c in enumerate(columns)}
         for i, c in enumerate(columns):
-            if c.endswith("_idx"):
+            if c.endswith("_idx") or c in CARD_COLUMNS:
                 self.cards.append(i)
+            elif c in BIT_COLUMNS:
+                self.bit_columns.append((i, BIT_COLUMNS[c]))
             elif c.endswith("_ref"):
                 self.numeric.append(("present", i))
             elif c == "keyword_lo":
@@ -271,7 +286,7 @@ class TableReader(nn.Module):
                 self.categories.append(nn.Embedding(size + 1, cfg.width))
             else:
                 self.numeric.append(("value", i))
-        n_numeric = len(self.numeric) + 20 * len(self.keyword_pairs)
+        n_numeric = len(self.numeric) + 20 * len(self.keyword_pairs) + sum(bits for _, bits in self.bit_columns)
         self.value_columns = [i for kind, i in self.numeric if kind == "value"]
         self.present_columns = [i for kind, i in self.numeric if kind == "present"]
         self.numeric_proj = nn.Linear(n_numeric, cfg.width) if n_numeric else None
@@ -291,6 +306,8 @@ class TableReader(nn.Module):
             for lo, hi in self.keyword_pairs:
                 mask = (x[..., lo].long() & 0xffff) | ((x[..., hi].long() & 0xffff) << 16)
                 parts.append(((mask.unsqueeze(-1) >> torch.arange(20, device=x.device)) & 1).float())
+            for c, bits in self.bit_columns:
+                parts.append(((x[..., c].long().unsqueeze(-1) >> torch.arange(bits, device=x.device)) & 1).float())
             token = token + self.numeric_proj(torch.cat(parts, -1))
         for c, embedding in zip(self.category_columns, self.categories):
             token = token + embedding(x[..., c].long().clamp(0, embedding.num_embeddings - 1))
@@ -346,6 +363,9 @@ class RiftNet(nn.Module):
         self.action_board = ScaledAttention(w, cfg.policy_heads, cfg.dropout)
         policy_in = w * 3 if cfg.after_state else w * 2
         self.policy = nn.Sequential(nn.LayerNorm(policy_in), nn.Linear(policy_in, w), nn.GELU(), nn.Linear(w, 1))
+        self.verb_column = columns.index("verb")
+        self.verb_done = schema["verbs"].index("sideDone")
+        self.side_done_bias = nn.Parameter(torch.tensor(SIDE_DONE_BIAS))
         self.after = None
         if cfg.after_state:
             from .after import AfterEncoder  # Here: it reads this module's TableReader.
@@ -368,6 +388,7 @@ class RiftNet(nn.Module):
         self.register_buffer("battlefield_rows", self.cards.types == battlefield_type, persistent=False)
         match_columns = schema["tables"]["match"]["columns"]
         self.opp_bf_columns = [match_columns.index(c) for c in ["opp_bf0", "opp_bf1", "opp_bf2"]]
+        self.opp_bf_legal = match_columns.index("opp_bf_legal")
         self.key_scale = math.sqrt(w)
         self._cut = False
 
@@ -481,6 +502,7 @@ class RiftNet(nn.Module):
         if leads_to is not None:
             reads.append(leads_to)
         logits = self.policy(torch.cat(reads, -1)).squeeze(-1)
+        logits = logits + self.side_done_bias * (x[..., self.verb_column] == self.verb_done)
         return logits.masked_fill(~mask, float("-inf"))
 
     def _card_keys(self):
@@ -585,8 +607,9 @@ class RiftNet(nn.Module):
         `heads="all"`: `match_value` (B), `opp_next_verb` (B, verbs), `opp_next_card`
         (B, cards), `hidden` (B, H, cards) with H the hidden rows in use, `opp_deck`
         (B, cards, 5) over copies 0..3 and 4+, `opp_battlefield` (B, cards).
-        `heads="ppo"` leaves out the two that wait for the match layer (plan B8), and
-        `heads="search"` is the policy, value, hidden cards and decklist alone (plan B6).
+        `heads="ppo"` leaves out the two the match layer trains (plan B8), `heads="match"` is
+        the policy with those two alone, and `heads="search"` is the policy, value, hidden cards
+        and decklist alone (plan B6).
         `cut`: the caller promises every table is exactly as long as this batch's longest,
         as `act_arrays` and a rollout's minibatches make them."""
         self._cut = cut
@@ -616,6 +639,8 @@ class RiftNet(nn.Module):
         if heads == "policy_value":
             return result
         keys = self._card_keys()
+        if heads == "match":
+            return self._match_heads(obs, pooled, keys, result)
         if heads != "search":
             result["opp_next_verb"] = self.opp_verb(pooled)
             result["opp_next_card"] = self.opp_card(pooled) @ keys.T
@@ -628,17 +653,21 @@ class RiftNet(nn.Module):
         result["opp_deck"] = (guess @ keys.T).transpose(1, 2)
         if heads in ("ppo", "search"):
             return result
+        return self._match_heads(obs, pooled, keys, result)
+
+    def _match_heads(self, obs, pooled, keys, result):
+        """The match value, and the guess at the battlefield the opponent presents: any
+        battlefield, because their three are set aside unseen (R488.5), except one they have
+        shown and can no longer present."""
         result["match_value"] = self.match_value(pooled).squeeze(-1)
         bf = self.battlefield_guess(pooled) @ keys.T
         allowed = self.battlefield_rows.unsqueeze(0).expand_as(bf)
-        # In a match, the opponent's three battlefields are known once registered.
         if obs["match_mask"].any():
-            named = obs["match"][:, 0][:, self.opp_bf_columns].long()
-            known = named.gt(0).any(1) & obs["match_mask"][:, 0]
-            if known.any():
-                rows_allowed = torch.zeros_like(allowed)
-                rows_allowed.scatter_(1, named.clamp(min=0), True)
-                rows_allowed[:, 0] = False
-                allowed = torch.where(known.unsqueeze(1), rows_allowed, allowed)
+            token = obs["match"][:, 0].long()
+            named = token[:, self.opp_bf_columns]
+            gone = (named > 0) & ~((token[:, self.opp_bf_legal].unsqueeze(1) >> torch.arange(named.shape[1], device=named.device)) & 1).bool() & obs["match_mask"][:, :1]
+            if gone.any():
+                allowed = allowed.clone()
+                allowed[torch.arange(named.shape[0], device=named.device).unsqueeze(1).expand_as(named)[gone], named[gone]] = False
         result["opp_battlefield"] = bf.masked_fill(~allowed, float("-inf"))
         return result

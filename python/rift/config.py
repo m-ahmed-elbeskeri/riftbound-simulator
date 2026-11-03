@@ -23,6 +23,14 @@ DEFAULTS = {
         # pool, exam, proper, random, a list of aliases or deck JSON, or {p1: [...], p2: [...]}.
         "decks": "pool",
         "max_steps": 4000,
+        # Play through `MatchEnv` (plan B8): each game opens with a battlefield and a turn order
+        # to choose, and `bo3_share` of the episodes are whole best-of-threes, with sideboarding.
+        "match": False,
+        "bo3_share": 0.25,
+        # How each seat draws from a list of decks. `lists`: evenly. `legends`: a Legend evenly,
+        # then one of its lists, which weights a list by 1/legendLists. `mix`: the second with
+        # chance `mix`. Riven is 16 of the pool's 80, and 53 Legends have one list.
+        "deck_sampling": {"mode": "mix", "mix": 0.5},
     },
     "net": {
         "preset": "small",
@@ -62,8 +70,18 @@ DEFAULTS = {
         # `draw`: 0.5 for both. See `draw_value`.
         "no_winner": "loss",
     },
+    # Decisions around a game, with `env.match`. A match decision's trajectory is that side's match
+    # decisions of the episode, with the match's result at its end.
+    "match": {
+        # On the policy's loss for a match decision, per decision. They are a few in a hundred.
+        "policy_weight": 1.0,
+        # The match value head, the critic of those decisions.
+        "value_weight": 0.5,
+        # The opponent's-battlefield head, on the battlefield decisions that have an answer.
+        "opp_battlefield": 0.1,
+        "lam": 0.95,
+    },
     "aux": {
-        # The match value and battlefield heads wait for B8 and get no loss here.
         "opp_verb": 0.1,
         "opp_card": 0.1,
         "hidden": 0.2,
@@ -96,6 +114,8 @@ DEFAULTS = {
         "modes": ["greedy", "sampled"],
         "opponents": ["random"],
         "seed": 987654,
+        # With `env.match`: deals of the best-of-three gate per deck set; 0 never. Greedy.
+        "match_deals": 0,
     },
     "run": {
         "updates": 100,
@@ -139,6 +159,8 @@ def from_dict(raw):
     merged = _merge(DEFAULTS, raw)
     if merged["ppo"]["no_winner"] not in ("loss", "draw"):
         raise ValueError("ppo.no_winner is loss or draw")
+    if merged["env"]["deck_sampling"]["mode"] not in ("lists", "legends", "mix"):
+        raise ValueError("env.deck_sampling.mode is lists, legends or mix")
     cfg = _namespace(merged)
     cfg.raw = merged
     return cfg

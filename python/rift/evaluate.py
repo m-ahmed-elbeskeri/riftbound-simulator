@@ -3,6 +3,11 @@
     python -m rift.evaluate --a runs/ppo/x/latest.pt --b runs/ppo/x/u0.pt --deals 200
     python -m rift.evaluate --a runs/ppo/x/latest.pt --b benchmark --decks exam,proper
     python -m rift.evaluate --a runs/ppo/x/latest.pt --agent net+search:sims=64,worlds=16 --b net --decks proper --group 16
+    python -m rift.evaluate --a runs/ppo/x/latest.pt --match --decks proper,exam,heldout --deals 64 --modes greedy
+
+`--match` is plan B8's gate: best-of-three, the network's own battlefields, turn order and
+sideboarding against the same network with random battlefields, a random turn order and no
+sideboarding. `--baseline` says which of those three the other side leaves to chance.
 
 Run from `python/`. Each deal is played twice with the same seed and decks, the players
 swapping seats. A pair's score is the mean of its two games, and the confidence interval
@@ -17,10 +22,10 @@ import os
 import numpy as np
 import torch
 
-from .checkpoint import check_identity, identity, load_file
+from .checkpoint import check_identity, identity, load_file, load_network
 from .config import from_dict
 from .env import load_rb_py, resolve_decks
-from .league import NetworkOpponent, context, make_fixed
+from .league import NetworkOpponent, context, make_fixed, play_network
 from .net import NetConfig, RiftNet
 from .search import SPEC_PREFIX, SearchOpponent, parse_spec
 
@@ -136,13 +141,114 @@ def summarize(result):
     )
 
 
+#: `kind` in `MatchEnv.observe`, and what the gate's other side can leave to chance.
+SIDEBOARD, BATTLEFIELD, ORDER = 1, 2, 3
+BASELINE = ("battlefield", "order", "sideboard")
+
+
+def play_match_pairs(rb_py, net, decks, deals, seed, threads, device, amp, chunk, rng, greedy=True, baseline=BASELINE, max_steps=4000, after=False):
+    """The gate of plan B8: every deal twice, a whole best-of-three on one seed, with one network
+    in every game. Side `a` of the first and side `b` of the second make their own match decisions
+    from it; the other side leaves the `baseline` parts to chance, and never sideboards if
+    `sideboard` is one of them. Decks and seeds are the same in both, so a pair differs only in who
+    decides. `scores` is the learned side's match result per (deal, side), NaN for an engine error."""
+    scores = np.full((deals, 2), np.nan)
+    reasons = {}
+    steps, turns, errors = [], [], []
+    game_scores = []
+    chosen = dict(first=0, order=0, swaps=0, plans=0, baseline_swaps=0)
+    picks_seen = {}
+    legends = [None] * deals
+    for side in (0, 1):
+        env = rb_py.MatchEnv(deals, seed=seed, decks=decks, bo3_share=1.0, threads=threads, max_steps=max_steps, after=after, side_steps=True)
+        done = np.zeros(deals, dtype=bool)
+        total_steps = np.zeros(deals, dtype=np.int64)
+        total_turns = np.zeros(deals, dtype=np.int64)
+        while not done.all():
+            obs = env.observe()
+            active = np.nonzero(obs["awaiting"] & ~done)[0]
+            seats = obs["actor"][active].astype(np.int64)
+            kinds = obs["kind"][active].astype(np.int64)
+            counts = np.array(env.move_counts())[active]
+            picks = np.zeros(len(active), dtype=np.int64)
+            other = seats != side
+            by_chance = np.zeros(len(active), dtype=bool)
+            for name, kind in (("battlefield", BATTLEFIELD), ("order", ORDER)):
+                if name in baseline:
+                    by_chance |= other & (kinds == kind)
+            no_swaps = other & (kinds == SIDEBOARD) if "sideboard" in baseline else np.zeros(len(active), dtype=bool)
+            asked = (counts > 1) & ~by_chance & ~no_swaps
+            if asked.any():
+                ctx = context(env, obs, rng, device, amp, chunk)
+                picks[asked] = play_network(net, obs, active[asked], ctx, greedy)[0]
+            picks[by_chance] = rng.integers(0, counts[by_chance])
+            learned = ~other & asked
+            chosen["order"] += int((learned & (kinds == ORDER)).sum())
+            chosen["first"] += int((learned & (kinds == ORDER) & (picks == 0)).sum())
+            for row in env.step(dict(zip(active.tolist(), picks.tolist()))):
+                g = row["slot"]
+                if row["type"] == "game":
+                    record = row.get("record")
+                    if record is not None:
+                        total_steps[g] += record["steps"]
+                        total_turns[g] += record["turns"]
+                        learned_side, baseline_side = ("a", "b") if side == 0 else ("b", "a")
+                        game_scores.append(float(record["winner"] == learned_side))
+                        if record["game"] > 1:
+                            chosen["swaps"] += len(record["swaps"][learned_side])
+                            chosen["plans"] += 1
+                            chosen["baseline_swaps"] += len(record["swaps"][baseline_side])
+                        for card in [record["presented"][learned_side]]:
+                            picks_seen[card] = picks_seen.get(card, 0) + 1
+                    continue
+                if done[g]:
+                    continue
+                done[g] = True
+                reason = row["reason"]
+                reasons[reason] = reasons.get(reason, 0) + 1
+                legends[g] = (row["legends"]["a"], row["legends"]["b"])
+                no_result = row.get("no_result")
+                if no_result is not None and no_result["reason"] == "error":
+                    errors.append(no_result["error"])
+                    continue
+                winner = row["winner"]
+                scores[g, side] = 0.5 if winner is None else float((winner == "a") == (side == 0))
+                steps.append(int(total_steps[g]))
+                turns.append(int(total_turns[g]))
+    return dict(scores=scores, reasons=reasons, steps=steps, turns=turns, errors=errors, agent_errors=0, game_scores=game_scores, chosen=chosen, picks=picks_seen, legends=legends, baseline=list(baseline))
+
+
+def summarize_match(result):
+    """`summarize`, with the games won, what the learned side chose, and each matchup."""
+    out = summarize(result)
+    chosen = result["chosen"]
+    out["baseline"] = result["baseline"]
+    out["game_win_rate"] = float(np.mean(result["game_scores"])) if result["game_scores"] else float("nan")
+    out["games"] = len(result["game_scores"])
+    out["chose_first"] = chosen["first"] / chosen["order"] if chosen["order"] else float("nan")
+    out["swaps_per_plan"] = chosen["swaps"] / chosen["plans"] if chosen["plans"] else float("nan")
+    out["battlefields_presented"] = result["picks"]
+    by_pair = {}
+    pairs = np.nanmean(result["scores"], 1) if result["scores"].size else np.array([])
+    for legends, score in zip(result["legends"], pairs.tolist()):
+        if legends is not None and not math.isnan(score):
+            by_pair.setdefault(" vs ".join(legends), []).append(score)
+    rows = {}
+    for name, values in sorted(by_pair.items()):
+        n = len(values)
+        half = Z * float(np.std(values, ddof=1)) / math.sqrt(n) if n > 1 else float("nan")
+        rows[name] = dict(pairs=n, win_rate=float(np.mean(values)), half_interval=half)
+    out["matchups"] = rows
+    return out
+
+
 def network_from_checkpoint(path, rb_py, device):
     state = load_file(path)
     schema, table = rb_py.obs_schema(), rb_py.card_table()
     check_identity(state["identity"], identity(schema, table), path)
     cfg = from_dict(state["config"])
     net = RiftNet(schema, table, net_config(cfg))
-    net.load_state_dict(state["net"])
+    load_network(net, state["net"])
     net.to(device).eval()
     return net, state
 
@@ -165,6 +271,22 @@ def player(spec, net, greedy, threads):
     raise ValueError(f"no agent {spec}: net, or {SPEC_PREFIX}:sims=N,worlds=K")
 
 
+def match_gate(args, rb_py, net, amp):
+    results = []
+    baseline = tuple(part for part in args.baseline.split(",") if part)
+    for deck_set in args.decks.split(","):
+        decks = resolve_decks(deck_set, rb_py)
+        for mode in args.modes.split(","):
+            rng = np.random.default_rng([args.seed, 2])
+            result = summarize_match(play_match_pairs(rb_py, net, decks, args.deals, args.seed, args.threads, args.device, amp, args.chunk, rng, greedy=mode == "greedy", baseline=baseline, after=net.cfg.after_state))
+            result.update(decks=deck_set, mode=mode)
+            results.append(result)
+            print(f"{deck_set:8} {mode:8} learned wins {result['win_rate']:.3f} ({result['ci_low']:.3f}, {result['ci_high']:.3f}) over {result['pairs']} pairs; both {result['pairs_won_both']}, split {result['pairs_split']}, neither {result['pairs_lost_both']}; games {result['game_win_rate']:.3f} of {result['games']}; chose first {result['chose_first']:.2f}; swaps per plan {result['swaps_per_plan']:.2f}; {result['mean_decisions']:.0f} decisions a match; {result['reasons']}")
+            if args.json:
+                with open(args.json, "w", encoding="utf-8") as f:
+                    json.dump(results, f, indent=1)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--a", required=True, help="a checkpoint")
@@ -181,12 +303,17 @@ def main():
     ap.add_argument("--no-amp", action="store_true")
     ap.add_argument("--group", type=int, default=0, help="play this many deals at a time, each group on a seed of its own; 0 is all at once")
     ap.add_argument("--json", default=None, help="also write the results here, and after each group")
+    ap.add_argument("--match", action="store_true", help="plan B8's gate: best-of-three against the same network with random match decisions")
+    ap.add_argument("--baseline", default=",".join(BASELINE), help="with --match: what the other side leaves to chance")
     args = ap.parse_args()
 
     rb_py = load_rb_py(args.dll)
     amp = args.device == "cuda" and not args.no_amp
     net_a, state_a = network_from_checkpoint(args.a, rb_py, args.device)
     print(f"a: {args.a}, update {state_a.get('update')}")
+    if args.match:
+        match_gate(args, rb_py, net_a, amp)
+        return
     net_b = None
     b_is_a = args.b == "net" or args.b.startswith(SPEC_PREFIX)
     if not b_is_a and args.b != "random" and os.path.exists(args.b):
