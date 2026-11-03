@@ -371,7 +371,7 @@ fn an_activated_ability_on_the_chain_is_an_ability_row() {
         encode(table, &s, PlayerId::P1, &moves, &memory, None, &mut o.view());
         assert_eq!(o.present(obs::T_ABILITY), 1);
         assert_eq!(o.cell(obs::T_ABILITY, 0, obs::ability::source_idx), table.row_of(&s, &source));
-        assert_eq!(o.cell(obs::T_ABILITY, 0, obs::ability::mine), 2, "theirs");
+        assert_eq!(o.cell(obs::T_ABILITY, 0, obs::ability::mine), 0, "theirs");
         assert_eq!(o.cell(obs::T_ABILITY, 0, obs::ability::costs_paid), 1);
         assert_eq!(o.cell(obs::T_ABILITY, 0, obs::ability::optional_answered), 0);
         let len = o.cell(obs::T_ABILITY, 0, obs::ability::n_tokens) as usize;
