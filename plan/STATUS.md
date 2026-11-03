@@ -854,6 +854,121 @@ in 4 GB, but batched inference for thousands of games and the PPO updates
 will be several times slower than the plan's figures, so Phase B will need a
 bigger GPU (rented or cloud) or a smaller network and longer runs.
 
+### B8 learning: battlefield, turn order, sideboarding (2026-11-03)
+
+**Built:** `MatchEnv.observe()` and `labels()`, filling the match, sideboard and seen tokens from
+the `Match` and its `RevealTracker`, and the arrays of a decision between games (`rb-sim/src/obs/matched.rs`,
+`port/OBS.md` "Between games"); `rift.train` over `MatchEnv` (`env.match`), every game opening with a
+battlefield and a turn order to choose and `env.bo3_share` of the episodes (0.25) best-of-three with
+sideboarding; the match value and opponent's-battlefield heads trained; `env.deck_sampling` (`lists`,
+`legends` at `1/legendLists`, `mix` at 50%, the default); `rift.evaluate --match`, the gate; `rift.bftable`
+and `rift.sideguide`. `python/rift/README.md`, "Match decisions", says how it works. The observation's schema
+did not change, so the warm start loads (`checkpoint.load_network`).
+
+**Decided:**
+- **A sideboard exchange is two decisions**, the card to bring in and then what goes out (`side_steps`). 250
+  exchanges will not fit 96 action rows, and every flat option is reachable in two steps on every pool list
+  (`tests/bo3.rs`); all 10 can come in. A network that never sideboarded, offered 10 cards and "done", would swap at
+  random, so `sideDone` starts with a +3 logit, a parameter (`side_done_bias`).
+- **Match decisions wait for the match.** A side's battlefields, orders and sideboard steps of an episode are one
+  trajectory, rewarded by the match (a single game's own result), critic `match_value`. Their rows are held until it
+  ends, then their log-probabilities and values are read again with that window's network (`ppo.refresh_match_rows`),
+  since after several updates and other hidden names the ratio would be noise. A small bias, written down in
+  `rollout.py`. In-game decisions keep the game value and the game's result, as B5. Advantages are scaled per kind.
+- **Their three battlefields are not known** until presented (R488.4.a, R488.5; `Match::view` agrees), so the
+  `opp_bf` columns name only what they showed, and the guess head ranges over every battlefield but those they have
+  shown and lost. `net.py` had assumed all three were known.
+- **`game_number` 0 is a single game.** In a single game's own decisions the match tables are absent, as in
+  `VecEnv`, so evaluation and search read a game the same either way.
+- In-game, the opponent's champion from the last game is shown between games; `seen` keeps a row per card, the
+  latest game it showed in, the most copies in one game.
+
+**No hidden information across a Match** (`tests/obs_hidden.rs`, optimized):
+
+| Check | Coverage |
+|---|---|
+| Every card row read between games, and in `match`, `sideboard`, `seen` during games, is the seat's own or shown by the other side; `seen` exactly what earlier games revealed | 24 whole Matches, 55 games, 711 decisions between games and 1,400 in games, 0 to 10 swaps a side; 29,707 of their cards that would have been caught |
+| The Match twice in step, their list differing in an unused sideboard card / a main deck card never played / a card brought in and never played | 3,135 / 2,266 / 2,693 of the seat's decisions byte-identical, 15 / 13 / 15 of 16 twins reaching game 2, until the card was shown, the match ended, or their moves differed |
+| Side a's battlefield and sideboard plan, from side b, before both are in | 10 battlefields, 20 questions after a plan; and the bytes differ once revealed (10) |
+| `check_state` and whole-game twins in games 2 and 3, match tables filled | 471 states, 15 twins of each kind |
+| Revealed cards, the game, the copies, who won, R488.5, your own plan: each changes the arrays | by hand |
+
+**Five leaks put in on purpose** (their three battlefields; their pick before the reveal; one unshown main card in
+`seen`; one sideboard card in `seen`; their plan in `seen`) **each fail at least one of these**, and the clean source
+passes. Not covered: a twin stops when their options or moves differ, which payment by hand contents makes common, so a
+leak that only shows after that is not reached; random agents and a scripted plan reach only some sideboards.
+
+**The warm start, and a short run.** `runs/bc/run-small/final.pt` on the final rules (made in the main checkout:
+policy top-1 84.6% on real choices; 0.505 (0.462, 0.548) and 0.507 (0.472, 0.543) against benchmark-v9 on proper and
+exam). Then `runs/match/short.yaml` from it: 512 games, small network with after-state, lr 1e-4, **90 updates**, 9,145
+games, 1.47M decisions, 0 engine or agent errors, no game without a winner. It stopped at update 97 on a CUDA "unknown
+error" in the optimizer step, after the PC had slept twice during the run; `latest.pt` is update 90. What moved, over updates
+1-20 and 81-96:
+
+| | 1-20 | 81-96 |
+|---|---:|---:|
+| Chose to go first | 0.75 | 0.995 |
+| Swaps per sideboard plan | 0.81 | 0.10 |
+| Match value accuracy (on the match decisions it is the critic of) | 0.68 | 0.72 |
+| Opponent's battlefield, top-1 | 0.07 | 0.35 |
+| League: random, greedy, benchmark | 0.90, 0.55, 0.70 | 0.91, 0.69, 0.61 |
+
+**The gate** (`rift.evaluate --match`, greedy, 100 deals each played twice with the deciding side swapped, interval over
+pairs; the other side the same network with random battlefields, a random order and no sideboarding):
+
+| Decks | Warm start, match decisions untrained | After 90 updates | Games won, after |
+|---|---|---|---:|
+| proper | 0.555 (0.496, 0.614) | **0.570 (0.511, 0.629)** | 0.540 |
+| exam (no sideboards) | 0.470 (0.413, 0.527) | 0.510 (0.456, 0.564) | 0.511 |
+| heldout | 0.530 (0.473, 0.587) | 0.495 (0.432, 0.558) | 0.498 |
+
+**So the gate is not passed.** Proper is above 50% by a hair, with three sets looked at; exam and heldout are level. What
+the network learned is mostly "go first", which is right in this pool on average (the first player wins 55-58%), and "do
+not sideboard". **The sideboard policy collapsed to no change**: swaps per plan 0.81 to 0.10, and greedy makes none. That is
+what the plan warned of: PPO alone sees only the whole plan's result, and random swaps lose. The guide-imitation step it
+calls for is not built.
+
+**In-game strength moved more than the match decisions did** (single games through `VecEnv`, 100 pairs, greedy): update 90
+against the warm start 0.560 (0.504, 0.616) on proper and 0.605 (0.556, 0.654) on exam; against benchmark-v9's networks
+**0.630 (0.567, 0.693) and 0.600 (0.552, 0.648)**, from the warm start's 0.505 and 0.507. That is B5's gate (network alone
+beats benchmark-v9) on these 100 pairs, a small sample, and not checked on heldout; the benchmark is the one that peeks at
+its next card (After-state inputs).
+
+**Battlefield and order regret** (`rift.bftable`, the network as pilot, proper decks, 10 pairings, **8 games a cell**, so a
+cell is about 35 points either way and a maximum over cells is biased high): update 90, battlefield 0.042 against 0.068 for
+choosing at random, order 0.067 against 0.135; the warm start 0.059 against 0.060, and 0.105 against 0.112. Small samples.
+
+**The Grove of the God-Willow mirror** (`models/first-player.json`, 20 of 20 for the first player, greedy): on the final
+rules, with greedy, 150 games each way, the first player won 58% of the Yi mirror on Grove and Grove, the same as the
+deck pair overall (58.4%, 2,700 games). Not reproduced. Star Spring against itself is the steep cell: 69% / 31%.
+
+**The price** (`runs/match/speed*.json`, `speed-ppo.log`; the warm start's data generation running at 8 threads, so noisy):
+
+| | `VecEnv` | `MatchEnv`, singles | `MatchEnv`, a quarter best-of-three |
+|---|---:|---:|---:|
+| Environment alone, random agent, 256 games, after-state, decisions/s (3 rounds) | 1,559 / 2,283 / 2,482 | 1,242 / 1,462 / 2,324 | 2,000 / 1,462 / 2,221 |
+| PPO update, `local.yaml`, fresh network, 5 updates a round, play + train | 39.6 s, 41.2 s | 40.6 s, 43.2 s | 51.2 s, 37.5 s |
+| Peak GPU | 1.43 GB | 1.38 GB | 1.61 GB |
+| Process private bytes | 5.4 GB | 5.4 GB | 6.7 GB |
+
+So **about 1.04x an update for singles and about 1.1x with best-of-threes**, within the noise of a busy PC, and 200 MB more
+GPU. Private bytes grew to 8.4 GB over the short run and stayed there (what part is CUDA's reservation was not traced), with
+free RAM down to 250 MB. **It does not fit beside the warm start's training on this PC:** a first try at a run with it going
+paged both processes to a standstill, and was stopped.
+
+**Not done, or not verified:**
+- **Simulation targets** for the battlefield, order and sideboard heads, and the sideboard policy imitating the guide
+  first: not built. PPO alone, and on these numbers it learns the order, a little of the battlefield, and to stop sideboarding.
+- `match.policy_weight` 1.0 and the other new settings are untuned. The policy does not read the opponent's-battlefield guess.
+- `rift.sideguide` was run once, small (Irelia against Yi, update 90 as pilot, 6 pairs a screen, 24 to confirm): no change
+  0.146 over 24 pairs; the best single exchange, Ravenbloom Prefect for Scuttle Crab, 0.188 +- 0.115, a gain of +0.042 +- 0.166,
+  that is nothing shown. It was stopped during size 2 after the PC slept, so sizes 2 and up and all-in were not reached. The tool
+  runs end to end through size 1; its sample sizes there say nothing about Irelia's sideboard.
+- Search does not play matches: `MatchEnv` has no `search`.
+- A short run cannot show real strength. 90 updates on one seed say the machinery trains and nothing breaks; the gate's
+  intervals are what they are.
+- Resume over `MatchEnv` is exact on the CPU (`test_match`); on the GPU it was used twice in this run, not compared.
+
 ### B8 foundation (engine and tooling, 2026-10-31)
 
 **Built:** `sim/match-runner.ts`, the viewer's best-of-three rules behind a
@@ -864,8 +979,8 @@ for the seen-before tokens. `crates/rb-sim/src/bo3.rs` is the Rust port, and
 `crates/rb-py/src/match_env.rs` is `MatchEnv`: single games with a battlefield and
 turn-order choice, or best-of-three episodes, the match decisions listed like any
 other. `npm run bfstats` also gives the first-player win rate. How Python uses it:
-`port/SIM.md`. **Not built:** the learned policy, the simulation targets, generated
-sideboards for random decks, observations for these decisions.
+`port/SIM.md`. **Not built then:** the learned policy and observations for these decisions
+(since built, "B8 learning" above), the simulation targets, generated sideboards for random decks.
 
 | Check against the TypeScript (`tests/bo3.rs`, optimized) | Result |
 |---|---|

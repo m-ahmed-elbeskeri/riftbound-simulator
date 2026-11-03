@@ -16,7 +16,11 @@ python -m rift.train --config rift/configs/local.yaml --run mine     # runs/ppo/
 python -m rift.train --config rift/configs/local.yaml --run mine --resume
 python -m rift.curve ../runs/ppo/mine/log.jsonl                      # the curve, as a table
 python -m rift.evaluate --a ../runs/ppo/mine/latest.pt --b random    # or --b <another checkpoint>
+python -m rift.evaluate --a ../runs/ppo/mine/latest.pt --match --decks proper,exam,heldout   # plan B8's gate
+python -m rift.bftable --a ../runs/ppo/mine/latest.pt --decks proper  # what each battlefield pair and turn order is worth
+python -m rift.sideguide --a ../runs/ppo/mine/latest.pt --deck irelia --against yi   # a sideboard guide
 python -m unittest rift.test_ppo                                     # the machinery, about a minute
+python -m unittest rift.test_match                                   # the match layer, about three
 python -m rift.check                                                 # the network
 tensorboard --logdir ../runs/ppo
 ```
@@ -28,6 +32,7 @@ Ctrl-C, or when free RAM stays under `run.ram_stop_mb`, and checkpoints first.
 |---|---|
 | `configs/overfit.yaml` | Yi against Vex: is it learning at all? About 10 minutes |
 | `configs/local.yaml` | This PC, on `pool` |
+| `configs/match-local.yaml` | This PC, on `pool`, with the match decisions and a quarter of the episodes best-of-three |
 | `configs/cloud.yaml` | A rented GPU at the plan's size. **Never run**; it says what to check |
 
 Every setting is in `config.py`, with the plan's table as the defaults. A key it does not
@@ -49,7 +54,7 @@ behind. An engine error drops the game's rows in that window, and it is logged a
 **The update.** `ppo.py`: random minibatches, each sorted into chunks of about the same size
 so one long game does not pad the rest, gradients added over chunks. Auxiliary heads: the
 opponent's next verb and card, hidden cards, the opponent's list, and the effect encoder's
-side task. Match value and battlefield wait for B8.
+side task. Match value and battlefield train on match decisions, below.
 
 **Name dropout is drawn once per window** and holds for playing and for that window's
 update. Otherwise the update would score moves with a different network from the one that
@@ -95,6 +100,56 @@ which is not built.
 `card_table_sha256`), `net` (a state dict on the CPU), and the rest for resuming. `rift.evaluate`
 and `init_from` read only `config`, `identity`, `net`, so a behaviour-cloning run that writes those
 can be played and trained on.
+
+## Match decisions (plan B8)
+
+`env.match: true` plays through `MatchEnv` instead of `VecEnv`. Every game opens with a battlefield and a turn
+order to choose, and `env.bo3_share` of the episodes (0.25) are whole best-of-threes, with sideboarding, R488.5's
+removal and the loser choosing the order. The first player of `seat0_win_rate` is then whoever chose or was
+told to go first.
+
+**One network.** A match decision is a decision like any other: the options are action tokens, chosen by the same
+policy head (`port/OBS.md`, "Between games"). It goes through the same `act` batch as the game decisions, and the
+league's opponents and snapshots make their own.
+
+**What each decision is trained on:**
+
+| Decisions | Critic | Reward | When |
+|---|---|---|---|
+| In a game | `value` | that game's result, as B5 | as B5, windows and all |
+| Battlefield, turn order, sideboard steps | `match_value` | the match's result; a single game's own | when the match ends |
+
+A side's match decisions in an episode are one trajectory, with GAE at `match.lam`, and all its rows wait in the
+rollout until the match ends (`rollout.py` says why). Then `ppo.refresh_match_rows` reads their log-probabilities and
+values again, with this window's network and hidden names, because rows that old would otherwise have a policy
+ratio made mostly of noise. A row played a few updates ago is treated as played now, a small bias. Their advantages
+are scaled apart from the game rows' in each minibatch.
+
+**The opponent's-battlefield head** (`opp_battlefield`, `match.opp_battlefield`): on a battlefield decision, which one
+they presented, once both are shown. Over all battlefields, less those they have shown and can no longer present,
+because their three are not known (R488.5). The policy does not read it yet.
+
+**Rust agents and `uniform` in the league** present and order at random, and Rust agents never sideboard. Snapshots do
+all of it.
+
+**Sideboarding is learned by PPO alone.** The plan has it imitate the guide's plans first, because a long sequence where only
+the whole plan is scored is hard for PPO. That is not built, and `side_done_bias` keeps an untrained network from wrecking
+its list meanwhile. Nor are `bftable`'s numbers fed back as simulation targets. **Search does not play matches:** `net+search`
+works on `VecEnv` only, and `MatchEnv` has no `search`.
+
+**Checkpoints from before this** load through `checkpoint.load_network`: the three tables' readers and the bias never ran in
+such a network, as their tables were masked out, so they start fresh. Everything else has to fit, and the identity
+check is as before. The observation's schema did not change.
+
+| Tool | What |
+|---|---|
+| `rift.evaluate --match` | **The gate.** Best-of-three, one network in every game, each deal twice with the deciding side swapped. One side makes its own match decisions, the other leaves `--baseline` to chance (`battlefield,order,sideboard`, the last meaning no swaps). Interval over pairs, per matchup in `--json` |
+| `rift.bftable` | A pilot's win rate by pair of battlefields and turn order, each cell on the same seeds, for each pairing of decks. Solves the battlefield game by regret matching, and with a checkpoint gives the regret of what the network picks against choosing at random |
+| `rift.sideguide` | For one list against one other, the best plan of each size by simulation, with its gain against no change |
+
+The log gains `decisions_battlefield`, `decisions_order`, `decisions_sideboard`, `episodes`, `matches`, `chose_first_rate`, `side_done_rate`,
+`swaps_per_plan`, `side_done_bias`, `match_value_loss`, `match_value_accuracy`, `match_policy_loss`, `match_clip_fraction`, `opp_battlefield_accuracy`.
+A random guess at `opp_battlefield` is about 1 in the number of battlefields of the pool.
 
 ## Play-time search (plan B6)
 

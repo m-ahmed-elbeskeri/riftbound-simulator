@@ -23,10 +23,10 @@ import psutil
 import torch
 
 from . import ppo as ppo_module
-from .checkpoint import atomic_save, check_identity, identity, load_file
+from .checkpoint import atomic_save, check_identity, identity, load_file, load_network
 from .config import draw_value, entropy_at, load, lr_at
 from .env import load_rb_py, resolve_decks
-from .evaluate import net_config, play_pairs, summarize
+from .evaluate import net_config, play_match_pairs, play_pairs, summarize, summarize_match
 from .league import LIVE, League, NetworkOpponent, RustAgent, context, make_fixed, play_network, state_copy
 from .net import RiftNet
 from .rollout import DROPPED, Rollout
@@ -89,11 +89,21 @@ class Trainer:
         self.scaler = torch.amp.GradScaler("cuda", enabled=self.amp)
         self.rngs = {name: np.random.default_rng([cfg.seed, 11, i]) for i, name in enumerate(STREAMS)}
         n = cfg.env.games
-        self.env = self.rb_py.VecEnv(n, seed=cfg.seed, decks=resolve_decks(cfg.env.decks, self.rb_py), threads=cfg.env.threads, max_steps=cfg.env.max_steps, after=self.net_cfg.after_state)
+        sampling = cfg.env.deck_sampling
+        made = dict(seed=cfg.seed, decks=resolve_decks(cfg.env.decks, self.rb_py), threads=cfg.env.threads, max_steps=cfg.env.max_steps, after=self.net_cfg.after_state, deck_sampling=sampling.mode, legend_share=sampling.mix)
+        self.matches = cfg.env.match
+        if self.matches:
+            self.env = self.rb_py.MatchEnv(n, bo3_share=cfg.env.bo3_share, side_steps=True, **made)
+            # A battlefield's table row by its id, for what the opponent's-battlefield head learns from.
+            self.row_of_id = {card: row for row, card in enumerate(self.table["ids"])}
+        else:
+            self.env = self.rb_py.VecEnv(n, **made)
         self.league = League(cfg.league)
         self.check_opponents(self.league.fixed())
         self.assign = np.zeros((n, 2), dtype=np.int32)
         self.episode = np.zeros(n, dtype=np.int64)
+        # With `MatchEnv`, `episode` counts a slot's games, and this its episodes.
+        self.match_number = np.zeros(n, dtype=np.int64)
         # A game is its seed and its moves: what a checkpoint keeps of the environment.
         self.journal = [[] for _ in range(n)]
         self.rollout = Rollout(self.schema, n)
@@ -122,7 +132,7 @@ class Trainer:
 
     @staticmethod
     def _fresh_stats():
-        return dict(games=0, steps=0, turns=0, seat_wins=[0, 0], reasons={}, timers=dict(observe=0.0, labels=0.0, network=0.0, opponents=0.0, store=0.0, step=0.0, finish=0.0))
+        return dict(games=0, steps=0, turns=0, seat_wins=[0, 0], reasons={}, episodes=0, matches=0, match_rows=[0, 0, 0, 0], picked_first=0, side_done=0, swaps=0, plans=0, timers=dict(observe=0.0, labels=0.0, network=0.0, opponents=0.0, store=0.0, step=0.0, finish=0.0))
 
     def start(self):
         """A new run: the first games' seats, and the untrained network as the league's
@@ -131,7 +141,7 @@ class Trainer:
         if self.cfg.init_from:
             state = load_file(self.cfg.init_from)
             check_identity(state["identity"], self.identity, self.cfg.init_from)
-            self.net.load_state_dict(state["net"])
+            load_network(self.net, state["net"])
             self.say(f"network from {self.cfg.init_from}")
         self.take_snapshot()
         self.league.rotate(self.rngs["league"])
@@ -187,7 +197,11 @@ class Trainer:
                 t4 = clock()
                 timers["network"] += t4 - t3
                 legal = obs["action_mask"][games].sum(1)
-                rollout.add(obs, labels, games, seats[live], self.episode[games], chosen, logp, 1.0 / (1.0 + np.exp(-value)), legal)
+                kinds = obs["kind"][games].copy() if self.matches else None
+                episodes = self.episode[games] if kinds is None else np.where(kinds == 0, self.episode[games], self.match_number[games])
+                rollout.add(obs, labels, games, seats[live], episodes, chosen, logp, 1.0 / (1.0 + np.exp(-value)), legal, kinds)
+                if kinds is not None:
+                    self.count_match_rows(kinds, chosen, obs, games)
                 timers["store"] += clock() - t4
                 picks[live] = chosen
             t3 = clock()
@@ -205,9 +219,25 @@ class Trainer:
                 self.journal[g].append(pick)
             self.totals["decisions"] += len(waiting)
             for game in finished:
-                self.finish_game(game)
+                if not self.matches:
+                    self.finish_game(game)
+                elif game["type"] == "game":
+                    self.finish_match_game(game)
+                else:
+                    self.finish_episode(game)
             timers["finish"] += clock() - t5
             self.check_memory()
+
+    def count_match_rows(self, kinds, chosen, obs, games):
+        """What the live network chose around its games, for the log."""
+        stats = self.window_stats
+        for kind in (1, 2, 3):
+            stats["match_rows"][kind] += int((kinds == kind).sum())
+        stats["match_rows"][0] += int((kinds == 0).sum())
+        # `first` is the order question's row 0. A sideboard's second step has a row 0 of its own.
+        stats["picked_first"] += int(((kinds == 3) & (chosen == 0)).sum())
+        verbs = obs["action"][games, chosen, self.schema["tables"]["action"]["columns"].index("verb")]
+        stats["side_done"] += int(((kinds == 1) & (verbs == self.schema["verbs"].index("sideDone"))).sum())
 
     def check_memory(self):
         """Stop cleanly if free RAM stays too low. Another agent's linker can take it for
@@ -251,6 +281,62 @@ class Trainer:
         self.journal[g] = []
         self.assign[g] = self.league.draw(self.rngs["league"])
 
+    def finish_match_game(self, game):
+        """A game of a `MatchEnv` episode ended. Its decisions are trained on this game's result;
+        the match decisions wait for `finish_episode`."""
+        g = game["slot"]
+        counter = int(self.episode[g])
+        reason = game["reason"]
+        stats = self.window_stats
+        stats["reasons"][reason] = stats["reasons"].get(reason, 0) + 1
+        if reason == "error":
+            self.rollout.end_game(g, counter, DROPPED)
+            self.totals["errors"] += 1
+            self.log.record("engine_error", self.update, dict(game=g, episode=game["episode"], error=game["no_result"]["error"]))
+        else:
+            record = game.get("record")
+            if record is None:
+                scores = (self.draw_score, self.draw_score)
+                self.totals["no_winner"] += 1
+                stats["steps"] += game["no_result"]["steps"]
+            else:
+                scores = (1.0, 0.0) if record["winner"] == "a" else (0.0, 1.0)
+                stats["seat_wins"][0 if record["winner"] == record["first"] else 1] += 1
+                stats["steps"] += record["steps"]
+                stats["turns"] += record["turns"]
+                presented = record["presented"]
+                rows = [self.row_of_id.get(presented[side], -1) for side in "ab"]
+                self.rollout.note_presented(g, rows)
+                if record["game"] > 1:
+                    for side in "ab":
+                        stats["swaps"] += len(record["swaps"][side])
+                        stats["plans"] += 1
+            self.rollout.end_game(g, counter, scores)
+            self.league.record(self.assign[g], scores)
+            self.totals["games"] += 1
+            stats["games"] += 1
+        self.episode[g] = counter + 1
+
+    def finish_episode(self, game):
+        """An episode of a `MatchEnv` ended: its match decisions can now be trained on, and the
+        slot goes to new controllers. The environment has already dealt it again."""
+        g = game["slot"]
+        number = int(self.match_number[g])
+        no_result = game.get("no_result")
+        if game["winner"] is not None:
+            scores = (1.0, 0.0) if game["winner"] == "a" else (0.0, 1.0)
+        elif no_result is not None and no_result["reason"] == "error":
+            scores = DROPPED
+        else:
+            scores = (self.draw_score, self.draw_score)
+        self.rollout.end_match(g, number, scores)
+        stats = self.window_stats
+        stats["episodes"] += 1
+        stats["matches"] += int(game["kind"] == "bo3")
+        self.match_number[g] = number + 1
+        self.journal[g] = []
+        self.assign[g] = self.league.draw(self.rngs["league"])
+
     def one_update(self):
         cfg = self.cfg
         if self.device == "cuda":
@@ -261,10 +347,13 @@ class Trainer:
         self.collect()
         t1 = time.perf_counter()
         stored = dict(rollout_mb_used=self.rollout.nbytes_used / MB, rollout_mb_allocated=self.rollout.nbytes_allocated / MB, decisions_stored=self.rollout.size, bytes_per_decision=self.rollout.obs.nbytes_used / max(1, self.rollout.size))
-        window = self.rollout.close(cfg.ppo.gamma, cfg.ppo.lam)
+        if self.matches:
+            ppo_module.refresh_match_rows(self.net, self.rollout, self.rollout.match_rows_ending(), cfg.ppo.chunk, cfg.ppo.train_tokens, self.device, self.amp)
+        window = self.rollout.close(cfg.ppo.gamma, cfg.ppo.lam, cfg.match.lam)
         accuracy = window.value_accuracy
-        returns = window.returns
-        values = self.rollout.fields["value"][window.index]
+        game_rows = self.rollout.fields["kind"][window.index] == 0
+        returns = window.returns[game_rows]
+        values = self.rollout.fields["value"][window.index][game_rows]
         explained = 1.0 - float(np.var(returns - values)) / max(float(np.var(returns)), 1e-9) if len(returns) else float("nan")
         total_updates = cfg.run.updates
         lr = lr_at(cfg.ppo, self.update, total_updates)
@@ -324,6 +413,19 @@ class Trainer:
                 record[f"league_{entry.name}_games"] = entry.total_games
         if stats["reasons"]:
             record["reasons"] = stats["reasons"]
+        if self.matches:
+            rows = stats["match_rows"]
+            record.update(
+                episodes=stats["episodes"],
+                matches=stats["matches"],
+                decisions_sideboard=rows[1],
+                decisions_battlefield=rows[2],
+                decisions_order=rows[3],
+                chose_first_rate=stats["picked_first"] / rows[3] if rows[3] else float("nan"),
+                side_done_rate=stats["side_done"] / rows[1] if rows[1] else float("nan"),
+                swaps_per_plan=stats["swaps"] / stats["plans"] if stats["plans"] else float("nan"),
+                side_done_bias=float(self.net.side_done_bias.detach().cpu()),
+            )
         self.log.record("update", self.update, record)
         if self.update % cfg.run.log_every == 0:
             fixed = " ".join(f"{e.name} {e.win_rate():.2f}" for e in self.league.fixed())
@@ -359,6 +461,14 @@ class Trainer:
                     record[f"{tag}_agent_errors"] = result["agent_errors"]
                     record[f"{tag}_no_winner"] = sum(v for k, v in result["reasons"].items() if k not in ("winner", "error"))
                     self.say(f"  eval u{self.update} {tag}: {result['win_rate']:.3f} ({result['ci_low']:.3f}, {result['ci_high']:.3f}), p1 {result['seats']['p1']['win_rate']:.3f}, p2 {result['seats']['p2']['win_rate']:.3f}, {result['mean_decisions']:.0f} decisions")
+            if cfg.env.match and cfg.eval.match_deals:
+                rng = np.random.default_rng([cfg.eval.seed, self.update, 7])
+                result = summarize_match(play_match_pairs(self.rb_py, self.net, decks, cfg.eval.match_deals, cfg.eval.seed, cfg.env.threads, self.device, self.amp, cfg.ppo.act_chunk, rng, max_steps=cfg.env.max_steps, after=self.net_cfg.after_state))
+                tag = re.sub(r"[^\w.-]+", "_", f"gate_{deck_set if isinstance(deck_set, str) else 'listed'}")
+                record[f"{tag}_win_rate"] = result["win_rate"]
+                record[f"{tag}_ci_low"] = result["ci_low"]
+                record[f"{tag}_ci_high"] = result["ci_high"]
+                self.say(f"  eval u{self.update} {tag}: {result['win_rate']:.3f} ({result['ci_low']:.3f}, {result['ci_high']:.3f}) against random match decisions")
         record["seconds"] = time.perf_counter() - t0
         self.log.record("eval", self.update, record)
         return record
@@ -388,6 +498,7 @@ class Trainer:
             league=self.league.state_dict(),
             assign=self.assign.copy(),
             episode=self.episode.copy(),
+            match_number=self.match_number.copy(),
             journal=[np.array(moves, dtype=np.int16) for moves in self.journal],
             held=self.rollout._select(np.arange(self.rollout.size)),
             deals=self.deals_digest(),
@@ -412,8 +523,10 @@ class Trainer:
         self.league.load_state_dict(state["league"], self.run_dir, self.new_network)
         self.assign = state["assign"].copy()
         self.episode = state["episode"].copy()
+        self.match_number = state["match_number"].copy()
         self.journal = [moves.tolist() for moves in state["journal"]]
-        self.env.restore([(g, int(self.episode[g]), moves) for g, moves in enumerate(self.journal)])
+        numbers = self.match_number if self.matches else self.episode
+        self.env.restore([(g, int(numbers[g]), moves) for g, moves in enumerate(self.journal)])
         # A replay can succeed on the wrong game: the card table says nothing of the pool's
         # lists, and `pool` is whatever the manifest says today.
         if state.get("deals") is not None and state["deals"] != self.deals_digest():

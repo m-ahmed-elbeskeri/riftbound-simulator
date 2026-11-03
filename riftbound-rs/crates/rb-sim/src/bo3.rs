@@ -26,6 +26,7 @@ use crate::agents::{Agent, RandomAgent};
 use crate::deck::{sideboard_count, sideboarded, validate_spec, DeckSpec};
 use crate::game::{panic_text, Game, MAX_STEPS};
 use crate::moves::base_id;
+use crate::obs::{move_summary, ObsCards, ObsMemory};
 use crate::pool::{is_signature, Pool};
 
 /// Who decides game 1's turn order, and each side's random agent.
@@ -926,6 +927,35 @@ impl EpisodeKind {
     }
 }
 
+/// One row of a sideboard decision taken in two steps (`MatchEnv(side_steps=True)`): first
+/// done, a card to bring in, or a champion; then, for that card, what goes out. A list of
+/// 10 sideboard cards and 25 main deck cards has 250 exchanges, past the observation's 96 action
+/// rows, and an untrained network offered them flat would almost never say done.
+#[derive(Debug, Clone, PartialEq)]
+pub enum SideRow {
+    Done,
+    BringIn(String),
+    /// An index into the flat options: an exchange naming the card chosen, or a champion.
+    Flat(usize),
+}
+
+/// The rows of a sideboard question, given the flat options and the card chosen, if any.
+pub fn side_rows(options: &[SideboardOption], into: Option<&str>) -> Vec<SideRow> {
+    if let Some(chosen) = into {
+        return options.iter().enumerate().filter(|(_, o)| matches!(o, SideboardOption::Exchange { into, .. } if into == chosen)).map(|(i, _)| SideRow::Flat(i)).collect();
+    }
+    let mut rows = vec![SideRow::Done];
+    for option in options {
+        if let SideboardOption::Exchange { into, .. } = option {
+            if !rows.iter().any(|r| matches!(r, SideRow::BringIn(card) if card == into)) {
+                rows.push(SideRow::BringIn(into.clone()));
+            }
+        }
+    }
+    rows.extend(options.iter().enumerate().filter(|(_, o)| matches!(o, SideboardOption::Champion(_))).map(|(i, _)| SideRow::Flat(i)));
+    rows
+}
+
 /// What an [`Episode`] is waiting for. There is always one question at a time.
 /// Sideboards and battlefields are asked of side a and then side b, and nothing
 /// the second is shown carries the first's answer: [`Match::revealed_picks`] and
@@ -979,6 +1009,13 @@ pub struct Episode {
     pub ended: Vec<GameEnded>,
     /// The end state of the last game to finish.
     pub last_game_state: Option<GameState>,
+    /// What the live game's observation remembers (`obs::ObsMemory`).
+    pub memory: Option<ObsMemory>,
+    /// The live game's last move, by side: (side, verb, card row), for the opponent's-next-action label.
+    pub last_move: Option<(i16, i16, i16)>,
+    /// Sideboard questions in two steps ([`SideRow`]), and the card chosen in the first.
+    side_steps: bool,
+    side_into: Option<String>,
 }
 
 impl Episode {
@@ -998,9 +1035,36 @@ impl Episode {
             max_steps,
             ended: Vec::new(),
             last_game_state: None,
+            memory: None,
+            last_move: None,
+            side_steps: false,
+            side_into: None,
         };
         episode.refresh(pool)?;
         Ok(episode)
+    }
+
+    /// Ask sideboard questions in two steps ([`SideRow`]). Answers then index [`Episode::side_rows`].
+    pub fn with_side_steps(mut self) -> Episode {
+        self.side_steps = true;
+        self
+    }
+
+    pub fn has_side_steps(&self) -> bool {
+        self.side_steps
+    }
+
+    /// The rows of the current sideboard question when it comes in two steps; empty otherwise.
+    pub fn side_rows(&self) -> Vec<SideRow> {
+        match (&self.asked, self.side_steps) {
+            (Some(Asked::Sideboard { options, .. }), true) => side_rows(options, self.side_into.as_deref()),
+            _ => Vec::new(),
+        }
+    }
+
+    /// The card chosen in the first step of this sideboard question, if any.
+    pub fn side_into(&self) -> Option<&str> {
+        self.side_into.as_deref()
     }
 
     pub fn asked(&self) -> Option<&Asked> {
@@ -1016,7 +1080,13 @@ impl Episode {
     pub fn option_count(&self) -> usize {
         match &self.asked {
             None => 0,
-            Some(Asked::Sideboard { options, .. }) => options.len(),
+            Some(Asked::Sideboard { options, .. }) => {
+                if self.side_steps {
+                    side_rows(options, self.side_into.as_deref()).len()
+                } else {
+                    options.len()
+                }
+            }
             Some(Asked::Battlefield { options, .. }) => options.len(),
             Some(Asked::Order { .. }) => 2,
             Some(Asked::Game) => self.game.as_ref().and_then(|g| g.decision.as_ref()).map_or(0, |d| d.moves.len()),
@@ -1078,6 +1148,8 @@ impl Episode {
         let out = game_outcome(&game, tracker);
         self.last_game_state = Some(game.state);
         self.first_side = None;
+        self.memory = None;
+        self.last_move = None;
         match out.winner {
             None => {
                 let no_result = NoResult { game: self.m.game_number(), reason: out.reason, error: out.error, steps: out.steps };
@@ -1102,6 +1174,8 @@ impl Episode {
                 self.game_rng = Game::agent_rng(start.seed);
                 self.game_seed = start.seed;
                 self.first_side = Some(start.first_side);
+                self.memory = Some(ObsMemory::new(ObsCards::standard(), &game.state));
+                self.last_move = None;
                 self.game = Some(game);
                 self.tracker = Some(tracker);
             }
@@ -1122,6 +1196,21 @@ impl Episode {
         match self.asked.take() {
             None => return Err("the episode is over".to_owned()),
             Some(Asked::Sideboard { side, options }) => {
+                let pick = if self.side_steps {
+                    match side_rows(&options, self.side_into.as_deref()).swap_remove(pick) {
+                        SideRow::BringIn(card) => {
+                            // The first step: nothing changes yet, the same question goes on.
+                            self.side_into = Some(card);
+                            self.asked = Some(Asked::Sideboard { side, options });
+                            return Ok(());
+                        }
+                        SideRow::Done => 0,
+                        SideRow::Flat(at) => at,
+                    }
+                } else {
+                    pick
+                };
+                self.side_into = None;
                 let option = &options[pick];
                 let i = side.index();
                 self.plans[i].take(option);
@@ -1136,8 +1225,23 @@ impl Episode {
                 self.open_game(pool, &start);
             }
             Some(Asked::Game) => {
+                // `asked` was taken above, so read the side off the decision itself.
+                let table = ObsCards::standard();
+                let first = self.first_side.expect("a live game has a first side");
                 let tracker = self.tracker.as_mut().expect("a live game has a tracker");
-                self.game.as_mut().expect("the question is about it").apply_observing(pick, |state, events| tracker.observe(state, events));
+                let game = self.game.as_mut().expect("the question is about it");
+                let prev = game.state.clone();
+                if let Some(decision) = game.decision.as_ref() {
+                    let side = if decision.actor == PlayerId::P1 { first } else { first.other() };
+                    if let Some(chosen) = decision.moves.get(pick) {
+                        let (verb, card) = move_summary(table, &prev, chosen);
+                        self.last_move = Some((side.index() as i16, verb, card));
+                    }
+                }
+                game.apply_observing(pick, |state, events| tracker.observe(state, events));
+                if let Some(memory) = self.memory.as_mut() {
+                    memory.record(table, &prev, &game.last_events, &game.state);
+                }
             }
         }
         self.refresh(pool)
@@ -1150,11 +1254,14 @@ impl Episode {
         match &self.asked {
             None => 0,
             Some(Asked::Sideboard { side, options }) => {
+                let count = if self.side_steps { side_rows(options, self.side_into.as_deref()).len() } else { options.len() };
                 let r = &mut self.side_rng[side.index()];
-                if options.len() == 1 || r.next_f64() < 1.0 / 3.0 {
+                if self.side_into.is_some() {
+                    r.below(count)
+                } else if count == 1 || r.next_f64() < 1.0 / 3.0 {
                     0
                 } else {
-                    1 + r.below(options.len() - 1)
+                    1 + r.below(count - 1)
                 }
             }
             Some(Asked::Battlefield { side, options }) => self.side_rng[side.index()].below(options.len()),

@@ -10,6 +10,7 @@ the match layer (B8).
 | `rb-sim/src/obs/cards.rs` | the static card table and the effect encoding |
 | `rb-sim/src/obs/memory.rs` | `ObsMemory`: the last events, how long cards were held, what was seen go to a hand; which events are private |
 | `rb-sim/src/obs/after.rs`, `python/rift/after.py` | where each legal move leads: the view it is played on, the arrays, and how the network reads them |
+| `rb-sim/src/obs/matched.rs` | the match layer: `match`, `sideboard`, `seen`, and the arrays of a decision between games |
 | `rb-py/src/obs.rs`, `rb-py/src/lib.rs` | NumPy arrays filled from the worker threads |
 | `python/rift/` | `net.py` the network, `env.py` loading and tensors, `smoke.py`, `bench.py`, `check.py` |
 | `rb-sim/tests/obs.rs`, `obs_hidden.rs`, `deck_pool.rs` | the checks |
@@ -27,8 +28,15 @@ lists, 45 of them placed well enough to speak for the field (`field`), and 6 com
 lists for Legends with no such list. All 58 Legends have one: `legendsMissing` is empty.
 Each entry says `legend`, `hasSideboard`, `sideboardCards`, `tier` and `legendLists`, how
 many `train` lists play that Legend. The field's duplicates stay as they are (Riven has
-16 lists and 53 Legends have one), so a sampler can weight a list by `1 / legendLists`
-to see Legends evenly; nothing does yet, and `VecEnv` draws lists uniformly.
+16 lists and 53 Legends have one).
+
+**Sampling.** `VecEnv` and `MatchEnv` take `deck_sampling`: `lists` (the default there) draws a
+list evenly, `legends` a Legend evenly and then one of its lists, which is a weight of
+`1 / legendLists`, and `mix` the second with chance `legend_share`, for each seat on its own. The
+trainer's default is `mix` at 50% (`env.deck_sampling`): a seat is then Riven about 11% of the time
+and not 20%, and any given one of the rare Legends about 1.5% and not 1.25%. It counts lists per
+Legend in the list it is given, which on `pool` is the manifest's `legendLists`, and a test says so.
+Where every Legend has one list the draw is the old one, seed for seed. Evaluation stays `lists`.
 
 `heldout` holds 11 real lists the network never trains on (about one in eight, fixed by a
 seed in `rb-deck-pool`): spread a Legend at a time, never a Legend's only list, never more
@@ -102,9 +110,9 @@ use** on average.
 | `opp_legend` | 1 | Their Legend, and how much of their list has shown; the network adds its archetype guess | 1 |
 | `game` | 1 | Turn, phase, chain depth, showdown, the pending prompt, and how much was cut | 1 |
 | `event` | 16 | Newest first: kind, player, two cards, amount, slot, age | 16 |
-| `match` | 1 | **Masked out.** Game number, wins, who went first, battlefields | 0 |
-| `sideboard` | 10 | **Masked out.** Copies out and in | 0 |
-| `seen` | 32 | **Masked out.** Opponent cards seen in earlier games | 0 |
+| `match` | 1 | **Masked out outside `MatchEnv`.** Game number, wins, who went first, battlefields | 0 |
+| `sideboard` | 10 | **The same.** Your registered sideboard, copies still in it and in the current list | 0 |
+| `seen` | 32 | **The same.** Opponent cards revealed in earlier games | 0 |
 | `action` | 96 | One per legal move | 3.8 |
 | `after` | 96 | **Empty unless asked for.** Where each legal move leads, row for row with `action` | 3.8 |
 | `after_now` | 1 | **Empty unless asked for.** The same columns for the position now | 0.55 |
@@ -186,6 +194,59 @@ of the position is the same as now, and the board's tokens are in view of the ac
 
 **What a checkpoint's identity says:** the schema changed, so every checkpoint from before this is refused.
 
+## Between games: `MatchEnv.observe()`
+
+`MatchEnv(n, seed, decks, bo3_share, threads, max_steps, after, side_steps, deck_sampling, legend_share)`
+fills the same arrays as `VecEnv`, plus `kind` per slot: 0 a game decision, 1 sideboard, 2 battlefield, 3
+turn order, -1 nothing. **`actor` is the side (a or b), not the seat**: who is `p1` changes from game to
+game, and a controller plays one side for a whole episode. `labels()` too: `last_move` names a side.
+
+**In a game of a best-of-three** the arrays are `encode`'s with `match`, `sideboard` and `seen` filled. In a
+single game's own decisions these are absent, exactly as `VecEnv` has them, so a network reads a game the
+same way in either environment and `rift.evaluate` needs no second form.
+
+**A decision between games** has no game state, so these tables say what there is. The network reads
+them with the same readers, and the action token's `verb` is the kind of decision:
+
+| Table | Between games |
+|---|---|
+| `deck` | The list as it stands with this game's plan: `copies_total` and `copies_in_deck` the same, none in hand. A card taken out is gone from here, and cannot come back (`port/SIM.md`) |
+| `legend`, `player` | You and them, `mine` only |
+| `opp_legend` | Their Legend, and the copies shown in earlier games by type |
+| `champion` | Your champion as it stands; theirs as of the last game, if there has been one (it was in the Champion Zone, and may have changed since) |
+| `battlefield` | Your legal ones, `owner` 1. At the turn order, the two presented, `owner` 1 and 2 |
+| `game` | `pending_a`: 1 sideboard, 2 battlefield, 3 turn order; `n_moves`, `actions_cut`. Nothing else |
+| `action` | `presentBattlefield`: `source_idx` the battlefield, `source_ref` and `dest_slot` its token. `orderFirst`, `orderSecond`: nothing else. `sideDone`. `sideSwap`: `source_idx` the card coming in, `target_idx0` what goes out, `target_idx1` a new champion if it takes out the last copy, or `mode` 1 with `target_idx1` for the champion alone |
+| `after` | A row per action, all zeros, so `resolved` 0: where a match decision leads is the game |
+
+**`match`:**
+
+| Column | What |
+|---|---|
+| `game_number` | **0 in a single game**, whose battlefield and order are the same questions with no match behind them; 1 to 3 otherwise |
+| `wins_me`, `wins_opp` | Games won |
+| `g1_first`, `g1_winner`, `g2_first`, `g2_winner` | 0 not played, 1 you, 2 them |
+| `my_bf0` to `2`, `my_bf_legal` | Your three, by table row, and a bit each for what R488.5 leaves |
+| `opp_bf0` to `2`, `opp_bf_legal` | **Only what they have shown**, oldest first, this game's once both are in; a bit each for what they may still present, which is none of an earlier game's |
+| `i_choose_order` | 407.1, 407.2, 407.4 |
+
+`sideboard` (best-of-three only): each registered card, `copies_in_side` still there, `copies_in_main` in the
+current list. `seen`: a row per card they have shown, newest first, `game_number` the latest game it showed
+in, `copies` the most in any one game. **Their three battlefields are not listed until presented:** R488.4.a
+has them in the deck and R488.5 has the others set aside, and `Match::view` does not show them either. An
+earlier version of the network's comments assumed they were known.
+
+**A sideboard question in two steps** (`side_steps=True`, what training uses): first `done`, a card to bring
+in, or a champion alone; then what goes out for that card. A list of 10 and 25 has 250 exchanges flat, past
+the 96 action rows, and every exchange has a row at one step or the other: at most 11 + 1 rows, then about
+25. `tests/bo3.rs` holds that the two steps offer exactly the flat list on every list of the pool, and all 10
+can come in. Without it, `moves` and `step` are the flat list, as the fixture has them, and only the first 96
+are offered to a network.
+
+**`side_done_bias`** (`net.py`): 3.0 on `sideDone`'s logit, a parameter. A network offered 10 cards and "done" with
+nothing learned about either would bring in random cards for random cards in nearly every game 2. With it, an
+untrained network says done about two times in three at each step. It can learn away from it.
+
 ## The static table
 
 `rb_py.card_table()`: 1,106 rows (all cards, runes, tokens, Baron Pit and Brush, sorted by
@@ -224,6 +285,21 @@ either deck's order, or the opponent's list. Things worth knowing:
   and `tests/obs_hidden.rs` fails without that rule.
 - What your own prompt offers you is shown (`zone=revealed`), a peek at your deck included.
 - A chain item's source is public, as in `viewOf`.
+
+**Across a Match** (`rb-sim/tests/obs_hidden.rs`, the end of it, on pool lists):
+
+- `a_match_reads_only_what_was_shown`: every decision of a whole Match, with 0 to 10 swaps a side: every card row in
+  every table between games, and in `match`, `sideboard`, `seen` in a game, is the seat's own registration or
+  something the other side has shown. `seen` is exactly what the earlier games revealed, card by card.
+- `nothing_unrevealed_of_their_list_reaches_the_seat_across_a_match`: the Match played twice in step, the other side
+  having another card (1) in its sideboard, never brought in; (2) in its main deck, never played; (3) brought in, never
+  played. The bytes have to agree at every decision of the seat, all games, until that card is shown to it.
+- `their_plan_and_pick_stay_secret_until_both_are_in`: side b's questions under side a's different battlefield and
+  different plan. Once both are in the bytes have to differ.
+- `games_of_a_match_hide_what_single_games_hide`: `check_state` and the whole-game twins, on games 2 and 3 with the match
+  tables filled.
+- `what_was_shown_does_reach_the_seat`: a card shown, the game it showed in, how many, who won, what R488.5 took, and
+  your own plan all change the arrays. Otherwise the others would pass on a network told nothing.
 
 `tests/obs_hidden.rs`, on real games between pool lists: reverse both decks; swap an unseen
 hand card or a facedown card with one from the deck; make those ids other cards entirely;

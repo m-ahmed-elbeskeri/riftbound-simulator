@@ -304,11 +304,19 @@ can be reached.
 the move limit, with no legal move or from an engine error, stops the Match with
 `winner: None`: no win, no battlefield removed (`sim/match-runner.ts`, top comment).
 
+**As arrays:** `env.observe()`, `env.labels()`, `env.restore(...)`, `env.agent_picks(spec, slots)`
+as `VecEnv`'s, with a `kind` per slot and `actor` the side (`port/OBS.md`, "Between games"). `after=True`
+fills the after-state tables. `side_steps=True` asks a sideboard exchange in two steps, a card and then
+what goes out, and `moves` lists `bring_in` at the first: what a network chooses from, since 250 exchanges
+will not fit its 96 action rows. A Rust agent has no idea about match decisions, so `agent_picks` presents a
+battlefield and chooses the order at random, from a stream named by the slot's seed, and never sideboards.
+`deck_sampling` and `legend_share` as `VecEnv`'s (`port/OBS.md`, "Sampling").
+
 A check: `python riftbound-rs/crates/rb-py/match_env_test.py <dll> [matches to replay]`
 replays recorded Matches through the environment and checks the hidden picks, R486.5
 and single games. **Not there yet:** generated sideboards for `decks="random"` (no
-random list has one, so no sideboard decisions), observations as arrays, and the
-learned policy and simulation targets (plan B8).
+random list has one, so no sideboard decisions), and simulation targets as a training
+signal (plan B8): `python/rift/README.md` says what is learned and how.
 
 **Threads:** the same 1,280 early-game decisions on 32 games took 3.8 to 5.5 s on 1
 thread, 1.4 to 2.3 s on 4 and 1.4 s on 8, with other agents' builds running. That

@@ -85,15 +85,17 @@ def main():
         moved = net(filled, heads="policy_value")
     assert not torch.allclose(moved["value"], full["value"]), "the match token reaches the network"
     print("match, sideboard and seen-before are absent-masked, and read once filled")
-    # Once a match names the opponent's battlefields, the guess is over those alone.
+    # A battlefield they have shown and can no longer present (R488.5) is out of the guess, and only that.
     columns = schema["tables"]["match"]["columns"]
-    battlefields = net.battlefield_rows.nonzero().squeeze(1)[:3]
-    for c, row in zip(["opp_bf0", "opp_bf1", "opp_bf2"], battlefields):
-        filled["match"][:, 0, columns.index(c)] = row
+    battlefields = net.battlefield_rows.nonzero().squeeze(1)[:2]
+    filled["match"][:, 0, columns.index("opp_bf0")] = battlefields[0]
+    filled["match"][:, 0, columns.index("opp_bf1")] = battlefields[1]
+    filled["match"][:, 0, columns.index("opp_bf_legal")] = 2
     with torch.no_grad():
         named = net(filled, heads="all")["opp_battlefield"]
-    assert torch.isfinite(named).sum(1).eq(3).all() and torch.isfinite(named[:, battlefields]).all()
-    print("the opponent's battlefield guess narrows to the three a match names")
+    assert torch.isinf(named[:, battlefields[0]]).all() and torch.isfinite(named[:, battlefields[1]]).all()
+    assert torch.isfinite(named).sum(1).eq(int(net.battlefield_rows.sum()) - 1).all()
+    print("the opponent's battlefield guess leaves out only what they have shown and can no longer present")
 
     # The cached card vectors are the card encoder's answer.
     cached = net.cards.table_vectors()
@@ -125,7 +127,7 @@ def main():
     (picked * 1e-3 + aux * 1e-3 + side).backward()
     missing = [n for n, p in net.named_parameters() if p.grad is None or not torch.isfinite(p.grad).all()]
     print(f"side task losses: { {k: round(v.item(), 3) for k, v in parts.items()} }")
-    allowed_missing = ("readers.match", "readers.sideboard", "readers.seen", "readers.ability", "readers.gained", "cards.unknown_name", "effect_proj")
+    allowed_missing = ("readers.match", "readers.sideboard", "readers.seen", "readers.ability", "readers.gained", "cards.unknown_name", "effect_proj", "side_done_bias")
     bad = [n for n in missing if not n.startswith(allowed_missing)]
     assert not bad, f"parameters with no gradient: {bad}"
     print(f"backward: all parameters get a gradient (absent tables aside: {len(missing)} of {len(list(net.parameters()))})")

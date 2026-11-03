@@ -41,6 +41,38 @@ pub(crate) enum DeckSource {
     Fixed(Vec<DeckSpec>),
     /// Each seat draws from its own list, by the game's seed: one fixed matchup, for one.
     Seats([Vec<DeckSpec>; 2]),
+    /// As `Fixed`, except that with chance `legends` a seat draws a Legend evenly and then one
+    /// of its lists: `decks/pool`'s `legendLists` weighting, so that 16 Riven lists do not
+    /// crowd out 53 Legends with one each. `by_legend` holds places in `lists`.
+    Weighted { lists: Vec<DeckSpec>, by_legend: Vec<Vec<usize>>, legends: f64 },
+}
+
+/// `deck_sampling` on a list of decks: `lists` draws lists evenly, `legends` Legends evenly, and
+/// `mix` does the second with chance `legend_share`. Where every Legend has one list these are
+/// the same draw, so the source stays as it was and a seed deals what it always dealt.
+pub(crate) fn with_sampling(source: DeckSource, mode: &str, legend_share: f64) -> PyResult<DeckSource> {
+    let legends = match mode {
+        "lists" => return Ok(source),
+        "legends" => 1.0,
+        "mix" => legend_share,
+        other => return Err(PyValueError::new_err(format!("no deck_sampling {other}: lists, legends or mix"))),
+    };
+    if !(0.0..=1.0).contains(&legends) {
+        return Err(PyValueError::new_err(format!("legend_share is a share, not {legends}")));
+    }
+    let DeckSource::Fixed(lists) = source else { return Ok(source) };
+    let mut by_legend: Vec<(&str, Vec<usize>)> = Vec::new();
+    for (at, deck) in lists.iter().enumerate() {
+        match by_legend.iter_mut().find(|(legend, _)| *legend == deck.legend) {
+            Some((_, places)) => places.push(at),
+            None => by_legend.push((&deck.legend, vec![at])),
+        }
+    }
+    if legends == 0.0 || by_legend.len() == lists.len() {
+        return Ok(DeckSource::Fixed(lists));
+    }
+    let by_legend = by_legend.into_iter().map(|(_, places)| places).collect();
+    Ok(DeckSource::Weighted { lists, by_legend, legends })
 }
 
 impl DeckSource {
@@ -55,6 +87,19 @@ impl DeckSource {
             DeckSource::Seats([one, two]) => {
                 let mut r = Rng::new(i64::from(mix(seed, &[DECK_SALT])));
                 [one[r.below(one.len())].clone(), two[r.below(two.len())].clone()]
+            }
+            DeckSource::Weighted { lists, by_legend, legends } => {
+                let mut r = Rng::new(i64::from(mix(seed, &[DECK_SALT])));
+                let mut draw = || {
+                    if r.next_f64() < *legends {
+                        let places = &by_legend[r.below(by_legend.len())];
+                        lists[places[r.below(places.len())]].clone()
+                    } else {
+                        lists[r.below(lists.len())].clone()
+                    }
+                };
+                let first = draw();
+                [first, draw()]
             }
         }
     }
@@ -307,9 +352,10 @@ impl VecEnv {
 #[pymethods]
 impl VecEnv {
     #[new]
-    #[pyo3(signature = (n_games, seed=1, decks=None, threads=4, max_steps=MAX_STEPS, after=false))]
-    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, threads: usize, max_steps: usize, after: bool) -> PyResult<Self> {
-        let source = deck_source(decks)?;
+    #[pyo3(signature = (n_games, seed=1, decks=None, threads=4, max_steps=MAX_STEPS, after=false, deck_sampling="lists", legend_share=0.5))]
+    #[allow(clippy::too_many_arguments)]
+    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, threads: usize, max_steps: usize, after: bool, deck_sampling: &str, legend_share: f64) -> PyResult<Self> {
+        let source = with_sampling(deck_source(decks)?, deck_sampling, legend_share)?;
         let threads = threads.max(1);
         let dealt: Mutex<Vec<(usize, Result<Slot, String>)>> = Mutex::new(Vec::with_capacity(n_games));
         py.detach(|| {

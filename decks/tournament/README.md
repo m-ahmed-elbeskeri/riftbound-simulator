@@ -26,8 +26,8 @@ Read on 2026-10-31.
 - A list that cannot be read in full is skipped. A missing sideboard is fine and stays missing.
 
 `legendLists` in the manifest is how many `train` lists play that Legend: Riven has many and
-most Legends one, so a sampler wanting Legends evenly can weight a list by its inverse. Nothing
-does that yet.
+most Legends one, so a sampler wanting Legends evenly can weight a list by its inverse. The
+trainer does, for half of each seat's draws: `env.deck_sampling` (`port/OBS.md`, "Sampling").
 
 ## Adding a tournament
 
