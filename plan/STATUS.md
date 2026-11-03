@@ -927,8 +927,10 @@ paged both processes to a standstill, and was stopped.
 - **Simulation targets** for the battlefield, order and sideboard heads, and the sideboard policy imitating the guide
   first: not built. PPO alone, and on these numbers it learns the order, a little of the battlefield, and to stop sideboarding.
 - `match.policy_weight` 1.0 and the other new settings are untuned. The policy does not read the opponent's-battlefield guess.
-- `rift.sideguide` was run once, small (Irelia against Yi, 6 pairs a screen): its numbers are in `runs/match/guide-irelia-yi.json` if
-  it finished, and are not a guide anyone should use. The tool works; its sample sizes there say nothing.
+- `rift.sideguide` was run once, small (Irelia against Yi, update 90 as pilot, 6 pairs a screen, 24 to confirm): no change
+  0.146 over 24 pairs; the best single exchange, Ravenbloom Prefect for Scuttle Crab, 0.188 +- 0.115, a gain of +0.042 +- 0.166,
+  that is nothing shown. It was stopped during size 2 after the PC slept, so sizes 2 and up and all-in were not reached. The tool
+  runs end to end through size 1; its sample sizes there say nothing about Irelia's sideboard.
 - Search does not play matches: `MatchEnv` has no `search`.
 - A short run cannot show real strength. 90 updates on one seed say the machinery trains and nothing breaks; the gate's
   intervals are what they are.
