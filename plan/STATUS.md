@@ -378,6 +378,71 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
+### Activated abilities use the chain (rules fix, 2026-11-03)
+
+**What changed.** R377.3: "Activated Abilities use the chain." Both engines resolved an
+activated ability the moment it was activated. Now its costs and choices are made as it is
+activated (R403, R405, the Deflect tax included), it waits on the chain as a
+`kind: "ability"` item carrying its own data, opponents may answer it (R377.3.b.2), and
+`passPriority` resolves it the way it resolves a trigger. An ability that is nothing but Adds
+still resolves at once (R337.2, R401.2), whatever its timing: runes, Seals, Gold, Malzahar,
+Fanatic, Ancient Henge. [Equip] uses the chain (R818.1.c.2). A trigger raised by paying the
+cost goes above the ability (R818.1.c.1). With the chain up only the priority holder may use
+a [Reaction] ability (R338.1), and an Add stays usable (R430.3). In a showdown the chain an
+ability opens passes Focus once it closes (R346, R347.1.b). Not So Fast and Repulse now
+counter activated abilities. Prize of Progress and Curator of the Sands fire on the new
+`abilityResolved` event (R377.2.a), so a countered ability fires neither. A source that
+leaves in response does not stop the ability; what reads the source does nothing
+(R355.9.c, R359.3.f.2.a). `viewOf` and the viewer conceal a facedown card an ability on the
+chain has chosen (Pack of Wonders), which could not be seen before. Deviations and gaps are
+at the end of `engine/reference/mechanic-survey.md`.
+
+**Checks**, on the branch merged with main (B8):
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, root and `engine/` | clean |
+| `npx vitest run`, `engine/` | 4,381 passed, 145 files (`activated-chain.test.ts` adds 182, most of them a sweep over the 137 collection cards with an activated ability, 147 abilities, each resolved with its source still there and with it gone) |
+| `npx vitest run`, root | 187 passed, 22 files |
+| Soak, `soak-collection.ts 3 777` | 174 games, 0 unfinished, 0 errors |
+| Parity, fresh export | golden 4,067 pass, traces 30 pass, states 3,195 pass, 0 mismatch |
+| `cargo test --workspace` (optimized) | 111 passed, 0 failed, 1 ignored (the harness); Gumbel: 44 games, 5,347 decisions agree |
+| Python, `RB_PY_DLL` set | `rift.test_search`, `test_ppo`, `test_match`: 76 passed, 0 skipped |
+
+Re-recorded: `bo3-matches`, `bots-cases`, `fresh-games`, `bots-games`, `gumbel-games`
+(in one-game shards, two workers), and `rb-engine/tests/triggers/fixture.json`.
+
+**Numbers**, 48 games on the proper decks, `policy@` the benchmark on both seats, seed
+424242, the same script before (607027a) and after:
+
+| Per game | Before | After |
+|---|---|---|
+| Decisions | 171.7 | 177.2 |
+| Turns | 13.96 | 13.90 |
+| Decisions with one legal move | 67.2 | 71.4 |
+| ...of which a pass | 45.0 | 49.7 |
+| Decisions with an activated ability on top of the chain | 0 | 4.8, 3.4 of them with only a pass |
+| Responses to one | 0 | 0.17 |
+
+About 5.5 more decisions a game (3%), most of them a pass with nothing else legal. The engine
+does ask: `legalActions` offers the pass alone (and concede), and `Game` counts it as a
+decision. The viewer auto-passes for a person, and PPO's `skip_forced` (on by default) plays
+it without the network or a row.
+
+**What it invalidates.** One event kind was added (`AbilityResolved`), so
+`obs_schema()["events"]` changed and every saved checkpoint fails `checkpoint.py`'s identity
+check. `obs_fingerprint` now includes the event kinds, so BC shards from before are refused
+too. All of them learned a game where an activated ability could not be answered.
+`models/benchmark-v9` and the other old-bot files still load, but were fitted to the old
+rules.
+
+**Known gaps and bugs found, left alone** (survey): a chain item is still named by its
+source, so of two abilities from one source only the newer can be countered; Curator reads
+the Energy paid, not R206.1's base cost; a cost's trigger still goes below a *spell*
+(R354.1). Two other bugs, not about abilities: a winning Burn Out in a turn resumed from a
+pass ends the game one action late (R319.2), and `sim/sim.test.ts` exempts exactly that
+case; and a battlefield is lost in a Closed State (R190.4.c).
+
 ### B1 to B3. Deck pool, observations, network (2026-10-31)
 
 **Built** (`port/OBS.md` is the format, for whoever writes the trainer):
