@@ -354,13 +354,13 @@ pub(crate) fn card_owner(state: &GameState, card_id: &str) -> Option<PlayerId> {
 pub(crate) fn chain_source_of(item: &ChainItem) -> Str {
     match item {
         ChainItem::Spell { card_id, .. } => card_id.clone(),
-        ChainItem::Trigger { source_id, .. } => source_id.clone(),
+        ChainItem::Trigger { source_id, .. } | ChainItem::Ability { source_id, .. } => source_id.clone(),
     }
 }
 
 fn item_controller(item: &ChainItem) -> PlayerId {
     match item {
-        ChainItem::Spell { controller, .. } | ChainItem::Trigger { controller, .. } => *controller,
+        ChainItem::Spell { controller, .. } | ChainItem::Trigger { controller, .. } | ChainItem::Ability { controller, .. } => *controller,
     }
 }
 

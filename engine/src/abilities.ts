@@ -3860,8 +3860,8 @@ function executeEffect(
     case "counterSpell": {
       const targetId = context.targets[effect.targetIndex];
       if (targetId === undefined) return { state, events: [] };
-      // R359.3.d targets a spell; a triggered ability only when the card says
-      // "or ability" (Not So Fast), below.
+      // R359.3.d targets a spell; an ability on the chain, triggered or activated
+      // (R123), only when the card says "or ability" (Not So Fast), below.
       const index = state.chain.findIndex(
         (item) => item.kind === "spell" && item.cardId === targetId,
       );
@@ -3869,10 +3869,11 @@ function executeEffect(
         if (effect.orAbility !== true) return { state, events: [] };
         // R425.1.a — "does nothing and is cleared from the chain". An ability
         // is named by its source, so the newest of that source's is the one:
-        // two from one source on the chain at once is the only ambiguity.
+        // two from one source on the chain at once is the only ambiguity
+        // (mechanic-survey.md, Not So Fast).
         let at = -1;
         state.chain.forEach((item, i) => {
-          if (item.kind === "trigger" && item.sourceId === targetId) at = i;
+          if (item.kind !== "spell" && item.sourceId === targetId) at = i;
         });
         if (at === -1) return { state, events: [] };
         const ability = state.chain[at]!;
@@ -4667,8 +4668,8 @@ function executeEffect(
         return execute(current, { ...effect, token: swapTo, count: 1, extraAsked: true, swapAsked: true }, asked);
       }
       const home: Location = { kind: "base", player: context.controller };
-      // "Here" for an activated ability, which resolves with no chain item to
-      // have noted its source's place: where the source stands now.
+      // "Here" for an activated ability, whose item notes no place: where the
+      // source stands now, checked on execution (R359.3.f.2).
       const sourceAt = context.sourceLocation ?? current.permanents[context.sourceId]?.location;
       // Rally for War — "Play three ... tokens there": the battlefield the
       // effect chose (R184.2). One that is no battlefield names nowhere, so

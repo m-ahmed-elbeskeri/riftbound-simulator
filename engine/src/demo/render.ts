@@ -134,7 +134,7 @@ export function renderState(state: GameState): string {
           ...[...state.chain].reverse().map((item, i) => {
             const id = chainItemCardId(item);
             const name = state.cards[id]?.name ?? id;
-            const label = item.kind === "trigger" ? `${name} (trigger)` : name;
+            const label = item.kind === "spell" ? name : `${name} (${item.kind})`;
             const targets =
               item.targets.length === 0
                 ? ""

@@ -30,7 +30,7 @@ event_kinds!(
     CardRevealed, CardDiscarded, CardsSeen, CardBurned, BurnedOut, Mulliganed, CardHidden, FacedownRemoved, GameWon, CombatDamageDealt, UnitKilled, GearRecalled, LeftBoard, UnitRecalled, ReturnedToHand,
     ConquerEffectsActivated, Banished, PlacedInDeck, BattlefieldCreated, LegendAdded, VictoryScoreRaised, Detached, Attached, Buffed, BuffSpent, BecameMighty, MightReached, UnitChosen, Stunned, Empowered, Disempowered,
     DamageDealt, AbilityActivated, DamageReplaced, SpellPlayed, SpellResolved, SpellCountered, Conceded, PlayerRemoved, BattlefieldReplaced, PriorityPassed, AbilityTriggered, TriggerResolved, DecisionRequired,
-    TargetsChosen, AbilityDeclined, MightModified, KeywordGranted, ModifiersExpired, EffectScheduled, ControlTaken, TokenCreated,
+    TargetsChosen, AbilityDeclined, MightModified, KeywordGranted, ModifiersExpired, EffectScheduled, ControlTaken, TokenCreated, AbilityResolved,
 );
 
 /// 0 for nobody, else 1 + the seat.
@@ -220,6 +220,7 @@ pub fn record_of(cards: &ObsCards, prev: &GameState, state: &GameState, event: &
         G::Disempowered { player_id, card_id } => set(Ev::Disempowered, Some(*player_id), Some(card_id), None, 0, 0),
         G::DamageDealt { player_id, card_id, amount } => set(Ev::DamageDealt, Some(*player_id), Some(card_id), None, *amount, 0),
         G::AbilityActivated { player_id, card_id } => set(Ev::AbilityActivated, Some(*player_id), Some(card_id), None, 0, 0),
+        G::AbilityResolved { player_id, card_id, paid_energy } => set(Ev::AbilityResolved, Some(*player_id), Some(card_id), None, *paid_energy, 0),
         G::DamageReplaced { card_id, from, to } => set(Ev::DamageReplaced, None, Some(card_id), None, *from - *to, 0),
         G::SpellPlayed { player_id, card_id, spent_energy, .. } => set(Ev::SpellPlayed, Some(*player_id), Some(card_id), None, spent_energy.unwrap_or(0), 0),
         G::SpellResolved { player_id, card_id } => set(Ev::SpellResolved, Some(*player_id), Some(card_id), None, 0, 0),
@@ -338,7 +339,7 @@ impl ObsMemory {
         for item in state.chain.iter() {
             match item {
                 rb_data::ChainItem::Spell { card_id, .. } => note(public, *card_id),
-                rb_data::ChainItem::Trigger { source_id, .. } => note(public, *source_id),
+                rb_data::ChainItem::Trigger { source_id, .. } | rb_data::ChainItem::Ability { source_id, .. } => note(public, *source_id),
             }
         }
         for event in events {

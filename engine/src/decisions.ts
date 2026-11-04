@@ -452,7 +452,7 @@ export interface TargetFilter {
   /**
    * Not So Fast — "Counter an enemy spell **or ability**". R123 makes an
    * ability on the chain a Game Object of its own, so a `spellOnChain` search
-   * widened to triggered abilities as well. One is named by its source's id —
+   * widened to abilities, triggered and activated. One is named by its source's id —
    * the only name a chain item has — and R355.9.c keeps it a separate object
    * from that source.
    */
@@ -703,7 +703,7 @@ function legalSubjects(
   if (filter.type === "spellOnChain") {
     return state.chain
       .filter((item) => {
-        if (item.kind !== "spell" && !(item.kind === "trigger" && filter.orAbility === true)) {
+        if (item.kind !== "spell" && filter.orAbility !== true) {
           return false;
         }
         if (filter.controller === "enemy" && item.controller === controller) {

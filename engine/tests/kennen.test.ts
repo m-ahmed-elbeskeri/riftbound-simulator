@@ -55,7 +55,7 @@ import {
 } from "../src/decks/vex.js";
 import { DECK_LISTS, instantiate } from "../src/decks/index.js";
 import { validateDeck } from "../src/deck.js";
-import { cost, makeState, pool, unit, runeCard } from "./fixtures.js";
+import { resolveTop, cost, makeState, pool, unit, runeCard } from "./fixtures.js";
 
 /**
  * Deck 8 — Heart of the Tempest (Kennen). One block per card, each driving
@@ -285,13 +285,13 @@ describe("Heart of the Tempest", () => {
         p1: { ...state.players.p1!, legendEmpowered: true },
       },
     };
-    const used = take(empowered, {
+    const used = resolveTop(take(empowered, {
       type: "activateAbility",
       playerId: "p1",
       sourceId: "legend",
       abilityIndex: 1,
       targets: ["foe"],
-    });
+    }));
     expect(used.state.players.p1?.legendEmpowered).toBe(false);
     expect(used.state.players.p1?.legendExhausted).toBe(true);
     // R807 — Assault is Might only while attacking, and any unit may be chosen.
@@ -689,14 +689,14 @@ describe("Last Rites", () => {
     });
     const played = take(state, { type: "playUnitFromHand", playerId: "p1", cardId: "rites" });
     // [Equip] — [Chaos], recycle 2 cards from the trash.
-    return take(played.state, {
+    return resolveTop(take(played.state, {
       type: "activateAbility",
       playerId: "p1",
       sourceId: "rites",
       abilityIndex: 0,
       targets: ["bearer"],
       costChoices: [["fodder1", "fodder2"]],
-    }).state;
+    })).state;
   }
 
   it("equips for [Chaos] and two recycled trash cards, giving +2 [M]", () => {
@@ -948,7 +948,7 @@ describe("Tail-Cloaked Matriarch", () => {
   };
 
   it("[Empower] [2][Chaos] empowers her, once (R827.1.c.1)", () => {
-    const used = take(board(), empowerIt);
+    const used = resolveTop(take(board(), empowerIt));
     expect(used.state.permanents.matriarch?.empowered).toBe(true);
     const settled = settle(used, no).state;
     expect(applyAction(settled, empowerIt).ok).toBe(false);
@@ -956,7 +956,7 @@ describe("Tail-Cloaked Matriarch", () => {
 
   it("plays a unit costing no more than [3] and [A] from the trash to base, ignoring its cost", () => {
     const before = totals(board().players.p1!.runePool);
-    const used = take(board(), empowerIt);
+    const used = resolveTop(take(board(), empowerIt));
     expect(triggered(used.events, "matriarch")).toBe(true);
     const done = settle(used, yes);
     // "cheap" is the only eligible one, so there is nothing to ask.

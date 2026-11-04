@@ -182,6 +182,13 @@ npx tsx sim/cli/sim-diff.ts botgames --set gumbel96 --games 2 --from 0 --max-ste
 npx tsx sim/cli/sim-diff.ts botgames --set gumbel96 --games 2 --from 8 --seed 120000 --out d.jsonl
 ```
 
+Each game has its own seed (`seed + g`), so the Gumbel recording can be made one game a
+file (`--games 1 --from <g>`, the same `--set` and `--max-steps` as its batch) and the files
+concatenated in the batches' order: a reboot then costs the game in progress, and skipping
+the files already written resumes it. Two processes can split the games between them. That
+is how it was re-recorded on 2026-11-03 (44 games, from 30 s to 30 min each), and the result
+matches Rust's games line for line.
+
 When a hash differs: `--dump <dir>` writes the text behind it, one file a game, and
 `RB_BOTS_DUMP=<dir>` with `RB_BOTS_ONLY=<g,...>` writes Rust's, to `diff`. `RB_BOTS_CASES`,
 `RB_BOTS_GAMES` and `RB_GUMBEL_GAMES` point the tests at other recordings.

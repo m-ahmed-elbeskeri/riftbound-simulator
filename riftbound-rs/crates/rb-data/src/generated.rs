@@ -1869,7 +1869,7 @@ pub struct TargetFilter {
     pub or_champion_zone: Option<True>,
     /// Not So Fast — "Counter an enemy spell **or ability**". R123 makes an
     /// ability on the chain a Game Object of its own, so a `spellOnChain` search
-    /// widened to triggered abilities as well. One is named by its source's id —
+    /// widened to abilities, triggered and activated. One is named by its source's id —
     /// the only name a chain item has — and R355.9.c keeps it a separate object
     /// from that source.
     #[serde(rename = "orAbility", default, skip_serializing_if = "Option::is_none")]
@@ -6599,7 +6599,8 @@ pub enum TriggerCondition {
         subject: TriggerConditionLeftBoardSubject,
     },
     /// Curator of the Sands — "an activated ability with Energy cost [7] or
-    /// more", read off the cost its controller paid for it.
+    /// more", read off the cost its controller paid for it, as it resolves
+    /// (R377.2.a).
     #[serde(rename = "abilityPaid")]
     AbilityPaid {
         subject: TriggerSubject,
@@ -6608,6 +6609,7 @@ pub enum TriggerCondition {
     },
     /// Prize of Progress — "When **you** use an activated ability **of a gear**".
     /// `subject` is about whose source it was; `sourceType` narrows the source.
+    /// R377.2.a — fulfilled as the ability resolves, so a countered one never is.
     #[serde(rename = "abilityActivated")]
     AbilityActivated {
         subject: TriggerSubject,
@@ -8962,6 +8964,25 @@ pub enum ChainItem {
         #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
         shown_off: Option<ShownOff>,
     },
+    #[serde(rename = "ability")]
+    Ability {
+        #[serde(rename = "sourceId")]
+        source_id: Str,
+        /// The ability itself, as a trigger's item carries its own: R355.9.c makes
+        /// it a separate object from its source, so it still knows what it does
+        /// once the source has gone or lost the text (R407.5).
+        ability: ActivatedAbility,
+        controller: PlayerId,
+        /// Chosen as it was activated (R403.2), judged again on resolution.
+        targets: Vec<Str>,
+        /// Which arm of a "Choose one —" was taken (R403.2).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        mode: Option<i64>,
+        /// The Energy paid for it, kept for Curator of the Sands: R377.2.a fulfils
+        /// "when you play an activated ability" as it resolves, after the payment.
+        #[serde(rename = "paidEnergy")]
+        paid_energy: i64,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -9749,14 +9770,27 @@ pub enum GameEvent {
         card_id: Str,
         amount: i64,
     },
-    /// Prize of Progress — "When you use an activated ability of a gear". The
-    /// ability of `cardId` was activated by `playerId` (R380), its costs paid.
+    /// R377.3.a — the ability of `cardId` was activated by `playerId`, its choices
+    /// made and its costs paid. Nothing is fulfilled by this: see `abilityResolved`.
     #[serde(rename = "abilityActivated")]
     AbilityActivated {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
         card_id: Str,
+    },
+    /// R377.2.a — "If 'using' or 'playing' an Activated Ability is part of a trigger
+    /// condition, that condition is fulfilled when the Activated Ability resolves":
+    /// Prize of Progress and Curator of the Sands read this one. A countered ability
+    /// never reports it. `paidEnergy` is what its costs paid in Energy.
+    #[serde(rename = "abilityResolved")]
+    AbilityResolved {
+        #[serde(rename = "playerId")]
+        player_id: PlayerId,
+        #[serde(rename = "cardId")]
+        card_id: Str,
+        #[serde(rename = "paidEnergy")]
+        paid_energy: i64,
     },
     ///  R369.2 — damage altered on its way in: doubled, or prevented (R437).
     #[serde(rename = "damageReplaced")]
@@ -11696,6 +11730,32 @@ pub enum StillLegalTargetsItemKind {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct StillLegalActivatedTargetsItem {
+    /// R377.3 — "Activated Abilities use the chain", with no card to represent
+    /// them (R377.3.a.1). R145.2.a.1 / R151.2.a.1: once activated it "behaves
+    /// like a spell without an associated card". An Add never gets here: it
+    /// resolves as it is finalized (R337.2, R401.2, `addAbility` in actions.ts).
+    pub kind: ModificationGrantKeywordLayer,
+    #[serde(rename = "sourceId")]
+    pub source_id: Str,
+    /// The ability itself, as a trigger's item carries its own: R355.9.c makes
+    /// it a separate object from its source, so it still knows what it does
+    /// once the source has gone or lost the text (R407.5).
+    pub ability: ActivatedAbility,
+    pub controller: PlayerId,
+    /// Chosen as it was activated (R403.2), judged again on resolution.
+    pub targets: Vec<Str>,
+    /// Which arm of a "Choose one —" was taken (R403.2).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub mode: Option<i64>,
+    /// The Energy paid for it, kept for Curator of the Sands: R377.2.a fulfils
+    /// "when you play an activated ability" as it resolves, after the payment.
+    #[serde(rename = "paidEnergy")]
+    pub paid_energy: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct PerformChosenCostResult {
     pub state: GameState,
     pub events: Vec<GameEvent>,
@@ -12113,8 +12173,8 @@ pub struct AssignDamageResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: AssignDamageResultIterator11,
-    #[serde(rename = "__@toStringTag@4715")]
-    pub ___to_string_tag_4715: Str,
+    #[serde(rename = "__@toStringTag@4738")]
+    pub ___to_string_tag_4738: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12275,8 +12335,8 @@ pub struct PayersNamedResult {
     /// Iterates over values in the set.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: PayersNamedResultIterator11,
-    #[serde(rename = "__@toStringTag@4715")]
-    pub ___to_string_tag_4715: Str,
+    #[serde(rename = "__@toStringTag@4738")]
+    pub ___to_string_tag_4738: Str,
 }
 
 /// Appends a new element with a specified value to the end of the Set.
@@ -12640,8 +12700,8 @@ pub struct SharedMemoResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: SharedMemoResultIterator11,
-    #[serde(rename = "__@toStringTag@4715")]
-    pub ___to_string_tag_4715: Str,
+    #[serde(rename = "__@toStringTag@4738")]
+    pub ___to_string_tag_4738: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12832,8 +12892,8 @@ pub struct UnitsAtByControllerResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: UnitsAtByControllerResultIterator11,
-    #[serde(rename = "__@toStringTag@4715")]
-    pub ___to_string_tag_4715: Str,
+    #[serde(rename = "__@toStringTag@4738")]
+    pub ___to_string_tag_4738: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

@@ -14,7 +14,7 @@ import {
 import { legalActions } from "../src/legal.js";
 import { seatOf } from "../src/state.js";
 import type { CardInstance, GameState } from "../src/state.js";
-import { makeState, pool, unit } from "./fixtures.js";
+import { makeState, pool, resolveTop, unit } from "./fixtures.js";
 
 const context = (): EffectContext => ({
   controller: "p1",
@@ -107,7 +107,7 @@ describe("spending XP as a cost", () => {
     if (!result.ok) return;
 
     expect(seatOf(result.state, "p1").xp).toBe(2);
-    expect(seatOf(result.state, "p1").hand).toEqual(["a"]);
+    expect(seatOf(resolveTop(result).state, "p1").hand).toEqual(["a"]);
   });
 
   it("cannot be paid without the XP", () => {
@@ -210,14 +210,14 @@ describe("an activation limited per turn", () => {
     const result = applyAction(board(), USE);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(seatOf(result.state, "p1").hand).toEqual(["a"]);
+    expect(seatOf(resolveTop(result).state, "p1").hand).toEqual(["a"]);
   });
 
   it("refuses the second use in the same turn", () => {
     const first = applyAction(board(), USE);
     if (!first.ok) throw new Error("rejected");
 
-    expect(applyAction(first.state, USE)).toEqual({
+    expect(applyAction(resolveTop(first).state, USE)).toEqual({
       ok: false,
       reason: "abilityNotFound",
     });
@@ -234,7 +234,7 @@ describe("an activation limited per turn", () => {
     if (!first.ok) throw new Error("rejected");
 
     expect(offered(board())).toBe(true);
-    expect(offered(first.state)).toBe(false);
+    expect(offered(resolveTop(first).state)).toBe(false);
   });
 
   /** R383.3.e's tally is cleared as each turn opens, and this shares it. */
@@ -242,7 +242,7 @@ describe("an activation limited per turn", () => {
     const first = applyAction(board(), USE);
     if (!first.ok) throw new Error("rejected");
 
-    const nextTurn: GameState = { ...first.state, triggeredThisTurn: {} };
+    const nextTurn: GameState = { ...resolveTop(first).state, triggeredThisTurn: {} };
     expect(applyAction(nextTurn, USE).ok).toBe(true);
   });
 });

@@ -13,7 +13,7 @@ import {
 } from "../src/builders.js";
 import { seatOf } from "../src/state.js";
 import type { CardInstance, GameState } from "../src/state.js";
-import { makeState, pool, unit } from "./fixtures.js";
+import { makeState, pool, resolveTop, unit } from "./fixtures.js";
 import { DUEL } from "../src/modes-of-play.js";
 
 const context = (targets: string[] = []): EffectContext => ({
@@ -204,8 +204,9 @@ describe("discarding as a cost (R422.3)", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
 
+    // R405 — the cost is paid as it is activated; the draw waits on the chain.
     expect(seatOf(result.state, "p1").trash).toEqual(["a", "b"]);
-    expect(seatOf(result.state, "p1").hand).toEqual(["d1"]);
+    expect(seatOf(resolveTop(result).state, "p1").hand).toEqual(["d1"]);
   });
 
   /** Unlike R422.4's effect, a cost of Discard 2 with one card cannot be paid. */

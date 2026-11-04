@@ -25,7 +25,7 @@ use serde_json::{json, Value};
 use crate::agents::make_agent;
 use crate::deck::DeckSpec;
 use crate::game::{panic_text, EndReason, Game, MAX_STEPS};
-use crate::obs::{encode_with, ObsCards, ObsMemory, OwnedObs, ABILITY_EFFECT_LEN, T_ABILITY, T_GAINED, TABLES};
+use crate::obs::{encode_with, ObsCards, ObsMemory, OwnedObs, ABILITY_EFFECT_LEN, EVENT_NAMES, T_ABILITY, T_GAINED, TABLES};
 use crate::pool::Pool;
 use crate::setup::deal;
 use crate::BIG_STACK;
@@ -70,6 +70,10 @@ pub fn obs_fingerprint() -> String {
         }
     }
     for text in cards.ids.iter().chain(&cards.vocab).chain(&cards.tag_vocab) {
+        eat(text.as_bytes());
+    }
+    // An event kind is a number in the arrays, and a new one means the game changed.
+    for text in EVENT_NAMES {
         eat(text.as_bytes());
     }
     for numbers in [&cards.stats, &cards.effects, &cards.card_tags] {

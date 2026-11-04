@@ -945,9 +945,11 @@ built when a card asks for it.
     order (R372) is left to that cleanup and earns no XP. Its Calm/Body
     hybrid Power pip is costed as [A], as Guerilla Warfare's is.
   - *Not So Fast* — an ability on the chain is named by its source's id, the
-    only name a chain item has. With two triggers from one source on the chain
-    at once, the newer is the one countered. Activated abilities resolve
-    without using the chain in this engine, so there is none to counter.
+    only name a chain item has. With two abilities from one source on the chain
+    at once (two triggers, a trigger and an activation, or a [Reaction] ability
+    readied and used again), the newer is the one countered, and the caster
+    cannot pick the older. Activated abilities have been on the chain since
+    2026-11-02 (R377.3), so it counters those too. See the end of this file.
   - *Lonely Poro* — "if I died alone" is asked when the trigger is gated,
     after every simultaneous death: a friendly unit that died in the same
     combat is not company.
@@ -1052,11 +1054,12 @@ built when a card asks for it.
   - *Minefield* — "put the top 2 cards of your Main Deck into your trash" is
     R440.1's definition of Burning word for word, so it is `burn(2)`,
     including R440.4's Burn Out on a short deck.
-  - *Heart of the Tempest*'s [Action] ability resolves at once, off the
-    chain, as every activated ability does here (see *Not So Fast* above).
-    Its timing is enforced as R806.1.c.2 says — its controller's turn, or a
-    showdown on anyone's, and never with the chain up — but, as for [Action]
-    spells, Focus (R347) is not asked for.
+  - *Heart of the Tempest*'s [Action] ability goes on the chain as every
+    activated ability that does not Add does (R377.3), and can be answered and
+    countered there. Its timing is enforced as R806.1.c.2 says — its
+    controller's turn, or a showdown on anyone's, and never with the chain up —
+    but, as for [Action] spells, Focus (R347) is not asked for. In a showdown its
+    chain passes Focus once it closes (R346, R347.1.b).
   - *Ride the Wind* used to move its unit to base only; it now chooses a
     destination with the unit (a battlefield, or its own base named by its
     controller), which is R446.1's "any space to any other".
@@ -1729,11 +1732,11 @@ built when a card asks for it.
   its seed plus its actions), so here, as in every other recycle of several
   cards, they go to the bottom in the order chosen; the caster therefore
   decides the order of the cards an opponent recycles.
-- **Repulse can't meet an activated ability** (body-unl review, 2026-10-05).
-  "Counter an enemy spell or ability": activated abilities resolve without
-  the chain in this engine (see Not So Fast above), so the abilities Repulse
-  can counter are triggered ones. It also can't be played with no such spell
-  or ability to name, where R355 would let it be played and do nothing.
+- ~~**Repulse can't meet an activated ability**~~ (body-unl review, 2026-10-05).
+  Closed (2026-11-02): activated abilities are on the chain (R377.3), and
+  "Counter an enemy spell or ability" reaches them. What stands: it can't be
+  played with no such spell or ability to name, where R355 would let it be
+  played and do nothing.
 - **Dazzling Aurora recycles in the order revealed, and leaves an unplayable
   unit on top** (body-ogn review, 2026-10-05). R416.5 puts two or more cards
   recycled together on the bottom in a random order; the engine has no
@@ -3077,3 +3080,53 @@ built when a card asks for it.
     rule that all decisions are made anew.
   - *2v2* has no deck check because it has no mode (`modes-of-play.ts`).
     `BANNED_IN_2V2_ONLY` records Master Yi, Wuju Bladesman for whoever builds it.
+
+## Activated abilities use the chain (2026-11-02)
+
+R377.3, R145.2.a.1, R151.2.a.1. Until now `activateAbility` resolved everything at
+once. Costs and choices are still made as it is activated (R403, R405), the Deflect
+tax included; the ability is then a `kind: "ability"` chain item carrying its own
+data, resolved by `passPriority` like a trigger. Only an ability that is nothing but
+Adds stays off (R337.2, R401.2, `addAbility`), whatever its timing: Malzahar, Fanatic
+is [Action], and Ancient Henge and Hextech Anomaly pay as they resolve (R204.3).
+[Equip] is on the chain (R818.1.c.2), and R818.1.b's "when the cost is paid" is read
+as its cost being paid to attach, since R818.1.c.1 speaks of triggers "above this
+ability". What is approximate:
+
+- *One name per source.* A chain item has no id of its own, so "counter that
+  ability" names the source and takes the newest item from it. Telling two apart
+  needs a new kind of target through both engines, the move lists, the old bots'
+  features and the observation, so it was not built. It can only matter with two
+  abilities from one source on the chain together, and the newest is usually the one
+  a player wants.
+- *A source that has left* (R355.9.c, R359.3.f.2.a). The ability still resolves. A
+  referent to the source reads null, so "here" and "me" do nothing: `attachSelf`,
+  `moveSourceIfStronger`, `eachUnitHere` and the rest already return unchanged, and
+  a target filter that reads the source fails its recheck. R359.3.e.13's look back
+  for a source paid away as a cost is not built, as no ability in the pool has both
+  a `killSelf` or `banishSelf` cost and a text that reads where it was. `createToken`
+  with `to: "sourceLocation"` would fall back to base rather than do nothing; no
+  activated ability prints that.
+- *Curator of the Sands reads what was paid*, not R206.1's base cost, as it did
+  before: a discount from Piltovan Forge can take a [7] ability under its threshold.
+  What moved is when it fires, which is on resolution (R377.2.a).
+- *Two questions kept apart.* `addAbility` is what skips the chain; `addsResources`
+  stays the narrower "may be used while paying" of R357.1.a, which asks for the
+  [Reaction] tag, and does not read `seq` or pay-as-you-resolve Adds.
+- *A cost's trigger goes above the ability* (R402.1, R818.1.c.1). `playSpell` still
+  puts a cost's Deathknell below its spell, which R354.1 seems to contradict, since
+  the card reaches the chain before its costs are paid. Left as it is: reported, not
+  changed here.
+
+Found while doing this and not changed, because they are other rules:
+
+- **A winning Burn Out ends the game one action late.** R319.2 makes a cleanup
+  outstanding after each phase transition, and R194.2 wins in a cleanup. When a hold
+  trigger on the chain in the Beginning Phase is passed, the turn resumes from
+  `passPriority` and its draw step can burn the player out, giving the opponent their
+  eighth point, with no cleanup after it: the game goes on until the next action. Ending
+  a turn with no such trigger does win at once. Both engines, and the base commit, do
+  this. `sim/sim.test.ts` exempts exactly this case and says so.
+- **A controller loses an unoccupied battlefield in a Closed State.** R190.4.c and
+  R323.5 drop control only "if the turn is in an Open state" and with no Combat or
+  Showdown there. `runCleanup` asks neither, for a chain of any kind.

@@ -10,7 +10,7 @@ import type { CardId, CardInstance, Cost, GameState, Location } from "../src/sta
 import { seatOf } from "../src/state.js";
 import * as legends from "../src/decks/legends.js";
 import { COLLECTION_TARGETED } from "./collection-abilities.js";
-import { cost, makeState, pool, runeCard, unit } from "./fixtures.js";
+import { cost, makeState, pool, resolveTop, runeCard, unit } from "./fixtures.js";
 
 const NORTH: Location = { kind: "battlefield", id: "bf-north" };
 const BASE: Location = { kind: "base", player: "p1" };
@@ -619,7 +619,9 @@ describe("Curator of the Sands", () => {
   it("using a [7]-cost activated ability is one trigger too", () => {
     const engine = unit("engine", { abilities: [activated([{ kind: "pay", cost: cost({ energy: 7 }) }], draw(0))] });
     const used = take(board([engine], [], [{ cardId: "engine" }]), { type: "activateAbility", playerId: "p1", sourceId: "engine", abilityIndex: 0 });
-    expect(curatorTriggers(used.state)).toBe(1);
+    // R377.2.a — "play" is fulfilled as it resolves, not as it is paid for.
+    expect(curatorTriggers(used.state)).toBe(0);
+    expect(curatorTriggers(resolveTop(used).state)).toBe(1);
   });
   it("a [7]-cost gear is one trigger", () => {
     const relic = unit("relic", { type: "gear", cost: cost({ energy: 7 }) });

@@ -476,7 +476,7 @@ fn answered_source(state: &GameState) -> Option<Str> {
     let index = chain_index_of(prompt_of(state))?;
     match chain_item(state, index)? {
         ChainItem::Spell { card_id, .. } => Some(card_id.clone()),
-        ChainItem::Trigger { source_id, .. } => Some(source_id.clone()),
+        ChainItem::Trigger { source_id, .. } | ChainItem::Ability { source_id, .. } => Some(source_id.clone()),
     }
 }
 

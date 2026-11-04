@@ -641,7 +641,7 @@ pub(crate) fn resolve_adds_at_once(state: &GameState, items: &[ChainItem]) -> Re
 /// A chain item's controller, either kind.
 fn item_controller(item: &ChainItem) -> PlayerId {
     match item {
-        ChainItem::Spell { controller, .. } | ChainItem::Trigger { controller, .. } => *controller,
+        ChainItem::Spell { controller, .. } | ChainItem::Trigger { controller, .. } | ChainItem::Ability { controller, .. } => *controller,
     }
 }
 

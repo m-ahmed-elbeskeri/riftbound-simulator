@@ -2553,6 +2553,28 @@ function stillLegalAbilityTargets(
 }
 
 /**
+ * R406.1 / R359.3.e — the same check for an activated ability, whose choices are
+ * always laid out one per filter of the arm it took. A filter that reads a source
+ * no longer on the board fails: R359.3.f.2.a makes that referent null, and what
+ * is based on it is ignored. Nothing about this needs the source otherwise
+ * (R355.9.c), so a filter that does not read it stands.
+ */
+function stillLegalActivatedTargets(
+  state: GameState,
+  item: Extract<ChainItem, { kind: "ability" }>,
+): CardId[] {
+  const filters = modeOf(item.ability, item.mode ?? 0).targeting?.filters ?? [];
+  const out = [...item.targets];
+  filters.forEach((filter, index) => {
+    const id = item.targets[index];
+    if (id === undefined || id === NO_TARGET) return;
+    const legal = legalTargets(state, item.controller, filter, item.sourceId, undefined, undefined, undefined, item.targets.slice(0, index));
+    if (!legal.includes(id)) out[index] = NO_TARGET;
+  });
+  return out;
+}
+
+/**
  * R806 / R813 — a spell needs [Reaction] to be played while the chain is up
  * (a Closed State), and [Action] or [Reaction] during a showdown. Otherwise it
  * needs a Neutral Open State on its controller's own Main Phase.
@@ -2613,7 +2635,7 @@ export function passPriority(
     // non-resolving ones too — play permissions, additional costs, cost
     // modifiers — and those can be printed above the text that does the work.
     const ability =
-      item.kind === "trigger"
+      item.kind !== "spell"
         ? item.ability
         : abilitiesOf(current, sourceId).find(
             (each) => each.kind === "activated" || each.kind === "triggered",
@@ -2682,7 +2704,11 @@ export function passPriority(
       sourceId,
       // R359.3.e — a spell's targets are judged again as it resolves.
       targets:
-        item.kind === "spell" ? stillLegalTargets(current, item) : stillLegalAbilityTargets(current, item),
+        item.kind === "spell"
+          ? stillLegalTargets(current, item)
+          : item.kind === "ability"
+            ? stillLegalActivatedTargets(current, item)
+            : stillLegalAbilityTargets(current, item),
       ...(sourceLocation !== undefined ? { sourceLocation } : {}),
       ...(item.kind === "trigger" && item.sourceAlone !== undefined
         ? { sourceAlone: item.sourceAlone }
@@ -2717,7 +2743,7 @@ export function passPriority(
       ...(item.kind === "spell" && item.hiddenAt !== undefined ? { hiddenAt: item.hiddenAt } : {}),
       // R832.1.d (2026-10-09) — what this play showed off: the spell's own,
       // or its source's for a unit's trigger (noted as it triggered).
-      ...(item.shownOff !== undefined ? { shownOff: item.shownOff } : {}),
+      ...(item.kind !== "ability" && item.shownOff !== undefined ? { shownOff: item.shownOff } : {}),
     });
     // An effect that stopped to ask leaves the rest of itself on the queue.
     const parked = park(outcome);
@@ -2737,6 +2763,14 @@ export function passPriority(
         },
         ...left.events,
       );
+    } else if (item.kind === "ability") {
+      // R377.2.a — this is the moment "using" or "playing" it is fulfilled.
+      events.push({
+        type: "abilityResolved",
+        playerId: item.controller,
+        cardId: sourceId,
+        paidEnergy: item.paidEnergy,
+      });
     } else {
       events.push({
         type: "triggerResolved",
@@ -3376,6 +3410,14 @@ export function activateAbility(
     }
   }
 
+  // R338.1 — "The player with Priority may" play an ability on the chain, as
+  // `playSpell` asks. An Add is the exception, usable "at any time that spells or
+  // abilities require resources be paid" (R430.3), and goes on nothing.
+  const isAdd = addAbility(state, sourceId, abilityIndex);
+  if (!isAdd && chainExists(state) && state.priority !== playerId) {
+    return rejected("notYourPriority");
+  }
+
   // "Use only once per turn." R383.3.e.1's shape for an activated ability:
   // once it has been used that many times it cannot be used again, so it stops
   // being a legal move rather than resolving to nothing.
@@ -3491,23 +3533,82 @@ export function activateAbility(
   // R355.1 — one answer per cost that names something, and no more.
   if (costChoices.length > choiceIndex) return rejected("wrongCostChoiceCount");
 
-  const parked = park(execute(current, arm.effect, context));
+  // Runes are left out of these reports: they are activated constantly and
+  // nothing watches.
+  const declared: GameEvent[] = [
+    // Costs of one activation are paid as one: "exhaust me and two
+    // friendly units" exhausts all three at the same time.
+    ...exhaustedTogether(events),
+    ...(state.runes[sourceId] === undefined
+      ? [{ type: "abilityActivated" as const, playerId, cardId: sourceId }]
+      : []),
+  ];
+  const paidEnergy = events.reduce((sum, event) => (event.type === "costPaid" ? sum + event.cost.energy : sum), 0);
 
+  // R337.2 / R401.2 — "When an Ability with the [Add] action is finalized it
+  // resolves immediately": no chain to wait on, no priority, nothing to answer.
+  if (isAdd) {
+    const parked = park(execute(current, arm.effect, context));
+    return {
+      ok: true,
+      state: parked.state,
+      events: [
+        ...declared,
+        ...parked.events,
+        // R377.2.a — and that is when using it is fulfilled.
+        ...(state.runes[sourceId] === undefined
+          ? [{ type: "abilityResolved" as const, playerId, cardId: sourceId, paidEnergy }]
+          : []),
+      ],
+    };
+  }
+
+  // R377.3 / R402.1 — on the chain first and paid for after (R405), so what the
+  // costs raised sits above it: R818.1.c.1, "If paying costs or making choices
+  // for this ability causes triggered abilities to trigger, they will be placed
+  // on the chain above this ability". Costs only ever append to the chain.
+  const below = state.chain.length;
+  const item: ChainItem = {
+    kind: "ability",
+    sourceId,
+    ability,
+    controller: playerId,
+    targets,
+    ...(ability.modes === undefined ? {} : { mode }),
+    paidEnergy,
+  };
   return {
     ok: true,
-    state: parked.state,
-    events: [
-      // Costs of one activation are paid as one: "exhaust me and two
-      // friendly units" exhausts all three at the same time.
-      ...exhaustedTogether(events),
-      // Prize of Progress — "When you use an activated ability of a gear".
-      // Runes are left out: they are activated constantly and nothing watches.
-      ...(state.runes[sourceId] === undefined
-        ? [{ type: "abilityActivated" as const, playerId, cardId: sourceId }]
-        : []),
-      ...parked.events,
-    ],
+    state: {
+      ...current,
+      chain: [...current.chain.slice(0, below), item, ...current.chain.slice(below)],
+      // R337.4 — its controller has priority first; R377.3.b.2 — "Opponents have
+      // an opportunity to respond", and it resolves once all have passed (R339.1).
+      priority: playerId,
+      priorityPasses: 0,
+    },
+    events: declared,
   };
+}
+
+/**
+ * R337.2 / R401.2 — the one kind of activated ability that does not wait on the
+ * chain: nothing but Adds, whichever timing it prints (Malzahar, Fanatic's is
+ * [Action]), including one that pays as it resolves (R204.3: Ancient Henge,
+ * Hextech Anomaly). `addsResources` below is the narrower question of what may be
+ * used while paying for something else (R357.1.a needs the [Reaction] tag).
+ */
+export function addAbility(state: GameState, sourceId: CardId, abilityIndex: number): boolean {
+  if (state.runes[sourceId] !== undefined) return true;
+  const ability = abilitiesOf(state, sourceId)[abilityIndex];
+  if (ability?.kind !== "activated" || ability.modes !== undefined) return false;
+  const onlyAdds = (effect: Effect): boolean =>
+    effect.op === "addEnergy" ||
+    effect.op === "addPower" ||
+    effect.op === "payXEnergyAddPower" ||
+    effect.op === "payXAddEnergy" ||
+    (effect.op === "seq" && effect.steps.length > 0 && effect.steps.every(onlyAdds));
+  return onlyAdds(ability.effect);
 }
 
 /**
@@ -3680,7 +3781,7 @@ function applyActionNow(state: GameState, action: Action): ActionResult {
       // endTurn drives the queue itself, so its events are already scanned.
       return thenCleanup(endTurn(state, action.playerId), { scanned: true });
     case "activateAbility":
-      return thenCleanup(showdownPlay(state, addsResources(state, action.sourceId, action.abilityIndex), withChoices(state, action.playerId, action.sourceId, action.targets, activateAbility(
+      return thenCleanup(showdownPlay(state, addAbility(state, action.sourceId, action.abilityIndex), withChoices(state, action.playerId, action.sourceId, action.targets, activateAbility(
         state,
         action.playerId,
         action.sourceId,

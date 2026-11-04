@@ -13,7 +13,7 @@ use crate::conditions::holds;
 use crate::events::{event_battlefield_id, event_card_id, event_player_id};
 use crate::layers::{chars, abilities_of, controller_of, is_unit, might_of, tags_of};
 use crate::prelude::*;
-use crate::state::{is_seated, legend_seat, legends_in, parse_player, player_key, same_location};
+use crate::state::{is_seated, legends_in, parse_player, player_key, same_location};
 
 /// Whether an event about `eventCardId`, caused by `eventPlayer`, is the one
 /// this subject watches. `self` is about identity; the other two are about
@@ -372,19 +372,17 @@ pub(crate) fn matches(state: &GameState, condition: &TriggerCondition, event: &G
             player_id == controller && state.permanents.contains_key(card_id) && controller_of(state, card_id) == *controller && is_unit(state, card_id)
         }
         TriggerCondition::AbilityActivated { subject, source_type } => {
-            matches!(event, GameEvent::AbilityActivated { player_id, card_id }
+            // R377.2.a — fulfilled as the ability resolves, so a countered one never is.
+            matches!(event, GameEvent::AbilityResolved { player_id, card_id, .. }
                 if source_type.is_none_or(|kind| crate::state::card_is_type(state.cards.get(card_id), kind))
                     && subject_matches(subject, card_id, player_id, source_id, controller))
         }
         TriggerCondition::AbilityPaid { subject, min_energy } => {
-            // An ability's cost, paid by a source on the board (or by the Legend).
-            // A card's own play cost is not one: the unit or gear is on the board
-            // by the time this is read, so telling them apart by where the card is
-            // counted one play twice (Curator of the Sands asked twice for Nasus).
-            matches!(event, GameEvent::CostPaid { player_id, card_id, cost, for_ability }
-                if for_ability.is_some()
-                    && cost.energy >= *min_energy
-                    && (state.permanents.contains_key(card_id) || legend_seat(state, Some(card_id)) == Some(*player_id))
+            // R377.2.a — "play" is fulfilled as the ability resolves, and only an
+            // activated ability reports that, so a card's own play cost is never
+            // read as one (Curator of the Sands asked twice for Nasus when it was).
+            matches!(event, GameEvent::AbilityResolved { player_id, card_id, paid_energy }
+                if *paid_energy >= *min_energy
                     && subject_matches(subject, card_id, player_id, source_id, controller))
         }
         TriggerCondition::Empowered { subject, not_self } => {

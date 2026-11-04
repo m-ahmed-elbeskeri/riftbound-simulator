@@ -102,6 +102,8 @@ export function viewOf(state: GameState, viewer: PlayerId): GameState {
       modifier.modification.op === "seeFacedown",
   );
 
+  // What each concealed facedown card became, for whatever else names it.
+  const stands = new Map<CardId, CardId>();
   const facedown: GameState["facedown"] = {};
   for (const [battlefieldId, entry] of Object.entries(state.facedown)) {
     if (entry.controller === viewer || mayLook) {
@@ -110,6 +112,7 @@ export function viewOf(state: GameState, viewer: PlayerId): GameState {
     }
     const stand = hiddenId("facedown", 0) + `:${battlefieldId}`;
     blanks[stand] = blank(stand);
+    stands.set(entry.cardId, stand);
     facedown[battlefieldId] = { ...entry, cardId: stand };
   }
 
@@ -121,6 +124,7 @@ export function viewOf(state: GameState, viewer: PlayerId): GameState {
       if (entry.controller === viewer || mayLook) return entry;
       const stand = hiddenId("facedown", index + 1) + `:${battlefieldId}`;
       blanks[stand] = blank(stand);
+      stands.set(entry.cardId, stand);
       return { ...entry, cardId: stand };
     });
   }
@@ -168,10 +172,20 @@ export function viewOf(state: GameState, viewer: PlayerId): GameState {
     }
   }
 
+  // Pack of Wonders — an ability waiting on the chain can have chosen its
+  // controller's facedown card (R377.3). That it chose that zone's card is public
+  // (R108.1.b); which card it is stays private until R421.4 reveals it, and a
+  // card's id says.
+  const chain =
+    stands.size > 0 && state.chain.some((item) => item.targets.some((id) => stands.has(id)))
+      ? state.chain.map((item) => ({ ...item, targets: item.targets.map((id) => stands.get(id) ?? id) }))
+      : state.chain;
+
   return {
     ...state,
     players,
     facedown,
+    chain,
     // Absent when the state has none, as it is in the state itself.
     ...(state.facedownExtra === undefined ? {} : { facedownExtra }),
     cards: { ...cards, ...blanks },

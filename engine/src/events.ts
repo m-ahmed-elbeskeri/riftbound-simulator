@@ -352,10 +352,17 @@ export type GameEvent =
   /** `playerId` is the damaged unit's controller, whoever dealt it. */
   | { type: "damageDealt"; playerId: PlayerId; cardId: CardId; amount: number }
   /**
-   * Prize of Progress — "When you use an activated ability of a gear". The
-   * ability of `cardId` was activated by `playerId` (R380), its costs paid.
+   * R377.3.a — the ability of `cardId` was activated by `playerId`, its choices
+   * made and its costs paid. Nothing is fulfilled by this: see `abilityResolved`.
    */
   | { type: "abilityActivated"; playerId: PlayerId; cardId: CardId }
+  /**
+   * R377.2.a — "If 'using' or 'playing' an Activated Ability is part of a trigger
+   * condition, that condition is fulfilled when the Activated Ability resolves":
+   * Prize of Progress and Curator of the Sands read this one. A countered ability
+   * never reports it. `paidEnergy` is what its costs paid in Energy.
+   */
+  | { type: "abilityResolved"; playerId: PlayerId; cardId: CardId; paidEnergy: number }
   /** R369.2 — damage altered on its way in: doubled, or prevented (R437). */
   | { type: "damageReplaced"; cardId: CardId; from: number; to: number }
   /** `from` — which zone it was played from; see `unitPlayed`. */

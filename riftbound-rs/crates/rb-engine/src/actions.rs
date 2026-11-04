@@ -2413,6 +2413,34 @@ pub(crate) fn still_legal_ability_targets(state: &GameState, item: &TriggerTarge
     out
 }
 
+/// R406.1 / R359.3.e — the same check for an activated ability, whose choices are
+/// always laid out one per filter of the arm it took. A filter that reads a source
+/// no longer on the board fails: R359.3.f.2.a makes that referent null, and what
+/// is based on it is ignored. Nothing about this needs the source otherwise
+/// (R355.9.c), so a filter that does not read it stands.
+///
+/// TypeScript: `stillLegalActivatedTargets` in `engine/src/actions.ts`.
+fn still_legal_activated_targets(state: &GameState, item: &ChainItem) -> Vec<Str> {
+    let ChainItem::Ability { source_id, ability, controller, targets, mode, .. } = item else {
+        return chain_item_targets(item).clone();
+    };
+    let arm = mode_of(&activated_mode_input(ability), Some(mode.unwrap_or(0)));
+    let mut out = targets.clone();
+    let Some(targeting) = arm.targeting else { return out };
+    for (index, filter) in targeting.filters.iter().enumerate() {
+        let Some(id) = targets.get(index) else { continue };
+        if id == NO_TARGET {
+            continue;
+        }
+        let so_far = js_slice(targets, 0, index);
+        let legal = legal_targets(state, controller, filter, Some(source_id), None, None, None, Some(&so_far));
+        if !legal.contains(id) {
+            out[index] = NO_TARGET.into();
+        }
+    }
+    out
+}
+
 /// R806 / R813 — a spell needs [Reaction] to be played while the chain is up
 /// (a Closed State), and [Action] or [Reaction] during a showdown. Otherwise it
 /// needs a Neutral Open State on its controller's own Main Phase.
@@ -2475,6 +2503,7 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
         // even if one is somehow reached.
         let resolving: Option<ModeOfAbility> = match &item {
             ChainItem::Trigger { ability, .. } => Some(triggered_mode_input(ability)),
+            ChainItem::Ability { ability, .. } => Some(activated_mode_input(ability)),
             ChainItem::Spell { .. } => abilities_of(&current, &source_id).iter().find_map(spell_ability_of).map(|ability| spell_mode_input(&ability)),
         };
 
@@ -2490,7 +2519,7 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
         // stride: two modes of the same card can want different numbers of things.
         let chosen_modes: Vec<i64> = match &item {
             ChainItem::Spell { modes, repeats, .. } => modes.clone().unwrap_or_else(|| vec![0; (1 + repeats.unwrap_or(0)).max(0) as usize]),
-            ChainItem::Trigger { mode, .. } => vec![mode.unwrap_or(0)],
+            ChainItem::Trigger { mode, .. } | ChainItem::Ability { mode, .. } => vec![mode.unwrap_or(0)],
         };
 
         let mut steps: Vec<Effect> = Vec::new();
@@ -2509,7 +2538,7 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
             ChainItem::Spell { controller, card_id, played_from, spent_energy, .. } => Effect::Seq {
                 steps: vec![body, Effect::SpellCompleted { player: *controller, card_id: card_id.clone(), from: *played_from, spent_energy: *spent_energy }],
             },
-            ChainItem::Trigger { .. } => body,
+            ChainItem::Trigger { .. } | ChainItem::Ability { .. } => body,
         };
 
         let source_location = source_location_of(&current, &item);
@@ -2518,6 +2547,7 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
         let targets = match &item {
             ChainItem::Spell { .. } => still_legal_targets(&current, &spell_of(&item).expect("a spell")),
             ChainItem::Trigger { .. } => still_legal_ability_targets(&current, &trigger_of(&item).expect("a trigger")),
+            ChainItem::Ability { .. } => still_legal_activated_targets(&current, &item),
         };
         let mut context = effect_context(&chain_item_controller(&item), &source_id, targets);
         context.source_location = source_location;
@@ -2568,6 +2598,8 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
                     context.hidden_at = Some(hidden_at.clone());
                 }
             }
+            // Its choices are its targets and its mode; nothing else carries over.
+            ChainItem::Ability { .. } => {}
         }
         // R832.1.d (2026-10-09) — what this play showed off: the spell's own,
         // or its source's for a unit's trigger (noted as it triggered).
@@ -2592,6 +2624,10 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
             }
             ChainItem::Trigger { controller, .. } => {
                 events.push(GameEvent::TriggerResolved { player_id: *controller, card_id: source_id.clone() });
+            }
+            // R377.2.a — this is the moment "using" or "playing" it is fulfilled.
+            ChainItem::Ability { controller, paid_energy, .. } => {
+                events.push(GameEvent::AbilityResolved { player_id: *controller, card_id: source_id.clone(), paid_energy: *paid_energy });
             }
         }
     }
@@ -3110,7 +3146,7 @@ pub fn activate_ability(
     let abilities = abilities_of(state, source_id);
     let ability = usize::try_from(ability_index).ok().and_then(|at| abilities.get(at));
     // Only activated abilities can be activated; triggered ones fire on their own.
-    let Some(Ability::Activated { timing, costs, effect, modes, modes_once_per_turn, targeting, when, uses_per_turn, any_player, .. }) = ability else {
+    let Some(printed @ Ability::Activated { timing, costs, effect, modes, modes_once_per_turn, targeting, when, uses_per_turn, any_player, .. }) = ability else {
         return rejected(&RejectionReason::AbilityNotFound);
     };
     let timing = *timing;
@@ -3153,6 +3189,14 @@ pub fn activate_ability(
         if state.turn.player != *player_id && state.showdown.is_none() {
             return rejected(&RejectionReason::NotYourTurn);
         }
+    }
+
+    // R338.1 — "The player with Priority may" play an ability on the chain, as
+    // `playSpell` asks. An Add is the exception, usable "at any time that spells or
+    // abilities require resources be paid" (R430.3), and goes on nothing.
+    let is_add = add_ability(state, source_id, ability_index);
+    if !is_add && chain_exists(state) && state.priority != Some(*player_id) {
+        return rejected(&RejectionReason::NotYourPriority);
     }
 
     // "Use only once per turn." R383.3.e.1's shape for an activated ability:
@@ -3291,18 +3335,114 @@ pub fn activate_ability(
         return accepted(state);
     }
 
-    let parked = park(&execute(&current, arm_effect, &context));
+    // Nor can anything refuse an ability bound for the chain from here on.
+    if crate::tasks::probing() && !is_add {
+        return accepted(state);
+    }
 
     // Costs of one activation are paid as one: "exhaust me and two
     // friendly units" exhausts all three at the same time.
     let mut all = exhausted_together(&events);
-    // Prize of Progress — "When you use an activated ability of a gear".
-    // Runes are left out: they are activated constantly and nothing watches.
-    if !state.runes.contains_key(source_id) {
+    // Runes are left out of these reports: they are activated constantly and
+    // nothing watches.
+    let reported = !state.runes.contains_key(source_id);
+    if reported {
         all.push(GameEvent::AbilityActivated { player_id: *player_id, card_id: source_id.into() });
     }
-    all.extend(parked.events);
-    ok_result(parked.state, all)
+    let paid_energy: i64 = events.iter().map(|event| if let GameEvent::CostPaid { cost, .. } = event { cost.energy } else { 0 }).sum();
+
+    // R337.2 / R401.2 — "When an Ability with the [Add] action is finalized it
+    // resolves immediately": no chain to wait on, no priority, nothing to answer.
+    if is_add {
+        let parked = park(&execute(&current, arm_effect, &context));
+        all.extend(parked.events);
+        // R377.2.a — and that is when using it is fulfilled.
+        if reported {
+            all.push(GameEvent::AbilityResolved { player_id: *player_id, card_id: source_id.into(), paid_energy });
+        }
+        return ok_result(parked.state, all);
+    }
+
+    // R377.3 / R402.1 — on the chain first and paid for after (R405), so what the
+    // costs raised sits above it: R818.1.c.1, "If paying costs or making choices
+    // for this ability causes triggered abilities to trigger, they will be placed
+    // on the chain above this ability". Costs only ever append to the chain.
+    let item = ChainItem::Ability {
+        source_id: source_id.into(),
+        ability: activated_of(printed).expect("an activated ability"),
+        controller: *player_id,
+        targets,
+        mode: modes.as_ref().map(|_| mode),
+        paid_energy,
+    };
+    current.chain.insert(state.chain.len(), item);
+    // R337.4 — its controller has priority first; R377.3.b.2 — "Opponents have
+    // an opportunity to respond", and it resolves once all have passed (R339.1).
+    current.priority = Some(*player_id);
+    current.priority_passes = 0;
+    ok_result(current, all)
+}
+
+/// `Extract<Ability, { kind: "activated" }>` as the generated `ActivatedAbility`
+/// (a chain item stores the latter): the same ability, field for field.
+fn activated_of(ability: &Ability) -> Option<ActivatedAbility> {
+    let Ability::Activated {
+        banish_this,
+        timing,
+        costs,
+        effect,
+        modes,
+        distinct_modes,
+        choose_modes,
+        modes_once_per_turn,
+        targeting,
+        when,
+        uses_per_turn,
+        any_player,
+    } = ability
+    else {
+        return None;
+    };
+    Some(ActivatedAbility {
+        kind: ActivatedAbilityKind::Activated,
+        banish_this: *banish_this,
+        timing: *timing,
+        costs: costs.clone(),
+        effect: (**effect).clone(),
+        modes: modes.clone(),
+        distinct_modes: *distinct_modes,
+        choose_modes: *choose_modes,
+        modes_once_per_turn: *modes_once_per_turn,
+        targeting: targeting.clone(),
+        when: when.clone(),
+        uses_per_turn: *uses_per_turn,
+        any_player: *any_player,
+    })
+}
+
+/// R337.2 / R401.2 — the one kind of activated ability that does not wait on the
+/// chain: nothing but Adds, whichever timing it prints (Malzahar, Fanatic's is
+/// [Action]), including one that pays as it resolves (R204.3: Ancient Henge,
+/// Hextech Anomaly). `adds_resources` below is the narrower question of what may be
+/// used while paying for something else (R357.1.a needs the [Reaction] tag).
+///
+/// TypeScript: `addAbility` in `engine/src/actions.ts`.
+pub fn add_ability(state: &GameState, source_id: &str, ability_index: i64) -> bool {
+    if state.runes.contains_key(source_id) {
+        return true;
+    }
+    fn only_adds(effect: &Effect) -> bool {
+        match effect {
+            Effect::AddEnergy { .. } | Effect::AddPower { .. } | Effect::PayXEnergyAddPower { .. } | Effect::PayXAddEnergy { .. } => true,
+            Effect::Seq { steps } => !steps.is_empty() && steps.iter().all(only_adds),
+            _ => false,
+        }
+    }
+    let abilities = abilities_of(state, source_id);
+    match usize::try_from(ability_index).ok().and_then(|at| abilities.get(at)) {
+        Some(Ability::Activated { modes: None, effect, .. }) => only_adds(effect),
+        _ => false,
+    }
 }
 
 /// R429 / R444.2.c — an ability that Adds resources with [Reaction]: a rune's
@@ -3498,7 +3638,7 @@ pub(crate) fn apply_action_now(state: &GameState, action: &Action) -> ActionResu
         // endTurn drives the queue itself, so its events are already scanned.
         Action::EndTurn { player_id } => then_cleanup(end_turn(state, player_id), Some(&ThenCleanupN1 { scanned: Some(true) })),
         Action::ActivateAbility { targets, mode, player_id, source_id, ability_index, cost_choices, exhaust_legend } => {
-            let is_add = adds_resources(state, source_id, *ability_index);
+            let is_add = add_ability(state, source_id, *ability_index);
             let activated = activate_ability(state, player_id, source_id, *ability_index, targets.as_deref(), *mode, cost_choices.as_deref(), exhaust_legend.as_deref());
             then_cleanup(showdown_play(state, is_add, with_choices(state, player_id, source_id, targets.as_deref(), activated)), None)
         }
@@ -3733,31 +3873,32 @@ fn spell_of(item: &ChainItem) -> Option<StillLegalTargetsItem> {
 fn chain_item_id(item: &ChainItem) -> Str {
     match item {
         ChainItem::Spell { card_id, .. } => card_id.clone(),
-        ChainItem::Trigger { source_id, .. } => source_id.clone(),
+        ChainItem::Trigger { source_id, .. } | ChainItem::Ability { source_id, .. } => source_id.clone(),
     }
 }
 
 fn chain_item_controller(item: &ChainItem) -> PlayerId {
     match item {
-        ChainItem::Spell { controller, .. } | ChainItem::Trigger { controller, .. } => *controller,
+        ChainItem::Spell { controller, .. } | ChainItem::Trigger { controller, .. } | ChainItem::Ability { controller, .. } => *controller,
     }
 }
 
 fn chain_item_shown_off(item: &ChainItem) -> Option<&ShownOff> {
     match item {
         ChainItem::Spell { shown_off, .. } | ChainItem::Trigger { shown_off, .. } => shown_off.as_ref(),
+        ChainItem::Ability { .. } => None,
     }
 }
 
 fn chain_item_targets(item: &ChainItem) -> &Vec<Str> {
     match item {
-        ChainItem::Spell { targets, .. } | ChainItem::Trigger { targets, .. } => targets,
+        ChainItem::Spell { targets, .. } | ChainItem::Trigger { targets, .. } | ChainItem::Ability { targets, .. } => targets,
     }
 }
 
 fn set_chain_item_targets(item: &mut ChainItem, value: Vec<Str>) {
     match item {
-        ChainItem::Spell { targets, .. } | ChainItem::Trigger { targets, .. } => *targets = value,
+        ChainItem::Spell { targets, .. } | ChainItem::Trigger { targets, .. } | ChainItem::Ability { targets, .. } => *targets = value,
     }
 }
 
@@ -3773,6 +3914,11 @@ fn remove_chain_index(chain: &mut Vec<ChainItem>, chain_index: i64) {
 /// `modeOf`'s argument, from a triggered ability.
 fn triggered_mode_input(ability: &TriggeredAbility) -> ModeOfAbility {
     ModeOfAbility { effect: (*ability.effect).clone(), targeting: ability.targeting.clone(), modes: ability.modes.clone() }
+}
+
+/// `modeOf`'s argument, from an activated ability on the chain.
+fn activated_mode_input(ability: &ActivatedAbility) -> ModeOfAbility {
+    ModeOfAbility { effect: ability.effect.clone(), targeting: ability.targeting.clone(), modes: ability.modes.clone() }
 }
 
 /// `modeOf`'s argument, from a spell's resolving ability.

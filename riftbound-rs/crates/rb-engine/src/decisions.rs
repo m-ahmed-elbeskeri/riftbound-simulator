@@ -31,6 +31,7 @@ fn item_controller(item: &ChainItem) -> PlayerId {
     match item {
         ChainItem::Spell { controller, .. } => *controller,
         ChainItem::Trigger { controller, .. } => *controller,
+        ChainItem::Ability { controller, .. } => *controller,
     }
 }
 
@@ -39,6 +40,7 @@ fn item_targets(item: &ChainItem) -> &Vec<Str> {
     match item {
         ChainItem::Spell { targets, .. } => targets,
         ChainItem::Trigger { targets, .. } => targets,
+        ChainItem::Ability { targets, .. } => targets,
     }
 }
 
@@ -292,8 +294,7 @@ pub(crate) fn legal_subjects(state: &GameState, controller: &PlayerId, filter: &
             .iter()
             .filter(|item| {
                 let is_spell = matches!(item, ChainItem::Spell { .. });
-                let is_trigger = matches!(item, ChainItem::Trigger { .. });
-                if !is_spell && !(is_trigger && filter.or_ability.is_some()) {
+                if !is_spell && filter.or_ability.is_none() {
                     return false;
                 }
                 let item_controller = item_controller(item);

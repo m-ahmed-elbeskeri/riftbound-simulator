@@ -22,7 +22,7 @@ import { keywordsOf, mightOf } from "../src/layers.js";
 import { seatOf } from "../src/state.js";
 import type { CardInstance, GameState, Location } from "../src/state.js";
 import { stackedDeck } from "../src/decks/vex.js";
-import { makeState, pool, runeCard, unit } from "./fixtures.js";
+import { makeState, pool, resolveTop, runeCard, unit } from "./fixtures.js";
 
 const NORTH: Location = { kind: "battlefield", id: "bf-north" };
 const SOUTH: Location = { kind: "battlefield", id: "bf-south" };
@@ -359,7 +359,7 @@ describe("attachments (R718)", () => {
 
   /** R434.1.c/d — the Top-Most Card gains the Effect Text and the Might Bonus. */
   it("lends its Might Bonus and Effect Text to the unit", () => {
-    const state = run(board(), [PLAY, EQUIP]);
+    const state = resolveTop({ state: run(board(), [PLAY, EQUIP]), events: [] }).state;
 
     expect(state.permanents.boots?.attachedTo).toBe("hero");
     expect(mightOf(state, "hero")).toBe(5);
@@ -368,7 +368,7 @@ describe("attachments (R718)", () => {
 
   /** R718.2 — "the card's printed Rules Text is Inactive" while attached. */
   it("silences its own rules text once attached", () => {
-    const state = run(board(), [PLAY, EQUIP]);
+    const state = resolveTop({ state: run(board(), [PLAY, EQUIP]), events: [] }).state;
 
     expect(
       applyAction(state, EQUIP),
