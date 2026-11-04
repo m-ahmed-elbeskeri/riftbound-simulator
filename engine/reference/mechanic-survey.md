@@ -3107,26 +3107,30 @@ ability". What is approximate:
   a `killSelf` or `banishSelf` cost and a text that reads where it was. `createToken`
   with `to: "sourceLocation"` would fall back to base rather than do nothing; no
   activated ability prints that.
-- *Curator of the Sands reads what was paid*, not R206.1's base cost, as it did
-  before: a discount from Piltovan Forge can take a [7] ability under its threshold.
-  What moved is when it fires, which is on resolution (R377.2.a).
 - *Two questions kept apart.* `addAbility` is what skips the chain; `addsResources`
   stays the narrower "may be used while paying" of R357.1.a, which asks for the
   [Reaction] tag, and does not read `seq` or pay-as-you-resolve Adds.
-- *A cost's trigger goes above the ability* (R402.1, R818.1.c.1). `playSpell` still
-  puts a cost's Deathknell below its spell, which R354.1 seems to contradict, since
-  the card reaches the chain before its costs are paid. Left as it is: reported, not
-  changed here.
+- *A cost's trigger goes above the ability* (R402.1, R818.1.c.1), and above a spell
+  too. This entry said `playSpell` put a cost's Deathknell below its spell. It did
+  not: what a play's costs raise is harvested once the play is done and appended
+  above it, for a spell as for an ability. That is the rules' order (R354 step 1 puts
+  the card on the chain before R357 pays, R337.1.b finalizes in order appended,
+  R340.1 resolves the newest first), so nothing changed (2026-11-04,
+  `chosen-costs.test.ts` pins it).
 
-Found while doing this and not changed, because they are other rules:
+## Cleanups at phase transitions, and control in a Closed State (2026-11-04)
 
-- **A winning Burn Out ends the game one action late.** R319.2 makes a cleanup
-  outstanding after each phase transition, and R194.2 wins in a cleanup. When a hold
-  trigger on the chain in the Beginning Phase is passed, the turn resumes from
-  `passPriority` and its draw step can burn the player out, giving the opponent their
-  eighth point, with no cleanup after it: the game goes on until the next action. Ending
-  a turn with no such trigger does win at once. Both engines, and the base commit, do
-  this. `sim/sim.test.ts` exempts exactly this case and says so.
-- **A controller loses an unoccupied battlefield in a Closed State.** R190.4.c and
-  R323.5 drop control only "if the turn is in an Open state" and with no Combat or
-  Showdown there. `runCleanup` asks neither, for a chain of any kind.
+R319.2, R190.4.c, R323.5. Two bugs found with the chain change, fixed in both engines.
+The readings they rest on:
+
+- *R319.2's cleanup runs once the new phase's own tasks are done.* "After the game
+  transitions between Phases" a Cleanup is outstanding, and so are the new phase's
+  tasks (R315 to R317); the rules do not order the two. The cleanup is queued after the
+  step that began a phase (`turnStep` in `runTask`), ahead of the next step. So a Burn
+  Out in the Draw Phase is won there (R194.2), before R316.2 empties the pools, on
+  every path that runs the turn: ending it, a pass or an answer that resumes it, the
+  first turn. A skipped Draw Phase is never entered (R443.1.a) and owes none.
+- *"A Combat ongoing there"* is a combat showdown at that battlefield, or its damage
+  and resolution still queued (`combatInProgressAt`). A controller with no units at a
+  battlefield keeps it while the chain is up or while one of those is there, until the
+  cleanup after the chain closes (R319.1) or after the combat ends (R466.5, R466.7).

@@ -2426,9 +2426,14 @@ export function playSpell(
     ok: true,
     state: {
       ...afterExtras,
-      // Built on `afterExtras` for the same reason the unit path is: R356's
-      // costs are paid before the item is on the chain, and a cost that kills
-      // something can put a Deathknell on the chain ahead of it.
+      // Built on `afterExtras`, the state the costs left, as the unit path is:
+      // the unit a kill cost took stays dead. The spell is the newest item
+      // here. What its costs raised (the Deathknell of a unit killed to pay)
+      // is harvested once the play is done (`runTasks`) and appended above it,
+      // which is R354's order: the card is on the chain from step 1, before
+      // R357 pays, so a trigger the payment raises is newer, finalized after
+      // it (R337.1.b) and resolved first (R340.1), as R818.1.c.1 says of an
+      // activated ability.
       chain: [
         ...afterExtras.chain,
         {
