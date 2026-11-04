@@ -442,10 +442,20 @@ pub fn run_cleanup(state: &GameState, chosen: Option<&IndexMap<Str, Str>>) -> Pr
         current.permanents = recalled;
     }
 
-    // R190.4.c — a controller with no units there loses control in the cleanup.
+    // R190.4.c — a controller with no units there loses control in the cleanup,
+    // but only "if the turn is in an Open state" (R331.2: no chain exists) and
+    // "unless there is a Combat or Showdown ongoing there"; R323.5 says the same.
+    // R190.4.b: while one is, control changes only as its steps say (R348.2,
+    // R466.5). The cleanup that follows the chain's last item (R319.1) or the
+    // combat's end catches what was left.
+    let open = current.chain.is_empty();
     for battlefield_id in current.battlefield_order.clone() {
         let Some(battlefield) = current.battlefields.get(&battlefield_id).cloned() else { continue };
         let Some(controller) = battlefield.controller else { continue };
+        let showdown_here = current.showdown.as_ref().is_some_and(|showdown| showdown.battlefield_id == battlefield_id);
+        if !open || showdown_here || combat_in_progress_at(&current, &battlefield_id) {
+            continue;
+        }
         let counts = units_at_by_controller(&current, &battlefield_id);
         if counts.get(&controller).copied().unwrap_or(0) == 0 {
             let mut lost = battlefield;

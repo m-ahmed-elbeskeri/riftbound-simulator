@@ -470,10 +470,17 @@ export function runCleanup(
   }
   if (recalledAny) current = { ...current, permanents: recalled };
 
-  // R190.4.c — a controller with no units there loses control in the cleanup.
+  // R190.4.c — a controller with no units there loses control in the cleanup,
+  // but only "if the turn is in an Open state" (R331.2: no chain exists) and
+  // "unless there is a Combat or Showdown ongoing there"; R323.5 says the same.
+  // R190.4.b: while one is, control changes only as its steps say (R348.2,
+  // R466.5). The cleanup that follows the chain's last item (R319.1) or the
+  // combat's end catches what was left.
+  const open = current.chain.length === 0;
   for (const battlefieldId of current.battlefieldOrder) {
     const battlefield = current.battlefields[battlefieldId];
     if (battlefield?.controller == null) continue;
+    if (!open || current.showdown?.battlefieldId === battlefieldId || combatInProgressAt(current, battlefieldId)) continue;
     const counts = unitsAtByController(current, battlefieldId);
     if ((counts.get(battlefield.controller) ?? 0) === 0) {
       current = {
