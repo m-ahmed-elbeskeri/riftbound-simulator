@@ -381,8 +381,8 @@ pub(crate) fn matches(state: &GameState, condition: &TriggerCondition, event: &G
             // R377.2.a — "play" is fulfilled as the ability resolves, and only an
             // activated ability reports that, so a card's own play cost is never
             // read as one (Curator of the Sands asked twice for Nasus when it was).
-            matches!(event, GameEvent::AbilityResolved { player_id, card_id, paid_energy }
-                if *paid_energy >= *min_energy
+            matches!(event, GameEvent::AbilityResolved { player_id, card_id, energy_cost }
+                if *energy_cost >= *min_energy
                     && subject_matches(subject, card_id, player_id, source_id, controller))
         }
         TriggerCondition::Empowered { subject, not_self } => {

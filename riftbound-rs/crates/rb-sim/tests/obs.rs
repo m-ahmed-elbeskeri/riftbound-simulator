@@ -361,7 +361,6 @@ fn an_activated_ability_on_the_chain_is_an_ability_row() {
             "ability": {"kind": "activated", "timing": "default", "costs": [], "effect": {"op": "draw", "count": 1}},
             "controller": "p2",
             "targets": [],
-            "paidEnergy": 3,
         });
         s.chain.push(serde_json::from_value(item).unwrap());
         s.priority = Some(PlayerId::P1);

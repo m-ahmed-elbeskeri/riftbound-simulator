@@ -360,9 +360,10 @@ export type GameEvent =
    * R377.2.a — "If 'using' or 'playing' an Activated Ability is part of a trigger
    * condition, that condition is fulfilled when the Activated Ability resolves":
    * Prize of Progress and Curator of the Sands read this one. A countered ability
-   * never reports it. `paidEnergy` is what its costs paid in Energy.
+   * never reports it. `energyCost` is its base Energy cost (R206.1): the [N]
+   * printed before its ":", whatever a discount or a tax made it cost to pay.
    */
-  | { type: "abilityResolved"; playerId: PlayerId; cardId: CardId; paidEnergy: number }
+  | { type: "abilityResolved"; playerId: PlayerId; cardId: CardId; energyCost: number }
   /** R369.2 — damage altered on its way in: doubled, or prevented (R437). */
   | { type: "damageReplaced"; cardId: CardId; from: number; to: number }
   /** `from` — which zone it was played from; see `unitPlayed`. */

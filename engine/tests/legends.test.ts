@@ -628,6 +628,23 @@ describe("Curator of the Sands", () => {
     const played = take(board([relic], ["relic"]), { type: "playUnitFromHand", playerId: "p1", cardId: "relic" });
     expect(curatorTriggers(played.state)).toBe(1);
   });
+  // R206.1 — "Effects that need to determine an ability's cost for any purpose
+  // use its base cost, ignoring any alterations to that base cost", whose own
+  // example is this card. Frostcoat Mother's "costs [1] less for each rune you
+  // control" takes this [7] ability to [5] with two runes; it is still a [7].
+  it("an ability's base cost counts, not what a discount left to pay (R206.1)", () => {
+    const engine = unit("engine", { abilities: [activated([{ kind: "pay", cost: cost({ energy: 7 }), lessPerRune: true }], draw(0))] });
+    const used = take(board([engine], [], [{ cardId: "engine" }]), { type: "activateAbility", playerId: "p1", sourceId: "engine", abilityIndex: 0 });
+    expect(used.events).toContainEqual(expect.objectContaining({ type: "costPaid", cardId: "engine", cost: expect.objectContaining({ energy: 5 }) }));
+    const resolved = resolveTop(used);
+    expect(resolved.events).toContainEqual({ type: "abilityResolved", playerId: "p1", cardId: "engine", energyCost: 7 });
+    expect(curatorTriggers(resolved.state)).toBe(1);
+  });
+  it("and a [6] ability is not a [7] however it is paid", () => {
+    const engine = unit("engine", { abilities: [activated([{ kind: "pay", cost: cost({ energy: 6 }) }], draw(0))] });
+    const used = take(board([engine], [], [{ cardId: "engine" }]), { type: "activateAbility", playerId: "p1", sourceId: "engine", abilityIndex: 0 });
+    expect(curatorTriggers(resolveTop(used).state)).toBe(0);
+  });
 });
 
 describe("Master of Shadows", () => {

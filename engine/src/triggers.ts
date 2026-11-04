@@ -352,8 +352,8 @@ export type TriggerCondition =
   | { on: "combatEnded"; subject: "self" }
   /**
    * Curator of the Sands — "an activated ability with Energy cost [7] or
-   * more", read off the cost its controller paid for it, as it resolves
-   * (R377.2.a).
+   * more": its base cost (R206.1, whose own example is this card), read as it
+   * resolves (R377.2.a). A discount that took less to pay does not matter.
    */
   | { on: "abilityPaid"; subject: TriggerSubject; minEnergy: number }
   /**
@@ -884,7 +884,7 @@ function matches(
       // read as one (Curator of the Sands asked twice for Nasus when it was).
       return (
         event.type === "abilityResolved" &&
-        event.paidEnergy >= condition.minEnergy &&
+        event.energyCost >= condition.minEnergy &&
         subjectMatches(condition.subject, event.cardId, event.playerId, sourceId, controller)
       );
     case "empowered":
