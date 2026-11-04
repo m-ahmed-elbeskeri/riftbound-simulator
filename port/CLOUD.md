@@ -1,8 +1,10 @@
 # Training on a rented GPU
 
-**Nothing here has run yet, and neither has the Linux build.** The Ubuntu install on this PC does not start
+**Nothing here has run yet.** The Ubuntu install on this PC does not start
 (`Wsl/Service/CreateInstance/CreateVm/MountDisk/HCS/ERROR_NOT_SUPPORTED`), so `setup.sh` is first tested on the
-rented machine. The first hour there is for finding what this PC could not show.
+rented machine. The Rust workspace and `rb-py` do compile for `x86_64-unknown-linux-gnu` (`cargo check` from this PC,
+with `zig cc` as the C compiler for mimalloc, 2026-11-04), so the code has no Windows-only gap; linking, Torch on CUDA
+and the script itself are untested. The first hour there is for finding what this PC could not show.
 
 ## The machine
 

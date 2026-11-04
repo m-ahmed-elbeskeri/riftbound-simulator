@@ -64,6 +64,8 @@ fn main() {
     let games: Vec<Game> = files.iter().map(load).collect();
 
     // The engine recurses as the TypeScript does: run on a big stack.
+    // `--sample` is the Windows sampler's, read and ignored elsewhere.
+    #[cfg_attr(not(windows), allow(unused_variables))]
     let sample = arg(&args, "--sample");
     let worker = std::thread::Builder::new().stack_size(256 * 1024 * 1024).spawn(move || {
         #[cfg(windows)]
