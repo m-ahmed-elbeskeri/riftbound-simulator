@@ -414,12 +414,24 @@ function runTask(state: GameState, task: Task): TaskOutcome {
 
     case "turnStep": {
       const outcome = runTurnStep(state, task.player, task.step, task.number);
+      // R319.2 — "After the game transitions between Phases" a Cleanup becomes
+      // outstanding. The step that began a phase has run that phase's own
+      // tasks (R315 to R317), and the cleanup follows them, ahead of the next
+      // step. Before, the only cleanup was the one the action queued after it,
+      // which a turn resumed by a pass or an answer (or the game's first turn)
+      // runs *before* its remaining steps: a Burn Out in the Draw Phase gave
+      // the opponent their eighth point and nobody won it (R194.2) until some
+      // later action cleaned up. A Draw Phase that is skipped is never entered
+      // (R443.1.a), so it owes none.
+      const began = outcome.state.turn.phase !== state.turn.phase;
+      const push: Task[] = [
+        ...(began ? [{ kind: "cleanup" as const }] : []),
+        ...(outcome.next !== null ? [{ kind: "turnStep" as const, ...outcome.next }] : []),
+      ];
       return {
         state: outcome.state,
         events: outcome.events,
-        ...(outcome.next !== null
-          ? { push: [{ kind: "turnStep" as const, ...outcome.next }] }
-          : {}),
+        ...(push.length > 0 ? { push } : {}),
       };
     }
 

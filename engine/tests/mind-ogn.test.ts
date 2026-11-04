@@ -418,8 +418,10 @@ describe("Mushroom Pouch", () => {
   const start = (facedown: boolean) => {
     const base = makeState({
       p1: { mainDeck: ["d1", "d2", "d3"] },
-      cards: [as(mind.mushroomPouch, "mp"), unit("d1"), unit("d2"), unit("d3"), unit("hidden-one", { keywords: ["hidden"] })],
-      permanents: [{ cardId: "mp" }],
+      cards: [as(mind.mushroomPouch, "mp"), unit("d1"), unit("d2"), unit("d3"), unit("hidden-one", { keywords: ["hidden"] }), unit("keeper")],
+      // A unit holds north: with none there p1 would lose it in a cleanup
+      // (R190.4.c), and the facedown card with it (R323.6.a).
+      permanents: [{ cardId: "mp" }, { cardId: "keeper", location: { kind: "battlefield", id: "bf-north" } }],
       battlefields: [["bf-north", "p1"]],
     });
     const state: GameState = theirTurn({
