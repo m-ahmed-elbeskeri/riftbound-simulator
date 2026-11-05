@@ -26,22 +26,9 @@ from .checkpoint import check_identity, identity, load_file, load_network
 from .config import from_dict
 from .env import load_rb_py, resolve_decks
 from .league import NetworkOpponent, context, make_fixed, play_network
+from .metagame import Z, wilson
 from .net import NetConfig, RiftNet
 from .search import SPEC_PREFIX, SearchOpponent, parse_spec
-
-#: A 95% interval, normal approximation.
-Z = 1.96
-
-
-def wilson(wins, games):
-    """A 95% interval for a rate, sane at 0 and at 1."""
-    if games == 0:
-        return (0.0, 1.0)
-    p = wins / games
-    d = 1 + Z * Z / games
-    mid = (p + Z * Z / (2 * games)) / d
-    half = Z * math.sqrt(p * (1 - p) / games + Z * Z / (4 * games * games)) / d
-    return (mid - half, mid + half)
 
 
 def play_pairs(rb_py, a, b, decks, deals, seed, threads, device, amp, chunk, rng, max_steps=4000, after=False):
