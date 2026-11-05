@@ -530,7 +530,7 @@ def shares_for(name, matrix, data):
     if name == "nash":
         return metagame.equilibrium(matrix.rates(0.5)), "the equilibrium mix"
     if name == "observed":
-        return observed_shares(data["decks"]), "the tournaments' field: each Legend's share of the pool's top lists"
+        return observed_shares(data["decks"]), "each Legend's share of the pool's top lists, as the tournaments showed it"
     if os.path.exists(name):
         with open(name, encoding="utf8") as f:
             given = json.load(f)
@@ -573,7 +573,7 @@ def command_nash(args):
     against, half = metagame.against_field(matrix, x)
     in_mix = (boot > metagame.SUPPORT).mean(0) if len(boot) else (x > metagame.SUPPORT).astype(float)
     low, high = np.percentile(boot, [2.5, 97.5], axis=0) if len(boot) else (x, x)
-    order = np.lexsort((-against, -x))
+    order = np.lexsort((-against, -in_mix, -x))
     rows = []
     for k in order:
         rows.append(dict(id=matrix.ids[k], name=matrix.names[k], weight=float(x[k]), resampled_mean=float(boot[:, k].mean() if len(boot) else x[k]), resampled_low=float(low[k]), resampled_high=float(high[k]), in_mix_share=float(in_mix[k]), versus_mix=float(against[k]), versus_mix_half=float(half[k])))
@@ -722,9 +722,9 @@ def main(argv=None):
     t.add_argument("--players", type=int, default=64)
     t.add_argument("--rounds", type=int, default=0, help="Swiss rounds; 0 is enough for the players, log2 rounded up")
     t.add_argument("--cut", type=int, default=8)
-    t.add_argument("--sims", type=int, default=4000, help="events per deck")
+    t.add_argument("--sims", type=int, default=2000, help="events per deck")
     t.add_argument("--resamples", type=int, default=40, help="resampled matrices, for the intervals")
-    t.add_argument("--resample-sims", type=int, default=500, help="events per deck on each")
+    t.add_argument("--resample-sims", type=int, default=250, help="events per deck on each")
     t.add_argument("--seed", type=int, default=1)
     t.add_argument("--top", type=int, default=20)
     t.add_argument("--out", default=None)
