@@ -252,7 +252,9 @@ def simulate(match_rates, decks, rounds, cut, rng):
     played = np.zeros((events, players), dtype=np.int64)
     met = np.zeros((events, players, players), dtype=bool)
     had_bye = np.zeros((events, players), dtype=bool)
+    pairs = players // 2
     for _ in range(rounds):
+        # Everything below is in standing order: position k is the kth player in the standings.
         order = np.argsort(-(points + 0.9 * rng.random((events, players))), axis=1, kind="stable")
         free = np.ones((events, players), dtype=bool)
         if players % 2:
@@ -260,25 +262,29 @@ def simulate(match_rates, decks, rounds, cut, rng):
             no_bye = np.take_along_axis(~had_bye, order, 1)
             last = players - 1 - np.argmax(no_bye[:, ::-1], axis=1)
             given = order[rows, last]
-            free[rows, given] = False
+            free[rows, last] = False
             had_bye[rows, given] = True
             points[rows, given] += 3
-        for _ in range(players // 2):
-            open_ = np.take_along_axis(free, order, 1)
-            p = order[rows, np.argmax(open_, axis=1)]
+        met_here = met[rows[:, None, None], order[:, :, None], order[:, None, :]]
+        at_p = np.zeros((events, pairs), dtype=np.int64)
+        at_q = np.zeros((events, pairs), dtype=np.int64)
+        for k in range(pairs):
+            p = np.argmax(free, axis=1)
             free[rows, p] = False
-            open_ = np.take_along_axis(free, order, 1)
-            fresh = open_ & ~np.take_along_axis(met[rows, p], order, 1)
-            at = np.where(fresh.any(1), np.argmax(fresh, axis=1), np.argmax(open_, axis=1))
-            q = order[rows, at]
+            fresh = free & ~met_here[rows, p]
+            q = np.where(fresh.any(1), np.argmax(fresh, axis=1), np.argmax(free, axis=1))
             free[rows, q] = False
-            p_wins = rng.random(events) < match_rates[decks[rows, p], decks[rows, q]]
-            winner = np.where(p_wins, p, q)
-            points[rows, winner] += 3
-            won[rows, winner] += 1
-            played[rows, p] += 1
-            played[rows, q] += 1
-            met[rows, p, q] = met[rows, q, p] = True
+            at_p[:, k], at_q[:, k] = p, q
+        p, q = np.take_along_axis(order, at_p, 1), np.take_along_axis(order, at_q, 1)
+        p_wins = rng.random((events, pairs)) < match_rates[np.take_along_axis(decks, p, 1), np.take_along_axis(decks, q, 1)]
+        # A player is in one match a round, so no index repeats within a row.
+        winner = np.where(p_wins, p, q)
+        points[rows[:, None], winner] += 3
+        won[rows[:, None], winner] += 1
+        played[rows[:, None], p] += 1
+        played[rows[:, None], q] += 1
+        met[rows[:, None], p, q] = True
+        met[rows[:, None], q, p] = True
     rate = np.maximum(np.divide(won, played, out=np.zeros(won.shape), where=played > 0), 1 / 3)
     opponents = met.sum(2)
     omw = np.divide((met * rate[:, None, :]).sum(2), opponents, out=np.zeros(rate.shape), where=opponents > 0)
