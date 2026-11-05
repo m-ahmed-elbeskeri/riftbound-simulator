@@ -123,7 +123,7 @@ describe("R377.3 — an activated ability goes on the chain", () => {
     const second = take(first.state, { type: "passPriority", playerId: "p2" });
     expect(second.state.permanents.foe?.damage).toBe(3);
     expect(second.state.chain).toHaveLength(0);
-    expect(second.events).toContainEqual({ type: "abilityResolved", playerId: "p1", cardId: "zapper", paidEnergy: 1 });
+    expect(second.events).toContainEqual({ type: "abilityResolved", playerId: "p1", cardId: "zapper", energyCost: 1 });
   });
 
   it("closes the state: the turn cannot end and no unit can move while it waits (R377.3.a.1)", () => {

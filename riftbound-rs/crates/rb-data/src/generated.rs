@@ -6599,8 +6599,8 @@ pub enum TriggerCondition {
         subject: TriggerConditionLeftBoardSubject,
     },
     /// Curator of the Sands — "an activated ability with Energy cost [7] or
-    /// more", read off the cost its controller paid for it, as it resolves
-    /// (R377.2.a).
+    /// more": its base cost (R206.1, whose own example is this card), read as it
+    /// resolves (R377.2.a). A discount that took less to pay does not matter.
     #[serde(rename = "abilityPaid")]
     AbilityPaid {
         subject: TriggerSubject,
@@ -8978,10 +8978,6 @@ pub enum ChainItem {
         /// Which arm of a "Choose one —" was taken (R403.2).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         mode: Option<i64>,
-        /// The Energy paid for it, kept for Curator of the Sands: R377.2.a fulfils
-        /// "when you play an activated ability" as it resolves, after the payment.
-        #[serde(rename = "paidEnergy")]
-        paid_energy: i64,
     },
 }
 
@@ -9782,15 +9778,16 @@ pub enum GameEvent {
     /// R377.2.a — "If 'using' or 'playing' an Activated Ability is part of a trigger
     /// condition, that condition is fulfilled when the Activated Ability resolves":
     /// Prize of Progress and Curator of the Sands read this one. A countered ability
-    /// never reports it. `paidEnergy` is what its costs paid in Energy.
+    /// never reports it. `energyCost` is its base Energy cost (R206.1): the [N]
+    /// printed before its ":", whatever a discount or a tax made it cost to pay.
     #[serde(rename = "abilityResolved")]
     AbilityResolved {
         #[serde(rename = "playerId")]
         player_id: PlayerId,
         #[serde(rename = "cardId")]
         card_id: Str,
-        #[serde(rename = "paidEnergy")]
-        paid_energy: i64,
+        #[serde(rename = "energyCost")]
+        energy_cost: i64,
     },
     ///  R369.2 — damage altered on its way in: doubled, or prevented (R437).
     #[serde(rename = "damageReplaced")]
@@ -11748,10 +11745,6 @@ pub struct StillLegalActivatedTargetsItem {
     /// Which arm of a "Choose one —" was taken (R403.2).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<i64>,
-    /// The Energy paid for it, kept for Curator of the Sands: R377.2.a fulfils
-    /// "when you play an activated ability" as it resolves, after the payment.
-    #[serde(rename = "paidEnergy")]
-    pub paid_energy: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12173,8 +12166,8 @@ pub struct AssignDamageResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: AssignDamageResultIterator11,
-    #[serde(rename = "__@toStringTag@4738")]
-    pub ___to_string_tag_4738: Str,
+    #[serde(rename = "__@toStringTag@4740")]
+    pub ___to_string_tag_4740: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12335,8 +12328,8 @@ pub struct PayersNamedResult {
     /// Iterates over values in the set.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: PayersNamedResultIterator11,
-    #[serde(rename = "__@toStringTag@4738")]
-    pub ___to_string_tag_4738: Str,
+    #[serde(rename = "__@toStringTag@4740")]
+    pub ___to_string_tag_4740: Str,
 }
 
 /// Appends a new element with a specified value to the end of the Set.
@@ -12700,8 +12693,8 @@ pub struct SharedMemoResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: SharedMemoResultIterator11,
-    #[serde(rename = "__@toStringTag@4738")]
-    pub ___to_string_tag_4738: Str,
+    #[serde(rename = "__@toStringTag@4740")]
+    pub ___to_string_tag_4740: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12892,8 +12885,8 @@ pub struct UnitsAtByControllerResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: UnitsAtByControllerResultIterator11,
-    #[serde(rename = "__@toStringTag@4738")]
-    pub ___to_string_tag_4738: Str,
+    #[serde(rename = "__@toStringTag@4740")]
+    pub ___to_string_tag_4740: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

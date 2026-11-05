@@ -378,6 +378,50 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
+### Four rules bugs from the chain change (rules fix, 2026-11-04)
+
+The chain change (below) found four rules bugs and wrote them down in
+`engine/reference/mechanic-survey.md` without fixing them. Each was read against the
+2026-10-09 rules first. Three were real and are fixed in both engines; the fourth was not a
+bug.
+
+| Bug | Rule | What changed |
+|---|---|---|
+| A winning Burn Out ended the game one action late | R319.2, R194.2 | The turn step that begins a phase queues a cleanup after its own tasks, ahead of the next step. The win comes in the Draw Phase on every path that runs a turn: ending it, a pass or an answer that resumes it, the first turn. `sim/sim.test.ts` no longer exempts the case. |
+| An empty battlefield was lost in a Closed State | R190.4.c, R323.5, R190.4.b | The cleanup drops control only with no chain, and with no showdown or combat at that battlefield. Until then the controller keeps it, so a showdown's close conquers a battlefield its defender still controlled. |
+| Curator of the Sands read the Energy paid | R206.1 (its own example) | `abilityResolved` carries `energyCost`, the ability's printed Energy, so a discount no longer takes a [7] ability under the threshold. The chain item lost `paidEnergy`, which nothing else read. |
+| A spell's cost trigger was said to go below the spell | R354, R357, R337.1.b, R340.1 | Not a bug. The engine already appends what a play's costs raise above the spell, which is the rules' order. The survey entry and a misleading comment are corrected, and a test pins it. |
+
+Two tests needed new boards, because a cleanup now runs where none did: a stolen unit
+recalled at end of turn then goes to its controller's base (R323.6), and Mushroom Pouch's
+battlefield needs a unit on it (R190.4.c). The survey's four entries are updated.
+
+One more bug was found and left alone, because it is another rule: the turn's steps run on
+through a showdown (R335 waits for "no ongoing Showdown"), so a Beginning Phase trigger that
+starts a combat lets the turn player score and draw inside it. The base commit does the same;
+the survey has it.
+
+**Checks**, on main with the branch merged:
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, root and `engine/` | clean |
+| `npx vitest run`, `engine/` | 4,391 passed, 147 files (recording the golden export) |
+| `npx vitest run`, root | 187 passed, 22 files |
+| Soak, `soak-collection.ts 3 777` | 174 games, 0 unfinished, 0 errors |
+| Parity, fresh export | golden 4,076 pass, traces 30 pass, states 3,203 pass, 0 unported, 0 mismatch |
+| `cargo test --workspace` (optimized) | 111 passed, 0 failed, 1 ignored (the harness); Gumbel: 44 games, 5,377 decisions agree |
+| Python, `RB_PY_DLL` set | `rift.test_match`, `test_search`, `test_ppo`: 76 passed, 0 skipped |
+
+Re-recorded: `bo3-matches`, `bots-cases`, `fresh-games`, `bots-games`, the combat and
+triggers oracle fixtures, and 23 of the 44 games in `gumbel-games` (the other 21 still
+agreed, so they were kept; one game a file, as `port/SIM.md` allows).
+
+**Schema.** No change. `obs_schema()` and `obs_fingerprint()` are the same as main's build
+(fingerprint `2fa08b10137d18b9`), so checkpoints and BC shards carry over. The memory row
+of an `abilityResolved` event now holds the base cost where it held the Energy paid; the
+two differ only for a discounted ability.
+
 ### Activated abilities use the chain (rules fix, 2026-11-03)
 
 **What changed.** R377.3: "Activated Abilities use the chain." Both engines resolved an
@@ -436,7 +480,8 @@ too. All of them learned a game where an activated ability could not be answered
 `models/benchmark-v9` and the other old-bot files still load, but were fitted to the old
 rules.
 
-**Known gaps and bugs found, left alone** (survey): a chain item is still named by its
+**Known gaps and bugs found, left alone** (survey; all but the first settled on
+2026-11-04, above): a chain item is still named by its
 source, so of two abilities from one source only the newer can be countered; Curator reads
 the Energy paid, not R206.1's base cost; a cost's trigger still goes below a *spell*
 (R354.1). Two other bugs, not about abilities: a winning Burn Out in a turn resumed from a

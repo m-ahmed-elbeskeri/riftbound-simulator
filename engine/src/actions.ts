@@ -1,5 +1,5 @@
 import { endUnitGearsOf, execute, goldBonus, leftBoardEvents, modeOf, shiftTargets } from "./abilities.js";
-import type { AbilityCost, Effect, EffectContext } from "./abilities.js";
+import type { AbilityCost, ActivatedAbility, Effect, EffectContext } from "./abilities.js";
 import {
   FREE,
   addCosts,
@@ -2426,9 +2426,14 @@ export function playSpell(
     ok: true,
     state: {
       ...afterExtras,
-      // Built on `afterExtras` for the same reason the unit path is: R356's
-      // costs are paid before the item is on the chain, and a cost that kills
-      // something can put a Deathknell on the chain ahead of it.
+      // Built on `afterExtras`, the state the costs left, as the unit path is:
+      // the unit a kill cost took stays dead. The spell is the newest item
+      // here. What its costs raised (the Deathknell of a unit killed to pay)
+      // is harvested once the play is done (`runTasks`) and appended above it,
+      // which is R354's order: the card is on the chain from step 1, before
+      // R357 pays, so a trigger the payment raises is newer, finalized after
+      // it (R337.1.b) and resolved first (R340.1), as R818.1.c.1 says of an
+      // activated ability.
       chain: [
         ...afterExtras.chain,
         {
@@ -2769,7 +2774,7 @@ export function passPriority(
         type: "abilityResolved",
         playerId: item.controller,
         cardId: sourceId,
-        paidEnergy: item.paidEnergy,
+        energyCost: baseEnergyCost(item.ability),
       });
     } else {
       events.push({
@@ -3349,6 +3354,18 @@ function legendAnswer(cost: AbilityCost, legend: CardId | undefined): CardId[] {
   return cost.kind === "exhaustLegend" && cost.legend === undefined && legend !== undefined ? [legend] : [];
 }
 
+/**
+ * R206.1 — "Effects that need to determine an ability's cost for any purpose use
+ * its base cost, ignoring any alterations to that base cost unless otherwise
+ * specified", and its first example is Curator of the Sands. The base cost is
+ * the one listed before the ":" (R404.1.a): the Energy of its `pay` costs as
+ * printed, before a battlefield's discount (Piltovan Forge, R356.4), the
+ * ability's own "costs [1] less" and a Deflect tax.
+ */
+function baseEnergyCost(ability: ActivatedAbility): number {
+  return ability.costs.reduce((sum, cost) => (cost.kind === "pay" ? sum + cost.cost.energy : sum), 0);
+}
+
 export function activateAbility(
   state: GameState,
   playerId: PlayerId,
@@ -3543,7 +3560,7 @@ export function activateAbility(
       ? [{ type: "abilityActivated" as const, playerId, cardId: sourceId }]
       : []),
   ];
-  const paidEnergy = events.reduce((sum, event) => (event.type === "costPaid" ? sum + event.cost.energy : sum), 0);
+  const energyCost = baseEnergyCost(ability);
 
   // R337.2 / R401.2 — "When an Ability with the [Add] action is finalized it
   // resolves immediately": no chain to wait on, no priority, nothing to answer.
@@ -3557,7 +3574,7 @@ export function activateAbility(
         ...parked.events,
         // R377.2.a — and that is when using it is fulfilled.
         ...(state.runes[sourceId] === undefined
-          ? [{ type: "abilityResolved" as const, playerId, cardId: sourceId, paidEnergy }]
+          ? [{ type: "abilityResolved" as const, playerId, cardId: sourceId, energyCost }]
           : []),
       ],
     };
@@ -3575,7 +3592,6 @@ export function activateAbility(
     controller: playerId,
     targets,
     ...(ability.modes === undefined ? {} : { mode }),
-    paidEnergy,
   };
   return {
     ok: true,

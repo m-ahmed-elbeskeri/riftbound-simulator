@@ -339,6 +339,48 @@ describe("a spell whose cost kills something you choose", () => {
     expect(seatOf(result.state, "p1").trash).toContain("pawn");
     expect(result.state.chain).toHaveLength(1);
   });
+
+  // R354 step 1 puts the card on the chain before R357 pays its costs, so a
+  // trigger the payment raises (here the killed unit's Deathknell, R808.1.d.2)
+  // is appended after it: finalized after it (R337.1.b) and, as the newest
+  // finalized item, resolved first (R340.1). Above the spell, as R818.1.c.1
+  // says in so many words for an activated ability.
+  it("puts the Deathknell its cost raised above the spell, so it resolves first", () => {
+    const sacrifice: CardInstance = {
+      id: "sacrifice",
+      name: "Sacrifice",
+      type: "spell",
+      cost: FREE,
+      keywords: [],
+      abilities: [
+        activated([], draw(1)),
+        additionalCost([chosenCost("kill", { type: "unit", controller: "friendly" })], false),
+      ],
+    };
+    const pawn: CardInstance = {
+      ...unit("pawn"),
+      // [Deathknell] — "When I die, draw 1" (R808.1.c).
+      abilities: [{ kind: "triggered", trigger: { on: "permanentKilled", subject: "self" }, effect: draw(1) }],
+    };
+    const state = makeState({
+      p1: { hand: ["sacrifice"], mainDeck: ["d1", "d2"], runePool: pool({ energy: 9 }) },
+      p2: { mainDeck: ["d3"] },
+      cards: [sacrifice, pawn, unit("d1"), unit("d2"), unit("d3")],
+      permanents: [{ cardId: "pawn", controller: "p1" }],
+    });
+    const played = applyAction(state, { type: "playSpell", playerId: "p1", cardId: "sacrifice", costChoices: [["pawn"]] });
+    if (!played.ok) throw new Error(played.reason);
+    expect(played.state.chain.map((item) => item.kind)).toEqual(["spell", "trigger"]);
+    expect(played.state.priority).toBe("p1");
+
+    const once = applyAction(played.state, { type: "passPriority", playerId: "p1" });
+    if (!once.ok) throw new Error(once.reason);
+    const twice = applyAction(once.state, { type: "passPriority", playerId: once.state.priority! });
+    if (!twice.ok) throw new Error(twice.reason);
+    expect(twice.events.some((e) => e.type === "triggerResolved" && e.cardId === "pawn")).toBe(true);
+    expect(twice.events.some((e) => e.type === "spellResolved")).toBe(false);
+    expect(twice.state.chain.map((item) => item.kind)).toEqual(["spell"]);
+  });
 });
 
 /** An activated ability's costs are answered the same way (R355.1). */

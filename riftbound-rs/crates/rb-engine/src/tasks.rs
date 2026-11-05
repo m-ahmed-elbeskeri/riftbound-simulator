@@ -343,12 +343,21 @@ pub(crate) fn run_task(state: &GameState, task: &Task) -> TaskOutcome {
 
         Task::TurnStep { player, step, number } => {
             let outcome = run_turn_step(state, player, step, *number);
-            TaskOutcome {
-                state: outcome.state,
-                events: outcome.events,
-                suspend: None,
-                push: outcome.next.map(|next| vec![Task::TurnStep { player: next.player, step: next.step, number: next.number }]),
+            // R319.2 — "After the game transitions between Phases" a Cleanup becomes
+            // outstanding. The step that began a phase has run that phase's own
+            // tasks (R315 to R317), and the cleanup follows them, ahead of the next
+            // step: without it a Burn Out in the Draw Phase of a turn resumed by a
+            // pass or an answer gave the winning point and nobody won it (R194.2)
+            // until a later action. A skipped Draw Phase is never entered (R443.1.a).
+            let began = outcome.state.turn.phase != state.turn.phase;
+            let mut push = Vec::new();
+            if began {
+                push.push(Task::Cleanup { chosen: None });
             }
+            if let Some(next) = outcome.next {
+                push.push(Task::TurnStep { player: next.player, step: next.step, number: next.number });
+            }
+            TaskOutcome { state: outcome.state, events: outcome.events, suspend: None, push: if push.is_empty() { None } else { Some(push) } }
         }
 
         Task::CombatResolution { battlefield_id, attacker, chosen } => {

@@ -220,7 +220,7 @@ pub fn record_of(cards: &ObsCards, prev: &GameState, state: &GameState, event: &
         G::Disempowered { player_id, card_id } => set(Ev::Disempowered, Some(*player_id), Some(card_id), None, 0, 0),
         G::DamageDealt { player_id, card_id, amount } => set(Ev::DamageDealt, Some(*player_id), Some(card_id), None, *amount, 0),
         G::AbilityActivated { player_id, card_id } => set(Ev::AbilityActivated, Some(*player_id), Some(card_id), None, 0, 0),
-        G::AbilityResolved { player_id, card_id, paid_energy } => set(Ev::AbilityResolved, Some(*player_id), Some(card_id), None, *paid_energy, 0),
+        G::AbilityResolved { player_id, card_id, energy_cost } => set(Ev::AbilityResolved, Some(*player_id), Some(card_id), None, *energy_cost, 0),
         G::DamageReplaced { card_id, from, to } => set(Ev::DamageReplaced, None, Some(card_id), None, *from - *to, 0),
         G::SpellPlayed { player_id, card_id, spent_energy, .. } => set(Ev::SpellPlayed, Some(*player_id), Some(card_id), None, spent_energy.unwrap_or(0), 0),
         G::SpellResolved { player_id, card_id } => set(Ev::SpellResolved, Some(*player_id), Some(card_id), None, 0, 0),

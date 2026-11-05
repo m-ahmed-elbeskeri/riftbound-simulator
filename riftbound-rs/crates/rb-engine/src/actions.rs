@@ -2313,9 +2313,14 @@ pub fn play_spell(
         // R832.1.d.1 — what it showed off, as it was when shown.
         shown_off: shown.clone(),
     };
-    // Built on `afterExtras` for the same reason the unit path is: R356's
-    // costs are paid before the item is on the chain, and a cost that kills
-    // something can put a Deathknell on the chain ahead of it.
+    // Built on `afterExtras`, the state the costs left, as the unit path is:
+    // the unit a kill cost took stays dead. The spell is the newest item
+    // here. What its costs raised (the Deathknell of a unit killed to pay)
+    // is harvested once the play is done (`run_tasks`) and appended above it,
+    // which is R354's order: the card is on the chain from step 1, before
+    // R357 pays, so a trigger the payment raises is newer, finalized after
+    // it (R337.1.b) and resolved first (R340.1), as R818.1.c.1 says of an
+    // activated ability.
     let mut next = after_extras.clone();
     next.chain.push(item);
     // Temporal Portal — "the next spell you play this turn": spent by this
@@ -2626,8 +2631,8 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
                 events.push(GameEvent::TriggerResolved { player_id: *controller, card_id: source_id.clone() });
             }
             // R377.2.a — this is the moment "using" or "playing" it is fulfilled.
-            ChainItem::Ability { controller, paid_energy, .. } => {
-                events.push(GameEvent::AbilityResolved { player_id: *controller, card_id: source_id.clone(), paid_energy: *paid_energy });
+            ChainItem::Ability { controller, ability, .. } => {
+                events.push(GameEvent::AbilityResolved { player_id: *controller, card_id: source_id.clone(), energy_cost: base_energy_cost(&ability.costs) });
             }
         }
     }
@@ -3349,7 +3354,7 @@ pub fn activate_ability(
     if reported {
         all.push(GameEvent::AbilityActivated { player_id: *player_id, card_id: source_id.into() });
     }
-    let paid_energy: i64 = events.iter().map(|event| if let GameEvent::CostPaid { cost, .. } = event { cost.energy } else { 0 }).sum();
+    let energy_cost = base_energy_cost(costs);
 
     // R337.2 / R401.2 — "When an Ability with the [Add] action is finalized it
     // resolves immediately": no chain to wait on, no priority, nothing to answer.
@@ -3358,7 +3363,7 @@ pub fn activate_ability(
         all.extend(parked.events);
         // R377.2.a — and that is when using it is fulfilled.
         if reported {
-            all.push(GameEvent::AbilityResolved { player_id: *player_id, card_id: source_id.into(), paid_energy });
+            all.push(GameEvent::AbilityResolved { player_id: *player_id, card_id: source_id.into(), energy_cost });
         }
         return ok_result(parked.state, all);
     }
@@ -3373,7 +3378,6 @@ pub fn activate_ability(
         controller: *player_id,
         targets,
         mode: modes.as_ref().map(|_| mode),
-        paid_energy,
     };
     current.chain.insert(state.chain.len(), item);
     // R337.4 — its controller has priority first; R377.3.b.2 — "Opponents have
@@ -3381,6 +3385,18 @@ pub fn activate_ability(
     current.priority = Some(*player_id);
     current.priority_passes = 0;
     ok_result(current, all)
+}
+
+/// R206.1 — "Effects that need to determine an ability's cost for any purpose use
+/// its base cost, ignoring any alterations to that base cost unless otherwise
+/// specified", and its first example is Curator of the Sands. The base cost is
+/// the one listed before the ":" (R404.1.a): the Energy of its `pay` costs as
+/// printed, before a battlefield's discount (Piltovan Forge, R356.4), the
+/// ability's own "costs [1] less" and a Deflect tax.
+///
+/// TypeScript: `engine/src/actions.ts` (`baseEnergyCost`).
+fn base_energy_cost(costs: &[AbilityCost]) -> i64 {
+    costs.iter().map(|cost| if let AbilityCost::Pay { cost, .. } = cost { cost.energy } else { 0 }).sum()
 }
 
 /// `Extract<Ability, { kind: "activated" }>` as the generated `ActivatedAbility`

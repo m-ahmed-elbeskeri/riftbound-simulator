@@ -162,11 +162,6 @@ export type ChainItem =
       targets: CardId[];
       /** Which arm of a "Choose one —" was taken (R403.2). */
       mode?: number;
-      /**
-       * The Energy paid for it, kept for Curator of the Sands: R377.2.a fulfils
-       * "when you play an activated ability" as it resolves, after the payment.
-       */
-      paidEnergy: number;
     };
 
 /**

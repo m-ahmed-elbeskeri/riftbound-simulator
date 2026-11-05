@@ -253,11 +253,7 @@ describe("games", () => {
         if (moves.length === 0) break;
         const m = moves[agent.choose(s, actor, moves, r)]!;
         const reached = s.turnOrder.some((p) => (m.next.players[p]?.points ?? 0) >= 8 && (s.players[p]?.points ?? 0) < 8);
-        // A known bug, left alone (mechanic-survey.md, "A winning Burn Out ends
-        // the game one action late"): a turn resumed by a pass in the Beginning
-        // Phase runs its draw step with no cleanup after it (R319.2).
-        const lateBurnOut = m.kind === "pass" && m.events.some((e) => e.type === "burnedOut");
-        if (reached && !lateBurnOut) {
+        if (reached) {
           expect(m.next.winner, `game ${g}, turn ${s.turn.number}: ${m.label}`).not.toBeNull();
           wins += 1;
         }

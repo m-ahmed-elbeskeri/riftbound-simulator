@@ -108,13 +108,17 @@ describe("delayed effects (R317.1.a)", () => {
     ).state;
     expect(controllerOf(taken, "thrall")).toBe("p1");
 
-    const after = endTurn(taken).state;
+    const { state: after, events } = endTurn(taken);
 
     // R317.1 fires the recall while p1 still controls it, so it goes to p1's
-    // base; R317.2.c then expires the steal and p2 controls it again.
+    // base; R317.2.c then expires the steal and p2 controls it again. The
+    // cleanup that follows the next phase transition (R319.2) recalls it from a
+    // base that is not its controller's (R323.6), so it ends in p2's.
+    const recalls = events.flatMap((e) => (e.type === "unitRecalled" && e.cardId === "thrall" ? [e.playerId] : []));
+    expect(recalls).toEqual(["p1", "p2"]);
     expect(after.permanents.thrall?.location).toEqual({
       kind: "base",
-      player: "p1",
+      player: "p2",
     });
     expect(controllerOf(after, "thrall")).toBe("p2");
   });
