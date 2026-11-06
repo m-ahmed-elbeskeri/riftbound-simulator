@@ -4,6 +4,7 @@ import type { Targeting } from "./decisions.js";
 import { abilitiesOf, characteristicsOf, controllerOf, isUnit, mightOf, tagsOf } from "./layers.js";
 import { holds } from "./conditions.js";
 import type { Condition } from "./conditions.js";
+import { hiddenPlayEffectBattlefield } from "./hidden.js";
 import type { Mode } from "./abilities.js";
 import type { GameEvent } from "./events.js";
 import type { ScoreMethod } from "./scoring.js";
@@ -1463,6 +1464,9 @@ export function harvestTriggers(
       // a unit moved *from* is gone by then.
       const moveEndpoints =
         inciting.type === "unitMoved" ? [inciting.from, inciting.to] : undefined;
+      // R811.1.d.3 — a play effect of a permanent played from facedown chooses
+      // at the battlefield it was played to, as the play named it.
+      const hiddenAt = hiddenPlayEffectBattlefield(ability, inciting);
 
       found.push({
         controller: actor,
@@ -1493,6 +1497,7 @@ export function harvestTriggers(
           ...(state.permanents[sourceId]?.shownOff !== undefined
             ? { shownOff: state.permanents[sourceId]!.shownOff! }
             : {}),
+          ...(hiddenAt !== undefined ? { hiddenAt } : {}),
         },
       });
 

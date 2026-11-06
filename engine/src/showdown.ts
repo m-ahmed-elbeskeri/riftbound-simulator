@@ -113,8 +113,10 @@ function closeShowdown(state: GameState): Progress {
     return {
       state: {
         ...designated.state,
+        // Ahead of what the queue already holds: a showdown opened before the
+        // Main Phase holds the turn's next step behind it (R335), and the
+        // combat's steps are part of what that step waits for.
         tasks: [
-          ...cleared.tasks,
           {
             kind: "combatDamage",
             battlefieldId: showdown.battlefieldId,
@@ -123,6 +125,7 @@ function closeShowdown(state: GameState): Progress {
             remaining: attackerMight,
             assigned: [],
           },
+          ...cleared.tasks,
         ],
       },
       events,

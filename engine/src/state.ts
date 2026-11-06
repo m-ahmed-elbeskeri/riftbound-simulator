@@ -271,8 +271,9 @@ export type Keyword =
   | "ambush"
   /**
    * R811 — the prerequisite for the Hide action (R421), plus [Reaction] and a
-   * free play once the card is facedown. R811.5.a: having the keyword is
-   * independent of actually being facedown.
+   * free play once the card is facedown. R811.5.a (2026-10-09): "A facedown
+   * card is not a card with Hidden", so the keyword is read off a card in a
+   * hand, a trash, a deck or on the board, never off a facedown one.
    */
   | "hidden"
   /**

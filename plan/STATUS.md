@@ -378,6 +378,74 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
+### The turn waits for a showdown, and Hidden in the 2026-10-09 rules (rules fix, 2026-11-06)
+
+Two tasks, each read against the 2026-10-09 rules and fixed in both engines.
+
+**R335: the turn's steps wait for a showdown.** R335 goes on to the next step outside the
+Main Phase only with "no ongoing Showdown", and R335.1 gives the player with Focus priority
+while one is. `runTasks` held a turn step only for the chain. A [Reaction] played into a
+Beginning Phase chain (a [Temporary] unit's trigger is one every turn) can put a unit on a
+battlefield an enemy holds; the cleanup after the chain opened the combat, and the Scoring,
+Channel, Draw and Main steps ran inside it, the turn player scoring a hold on the battlefield
+being fought over. An Ending Phase combat ran the Expiration Step and handed the turn over
+with the combat open. Now a turn step waits at the head of the queue while a showdown is
+open, and `closeShowdown` queues the combat's damage step ahead of it. The survey of the
+pool: no phase trigger starts one alone, but Thrill of the Hunt, Siren's Song, Demon Shade
+from facedown, and any unit played with [Reaction] into such a chain do; recorded games had
+it (trace 13: Rengar, Trophy Hunter and a facedown Evelynn played into Master Yi's Beginning
+Phase trigger). `tests/turn-waits-for-showdown.test.ts`: Thrill of the Hunt in the Beginning
+Phase (a combat, a showdown) and in the Ending Phase; four of its five tests fail before.
+
+**Hidden (R811), effective 16 October.** The four changes against the older rules:
+
+| Change | Rule | Before | Now |
+|---|---|---|---|
+| [Reaction] "the turn after it is hidden" | R811.6 | already so: playable from facedown only after `hiddenOnTurn` | pinned |
+| "A facedown card is not a card with Hidden" | R811.5.a | already so: what reads "a card with [Hidden]" reads a hand, trash, deck or the board; Show Off never offers a facedown card (Gutter Guardian ruling) | pinned (the existing Gutter Guardian test, and a survey of every reader) |
+| d.2 and d.3 split: a spell chooses where played from, a play effect where played to | R811.1.d.2, d.3, d.3.a, R359.3.e.2.a | narrowed at the choice only; the play effect read where its permanent stood, and a source gone was not narrowed | the choice is held on resolution, so a target that moved away mistargets (Temporal Breach's example); a play effect reads the battlefield off its play (`hiddenAt` on the trigger) and mistargets once its source has gone, or has no legal target if it went before the choice |
+| a unit a hidden spell plays goes "at that battlefield" | R811.1.d.5 (old d.3) | Sprite Call and Guards! right; Here to Help offered every battlefield its player controls | Here to Help plays it where the spell was played from |
+
+The exception "unless it explicitly restricts targeting in a way that makes this impossible"
+stays approximated from the board; which choices it freed is noted on the chain item
+(`hiddenFree`), so only the others are held on resolution. R811.1.d.3.a's "before the play
+effect finalizes" cannot arise here (a pending trigger's costs are paid after every pending
+choice), so that half is tested on the narrowing alone. Noxus Saboteur's "[Hidden] cards
+can't be revealed here" is kept as meaning the cards facedown there. All of it is in
+`engine/reference/mechanic-survey.md`, whose R811 citations are renumbered.
+`tests/hidden-2026-10-09.test.ts`: 13 tests, 7 of which fail before.
+
+**Checks**, on the branch:
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, root and `engine/` | clean |
+| `npx vitest run`, `engine/` | 4,409 passed, 149 files (recording the golden export) |
+| `npx vitest run`, root | 187 passed, 22 files |
+| Soak, `soak-collection.ts 3 777` | 174 games, 0 unfinished, 0 errors |
+| Parity, fresh export | golden 4,098 pass, traces 30 pass, states 3,218 pass, 0 unported, 0 mismatch |
+| `cargo test --workspace` (optimized) | 111 passed, 0 failed, 1 ignored (the harness); Gumbel: 44 games, 5,419 decisions agree |
+| Python, `RB_PY_DLL` set | `rift.test_match`, `test_search`, `test_ppo`, `test_meta`: 102 passed, 0 skipped |
+
+Re-recorded, only what failed: `fresh-games` (68 of 464 games changed), `bo3-matches` (15 of
+55), `bots-cases` (28 of 120), the 5 of 282 `bots-games` lines that changed beyond their
+wall-clock time, and 14 of the 44 games in `gumbel-games` (judged one game at a time in Rust,
+re-recorded one game a file and swapped in by index, `g`, `seed`, `refs` and `agents`
+checked). The combat oracle fixture (one `closeShowdown` case), and the board and
+abilities_core fixtures, whose generators follow the new signatures. **`port/traces`**: 8 of
+the 30 changed (trace 13 is the Beginning Phase combat above). It is gitignored and lives in
+the main checkout, so the branch's copy was re-recorded in the worktree
+(`trace-check.ts --games 30 --from 0 --seed 1000 --out port/traces --keep`); the main
+checkout's needs the same once this is merged, or its traces test fails.
+
+**Schema.** No change. `obs_fingerprint()` is still `2fa08b10137d18b9`, so checkpoints and BC
+shards carry over. The chain items gain two optional fields (`hiddenFree`; `hiddenAt` on a
+trigger), which `generated.rs` follows and the observation does not read.
+
+**Found and left alone** (survey): pending triggers are finalized choices first and costs
+after, where R337.1 completes the oldest item, costs included, before the next. Changing it
+moves every trigger cost in the pool, so it wants its own change and re-recording.
+
 ### Four rules bugs from the chain change (rules fix, 2026-11-04)
 
 The chain change (below) found four rules bugs and wrote them down in
@@ -399,7 +467,7 @@ battlefield needs a unit on it (R190.4.c). The survey's four entries are updated
 One more bug was found and left alone, because it is another rule: the turn's steps run on
 through a showdown (R335 waits for "no ongoing Showdown"), so a Beginning Phase trigger that
 starts a combat lets the turn player score and draw inside it. The base commit does the same;
-the survey has it.
+the survey has it. (Fixed on 2026-11-06, above.)
 
 **Checks**, on main with the branch merged:
 

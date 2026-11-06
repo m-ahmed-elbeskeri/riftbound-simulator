@@ -217,7 +217,7 @@ export const tornadoWarrior: CardInstance = {
       requires: playedFrom("facedown"),
       optional: true,
       // "Something here" — a unit or a gear at this battlefield, either side's,
-      // itself included. R811.1.d.2 would narrow it here in any case.
+      // itself included. R811.1.d.3 would narrow it here in any case.
       targeting: {
         filters: [{ type: "unit", orType: "gear", atSource: true }],
       },

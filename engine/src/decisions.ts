@@ -39,7 +39,7 @@ export type DecisionPrompt =
   | { kind: "confirmOptional"; chainIndex: number }
   /**
    * R355.5 / R402.2 — targets are chosen as the item finalizes, not on
-   * resolution. Asked one at a time, because R811.1.d.2.a and cards like
+   * resolution. Asked one at a time, because R811.1.d.4 and cards like
    * Star-Crossed ("a friendly unit *and* an enemy unit") judge each target
    * separately: `index` says which of the ability's filters is being answered.
    */
@@ -186,7 +186,7 @@ export type DecisionPrompt =
 /**
  * R355.5 — what an ability chooses as it finalizes. One filter per target, so
  * "a friendly unit and an enemy unit" is two entries rather than a count: the
- * two are not interchangeable and R811.1.d.2.a judges each separately.
+ * two are not interchangeable and R811.1.d.4 judges each separately.
  */
 export interface Targeting {
   filters: TargetFilter[];

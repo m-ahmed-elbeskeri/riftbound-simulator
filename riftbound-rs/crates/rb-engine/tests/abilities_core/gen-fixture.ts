@@ -360,7 +360,9 @@ states.forEach((state, s) => {
       run("poolEnergyPayable", s, [p, purpose], () => A.poolEnergyPayable(st().players[p].runePool, purpose));
     }
     run("energyPayable", s, [ctx(p, spell)], () => A.energyPayable(st(), ctx(p, spell)));
-    for (const cardId of [...seat.hand.slice(0, 2), spell]) run("controlledPlaysFor", s, [p, cardId], () => A.controlledPlaysFor(st(), p, cardId));
+    for (const cardId of [...seat.hand.slice(0, 2), spell]) {
+      for (const at of [undefined, ...st().battlefieldOrder.slice(0, 2)]) run("controlledPlaysFor", s, [p, cardId, at], () => A.controlledPlaysFor(st(), p, cardId, at));
+    }
     run("extraMinusMightFor", s, [p], () => A.extraMinusMightFor(st(), p));
     run("anyPowerAvailable", s, [p], () => A.anyPowerAvailable(st(), p));
     for (const amount of [0, 1, 3]) run("payAnyPower", s, [p, amount], () => A.payAnyPower(st(), p, amount));

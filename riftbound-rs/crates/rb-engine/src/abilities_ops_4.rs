@@ -1926,7 +1926,7 @@ pub fn op_promise_play(state: &GameState, _effect: &Effect, context: &EffectCont
     let me: Str = player_key(&player).into();
     let mut places: Vec<Str> = vec![me.clone()];
     if card_type == Some(CardType::Unit) {
-        places.extend(controlled_plays_for(&unnoted, &player, card_id).iter().map(|place| match place {
+        places.extend(controlled_plays_for(&unnoted, &player, card_id, None).iter().map(|place| match place {
             Location::Battlefield { id } => id.clone(),
             Location::Base { .. } => me.clone(),
         }));
@@ -2065,6 +2065,7 @@ pub fn op_promise_cast(state: &GameState, effect: &Effect, context: &EffectConte
         played_from: Some(PlaySource::Banished),
         spent_energy: Some(cost.energy),
         hidden_at: None,
+        hidden_free: None,
         shown_off: None,
     });
     next.priority = Some(*player);
@@ -2345,7 +2346,7 @@ pub fn op_play_unit_from_hand_to(state: &GameState, effect: &Effect, context: &E
     let legal: Vec<Str> = seat_ref(state, &context.controller)
         .hand
         .iter()
-        .filter(|card_id| has_type(state, card_id, CardType::Unit) && !controlled_plays_for(state, &context.controller, card_id).is_empty())
+        .filter(|card_id| has_type(state, card_id, CardType::Unit) && !controlled_plays_for(state, &context.controller, card_id, context.hidden_at.as_deref()).is_empty())
         .cloned()
         .collect();
     // R419.3.c — nothing eligible, nothing happens.
@@ -2372,7 +2373,7 @@ pub fn op_take_hand_play(state: &GameState, effect: &Effect, context: &EffectCon
     if !has(legal, card_id) || !has(&seat_ref(state, &context.controller).hand, card_id) {
         return unchanged(state);
     }
-    let places = controlled_plays_for(state, &context.controller, card_id);
+    let places = controlled_plays_for(state, &context.controller, card_id, context.hidden_at.as_deref());
     if places.is_empty() {
         return unchanged(state);
     }

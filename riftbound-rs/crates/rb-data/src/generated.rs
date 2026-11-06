@@ -6046,7 +6046,9 @@ pub struct EffectContext {
     /// Which zone a resolving spell was played from (R811.3).
     #[serde(rename = "playedFrom", default, skip_serializing_if = "Option::is_none")]
     pub played_from: Option<PlaySource>,
-    /// R811.1.d.3 — the battlefield a resolving spell was played from Hidden at.
+    /// R811.1.d.5 (2026-10-09) — the battlefield a unit this plays must go to: the
+    /// one a resolving spell was played from facedown at (R811.1.d.2), or the one
+    /// a hidden permanent was played to, for its play effect (R811.1.d.3).
     #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
     pub hidden_at: Option<Str>,
     /// Void Hatchling — this reveal has already had its look at the top card.
@@ -6856,7 +6858,7 @@ pub struct Mode {
 
 /// R355.5 — what an ability chooses as it finalizes. One filter per target, so
 /// "a friendly unit and an enemy unit" is two entries rather than a count: the
-/// two are not interchangeable and R811.1.d.2.a judges each separately.
+/// two are not interchangeable and R811.1.d.4 judges each separately.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Targeting {
@@ -8137,7 +8139,7 @@ pub enum DecisionPrompt {
         chain_index: i64,
     },
     /// R355.5 / R402.2 — targets are chosen as the item finalizes, not on
-    /// resolution. Asked one at a time, because R811.1.d.2.a and cards like
+    /// resolution. Asked one at a time, because R811.1.d.4 and cards like
     /// Star-Crossed ("a friendly unit *and* an enemy unit") judge each target
     /// separately: `index` says which of the ability's filters is being answered.
     #[serde(rename = "chooseTargets")]
@@ -8893,10 +8895,18 @@ pub enum ChainItem {
         /// The Energy paid for it: Forgotten Library reads it as the spell completes.
         #[serde(rename = "spentEnergy", default, skip_serializing_if = "Option::is_none")]
         spent_energy: Option<i64>,
-        /// R811.1.d — the battlefield this spell was hidden at, when it was
-        /// played from Hidden. R811.1.d.3: a unit it plays must go there.
+        /// R811.1.d.2 (2026-10-09) — the battlefield this spell was played from,
+        /// when it was played from facedown: its targets are chosen there, and
+        /// R359.3.e.2.a holds them there as it resolves. R811.1.d.5: a unit it
+        /// plays must go there.
         #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
         hidden_at: Option<Str>,
+        /// The targets, by index, that R811.1.d.2's exception let reach beyond
+        /// `hiddenAt` ("unless it explicitly restricts targeting in such a way
+        /// that makes this impossible"). The rest were chosen there and must
+        /// still be there on resolution. Absent when there are none.
+        #[serde(rename = "hiddenFree", default, skip_serializing_if = "Option::is_none")]
+        hidden_free: Option<Vec<i64>>,
         /// R832.1.c (2026-10-09) — what this play showed off, noted as it was
         /// shown (R832.1.d.1). It belongs to this play, so the item carries it.
         #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
@@ -8963,6 +8973,17 @@ pub enum ChainItem {
         /// showed off, …" still knows once the unit has left the board.
         #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
         shown_off: Option<ShownOff>,
+        /// R811.1.d.3 (2026-10-09) — set on the play effect of a permanent played
+        /// from facedown ("When you play me"): the battlefield it was played to,
+        /// where its targets are chosen. R811.1.d.3.a reads that off the source,
+        /// so once the source has left the board the choices it held there have
+        /// no legal answer, and mistarget on resolution. R811.1.d.5: a unit it
+        /// plays goes there.
+        #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
+        hidden_at: Option<Str>,
+        /// As a spell's: the targets R811.1.d.3's exception let reach elsewhere.
+        #[serde(rename = "hiddenFree", default, skip_serializing_if = "Option::is_none")]
+        hidden_free: Option<Vec<i64>>,
     },
     #[serde(rename = "ability")]
     Ability {
@@ -11421,6 +11442,17 @@ pub struct TriggerTargetChoicesItem {
     /// showed off, …" still knows once the unit has left the board.
     #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
     pub shown_off: Option<ShownOff>,
+    /// R811.1.d.3 (2026-10-09) — set on the play effect of a permanent played
+    /// from facedown ("When you play me"): the battlefield it was played to,
+    /// where its targets are chosen. R811.1.d.3.a reads that off the source,
+    /// so once the source has left the board the choices it held there have
+    /// no legal answer, and mistarget on resolution. R811.1.d.5: a unit it
+    /// plays goes there.
+    #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
+    pub hidden_at: Option<Str>,
+    /// As a spell's: the targets R811.1.d.3's exception let reach elsewhere.
+    #[serde(rename = "hiddenFree", default, skip_serializing_if = "Option::is_none")]
+    pub hidden_free: Option<Vec<i64>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -11709,10 +11741,18 @@ pub struct StillLegalTargetsItem {
     /// The Energy paid for it: Forgotten Library reads it as the spell completes.
     #[serde(rename = "spentEnergy", default, skip_serializing_if = "Option::is_none")]
     pub spent_energy: Option<i64>,
-    /// R811.1.d — the battlefield this spell was hidden at, when it was
-    /// played from Hidden. R811.1.d.3: a unit it plays must go there.
+    /// R811.1.d.2 (2026-10-09) — the battlefield this spell was played from,
+    /// when it was played from facedown: its targets are chosen there, and
+    /// R359.3.e.2.a holds them there as it resolves. R811.1.d.5: a unit it
+    /// plays must go there.
     #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
     pub hidden_at: Option<Str>,
+    /// The targets, by index, that R811.1.d.2's exception let reach beyond
+    /// `hiddenAt` ("unless it explicitly restricts targeting in such a way
+    /// that makes this impossible"). The rest were chosen there and must
+    /// still be there on resolution. Absent when there are none.
+    #[serde(rename = "hiddenFree", default, skip_serializing_if = "Option::is_none")]
+    pub hidden_free: Option<Vec<i64>>,
     /// R832.1.c (2026-10-09) — what this play showed off, noted as it was
     /// shown (R832.1.d.1). It belongs to this play, so the item carries it.
     #[serde(rename = "shownOff", default, skip_serializing_if = "Option::is_none")]
@@ -12166,8 +12206,8 @@ pub struct AssignDamageResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: AssignDamageResultIterator11,
-    #[serde(rename = "__@toStringTag@4740")]
-    pub ___to_string_tag_4740: Str,
+    #[serde(rename = "__@toStringTag@4744")]
+    pub ___to_string_tag_4744: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12328,8 +12368,8 @@ pub struct PayersNamedResult {
     /// Iterates over values in the set.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: PayersNamedResultIterator11,
-    #[serde(rename = "__@toStringTag@4740")]
-    pub ___to_string_tag_4740: Str,
+    #[serde(rename = "__@toStringTag@4744")]
+    pub ___to_string_tag_4744: Str,
 }
 
 /// Appends a new element with a specified value to the end of the Set.
@@ -12561,6 +12601,15 @@ pub struct OverfullFacedownResult {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct LeftHiddenBattlefieldItem {
+    #[serde(rename = "hiddenAt", default, skip_serializing_if = "Option::is_none")]
+    pub hidden_at: Option<Str>,
+    #[serde(rename = "hiddenFree", default, skip_serializing_if = "Option::is_none")]
+    pub hidden_free: Option<Vec<i64>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct RestrictedContext {
     /// Who is trying to do it — for "by *enemy* spells and abilities".
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -12693,8 +12742,8 @@ pub struct SharedMemoResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: SharedMemoResultIterator11,
-    #[serde(rename = "__@toStringTag@4740")]
-    pub ___to_string_tag_4740: Str,
+    #[serde(rename = "__@toStringTag@4744")]
+    pub ___to_string_tag_4744: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12885,8 +12934,8 @@ pub struct UnitsAtByControllerResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: UnitsAtByControllerResultIterator11,
-    #[serde(rename = "__@toStringTag@4740")]
-    pub ___to_string_tag_4740: Str,
+    #[serde(rename = "__@toStringTag@4744")]
+    pub ___to_string_tag_4744: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

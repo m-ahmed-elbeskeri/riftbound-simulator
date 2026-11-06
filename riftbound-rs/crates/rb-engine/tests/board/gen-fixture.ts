@@ -666,8 +666,21 @@ states.forEach((state, s) => {
   }
   const legal = [...permIds.slice(0, 5), ...bfs, ...seats.slice(0, 1), "none"];
   for (const bf of [undefined, ...bfs, "missing"]) {
-    run("narrowToHiddenBattlefield", s, [legal, bf], () => H.narrowToHiddenBattlefield(st(), legal, bf));
-    run("narrowToHiddenBattlefield", s, [legal.slice(0, -1), bf], () => H.narrowToHiddenBattlefield(st(), legal.slice(0, -1), bf));
+    for (const gone of [false, true]) {
+      run("narrowToHiddenBattlefield", s, [legal, bf, gone], () => H.narrowToHiddenBattlefield(st(), legal, bf, gone));
+      run("narrowToHiddenBattlefield", s, [legal.slice(0, -1), bf, gone], () => H.narrowToHiddenBattlefield(st(), legal.slice(0, -1), bf, gone));
+    }
+  }
+  for (const bf of [...bfs.slice(0, 2), "missing"]) {
+    for (const id of [...permIds.slice(0, 4), bf, "none", "missing"]) {
+      run("atHiddenBattlefield", s, [id, bf], () => H.atHiddenBattlefield(st(), id, bf));
+    }
+    const items: Json[] = [{}, { hiddenAt: bf }, { hiddenAt: bf, hiddenFree: [0] }, { hiddenAt: bf, hiddenFree: [1, 2] }];
+    for (const item of items) {
+      for (const [index, id] of [...permIds.slice(0, 3), bf, "none"].entries()) {
+        for (const gone of [false, true]) run("leftHiddenBattlefield", s, [item, index, id, gone], () => H.leftHiddenBattlefield(st(), item, index, id, gone));
+      }
+    }
   }
   const abilities: Json[] = [
     triggered("unitPlayed", "self"),
@@ -675,8 +688,19 @@ states.forEach((state, s) => {
     triggered("unitPlayed", "friendly"),
     triggered("exhausted", "self"),
   ];
-  for (const id of [...permIds.slice(0, 3), "missing"]) {
-    for (const ability of abilities) run("hiddenPlayEffectBattlefield", s, [id, ability], () => H.hiddenPlayEffectBattlefield(st(), id, ability));
+  const playedId = permIds[0] ?? "missing";
+  const incitings: Json[] = [
+    ...[...bfs.slice(0, 2)].flatMap((bf) => [
+      { type: "unitPlayed", playerId: "p1", cardId: playedId, location: { kind: "battlefield", id: bf }, from: "facedown" },
+      { type: "unitPlayed", playerId: "p1", cardId: playedId, location: { kind: "battlefield", id: bf }, from: "hand" },
+      { type: "unitPlayed", playerId: "p1", cardId: playedId, location: { kind: "battlefield", id: bf } },
+    ]),
+    { type: "unitPlayed", playerId: "p1", cardId: playedId, location: { kind: "base", player: "p1" }, from: "facedown" },
+    { type: "unitPlayed", playerId: "p1", cardId: playedId, from: "facedown" },
+    { type: "spellPlayed", playerId: "p1", cardId: playedId, from: "facedown" },
+  ];
+  for (const ability of abilities) {
+    for (const inciting of incitings) run("hiddenPlayEffectBattlefield", s, [ability, inciting], () => H.hiddenPlayEffectBattlefield(ability, inciting));
   }
 
   // show-off.ts

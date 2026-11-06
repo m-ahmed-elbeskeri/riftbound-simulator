@@ -457,14 +457,23 @@ pub fn sweep_facedown(state: &GameState) -> HideOutcome {
     HideOutcome { state: current, events }
 }
 
-/// R811.1.d.2 — "If a hidden spell or a play effect of a hidden permanent
-/// chooses any targets, those targets must be chosen from among options at that
-/// battlefield, unless the ability explicitly restricts targeting in a way that
-/// makes this impossible." R811.1.d.2.a judges each target on its own, so this
-/// narrows one filter's `legal` list at a time.
+/// "At that battlefield" (R811.1.d.2, R811.1.d.3): a permanent standing there,
+/// or the battlefield itself. A player or a chain item is at no battlefield.
 ///
-/// "At that battlefield" is a permanent standing there, or the battlefield
-/// itself. A player or a chain item is at no battlefield.
+/// TypeScript: `engine/src/hidden.ts:460` (`atHiddenBattlefield`).
+pub fn at_hidden_battlefield(state: &GameState, id: &str, battlefield_id: &str) -> bool {
+    if id == battlefield_id {
+        return true;
+    }
+    matches!(state.permanents.get(id).map(|permanent| &permanent.location), Some(Location::Battlefield { id }) if id == battlefield_id)
+}
+
+/// R811.1.d.2 (2026-10-09) — "If a hidden spell chooses any targets, those
+/// targets must be chosen from among options at the battlefield it was played
+/// from, unless it explicitly restricts targeting in such a way that makes this
+/// impossible." R811.1.d.3 says the same of a hidden permanent's play effect and
+/// "the battlefield it was played to". R811.1.d.4 judges each target on its
+/// own, so this narrows one filter's `legal` list at a time.
 ///
 /// **The exception is approximated.** The rule asks whether the *wording* makes
 /// choosing there impossible — "an enemy unit in a base", "a player". What is
@@ -474,43 +483,35 @@ pub fn sweep_facedown(state: &GameState) -> HideOutcome {
 /// merely *happens* to find nothing there reach elsewhere. Written up as a
 /// deviation. Declining an optional target (`NO_TARGET`) is always kept.
 ///
-/// TypeScript: `engine/src/hidden.ts:474` (`narrowToHiddenBattlefield`).
-pub fn narrow_to_hidden_battlefield(state: &GameState, legal: &[Str], battlefield_id: Option<&str>) -> Vec<Str> {
+/// `source_gone`: R811.1.d.3.a — a play effect reads where it was played off its
+/// source, and "if the unit is no longer on the board when the play effect
+/// attempts to finalize, it will not be able to choose a legal target". A
+/// filter the exception does not free has nothing left to choose.
+///
+/// TypeScript: `engine/src/hidden.ts:487` (`narrowToHiddenBattlefield`).
+pub fn narrow_to_hidden_battlefield(state: &GameState, legal: &[Str], battlefield_id: Option<&str>, source_gone: bool) -> Vec<Str> {
     let Some(battlefield_id) = battlefield_id else { return legal.to_vec() };
-    let there: Vec<Str> = legal
-        .iter()
-        .filter(|id| {
-            if id.as_str() == NO_TARGET {
-                return false;
-            }
-            if id.as_str() == battlefield_id {
-                return true;
-            }
-            matches!(state.permanents.get(id.as_str()).map(|permanent| &permanent.location), Some(Location::Battlefield { id }) if id == battlefield_id)
-        })
-        .cloned()
-        .collect();
+    let there: Vec<Str> = legal.iter().filter(|id| id.as_str() != NO_TARGET && at_hidden_battlefield(state, id, battlefield_id)).cloned().collect();
     if there.is_empty() {
         return legal.to_vec();
     }
+    let mut kept = if source_gone { Vec::new() } else { there };
     if legal.iter().any(|id| id == NO_TARGET) {
-        let mut out = there;
-        out.push(NO_TARGET.into());
-        out
-    } else {
-        there
+        kept.push(NO_TARGET.into());
     }
+    kept
 }
 
-/// R811.1.d.2 — the battlefield a triggered ability's targets are held to, if
-/// it is the *play effect* of a permanent played from facedown: "When you play
-/// me" on the card itself. The permanent recorded `playedFrom` as it entered,
-/// and R811.1.d.1 already put it at the battlefield it was hidden at, so where
-/// it stands is "that battlefield". A source that has since left the board has
-/// no record left to read, and its targets go unrestricted.
+/// R811.1.d.3 (2026-10-09) — the battlefield a triggered ability's targets are
+/// held to, if it is the *play effect* of a permanent played from facedown:
+/// "When you play me" on the card itself, raised by that play. "The battlefield
+/// it was played to", which the play names: R811.1.d.1 puts it where it was
+/// hidden, and Last Caress anywhere ("even from face down, can be played to any
+/// battlefield", the rule's own Blastcone Fae example). Noted as it triggers
+/// (`hiddenAt` on the chain item), where it stands afterwards does not change it.
 ///
-/// TypeScript: `engine/src/hidden.ts:498` (`hiddenPlayEffectBattlefield`).
-pub fn hidden_play_effect_battlefield(state: &GameState, source_id: &str, ability: &TriggeredAbility) -> Option<Str> {
+/// TypeScript: `engine/src/hidden.ts:509` (`hiddenPlayEffectBattlefield`).
+pub fn hidden_play_effect_battlefield(ability: &TriggeredAbility, inciting: &GameEvent) -> Option<Str> {
     let subject = match &ability.trigger {
         TriggerCondition::UnitPlayed { subject, .. } | TriggerCondition::CardPlayed { subject, .. } => subject,
         _ => return None,
@@ -518,12 +519,33 @@ pub fn hidden_play_effect_battlefield(state: &GameState, source_id: &str, abilit
     if *subject != TriggerSubject::SelfRef {
         return None;
     }
-    let permanent = state.permanents.get(source_id)?;
-    if permanent.played_from != Some(PlaySource::Facedown) {
-        return None;
+    let GameEvent::UnitPlayed { location, from: Some(PlaySource::Facedown), .. } = inciting else { return None };
+    match location {
+        Some(Location::Battlefield { id }) => Some(id.clone()),
+        _ => None,
     }
-    match &permanent.location {
-        Location::Battlefield { id } => Some(id.clone()),
-        Location::Base { .. } => None,
+}
+
+/// R359.3.e.2.a (2026-10-09) — a hidden spell's restriction is a targeting
+/// requirement it is judged on again as it resolves: "If the unit it chooses
+/// moves to a different location, that unit will be an illegal target on
+/// resolution of Temporal Breach." R811.1.d.3.a holds a play effect the same
+/// way, and once its source is off the board it "will not be able to reference
+/// the information of where the unit was played from, and it will mistarget".
+///
+/// Whether the target at `index` of an item R811.1.d held to `hidden_at` has
+/// lost its place: it was chosen there (not one of `hidden_free`, which the
+/// exception let reach elsewhere) and is not there now, or the play effect's
+/// source has gone.
+///
+/// TypeScript: `engine/src/hidden.ts:535` (`leftHiddenBattlefield`).
+pub fn left_hidden_battlefield(state: &GameState, hidden_at: Option<&str>, hidden_free: Option<&[i64]>, index: usize, target_id: &str, source_gone: bool) -> bool {
+    let Some(hidden_at) = hidden_at else { return false };
+    if target_id == NO_TARGET {
+        return false;
     }
+    if hidden_free.is_some_and(|free| free.contains(&(index as i64))) {
+        return false;
+    }
+    source_gone || !at_hidden_battlefield(state, target_id, hidden_at)
 }

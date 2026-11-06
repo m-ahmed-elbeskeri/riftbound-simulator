@@ -1,15 +1,15 @@
 {
  "dir": "port/golden",
- "files": 147,
- "tests": 4391,
- "testsWithScenarios": 3167,
- "testsClean": 3167,
+ "files": 149,
+ "tests": 4409,
+ "testsWithScenarios": 3184,
+ "testsClean": 3184,
  "testsPartial": 0,
  "testsFailed": 0,
- "testsWithoutScenarios": 1224,
- "scenarios": 4076,
- "scenariosClean": 4076,
- "steps": 205832,
+ "testsWithoutScenarios": 1225,
+ "scenarios": 4098,
+ "scenariosClean": 4098,
+ "steps": 205934,
  "failures": {},
  "cleanByTopModule": {
   "2": 45,
@@ -17,11 +17,11 @@
   "4": 338,
   "5": 117,
   "6": 1054,
-  "7": 446,
+  "7": 455,
   "8": 389,
   "9": 42,
-  "10": 126,
-  "11": 1513
+  "10": 135,
+  "11": 1517
  },
  "testsWithoutScenariosBySubject": {
   "(no engine call)": 477,
@@ -36,11 +36,11 @@
   "conditions": 12,
   "match": 12,
   "view": 11,
+  "hidden": 11,
   "showdown": 11,
   "play": 10,
   "concede": 10,
   "(setup only)": 10,
-  "hidden": 10,
   "scoring": 9,
   "combat": 9,
   "tasks": 4,
@@ -124,6 +124,7 @@
   "replacements.deathReplacementsFor": 1,
   "costing.choicePoolFor": 1,
   "combat.combatSides": 1,
+  "hidden.narrowToHiddenBattlefield": 1,
   "showdown.stagedBattlefields": 1,
   "showdown.openShowdown": 1,
   "match.gameWins": 1,
@@ -193,6 +194,7 @@
   "gauntlet-bugs.jsonl": 2,
   "granted-keywords.jsonl": 13,
   "group-move.jsonl": 6,
+  "hidden-2026-10-09.jsonl": 1,
   "hidden.jsonl": 1,
   "hunt.jsonl": 3,
   "irelia.jsonl": 1,
@@ -258,5 +260,5 @@
   "weaponmaster.jsonl": 1,
   "zone-actions.jsonl": 11
  },
- "seconds": 625
+ "seconds": 851
 }

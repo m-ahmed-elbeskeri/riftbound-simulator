@@ -171,7 +171,7 @@ fn dispatch(case: &Case, input: Option<&GameState>, expected: &Value) -> Result<
             check(expected, &pool_energy_payable(&seat_ref(st(), &player).rune_pool, &arg(case, 1)))
         }
         "energyPayable" => check(expected, &energy_payable(st(), &arg(case, 0))),
-        "controlledPlaysFor" => check(expected, &controlled_plays_for(st(), &arg(case, 0), &arg::<String>(case, 1))),
+        "controlledPlaysFor" => check(expected, &controlled_plays_for(st(), &arg(case, 0), &arg::<String>(case, 1), arg::<Option<String>>(case, 2).as_deref())),
         "askPlayExtra" => {
             let player: Option<PlayerId> = arg(case, 3);
             check(expected, &ask_play_extra(st(), &arg(case, 0), &arg(case, 1), &arg::<String>(case, 2), player.as_ref()))

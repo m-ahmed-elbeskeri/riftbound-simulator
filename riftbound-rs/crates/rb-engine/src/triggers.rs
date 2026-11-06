@@ -11,6 +11,7 @@
 
 use crate::conditions::holds;
 use crate::events::{event_battlefield_id, event_card_id, event_player_id};
+use crate::hidden::hidden_play_effect_battlefield;
 use crate::layers::{chars, abilities_of, controller_of, is_unit, might_of, tags_of};
 use crate::prelude::*;
 use crate::state::{is_seated, legends_in, parse_player, player_key, same_location};
@@ -1137,6 +1138,10 @@ pub fn harvest_triggers(state: &GameState, events: &[GameEvent]) -> TriggerHarve
                     // R832.1.d (2026-10-09) — what its source showed off as it was
                     // played, for "if you showed off" and what that text reads.
                     shown_off: state.permanents.get(source_id).and_then(|permanent| permanent.shown_off.clone()),
+                    // R811.1.d.3 — a play effect of a permanent played from facedown
+                    // chooses at the battlefield it was played to, as the play named it.
+                    hidden_at: hidden_play_effect_battlefield(ability, inciting),
+                    hidden_free: None,
                 },
                 event_order(events, inciting),
             ));

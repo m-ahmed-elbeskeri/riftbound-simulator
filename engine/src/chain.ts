@@ -68,10 +68,19 @@ export type ChainItem =
       /** The Energy paid for it: Forgotten Library reads it as the spell completes. */
       spentEnergy?: number;
       /**
-       * R811.1.d — the battlefield this spell was hidden at, when it was
-       * played from Hidden. R811.1.d.3: a unit it plays must go there.
+       * R811.1.d.2 (2026-10-09) — the battlefield this spell was played from,
+       * when it was played from facedown: its targets are chosen there, and
+       * R359.3.e.2.a holds them there as it resolves. R811.1.d.5: a unit it
+       * plays must go there.
        */
       hiddenAt?: CardId;
+      /**
+       * The targets, by index, that R811.1.d.2's exception let reach beyond
+       * `hiddenAt` ("unless it explicitly restricts targeting in such a way
+       * that makes this impossible"). The rest were chosen there and must
+       * still be there on resolution. Absent when there are none.
+       */
+      hiddenFree?: number[];
       /**
        * R832.1.c (2026-10-09) — what this play showed off, noted as it was
        * shown (R832.1.d.1). It belongs to this play, so the item carries it.
@@ -141,6 +150,17 @@ export type ChainItem =
        * showed off, …" still knows once the unit has left the board.
        */
       shownOff?: ShownOff;
+      /**
+       * R811.1.d.3 (2026-10-09) — set on the play effect of a permanent played
+       * from facedown ("When you play me"): the battlefield it was played to,
+       * where its targets are chosen. R811.1.d.3.a reads that off the source,
+       * so once the source has left the board the choices it held there have
+       * no legal answer, and mistarget on resolution. R811.1.d.5: a unit it
+       * plays goes there.
+       */
+      hiddenAt?: CardId;
+      /** As a spell's: the targets R811.1.d.3's exception let reach elsewhere. */
+      hiddenFree?: number[];
     }
   | {
       /**

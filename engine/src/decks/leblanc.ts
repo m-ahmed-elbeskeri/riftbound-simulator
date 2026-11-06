@@ -182,7 +182,9 @@ export const spriteCall: CardInstance = {
       kind: "activated",
       timing: "action",
       costs: [],
-      // No location named, so R184.2's default applies: the controller's base.
+      // No location named, so its controller plays it to their base or a
+      // battlefield they control (R185.2.a, R355.2.a); played from facedown,
+      // to the battlefield it was played from (R811.1.d.5).
       effect: createToken("sprite", 1, { ready: true }),
     },
   ],

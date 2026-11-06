@@ -3237,7 +3237,11 @@ export interface EffectContext {
   paidWith?: CardId[];
   /** Which zone a resolving spell was played from (R811.3). */
   playedFrom?: PlaySource;
-  /** R811.1.d.3 — the battlefield a resolving spell was played from Hidden at. */
+  /**
+   * R811.1.d.5 (2026-10-09) — the battlefield a unit this plays must go to: the
+   * one a resolving spell was played from facedown at (R811.1.d.2), or the one
+   * a hidden permanent was played to, for its play effect (R811.1.d.3).
+   */
   hiddenAt?: CardId;
   /** Void Hatchling — this reveal has already had its look at the top card. */
   deckPeeked?: true;
@@ -4695,8 +4699,9 @@ function executeEffect(
       // locations", Vanguard Armory's reminder). A gear token has no such
       // choice (R149.2: "Gear can only be played to a player's Base").
       const chosen = effect.to === undefined && effect.atTargetIndex === undefined && (isUnit || deploys);
-      // R811.1.d.3: "If a hidden spell ... causes you to play a unit, you
-      // must choose to play that unit at that battlefield."
+      // R811.1.d.5 (2026-10-09): "If a hidden spell or a play effect of a
+      // hidden permanent causes you to play a unit, you must choose to play
+      // that unit at that battlefield."
       const hiddenAt =
         chosen && isUnit && context.hiddenAt !== undefined && current.battlefields[context.hiddenAt] !== undefined
           ? context.hiddenAt
@@ -11776,7 +11781,7 @@ function executeEffect(
 
     case "playUnitFromHandTo": {
       const legal = seatOf(state, context.controller).hand.filter(
-        (cardId) => state.cards[cardId]?.type === "unit" && controlledPlaysFor(state, context.controller, cardId).length > 0,
+        (cardId) => state.cards[cardId]?.type === "unit" && controlledPlaysFor(state, context.controller, cardId, context.hiddenAt).length > 0,
       );
       // R419.3.c — nothing eligible, nothing happens.
       if (legal.length === 0) return { state, events: [] };
@@ -11799,7 +11804,7 @@ function executeEffect(
       if (cardId === undefined || !effect.legal.includes(cardId) || !seatOf(state, context.controller).hand.includes(cardId)) {
         return { state, events: [] };
       }
-      const places = controlledPlaysFor(state, context.controller, cardId);
+      const places = controlledPlaysFor(state, context.controller, cardId, context.hiddenAt);
       if (places.length === 0) return { state, events: [] };
       if (places.length === 1) return offerHandPlay(state, clean, cardId, places[0]!, effect.reduceEnergy);
       const legal = places.map((place) => (place.kind === "battlefield" ? place.id : context.controller));
@@ -12450,9 +12455,16 @@ function energyPayable(state: GameState, context: EffectContext): number {
  * Here to Help — "to a battlefield you control": the controlled battlefields a
  * unit may be played to, less any a board restriction forbids (R358.3.a).
  */
-function controlledPlaysFor(state: GameState, controller: PlayerId, cardId: CardId): Location[] {
+/**
+ * Here to Help — "a battlefield you control" a unit from hand may be played
+ * to. `hiddenAt`: R811.1.d.5 (2026-10-09), "If a hidden spell … causes you to
+ * play a unit, you must choose to play that unit at that battlefield", so
+ * played from facedown it is the battlefield the spell was played from, or
+ * nowhere.
+ */
+function controlledPlaysFor(state: GameState, controller: PlayerId, cardId: CardId, hiddenAt?: CardId): Location[] {
   return state.battlefieldOrder
-    .filter((id) => state.battlefields[id]?.controller === controller)
+    .filter((id) => state.battlefields[id]?.controller === controller && (hiddenAt === undefined || id === hiddenAt))
     .map((id): Location => ({ kind: "battlefield", id }))
     .filter((place) => !cannotPlay(state, controller, cardId, place));
 }

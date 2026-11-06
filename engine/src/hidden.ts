@@ -454,14 +454,22 @@ export function sweepFacedown(state: GameState): HideOutcome {
 }
 
 /**
- * R811.1.d.2 — "If a hidden spell or a play effect of a hidden permanent
- * chooses any targets, those targets must be chosen from among options at that
- * battlefield, unless the ability explicitly restricts targeting in a way that
- * makes this impossible." R811.1.d.2.a judges each target on its own, so this
- * narrows one filter's `legal` list at a time.
- *
- * "At that battlefield" is a permanent standing there, or the battlefield
- * itself. A player or a chain item is at no battlefield.
+ * "At that battlefield" (R811.1.d.2, R811.1.d.3): a permanent standing there,
+ * or the battlefield itself. A player or a chain item is at no battlefield.
+ */
+export function atHiddenBattlefield(state: GameState, id: CardId, battlefieldId: CardId): boolean {
+  if (id === battlefieldId) return true;
+  const location = state.permanents[id]?.location;
+  return location?.kind === "battlefield" && location.id === battlefieldId;
+}
+
+/**
+ * R811.1.d.2 (2026-10-09) — "If a hidden spell chooses any targets, those
+ * targets must be chosen from among options at the battlefield it was played
+ * from, unless it explicitly restricts targeting in such a way that makes this
+ * impossible." R811.1.d.3 says the same of a hidden permanent's play effect and
+ * "the battlefield it was played to". R811.1.d.4 judges each target on its
+ * own, so this narrows one filter's `legal` list at a time.
  *
  * **The exception is approximated.** The rule asks whether the *wording* makes
  * choosing there impossible — "an enemy unit in a base", "a player". What is
@@ -470,44 +478,68 @@ export function sweepFacedown(state: GameState): HideOutcome {
  * wording that rules the battlefield out, and also lets a filter whose wording
  * merely *happens* to find nothing there reach elsewhere. Written up as a
  * deviation. Declining an optional target (`NO_TARGET`) is always kept.
+ *
+ * `sourceGone`: R811.1.d.3.a — a play effect reads where it was played off its
+ * source, and "if the unit is no longer on the board when the play effect
+ * attempts to finalize, it will not be able to choose a legal target". A
+ * filter the exception does not free has nothing left to choose.
  */
 export function narrowToHiddenBattlefield(
   state: GameState,
   legal: CardId[],
   battlefieldId: CardId | undefined,
+  sourceGone = false,
 ): CardId[] {
   if (battlefieldId === undefined) return legal;
-  const there = legal.filter((id) => {
-    if (id === NO_TARGET) return false;
-    if (id === battlefieldId) return true;
-    const location = state.permanents[id]?.location;
-    return location?.kind === "battlefield" && location.id === battlefieldId;
-  });
+  const there = legal.filter((id) => id !== NO_TARGET && atHiddenBattlefield(state, id, battlefieldId));
   if (there.length === 0) return legal;
-  return legal.includes(NO_TARGET) ? [...there, NO_TARGET] : there;
+  const kept = sourceGone ? [] : there;
+  return legal.includes(NO_TARGET) ? [...kept, NO_TARGET] : kept;
 }
 
 /**
- * R811.1.d.2 — the battlefield a triggered ability's targets are held to, if
- * it is the *play effect* of a permanent played from facedown: "When you play
- * me" on the card itself. The permanent recorded `playedFrom` as it entered,
- * and R811.1.d.1 already put it at the battlefield it was hidden at, so where
- * it stands is "that battlefield". A source that has since left the board has
- * no record left to read, and its targets go unrestricted.
+ * R811.1.d.3 (2026-10-09) — the battlefield a triggered ability's targets are
+ * held to, if it is the *play effect* of a permanent played from facedown:
+ * "When you play me" on the card itself, raised by that play. "The battlefield
+ * it was played to", which the play names: R811.1.d.1 puts it where it was
+ * hidden, and Last Caress anywhere ("even from face down, can be played to any
+ * battlefield", the rule's own Blastcone Fae example). Noted as it triggers
+ * (`hiddenAt` on the chain item), where it stands afterwards does not change it.
  */
 export function hiddenPlayEffectBattlefield(
-  state: GameState,
-  sourceId: CardId,
   ability: TriggeredAbility,
+  inciting: GameEvent,
 ): CardId | undefined {
   const { trigger } = ability;
   if (trigger.on !== "unitPlayed" && trigger.on !== "cardPlayed") {
     return undefined;
   }
   if (trigger.subject !== "self") return undefined;
-  const permanent = state.permanents[sourceId];
-  if (permanent?.playedFrom !== "facedown") return undefined;
-  return permanent.location.kind === "battlefield"
-    ? permanent.location.id
-    : undefined;
+  if (inciting.type !== "unitPlayed" || inciting.from !== "facedown") return undefined;
+  return inciting.location?.kind === "battlefield" ? inciting.location.id : undefined;
+}
+
+/**
+ * R359.3.e.2.a (2026-10-09) — a hidden spell's restriction is a targeting
+ * requirement it is judged on again as it resolves: "If the unit it chooses
+ * moves to a different location, that unit will be an illegal target on
+ * resolution of Temporal Breach." R811.1.d.3.a holds a play effect the same
+ * way, and once its source is off the board it "will not be able to reference
+ * the information of where the unit was played from, and it will mistarget".
+ *
+ * Whether the target at `index` of an item R811.1.d held to `hiddenAt` has
+ * lost its place: it was chosen there (not one of `hiddenFree`, which the
+ * exception let reach elsewhere) and is not there now, or the play effect's
+ * source has gone.
+ */
+export function leftHiddenBattlefield(
+  state: GameState,
+  item: { hiddenAt?: CardId; hiddenFree?: number[] },
+  index: number,
+  targetId: CardId,
+  sourceGone = false,
+): boolean {
+  if (item.hiddenAt === undefined || targetId === NO_TARGET) return false;
+  if (item.hiddenFree?.includes(index) === true) return false;
+  return sourceGone || !atHiddenBattlefield(state, targetId, item.hiddenAt);
 }

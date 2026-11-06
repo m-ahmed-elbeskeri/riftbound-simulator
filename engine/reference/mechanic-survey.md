@@ -572,13 +572,11 @@ Recorded as they're found, so they don't get lost between slices.
   assigned, leftover damage piles onto the last unit assigned rather than
   being offered as a choice. Unobservable until something triggers on
   damage amounts.
-- **Hidden targeting restrictions (R811.1.d.2).** A card played from
-  facedown must choose its targets "from among options at that
-  battlefield, unless the ability explicitly restricts targeting in a way
-  that makes this impossible." The engine enforces R811.1.d.1's
-  destination but not the targeting narrowing, so a hidden Blastcone Fae
-  could currently reach a unit somewhere else. Needs `TargetFilter` to
-  take a location, and R811.1.d.2.a says each target is judged separately.
+- ~~**Hidden targeting restrictions (R811.1.d.2).**~~ Built:
+  `narrowToHiddenBattlefield` holds a hidden spell's targets to the battlefield
+  it was played from and a hidden permanent's play effect to the one it was
+  played to (R811.1.d.2 and R811.1.d.3, 2026-10-09), each target on its own
+  (R811.1.d.4). Its approximation is written up below.
 - **Facedown occupancy is fixed at one (R107.3.b.1).** The maximum "can
   increase or decrease", and R107.3.b.2 says a decrease trashes the
   excess. No card in the pool changes it, so the zone holds exactly one.
@@ -962,28 +960,34 @@ built when a card asks for it.
   - *Wuju Bladesman* is printed "Wuju Bladesman - Starter" in the card data;
     the suffix names the product, and the engine drops it.
 
-- **R811.1.d.2's "unless the ability explicitly restricts targeting in a way
-  that makes this impossible" is approximated** (`narrowToHiddenBattlefield`
-  in `hidden.ts`). A hidden spell's targets, and those of a hidden
-  permanent's play effect (a `unitPlayed`/`cardPlayed` trigger on itself),
-  are narrowed filter by filter (R811.1.d.2.a) to objects at that
+- **R811.1.d.2 and R811.1.d.3's "unless it explicitly restricts targeting in
+  a way that makes this impossible" is approximated** (`narrowToHiddenBattlefield`
+  in `hidden.ts`; numbered for the 2026-10-09 rules, which split the old
+  R811.1.d.2). A hidden spell's targets are narrowed to the battlefield it was
+  played from (R811.1.d.2), and those of a hidden permanent's play effect (a
+  `unitPlayed`/`cardPlayed` trigger on itself) to the battlefield it was
+  played to (R811.1.d.3), filter by filter (R811.1.d.4), to objects at that
   battlefield — a permanent standing there, or the battlefield itself. The
   exception is read off the board rather than the wording: a filter with no
   legal choice there keeps its full list. That covers every wording that
   rules the battlefield out (Evelynn's "at a different location", a player,
   a spell on the chain), but also lets a filter whose wording merely happens
-  to find nothing there right now reach elsewhere. A play effect whose source
-  has left the board before its targets are chosen is not narrowed: the
-  `playedFrom` record went with it.
-- **R811.1.d.3 is not enforced** — "If a hidden spell or a play effect of a
-  hidden permanent causes you to play a unit, you must choose to play that
-  unit at that battlefield." A spell's chain item does not record the
-  battlefield it was hidden at, so nothing at resolution can send the unit
-  there. Affected: *Sprite Call* played from facedown still puts its Sprite in
-  base (R184.2's default). *Temporal Breach* replays "to the same location",
-  which R811.1.d.2's narrowing already makes that battlefield except in the
-  fallback case above. The play effects in the pool that play units
-  (LeBlanc's Reflections "here") already name the battlefield.
+  to find nothing there right now reach elsewhere. Which choices the exception
+  freed is noted on the chain item (`hiddenFree`), so the check on resolution
+  (R359.3.e.2.a) holds only the others there. A play effect whose source has
+  left the board before its targets are chosen has no legal choice for a
+  filter the exception does not free (R811.1.d.3.a).
+- ~~**R811.1.d.3 is not enforced.**~~ Closed; it is R811.1.d.5 in the
+  2026-10-09 rules: "If a hidden spell or a play effect of a hidden permanent
+  causes you to play a unit, you must choose to play that unit at that
+  battlefield." The spell's chain item has carried `hiddenAt` since the
+  follow-up pass of 2026-10-05, so Sprite Call and Guards! played from facedown
+  put their tokens there (`tests/token-placement.test.ts`); Here to Help offered
+  every battlefield its player controls until 2026-11-06. *Temporal Breach*
+  replays "to the same location", which its narrowing makes that battlefield,
+  and R359.3.e.2.a now makes it mistarget if the unit has moved. The one
+  hidden play effect in the pool that plays units (Keeper of Masks' Reflections
+  "here") names the battlefield itself.
 
 - **Designations used to wait for the showdown to close — closed.** R464.1/
   R464.2 open a staged combat *with* its Combat Showdown, and R464.2.c.3 hands
@@ -995,14 +999,15 @@ built when a card asks for it.
   from the Might on show. `openShowdown` now opens the combat, and the cleanup
   keeps the designations current during it (R323.2): a unit arriving gains
   one, a unit that leaves — Flashed home — loses it.
-- **R359.3.e — spell targets are judged again on resolution, with two gaps.**
+- **R359.3.e — spell targets are judged again on resolution, with one gap.**
   `stillLegalTargets` asks each target its filter again as the spell begins
   to resolve and drops the ones that fail (Gust's unit grown past 3 [M], a
   unit no longer attacking), which R359.3.e.5 leaves otherwise resolving. Not
   caught: R359.3.e.4's object that left for a hidden zone and came back (card
-  ids persist across zones), and R811.1.d.2's "at that battlefield", because
-  a spell's chain item does not record where it was hidden. Triggered
-  abilities' targets are not re-judged.
+  ids persist across zones). ~~R811.1.d.2's "at that battlefield"~~ is caught
+  since 2026-11-06 (R359.3.e.2.a, 2026-10-09; "Hidden in the 2026-10-09 rules"
+  at the end of this file), and triggered abilities' targets laid out one per
+  filter are re-judged too (`stillLegalAbilityTargets`).
 - ~~**R419.4.a — "when you play a card" triggers as the card is played.**~~
   Closed (2026-10-31): see "Errata and FAQ audit" at the end of this file. Before: the rule has play triggers wait for "the resolution of
   the card", and R419.4.a.1 says a countered spell never triggers them. The
@@ -1872,8 +1877,8 @@ built when a card asks for it.
   tokens are still created** (order-sfd, 2026-10-05). Each token goes to its
   controller's base or a battlefield they control, chosen as the effect
   resolves (R185.2.a, R355.2), and Guards! played from Hidden puts its Sand
-  Soldier at the battlefield it was hidden at with no choice (R811.1.d.3,
-  `hiddenAt` on the spell's chain item). ~~The token still enters by
+  Soldier at the battlefield it was hidden at with no choice (R811.1.d.5,
+  2026-10-09, `hiddenAt` on the spell's chain item). ~~The token still enters by
   `tokenCreated`, not `unitPlayed`; other "when you play a unit" cards do
   not see tokens.~~ Tokens are played now ("Tokens are played" at the end of
   this file); Rally the Troops needs no special case (`tokensToo` is gone).
@@ -1966,8 +1971,9 @@ built when a card asks for it.
     Offered for plays from hand and the Champion Zone (`playUnitFromHand`),
     not for a unit an effect plays.
   - *Mystic Vortex* reads a card's printed [Reaction], plus any facedown card
-    (R811.1.b: a hidden card "gains [Reaction]"). A [Reaction] granted by a
-    board effect to a card in hand is not seen (R711).
+    (R811.6, 2026-10-09: it "gains Reaction the turn after it is hidden"; one
+    hidden this turn cannot be played at all, R811.1.b). A [Reaction] granted
+    by a board effect to a card in hand is not seen (R711).
   - *Risen Altar's "[1] or [A]"* takes the Energy whenever the [Empower] cost
     has any and the [A] otherwise, as Ezreal, Prodigy's same wording is read.
   - *Altar of Blood.* "During combat" is a unit wearing an Attacker or
@@ -1983,7 +1989,7 @@ built when a card asks for it.
   - *Unit tokens with no location named are placed by their controller.*
     `createToken` with no `to` now asks, token by token, for the base or a
     battlefield its controller controls (R185.2.a, R355.2.a), and a Hidden
-    spell's token goes to its battlefield (R811.1.d.3). Texts that say "to/in
+    spell's token goes to its battlefield (R811.1.d.5, 2026-10-09). Texts that say "to/in
     your base" carry `to: "base"`; gear tokens go to base (R149.2).
     `tests/token-placement.test.ts` holds every token card to its printed
     wording. Still approximate: a battlefield its controller controls but
@@ -3137,11 +3143,91 @@ The readings they rest on:
 
 Found while doing this and not changed, because it is another rule:
 
-- **The turn's steps run on through a showdown.** R335 proceeds to the next step only
-  with "no ongoing Showdown", but `runTasks` holds a `turnStep` only for the chain. A
-  Beginning Phase trigger that moves an enemy unit to a battlefield its controller holds
-  stages a combat; the cleanup after the trigger resolves opens it, and the Scoring,
-  Channel, Draw and Main steps then run inside that combat's showdown, the turn player
-  scoring a hold on the battlefield being fought over. The base commit does the same. It
-  needs a unit moved or played onto a battlefield during the start of a turn; which
-  cards in the pool can do that was not surveyed.
+- ~~**The turn's steps run on through a showdown.**~~ Closed (2026-11-06): see "The turn
+  waits for a showdown" below. R335 proceeds to the next step only with "no ongoing
+  Showdown", but `runTasks` held a `turnStep` only for the chain, so a showdown opened in
+  the Beginning Phase had the Scoring, Channel, Draw and Main steps run inside it, the
+  turn player scoring a hold on the battlefield being fought over.
+
+## The turn waits for a showdown (R335, 2026-11-06)
+
+R335 (2026-10-09): outside the Main Phase the turn goes on "to the next substep, step,
+phase, or turn" only with "no ongoing Showdown"; R335.1 gives the player with Focus
+priority while one is. Both engines now hold a `turnStep` at the head of the queue while
+`state.showdown` is set (`runTasks`), and `closeShowdown` queues the combat's damage step
+*ahead* of whatever the queue holds, so the combat it opens is fought before the step it
+interrupted. In the Main Phase the queue holds nothing, so nothing there changes.
+
+Which cards in the pool start a showdown or combat outside the Main Phase (surveyed over
+`CARD_POOL`):
+
+- *No phase trigger does it by itself.* The Beginning Phase triggers (Sprite Queen, Frozen
+  Fortress, Dusk Rose Lab, Forgotten Relic and the rest) and the hold triggers of the
+  Scoring Step (Trevor Snoozebottom, Deceiver, Illaoi, Rumble Scrapper, Amateur Recital)
+  put units only in a base or on a battlefield their controller already holds. The Ending
+  Phase's Dazzling Aurora does the same; Resource Extractor and Hexplosive Minefield's
+  delayed Bombs are gear, which contest nothing. Iascylla's "at the start of your next Main
+  Phase" moves an enemy unit in the Main Phase's own step.
+- *A [Reaction] answering one does.* Any of those triggers holds the chain, and so does
+  [Temporary] at the start of every Beginning Phase it is in play (R816.1.c). Thrill of the
+  Hunt ("its owner plays it to any battlefield") opens a combat on a battlefield an enemy
+  unit holds, or a showdown on an empty one; Siren's Song moves an enemy unit that moved
+  this turn to any location, a combat in the Ending Phase; Demon Shade, played from
+  facedown, moves a unit to an open battlefield. Resonating Strike moves only to a
+  battlefield its player controls, and Hostile Takeover from facedown chooses only at its
+  own battlefield, which its player controls.
+
+`tests/turn-waits-for-showdown.test.ts` has Thrill of the Hunt answer a Beginning Phase
+trigger with a combat and with a showdown, and an Ending Phase trigger with a combat.
+
+## Hidden in the 2026-10-09 rules (2026-11-06)
+
+R811 of `riftbound-core-rules-2026-10-09.md`, effective 16 October, against the older
+file's. Four changes, each read against both engines:
+
+- *R811.6, [Reaction] "the turn after it is hidden".* Already so: a card is playable
+  from facedown only on a later turn than `hiddenOnTurn` (`playableFromFacedown`), and
+  only then does its zone grant [Reaction]. Nothing else reads a facedown card's
+  [Reaction]: Mystic Vortex's tax falls on the play.
+- *R811.5.a, "A facedown card is not a card with Hidden".* Already so. What reads "a
+  card with [Hidden]" reads it in a hand (Swift Scout's hide cost, "play a card with
+  [Hidden] from your hand"), a trash (Teemo's return), a deck (the Teemo legend's
+  reveal) or on the board, and `showOffChoices` never offers a facedown card (Gutter
+  Guardian, the Radiance ruling). Pack of Wonders' erratum names a "facedown card", and
+  Mushroom Pouch, Evelynn and the rest name facedown cards. *Noxus Saboteur*'s "Your
+  opponents' [Hidden] cards can't be revealed here" is kept as protecting the cards
+  facedown there: that is the only thing it could mean, and the rules' own R323.7 calls
+  facedown cards at a battlefield "Hidden cards".
+- *R811.1.d.2 and R811.1.d.3, split.* A spell chooses at the battlefield it was played
+  from, as before. A permanent's play effect chooses at the battlefield it was played
+  to, now read off the play (`hiddenAt` on the trigger, from the `unitPlayed` event)
+  rather than off where the permanent stands; with Last Caress that is not where it was
+  hidden, and the board gave the same answer for every card in the pool. New:
+  R359.3.e.2.a judges the restriction again on resolution, so a target chosen there that
+  has moved away mistargets (Temporal Breach's own example), and R811.1.d.3.a has a play
+  effect mistarget once its source has left the board, and find no legal target if it
+  left before the effect finalized. Choices the exception made elsewhere are noted
+  (`hiddenFree`) and are not held. *Unreachable here:* nothing takes a unit off the
+  board between its play and its play effect's choice, because a pending trigger's
+  costs are paid only once every pending choice is made, so the finalize half is tested
+  on `narrowToHiddenBattlefield` alone. A source that left and came back has the same
+  card id and counts as still there (R359.3.e.4's gap, above).
+- *R811.1.d.5 (the old R811.1.d.3), a unit played "at that battlefield".* Sprite Call
+  and Guards! were already right. Here to Help played from facedown offered every
+  battlefield its player controls; it now offers only the one it was played from. A
+  hidden permanent's play effect passes its battlefield on too (`hiddenAt` in the
+  effect context); Keeper of Masks, the one such effect in the pool, names "here".
+
+`tests/hidden-2026-10-09.test.ts` holds each of them.
+
+Found while doing this and not changed, because it is another rule:
+
+- **Pending triggers are finalized choices first, costs after.** R337.1 has the controller
+  of the oldest pending item complete *all* of playing it, its costs included, before the
+  next is finalized (R337.1.b). `awaitDecisions` asks every pending item's choices first
+  (`nextDecision` walks them oldest first) and pays costs only once none is owed
+  (`payTriggerCosts`). With two triggers of one batch, the older one's cost is paid after
+  the newer one's targets are chosen: a cost that kills a unit cannot take a newer play
+  effect's source away before that effect chooses, which is why R811.1.d.3.a's first half
+  is unreachable here. Reordering it changes when every trigger cost in the pool is paid,
+  so it wants its own change and its own re-recording.
