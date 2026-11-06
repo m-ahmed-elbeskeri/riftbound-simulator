@@ -19,8 +19,10 @@ python -m rift.evaluate --a ../runs/ppo/mine/latest.pt --b random    # or --b <a
 python -m rift.evaluate --a ../runs/ppo/mine/latest.pt --match --decks proper,exam,heldout   # plan B8's gate
 python -m rift.bftable --a ../runs/ppo/mine/latest.pt --decks proper  # what each battlefield pair and turn order is worth
 python -m rift.sideguide --a ../runs/ppo/mine/latest.pt --deck irelia --against yi   # a sideboard guide
+python -m rift.meta matrix --decks tournament --seeds 32 --run ../runs/metagame/pool   # plan C5, below
 python -m unittest rift.test_ppo                                     # the machinery, about a minute
 python -m unittest rift.test_match                                   # the match layer, about three
+python -m unittest rift.test_meta                                    # the metagame tools, seconds
 python -m rift.check                                                 # the network
 tensorboard --logdir ../runs/ppo
 ```
@@ -183,6 +185,80 @@ after every group, with what the search cost.
 with one network pass until it returns 0. The trees run in Rust between calls (`rb_sim::search`),
 each until it needs the network, so one batch covers every world of every game, and a position
 two worlds ask about, or one seen before, is asked once. `plan/STATUS.md`, B6, has what it costs.
+
+## Metagame (plan C5)
+
+`rift.meta` turns a set of decks into a picture of the metagame: a matchup matrix played on the engine, the
+equilibrium of the deck-choice game, each deck's expected win rate against a field, and tournaments.
+`plan/STATUS.md`, C5, has a real run.
+
+```
+python -m rift.meta matrix --decks tournament --seeds 32 --run ../runs/metagame/pool           # single games, the screen
+python -m rift.meta matrix --run ../runs/metagame/pool --seeds 48                              # go on, with more seeds
+python -m rift.meta matrix --run ../runs/metagame/pool --report                                # matrix.json and .md from what is played
+python -m rift.meta matrix --decks the-exile,gloomist,yi --format match --seeds 64 --run ../runs/metagame/bo3   # best of three
+python -m rift.meta nash --matrix ../runs/metagame/pool/matrix.json --resamples 200 --out ../runs/metagame/pool/nash
+python -m rift.meta respond --matrix ../runs/metagame/pool/matrix.json --field observed
+python -m rift.meta tournament --matrix ../runs/metagame/pool/matrix.json --matches ../runs/metagame/bo3/matrix.json --field nash
+```
+
+| Command | What |
+|---|---|
+| `matrix` | Every deck against every other on the same seeds, each seed twice with the decks swapping sides, as single games (`--format game`) or best-of-three matches (`match`). One pilot plays both sides, so mirrors are a half and are not played. Win rates with Wilson's 95% intervals, over games |
+| `nash` | The equilibrium of the deck-choice game: the matrix as a symmetric zero-sum game, solved by linear programming. Decks with weight are the ones worth bringing; a deck with none wins under a half against the mix. Then the same on resampled games, for how stable each weight is |
+| `respond` | Each deck's expected win rate against a field of given shares, with an interval from the cells' own noise |
+| `tournament` | Swiss rounds and a top cut, best of three, by Monte Carlo: for each deck, the chance that a player bringing it makes the cut and wins, the others drawing their decks from the field |
+
+**Decks** (`--decks`): `tournament` is one list per Legend from `decks/tournament`, its best by that folder's
+README (lowest tier, then the lowest placing, then the bigger event); `proper` is the four proper decks; or a
+comma-separated list of proper aliases, manifest ids, Legend ids (that Legend's tournament list) and deck files.
+
+**The pilot** (`--pilot`): `benchmark` by default, benchmark-v9's networks with no search, on the engine's threads.
+It is the strongest that runs today: every network checkpoint is refused since the observation gained an event
+kind (`AbilityResolved`, plan/STATUS.md), and search does not play through `MatchEnv`. A checkpoint plays the
+network, greedy unless `--sampled`, and makes its own battlefield, turn-order and sideboard decisions; a Rust agent
+presents a battlefield and chooses the order at random and never sideboards. `greedy`, `random`, `uniform` and
+any `make_agent` spec work too.
+
+**A run** is a folder. `run.json` and `decks.json` say what it plays, and it refuses other decks, another pilot,
+format or first seed. Each worker (`--workers`, processes; `--threads` engine threads each; `--slots` games at
+once each) appends a line per game or match to its own `games-w<k>.jsonl` as it ends, so a run stopped by the PC
+sleeping or a kill loses only the games in progress, and running it again plays only what is missing. Seeds come
+first in the order, so a run stopped early has about as many in every cell. A worker playing a Rust agent does not
+load torch (500 MB on this PC), and takes about 130 MB on the pool. A worker waits while free RAM is under
+`--ram-pause-mb` (300). Starting the same run twice at once would play some games twice: don't.
+A Rust agent's picks come from a stream named by the game's seed, so a game repeats whichever worker plays it;
+`uniform` and a sampling network do not.
+
+**The arithmetic** is `rift/metagame.py`, NumPy alone, so `nash`, `respond` and `tournament` need neither torch
+nor `rb_py`.
+
+- **A seed** is a pairing's two games on it, and its score is the row deck's mean of the two: 0, 1/4, 1/2, 3/4 or 1
+  (a game with no winner is a half). A cell keeps how many seeds ended at each, which is what resampling draws from:
+  a seed at a time, with replacement, every cell keeping its count. A cell won every time stays won.
+- **Intervals:** a cell's is Wilson's over its games. Over games rather than seeds errs wide, because swapping sides
+  takes out the first player's edge. `respond`'s adds the cells' variances (Agresti and Coull's, Wilson's centre)
+  weighted by the shares, which are taken as known. `nash` gives each weight's middle 95% over the resamples and
+  how often it is above zero.
+- **The equilibrium:** the simplex method on the classic form of a zero-sum game, with Bland's rule; it gives a
+  vertex, so a weight of zero is zero, which regret matching (`regret_matching`, also here) would only approach.
+  A noisy matrix has one equilibrium; a matrix with exact ties may have others, and this finds one.
+- **Best of three from single games:** `p^2 (3 - 2p)`, as if the games were independent, which leaves out the
+  loser's choice of order, the battlefields used up and sideboarding. `tournament --matches` takes the pairings a
+  best-of-three matrix played from it instead.
+- **Tournaments:** three points a win, no draws. Each round pairs the top unpaired player with the highest below
+  who has not met them (the highest left if all have), and gives a bye, worth a win, to the lowest player without
+  one when the count is odd. The cut ranks by points, then opponents' match-win rate (at least a third each, byes
+  left out), then by lot, and plays a seeded bracket. The intervals are the middle 95% over resampled matrices,
+  each with `--resample-sims` events, so they hold both kinds of noise. `--seed` repeats everything.
+
+**Fields** (`--field`): `uniform`; `nash`, the equilibrium; `observed`, each Legend's share of the pool's field
+lists (top 8 of 32 players or more, top 3 of 16 to 31), from the tournaments; a JSON file of `{deck or Legend id:
+share}`; or `id=share,...`.
+
+**Not built:** decks searched against a field (C5.3's second half, which is C4's job), tech cards (C5.4), a network
+or search pilot until a network is retrained on today's observation, and Riftbound's own tiebreakers past
+opponents' match-win rate (game-win rates need the games of a match).
 
 ## Reading the log
 

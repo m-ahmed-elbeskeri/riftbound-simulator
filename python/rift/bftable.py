@@ -27,6 +27,7 @@ import torch
 from .env import load_rb_py, resolve_decks
 from .evaluate import Z, network_from_checkpoint, wilson
 from .league import NetworkOpponent, context, make_fixed
+from .metagame import regret_matching
 
 #: `kind` in `MatchEnv.observe`.
 BATTLEFIELD, ORDER = 2, 3
@@ -103,26 +104,6 @@ def play_setups(rb, pilot, jobs, slots, threads, device, amp, chunk, rng, after=
                 results[at.pop(slot)] = kept.pop(slot, None)
                 fill(slot)
     return results
-
-
-def regret_matching(payoff, iterations=4000):
-    """Row and column mixes of a zero-sum table of the row's win rates, and their value."""
-    rows, columns = payoff.shape
-    row_regret, column_regret = np.zeros(rows), np.zeros(columns)
-    row_sum, column_sum = np.zeros(rows), np.zeros(columns)
-    for _ in range(iterations):
-        x = np.maximum(row_regret, 0)
-        x = x / x.sum() if x.sum() > 0 else np.full(rows, 1 / rows)
-        y = np.maximum(column_regret, 0)
-        y = y / y.sum() if y.sum() > 0 else np.full(columns, 1 / columns)
-        row_values = payoff @ y
-        column_values = -(x @ payoff)
-        row_regret += row_values - x @ row_values
-        column_regret += column_values - y @ column_values
-        row_sum += x
-        column_sum += y
-    x, y = row_sum / row_sum.sum(), column_sum / column_sum.sum()
-    return x, y, float(x @ payoff @ y)
 
 
 def network_choices(rb, net, a_text, b_text, seed, threads, device, amp, chunk, after):

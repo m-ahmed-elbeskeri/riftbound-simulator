@@ -1150,6 +1150,155 @@ the bot B8 will train, and it is a baseline, not a finding about the game.
 
 ## Phase C: Deck AI
 
+### C5. Metagame analysis (2026-11-05)
+
+**Built:** `python -m rift.meta matrix|nash|respond|tournament` (`python/rift/meta.py`, the arithmetic in
+`metagame.py`), on the Rust engine through `MatchEnv`. `python/rift/README.md`, "Metagame", says how each works.
+
+| Command | What |
+|---|---|
+| `matrix` | Every deck against every other on the same seeds, each seed twice with the decks swapping sides; single games (the screen) or best-of-three matches (the confirmation); Wilson's 95% intervals over games. A folder per run, a line a game in each worker's own file, so it resumes; worker processes; `matrix.json` and `matrix.md` |
+| `nash` | The deck-choice game as a symmetric zero-sum game, solved by linear programming (the simplex method in NumPy, Bland's rule), then again on 200 resamples of the games, a seed at a time |
+| `respond` | Each deck's expected win rate against a field of shares (`uniform`, `nash`, `observed` from the tournaments, a file), with an interval from the cells' noise |
+| `tournament` | Swiss rounds and a top cut, best of three, by Monte Carlo: each deck's chance to make the cut and to win when one player brings it, intervals over resampled matrices, repeatable by seed |
+
+**The pilot is benchmark-v9's networks with no search (`policy@`), on both sides of every game. It is not the
+trained network the plan wants, and every number below describes this pilot's metagame.** Every network checkpoint
+(B4's warm start, B8's update 90) is refused since the observation gained `AbilityResolved` ("Activated abilities use
+the chain"), network plus search (B6) does not play through `MatchEnv`, and Gumbel search is about 90 times slower.
+So the strongest pilot that runs is the one B4's warm start measured level with (50.5%, 46.2 to 54.8). It was fitted
+to the rules before the chain change. As a Rust agent it presents a battlefield and chooses the order at random and
+never sideboards, so these best-of-threes have R488.5's battlefields and the loser's order choice made at random, and
+no sideboarding. A network checkpoint trained on today's observation plays all three itself (`--pilot <file>.pt`).
+
+**The field:** one list per Legend from `decks/tournament`, 58 lists, each its Legend's best by the folder's README
+(the same picks as its coverage table). Six are tier 2 (community lists), and many tier 1 lists are from small events.
+
+**The screen**, single games: 1,653 pairings, 32 seeds each, so 64 games a pairing and 105,792 games, in 95 minutes
+on 4 workers (18.6 games a second, the Python tests running for 6 of those minutes). **No engine errors and no game
+without a winner.** The first player won 54.0% (53.7 to 54.3), 14.8 turns a game. A cell's interval is about 11 points
+either way. Each deck against the other 57, each equally (`runs/metagame/pool-games/matrix.md`, local):
+
+| | Deck | Win rate | 95% |  | Deck | Win rate | 95% |
+|---:|---|---:|---:|---:|---|---:|---:|
+| 1 | Rumble, Mechanized Menace | 74.7% | 73.4 to 76.0 | 12 | Riven, The Exile | 66.4% | 65.0 to 67.8 |
+| 2 | Vex, Gloomist | 74.3% | 72.9 to 75.6 | 20 | Kennen, Heart of the Tempest | 59.7% | 58.3 to 61.2 |
+| 3 | Volibear, Relentless Storm | 73.2% | 71.8 to 74.5 | 43 | Irelia, Blade Dancer | 41.3% | 39.8 to 42.7 |
+| 4 | Fiora, Grand Duelist | 72.7% | 71.3 to 74.0 | 54 | Garen, Might of Demacia | 22.0% | 20.9 to 23.2 |
+| 5 | Evelynn, Agony's Embrace | 71.6% | 70.2 to 72.9 | 55 | Pyke, Bloodharbor Ripper | 21.5% | 20.3 to 22.7 |
+| 6 | Jhin, Virtuoso | 68.7% | 67.3 to 70.1 | 56 | Poppy, Keeper of the Hammer | 12.9% | 11.8 to 13.9 |
+| 7 | Master Yi, Wuju Master | 68.6% | 67.2 to 70.0 | 57 | Sivir, Battle Mistress | 2.8% | 2.2 to 3.5 |
+| 8 | Kai'Sa, Daughter of the Void | 68.6% | 67.2 to 69.9 | 58 | Jayce, Defender of Tomorrow | 1.9% | 1.3 to 2.6 |
+
+Vex's 57 pairings: above 50% in 56, the interval wholly above 50% in 48, wholly below in none; its lowest are Riven
+48% (37 to 60), Rumble 52% (40 to 63) and Fiora 55% (43 to 66). Rumble: above 50% in 54, wholly above in 46, below in
+none. Riven, the Legend with 18 of the pool's 56 field lists: wholly below 50% in 3, among them Fiora 25% (16 to 37) and
+Rumble 36% (25 to 48).
+
+**The equilibrium of the single-game matrix:** Vex 0.818, Rumble 0.091, Riven 0.091; the other 55 have no weight.
+**It is not stable.** Over 200 resamples the mix held 1 to 5 decks (3 in 115 of them, 1 in 35, 2 in 27, 5 in 20):
+
+| Deck | Weight | Resampled mean | Middle 95% | Has weight | Against the mix |
+|---|---:|---:|---:|---:|---:|
+| Vex, Gloomist | 0.818 | 0.541 | 0 to 1 | 94% | 50.0% +- 1.5 |
+| Rumble, Mechanized Menace | 0.091 | 0.180 | 0 to 0.752 | 48% | 50.0% +- 9.8 |
+| Riven, The Exile | 0.091 | 0.033 | 0 to 0.231 | 22% | 50.0% +- 9.8 |
+| Fiora, Grand Duelist | 0 | 0.174 | 0 to 0.643 | 63% | 48.9% +- 9.8 |
+| Ivern, Green Father | 0 | 0.020 | 0 to 0.177 | 16% | 37.2% +- 9.4 |
+| Volibear, Relentless Storm | 0 | 0.023 | 0 to 0.304 | 12% | 40.9% +- 9.6 |
+
+No other deck had weight in a tenth of the resamples. So: Vex nearly always, and some of Rumble, Fiora and Riven;
+which of those three, and how much, these 64 games a pairing cannot say.
+
+**The confirmation**, best of three, on the twelve decks the screen put first (the six above and the next six by the
+screen's average): 66 pairings, 48 seeds, 96 matches a pairing, 6,336 matches and 15,799 games, no errors and no match
+without a winner. It was stopped by the PC overnight at 4,449 matches and resumed. The first player won 59.4% (58.6 to
+60.2) of these games: the loser of a game chooses the order at random here, and these decks are closer to each other.
+Each against the other eleven equally (`runs/metagame/top12-bo3/matrix.md`):
+
+| Deck | Matches won | 95% | Single games, the same eleven | Their `p^2 (3 - 2p)` |
+|---|---:|---:|---:|---:|
+| Vex, Gloomist | 65.0% | 62.2 to 67.8 | 60.7% | 65.4% |
+| Fiora, Grand Duelist | 62.6% | 59.8 to 65.4 | 58.7% | 62.3% |
+| Rumble, Mechanized Menace | 61.6% | 58.7 to 64.4 | 56.0% | 58.8% |
+| Volibear, Relentless Storm | 55.2% | 52.4 to 58.0 | 55.4% | 57.5% |
+| Master Yi, Wuju Master | 51.9% | 49.0 to 54.8 | 50.3% | 50.4% |
+| Ivern, Green Father | 51.4% | 48.5 to 54.3 | 51.7% | 52.4% |
+| Evelynn, Agony's Embrace | 45.6% | 42.7 to 48.4 | 48.3% | 47.5% |
+| Riven, The Exile | 44.3% | 41.4 to 47.2 | 45.9% | 44.2% |
+| Draven, Glorious Executioner | 43.7% | 40.8 to 46.5 | 42.9% | 39.6% |
+| Jhin, Virtuoso | 41.1% | 38.3 to 43.9 | 42.3% | 39.3% |
+| Kai'Sa, Daughter of the Void | 39.4% | 36.5 to 42.2 | 43.5% | 40.7% |
+| Akali, Rogue Assassin | 38.4% | 35.5 to 41.2 | 44.5% | 41.9% |
+
+Treating a match as three independent games predicts each deck's match rate to within 4.1 points here (Draven), inside or near
+the intervals, so the tournaments' conversion for the pairings not played as matches is not far off with this pilot.
+With match decisions made at random that is what one would expect; a pilot that chooses them may differ.
+
+Vex won more than half its matches against all eleven, the interval wholly above half against eight; Rumble 55%
+(45 to 65), Fiora 53% (43 to 63) and Ivern 54% (44 to 64) are the three that are not. Riven against Vex moved from 52%
+in single games to 38% (28 to 47) in matches, where `p^2 (3 - 2p)` says 53%, though the single games' interval
+(37 to 60) is wide. **The best-of-three equilibrium of these twelve** is Vex alone; over 200 resamples Vex had weight
+in 82%, Fiora 36%, Rumble 30%, Ivern 18%, the rest under a tenth. Against Vex alone, Fiora wins 46.9% +- 9.8, Ivern
+45.8% +- 9.8, Rumble 44.8% +- 9.8.
+
+**Against the field the tournaments showed** (`respond --field observed`: each Legend's share of the pool's 56 field
+lists, Riven 32%, Kennen 11%, Akali and Kai'Sa 7%, Rengar 5%, 18 others at 2 to 4%), single games: Fiora 69.2% (65.2 to
+73.1), Rumble 67.9% (63.7 to 72.1), Vex 64.4% (60.1 to 68.7), Volibear 63.8% (59.5 to 68.1), Ivern 62.6% (58.3 to
+66.9), Evelynn 60.2% (55.9 to 64.6); Riven itself 55.7% (53.6 to 57.8). The top five's intervals overlap, so this does
+not order them.
+
+**Tournaments:** 64 players, 6 Swiss rounds, a top 8, best of three: the twelve decks' 66 pairings as played in
+matches, every other pairing from single games by `p^2 (3 - 2p)`. One player brings the deck and the other 63 draw
+theirs from the field; 2,000 events a deck, seed 1; intervals the middle 95% over 40 resampled matrices of 250 events a
+deck each (which alone put about 4 points either way on a 12.5% chance). A player of no particular deck makes the cut
+12.5% of the time and wins 1.6%. `runs/metagame/tournament-*.md` have every deck.
+
+| Field | Deck | Makes the cut | 95% | Wins | 95% |
+|---|---|---:|---:|---:|---:|
+| Observed (Riven 32%) | Fiora, Grand Duelist | 54.4% | 46.7 to 60.0 | 16.6% | 13.6 to 23.2 |
+| | Rumble, Mechanized Menace | 44.8% | 35.9 to 53.6 | 10.9% | 6.4 to 16.0 |
+| | Vex, Gloomist | 42.6% | 34.8 to 56.0 | 11.1% | 6.4 to 17.3 |
+| | Volibear, Relentless Storm | 34.5% | 25.9 to 39.8 | 6.0% | 3.6 to 10.4 |
+| | Master Yi, Wuju Bladesman | 23.8% | 14.6 to 34.5 | 3.5% | 0.8 to 6.8 |
+| | Riven, The Exile | 16.0% | 10.8 to 21.6 | 0.8% | 0.4 to 3.6 |
+| The equilibrium (Vex 82%) | Vex, Gloomist | 13.9% | 10.4 to 19.2 | 2.0% | 0.4 to 3.6 |
+| | Fiora, Grand Duelist | 11.6% | 7.2 to 18.9 | 0.9% | 0.0 to 3.3 |
+| | Rumble, Mechanized Menace | 9.3% | 3.6 to 19.6 | 0.8% | 0.0 to 2.8 |
+| | Ivern, Green Father | 8.8% | 4.0 to 13.3 | 0.8% | 0.0 to 2.0 |
+
+Against the observed field, Fiora, Rumble and Vex each made the cut at over three times the base rate in this pilot's
+games; their three intervals overlap, so this does not order them. Against the equilibrium no deck's
+interval is clear of the base rate, which is what an equilibrium means. In the observed field Riven, a third of the
+players, won 27.7% of the events the field won.
+
+**The near-zero lists look pilot-limited, not shown to be engine gaps.** Jayce (1.9%), Sivir (2.8%) and Poppy (12.9%)
+are all Dazzling Aurora ramp lists (Aurora at 9 Energy, Elder Dragon, Catalyst of Aeons, Mobilize). In one traced game
+(Jayce against Vex, seed 424242) the pilot readied Vex's own exhausted Legend with Jayce's "ready something besides me"
+and never cast Aurora, losing 0 to 8 in 10 turns. benchmark-v9 never trained on Radiance lists. One game proves nothing
+about the engine; the survey's Aurora entries (recycling in revealed order, the banish errata) are the known
+approximations. A network trained on the pool (C3's deck-general pilot) is the way to tell.
+
+**Checked** (`rift.test_meta`, 26 tests, a few seconds): the solver on rock-paper-scissors (a third each), with a
+dominated fourth deck (exactly no weight), on a pure equilibrium, an uneven cycle (1/4, 1/2, 1/4), a 2 by 2 game that is
+not symmetric (3/7, 4/7, worth 1/7), and on random matrices up to 60 decks (nothing wins over a half against the mix);
+regret matching agreeing; Wilson by hand and its coverage (93 to 98% on 4,000 draws); resampling keeping each cell's
+seeds and repeating under a seed; best of three from games; tournaments repeating under a seed, even decks making the cut
+at the cut's share, a deck winning every match winning every event (64, 63 and 10 players), each event one winner inside
+its cut; the README's order of a Legend's lists; and a real matrix through `rb_py` that resumes, plays the same games
+over one worker or two, refuses other decks, and plays best of three.
+
+**Not done or not verified:**
+- **The pilot.** Everything here is benchmark-v9's metagame. C3's checks (several pilots, older opponents) are not run,
+  and a deck strong only against this pilot's blind spots would look strong here.
+- 64 games a pairing are a screen: the equilibrium's weights move with the noise, as the table shows. More seeds
+  extend the same run (`--seeds 64`).
+- Best of three was played only among twelve decks; the tournaments use `p^2 (3 - 2p)` from single games for every
+  other pairing.
+- No sideboarding and random match decisions, as above.
+- Not built: decks searched against a field (C5.3's second half, C4's job), tech cards (C5.4), and Riftbound's
+  tiebreakers past opponents' match-win rate.
+
 ### C10a and C10b. The deck builder page and its first jobs (2026-10-31)
 
 Built on the TypeScript engine. Open `/builder` in the viewer (`npm run viewer`,
@@ -1206,7 +1355,7 @@ anything). A blank champion now reads `championNotInMain` rather than
 
 ### The rest of Phase C
 
-Not started. Plan v2.1 (2026-10-30) added C10, the deck builder: a whole
+C5's tools are built (above); the rest is not started. Plan v2.1 (2026-10-30) added C10, the deck builder: a whole
 registration from a Legend (champion, 40 cards, runes, battlefields, 10-card
 sideboard and its guide) with the evidence for each choice. C10c, the full
 builder, needs the Rust engine, the network pilot and C4.
