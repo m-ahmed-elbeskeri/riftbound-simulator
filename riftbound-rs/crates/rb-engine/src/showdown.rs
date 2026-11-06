@@ -70,16 +70,19 @@ pub(crate) fn close_showdown(state: &GameState) -> Progress {
         events.extend(designated.events);
         let attacker_might = combat_sides(&designated.state, &showdown.battlefield_id, &showdown.attacker).attacker_might;
         let mut next = designated.state;
-        let mut tasks = cleared.tasks.clone();
-        tasks.push(Task::CombatDamage {
+        // Ahead of what the queue already holds: a showdown opened before the
+        // Main Phase holds the turn's next step behind it (R335), and the
+        // combat's steps are part of what that step waits for.
+        let mut tasks = vec![Task::CombatDamage {
             battlefield_id: showdown.battlefield_id.clone(),
             attacker: showdown.attacker,
             assigning: showdown.attacker,
             remaining: attacker_might,
             assigned: Vec::new(),
             damage_order: None,
-        });
-        next.tasks = tasks;
+        }];
+        tasks.extend(cleared.tasks.iter().cloned());
+        next.tasks = tasks.into();
         return Progress { state: next, events };
     }
 

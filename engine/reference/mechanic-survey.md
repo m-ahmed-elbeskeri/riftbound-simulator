@@ -3137,11 +3137,39 @@ The readings they rest on:
 
 Found while doing this and not changed, because it is another rule:
 
-- **The turn's steps run on through a showdown.** R335 proceeds to the next step only
-  with "no ongoing Showdown", but `runTasks` holds a `turnStep` only for the chain. A
-  Beginning Phase trigger that moves an enemy unit to a battlefield its controller holds
-  stages a combat; the cleanup after the trigger resolves opens it, and the Scoring,
-  Channel, Draw and Main steps then run inside that combat's showdown, the turn player
-  scoring a hold on the battlefield being fought over. The base commit does the same. It
-  needs a unit moved or played onto a battlefield during the start of a turn; which
-  cards in the pool can do that was not surveyed.
+- ~~**The turn's steps run on through a showdown.**~~ Closed (2026-11-06): see "The turn
+  waits for a showdown" below. R335 proceeds to the next step only with "no ongoing
+  Showdown", but `runTasks` held a `turnStep` only for the chain, so a showdown opened in
+  the Beginning Phase had the Scoring, Channel, Draw and Main steps run inside it, the
+  turn player scoring a hold on the battlefield being fought over.
+
+## The turn waits for a showdown (R335, 2026-11-06)
+
+R335 (2026-10-09): outside the Main Phase the turn goes on "to the next substep, step,
+phase, or turn" only with "no ongoing Showdown"; R335.1 gives the player with Focus
+priority while one is. Both engines now hold a `turnStep` at the head of the queue while
+`state.showdown` is set (`runTasks`), and `closeShowdown` queues the combat's damage step
+*ahead* of whatever the queue holds, so the combat it opens is fought before the step it
+interrupted. In the Main Phase the queue holds nothing, so nothing there changes.
+
+Which cards in the pool start a showdown or combat outside the Main Phase (surveyed over
+`CARD_POOL`):
+
+- *No phase trigger does it by itself.* The Beginning Phase triggers (Sprite Queen, Frozen
+  Fortress, Dusk Rose Lab, Forgotten Relic and the rest) and the hold triggers of the
+  Scoring Step (Trevor Snoozebottom, Deceiver, Illaoi, Rumble Scrapper, Amateur Recital)
+  put units only in a base or on a battlefield their controller already holds. The Ending
+  Phase's Dazzling Aurora does the same; Resource Extractor and Hexplosive Minefield's
+  delayed Bombs are gear, which contest nothing. Iascylla's "at the start of your next Main
+  Phase" moves an enemy unit in the Main Phase's own step.
+- *A [Reaction] answering one does.* Any of those triggers holds the chain, and so does
+  [Temporary] at the start of every Beginning Phase it is in play (R816.1.c). Thrill of the
+  Hunt ("its owner plays it to any battlefield") opens a combat on a battlefield an enemy
+  unit holds, or a showdown on an empty one; Siren's Song moves an enemy unit that moved
+  this turn to any location, a combat in the Ending Phase; Demon Shade, played from
+  facedown, moves a unit to an open battlefield. Resonating Strike moves only to a
+  battlefield its player controls, and Hostile Takeover from facedown chooses only at its
+  own battlefield, which its player controls.
+
+`tests/turn-waits-for-showdown.test.ts` has Thrill of the Hunt answer a Beginning Phase
+trigger with a combat and with a showdown, and an Ending Phase trigger with a combat.

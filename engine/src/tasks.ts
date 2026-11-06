@@ -828,6 +828,15 @@ export function runTasks(
       if (head.kind !== "cleanup" && head.kind !== "resumeEffect") break;
     }
 
+    // R335 (2026-10-09) — the turn goes on "to the next substep, step, phase,
+    // or turn" only with "no ongoing Showdown", and R335.1 gives the player
+    // with Focus priority while one is. A showdown can open before the Main
+    // Phase or after it: a unit played or moved onto a battlefield by a
+    // [Reaction] answering a Beginning Phase trigger is contested in the
+    // cleanup after the chain. The turn's next step waits here until it
+    // closes; the combat it opens is queued ahead of the step (`closeShowdown`),
+    // so its damage and resolution come first too.
+    if (head.kind === "turnStep" && current.showdown !== null) break;
 
     // The head comes off *before* it runs, so a handler that enqueues work —
     // `park` does, when a resumed effect stops to ask a second time — is
@@ -924,7 +933,8 @@ export function runTasks(
 
 /**
  * Run the Ending Phase through to the next player's Main Phase. Stops early at
- * any step that raises a trigger (R335) or needs a decision.
+ * any step that raises a trigger or opens a showdown (R335), or needs a
+ * decision.
  */
 export function endTurn(state: GameState): Progress {
   return runTasks(
@@ -939,7 +949,8 @@ export function endTurn(state: GameState): Progress {
 
 /**
  * Start a turn and run it up to the Main Phase, where the player takes over.
- * Stops early if a step raises a trigger (R335) or needs a decision.
+ * Stops early if a step raises a trigger or opens a showdown (R335), or needs
+ * a decision.
  */
 export function beginTurn(
   state: GameState,

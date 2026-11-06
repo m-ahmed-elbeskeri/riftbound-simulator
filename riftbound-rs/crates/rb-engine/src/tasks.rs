@@ -747,6 +747,18 @@ pub(crate) fn run_tasks_owned(state: GameState, seed_events: Option<&[GameEvent]
             }
         }
 
+        // R335 (2026-10-09) — the turn goes on "to the next substep, step, phase,
+        // or turn" only with "no ongoing Showdown", and R335.1 gives the player
+        // with Focus priority while one is. A showdown can open before the Main
+        // Phase or after it: a unit played or moved onto a battlefield by a
+        // [Reaction] answering a Beginning Phase trigger is contested in the
+        // cleanup after the chain. The turn's next step waits here until it
+        // closes; the combat it opens is queued ahead of the step (`close_showdown`),
+        // so its damage and resolution come first too.
+        if matches!(head, Task::TurnStep { .. }) && current.showdown.is_some() {
+            break;
+        }
+
         // The head comes off *before* it runs, so a handler that enqueues work —
         // `park` does, when a resumed effect stops to ask a second time — is
         // enqueueing ahead of the rest of the queue rather than ahead of itself.
@@ -829,7 +841,8 @@ pub(crate) fn run_tasks_owned(state: GameState, seed_events: Option<&[GameEvent]
 }
 
 /// Run the Ending Phase through to the next player's Main Phase. Stops early at
-/// any step that raises a trigger (R335) or needs a decision.
+/// any step that raises a trigger or opens a showdown (R335), or needs a
+/// decision.
 ///
 /// TypeScript: `engine/src/tasks.ts:917` (`endTurn`).
 pub fn end_turn(state: &GameState) -> Progress {
@@ -837,7 +850,8 @@ pub fn end_turn(state: &GameState) -> Progress {
 }
 
 /// Start a turn and run it up to the Main Phase, where the player takes over.
-/// Stops early if a step raises a trigger (R335) or needs a decision.
+/// Stops early if a step raises a trigger or opens a showdown (R335), or needs
+/// a decision.
 ///
 /// TypeScript: `engine/src/tasks.ts:932` (`beginTurn`).
 pub fn begin_turn(state: &GameState, player: &PlayerId, number: i64) -> Progress {
