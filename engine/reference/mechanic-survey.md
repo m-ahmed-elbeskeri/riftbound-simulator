@@ -3219,3 +3219,15 @@ file's. Four changes, each read against both engines:
   effect context); Keeper of Masks, the one such effect in the pool, names "here".
 
 `tests/hidden-2026-10-09.test.ts` holds each of them.
+
+Found while doing this and not changed, because it is another rule:
+
+- **Pending triggers are finalized choices first, costs after.** R337.1 has the controller
+  of the oldest pending item complete *all* of playing it, its costs included, before the
+  next is finalized (R337.1.b). `awaitDecisions` asks every pending item's choices first
+  (`nextDecision` walks them oldest first) and pays costs only once none is owed
+  (`payTriggerCosts`). With two triggers of one batch, the older one's cost is paid after
+  the newer one's targets are chosen: a cost that kills a unit cannot take a newer play
+  effect's source away before that effect chooses, which is why R811.1.d.3.a's first half
+  is unreachable here. Reordering it changes when every trigger cost in the pool is paid,
+  so it wants its own change and its own re-recording.
