@@ -155,10 +155,19 @@ fn dispatch_state(case: &Case, st: &GameState, expected: &Value) -> Option<Resul
         "overfullFacedown" => check(expected, &h::overfull_facedown(st)),
         "trimFacedown" => check(expected, &h::trim_facedown(st, &text(case, 0), &arg::<Vec<Str>>(case, 1))),
         "sweepFacedown" => check(expected, &h::sweep_facedown(st)),
-        "narrowToHiddenBattlefield" => {
-            check(expected, &h::narrow_to_hidden_battlefield(st, &arg::<Vec<Str>>(case, 0), arg::<Option<String>>(case, 1).as_deref()))
+        "narrowToHiddenBattlefield" => check(
+            expected,
+            &h::narrow_to_hidden_battlefield(st, &arg::<Vec<Str>>(case, 0), arg::<Option<String>>(case, 1).as_deref(), arg::<bool>(case, 2)),
+        ),
+        "atHiddenBattlefield" => check(expected, &h::at_hidden_battlefield(st, &text(case, 0), &text(case, 1))),
+        "leftHiddenBattlefield" => {
+            let item: LeftHiddenBattlefieldItem = arg(case, 0);
+            check(
+                expected,
+                &h::left_hidden_battlefield(st, item.hidden_at.as_deref(), item.hidden_free.as_deref(), arg::<usize>(case, 1), &text(case, 2), arg::<bool>(case, 3)),
+            )
         }
-        "hiddenPlayEffectBattlefield" => check(expected, &h::hidden_play_effect_battlefield(st, &text(case, 0), &arg(case, 1))),
+        "hiddenPlayEffectBattlefield" => check(expected, &h::hidden_play_effect_battlefield(&arg(case, 0), &arg(case, 1))),
 
         // show-off.ts
         "showOffOf" => check(expected, &o::show_off_of(st, &text(case, 0))),

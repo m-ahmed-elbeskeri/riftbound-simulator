@@ -783,13 +783,17 @@ pub(crate) fn energy_payable(state: &GameState, context: &EffectContext) -> i64 
 
 /// Here to Help — "to a battlefield you control": the controlled battlefields a
 /// unit may be played to, less any a board restriction forbids (R358.3.a).
+/// `hidden_at`: R811.1.d.5 (2026-10-09), "If a hidden spell … causes you to
+/// play a unit, you must choose to play that unit at that battlefield", so
+/// played from facedown it is the battlefield the spell was played from, or
+/// nowhere.
 ///
-/// TypeScript: `engine/src/abilities.ts:12223` (`controlledPlaysFor`).
-pub(crate) fn controlled_plays_for(state: &GameState, controller: &PlayerId, card_id: &str) -> Vec<Location> {
+/// TypeScript: `engine/src/abilities.ts:12465` (`controlledPlaysFor`).
+pub(crate) fn controlled_plays_for(state: &GameState, controller: &PlayerId, card_id: &str, hidden_at: Option<&str>) -> Vec<Location> {
     state
         .battlefield_order
         .iter()
-        .filter(|id| state.battlefields.get(*id).and_then(|battlefield| battlefield.controller) == Some(*controller))
+        .filter(|id| state.battlefields.get(*id).and_then(|battlefield| battlefield.controller) == Some(*controller) && hidden_at.is_none_or(|at| id.as_str() == at))
         .map(|id| Location::Battlefield { id: id.clone() })
         .filter(|place| !cannot_play(state, controller, card_id, Some(place)))
         .collect()

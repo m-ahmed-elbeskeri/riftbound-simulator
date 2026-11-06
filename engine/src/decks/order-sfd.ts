@@ -481,7 +481,7 @@ export const guards: CardInstance = {
       [],
       // R185.2.a — the token is played like a unit: to your base or a
       // battlefield you control (R355.2), or, played from Hidden, to the
-      // battlefield it was hidden at (R811.1.d.3).
+      // battlefield it was played from (R811.1.d.5).
       seq(
         { op: "createTokensAtChosen", token: "sandSoldier", count: 1 },
         { op: "mayPayThen", cost: ORDER, then: ready(0), onNewestToken: true },

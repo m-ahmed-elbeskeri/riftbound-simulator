@@ -109,7 +109,7 @@ function targetTuples(
   let tuples: CardId[][] = [[]];
   for (const filter of filters) {
     // R811.1.d.2 — played from facedown, each filter chooses at the
-    // battlefield it was hidden at, as `playSpell` will insist.
+    // battlefield it was played from, as `playSpell` will insist.
     // Relative filters (Switcheroo's "at the same battlefield") are judged
     // against each prefix, so the list is worked out per prefix.
     tuples = tuples.flatMap((prefix) =>

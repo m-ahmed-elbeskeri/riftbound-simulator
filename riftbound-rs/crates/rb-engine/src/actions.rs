@@ -25,7 +25,7 @@ use crate::costing::{
 use crate::decisions::legal_targets;
 use crate::enter::enter_board;
 use crate::events::exhausted_together;
-use crate::hidden::{hidden_play_effect_battlefield, hide as run_hide, narrow_to_hidden_battlefield};
+use crate::hidden::{at_hidden_battlefield, hide as run_hide, left_hidden_battlefield, narrow_to_hidden_battlefield};
 use crate::layers::{chars, has_keyword, abilities_of, controller_of, is_unit, keywords_of, might_of, movement_restricted};
 use crate::leave::{forget_departed, forget_objects};
 use crate::mighty::with_might_seen;
@@ -345,10 +345,9 @@ pub(crate) fn trigger_target_choices(state: &GameState, item: &TriggerTargetChoi
         item.event_subjects.as_deref(),
         Some(&item.targets),
     );
-    // R811.1.d.2 — a hidden permanent's play effect chooses at the
-    // battlefield it was played to.
-    let hidden = hidden_play_effect_battlefield(state, source_id, &item.ability);
-    narrow_to_hidden_battlefield(state, &legal, hidden.as_deref())
+    // R811.1.d.3 — a hidden permanent's play effect chooses at the
+    // battlefield it was played to, which R811.1.d.3.a reads off its source.
+    narrow_to_hidden_battlefield(state, &legal, item.hidden_at.as_deref(), !state.permanents.contains_key(source_id.as_str()))
 }
 
 /// Whether an optional trigger is certain to come off the chain for want of a
@@ -659,8 +658,7 @@ pub(crate) fn arm_can_be_taken(state: &GameState, item: &TriggerTargetChoicesIte
             item.event_subjects.as_deref(),
             Some(&[]),
         );
-        let hidden = hidden_play_effect_battlefield(state, source_id, &item.ability);
-        !narrow_to_hidden_battlefield(state, &legal, hidden.as_deref()).is_empty()
+        !narrow_to_hidden_battlefield(state, &legal, item.hidden_at.as_deref(), !state.permanents.contains_key(source_id.as_str())).is_empty()
     })
 }
 
@@ -1423,8 +1421,16 @@ pub fn decide(state: &GameState, player_id: &PlayerId, choice: &DecideChoice) ->
     next.chain = chose.chain.clone();
     if let Some(entry) = next.chain.get_mut(at) {
         let mut all = chain_item_targets(entry).clone();
+        let index = all.len() as i64;
         all.extend(targets.iter().cloned());
         set_chain_item_targets(entry, all);
+        // R811.1.d.3 — a hidden play effect's choice away from the
+        // battlefield it was played to was the exception's to make.
+        if let ChainItem::Trigger { hidden_at: Some(hidden_at), hidden_free, .. } = entry {
+            if targets[0] != NO_TARGET && !at_hidden_battlefield(state, &targets[0], hidden_at) {
+                hidden_free.get_or_insert_with(Vec::new).push(index);
+            }
+        }
     }
     let mut events = vec![GameEvent::TargetsChosen { player_id: *player_id, targets: targets.clone() }];
     events.extend(chosen_units);
@@ -2239,6 +2245,10 @@ pub fn play_spell(
         return rejected(&RejectionReason::WrongCostChoiceCount);
     }
 
+    // R811.1.d.2 — the choices a hidden spell's exception let it make away from
+    // the battlefield it was played from; the rest are held there (R359.3.e.2.a).
+    let hidden_at = hidden_battlefield_of(&zone);
+    let mut hidden_free: Vec<i64> = Vec::new();
     // R355.5/R355.8 — a spell's choices are made as it is played, and each one
     // has to be valid for the filter the card names in that position.
     if spell_targeting(state, card_id, chosen_modes.first().copied()).is_some() {
@@ -2254,9 +2264,9 @@ pub fn play_spell(
             for (index, filter) in filters.iter().enumerate() {
                 let Some(target_id) = targets.get(offset + index) else { return rejected(&RejectionReason::WrongTargetCount) };
                 // R811.1.d.2 — a hidden spell chooses at the battlefield it was
-                // hidden at, one target at a time (R811.1.d.2.a).
+                // played from, one target at a time (R811.1.d.4).
                 let legal = legal_targets(state, player_id, filter, Some(card_id), None, None, None, Some(&chosen));
-                let legal = narrow_to_hidden_battlefield(state, &legal, hidden_battlefield_of(&zone).as_deref());
+                let legal = narrow_to_hidden_battlefield(state, &legal, hidden_at.as_deref(), false);
                 // One choice of several objects ("two friendly units", "up to 2") is
                 // authored as a filter each, so two filters cannot both be answered
                 // with the same object. Declining is not an object, so Flash's "up to
@@ -2265,6 +2275,12 @@ pub fn play_spell(
                 // second "Deal 3 to a unit") and may repeat an earlier one.
                 if !legal.contains(target_id) || (target_id != NO_TARGET && filter.again.is_none() && chosen.contains(target_id)) {
                     return rejected(&RejectionReason::InvalidTarget);
+                }
+                // Narrowed, it stands there; one elsewhere was chosen under the exception.
+                if let Some(hidden_at) = &hidden_at {
+                    if target_id != NO_TARGET && !at_hidden_battlefield(state, target_id, hidden_at) {
+                        hidden_free.push((offset + index) as i64);
+                    }
                 }
                 chosen.push(target_id.clone());
             }
@@ -2308,8 +2324,10 @@ pub fn play_spell(
         // Forgotten Library's "if you spent", read as the spell completes.
         spent_energy: Some(cost.energy),
         played_from: Some(zone.source),
-        // R811.1.d.3 — where it was hidden, for a unit it plays.
-        hidden_at: hidden_battlefield_of(&zone),
+        // R811.1.d.2 — where it was played from: its targets are held
+        // there (R359.3.e.2.a), and a unit it plays goes there (R811.1.d.5).
+        hidden_at,
+        hidden_free: if hidden_free.is_empty() { None } else { Some(hidden_free) },
         // R832.1.d.1 — what it showed off, as it was when shown.
         shown_off: shown.clone(),
     };
@@ -2364,6 +2382,12 @@ pub(crate) fn still_legal_targets(state: &GameState, item: &StillLegalTargetsIte
             if id == NO_TARGET {
                 continue;
             }
+            // R359.3.e.2.a — played from facedown, a target chosen at that
+            // battlefield is illegal once it has moved away (R811.1.d.2).
+            if left_hidden_battlefield(state, item.hidden_at.as_deref(), item.hidden_free.as_deref(), offset + index, id, false) {
+                out[offset + index] = NO_TARGET.into();
+                continue;
+            }
             let so_far = js_slice(&item.targets, offset, offset + index);
             let legal = legal_targets(state, &item.controller, filter, Some(&item.card_id), None, None, None, Some(&so_far));
             if !legal.contains(id) {
@@ -2389,15 +2413,27 @@ pub(crate) fn still_legal_ability_targets(state: &GameState, item: &TriggerTarge
     }
     let filters = &targeting.filters;
     let source_id = &item.source_id;
+    let source_gone = !state.permanents.contains_key(source_id);
     // A source that has left the board (a Deathknell) keeps its choices: its
     // filters that read the source's position would fail for no rules reason.
-    if !state.permanents.contains_key(source_id) {
+    // Except a hidden permanent's play effect, which R811.1.d.3.a has
+    // mistarget then: where it was played was its source's to say.
+    if source_gone && item.hidden_at.is_none() {
         return item.targets.clone();
     }
     let mut out = item.targets.clone();
     for (index, filter) in filters.iter().enumerate() {
         let Some(id) = item.targets.get(index) else { continue };
         if id == NO_TARGET {
+            continue;
+        }
+        // R811.1.d.3, R359.3.e.2.a — a target held to the battlefield it was
+        // played to is illegal once it has moved away, or the source has gone.
+        if left_hidden_battlefield(state, item.hidden_at.as_deref(), item.hidden_free.as_deref(), index, id, source_gone) {
+            out[index] = NO_TARGET.into();
+            continue;
+        }
+        if source_gone {
             continue;
         }
         let so_far = js_slice(&item.targets, 0, index);
@@ -2557,7 +2593,7 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
         let mut context = effect_context(&chain_item_controller(&item), &source_id, targets);
         context.source_location = source_location;
         match &item {
-            ChainItem::Trigger { event_location, move_endpoints, cost_choices, source_alone, .. } => {
+            ChainItem::Trigger { event_location, move_endpoints, cost_choices, source_alone, hidden_at, .. } => {
                 // Lonely Poro — whether the source died alone. Not declared on
                 // `EffectContext` in TypeScript but passed all the same; the
                 // generated type carries it (sim/referee/rust-types.ts).
@@ -2584,6 +2620,11 @@ pub fn pass_priority(state: &GameState, player_id: &PlayerId) -> ActionResult {
                     if cost_choices.iter().any(|each| !each.is_empty()) {
                         context.paid_with = Some(cost_choices.iter().flatten().cloned().collect());
                     }
+                }
+                // R811.1.d.5 — a unit a hidden permanent's play effect plays goes
+                // to the battlefield it was played to.
+                if let Some(hidden_at) = hidden_at {
+                    context.hidden_at = Some(hidden_at.clone());
                 }
             }
             ChainItem::Spell { paid_additional_cost, paid_x, paid_with, played_from, hidden_at, .. } => {
@@ -3821,6 +3862,8 @@ fn trigger_of(item: &ChainItem) -> Option<TriggerTargetChoicesItem> {
         source_might,
         source_alone,
         shown_off,
+        hidden_at,
+        hidden_free,
     } = item
     else {
         return None;
@@ -3842,6 +3885,8 @@ fn trigger_of(item: &ChainItem) -> Option<TriggerTargetChoicesItem> {
         source_might: *source_might,
         source_alone: *source_alone,
         shown_off: shown_off.clone(),
+        hidden_at: hidden_at.clone(),
+        hidden_free: hidden_free.clone(),
     })
 }
 
@@ -3861,6 +3906,7 @@ fn spell_of(item: &ChainItem) -> Option<StillLegalTargetsItem> {
         spent_energy,
         played_from,
         hidden_at,
+        hidden_free,
         shown_off,
     } = item
     else {
@@ -3881,6 +3927,7 @@ fn spell_of(item: &ChainItem) -> Option<StillLegalTargetsItem> {
         spent_energy: *spent_energy,
         played_from: *played_from,
         hidden_at: hidden_at.clone(),
+        hidden_free: hidden_free.clone(),
         shown_off: shown_off.clone(),
     })
 }

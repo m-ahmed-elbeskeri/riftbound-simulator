@@ -85,8 +85,9 @@ import { gearPlayLocations, isValidPlayLocation, nextUnitAnywhere, playedWithRea
 import { cannotPlay } from "./restrictions.js";
 import { concede } from "./concede.js";
 import {
+  atHiddenBattlefield,
   hide as runHide,
-  hiddenPlayEffectBattlefield,
+  leftHiddenBattlefield,
   narrowToHiddenBattlefield,
 } from "./hidden.js";
 import { showOffChoices, snapshotShownOff } from "./show-off.js";
@@ -575,9 +576,10 @@ function triggerTargetChoices(state: GameState, item: Extract<ChainItem, { kind:
       item.eventSubjects,
       item.targets,
     ),
-    // R811.1.d.2 — a hidden permanent's play effect chooses at the
-    // battlefield it was played to.
-    hiddenPlayEffectBattlefield(state, chainItemCardId(item), item.ability),
+    // R811.1.d.3 — a hidden permanent's play effect chooses at the
+    // battlefield it was played to, which R811.1.d.3.a reads off its source.
+    item.hiddenAt,
+    state.permanents[chainItemCardId(item)] === undefined,
   );
 }
 
@@ -817,7 +819,8 @@ function armCanBeTaken(state: GameState, item: TriggerItem, mode: number): boole
       narrowToHiddenBattlefield(
         state,
         legalTargets(state, item.controller, filter, sourceId, item.eventLocation, item.moveEndpoints, item.eventSubjects, []),
-        hiddenPlayEffectBattlefield(state, sourceId, item.ability),
+        item.hiddenAt,
+        state.permanents[sourceId] === undefined,
       ).length > 0
     );
   });
@@ -1606,9 +1609,16 @@ export function decide(
     state: {
       ...noteEnemyUnitChosen(chose, playerId, targets),
       chain: chose.chain.map((entry, i) =>
-        i === prompt.chainIndex
-          ? { ...entry, targets: [...entry.targets, ...targets] }
-          : entry,
+        i !== prompt.chainIndex
+          ? entry
+          : // R811.1.d.3 — a hidden play effect's choice away from the
+            // battlefield it was played to was the exception's to make.
+            entry.kind === "trigger" &&
+              entry.hiddenAt !== undefined &&
+              targets[0] !== NO_TARGET &&
+              !atHiddenBattlefield(state, targets[0]!, entry.hiddenAt)
+            ? { ...entry, targets: [...entry.targets, ...targets], hiddenFree: [...(entry.hiddenFree ?? []), entry.targets.length] }
+            : { ...entry, targets: [...entry.targets, ...targets] },
       ),
     },
     events: [{ type: "targetsChosen", playerId, targets }, ...chosenUnits],
@@ -2364,6 +2374,10 @@ export function playSpell(
     return rejected("wrongCostChoiceCount");
   }
 
+  // R811.1.d.2 — the choices a hidden spell's exception let it make away from
+  // the battlefield it was played from; the rest are held there (R359.3.e.2.a).
+  const hiddenAt = hiddenBattlefieldOf(zone);
+  const hiddenFree: number[] = [];
   // R355.5/R355.8 — a spell's choices are made as it is played, and each one
   // has to be valid for the filter the card names in that position.
   if (spellTargeting(state, cardId, chosenModes[0]!) !== undefined) {
@@ -2380,7 +2394,7 @@ export function playSpell(
         const targetId = targets[offset + index];
         if (targetId === undefined) return rejected("wrongTargetCount");
         // R811.1.d.2 — a hidden spell chooses at the battlefield it was
-        // hidden at, one target at a time (R811.1.d.2.a).
+        // played from, one target at a time (R811.1.d.4).
         const legal = narrowToHiddenBattlefield(
           state,
           legalTargets(
@@ -2393,7 +2407,7 @@ export function playSpell(
             undefined,
             chosen,
           ),
-          hiddenBattlefieldOf(zone),
+          hiddenAt,
         );
         // One choice of several objects ("two friendly units", "up to 2") is
         // authored as a filter each, so two filters cannot both be answered
@@ -2406,6 +2420,10 @@ export function playSpell(
           (targetId !== NO_TARGET && filter.again !== true && chosen.includes(targetId))
         ) {
           return rejected("invalidTarget");
+        }
+        // Narrowed, it stands there; one elsewhere was chosen under the exception.
+        if (hiddenAt !== undefined && targetId !== NO_TARGET && !atHiddenBattlefield(state, targetId, hiddenAt)) {
+          hiddenFree.push(offset + index);
         }
         chosen.push(targetId);
       }
@@ -2460,8 +2478,10 @@ export function playSpell(
             ? { recycleOnLeave: true as const }
             : {}),
           playedFrom: zone.source,
-          // R811.1.d.3 — where it was hidden, for a unit it plays.
-          ...(hiddenBattlefieldOf(zone) !== undefined ? { hiddenAt: hiddenBattlefieldOf(zone)! } : {}),
+          // R811.1.d.2 — where it was played from: its targets are held
+          // there (R359.3.e.2.a), and a unit it plays goes there (R811.1.d.5).
+          ...(hiddenAt !== undefined ? { hiddenAt } : {}),
+          ...(hiddenFree.length > 0 ? { hiddenFree } : {}),
           // R832.1.d.1 — what it showed off, as it was when shown.
           ...(shown !== undefined ? { shownOff: shown } : {}),
         },
@@ -2513,6 +2533,12 @@ function stillLegalTargets(
     filters.forEach((filter, index) => {
       const id = item.targets[offset + index];
       if (id === undefined || id === NO_TARGET) return;
+      // R359.3.e.2.a — played from facedown, a target chosen at that
+      // battlefield is illegal once it has moved away (R811.1.d.2).
+      if (leftHiddenBattlefield(state, item, offset + index, id)) {
+        out[offset + index] = NO_TARGET;
+        return;
+      }
       const legal = legalTargets(
         state,
         item.controller,
@@ -2544,13 +2570,23 @@ function stillLegalAbilityTargets(
   const filters = item.ability.targeting?.filters;
   if (filters === undefined || item.ability.targetsSubject === true || item.ability.modes !== undefined) return item.targets;
   const sourceId = chainItemCardId(item);
+  const sourceGone = state.permanents[sourceId] === undefined;
   // A source that has left the board (a Deathknell) keeps its choices: its
   // filters that read the source's position would fail for no rules reason.
-  if (state.permanents[sourceId] === undefined) return item.targets;
+  // Except a hidden permanent's play effect, which R811.1.d.3.a has
+  // mistarget then: where it was played was its source's to say.
+  if (sourceGone && item.hiddenAt === undefined) return item.targets;
   const out = [...item.targets];
   filters.forEach((filter, index) => {
     const id = item.targets[index];
     if (id === undefined || id === NO_TARGET) return;
+    // R811.1.d.3, R359.3.e.2.a — a target held to the battlefield it was
+    // played to is illegal once it has moved away, or the source has gone.
+    if (leftHiddenBattlefield(state, item, index, id, sourceGone)) {
+      out[index] = NO_TARGET;
+      return;
+    }
+    if (sourceGone) return;
     const legal = legalTargets(state, item.controller, filter, sourceId, item.eventLocation, item.moveEndpoints, item.eventSubjects, item.targets.slice(0, index));
     if (!legal.includes(id)) out[index] = NO_TARGET;
   });
@@ -2745,7 +2781,9 @@ export function passPriority(
       ...(item.kind === "spell" && item.playedFrom !== undefined
         ? { playedFrom: item.playedFrom }
         : {}),
-      ...(item.kind === "spell" && item.hiddenAt !== undefined ? { hiddenAt: item.hiddenAt } : {}),
+      // R811.1.d.5 — a unit a hidden spell, or a hidden permanent's play
+      // effect, plays goes to the battlefield R811.1.d held its choices to.
+      ...(item.kind !== "ability" && item.hiddenAt !== undefined ? { hiddenAt: item.hiddenAt } : {}),
       // R832.1.d (2026-10-09) — what this play showed off: the spell's own,
       // or its source's for a unit's trigger (noted as it triggered).
       ...(item.kind !== "ability" && item.shownOff !== undefined ? { shownOff: item.shownOff } : {}),

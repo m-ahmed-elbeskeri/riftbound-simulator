@@ -128,21 +128,21 @@ pub(crate) fn target_tuples(state: &GameState, player_id: &PlayerId, card_id: &s
     if filters.len() > 2 && filters[1..].iter().all(|filter| filter.again.is_some()) {
         let legal = legal_targets(state, player_id, &filters[0], Some(card_id), None, None, None, None);
         let hidden_at = zone.and_then(hidden_battlefield_of);
-        let units = narrow_to_hidden_battlefield(state, &legal, hidden_at.as_deref());
+        let units = narrow_to_hidden_battlefield(state, &legal, hidden_at.as_deref(), false);
         return spread_tuples(state, player_id, &units, filters.len());
     }
 
     let mut tuples: Vec<Vec<Str>> = vec![Vec::new()];
     for filter in &filters {
         // R811.1.d.2 — played from facedown, each filter chooses at the
-        // battlefield it was hidden at, as `playSpell` will insist.
+        // battlefield it was played from, as `playSpell` will insist.
         // Relative filters (Switcheroo's "at the same battlefield") are judged
         // against each prefix, so the list is worked out per prefix.
         let mut next: Vec<Vec<Str>> = Vec::new();
         for prefix in &tuples {
             let legal = legal_targets(state, player_id, filter, Some(card_id), None, None, None, Some(prefix));
             let hidden_at = zone.and_then(hidden_battlefield_of);
-            for id in narrow_to_hidden_battlefield(state, &legal, hidden_at.as_deref()) {
+            for id in narrow_to_hidden_battlefield(state, &legal, hidden_at.as_deref(), false) {
                 if extends(&id, filter, prefix) {
                     next.push(appended(prefix, id));
                 }
