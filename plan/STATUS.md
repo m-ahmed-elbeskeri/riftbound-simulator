@@ -1237,7 +1237,7 @@ With match decisions made at random that is what one would expect; a pilot that 
 
 Vex won more than half its matches against all eleven, the interval wholly above half against eight; Rumble 55%
 (45 to 65), Fiora 53% (43 to 63) and Ivern 54% (44 to 64) are the three that are not. Riven against Vex moved from 52%
-in single games to 38% (28 to 47) in matches, more than `p^2 (3 - 2p)` (47%) says, though the single games' interval
+in single games to 38% (28 to 47) in matches, where `p^2 (3 - 2p)` says 53%, though the single games' interval
 (37 to 60) is wide. **The best-of-three equilibrium of these twelve** is Vex alone; over 200 resamples Vex had weight
 in 82%, Fiora 36%, Rumble 30%, Ivern 18%, the rest under a tenth. Against Vex alone, Fiora wins 46.9% +- 9.8, Ivern
 45.8% +- 9.8, Rumble 44.8% +- 9.8.
@@ -1248,7 +1248,29 @@ lists, Riven 32%, Kennen 11%, Akali and Kai'Sa 7%, Rengar 5%, 18 others at 2 to 
 66.9), Evelynn 60.2% (55.9 to 64.6); Riven itself 55.7% (53.6 to 57.8). The top five's intervals overlap, so this does
 not order them.
 
-TOURNAMENT
+**Tournaments:** 64 players, 6 Swiss rounds, a top 8, best of three: the twelve decks' 66 pairings as played in
+matches, every other pairing from single games by `p^2 (3 - 2p)`. One player brings the deck and the other 63 draw
+theirs from the field; 2,000 events a deck, seed 1; intervals the middle 95% over 40 resampled matrices of 250 events a
+deck each (which alone put about 4 points either way on a 12.5% chance). A player of no particular deck makes the cut
+12.5% of the time and wins 1.6%. `runs/metagame/tournament-*.md` have every deck.
+
+| Field | Deck | Makes the cut | 95% | Wins | 95% |
+|---|---|---:|---:|---:|---:|
+| Observed (Riven 32%) | Fiora, Grand Duelist | 54.4% | 46.7 to 60.0 | 16.6% | 13.6 to 23.2 |
+| | Rumble, Mechanized Menace | 44.8% | 35.9 to 53.6 | 10.9% | 6.4 to 16.0 |
+| | Vex, Gloomist | 42.6% | 34.8 to 56.0 | 11.1% | 6.4 to 17.3 |
+| | Volibear, Relentless Storm | 34.5% | 25.9 to 39.8 | 6.0% | 3.6 to 10.4 |
+| | Master Yi, Wuju Bladesman | 23.8% | 14.6 to 34.5 | 3.5% | 0.8 to 6.8 |
+| | Riven, The Exile | 16.0% | 10.8 to 21.6 | 0.8% | 0.4 to 3.6 |
+| The equilibrium (Vex 82%) | Vex, Gloomist | 13.9% | 10.4 to 19.2 | 2.0% | 0.4 to 3.6 |
+| | Fiora, Grand Duelist | 11.6% | 7.2 to 18.9 | 0.9% | 0.0 to 3.3 |
+| | Rumble, Mechanized Menace | 9.3% | 3.6 to 19.6 | 0.8% | 0.0 to 2.8 |
+| | Ivern, Green Father | 8.8% | 4.0 to 13.3 | 0.8% | 0.0 to 2.0 |
+
+Against the observed field, Fiora, Rumble and Vex each made the cut at over three times the base rate in this pilot's
+games; their three intervals overlap, so this does not order them. Against the equilibrium no deck's
+interval is clear of the base rate, which is what an equilibrium means. In the observed field Riven, a third of the
+players, won 27.7% of the events the field won.
 
 **The near-zero lists look pilot-limited, not shown to be engine gaps.** Jayce (1.9%), Sivir (2.8%) and Poppy (12.9%)
 are all Dazzling Aurora ramp lists (Aurora at 9 Energy, Elder Dragon, Catalyst of Aeons, Mobilize). In one traced game
@@ -1333,7 +1355,7 @@ anything). A blank champion now reads `championNotInMain` rather than
 
 ### The rest of Phase C
 
-Not started. Plan v2.1 (2026-10-30) added C10, the deck builder: a whole
+C5's tools are built (above); the rest is not started. Plan v2.1 (2026-10-30) added C10, the deck builder: a whole
 registration from a Legend (champion, 40 cards, runes, battlefields, 10-card
 sideboard and its guide) with the evidence for each choice. C10c, the full
 builder, needs the Rust engine, the network pilot and C4.
