@@ -643,7 +643,39 @@ vocabulary, card table, list of decks, `seed`, `env` or `net`.
 - Promotion through `gate.ts`, and the exam decks being random lists rather than real ones held out,
   as in B1 above.
 
-### B4. Warm start (rerun 2026-11-01)
+### B4. Warm start (rerun 2026-11-06)
+
+**Rerun on today's rules, because no checkpoint loaded.** Since activated abilities went on the chain
+(2026-11-03), the observation holds `AbilityResolved`, and every earlier checkpoint and shard is refused by its
+fingerprint (`2fa08b10137d18b9` now). The same config, `bc-small.yaml`, unchanged, 3 hours 45 minutes from the
+repository root (`PYTHONPATH=python`, `CARGO_TARGET_DIR` set). The 2026-11-01 data moved to
+`runs/bc-before-chain-2026-11-01/`. **Level with the old network again, not shown better:**
+
+| Decks | New network's score | 95% interval | Won both / split / lost both | As seat 1 / seat 2 |
+|---|---:|---:|---:|---:|
+| proper | 50.2% | 46.1 to 54.4 | 36 / 129 / 35 | 57.0% / 43.5% |
+| exam | 49.0% | 45.7 to 52.3 | 21 / 154 / 25 | 52.5% / 45.5% |
+
+Every game had a winner, no errors. The same caveats as the run below: the old network was fitted to the rules
+before the audit and the chain change, and reads its own top card.
+
+| Validation, whole games | Top-1, real choices | Top-1, all | Policy loss | Value accuracy | Brier | Log loss |
+|---|---:|---:|---:|---:|---:|---:|
+| `policy@` games | 86.9% | 92.6% | 0.365 | 73.9% | 0.172 | 0.514 |
+| noisy games | 87.0% | 92.8% | 0.361 | 71.6% | 0.188 | 0.556 |
+| `gumbel:sims=8@` games | 69.2% | 83.3% | 1.461 | 74.0% | 0.171 | 0.510 |
+
+The policy copies the benchmark better than the 2026-11-01 run did (86.9% against 84.6%), after 9.99M decisions
+of training against 4.34M (the PC was quieter: 1,700 decisions/s). The value head is worse before the refit than
+it was: `policy@` log loss 2.64 (constant 0.693) against 0.842, so the longer run overfits it further, and the
+refit on 3,000 unseen games (76,583 decisions, held-out 0.523) is what makes it usable. That is still unexplained.
+
+Dataset: 12,000 `policy@` games (2,005,438 decisions, 11.9 games/s on 8 threads), 3,000 noisy (503,328), 313
+Gumbel in the hour (53,725), 3,000 kept out for the refit (503,984), 0 dropped on an engine error. Trained 30,052
+steps, 9.99M decisions, 120 minutes, 0 out of memory, peak GPU 1.34 GB. `runs/bc/run-small/final.pt`,
+git-ignored. Not measured: this network with search, and PPO from it.
+
+The 2026-11-01 rerun, before the chain change, kept below:
 
 **Level with the old network, not shown better.** The rerun, on the tournament pool, the errata and FAQ rules
 and after-state inputs, the same small network, 120 minutes of training on this PC. Against `benchmark`
@@ -1169,7 +1201,8 @@ the chain"), network plus search (B6) does not play through `MatchEnv`, and Gumb
 So the strongest pilot that runs is the one B4's warm start measured level with (50.5%, 46.2 to 54.8). It was fitted
 to the rules before the chain change. As a Rust agent it presents a battlefield and chooses the order at random and
 never sideboards, so these best-of-threes have R488.5's battlefields and the loser's order choice made at random, and
-no sideboarding. A network checkpoint trained on today's observation plays all three itself (`--pilot <file>.pt`).
+no sideboarding. A network checkpoint trained on today's observation plays all three itself (`--pilot <file>.pt`);
+B4's rerun of 2026-11-06 is one, level with this pilot, and C5 has not been run with it.
 
 **The field:** one list per Legend from `decks/tournament`, 58 lists, each its Legend's best by the folder's README
 (the same picks as its coverage table). Six are tier 2 (community lists), and many tier 1 lists are from small events.
