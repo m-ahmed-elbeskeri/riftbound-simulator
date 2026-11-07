@@ -4,7 +4,8 @@
 (`Wsl/Service/CreateInstance/CreateVm/MountDisk/HCS/ERROR_NOT_SUPPORTED`), so `setup.sh` is first tested on the
 rented machine. The Rust workspace and `rb-py` do compile for `x86_64-unknown-linux-gnu` (`cargo check` from this PC,
 with `zig cc` as the C compiler for mimalloc, 2026-11-04), so the code has no Windows-only gap; linking, Torch on CUDA
-and the script itself are untested. The first hour there is for finding what this PC could not show.
+and the scripts themselves (`setup.sh`, `pipeline.sh`) are untested, though `rift.cloud.watch`, which the job's
+decisions rest on, has tests (`rift.test_cloud`). The first hour there is for finding what this PC could not show.
 
 ## The machine
 
@@ -14,21 +15,52 @@ Stop it when a run ends: it bills by the hour, and check whether a stopped machi
 
 ## Setting up
 
-From this PC, at the repository root, with `HOST` and `PORT` from the rental. Git-ignored files are not needed: the
-recordings and `runs/` are all regenerated or sent separately.
+A container is enough (no systemd, no Docker inside is needed). Take a PyTorch image with CUDA 12.8 or later for an
+RTX 50-series card. Put the repository under `/workspace` where there is one: on RunPod only that volume survives a
+restart. `setup.sh` keeps the Rust toolchain and the virtual environment inside the repository for the same reason.
+
+From this PC, at the repository root, with `HOST` and `PORT` from the rental (`D` is `/workspace/riftbound-simulator`,
+or `riftbound-simulator` in root's home where there is no `/workspace`). Git-ignored files are not needed, except this
+PC's best network, which the final evaluation plays against:
 
 ```bash
-ssh -p PORT root@HOST mkdir -p riftbound-simulator
-git archive HEAD | ssh -p PORT root@HOST tar x -C riftbound-simulator
-ssh -p PORT root@HOST "cd riftbound-simulator && bash python/rift/cloud/setup.sh"
+ssh -p PORT root@HOST mkdir -p D/runs/home D/runs/cloud-job
+git archive HEAD | ssh -p PORT root@HOST tar x -C D
+scp -P PORT runs/ppo/b8-2026-11-07/u300.pt root@HOST:D/runs/home/best.pt
 ```
 
-`setup.sh` installs what is missing, builds `rb-py` on the `fast` profile, checks that Torch sees the GPU, and runs the
-Python tests. Those use the CPU and take about a minute here.
+## The hands-off job
 
-## Running
+`python/rift/cloud/pipeline.sh` does everything in order and needs nothing from this PC once started: `setup.sh`, the
+warm start, PPO, a final evaluation, then an optional stop command. Each step goes on from where it stopped, and a
+lock keeps two copies from running. Its settings go in `D/runs/cloud-job/settings.sh`, for example:
 
-Each in `tmux`, from the repository root, after `source runs/cloud-env.sh`.
+```bash
+HOURS=24
+PUSH_REMOTE=git@github.com:m-ahmed-elbeskeri/riftbound-simulator.git
+PUSH_EMAIL=131454742+m-ahmed-elbeskeri@users.noreply.github.com
+```
+
+Start it in `tmux` (`ssh -p PORT root@HOST "cd D && tmux new -d -s job 'bash python/rift/cloud/pipeline.sh'"`), and
+put the same `cd D && tmux new -d -s job 'bash python/rift/cloud/pipeline.sh'` in the provider's on-start script so it
+carries on after a reboot.
+
+- **Results:** every `PUSH_EVERY_MINUTES` (120) it force-pushes one commit to the `cloud-results` branch:
+  `summary.md` (pace, health, every evaluation), `log.jsonl`, the warm start's checks, the final evaluations, the
+  job's log, and `network.pt` (the newest network alone, loadable by `rift.evaluate`).
+- **The deploy key:** it makes its own and prints the public half in `runs/cloud-job/log.txt`. Add it to the
+  repository's Settings, Deploy keys, with write access. Until then a push fails and says so; training does not wait.
+- **When PPO stops:** at `HOURS`, counted from PPO's first start, or when `rift.cloud.watch` sees the run going bad
+  (5 of the last 10 updates with skipped steps or a floored loss scale, or gradient norms fallen under 2% of the
+  run's start, as in the frozen run of 2026-11-06). Whether another day is worth paying for is decided from the
+  summary, not by the job.
+- **After a crash** training resumes from its last checkpoint, three times, then the job stops and says so.
+- **At the end:** `latest.pt` against `benchmark` and against `runs/home/best.pt`, 200 deals on proper, exam and
+  held-out, pushed, then `STOP_COMMAND` if set. Without one the machine keeps billing until it is destroyed.
+
+## Running by hand
+
+Each in `tmux`, from the repository root, after `bash python/rift/cloud/setup.sh` and `source runs/cloud-env.sh`.
 
 1. **The warm start at the plan's size** (9.7M parameters):
    ```bash

@@ -53,7 +53,8 @@ league:
   rotate_every: 8
   fixed: [random, greedy, benchmark]
 eval:
-  every: 50
+  # An update here is 5 to 15 minutes (port/CLOUD.md), so 20 is an evaluation every few hours.
+  every: 20
   deals: 256
   deck_sets: [exam, proper]
   modes: [greedy, sampled]

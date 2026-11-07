@@ -29,3 +29,7 @@ port/traces/
 riftbound-rs/target-shared/
 # Claude Code local state and agent worktrees.
 .claude/
+
+# The rented machine keeps its toolchain and environment in the repository (python/rift/cloud/setup.sh).
+.toolchain/
+.venv/
