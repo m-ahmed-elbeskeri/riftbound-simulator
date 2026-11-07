@@ -16,6 +16,7 @@ import { autoPassNote, onlyPassing } from "./autopass.js";
 import { boardView, eventLinesOf } from "./frames.js";
 import { chooseBattlefield } from "../battlefields.js";
 import { eventsFor } from "../../engine/src/view.js";
+import { NetBot, isNetSpec } from "./netbot.js";
 
 /**
  * A game between a person in the browser and a bot. The bot's turns, and any
@@ -87,8 +88,13 @@ interface Session {
   id: string;
   state: GameState;
   human: PlayerId;
-  /** Null when both seats are people (bot spec "human"): two LLMs, or two players. */
-  bot: Agent | null;
+  /**
+   * Null when both seats are people (bot spec "human"): two LLMs, or two players. A
+   * `NetBot` is the trained network (`net:<checkpoint>`), which answers asynchronously.
+   */
+  bot: Agent | NetBot | null;
+  /** What stopped a network game, kept so every later request says it. */
+  failure: string | null;
   /** Seats a person plays. One normally; both when `bot` is null. */
   humans: PlayerId[];
   /** The second person's own log, filtered to what that seat may see. */
@@ -107,13 +113,15 @@ interface Session {
   /** End the turn automatically when ending it (or passing) is all that's left. */
   autoEnd: boolean;
   saved: boolean;
+  /** Append the finished game to `runs/human/` (not for tests). */
+  keep: boolean;
 }
 
 const sessions = new Map<string, Session>();
 const model = loadModel();
 let counter = 0;
 
-export function newSession(opts: {
+interface SessionOptions {
   deck: DeckSpec;
   botDeck: DeckSpec;
   bot: string;
@@ -125,24 +133,76 @@ export function newSession(opts: {
   battlefield?: string;
   /** Two people (a Match): the other seat's own pick, in place of the bot's. */
   otherBattlefield?: string;
-}): string {
+  /** False: the finished game is not logged to `runs/human/` (tests). */
+  keep?: boolean;
+}
+
+/** The person's own battlefield, if they chose one of theirs. */
+function personPick(opts: SessionOptions): string | undefined {
+  return opts.battlefield !== undefined && opts.deck.battlefields.includes(opts.battlefield) ? opts.battlefield : undefined;
+}
+
+/** A game with a TypeScript bot, or two people: dealt and played up to the person's first decision. */
+export function newSession(opts: SessionOptions): string {
+  if (isNetSpec(opts.bot)) throw new Error("a net: bot answers asynchronously: start it with startSession");
   const seed = opts.seed ?? Math.floor(Math.random() * 1e9);
-  const decks: [DeckSpec, DeckSpec] = opts.seat === 0 ? [opts.deck, opts.botDeck] : [opts.botDeck, opts.deck];
-  const chosen = opts.battlefield !== undefined && opts.deck.battlefields.includes(opts.battlefield) ? opts.battlefield : undefined;
+  const chosen = personPick(opts);
   // Both choose at once: the bot knows the person's legend, not their pick.
   const botPick = opts.otherBattlefield !== undefined && opts.botDeck.battlefields.includes(opts.otherBattlefield) ? opts.otherBattlefield : chosen !== undefined ? chooseBattlefield(opts.botDeck, opts.deck.legend, rng(mix(seed, 0xbf))) : undefined;
+  const s = deal(opts, seed, chosen, botPick, opts.bot === "human" ? null : makeAgent(opts.bot, model));
+  advance(s);
+  return s.id;
+}
+
+/**
+ * Any game, the trained network's included (`net:<checkpoint>`): its process is loaded first,
+ * so a checkpoint it refuses is refused here. When the person chooses a battlefield, the
+ * network presents its own, as it learned to before a single game (`MatchEnv`); if it cannot
+ * (a list `MatchEnv` refuses), `chooseBattlefield` does, and the log says so.
+ */
+export async function startSession(opts: SessionOptions): Promise<string> {
+  if (!isNetSpec(opts.bot)) return newSession(opts);
+  const net = new NetBot(opts.bot);
+  try {
+    await net.ready();
+    const seed = opts.seed ?? Math.floor(Math.random() * 1e9);
+    const chosen = personPick(opts);
+    let botPick: string | undefined;
+    let note: string | null = null;
+    if (chosen !== undefined) {
+      try {
+        botPick = await net.battlefield(opts.botDeck, opts.deck, seed);
+      } catch (e) {
+        botPick = chooseBattlefield(opts.botDeck, opts.deck.legend, rng(mix(seed, 0xbf)));
+        note = `The network could not choose a battlefield (${(e as Error).message}), so the usual table chose for it.`;
+      }
+    }
+    const s = deal(opts, seed, chosen, botPick, net);
+    if (note !== null) s.log.push({ who: "game", label: "", text: note, kind: "info", turn: 0, events: [] });
+    await net.start(s.decks, seed, opts.seat === 0 ? [chosen, botPick] : [botPick, chosen], s.state);
+    await play(s);
+    return s.id;
+  } catch (e) {
+    net.close();
+    throw e;
+  }
+}
+
+function deal(opts: SessionOptions, seed: number, chosen: string | undefined, botPick: string | undefined, bot: Agent | NetBot | null): Session {
+  const decks: [DeckSpec, DeckSpec] = opts.seat === 0 ? [opts.deck, opts.botDeck] : [opts.botDeck, opts.deck];
   const picks: [string | undefined, string | undefined] = opts.seat === 0 ? [chosen, botPick] : [botPick, chosen];
   const started = startGame(duelSetup(decks[0], decks[1], seed, picks));
   if (!started.ok) throw new Error(`setup failed: ${JSON.stringify(started.errors)}`);
   const id = `g${Date.now().toString(36)}${counter++}`;
   const human = SEAT[opts.seat]!;
-  const twoHumans = opts.bot === "human";
+  const twoHumans = bot === null;
   const other: PlayerId = human === "p1" ? "p2" : "p1";
   const s: Session = {
     id,
     state: started.state,
     human,
-    bot: twoHumans ? null : makeAgent(opts.bot, model),
+    bot,
+    failure: null,
     humans: twoHumans ? [human, other] : [human],
     logs: twoHumans
       ? { [other]: [{ who: "game", label: "", text: `You go ${opts.seat === 0 ? "second" : "first"}. Good luck.`, kind: "info", turn: 0, events: [] }] }
@@ -157,6 +217,7 @@ export function newSession(opts: {
     known: new Set<string>(),
     autoEnd: opts.autoEnd ?? true,
     saved: false,
+    keep: opts.keep ?? true,
     record: {
       seed,
       decks,
@@ -176,8 +237,7 @@ export function newSession(opts: {
     },
   };
   sessions.set(id, s);
-  advance(s);
-  return id;
+  return s;
 }
 
 function apply(s: Session, move: Move, who: PlayerId, options: number): void {
@@ -197,6 +257,8 @@ function apply(s: Session, move: Move, who: PlayerId, options: number): void {
   }
   s.state = move.next;
   s.record.steps += 1;
+  // The network's mirror applies every move, whoever made it, and checks the hash.
+  if (s.bot instanceof NetBot) s.bot.forward(move.actions, s.state);
   // Anything revealed is now known to everyone; remember it (R424's reveal is
   // temporary on the board, but a player doesn't forget what they saw).
   for (const e of move.events) if (e.type === "cardRevealed") s.known.add(e.cardId);
@@ -228,7 +290,6 @@ function logOf(s: Session, seat: PlayerId): LogEntry[] {
 const round = (x: number) => Math.round(x * 1000) / 1000;
 const PASSIVE = new Set(["pass", "focus"]);
 
-/** Let the bot (and forced passes) play until the person has a real decision. */
 /**
  * R426.1.b/c: a unit holds at most one buff, and choosing one that already
  * has it is legal but does nothing. When the question is "which unit gets
@@ -250,7 +311,18 @@ function withoutWastedBuffs(state: GameState, moves: Move[]): Move[] {
   return useful.some((m) => m.kind === "decide") ? useful : moves;
 }
 
-function advance(s: Session): void {
+/** A decision the network has to make, which `play` waits for. */
+interface NetTurn {
+  net: NetBot;
+  actor: PlayerId;
+  moves: Move[];
+}
+
+/**
+ * Let the bot (and forced passes) play until the person has a real decision, or until the
+ * network has one: a TypeScript bot answers at once, the network through `play`.
+ */
+function advance(s: Session): NetTurn | null {
   for (let guard = 0; guard < 3000 && s.state.winner === null; guard += 1) {
     const actor = whoActs(s.state);
     const all = legalMoves(s.state, actor);
@@ -285,13 +357,41 @@ function advance(s: Session): void {
       // People may also tap or recycle a specific rune themselves.
       s.moves = [...moves, ...runeMoves(s.state, actor)];
       s.waiting = actor;
-      return;
+      return null;
     }
+    if (s.bot instanceof NetBot) return { net: s.bot, actor, moves };
     apply(s, moves[s.bot!.choose(s.state, actor, moves, s.r)] ?? moves[0]!, actor, moves.length);
   }
   s.moves = [];
   s.waiting = null;
   finish(s);
+  return null;
+}
+
+/**
+ * `advance`, waiting for the network's moves. Anything that stops it (the process, a hash
+ * the two engines disagree on) stops the game: it is kept in `failure` and said in the log,
+ * and every later request on the game fails with it.
+ */
+async function play(s: Session): Promise<void> {
+  try {
+    for (let turn = advance(s); turn !== null; turn = advance(s)) {
+      const pick = await turn.net.choose(turn.actor, turn.moves);
+      apply(s, turn.moves[pick]!, turn.actor, turn.moves.length);
+    }
+    if (s.bot instanceof NetBot && s.state.winner !== null) {
+      await s.bot.settled();
+      s.bot.close();
+    }
+  } catch (e) {
+    if (!(s.bot instanceof NetBot)) throw e;
+    s.failure = `The network stopped this game: ${(e as Error).message}`;
+    s.waiting = null;
+    s.moves = [];
+    logOf(s, s.human).push({ who: "game", label: "", text: s.failure, kind: "info", turn: s.state.turn.number, events: [] });
+    if (s.bot instanceof NetBot) s.bot.close();
+    throw new Error(s.failure);
+  }
 }
 
 function finish(s: Session): void {
@@ -303,28 +403,38 @@ function finish(s: Session): void {
   for (const seat of s.humans) {
     logOf(s, seat).push({ who: "game", label: "", text: s.state.winner === seat ? "Victory!" : "Defeat.", kind: "end", turn: s.state.turn.number, events: [] });
   }
-  new RunDir("human", s.bot === null ? "llm-vs-llm" : "human").append("games.jsonl", s.record);
+  if (s.keep) new RunDir("human", s.bot === null ? "llm-vs-llm" : "human").append("games.jsonl", s.record);
 }
 
-export function act(id: string, i: number, as?: PlayerId): void {
+function live(id: string): Session {
   const s = sessions.get(id);
   if (s === undefined) throw new Error("no such game");
+  if (s.failure !== null) throw new Error(s.failure);
+  return s;
+}
+
+/** The person's move `i`. With the network as the bot, resolves once it has replied. */
+export async function act(id: string, i: number, as?: PlayerId): Promise<void> {
+  const s = live(id);
   const seat = as ?? s.human;
   if (s.waiting !== seat) throw new Error("not your decision; wait for the opponent");
   const move = s.moves[i];
   if (move === undefined) throw new Error(`no move ${i}`);
-  apply(s, move, seat, s.moves.length);
+  // Nobody else may move while the reply is played, which with the network takes a while.
+  const options = s.moves.length;
+  s.waiting = null;
   s.moves = [];
-  advance(s);
+  apply(s, move, seat, options);
+  await play(s);
 }
 
 /**
  * Move several of the person's units to one destination as one action
  * (R144.3). The engine judges it; nothing is offered here that it refuses.
  */
-export function groupMove(id: string, uids: string[], where: string): void {
-  const s = sessions.get(id);
-  if (s === undefined) throw new Error("no such game");
+export async function groupMove(id: string, uids: string[], where: string): Promise<void> {
+  const s = live(id);
+  if (s.waiting !== s.human) throw new Error("not your decision; wait for the opponent");
   if (uids.length === 0) throw new Error("no units");
   const destination =
     where === "base"
@@ -338,12 +448,16 @@ export function groupMove(id: string, uids: string[], where: string): void {
   const res = applyAction(s.state, action);
   if (!res.ok) throw new Error(`can't move those together: ${res.reason}`);
   const label = `move ${uids.map((u) => s.state.cards[u]?.name ?? u).join(" + ")} to ${where === "base" ? "base" : (s.state.cards[destination.kind === "battlefield" ? destination.id : ""]?.name ?? where)}`;
-  apply(s, { actions: [action], next: res.state, events: res.events, kind: "move", label, card: uids[0]! }, s.human, s.moves.length);
+  const options = s.moves.length;
+  s.waiting = null;
   s.moves = [];
-  advance(s);
+  apply(s, { actions: [action], next: res.state, events: res.events, kind: "move", label, card: uids[0]! }, s.human, options);
+  await play(s);
 }
 
 export function endSession(id: string): void {
+  const s = sessions.get(id);
+  if (s?.bot instanceof NetBot) s.bot.close();
   sessions.delete(id);
 }
 
@@ -450,6 +564,8 @@ export function view(id: string, withHints: boolean, as?: PlayerId) {
     human: me,
     twoHumans: s.bot === null,
     waitingFor: s.waiting,
+    /** Why a game against the network stopped, or null. */
+    error: s.failure,
     winner: s.state.winner,
     prompt: s.state.pending?.player === me ? s.state.pending.prompt.kind : null,
     board: boardView(s.state, names, bot, s.known),
@@ -467,6 +583,19 @@ export function view(id: string, withHints: boolean, as?: PlayerId) {
     })),
     log: logOf(s, me).slice(-80),
   };
+}
+
+/** The decision waiting on the person, with the moves `act` takes an index into (tests). */
+export function decisionOf(id: string): { state: GameState; actor: PlayerId; moves: Move[] } | null {
+  const s = sessions.get(id);
+  return s === undefined || s.waiting === null ? null : { state: s.state, actor: s.waiting, moves: s.moves };
+}
+
+/** What the network's mirror of a game has checked: moves sent, hashes agreed, lists that differed. */
+export function netStatus(id: string): { sent: number; checked: number; listsDiffered: number; steps: number; winner: PlayerId | null; failure: string | null } | undefined {
+  const s = sessions.get(id);
+  if (s === undefined || !(s.bot instanceof NetBot)) return undefined;
+  return { sent: s.bot.sent, checked: s.bot.checked, listsDiffered: s.bot.listsDiffered, steps: s.record.steps, winner: s.state.winner, failure: s.failure };
 }
 
 /** How a game stands, for the Match layer: who won (if anyone yet) and the score. */

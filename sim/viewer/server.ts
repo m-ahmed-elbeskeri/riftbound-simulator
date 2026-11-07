@@ -22,7 +22,8 @@ import { GamePool } from "../pool.js";
 import { CARD_ART } from "../../engine/src/ui/card-art.js";
 import { builderApi } from "./builder-api.js";
 import { framesOf } from "./frames.js";
-import { sessionResult, act, debugSessions, endSession, groupMove, newSession, view } from "./human.js";
+import { sessionResult, act, debugSessions, endSession, groupMove, newSession, startSession, view } from "./human.js";
+import { knownNetworks } from "./netbot.js";
 import { matchAct, matchView, newMatch } from "./match.js";
 import type { GameHost, MatchAction, Side } from "./match.js";
 
@@ -225,6 +226,8 @@ export const server = createServer(async (req, res) => {
     if (p === "/api/decks") return send(res, 200, deckOptions());
     if (p === "/api/art") return send(res, 200, { ...CARD_ART, ...TOKEN_ART });
     if (p === "/api/debug/sessions") return send(res, 200, debugSessions());
+    // Trained networks the bot can be (`net:<checkpoint>`, netbot.ts).
+    if (p === "/api/networks") return send(res, 200, knownNetworks());
     if (p.startsWith("/api/builder/")) {
       let body = "";
       for await (const chunk of req) body += chunk;
@@ -252,7 +255,7 @@ export const server = createServer(async (req, res) => {
       const data = body ? (JSON.parse(body) as Record<string, unknown>) : {};
       const hints = url.searchParams.get("hints") === "1";
       if (p === "/api/human/new") {
-        const id = newSession({
+        const id = await startSession({
           deck: resolveDeck(String(data.deck)),
           botDeck: resolveDeck(String(data.botDeck)),
           bot: String(data.bot ?? "greedy"),
@@ -269,8 +272,8 @@ export const server = createServer(async (req, res) => {
         const id = m[1]!;
         // Two-person games: each request says which seat it speaks for.
         const as = data.as === "p1" || data.as === "p2" ? data.as : undefined;
-        if (m[2] === "/move") act(id, Number(data.i), as);
-        if (m[2] === "/group") groupMove(id, (data.uids as string[]) ?? [], String(data.where));
+        if (m[2] === "/move") await act(id, Number(data.i), as);
+        if (m[2] === "/group") await groupMove(id, (data.uids as string[]) ?? [], String(data.where));
         if (m[2] === "/end") {
           endSession(id);
           return send(res, 200, { ok: true });
