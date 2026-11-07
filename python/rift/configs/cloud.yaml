@@ -41,11 +41,17 @@ ppo:
   act_chunk: 4096
   chunk: 1024
   train_tokens: 200000
-  lr: 3.0e-4
+  # Half of local.yaml's: at 3e-4 the first rented run's KL rose from 0.05 to 0.39 in three
+  # updates (2026-11-07, plan/STATUS.md); at 1.5e-4 it settled to about 0.01.
+  lr: 1.5e-4
   lr_warmup_updates: 10
-  lr_final: 1.0e-4
+  lr_final: 5.0e-5
   entropy: 0.01
   entropy_final: 0.001
+# The match decisions' largest log-ratio in an update reached 145 at full lr: a quarter of the
+# weight on their policy loss keeps a handful of rows from setting the pace for the rest.
+match:
+  policy_weight: 0.25
 league:
   snapshot_every: 50
   max_snapshots: 16

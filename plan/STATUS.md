@@ -378,6 +378,28 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
+### The first rented run: an RTX 5090 on vast.ai (started 2026-11-07, running)
+
+Instance 59537518 (Vietnam, RTX 5090 32 GB, 64 threads of an EPYC 7742, 64 GB RAM), $0.737 an hour, the hands-off
+job of `port/CLOUD.md` with `HOURS=24`, results force-pushed to the `cloud-results` branch.
+
+- **Setup** passed first time: Torch 2.11 for CUDA 12.8 on sm_120, the Rust build, 66 Python tests, in 6 minutes.
+- **Warm start** (`bc-cloud.yaml`, threads raised to 60 on the machine): 40,000 `policy@` games at 55 games/s, 10,000
+  noisy, all 4,000 Gumbel games in 62 minutes, 10,000 for the refit, 0 engine errors. 54.7M decisions trained in 240
+  minutes, 14 GB of GPU; policy top-1 89.2% on real choices (the PC's run: 86.9%), refit held-out log loss 0.494.
+  Against `benchmark`, 512 pairs in both seats, greedy: **proper 51.4% (48.9 to 53.9), exam 51.4% (49.4 to 53.4)**.
+- **PPO** (`cloud.yaml`, threads 60): about 4 minutes an update, about 3,000 games and 524,000 decisions an update,
+  so about 1.1M games a day.
+- **Stopped and resumed at update 13.** As the learning rate warmed up to 3e-4, KL went 0.046, 0.055, 0.107, 0.390
+  over updates 9 to 12, and the match decisions' largest log-ratio in an update 34, 40, 88, 145; the in-game rows'
+  gradient norm stayed about 0.45. Training was stopped with SIGTERM (it checkpoints), the job restarted with lr 1.5e-4
+  (final 5e-5) and `match.policy_weight` 0.25, and resumed from update 13. Over updates 14 to 19 KL fell to 0.006 to
+  0.037, the match rows' clip fraction from 0.26 to 0.12, and the training games' rate against `benchmark` rose from
+  0.55 to 0.60. `cloud.yaml` in the repository now carries the same settings.
+- **Not the cause:** a match decision's log-probability does not depend on the rows that share its batch (the same
+  rows alone, mixed with 64 game rows, and one at a time agree to 0.0004). The swings happen within an update's 24
+  optimizer steps: those rows' scores are very sensitive to the weights. Still open; the dual clip holds them.
+
 ### PPO with the fix beats benchmark-v9 on every deck set (2026-11-07)
 
 **The run:** `match-local.yaml` again, from the same warm start, with dual-clip PPO and the loss-scale floor (below),
