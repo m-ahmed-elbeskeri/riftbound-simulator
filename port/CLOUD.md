@@ -43,6 +43,21 @@ Each in `tmux`, from the repository root, after `source runs/cloud-env.sh`.
    Starts from the warm start through `init_from`. Go through the list at the top of `cloud.yaml` in its first ten
    minutes. Watch `time_labels`, `time_store`, GPU memory and RAM in the log.
 
+## How long
+
+Rented by the day, and only while it gains. None of this is measured there yet:
+
+| Step | Time | From |
+|---|---|---|
+| Setup and tests | about 1 hour | the script, plus Torch's download |
+| Warm start, `bc-cloud.yaml` | 7 to 8 hours | 40,000 + 10,000 + 10,000 policy games, 2 hours of Gumbel games, 4 hours of training |
+| PPO, `cloud.yaml` | the rest of the day, then by the day | 5,000 updates is a cap, not a plan |
+
+An update there is 8,192 games x 64 steps on the default preset, 32 times this PC's rows on a network four times
+the size. Scaled from this PC, about 5 to 15 minutes an update, and the first hour measures it. After each day,
+`rift.evaluate` against `benchmark` and against `runs/ppo/b8-2026-11-07/u300.pt` (this PC's best) decides whether
+another day is worth it.
+
 ## Bringing results home
 
 Before stopping the machine, and every few hours during a run:

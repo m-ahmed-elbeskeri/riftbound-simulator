@@ -25,6 +25,11 @@ env:
   games: 8192
   threads: 32
   decks: pool
+  # As match-local.yaml, the run that passed B5's gate (plan/STATUS.md, 2026-11-07): battlefields
+  # and turn order in every game, a quarter of the episodes best-of-three with sideboarding.
+  match: true
+  bo3_share: 0.25
+  deck_sampling: {mode: mix, mix: 0.5}
 net:
   preset: default
   # The position each move leads to (port/OBS.md, plan/STATUS.md "After-state inputs").
@@ -53,6 +58,7 @@ eval:
   deck_sets: [exam, proper]
   modes: [greedy, sampled]
   opponents: [random, benchmark]
+  match_deals: 64
 run:
   updates: 5000
   checkpoint_every: 25
