@@ -23,6 +23,7 @@ python -m rift.meta matrix --decks tournament --seeds 32 --run ../runs/metagame/
 python -m unittest rift.test_ppo                                     # the machinery, about a minute
 python -m unittest rift.test_match                                   # the match layer, about three
 python -m unittest rift.test_meta                                    # the metagame tools, seconds
+python -m unittest rift.test_netplay                                 # the viewer's network bot, under a minute
 python -m rift.check                                                 # the network
 tensorboard --logdir ../runs/ppo
 ```
@@ -102,6 +103,14 @@ which is not built.
 `card_table_sha256`), `net` (a state dict on the CPU), and the rest for resuming. `rift.evaluate`
 and `init_from` read only `config`, `identity`, `net`, so a behaviour-cloning run that writes those
 can be played and trained on.
+
+## Playing it in the viewer
+
+`net:<checkpoint>` is the viewer's bot spec for a network (`sim/playtest/PLAYTEST.md`, section 7). The
+server starts `python -m rift.netplay` once per checkpoint, which follows each game in Rust
+(`rb_py.LiveGame`: the viewer sends every move's engine actions and its state hash, and the observation keeps
+a `VecEnv` slot's memory) and answers each decision greedily. `rift.test_netplay` checks that a followed game
+reads byte for byte as a `VecEnv` slot; `sim/viewer/netbot.test.ts` plays whole games through the viewer.
 
 ## Match decisions (plan B8)
 

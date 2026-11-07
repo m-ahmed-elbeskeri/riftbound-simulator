@@ -10,6 +10,7 @@ Read `port/OBS.md` first: it documents the observation this package consumes.
   league.py      opponents, snapshots, PFSP
   train.py       the trainer
   evaluate.py    two checkpoints, or one against random, on paired seeds
+  netplay.py     the network as the viewer's bot (`net:<checkpoint>`)
   checkpoint.py  atomic files, refusing another observation's checkpoint
   config.py      every setting; configs/ for this PC and a rented GPU
   smoke.py       real games with an untrained network choosing moves, timed

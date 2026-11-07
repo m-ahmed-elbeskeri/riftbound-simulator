@@ -17,5 +17,7 @@ rb-sim = { path = "../rb-sim" }
 rb-core = { path = "../rb-core" }
 rb-data = { path = "../rb-data" }
 rb-engine = { path = "../rb-engine" }
+# The state hash and the legal-move summary, which `LiveGame` answers the viewer with.
+rb-diff = { path = "../rb-diff" }
 serde_json.workspace = true
 pyo3 = { version = "0.30", features = ["extension-module"] }

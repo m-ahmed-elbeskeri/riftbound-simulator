@@ -416,6 +416,10 @@ async function openHuman() {
     <p class="muted">Drag a glowing card onto a battlefield or your base to play it (or click it for its options). Hover any card for its full text. The bot plays its turns automatically.</p>
   </div><div class="card"><b>Decks</b><pre class="deck" id="hdeck"></pre></div></div>`;
   $("#bd").selectedIndex = Math.min(1, decks.length - 1);
+  // Trained networks the server found (net:<checkpoint>, sim/viewer/netbot.ts).
+  api("/api/networks").then((nets) => {
+    for (const n of nets) $("#ba").insertAdjacentHTML("beforeend", `<option value="${esc(n.spec)}">NETWORK: ${esc(n.label)}, the trained play network (no search)</option>`);
+  }).catch(() => {});
   const show = () => ($("#hdeck").textContent = decks[$("#hd").selectedIndex].text + "\n\n" + decks[$("#bd").selectedIndex].text);
   $("#hd").onchange = show; $("#bd").onchange = show; show();
   $("#hgo").onclick = async () => {

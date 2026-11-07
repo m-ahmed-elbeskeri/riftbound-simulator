@@ -16,6 +16,10 @@ const TIERS = [
   { id: "impossible", rank: "Cheats", name: "Impossible", level: 6, bot: `gumbel:cheat=1,rollout=1,ms=2200,sims=96@${LEARNED}`, splash: "Khazix", desc: "The Grandmaster brain, but it sees your hand and knows every draw, and plays both sides out with its trained judgement. It is not fair.", cheat: true },
 ];
 
+// The trained play network (plan Phase B, `python -m rift.train`): one tier per checkpoint the
+// server finds (`/api/networks`), played as the bot spec `net:<checkpoint>`.
+const NET_TIER = { rank: "Network", level: 5, splash: "Viktor", desc: "The play network, trained by reinforcement learning on games against itself. No search: it answers in a moment." };
+
 const store = {
   get(k, d) { try { const v = localStorage.getItem("rb-" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("rb-" + k, JSON.stringify(v)); } catch {} },
@@ -30,6 +34,17 @@ const MENU = {
 
   settings() {
     return Object.assign({ coach: false, autoPass: true, autoEnd: true, video: true, seat: "random" }, store.get("settings", {}));
+  },
+
+  /** The fixed tiers, then a tier for each trained network the server has. */
+  tiers() {
+    const nets = (this.networks || []).map((n) => ({ ...NET_TIER, id: `net-${n.label}`, name: "Trained network", bot: n.spec, desc: `${NET_TIER.desc} Checkpoint ${n.label}.` }));
+    return [...TIERS, ...nets];
+  },
+
+  async ensureNetworks() {
+    if (!this.networks) this.networks = await api("/api/networks").catch(() => []);
+    return this.networks;
   },
 
   async ensureDecks() {
@@ -304,11 +319,12 @@ const MENU = {
     card.onmouseleave = () => { card.classList.remove("playing"); setTimeout(() => { if (!card.classList.contains("playing")) vid.pause(); }, 400); };
   },
 
-  play() {
+  async play() {
+    await this.ensureNetworks();
     const rec = this.record();
     this.root().innerHTML = this.frame(`<div class="screen">
       <div class="scr-head"><button class="back-btn" data-back="1">‹</button><div><div class="scr-title">Choose your opponent</div><div class="scr-sub">Click a tier to start. Your record against each is shown.</div></div></div>
-      <div class="tiers">${TIERS.map((t) => {
+      <div class="tiers">${this.tiers().map((t) => {
         const r = rec[t.id] || { w: 0, l: 0 };
         const a = `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${t.splash}_0.jpg`;
         return `<div class="tier ${t.cheat ? "cheat" : ""} ${this.pick.tier === t.id ? "sel" : ""}" data-tier="${t.id}">
@@ -342,7 +358,7 @@ const MENU = {
 
   async decksScreen() {
     const decks = await this.ensureDecks();
-    const tier = TIERS.find((t) => t.id === this.pick.tier) || TIERS[2];
+    const tier = this.tiers().find((t) => t.id === this.pick.tier) || TIERS[2];
     const s = this.settings();
     if (!decks.some((d) => d.ref === this.pick.mine)) this.pick.mine = decks[0].ref;
     this.root().innerHTML = this.frame(`<div class="screen">
@@ -382,7 +398,7 @@ const MENU = {
 
   async start(battlefield = "random") {
     const decks = await this.ensureDecks();
-    const tier = TIERS.find((t) => t.id === this.pick.tier) || TIERS[2];
+    const tier = this.tiers().find((t) => t.id === this.pick.tier) || TIERS[2];
     const s = this.settings();
     const strong = decks.filter((d) => d.ref.startsWith("decks/evolved"));
     const botDeck = this.pick.bot === "random" ? (strong.length ? strong : decks)[Math.floor(Math.random() * (strong.length || decks.length))].ref : this.pick.bot;
