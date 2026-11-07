@@ -72,8 +72,14 @@ function newest(paths: string[]): string | undefined {
 export function findDll(root = resolve(".")): string | undefined {
   if (process.env.RB_PY_DLL) return resolve(process.env.RB_PY_DLL);
   const file = process.platform === "win32" ? "rb_py.dll" : "librb_py.so";
-  const profiles = ["netplay", "ppo-fast", "fast", "release"];
-  return newest(["target-shared", "target"].flatMap((t) => profiles.map((p) => join(root, "riftbound-rs", t, p, file))));
+  // Every profile's folder, not a fixed list: builds use their own profiles (coord-rel, bc-fast,
+  // ...) and old ones are deleted, and a fixed list fell back to a build from before `LiveGame`.
+  return newest(
+    ["target-shared", "target"].flatMap((t) => {
+      const base = join(root, "riftbound-rs", t);
+      return existsSync(base) ? readdirSync(base).map((p) => join(base, p, file)) : [];
+    }),
+  );
 }
 
 /** One Python process serving one checkpoint, shared by every game that plays it. */
