@@ -270,6 +270,7 @@ dependencies = [
  "pyo3",
  "rb-core",
  "rb-data",
+ "rb-diff",
  "rb-engine",
  "rb-sim",
  "serde_json",
