@@ -20,12 +20,12 @@
  * move does not wait: its hash comes back later, and a mismatch fails the next `choose`.
  *
  * Environment: `RB_PYTHON` (default `python`), `RB_PY_DLL` (default: the newest
- * `rb_py.dll` under `riftbound-rs/target-shared/`), `RB_NET_DEVICE` (`cpu`, or `cuda`).
+ * `rb_py.dll` under `riftbound-rs/`), `RB_NET_DEVICE` (`cpu`, or `cuda`).
  */
 import { spawn } from "node:child_process";
 import type { ChildProcessByStdio } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 import { canon, hashLines } from "../../engine/referee/canon.js";
@@ -68,13 +68,11 @@ function newest(paths: string[]): string | undefined {
   return found.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
 }
 
-/** `RB_PY_DLL`, or a build under `riftbound-rs/`: this profile's first, then the newest. */
+/** `RB_PY_DLL`, or the newest build under `riftbound-rs/` (`python/rift/README.md`). */
 export function findDll(root = resolve(".")): string | undefined {
-  if (process.env.RB_PY_DLL) return process.env.RB_PY_DLL;
+  if (process.env.RB_PY_DLL) return resolve(process.env.RB_PY_DLL);
   const file = process.platform === "win32" ? "rb_py.dll" : "librb_py.so";
-  const own = join(root, "riftbound-rs", "target-shared", "netplay", file);
-  if (existsSync(own)) return own;
-  const profiles = ["ppo-fast", "fast", "release"];
+  const profiles = ["netplay", "ppo-fast", "fast", "release"];
   return newest(["target-shared", "target"].flatMap((t) => profiles.map((p) => join(root, "riftbound-rs", t, p, file))));
 }
 
@@ -99,6 +97,7 @@ class NetProcess {
     const root = resolve(".");
     const dll = findDll(root);
     const python = process.env.RB_PYTHON ?? (process.platform === "win32" ? "python" : "python3");
+    const spawned = Date.now();
     this.child = spawn(python, ["-m", "rift.netplay", "--checkpoint", checkpoint, "--device", device], {
       cwd: join(root, "python"),
       env: { ...process.env, ...(dll !== undefined ? { RB_PY_DLL: dll } : {}) },
@@ -128,7 +127,7 @@ class NetProcess {
         clearTimeout(timer);
         if (value.ready) {
           this.live = true;
-          console.log(`net: ${checkpoint} (update ${value.update ?? "?"}) on ${value.device}, ready in ${value.seconds} s`);
+          console.log(`net: ${checkpoint} (update ${value.update ?? "?"}) on ${value.device}, ready ${((Date.now() - spawned) / 1000).toFixed(1)} s after it started`);
           for (const text of this.queue.splice(0)) this.child.stdin.write(text);
           started(value);
         } else refused(new Error(value.error ?? "the network refused to start"));
@@ -362,7 +361,7 @@ export function knownNetworks(root = resolve(".")): { spec: string; label: strin
   const add = (file: string, label: string) => {
     if (existsSync(file) && !out.some((o) => o.spec === `${NET_PREFIX}${file}`)) out.push({ spec: `${NET_PREFIX}${file}`, label });
   };
-  for (const file of (process.env.RB_NET_CHECKPOINT ?? "").split(";").filter(Boolean)) add(resolve(file), file);
+  for (const file of (process.env.RB_NET_CHECKPOINT ?? "").split(";").filter(Boolean)) add(resolve(file), `${basename(dirname(resolve(file)))}/${basename(file)}`);
   add(join(root, "runs", "cloud-results", "network.pt"), "cloud-results/network.pt");
   const ppo = join(root, "runs", "ppo");
   if (existsSync(ppo)) {

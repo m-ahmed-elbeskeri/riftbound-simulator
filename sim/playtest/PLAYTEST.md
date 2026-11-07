@@ -177,6 +177,51 @@ you are on.
 Finished matches are saved to `runs/matches/matches.jsonl`, and each
 game to the usual game log.
 
+## 7. Playing the trained network
+
+The play network that `python -m rift.train` trains (plan Phase B) can be the bot:
+the spec `net:<checkpoint>`, any file `rift.evaluate --a` accepts. It plays
+greedily, as `rift.evaluate --modes greedy` does, with no search.
+
+```bash
+# once: Python with torch, and rb_py built as python/rift/README.md says
+export RB_PY_DLL=<target dir>/<profile>/rb_py.dll    # optional: see below
+PORT=5288 npm run viewer:fast
+RB_SLOT=n node sim/playtest/rb.mjs new "net:runs/ppo/b8-2026-11-07/u300.pt" 0 yi vex
+```
+
+**Which checkpoint.** Today `runs/ppo/b8-2026-11-07/u300.pt`, the run that beat
+benchmark-v9 on every deck set (`plan/STATUS.md`, Phase B). Later the cloud job's `network.pt`, which it
+pushes to the `cloud-results` branch: fetch that file to
+`runs/cloud-results/network.pt` and play `net:runs/cloud-results/network.pt`.
+In the browser the main menu shows a "Trained network" tier for each
+checkpoint the server finds (`RB_NET_CHECKPOINT`, `runs/cloud-results/network.pt`
+and each run's newest `u*.pt` in `runs/ppo/`), and the developer "Play vs bot"
+page lists them under Bot.
+
+- **The first game** waits while the server starts the network's Python process
+  (`python/rift/netplay.py`) and loads Torch: about 7 seconds on an idle PC, and
+  40 were seen with tests filling the RAM. After that a move takes about 25 ms
+  on the CPU. The process stays up 10 minutes after the last
+  game ends, so the next game starts at once.
+- **Battlefields:** with one chosen (the optional last argument of `new`), the
+  network presents its own, as it learned to before a single game; at random
+  (no argument) both are random (R485.5). You choose who goes first by seat.
+- **The mirror.** The network's observation remembers what a state does not
+  (recent events, cards seen, how long hidden cards were held), so the server
+  plays every move of the game again in Rust (`rb_py.LiveGame`) and checks the
+  two engines' state hashes after each. The TypeScript engine is the oracle: on
+  the first move they disagree on, the game stops with an ERROR naming the move,
+  and both states are in `runs/netplay/` (`npx tsx sim/cli/summary-diff.ts
+  <ts.json> <rust.json>`). Report that as an engine bug.
+- **Refused:** a checkpoint trained on another observation, card table or
+  effect vocabulary is refused when the game starts, with what differs.
+- `RB_NET_DEVICE=cuda` runs it on the GPU, `RB_PYTHON` names the Python, and
+  `RB_PY_DLL` the build (by default the newest `rb_py.dll` under
+  `riftbound-rs/target-shared/` or `riftbound-rs/target/`, profiles `netplay`,
+  `ppo-fast`, `fast` and `release`).
+- Single games only: the match mode (section 6) does not play the network yet.
+
 ## Already known: do not report these
 
 - Switcheroo does nothing when both units have equal Might (rule R433.1.c).

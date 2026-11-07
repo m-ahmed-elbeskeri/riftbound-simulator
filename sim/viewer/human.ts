@@ -621,6 +621,7 @@ export function debugSessions() {
       runes: p.runes.map((id) => `${s.state.runes[id]?.domain}${s.state.runes[id]?.exhausted ? "(tapped)" : ""}`),
       pool: p.runePool,
       moves: s.moves.map((m) => m.label),
+      net: netStatus(s.id) ?? null,
     };
   });
 }

@@ -7,7 +7,7 @@
  * Needs RB_PY_DLL (`python/rift/README.md`) and Python with torch: skipped without RB_PY_DLL.
  */
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -102,9 +102,17 @@ describe.skipIf(!DLL)("the network as the viewer's bot", () => {
     const move = legalMoves(started.state, whoActs(started.state))[0]!;
     // The state before the move is not where it leads.
     net.forward(move.actions, started.state);
-    await expect(net.settled()).rejects.toThrow(/out of step at move 1/);
+    const error = await net.settled().then(() => null, (e: Error) => e);
+    expect(error?.message).toMatch(/out of step at move 1/);
     await expect(net.choose(whoActs(move.next), legalMoves(move.next, whoActs(move.next)))).rejects.toThrow(/out of step/);
     net.close();
+    // Both states were written down, for summary-diff.ts.
+    const dumps = [...(error?.message ?? "").matchAll(/state is in (\S+?\.json)/g)].map((m) => m[1]!);
+    expect(dumps).toHaveLength(2);
+    for (const file of dumps) {
+      expect(existsSync(file)).toBe(true);
+      rmSync(file);
+    }
   }, 120_000);
 
   it("refuses a checkpoint from another observation", async () => {
