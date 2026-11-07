@@ -309,5 +309,52 @@ class SameUpdate(unittest.TestCase):
             trainer.log.close()
 
 
+def reference_effects(encoder, packed):
+    """`EffectEncoder.forward` as it was, taking rows by mask."""
+    from .net import ID_BITS, ID_MASK
+
+    present = (packed & ID_MASK).ne(0).any(1)
+    used = (packed[present] & ID_MASK).ne(0).any(0).nonzero().max().item() + 1
+    rows = packed[present][:, :used]
+    ids = rows & ID_MASK
+    mask = ids != 0
+    x = encoder.token(ids) + encoder.depth(rows >> ID_BITS) + encoder.position(torch.arange(used))
+    x = torch.cat([encoder.cls.expand(x.shape[0], 1, -1), x], 1)
+    keep = torch.cat([torch.ones(x.shape[0], 1, dtype=torch.bool), mask], 1)
+    y = encoder.body(x, src_key_padding_mask=~keep)
+    mean = (y[:, 1:] * mask.unsqueeze(-1)).sum(1) / mask.sum(1, keepdim=True).clamp(min=1)
+    vector = encoder.out(torch.cat([y[:, 0], mean], 1))
+    out = vector.new_zeros(packed.shape[0], vector.shape[1])
+    out[present] = vector
+    return out
+
+
+@unittest.skipUnless(DLL, "needs RB_PY_DLL")
+class SameNetwork(unittest.TestCase):
+    def test_rows_taken_by_index_read_as_by_mask(self):
+        """The effect encoder finds its rows once and takes them by index (fewer waits for a
+        GPU): the same vectors and gradients as by mask, padding rows and columns included."""
+        from .net import NetConfig, RiftNet
+        from .test_ppo import TINY_NET, rb_py
+
+        self.addCleanup(torch.use_deterministic_algorithms, torch.are_deterministic_algorithms_enabled())
+        torch.use_deterministic_algorithms(True)
+        rb = rb_py()
+        torch.manual_seed(6)
+        net = RiftNet(rb.obs_schema(), rb.card_table(), NetConfig(**TINY_NET)).train()
+        effects = net.cards.effects
+        packed = torch.cat([effects[torch.randperm(len(effects))[:40]], torch.zeros(3, effects.shape[1], dtype=effects.dtype)])
+        got = []
+        for fn in (net.cards.effect, lambda rows: reference_effects(net.cards.effect, rows)):
+            net.zero_grad()
+            out = fn(packed)
+            (out.square().sum()).backward()
+            got.append((out.detach(), {n: p.grad.clone() for n, p in net.cards.effect.named_parameters() if p.grad is not None}))
+        self.assertTrue(torch.equal(got[0][0], got[1][0]))
+        self.assertEqual(sorted(got[0][1]), sorted(got[1][1]))
+        for name in got[0][1]:
+            self.assertTrue(torch.equal(got[0][1][name], got[1][1][name]), name)
+
+
 if __name__ == "__main__":
     unittest.main()
