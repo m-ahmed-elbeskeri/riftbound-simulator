@@ -47,6 +47,10 @@ DEFAULTS = {
         "gamma": 1.0,
         "lam": 0.95,
         "clip": 0.2,
+        # Dual-clip PPO: a row with a negative advantage is held at this x its advantage
+        # (`ppo.clipped_policy_rows`). Null is plain PPO, which let a match decision's loss
+        # reach 1e25 in b8-2026-11-06 and froze the network.
+        "dual_clip": 3.0,
         "epochs": 3,
         "minibatches": 4,
         # Games per forward pass, playing and then training, and a bound on games x tokens

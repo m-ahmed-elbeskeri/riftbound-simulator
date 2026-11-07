@@ -429,7 +429,10 @@ class Trainer:
         self.log.record("update", self.update, record)
         if self.update % cfg.run.log_every == 0:
             fixed = " ".join(f"{e.name} {e.win_rate():.2f}" for e in self.league.fixed())
-            self.say(f"u{self.update:5} {collect_s:5.1f}s+{update_s:5.1f}s games {games:4} ({record['games_per_second']:.1f}/s) ent {metrics.get('entropy_choices', 0):.2f} kl {metrics.get('approx_kl', 0):+.4f} clip {metrics.get('clip_fraction', 0):.2f} value {metrics.get('value_loss', 0):.3f} acc {accuracy:.2f} ev {explained:.2f} hidden {metrics.get('hidden_accuracy', 0):.2f} league: {fixed} ram {record['ram_private_mb']:.0f}MB free {record['ram_free_mb']:.0f}MB gpu {record.get('gpu_peak_mb', 0):.0f}MB")
+            # What a blow-up looks like before it freezes the network (ppo.MIN_LOSS_SCALE).
+            trouble = "".join(f" {name} {metrics[name]:.0f}" for name in ("skipped_steps", "nonfinite_chunks", "loss_scale_floored") if metrics.get(name))
+            scale = f" scale {metrics['loss_scale']:.0f}" if "loss_scale" in metrics else ""
+            self.say(f"u{self.update:5} {collect_s:5.1f}s+{update_s:5.1f}s games {games:4} ({record['games_per_second']:.1f}/s) ent {metrics.get('entropy_choices', 0):.2f} kl {metrics.get('approx_kl', 0):+.4f} clip {metrics.get('clip_fraction', 0):.2f} value {metrics.get('value_loss', 0):.3f} acc {accuracy:.2f} ev {explained:.2f} hidden {metrics.get('hidden_accuracy', 0):.2f} league: {fixed} ram {record['ram_private_mb']:.0f}MB free {record['ram_free_mb']:.0f}MB gpu {record.get('gpu_peak_mb', 0):.0f}MB{scale}{trouble}")
         self.window_stats = self._fresh_stats()
 
     def evaluate(self):

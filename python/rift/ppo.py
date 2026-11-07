@@ -20,6 +20,38 @@ def masked_policy(policy, actions=None):
     return logp.gather(-1, actions.unsqueeze(-1)).squeeze(-1), entropy
 
 
+#: No step of PPO's moves a probability by e^20, so a row past it is one the network has left
+#: behind; the cap keeps its loss finite whatever the logits did.
+LOG_RATIO_CAP = 20.0
+#: The loss scale is not let fall below this. A run of overflowing steps halves it each time,
+#: and one such run (b8-2026-11-06, updates 36 to 50) took it from 65,536 to 2e-10: every
+#: float16 gradient after that was zero, and the network stopped learning for 250 updates.
+#: At 128 a gradient overflows only past 512, which clipping would cut anyway.
+MIN_LOSS_SCALE = 128.0
+
+
+def clipped_policy_rows(logp, old_logp, adv, clip, dual_clip=None):
+    """PPO's clipped surrogate for each row, as a loss, and the ratios. With `dual_clip` (Ye
+    et al. 2020), a row with a negative advantage is also held at `dual_clip` x its
+    advantage: the plain surrogate has no bound there as the ratio grows, and a match
+    decision's ratio, read again with the window's network (`refresh_match_rows`), reached
+    1e10 inside one update. Past either bound the row sends no gradient."""
+    ratio = torch.exp((logp.float() - old_logp.float()).clamp(max=LOG_RATIO_CAP))
+    surrogate = torch.min(ratio * adv, ratio.clamp(1 - clip, 1 + clip) * adv)
+    if dual_clip is not None:
+        surrogate = torch.where(adv < 0, torch.max(surrogate, dual_clip * adv), surrogate)
+    return -surrogate, ratio
+
+
+def floor_loss_scale(scaler):
+    """Raise the loss scale back to `MIN_LOSS_SCALE` if overflowing steps took it lower.
+    Returns whether it had to."""
+    if not scaler.is_enabled() or scaler.get_scale() >= MIN_LOSS_SCALE:
+        return False
+    scaler.update(new_scale=MIN_LOSS_SCALE)
+    return True
+
+
 def sizes_of(store, board_tables):
     """Tokens per decision, as `RiftNet.act` sorts by: what padding costs."""
     size = store.counts("action") * 4
@@ -157,6 +189,10 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
         kept[0] += float(value)
         kept[1] += float(weight)
 
+    def tally(name):
+        """A total over the update rather than a mean."""
+        totals.setdefault(name, [0.0, 1.0])[0] += 1
+
     for epoch in range(ppo.epochs):
         if stop:
             break
@@ -201,8 +237,7 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                     # A batch with no match decision costs what it always did.
                     out = net(t, heads="all" if match_row.any() else "ppo", cut=True)
                     logp, entropy = masked_policy(out["policy"], actions)
-                    ratio = torch.exp(logp - old_logp)
-                    policy_rows = -torch.min(ratio * adv, ratio.clamp(1 - ppo.clip, 1 + ppo.clip) * adv)
+                    policy_rows, ratio = clipped_policy_rows(logp, old_logp, adv, ppo.clip, ppo.dual_clip)
                     policy_loss = policy_rows[~match_row].sum()
                     value_logit = out["value"].float()
                     value_loss = F.binary_cross_entropy_with_logits(value_logit[~match_row], ret[~match_row], reduction="sum")
@@ -221,6 +256,10 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                     loss = (policy_loss + match.policy_weight * match_policy_loss + ppo.value_weight * value_loss + match.value_weight * match_value_loss - entropy_weight * entropy.sum() + aux.opp_verb * verb_loss * weight / has_verb + aux.opp_card * card_loss * weight / has_card + aux.hidden * hidden_loss * weight / total_hidden + aux.opp_deck * deck_loss + match.opp_battlefield * bf_loss * weight / has_bf) / weight
                 if check_ratio is not None and steps == 0:
                     check_ratio.append((ratio.detach().cpu().numpy(), f["carried"][chunk].copy()))
+                if not torch.isfinite(loss):
+                    # Kept out of the backward pass, where it would only overflow and lower the scale.
+                    tally("nonfinite_chunks")
+                    continue
                 scaler.scale(loss).backward()
                 with torch.no_grad():
                     kl = (old_logp - logp).sum().item()
@@ -241,6 +280,8 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                         add("match_value_loss", match_value_loss.item(), n_match)
                         add("match_value_accuracy", ((torch.sigmoid(match_logit[match_row]) > 0.5) == (ret[match_row] > 0.5)).sum().item(), n_match)
                         add("match_clip_fraction", ((ratio[match_row] - 1).abs() > ppo.clip).sum().item(), n_match)
+                        kept = totals.setdefault("match_log_ratio_max", [0.0, 1.0])
+                        kept[0] = max(kept[0], float((logp - old_logp)[match_row].abs().max()))
                         if n_bf:
                             add("opp_battlefield_loss", bf_loss.item(), n_bf)
                             add("opp_battlefield_accuracy", right_bf, n_bf)
@@ -259,9 +300,14 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                 add("side_task_loss", side.item())
             scaler.unscale_(optimizer)
             norm = torch.nn.utils.clip_grad_norm_(net.parameters(), ppo.grad_clip)
-            add("grad_norm", float(norm))
+            if torch.isfinite(norm):
+                add("grad_norm", float(norm))
+            else:
+                tally("skipped_steps")
             scaler.step(optimizer)
             scaler.update()
+            if floor_loss_scale(scaler):
+                tally("loss_scale_floored")
             steps += 1
             kl = kl_sum / len(picked)
             add("approx_kl", kl)
@@ -273,4 +319,6 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
     net.eval()
     out = {name: value / max(weight, 1e-9) for name, (value, weight) in totals.items()}
     out["optimizer_steps"] = steps
+    if scaler.is_enabled():
+        out["loss_scale"] = scaler.get_scale()
     return out

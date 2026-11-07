@@ -378,6 +378,38 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
+### PPO from the new warm start froze at update 50 (2026-11-07)
+
+**The run:** `match-local.yaml` (B8: battlefields, turn order, a quarter of the episodes best-of-three with sideboarding)
+from B4's 2026-11-06 warm start, 300 updates, `runs/ppo/b8-2026-11-06/`. The rules fixes of 2026-11-06 were merged at
+update 183, and the rest ran on them. **It learned nothing after update 50.** Updates 100, 200 and 300 play the same
+games: against `benchmark`, 200 deals in both seats, greedy, all three score proper 49.0% (44.7 to 53.3) and held-out
+59.3% (55.3 to 63.2), with the same won-both / split / lost-both counts. Update 300 scores exam 51.2% (47.7 to 54.8),
+and against its own warm start 50.0% on proper and 52.5% on exam. The warm start itself scores held-out 50.7%
+(46.6 to 54.9), so the held-out gain was made in the first 50 updates and then frozen in. No game without a winner,
+no errors.
+
+**Why:** the match decisions' policy loss had no bound.
+- **The loss exploded:** a ratio far above 1 against a negative advantage is not clipped by PPO's surrogate. The
+  match rows' loss went from about 0.06 to 709 at update 36, 2e10 at 38 and 4e25 at 44.
+- **The scaler collapsed:** each overflowing step halved the float16 loss scale, from 65,536 to 2.3e-10 by update 100.
+- **The network froze:** every gradient after that underflowed to zero (gradient norm about 0.001 from update 51 on,
+  against 0.5 to 0.8 before). The scale grows only 2x per 2,000 clean steps, so it never came back.
+- **The heads were damaged first:** the clipped steps in between went in no useful direction. The hidden-card loss
+  rose from 4.9 to 19 and the deck-guess loss from 0.7 to 9, and they stayed there. From update 51 on, the total
+  weight change is 0.14 over 2.3M parameters; it was 17,900 over the first 100 updates.
+
+**Fixed** (`python/rift/ppo.py`):
+- **Dual-clip PPO** (Ye et al. 2020, `ppo.dual_clip`, 3 by default): a row with a negative advantage is also held at
+  3 times its advantage, and the log-ratio is capped at 20 (`clipped_policy_rows`).
+- **Guards on the update:** a chunk whose loss is not finite is left out of the backward pass, and the loss scale is
+  not let fall below 128 (`floor_loss_scale`).
+- **Logging:** each update logs `loss_scale`, `skipped_steps`, `nonfinite_chunks`, `loss_scale_floored` and
+  `match_log_ratio_max`, and the log line shows the first four, so a blow-up shows before it freezes a run.
+
+Three tests (`rift.test_ppo.Masking`). Not found: why a match decision's probability moves by e^20 inside 12
+optimizer steps. `match_log_ratio_max` will say whether it still does.
+
 ### The turn waits for a showdown, and Hidden in the 2026-10-09 rules (rules fix, 2026-11-06)
 
 Two tasks, each read against the 2026-10-09 rules and fixed in both engines.

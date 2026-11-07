@@ -290,6 +290,38 @@ class Masking(unittest.TestCase):
         self.assertTrue(torch.isfinite(raw.grad).all())
         self.assertTrue((raw.grad[~legal] == 0).all())
 
+    def test_a_negative_advantage_is_held_by_the_dual_clip(self):
+        # The rows of b8-2026-11-06's update 38: a ratio of 1e10 against a negative advantage.
+        logp = torch.tensor([0.0, 0.0, 0.0, 0.0], requires_grad=True)
+        old = torch.tensor([-23.0, -23.0, 0.0, 0.1])
+        adv = torch.tensor([-1.0, 1.0, -1.0, 1.0])
+        rows, ratio = ppo_module.clipped_policy_rows(logp, old, adv, 0.2, 3.0)
+        self.assertTrue(torch.isfinite(ratio).all())
+        self.assertAlmostEqual(ratio[0].item(), float(np.exp(ppo_module.LOG_RATIO_CAP)), delta=1e3)
+        self.assertAlmostEqual(rows[0].item(), 3.0, places=5)
+        self.assertAlmostEqual(rows[1].item(), -1.2, places=5)
+        self.assertAlmostEqual(rows[2].item(), 1.0, places=5)
+        rows.sum().backward()
+        # Past either bound a row sends nothing back; inside them it does.
+        self.assertEqual(logp.grad[0].item(), 0.0)
+        self.assertEqual(logp.grad[1].item(), 0.0)
+        self.assertNotEqual(logp.grad[2].item(), 0.0)
+        self.assertNotEqual(logp.grad[3].item(), 0.0)
+
+    def test_without_the_dual_clip_it_is_plain_ppo(self):
+        logp, old, adv = torch.tensor([0.0]), torch.tensor([-5.0]), torch.tensor([-1.0])
+        rows, ratio = ppo_module.clipped_policy_rows(logp, old, adv, 0.2)
+        self.assertAlmostEqual(rows[0].item(), ratio[0].item(), places=3)
+        self.assertGreater(rows[0].item(), 100)
+
+    def test_a_collapsed_loss_scale_is_raised_to_the_floor(self):
+        scaler = torch.amp.GradScaler("cpu", init_scale=2e-10)
+        scaler.scale(torch.tensor(1.0))  # as a training step does first
+        self.assertTrue(ppo_module.floor_loss_scale(scaler))
+        self.assertEqual(scaler.get_scale(), ppo_module.MIN_LOSS_SCALE)
+        self.assertFalse(ppo_module.floor_loss_scale(scaler))
+        self.assertFalse(ppo_module.floor_loss_scale(torch.amp.GradScaler("cpu", enabled=False)))
+
     @unittest.skipUnless(DLL, "needs RB_PY_DLL")
     def test_the_network_only_ever_picks_a_legal_row(self):
         from .net import NetConfig, RiftNet
