@@ -17,6 +17,7 @@ from unittest import mock
 import numpy as np
 import torch
 
+from . import config as config_module
 from . import ppo as ppo_module
 from . import train as train_module
 from .league import state_copy
@@ -56,6 +57,14 @@ def assert_same_run(case, one, two):
     case.assertEqual(one.league.state_dict(), two.league.state_dict())
     case.assertEqual(one.deals_digest(), two.deals_digest())
     case.assertEqual(one.rollout.size, two.rollout.size, "the window played meanwhile")
+
+
+class Settings(unittest.TestCase):
+    def test_off_by_default_and_a_clip_it_does_not_know_is_refused(self):
+        cfg = config_module.from_dict({})
+        self.assertEqual((cfg.ppo.overlap, cfg.ppo.overlap_clip), (False, "behaviour"))
+        with self.assertRaises(ValueError):
+            config_module.from_dict(dict(ppo=dict(overlap_clip="target")))
 
 
 @unittest.skipUnless(DLL, "needs RB_PY_DLL")
@@ -152,6 +161,41 @@ class Overlap(unittest.TestCase):
             self.assertEqual(len(ratios), len(expected))
             self.assertGreater(np.abs(expected - 1).max(), 0.01, "played by the network of an update before")
             np.testing.assert_allclose(ratios, expected, atol=1e-4)
+
+    def test_clipped_at_the_proximal_policy_the_ratio_starts_at_one_and_the_weights_carry_the_rest(self):
+        cfg = overlapped(ppo=dict(minibatches=1, lr=3e-3, lr_warmup_updates=0, overlap_clip="proximal"))
+        with tempfile.TemporaryDirectory() as folder:
+            t = trainer_at(folder, cfg)
+            t.start()
+            t.one_update()
+            seen = {}
+            real_clip, real_update = t.clip_at_proximal, ppo_module.update
+
+            def clip(rollout, window):
+                seen["behaviour"] = rollout.fields["logp"][window.index].copy()
+                seen["advantages"] = window.advantages.copy()
+                out = real_clip(rollout, window)
+                seen["proximal"] = rollout.fields["logp"][window.index].copy()
+                seen["weighted"] = window.advantages.copy()
+                return out
+
+            def update(*args, **kwargs):
+                ratios = []
+                out = real_update(*args, **kwargs, check_ratio=ratios)
+                seen["ratios"] = np.concatenate([r for r, _ in ratios])
+                return out
+
+            t.clip_at_proximal = clip
+            with mock.patch.object(ppo_module, "update", update):
+                t.one_update()
+            t.log.close()
+            self.assertGreater(np.abs(seen["proximal"] - seen["behaviour"]).max(), 0.01, "the learner is an update past the copy that played")
+            self.assertLess(np.abs(seen["ratios"] - 1).max(), 2e-3, "every row, carried ones too, starts at 1")
+            weight = np.minimum(np.exp(seen["proximal"] - seen["behaviour"]), train_module.PROXIMAL_WEIGHT_CAP)
+            np.testing.assert_allclose(seen["weighted"], seen["advantages"] * weight, rtol=1e-6)
+            record = last_update(folder)
+            self.assertAlmostEqual(record["behaviour_kl"], float(np.mean(seen["behaviour"] - seen["proximal"])), places=6)
+            self.assertTrue(np.isfinite(record["proximal_weight_mean"]))
 
     def test_resuming_is_the_run_that_did_not_stop(self):
         """A checkpoint between updates has the next window played and not trained on: it is played again. At update

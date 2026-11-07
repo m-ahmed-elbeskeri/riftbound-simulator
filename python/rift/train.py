@@ -40,6 +40,9 @@ STREAMS = ["act", "opponent", "league", "batches", "names"]
 PLAYING_STREAMS = ["act", "opponent", "league", "names"]
 #: Instead of an opponent's id: a game with one legal move.
 FORCED = -1
+#: `ppo.overlap_clip: proximal`: the most a row's advantage is scaled by its importance weight. One update apart the
+#: weights are near 1; this only bounds the rare row the last update moved far.
+PROXIMAL_WEIGHT_CAP = 2.0
 
 
 class Log:
@@ -487,6 +490,7 @@ class Trainer:
         entropy_weight = entropy_at(cfg.ppo, self.update, total_updates)
         t2 = clock()
         try:
+            weighting = self.clip_at_proximal(learn, window) if cfg.ppo.overlap_clip == "proximal" and staleness > 0 else {}
             metrics = ppo_module.update(self.net, self.optimizer, self.scaler, learn, window, cfg, entropy_weight, self.rngs["batches"], self.device, self.amp)
         except BaseException:
             self.halt.set()
@@ -516,9 +520,40 @@ class Trainer:
             wait_actor_seconds=max(0.0, t3 - self.actor_done),
             serial_seconds=(t2 - t1) + (t5 - t4),
             overlap_fraction=min(playing, t3 - t2) / max(t5 - t1, 1e-9),
+            **weighting,
         )
         self.report(metrics, stored, accuracy, explained, lr, entropy_weight, playing, t3 - t2, len(window.index), stats, overlap)
         return True
+
+    def clip_at_proximal(self, rollout, window):
+        """`ppo.overlap_clip: proximal`, decoupled PPO (Hilton et al. 2021, "Batch size-invariance for policy
+        optimization"). The window's rows are scored again with the learner's network as the update starts, which PPO's
+        ratio and clip then measure from, and each row's advantage is weighted by the ratio of that network's
+        probability to the one that played, at most `PROXIMAL_WEIGHT_CAP`: the surrogate is linear in the advantage, so
+        that is the importance weight, outside the clip. Clipped against the copy that played (`behaviour`), an update
+        may take the policy only as far from it as one update should go, and the update before has already gone much
+        of that way: over 40 updates of `local.yaml` the entropy per choice fell from 1.51 to 1.02, against 0.73 without
+        overlap, with two to four times the KL and clip fraction. In the learner's own time, before `ppo.update`; one
+        pass over the window, without gradients. Returns what it logs."""
+        cfg = self.cfg
+        rows = window.index
+        if not len(rows):
+            return {}
+        f = rollout.fields
+        behaviour = f["logp"][rows].copy()
+        sizes = ppo_module.sizes_of(rollout.obs, self.net.BOARD_TABLES)
+        self.net.eval()
+        with torch.inference_mode():
+            for part in ppo_module.chunks_of(rows, sizes, cfg.ppo.chunk, cfg.ppo.train_tokens):
+                t = ppo_module.to_tensors(rollout.obs.take(part), self.device)
+                with torch.autocast("cuda", dtype=torch.float16, enabled=self.amp):
+                    out = self.net(t, heads="policy_value", cut=True)
+                actions = torch.from_numpy(f["action"][part].astype(np.int64)).to(self.device)
+                f["logp"][part] = ppo_module.masked_policy(out["policy"], actions)[0].cpu().numpy()
+        proximal = f["logp"][rows]
+        weight = np.minimum(np.exp(proximal - behaviour), PROXIMAL_WEIGHT_CAP).astype(np.float32)
+        window.advantages = window.advantages * weight
+        return dict(behaviour_kl=float(np.mean(behaviour - proximal)), proximal_weight_mean=float(weight.mean()), proximal_weight_capped=float((weight >= PROXIMAL_WEIGHT_CAP).mean()))
 
     def start_window(self, number, held, tail):
         """Set the actor up for window `number` (`one_update_overlapped`), between updates: the weights it plays with,
