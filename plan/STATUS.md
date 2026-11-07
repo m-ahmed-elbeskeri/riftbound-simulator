@@ -378,6 +378,33 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
+### PPO with the fix beats benchmark-v9 on every deck set (2026-11-07)
+
+**The run:** `match-local.yaml` again, from the same warm start, with dual-clip PPO and the loss-scale floor (below),
+300 updates in about 5 hours, `runs/ppo/b8-2026-11-07/u300.pt` (git-ignored). Single games, greedy, 200 deals each
+played in both seats, interval over pairs, every game with a winner and no errors:
+
+| Against | Decks | Update 300's score | 95% interval | Won both / split / lost both | As seat 1 / seat 2 |
+|---|---|---:|---:|---:|---:|
+| `benchmark` | proper | **67.2%** | 63.1 to 71.4 | 82 / 105 / 13 | 75.5% / 59.0% |
+| `benchmark` | exam | **59.8%** | 56.1 to 63.4 | 51 / 137 / 12 | 62.0% / 57.5% |
+| `benchmark` | held-out | **74.3%** | 70.0 to 78.5 | 110 / 77 / 13 | 78.0% / 70.5% |
+| its warm start | proper | 68.8% | 64.6 to 72.9 | 88 / 99 / 13 | 76.5% / 61.0% |
+| its warm start | exam | 58.0% | 54.6 to 61.4 | 43 / 146 / 11 | 58.5% / 57.5% |
+| its warm start | held-out | 76.5% | 72.6 to 80.4 | 113 / 80 / 7 | 87.0% / 66.0% |
+
+**B5's gate (the network alone beats benchmark-v9's networks) is passed on all three deck sets**, every interval clear
+of 50%, and PPO is what did it: the warm start was level with the benchmark (50.2%, 49.0%, 50.7%). This is the first
+network here to beat the benchmark on decks it was not scored on during training. Read with the caveats that still
+hold: greedy single games only; the benchmark reads its own top card (After-state inputs) and was fitted to the rules
+before the audit and the chain change; match decisions, search, and human opponents are not measured here.
+
+**Training health:** no skipped steps, no non-finite chunk, the loss scale never floored (65,536, then 131,072 from
+about update 200). The hidden-card loss fell from 7.0 to 3.7 and the deck-guess loss from 1.6 to 0.15, where the frozen
+run's rose to 19 and 9. A match decision's log-ratio still reached 16.4 in one update and passed 5 in 30 of the 300;
+the dual clip held every one, and why they move that far is still open. The run's own 40-deal checks against the
+benchmark read 60 to 69% on proper from update 50 on, and 46 to 60% on exam.
+
 ### PPO from the new warm start froze at update 50 (2026-11-07)
 
 **The run:** `match-local.yaml` (B8: battlefields, turn order, a quarter of the episodes best-of-three with sideboarding)
