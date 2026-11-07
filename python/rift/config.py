@@ -73,6 +73,11 @@ DEFAULTS = {
         # `loss`: a game with no winner (the move limit, no legal move) scores 0 for both.
         # `draw`: 0.5 for both. See `draw_value`.
         "no_winner": "loss",
+        # Play the next window while training on the last, as IMPALA and APPO do (`Trainer.one_update_overlapped`):
+        # an actor thread plays with a copy of the network frozen at the window's start, so every row's policy is one
+        # update older than the one training on it, and PPO's ratio is the importance ratio against it. False is the
+        # trainer as it was, update for update.
+        "overlap": False,
     },
     # Decisions around a game, with `env.match`. A match decision's trajectory is that side's match
     # decisions of the episode, with the match's result at its end.

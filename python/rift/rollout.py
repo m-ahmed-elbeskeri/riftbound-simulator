@@ -227,6 +227,10 @@ class Rollout:
         self.ended = {}
         self.match_ended = {}
         self.held = None
+        # What the update that trains on this window reads of how it was played (`ppo.overlap`, where the
+        # learner is not the network that played): the card names hidden, and the update whose network played.
+        self.names = None
+        self.played_by = None
 
     def _grow(self, need):
         if need > len(self.fields["game"]):
@@ -381,19 +385,23 @@ class Rollout:
             "deck": self.deck.select(index),
         }
 
-    def next_window(self):
-        """Empty the stores, keeping the rows held over."""
+    def next_window(self, held=None):
+        """Empty the stores, keeping the rows held over: this rollout's own, or `held`, those another
+        closed (the trainer's second buffer, `ppo.overlap`)."""
         self.obs.reset()
         self.hidden.reset()
         self.deck.reset()
         self.size = 0
         self.ended = {}
         self.match_ended = {}
+        self.names = None
+        self.played_by = None
         for waiting in self.waiting + self.bf_waiting:
             waiting[0].clear()
             waiting[1].clear()
-        if self.held is not None:
-            self.load_held(self.held)
+        held = self.held if held is None else held
+        if held is not None:
+            self.load_held(held)
 
     def load_held(self, held):
         """Start a window from rows held over (`held` is also what a checkpoint saves)."""
