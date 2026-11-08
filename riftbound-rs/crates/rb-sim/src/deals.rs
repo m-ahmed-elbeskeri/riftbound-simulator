@@ -1,0 +1,125 @@
+//! Where a training environment's games get their two lists, and how each seat draws:
+//! `rb_py`'s `VecEnv` and `MatchEnv` (`port/OBS.md`, "Sampling"). A deal is the game's seed
+//! alone, so a game is its seed and its moves, and a checkpoint replays it.
+
+use rb_core::{mix, Rng};
+
+use crate::bc_log::DECK_SALT;
+use crate::deck::{random_deck, DeckSpec};
+use crate::pool::Pool;
+
+/// Salt for which seats of a dealt game get a random legal deck ([`with_random`]).
+const RANDOM_SALT: i64 = 0xd3d;
+
+/// Where a game's decks come from.
+#[derive(Clone)]
+pub enum DeckSource {
+    /// A random legal deck per seat, `rng(mix(seed, seat, 7))`, as the referee's `random`.
+    Random,
+    /// Two drawn from this list, by the game's seed.
+    Fixed(Vec<DeckSpec>),
+    /// Each seat draws from its own list, by the game's seed: one fixed matchup, for one.
+    Seats([Vec<DeckSpec>; 2]),
+    /// As `Fixed`, except that with chance `legends` a seat draws a Legend evenly and then one
+    /// of its lists: `decks/pool`'s `legendLists` weighting, so that 16 Riven lists do not
+    /// crowd out 53 Legends with one each. `by_legend` holds places in `lists`.
+    Weighted { lists: Vec<DeckSpec>, by_legend: Vec<Vec<usize>>, legends: f64 },
+    /// As `rest`, except that each seat is dealt a random legal deck with chance `share`, the one
+    /// `Random` deals that seat. Which seats is drawn from `rng(mix(seed, RANDOM_SALT))`, a stream
+    /// of its own, and `rest` deals both seats as it always does: a seat that keeps its list keeps
+    /// the one it would have had.
+    SomeRandom { rest: Box<DeckSource>, share: f64 },
+}
+
+/// `deck_sampling` on a list of decks: `lists` draws lists evenly, `legends` Legends evenly, and
+/// `mix` does the second with chance `legend_share`. Where every Legend has one list these are
+/// the same draw, so the source stays as it was and a seed deals what it always dealt.
+pub fn with_sampling(source: DeckSource, mode: &str, legend_share: f64) -> Result<DeckSource, String> {
+    let legends = match mode {
+        "lists" => return Ok(source),
+        "legends" => 1.0,
+        "mix" => legend_share,
+        other => return Err(format!("no deck_sampling {other}: lists, legends or mix")),
+    };
+    if !(0.0..=1.0).contains(&legends) {
+        return Err(format!("legend_share is a share, not {legends}"));
+    }
+    let DeckSource::Fixed(lists) = source else { return Ok(source) };
+    let mut by_legend: Vec<(&str, Vec<usize>)> = Vec::new();
+    for (at, deck) in lists.iter().enumerate() {
+        match by_legend.iter_mut().find(|(legend, _)| *legend == deck.legend) {
+            Some((_, places)) => places.push(at),
+            None => by_legend.push((&deck.legend, vec![at])),
+        }
+    }
+    if legends == 0.0 || by_legend.len() == lists.len() {
+        return Ok(DeckSource::Fixed(lists));
+    }
+    let by_legend = by_legend.into_iter().map(|(_, places)| places).collect();
+    Ok(DeckSource::Weighted { lists, by_legend, legends })
+}
+
+/// `random_share`: each seat a random legal deck with chance `share`, and otherwise what `source`
+/// deals it. At 0 the source stays as it was and draws nothing more, so a seed deals what it
+/// always dealt; `Random` stays too, every seat being one already.
+pub fn with_random(source: DeckSource, share: f64) -> Result<DeckSource, String> {
+    if !(0.0..=1.0).contains(&share) {
+        return Err(format!("random_share is a share, not {share}"));
+    }
+    if share == 0.0 || matches!(source, DeckSource::Random) {
+        return Ok(source);
+    }
+    Ok(DeckSource::SomeRandom { rest: Box::new(source), share })
+}
+
+/// The random legal deck `Random` deals a seat.
+fn random_seat(pool: &Pool, seed: i64, seat: i64) -> DeckSpec {
+    random_deck(pool, &mut Rng::new(i64::from(mix(seed, &[seat, 7]))), None)
+}
+
+impl DeckSource {
+    pub fn deal(&self, seed: i64) -> [DeckSpec; 2] {
+        self.deal_marked(seed).0
+    }
+
+    /// As [`deal`](Self::deal), and which seats were dealt a random legal deck.
+    pub fn deal_marked(&self, seed: i64) -> ([DeckSpec; 2], [bool; 2]) {
+        let pool = Pool::standard();
+        let decks = match self {
+            DeckSource::Random => return ([0i64, 1].map(|seat| random_seat(pool, seed, seat)), [true, true]),
+            DeckSource::SomeRandom { rest, share } => {
+                let (mut decks, mut random) = rest.deal_marked(seed);
+                let mut r = Rng::new(i64::from(mix(seed, &[RANDOM_SALT])));
+                for (seat, (deck, marked)) in decks.iter_mut().zip(&mut random).enumerate() {
+                    if r.next_f64() < *share {
+                        *deck = random_seat(pool, seed, seat as i64);
+                        *marked = true;
+                    }
+                }
+                return (decks, random);
+            }
+            DeckSource::Fixed(list) => {
+                let mut r = Rng::new(i64::from(mix(seed, &[DECK_SALT])));
+                [list[r.below(list.len())].clone(), list[r.below(list.len())].clone()]
+            }
+            DeckSource::Seats([one, two]) => {
+                let mut r = Rng::new(i64::from(mix(seed, &[DECK_SALT])));
+                [one[r.below(one.len())].clone(), two[r.below(two.len())].clone()]
+            }
+            DeckSource::Weighted { lists, by_legend, legends } => {
+                let mut r = Rng::new(i64::from(mix(seed, &[DECK_SALT])));
+                let mut draw = || {
+                    if r.next_f64() < *legends {
+                        let places = &by_legend[r.below(by_legend.len())];
+                        lists[places[r.below(places.len())]].clone()
+                    } else {
+                        lists[r.below(lists.len())].clone()
+                    }
+                };
+                let first = draw();
+                [first, draw()]
+            }
+        };
+        (decks, [false, false])
+    }
+}

@@ -99,7 +99,7 @@ class Trainer:
         self.rngs = {name: np.random.default_rng([cfg.seed, 11, i]) for i, name in enumerate(STREAMS)}
         n = cfg.env.games
         sampling = cfg.env.deck_sampling
-        made = dict(seed=cfg.seed, decks=resolve_decks(cfg.env.decks, self.rb_py), threads=cfg.env.threads, max_steps=cfg.env.max_steps, after=self.net_cfg.after_state, deck_sampling=sampling.mode, legend_share=sampling.mix)
+        made = dict(seed=cfg.seed, decks=resolve_decks(cfg.env.decks, self.rb_py), threads=cfg.env.threads, max_steps=cfg.env.max_steps, after=self.net_cfg.after_state, deck_sampling=sampling.mode, legend_share=sampling.mix, random_share=sampling.random)
         self.matches = cfg.env.match
         if self.matches:
             self.env = self.rb_py.MatchEnv(n, bo3_share=cfg.env.bo3_share, side_steps=True, **made)
@@ -167,7 +167,7 @@ class Trainer:
 
     @staticmethod
     def _fresh_stats():
-        return dict(games=0, steps=0, turns=0, seat_wins=[0, 0], reasons={}, episodes=0, matches=0, match_rows=[0, 0, 0, 0], picked_first=0, side_done=0, swaps=0, plans=0, timers=dict(observe=0.0, labels=0.0, network=0.0, opponents=0.0, store=0.0, step=0.0, finish=0.0))
+        return dict(games=0, steps=0, turns=0, seat_wins=[0, 0], random_games=0, random_seats=0, reasons={}, episodes=0, matches=0, match_rows=[0, 0, 0, 0], picked_first=0, side_done=0, swaps=0, plans=0, timers=dict(observe=0.0, labels=0.0, network=0.0, opponents=0.0, store=0.0, step=0.0, finish=0.0))
 
     def start(self):
         """A new run: the first games' seats, and the untrained network as the league's
@@ -322,6 +322,7 @@ class Trainer:
             stats["games"] += 1
             stats["steps"] += game["steps"]
             stats["turns"] += game["turn"]
+            self.count_random_decks(game["random_decks"])
         self.episode[g] = episode + 1
         self.journal[g] = []
         self.assign[g] = self.league.draw(self.rngs["league"])
@@ -360,7 +361,14 @@ class Trainer:
             self.league.record(self.assign[g], scores)
             self.totals["games"] += 1
             stats["games"] += 1
+            self.count_random_decks(game["random_decks"].values())
         self.episode[g] = counter + 1
+
+    def count_random_decks(self, seats):
+        """A played game's seats dealt a random legal deck (`env.deck_sampling.random`), for the log."""
+        random = sum(bool(seat) for seat in seats)
+        self.window_stats["random_seats"] += random
+        self.window_stats["random_games"] += int(random > 0)
 
     def finish_episode(self, game):
         """An episode of a `MatchEnv` ended: its match decisions can now be trained on, and the
@@ -640,6 +648,9 @@ class Trainer:
             seat0_win_rate=stats["seat_wins"][0] / games if games else float("nan"),
             game_decisions=stats["steps"] / games if games else float("nan"),
             game_turns=stats["turns"] / games if games else float("nan"),
+            # `env.deck_sampling.random`: the games with a random legal deck in either seat, and the seats.
+            random_deck_games=stats["random_games"] / games if games else float("nan"),
+            random_deck_seats=stats["random_seats"] / (2 * games) if games else float("nan"),
             ram_process_mb=process.rss / MB,
             ram_private_mb=process.private / MB if hasattr(process, "private") else 0.0,
             ram_free_mb=psutil.virtual_memory().available / MB,
@@ -774,9 +785,14 @@ class Trainer:
     def resume(self, path):
         state = load_file(path)
         check_identity(state["identity"], self.identity, path)
+        saved = dict(state["config"])
+        sampling = saved["env"].get("deck_sampling")
+        if sampling is not None and "random" not in sampling:
+            # From before `env.deck_sampling.random`, which dealt no random decks: the same deals as 0.
+            saved["env"] = dict(saved["env"], deck_sampling=dict(sampling, random=0.0))
         for section in ("seed", "env", "net"):
-            if state["config"][section] != self.cfg.raw[section]:
-                raise SystemExit(f"{path} was made with a different {section}: {state['config'][section]} there, {self.cfg.raw[section]} here")
+            if saved[section] != self.cfg.raw[section]:
+                raise SystemExit(f"{path} was made with a different {section}: {saved[section]} there, {self.cfg.raw[section]} here")
         self.update = state["update"]
         self.seconds = state["seconds"]
         self.totals = dict(state["totals"])

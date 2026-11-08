@@ -29,8 +29,10 @@ DEFAULTS = {
         "bo3_share": 0.25,
         # How each seat draws from a list of decks. `lists`: evenly. `legends`: a Legend evenly,
         # then one of its lists, which weights a list by 1/legendLists. `mix`: the second with
-        # chance `mix`. Riven is 16 of the pool's 80, and 53 Legends have one list.
-        "deck_sampling": {"mode": "mix", "mix": 0.5},
+        # chance `mix`. Riven is 16 of the pool's 80, and 53 Legends have one list. `random`: the
+        # chance that a seat is dealt a random legal deck instead, so the network sees Riftbound
+        # beyond the pool's matchups; 0 deals exactly what it always dealt.
+        "deck_sampling": {"mode": "mix", "mix": 0.5, "random": 0.0},
     },
     "net": {
         "preset": "small",
@@ -176,6 +178,9 @@ def from_dict(raw):
         raise ValueError("ppo.overlap_clip is behaviour or proximal")
     if merged["env"]["deck_sampling"]["mode"] not in ("lists", "legends", "mix"):
         raise ValueError("env.deck_sampling.mode is lists, legends or mix")
+    share = merged["env"]["deck_sampling"]["random"]
+    if isinstance(share, bool) or not isinstance(share, (int, float)) or not 0 <= share <= 1:
+        raise ValueError("env.deck_sampling.random is a share from 0 to 1")
     cfg = _namespace(merged)
     cfg.raw = merged
     return cfg

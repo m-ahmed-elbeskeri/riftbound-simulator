@@ -5,6 +5,7 @@
 
 Tests that need the environment are skipped without RB_PY_DLL. All run on the CPU.
 """
+import json
 import os
 import tempfile
 import unittest
@@ -577,6 +578,14 @@ class Settings(unittest.TestCase):
         self.assertEqual(config_module.draw_value("loss"), 0.0)
         self.assertEqual(config_module.draw_value("draw"), 0.5)
 
+    def test_random_decks_are_a_share_and_none_by_default(self):
+        cfg = config_module.from_dict({})
+        self.assertEqual((cfg.env.deck_sampling.mode, cfg.env.deck_sampling.mix, cfg.env.deck_sampling.random), ("mix", 0.5, 0.0))
+        self.assertEqual(config_module.from_dict(dict(env=dict(deck_sampling=dict(random=1)))).env.deck_sampling.random, 1)
+        for share in (-0.1, 1.5, "half", True, None):
+            with self.assertRaises(ValueError, msg=repr(share)):
+                config_module.from_dict(dict(env=dict(deck_sampling=dict(random=share))))
+
 
 class Files(unittest.TestCase):
     def test_a_failed_save_leaves_the_old_file(self):
@@ -808,7 +817,7 @@ class Training(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             trainer = trainer_at(folder)
             trainer.start()
-            fake = dict(game=0, seed=1, legends=["a", "b"], error=None, steps=9, turn=2, winner=None, reason="maxSteps")
+            fake = dict(game=0, seed=1, legends=["a", "b"], random_decks=[False, False], error=None, steps=9, turn=2, winner=None, reason="maxSteps")
             trainer.finish_game(fake)
             self.assertEqual(trainer.rollout.ended[(0, 0)], (0.0, 0.0))
             self.assertEqual(trainer.totals["no_winner"], 1)
@@ -900,6 +909,56 @@ class Training(unittest.TestCase):
                     other.resume(path)
                 finally:
                     other.log.close()
+
+    def test_random_decks_are_dealt_and_resumed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            cfg = tiny_config(env=dict(decks="pool", deck_sampling=dict(random=0.5)))
+            one = trainer_at(folder, cfg)
+            one.start()
+            dealt = [one.env.info(g)["random_decks"] for g in range(8)]
+            self.assertIn(True, sum(dealt, []), "8 games at a half: some seat is random")
+            self.assertIn(False, sum(dealt, []))
+            one.one_update()
+            one.save_checkpoint()
+            one.log.close()
+            two = trainer_at(folder, cfg)
+            two.resume(os.path.join(folder, "latest.pt"))
+            self.assertEqual(one.deals_digest(), two.deals_digest())
+            self.assertEqual([two.env.info(g)["random_decks"] for g in range(8)], [one.env.info(g)["random_decks"] for g in range(8)])
+            two.log.close()
+
+    def test_a_checkpoint_from_before_random_decks_resumes_as_none(self):
+        with tempfile.TemporaryDirectory() as folder:
+            trainer = trainer_at(folder)
+            trainer.start()
+            trainer.log.close()
+            state = checkpoint_module.load_file(os.path.join(folder, "u0.pt"))
+            del state["config"]["env"]["deck_sampling"]["random"]
+            old = os.path.join(folder, "old.pt")
+            checkpoint_module.atomic_save(state, old)
+            again = trainer_at(folder)
+            again.resume(old)
+            again.log.close()
+            other = trainer_at(folder, tiny_config(env=dict(deck_sampling=dict(random=0.5))))
+            with self.assertRaises(SystemExit) as caught:
+                other.resume(old)
+            other.log.close()
+            self.assertIn("different env", str(caught.exception))
+
+    def test_random_deck_games_are_logged(self):
+        with tempfile.TemporaryDirectory() as folder:
+            trainer = trainer_at(folder)
+            trainer.start()
+            fake = dict(game=0, seed=1, legends=["a", "b"], random_decks=[True, False], error=None, steps=9, turn=2, winner="p1", reason="winner")
+            trainer.finish_game(fake)
+            trainer.finish_game(dict(fake, game=1, random_decks=[False, False]))
+            trainer.finish_game(dict(fake, game=2, random_decks=[True, True], reason="error", error="boom"))
+            self.assertEqual((trainer.window_stats["random_games"], trainer.window_stats["random_seats"]), (1, 1), "an engine error is not a game played")
+            trainer.one_update()
+            trainer.log.close()
+            with open(os.path.join(folder, "log.jsonl"), encoding="utf-8") as f:
+                update = [json.loads(line) for line in f if '"type": "update"' in line][-1]
+            self.assertEqual((update["random_deck_games"], update["random_deck_seats"]), (0.5, 0.25))
 
 
 if __name__ == "__main__":
