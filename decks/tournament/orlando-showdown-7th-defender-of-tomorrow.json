@@ -1,0 +1,49 @@
+{
+  "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 7th (runesandrift.com, Swagyolo420yea)",
+  "legend": "defender-of-tomorrow",
+  "champion": "jayce-brilliant-inventor",
+  "main": {
+    "jayce-brilliant-inventor": 1,
+    "garbage-grabber": 3,
+    "flurry-of-blades": 3,
+    "mobilize": 3,
+    "catalyst-of-aeons": 3,
+    "dazzling-aurora": 3,
+    "bellows-breath": 3,
+    "gutter-palace": 3,
+    "elder-dragon": 3,
+    "dredge-up": 3,
+    "clairvoyance": 3,
+    "platewyrm-egg": 3,
+    "repulse": 2,
+    "progress-day": 1,
+    "sabotage": 1,
+    "temporal-breach": 1,
+    "avalanche": 1
+  },
+  "battlefields": [
+    "sigil-of-the-storm",
+    "forgotten-monument",
+    "dragon-roost"
+  ],
+  "runes": {
+    "body": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "disposal-order": 3,
+    "rocket-barrage": 2,
+    "deadly-flourish": 2,
+    "progress-day": 1,
+    "sprite-burst": 1,
+    "temporal-breach": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-orlando-top-8-decklists/",
+  "event": "Riftbound Showdown 25k, CoolStuffInc Orlando",
+  "date": "2026-11-01",
+  "players": 556,
+  "placing": "7th",
+  "player": "Swagyolo420yea",
+  "tier": 1,
+  "field": true
+}

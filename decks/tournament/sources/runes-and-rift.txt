@@ -173,3 +173,76 @@ R: 7 Chaos Rune, 5 Calm Rune
 B: 1 UNL-215, 1 UNL-218, 1 RAD-163
 M: 1 RAD-043, 3 OGN-045, 3 OGN-058, 3 OGN-077, 3 SFD-048, 3 VEN-044, 3 RAD-105, 3 RAD-107, 3 RAD-150, 2 OGN-048, 2 OGN-199, 2 UNL-053, 2 RAD-032, 1 OGN-169, 1 OGN-172, 1 UNL-128, 1 UNL-131, 1 UNL-147, 1 RAD-028, 1 RAD-098
 S: 2 RAD-034, 2 RAD-101, 1 OGN-169, 1 OGN-172, 1 SFD-045, 1 UNL-128, 1 VEN-040, 1 RAD-041
+
+# Read 2026-11-08 from the page's deck tables (card codes), each list checked against the
+# page's own "Copy Decklist" text. The event ran October 31 to November 1. The Sacramento
+# article above was re-read the same day and still matches every list here.
+event: Riftbound Showdown 25k, CoolStuffInc Orlando
+slug: orlando-showdown
+date: 2026-11-01
+players: 556
+source: https://runesandrift.com/riftbound-showdown-orlando-top-8-decklists/
+
+list: 1st | MERC Koopastar
+L: 1 RAD-149
+C: Riven, Broken Blade
+R: 7 Chaos Rune, 5 Calm Rune
+B: 1 SFD-207, 1 UNL-215, 1 RAD-165
+M: 1 RAD-043, 3 OGN-058, 3 OGN-077, 3 OGN-199, 3 SFD-048, 3 VEN-044, 3 RAD-105, 3 RAD-107, 3 RAD-150, 2 OGN-045, 2 OGN-169, 2 OGN-172, 2 UNL-053, 1 SFD-045, 1 SFD-145, 1 UNL-128, 1 UNL-147, 1 RAD-032, 2 OGN-067
+S: 2 VEN-040, 2 RAD-101, 1 OGN-045, 1 SFD-045, 1 UNL-128, 1 UNL-150, 1 VEN-038, 1 RAD-041
+
+list: 2nd | Felipe
+L: 1 RAD-149
+C: Riven, Broken Blade
+R: 7 Chaos Rune, 5 Calm Rune
+B: 1 SFD-207, 1 UNL-215, 1 RAD-165
+M: 1 RAD-043, 3 OGN-045, 3 OGN-058, 3 OGN-077, 3 OGN-199, 3 SFD-048, 3 UNL-053, 3 VEN-044, 3 RAD-150, 2 OGN-169, 2 SFD-145, 2 RAD-032, 2 RAD-105, 2 RAD-107, 1 OGN-172, 1 SFD-045, 1 UNL-128, 2 OGN-067
+S: 2 VEN-040, 2 RAD-101, 1 OGN-172, 1 SFD-045, 1 UNL-128, 1 UNL-131, 1 UNL-147, 1 UNL-150
+
+list: 3rd | LURK xSimo
+L: 1 UNL-201
+C: Kha'Zix, Mutating Horror
+R: 6 Body Rune, 6 Chaos Rune
+B: 1 UNL-210, 1 UNL-215, 1 VEN-164
+M: 1 UNL-143, 3 SFD-097, 3 UNL-112, 3 UNL-202, 3 RAD-105, 3 RAD-106, 2 OGN-185, 2 VEN-095, 2 VEN-100, 1 OGN-156, 1 OGN-169, 1 OGN-173, 1 OGN-199, 1 SFD-136, 1 SFD-145, 1 UNL-128, 1 VEN-081, 1 VEN-083, 1 RAD-080, 2 SFD-140, 2 UNL-120, 2 UNL-150, 2 VEN-112
+S: 2 RAD-101, 1 OGN-145, 1 OGN-156, 1 OGN-169, 1 SFD-136, 1 UNL-128, 1 VEN-083, 1 VEN-085, 1 RAD-085
+
+list: 4th | Frosty
+L: 1 OGN-247
+C: Kai'Sa, Survivor
+R: 7 Fury Rune, 5 Mind Rune
+B: 1 OGN-296, 1 SFD-216, 1 UNL-212
+M: 1 OGN-039, 3 OGN-009, 3 OGN-012, 3 OGN-026, 3 OGN-029, 3 OGN-087, 3 OGN-095, 3 OGN-116, 3 VEN-066, 3 RAD-003, 2 OGN-093, 2 OGN-105, 2 OGN-122, 2 SFD-080, 2 RAD-060, 1 OGN-083, 1 VEN-003
+S: 3 VEN-015, 2 OGN-022, 2 SFD-021, 1 OGN-104, 1 SFD-080, 1 VEN-003
+
+list: 5th | TM2
+L: 1 RAD-149
+C: Riven, Broken Blade
+R: 7 Chaos Rune, 5 Calm Rune
+B: 1 SFD-207, 1 UNL-215, 1 RAD-165
+M: 1 RAD-043, 3 OGN-045, 3 OGN-058, 3 OGN-077, 3 OGN-169, 3 OGN-199, 3 SFD-048, 3 VEN-044, 3 RAD-150, 2 SFD-145, 2 UNL-053, 2 RAD-105, 2 RAD-107, 1 OGN-172, 1 OGN-185, 1 SFD-045, 1 UNL-128, 1 RAD-032, 2 OGN-067
+S: 2 VEN-037, 2 VEN-040, 2 RAD-101, 1 OGN-172, 1 SFD-045, 1 UNL-128, 1 UNL-147
+
+list: 6th | CTCG Relivia
+L: 1 RAD-149
+C: Riven, Broken Blade
+R: 7 Chaos Rune, 5 Calm Rune
+B: 1 UNL-215, 1 RAD-163, 1 RAD-165
+M: 1 RAD-043, 3 OGN-058, 3 OGN-077, 3 OGN-185, 3 OGN-199, 3 SFD-048, 3 VEN-044, 3 RAD-150, 2 OGN-045, 2 OGN-169, 2 SFD-145, 2 RAD-032, 2 RAD-105, 2 RAD-107, 1 OGN-172, 1 SFD-045, 1 UNL-128, 1 UNL-147, 2 OGN-067
+S: 2 UNL-150, 2 VEN-040, 2 RAD-101, 1 OGN-172, 1 SFD-045, 1 RAD-041, 1 RAD-105
+
+list: 7th | Swagyolo420yea
+L: 1 VEN-149
+C: Jayce, Brilliant Inventor
+R: 7 Body Rune, 5 Mind Rune
+B: 1 OGN-287, 1 SFD-209, 1 VEN-157
+M: 1 VEN-068, 3 OGN-099, 3 OGN-133, 3 OGN-134, 3 OGN-138, 3 OGN-160, 3 SFD-080, 3 UNL-088, 3 UNL-118, 3 VEN-049, 3 VEN-056, 3 VEN-075, 2 UNL-106, 1 OGN-114, 1 OGN-156, 1 VEN-066, 1 RAD-079
+S: 3 UNL-103, 2 SFD-077, 2 UNL-073, 1 OGN-114, 1 UNL-069, 1 VEN-066
+
+list: 8th | Zapdos
+L: 1 VEN-149
+C: Jayce, Brilliant Inventor
+R: 7 Body Rune, 5 Mind Rune
+B: 1 OGN-287, 1 SFD-209, 1 SFD-219
+M: 1 VEN-068, 3 OGN-134, 3 OGN-138, 3 OGN-160, 3 SFD-080, 3 UNL-118, 3 VEN-049, 3 VEN-056, 3 VEN-075, 2 OGN-099, 2 OGN-133, 2 OGN-156, 2 UNL-069, 2 UNL-088, 2 VEN-066, 1 OGN-114, 1 SFD-077, 1 UNL-106
+S: 3 UNL-073, 2 OGN-145, 2 SFD-077, 1 OGN-133, 1 OGN-156, 1 UNL-106

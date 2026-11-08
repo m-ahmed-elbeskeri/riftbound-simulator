@@ -1,0 +1,52 @@
+{
+  "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 2nd (runesandrift.com, Felipe)",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "defy": 3,
+    "discipline": 3,
+    "zhonyas-hourglass": 3,
+    "tideturner": 3,
+    "stellacorn-herder": 3,
+    "scuttle-crab": 3,
+    "astral-heron": 3,
+    "blade-of-the-exile": 3,
+    "gust": 2,
+    "switcheroo": 2,
+    "battle-preparations": 2,
+    "reckless-innovator": 2,
+    "bedeviling-stranger": 2,
+    "rebuke": 1,
+    "not-so-fast": 1,
+    "star-crossed": 1,
+    "blitzcrank-impassive": 2
+  },
+  "battlefields": [
+    "emperors-dais",
+    "star-spring",
+    "rakelstake"
+  ],
+  "runes": {
+    "chaos": 7,
+    "calm": 5
+  },
+  "sideboard": {
+    "decree-of-focus": 2,
+    "an-offer-you-cant-refuse": 2,
+    "rebuke": 1,
+    "not-so-fast": 1,
+    "star-crossed": 1,
+    "abandon": 1,
+    "baron-nashor": 1,
+    "vex-apathetic": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-orlando-top-8-decklists/",
+  "event": "Riftbound Showdown 25k, CoolStuffInc Orlando",
+  "date": "2026-11-01",
+  "players": 556,
+  "placing": "2nd",
+  "player": "Felipe",
+  "tier": 1,
+  "field": true
+}

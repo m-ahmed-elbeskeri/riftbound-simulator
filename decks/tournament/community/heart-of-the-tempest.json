@@ -1,0 +1,53 @@
+{
+  "name": "Kennen Test Set5 (piltoverarchive.com, Koko_Lopez)",
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "seal-of-discord": 3,
+    "gust": 2,
+    "lightning-rush": 3,
+    "bedeviling-stranger": 1,
+    "flash": 1,
+    "shadow-order-disciple": 2,
+    "tideturner": 1,
+    "traveling-merchant": 3,
+    "trifarian-captain": 3,
+    "ride-the-wind": 2,
+    "switcheroo": 2,
+    "last-rites": 2,
+    "reckless-innovator": 1,
+    "tornado-warrior": 2,
+    "ezreal-prodigy": 1,
+    "fizz-trickster": 1,
+    "star-crossed": 1,
+    "tail-cloaked-matriarch": 2,
+    "nocturne-horrifying": 3,
+    "rhasa-the-sunderer": 3
+  },
+  "battlefields": [
+    "minefield",
+    "zaun-warrens",
+    "the-candlelit-sanctum"
+  ],
+  "runes": {
+    "chaos": 9,
+    "order": 3
+  },
+  "sideboard": {
+    "gust": 1,
+    "an-offer-you-cant-refuse": 1,
+    "hard-bargain": 1,
+    "decree-of-unity": 2,
+    "rebuke": 1,
+    "ravenbloom-prefect": 2,
+    "burn-away": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/1dd0ec85-491d-478e-868f-b45be83cdbfa",
+  "event": "Piltover Archive, most viewed Radiance list for a top Legend",
+  "date": "2026-11-08",
+  "placing": "12.4k views",
+  "player": "Koko_Lopez",
+  "tier": 2,
+  "field": false
+}

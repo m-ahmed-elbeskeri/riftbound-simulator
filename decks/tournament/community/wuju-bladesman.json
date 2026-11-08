@@ -1,0 +1,49 @@
+{
+  "name": "yi radiance orlando testing (piltoverarchive.com, Ian Rossmeissl)",
+  "legend": "wuju-bladesman",
+  "champion": "master-yi-tempered",
+  "main": {
+    "master-yi-tempered": 1,
+    "en-garde": 3,
+    "charm": 3,
+    "defy": 3,
+    "repulse": 2,
+    "punch-first": 3,
+    "discipline": 3,
+    "lonely-poro": 3,
+    "mask-of-foresight": 2,
+    "pit-rookie": 3,
+    "scuttle-crab": 3,
+    "zhonyas-hourglass": 1,
+    "rampage": 2,
+    "alpha-strike": 2,
+    "onslaught": 1,
+    "rengar-trophy-hunter": 3,
+    "ruin-runner": 2
+  },
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "emperors-dais",
+    "seat-of-power"
+  ],
+  "runes": {
+    "body": 7,
+    "calm": 5
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "decree-of-strength": 1,
+    "hush": 1,
+    "disarming-rake": 1,
+    "akshan-mischievous": 2,
+    "trinity-force": 2,
+    "graves-blasting-through": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/5c22fba2-4091-46e7-8501-7d9d7d55b33d",
+  "event": "Piltover Archive, most viewed Radiance list for a top Legend",
+  "date": "2026-11-08",
+  "placing": "1.1k views",
+  "player": "Ian Rossmeissl",
+  "tier": 2,
+  "field": false
+}

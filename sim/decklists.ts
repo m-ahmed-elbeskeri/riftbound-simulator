@@ -102,6 +102,8 @@ function nameKey(name: string): string {
 /** Names a page prints differently from the card; each one seen on a real page. */
 export const NAME_ALIASES: Readonly<Record<string, string>> = {
   "hunter's circle": "hunters' circle",
+  // Piltover Archive, RAD-114 (2026-11-08).
+  "riven deserter": "riven, deserter",
 };
 
 export interface CardIndex {

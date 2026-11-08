@@ -1,0 +1,52 @@
+{
+  "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 5th (runesandrift.com, TM2)",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "defy": 3,
+    "discipline": 3,
+    "zhonyas-hourglass": 3,
+    "gust": 3,
+    "tideturner": 3,
+    "stellacorn-herder": 3,
+    "astral-heron": 3,
+    "blade-of-the-exile": 3,
+    "switcheroo": 2,
+    "scuttle-crab": 2,
+    "reckless-innovator": 2,
+    "bedeviling-stranger": 2,
+    "rebuke": 1,
+    "traveling-merchant": 1,
+    "not-so-fast": 1,
+    "star-crossed": 1,
+    "battle-preparations": 1,
+    "blitzcrank-impassive": 2
+  },
+  "battlefields": [
+    "emperors-dais",
+    "star-spring",
+    "rakelstake"
+  ],
+  "runes": {
+    "chaos": 7,
+    "calm": 5
+  },
+  "sideboard": {
+    "tomb-raider-barbara": 2,
+    "decree-of-focus": 2,
+    "an-offer-you-cant-refuse": 2,
+    "rebuke": 1,
+    "not-so-fast": 1,
+    "star-crossed": 1,
+    "baron-nashor": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-orlando-top-8-decklists/",
+  "event": "Riftbound Showdown 25k, CoolStuffInc Orlando",
+  "date": "2026-11-01",
+  "players": 556,
+  "placing": "5th",
+  "player": "TM2",
+  "tier": 1,
+  "field": true
+}

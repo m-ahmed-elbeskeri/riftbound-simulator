@@ -1,0 +1,50 @@
+{
+  "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 8th (runesandrift.com, Zapdos)",
+  "legend": "defender-of-tomorrow",
+  "champion": "jayce-brilliant-inventor",
+  "main": {
+    "jayce-brilliant-inventor": 1,
+    "mobilize": 3,
+    "catalyst-of-aeons": 3,
+    "dazzling-aurora": 3,
+    "bellows-breath": 3,
+    "elder-dragon": 3,
+    "dredge-up": 3,
+    "clairvoyance": 3,
+    "platewyrm-egg": 3,
+    "garbage-grabber": 2,
+    "flurry-of-blades": 2,
+    "sabotage": 2,
+    "sprite-burst": 2,
+    "gutter-palace": 2,
+    "temporal-breach": 2,
+    "progress-day": 1,
+    "rocket-barrage": 1,
+    "repulse": 1
+  },
+  "battlefields": [
+    "sigil-of-the-storm",
+    "forgotten-monument",
+    "the-papertree"
+  ],
+  "runes": {
+    "body": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "deadly-flourish": 3,
+    "unyielding-spirit": 2,
+    "rocket-barrage": 2,
+    "flurry-of-blades": 1,
+    "sabotage": 1,
+    "repulse": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-orlando-top-8-decklists/",
+  "event": "Riftbound Showdown 25k, CoolStuffInc Orlando",
+  "date": "2026-11-01",
+  "players": 556,
+  "placing": "8th",
+  "player": "Zapdos",
+  "tier": 1,
+  "field": true
+}

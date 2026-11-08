@@ -1,0 +1,53 @@
+{
+  "name": "Vex holding (radiance update) (piltoverarchive.com, tonythesaltytiger)",
+  "legend": "gloomist",
+  "champion": "vex-apathetic",
+  "main": {
+    "vex-apathetic": 1,
+    "ki-burst": 3,
+    "defy": 2,
+    "existential-dread": 2,
+    "gust-monk": 2,
+    "rune-prison": 2,
+    "back-off": 3,
+    "pyke-returned": 1,
+    "shadow": 2,
+    "up-from-the-deep": 2,
+    "ezreal-prodigy": 2,
+    "star-crossed": 2,
+    "the-good-stuff": 3,
+    "helm-of-suppression": 3,
+    "sona-harmonious": 1,
+    "ahri-alluring": 2,
+    "pitiless-stalker": 2,
+    "vex-mocking": 1,
+    "illaoi-prophet-of-the-great-kraken": 1,
+    "leona-zealot": 2,
+    "vilemaw": 1
+  },
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "startipped-peak",
+    "durand-memorial"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "hush": 2,
+    "flash": 2,
+    "tideturner": 1,
+    "disarming-rake": 1,
+    "kennen-storm-of-shuriken": 2,
+    "alpha-wildclaw": 1,
+    "baron-nashor": 1
+  },
+  "source": "https://piltoverarchive.com/decks/view/bb3dcf86-bccd-4535-a8b4-f5ae9d96d8b7",
+  "event": "Piltover Archive, most viewed Radiance list for a top Legend",
+  "date": "2026-11-08",
+  "placing": "1.8k views",
+  "player": "tonythesaltytiger",
+  "tier": 2,
+  "field": false
+}

@@ -1,0 +1,48 @@
+{
+  "name": "Princess Rek'Sai, The Queen Anne Chonk (piltoverarchive.com, True Murray)",
+  "legend": "void-burrower",
+  "champion": "rek-sai-breacher",
+  "main": {
+    "rek-sai-breacher": 1,
+    "blood-rush": 2,
+    "cleave": 2,
+    "banner-of-conquest": 1,
+    "carrion-dredger": 3,
+    "honest-broker": 3,
+    "inferna": 2,
+    "noxian-emissary": 2,
+    "trifarian-captain": 3,
+    "cull-the-weak": 3,
+    "vi-destructive": 1,
+    "void-rush": 2,
+    "falling-star": 3,
+    "bilgewater-tracker": 3,
+    "hunting-dog": 3,
+    "kennen-keeper-of-balance": 1,
+    "shimmering-swimmer": 2,
+    "imperial-decree": 3
+  },
+  "battlefields": [
+    "the-candlelit-sanctum",
+    "forbidding-waste",
+    "black-rose-sanctum"
+  ],
+  "runes": {
+    "fury": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "decree-of-rage": 2,
+    "forge-of-the-future": 2,
+    "decree-of-unity": 2,
+    "thermo-beam": 2,
+    "ferrous-forerunner": 2
+  },
+  "source": "https://piltoverarchive.com/decks/view/c60a061f-d4a7-4e5e-a795-b154671071d1",
+  "event": "Piltover Archive, most viewed Radiance list for a top Legend",
+  "date": "2026-11-08",
+  "placing": "4.3k views",
+  "player": "True Murray",
+  "tier": 2,
+  "field": false
+}
