@@ -58,6 +58,41 @@ carries on after a reboot.
 - **At the end:** `latest.pt` against `benchmark` and against `runs/home/best.pt`, 200 deals on proper, exam and
   held-out, pushed, then `STOP_COMMAND` if set. Without one the machine keeps billing until it is destroyed.
 
+## Exploiters (the league loop)
+
+**Never run yet, here or on a rented machine.** Off unless `EXPLOITER_EVERY` is in `settings.sh`; without it PPO
+runs as above. With it, PPO goes in rounds, one process at a time on the one GPU, until `HOURS` is used:
+
+1. **Main** trains `EXPLOITER_EVERY` updates (`rift.train --until`, which leaves its schedules alone), with
+   `league.exploiter_dir` set to `runs/ppo/$RUN-exploiters` and `EXPLOITER_SHARE` (0.15) of its games against
+   the exploiters there.
+2. **An exploiter**, `runs/ppo/$RUN-x<round>`, starts from main's network (copied to
+   `runs/cloud-job/league/main-r<round>.pt`) and trains against it frozen (`league.target`), every game, until its
+   win rate against it reaches `EXPLOITER_BAR` (0.65) after at least `EXPLOITER_MIN_UPDATES` (10), or for
+   `EXPLOITER_UPDATES` (50). No evaluations.
+3. Its network goes to `runs/ppo/$RUN-exploiters/r<round>.pt`, where main finds it between updates and adds
+   it to its league as `x-r<round>`. A line for the round goes to `runs/cloud-job/league.jsonl`, and
+   `runs/cloud-job/league.round` counts the rounds done.
+
+```bash
+HOURS=24
+EXPLOITER_EVERY=50
+EXPLOITER_UPDATES=50 EXPLOITER_BAR=0.65 EXPLOITER_MIN_UPDATES=10 EXPLOITER_SHARE=0.15
+```
+
+- **The watcher** reads whichever run is training: the budget stops both, as before. An exploiter it stops for
+  going bad is dropped (its verdict kept in `runs/cloud-job/league/`) and main goes on. Crashes are three in
+  all, across both kinds of run.
+- **Stopping and restarting** work as before: SIGTERM checkpoints, and a restart goes on from the round it was in,
+  resuming whichever run was training.
+- **The summary** gains a table of the exploiters: what each was trained against, its updates, its win rate
+  against main and why it stopped, and main's win rate against it now (`league_x-r<round>_win_rate`).
+- **What it costs:** while an exploiter trains main does not. On the first rented run an update was about 4
+  minutes, so 50 main updates and up to 50 an exploiter is up to about 6.7 hours a round, 3 to 4 rounds a day
+  if every exploiter runs to its limit, and half of the day's updates go to exploiters. Fewer exploiter updates,
+  or a bar they reach sooner, leave main more of it.
+- **Main's network at the end** is still `runs/ppo/$RUN/latest.pt`, which the final evaluation plays.
+
 ## Running by hand
 
 Each in `tmux`, from the repository root, after `bash python/rift/cloud/setup.sh` and `source runs/cloud-env.sh`.
