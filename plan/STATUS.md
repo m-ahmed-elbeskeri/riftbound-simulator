@@ -378,7 +378,20 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
-### The first rented run: an RTX 5090 on vast.ai (started 2026-11-07, running)
+### The first rented run: an RTX 5090 on vast.ai (2026-11-07 to 2026-11-08, done)
+
+**Result:** PPO stopped by its time budget at update 344 (637 minutes of PPO, 24.1 hours in all). The network is
+`network.pt` on the `cloud-results` branch, copied to `runs/cloud-results/` (the viewer offers it as
+`cloud-results/network.pt`). Final evaluation, 200 pairs in both seats, greedy:
+
+| Against | proper | exam | heldout |
+|---|---:|---:|---:|
+| `benchmark` (v9) | 87.5% (84.3 to 90.7) | 65.5% (61.6 to 69.4) | 96.5% (94.6 to 98.4) |
+| the PC's best (`runs/home/best.pt`) | 84.0% (80.5 to 87.5) | 56.0% (52.5 to 59.5) | 88.5% (85.3 to 91.7) |
+
+It beats both on every deck set. In the run's own checks, proper kept rising (90.8% at update 340) while exam peaked
+at 66.0% at update 140 and settled near 62%: the gain since then is mostly in the pool's own matchups. The next run
+mixes in random legal decks (`env.deck_sampling.random`) and the refreshed tournament pool for that.
 
 Instance 59537518 (Vietnam, RTX 5090 32 GB, 64 threads of an EPYC 7742, 64 GB RAM), $0.737 an hour, the hands-off
 job of `port/CLOUD.md` with `HOURS=24`, results force-pushed to the `cloud-results` branch.
