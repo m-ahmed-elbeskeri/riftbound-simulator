@@ -37,6 +37,11 @@ trainer's default is `mix` at 50% (`env.deck_sampling`): a seat is then Riven ab
 and not 20%, and any given one of the rare Legends about 1.5% and not 1.25%. It counts lists per
 Legend in the list it is given, which on `pool` is the manifest's `legendLists`, and a test says so.
 Where every Legend has one list the draw is the old one, seed for seed. Evaluation stays `lists`.
+`random_share` (the trainer's `env.deck_sampling.random`, 0 by default) deals a seat the random legal
+deck `decks="random"` would deal it instead, with that chance, drawn from a stream of its own
+(`rb_sim::deals`): the other seat keeps the list it would have had, and at 0 nothing more is drawn, so
+a seed deals what it always dealt. A random deck has no sideboard, so in `MatchEnv` its side is never
+asked to sideboard. `info` and every finished game's row say which seats had one (`random_decks`).
 
 `heldout` holds 11 real lists the network never trains on (about one in eight, fixed by a
 seed in `rb-deck-pool`): spread a Legend at a time, never a Legend's only list, never more
@@ -198,7 +203,7 @@ of the position is the same as now, and the board's tokens are in view of the ac
 
 ## Between games: `MatchEnv.observe()`
 
-`MatchEnv(n, seed, decks, bo3_share, threads, max_steps, after, side_steps, deck_sampling, legend_share)`
+`MatchEnv(n, seed, decks, bo3_share, threads, max_steps, after, side_steps, deck_sampling, legend_share, random_share)`
 fills the same arrays as `VecEnv`, plus `kind` per slot: 0 a game decision, 1 sideboard, 2 battlefield, 3
 turn order, -1 nothing. **`actor` is the side (a or b), not the seat**: who is `p1` changes from game to
 game, and a controller plays one side for a whole episode. `labels()` too: `last_move` names a side.

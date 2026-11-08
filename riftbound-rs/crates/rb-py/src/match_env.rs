@@ -44,22 +44,24 @@ struct Slot {
     episode: Episode,
     seed: i64,
     number: i64,
+    /// Which sides were dealt a random legal deck (`random_share`), a then b.
+    random: [bool; 2],
 }
 
 /// What `step` hands to Python: a game's end, then the episode's if that ended it.
 enum Finished {
-    Game { slot: usize, number: i64, game: GameEnded },
-    Episode { slot: usize, number: i64, seed: i64, kind: EpisodeKind, winner: Option<Side>, wins: [i64; 2], no_result: Option<NoResult>, games: usize, legends: [String; 2] },
+    Game { slot: usize, number: i64, random: [bool; 2], game: GameEnded },
+    Episode { slot: usize, number: i64, seed: i64, kind: EpisodeKind, winner: Option<Side>, wins: [i64; 2], no_result: Option<NoResult>, games: usize, legends: [String; 2], random: [bool; 2] },
 }
 
 #[allow(clippy::too_many_arguments)]
 fn deal_slot(slot: usize, number: i64, base_seed: i64, source: &DeckSource, bo3_share: f64, max_steps: usize, side_steps: bool) -> Result<Slot, String> {
     let seed = i64::from(mix(base_seed, &[EPISODE_SALT, slot as i64, number]));
-    let [a, b] = source.deal(seed);
+    let ([a, b], random) = source.deal_marked(seed);
     let draw = Rng::new(i64::from(mix(seed, &[KIND_SALT]))).next_f64();
     let kind = if draw < bo3_share { EpisodeKind::Bo3 } else { EpisodeKind::Single };
     let episode = Episode::new(Pool::standard(), kind, a, b, seed, max_steps)?;
-    Ok(Slot { episode: if side_steps { episode.with_side_steps() } else { episode }, seed, number })
+    Ok(Slot { episode: if side_steps { episode.with_side_steps() } else { episode }, seed, number, random })
 }
 
 fn side_of(text: &str) -> PyResult<Side> {
@@ -129,7 +131,9 @@ fn no_result_dict<'py>(py: Python<'py>, n: &NoResult) -> PyResult<Bound<'py, PyD
 /// ask a sideboard exchange in two steps, a card to bring in and then what goes out, which is
 /// what a network chooses from: 250 exchanges will not fit the 96 action rows. `moves` lists
 /// `done`, `bring_in`, `champion` and `exchange` by step, and `step` takes an index into that.
-/// `deck_sampling`, `legend_share`: as `VecEnv`.
+/// `deck_sampling`, `legend_share`, `random_share`: as `VecEnv`. A random legal deck registers no
+/// sideboard, so its side is never asked to sideboard, as with any list without one; `random_decks`
+/// in `info` and in what `step` returns says which sides have one.
 #[pyclass]
 pub struct MatchEnv {
     slots: Vec<Slot>,
@@ -169,7 +173,7 @@ impl MatchEnv {
                 }
                 let mut rows = Vec::new();
                 for game in slot.episode.ended.drain(..) {
-                    rows.push(Finished::Game { slot: index, number: slot.number, game });
+                    rows.push(Finished::Game { slot: index, number: slot.number, random: slot.random, game });
                 }
                 if slot.episode.is_over() {
                     let m = &slot.episode.m;
@@ -184,6 +188,7 @@ impl MatchEnv {
                         no_result: m.no_result.clone(),
                         games: m.history.len(),
                         legends: [m.registered[0].legend.clone(), m.registered[1].legend.clone()],
+                        random: slot.random,
                     });
                     match deal_slot(index, slot.number + 1, base_seed, &source, bo3_share, max_steps, side_steps) {
                         Ok(next) => *slot = next,
@@ -205,10 +210,11 @@ impl MatchEnv {
         for (_, _, row) in finished {
             let d = PyDict::new(py);
             match row {
-                Finished::Game { slot, number, game } => {
+                Finished::Game { slot, number, random, game } => {
                     d.set_item("type", "game")?;
                     d.set_item("slot", slot)?;
                     d.set_item("episode", number)?;
+                    d.set_item("random_decks", pair_dict(py, &random)?)?;
                     match game {
                         GameEnded::Won(g) => {
                             d.set_item("reason", "winner")?;
@@ -220,7 +226,7 @@ impl MatchEnv {
                         }
                     }
                 }
-                Finished::Episode { slot, number, seed, kind, winner, wins, no_result, games, legends } => {
+                Finished::Episode { slot, number, seed, kind, winner, wins, no_result, games, legends, random } => {
                     self.finished_total += 1;
                     d.set_item("type", "episode")?;
                     d.set_item("slot", slot)?;
@@ -233,6 +239,7 @@ impl MatchEnv {
                     d.set_item("no_result", no_result.as_ref().map(|n| no_result_dict(py, n)).transpose()?)?;
                     d.set_item("games", games)?;
                     d.set_item("legends", pair_dict(py, &legends)?)?;
+                    d.set_item("random_decks", pair_dict(py, &random)?)?;
                 }
             }
             out.append(d)?;
@@ -244,10 +251,10 @@ impl MatchEnv {
 #[pymethods]
 impl MatchEnv {
     #[new]
-    #[pyo3(signature = (n_games, seed=1, decks=None, bo3_share=1.0, threads=4, max_steps=MAX_STEPS, after=false, side_steps=false, deck_sampling="lists", legend_share=0.5))]
+    #[pyo3(signature = (n_games, seed=1, decks=None, bo3_share=1.0, threads=4, max_steps=MAX_STEPS, after=false, side_steps=false, deck_sampling="lists", legend_share=0.5, random_share=0.0))]
     #[allow(clippy::too_many_arguments)]
-    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, bo3_share: f64, threads: usize, max_steps: usize, after: bool, side_steps: bool, deck_sampling: &str, legend_share: f64) -> PyResult<Self> {
-        let source = with_sampling(deck_source(decks)?, deck_sampling, legend_share)?;
+    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, bo3_share: f64, threads: usize, max_steps: usize, after: bool, side_steps: bool, deck_sampling: &str, legend_share: f64, random_share: f64) -> PyResult<Self> {
+        let source = with_sampling(deck_source(decks)?, deck_sampling, legend_share, random_share)?;
         let threads = threads.max(1);
         let dealt: Mutex<Vec<(usize, Result<Slot, String>)>> = Mutex::new(Vec::with_capacity(n_games));
         py.detach(|| {
@@ -454,7 +461,8 @@ impl MatchEnv {
         seen_dict(py, &self.slot(game)?.episode.m.seen_before(side_of(side)?))
     }
 
-    /// A slot's seed, its episode number and kind, and its registered decks as JSON text.
+    /// A slot's seed, its episode number and kind, its registered decks as JSON text, and by side
+    /// whether each is a random legal deck.
     fn info<'py>(&self, py: Python<'py>, game: usize) -> PyResult<Bound<'py, PyDict>> {
         let slot = self.slot(game)?;
         let d = PyDict::new(py);
@@ -463,6 +471,7 @@ impl MatchEnv {
         d.set_item("kind", slot.episode.kind.as_str())?;
         d.set_item("game_seed", slot.episode.game.as_ref().map(|_| slot.episode.game_seed))?;
         d.set_item("decks", slot.episode.m.registered.iter().map(|x| serde_json::to_string(x).expect("a deck serializes")).collect::<Vec<_>>())?;
+        d.set_item("random_decks", pair_dict(py, &slot.random)?)?;
         Ok(d)
     }
 
@@ -477,7 +486,7 @@ impl MatchEnv {
         let number = self.slot(game)?.number;
         let episode = rb_sim::on_big_stack(|| Episode::new(Pool::standard(), kind, a, b, seed, max_steps)).map_err(PyValueError::new_err)?;
         let episode = if self.side_steps { episode.with_side_steps() } else { episode };
-        self.slots[game] = Slot { episode, seed, number };
+        self.slots[game] = Slot { episode, seed, number, random: [false, false] };
         Ok(())
     }
 

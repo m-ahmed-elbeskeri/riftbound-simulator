@@ -18,6 +18,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 use rb_core::{mix, Rng};
 use rb_engine::state::player_key;
+use rb_sim::deals;
 use rb_sim::deck_pool::{self, Split};
 use rb_sim::game::{panic_text, EndReason};
 use rb_sim::obs::{ObsCards, ObsMemory};
@@ -28,82 +29,15 @@ mod live;
 mod match_env;
 mod search;
 
-/// Salt for the deck pairing of a dealt game, apart from every salt `sim/` uses.
-const DECK_SALT: i64 = 0xd3c;
 /// Salt for a game's seed from the environment's seed, its slot and its episode.
 const GAME_SALT: i64 = 0x9a3e;
 
-/// Where a game's decks come from.
-#[derive(Clone)]
-pub(crate) enum DeckSource {
-    /// A random legal deck per seat, `rng(mix(seed, seat, 7))`, as the referee's `random`.
-    Random,
-    /// Two drawn from this list, by the game's seed.
-    Fixed(Vec<DeckSpec>),
-    /// Each seat draws from its own list, by the game's seed: one fixed matchup, for one.
-    Seats([Vec<DeckSpec>; 2]),
-    /// As `Fixed`, except that with chance `legends` a seat draws a Legend evenly and then one
-    /// of its lists: `decks/pool`'s `legendLists` weighting, so that 16 Riven lists do not
-    /// crowd out 53 Legends with one each. `by_legend` holds places in `lists`.
-    Weighted { lists: Vec<DeckSpec>, by_legend: Vec<Vec<usize>>, legends: f64 },
-}
+/// Where a game's decks come from, and how each seat draws: `rb_sim::deals`, where its tests are.
+pub(crate) use rb_sim::deals::DeckSource;
 
-/// `deck_sampling` on a list of decks: `lists` draws lists evenly, `legends` Legends evenly, and
-/// `mix` does the second with chance `legend_share`. Where every Legend has one list these are
-/// the same draw, so the source stays as it was and a seed deals what it always dealt.
-pub(crate) fn with_sampling(source: DeckSource, mode: &str, legend_share: f64) -> PyResult<DeckSource> {
-    let legends = match mode {
-        "lists" => return Ok(source),
-        "legends" => 1.0,
-        "mix" => legend_share,
-        other => return Err(PyValueError::new_err(format!("no deck_sampling {other}: lists, legends or mix"))),
-    };
-    if !(0.0..=1.0).contains(&legends) {
-        return Err(PyValueError::new_err(format!("legend_share is a share, not {legends}")));
-    }
-    let DeckSource::Fixed(lists) = source else { return Ok(source) };
-    let mut by_legend: Vec<(&str, Vec<usize>)> = Vec::new();
-    for (at, deck) in lists.iter().enumerate() {
-        match by_legend.iter_mut().find(|(legend, _)| *legend == deck.legend) {
-            Some((_, places)) => places.push(at),
-            None => by_legend.push((&deck.legend, vec![at])),
-        }
-    }
-    if legends == 0.0 || by_legend.len() == lists.len() {
-        return Ok(DeckSource::Fixed(lists));
-    }
-    let by_legend = by_legend.into_iter().map(|(_, places)| places).collect();
-    Ok(DeckSource::Weighted { lists, by_legend, legends })
-}
-
-impl DeckSource {
-    pub(crate) fn deal(&self, seed: i64) -> [DeckSpec; 2] {
-        let pool = Pool::standard();
-        match self {
-            DeckSource::Random => [0i64, 1].map(|seat| random_deck(pool, &mut Rng::new(i64::from(mix(seed, &[seat, 7]))), None)),
-            DeckSource::Fixed(list) => {
-                let mut r = Rng::new(i64::from(mix(seed, &[DECK_SALT])));
-                [list[r.below(list.len())].clone(), list[r.below(list.len())].clone()]
-            }
-            DeckSource::Seats([one, two]) => {
-                let mut r = Rng::new(i64::from(mix(seed, &[DECK_SALT])));
-                [one[r.below(one.len())].clone(), two[r.below(two.len())].clone()]
-            }
-            DeckSource::Weighted { lists, by_legend, legends } => {
-                let mut r = Rng::new(i64::from(mix(seed, &[DECK_SALT])));
-                let mut draw = || {
-                    if r.next_f64() < *legends {
-                        let places = &by_legend[r.below(by_legend.len())];
-                        lists[places[r.below(places.len())]].clone()
-                    } else {
-                        lists[r.below(lists.len())].clone()
-                    }
-                };
-                let first = draw();
-                [first, draw()]
-            }
-        }
-    }
+/// `deck_sampling` and `legend_share`, then `random_share`, on a source (`rb_sim::deals`).
+pub(crate) fn with_sampling(source: DeckSource, mode: &str, legend_share: f64, random_share: f64) -> PyResult<DeckSource> {
+    deals::with_sampling(source, mode, legend_share).and_then(|source| deals::with_random(source, random_share)).map_err(PyValueError::new_err)
 }
 
 /// One slot of the environment: the game in it, and what started it.
@@ -112,6 +46,8 @@ struct Slot {
     seed: i64,
     episode: i64,
     decks: [DeckSpec; 2],
+    /// Which seats were dealt a random legal deck (`random_share`).
+    random: [bool; 2],
     /// The random agent's stream for this episode (`step_random`).
     rng: Rng,
     /// What the observation remembers of this game.
@@ -126,6 +62,7 @@ struct Finished {
     seed: i64,
     episode: i64,
     legends: [String; 2],
+    random: [bool; 2],
     winner: Option<&'static str>,
     reason: &'static str,
     error: Option<String>,
@@ -136,11 +73,11 @@ struct Finished {
 
 fn deal_slot(slot_index: usize, episode: i64, base_seed: i64, source: &DeckSource, max_steps: usize) -> Result<Slot, String> {
     let seed = i64::from(mix(base_seed, &[GAME_SALT, slot_index as i64, episode]));
-    let decks = source.deal(seed);
+    let (decks, random) = source.deal_marked(seed);
     let state = rb_sim::deal(Pool::standard(), &decks[0], &decks[1], seed, [None, None])?;
     let game = Game::new(state, max_steps);
     let memory = ObsMemory::new(ObsCards::standard(), &game.state);
-    Ok(Slot { game, seed, episode, decks, rng: Game::agent_rng(seed), memory, last_move: None })
+    Ok(Slot { game, seed, episode, decks, random, rng: Game::agent_rng(seed), memory, last_move: None })
 }
 
 /// Take a move in a slot, keeping what its observation and labels remember.
@@ -210,7 +147,9 @@ fn give_agent(spec: &str, agent: PooledAgent) {
 /// for `decks/pool/manifest.json`'s lists, a list where each item is a proper deck alias
 /// (`yi`, `vex`, `kennen`, `irelia`) or a deck's JSON text, or `{"p1": [...], "p2":
 /// [...]}` for each seat to draw from its own list. `threads`: worker threads for
-/// `step` and `observe`.
+/// `step` and `observe`. `deck_sampling` and `legend_share`: how a seat draws from a list;
+/// `random_share`: the chance that a seat is dealt a random legal deck instead (`port/OBS.md`,
+/// "Sampling"). A finished game's `random_decks` says which seats were, by seat.
 #[pyclass]
 struct VecEnv {
     slots: Vec<Slot>,
@@ -308,6 +247,7 @@ impl VecEnv {
                     seed: slot.seed,
                     episode: slot.episode,
                     legends: [slot.decks[0].legend.clone(), slot.decks[1].legend.clone()],
+                    random: slot.random,
                     winner: slot.game.state.winner.as_ref().map(|p| player_key(p)),
                     reason: end.reason.as_str(),
                     error: end.error,
@@ -338,6 +278,7 @@ impl VecEnv {
             d.set_item("seed", row.seed)?;
             d.set_item("episode", row.episode)?;
             d.set_item("legends", row.legends.to_vec())?;
+            d.set_item("random_decks", row.random.to_vec())?;
             d.set_item("winner", row.winner)?;
             d.set_item("reason", row.reason)?;
             d.set_item("error", row.error)?;
@@ -353,10 +294,10 @@ impl VecEnv {
 #[pymethods]
 impl VecEnv {
     #[new]
-    #[pyo3(signature = (n_games, seed=1, decks=None, threads=4, max_steps=MAX_STEPS, after=false, deck_sampling="lists", legend_share=0.5))]
+    #[pyo3(signature = (n_games, seed=1, decks=None, threads=4, max_steps=MAX_STEPS, after=false, deck_sampling="lists", legend_share=0.5, random_share=0.0))]
     #[allow(clippy::too_many_arguments)]
-    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, threads: usize, max_steps: usize, after: bool, deck_sampling: &str, legend_share: f64) -> PyResult<Self> {
-        let source = with_sampling(deck_source(decks)?, deck_sampling, legend_share)?;
+    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, threads: usize, max_steps: usize, after: bool, deck_sampling: &str, legend_share: f64, random_share: f64) -> PyResult<Self> {
+        let source = with_sampling(deck_source(decks)?, deck_sampling, legend_share, random_share)?;
         let threads = threads.max(1);
         let dealt: Mutex<Vec<(usize, Result<Slot, String>)>> = Mutex::new(Vec::with_capacity(n_games));
         py.detach(|| {
@@ -424,7 +365,7 @@ impl VecEnv {
         Ok(serde_json::to_string(&self.slot(game)?.game.state).expect("a state serializes"))
     }
 
-    /// A game's seed and its decks as JSON text.
+    /// A game's seed, its decks as JSON text, and which of them are random legal decks.
     fn info<'py>(&self, py: Python<'py>, game: usize) -> PyResult<Bound<'py, PyDict>> {
         let slot = self.slot(game)?;
         let d = PyDict::new(py);
@@ -433,6 +374,7 @@ impl VecEnv {
         d.set_item("steps", slot.game.steps)?;
         d.set_item("turn", slot.game.state.turn.number)?;
         d.set_item("decks", slot.decks.iter().map(|x| serde_json::to_string(x).expect("a deck serializes")).collect::<Vec<_>>())?;
+        d.set_item("random_decks", slot.random.to_vec())?;
         Ok(d)
     }
 

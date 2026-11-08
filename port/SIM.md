@@ -317,7 +317,7 @@ fills the after-state tables. `side_steps=True` asks a sideboard exchange in two
 what goes out, and `moves` lists `bring_in` at the first: what a network chooses from, since 250 exchanges
 will not fit its 96 action rows. A Rust agent has no idea about match decisions, so `agent_picks` presents a
 battlefield and chooses the order at random, from a stream named by the slot's seed, and never sideboards.
-`deck_sampling` and `legend_share` as `VecEnv`'s (`port/OBS.md`, "Sampling").
+`deck_sampling`, `legend_share` and `random_share` as `VecEnv`'s (`port/OBS.md`, "Sampling").
 
 A check: `python riftbound-rs/crates/rb-py/match_env_test.py <dll> [matches to replay]`
 replays recorded Matches through the environment and checks the hidden picks, R486.5

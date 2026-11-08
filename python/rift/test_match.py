@@ -24,6 +24,7 @@ from .rollout import BATTLEFIELD, DROPPED, Rollout
 from .test_ppo import DLL, TINY_NET, rb_py, tiny_config, trainer_at
 
 GAME, SIDEBOARD, ORDER = 0, 1, 3
+PROPER = ["yi", "vex", "kennen", "irelia"]
 
 
 def match_config(**sections):
@@ -219,6 +220,115 @@ class Sampling(unittest.TestCase):
         rb = rb_py()
         with self.assertRaises(ValueError):
             rb.VecEnv(1, decks="pool", deck_sampling="neither")
+        for share in (-0.1, 1.5):
+            with self.assertRaises(ValueError):
+                rb.VecEnv(1, decks="pool", random_share=share)
+            with self.assertRaises(ValueError):
+                rb.MatchEnv(1, decks="pool", random_share=share)
+
+
+@unittest.skipUnless(DLL, "needs RB_PY_DLL")
+class RandomDecks(unittest.TestCase):
+    """`random_share` (`env.deck_sampling.random`): random legal decks among a list's draws."""
+
+    #: Each slot's two Legends, `VecEnv(12, seed=9, decks=PROPER)`, from the environment as it was before
+    #: `random_share` (2026-11-08). The proper decks, which no rebuild of the pool changes.
+    BEFORE = [
+        ["gloomist", "wuju-bladesman"], ["heart-of-the-tempest", "wuju-bladesman"], ["blade-dancer", "heart-of-the-tempest"],
+        ["wuju-bladesman", "heart-of-the-tempest"], ["gloomist", "heart-of-the-tempest"], ["gloomist", "gloomist"],
+        ["heart-of-the-tempest", "blade-dancer"], ["blade-dancer", "heart-of-the-tempest"], ["wuju-bladesman", "blade-dancer"],
+        ["heart-of-the-tempest", "wuju-bladesman"], ["heart-of-the-tempest", "gloomist"], ["gloomist", "gloomist"],
+    ]
+
+    def dealt(self, env):
+        return [(env.info(g)["decks"], env.info(g)["random_decks"]) for g in range(len(env))]
+
+    def random_seats(self, env):
+        """`random_decks` is by seat in a `VecEnv` and by side in a `MatchEnv`."""
+        return sum(sum(r.values() if isinstance(r, dict) else r) for _, r in self.dealt(env))
+
+    def played(self, env, steps):
+        """What finished at each of `steps` random-agent steps, and every slot's deal after them."""
+        return [env.step_random() for _ in range(steps)], self.dealt(env)
+
+    def test_no_share_deals_and_plays_what_it_always_did(self):
+        rb = rb_py()
+        env = rb.VecEnv(12, seed=9, decks=PROPER, threads=1, random_share=0.0)
+        self.assertEqual([[json.loads(d)["legend"] for d in env.info(g)["decks"]] for g in range(12)], self.BEFORE)
+        made = dict(decks="pool", threads=2, deck_sampling="mix", legend_share=0.5)
+        for kind, extra in ((rb.VecEnv, {}), (rb.MatchEnv, dict(bo3_share=0.5, side_steps=True))):
+            one, two = kind(16, seed=5, **made, **extra), kind(16, seed=5, random_share=0.0, **made, **extra)
+            self.assertEqual(self.dealt(one), self.dealt(two))
+            self.assertEqual(self.random_seats(one), 0)
+            rows, after = self.played(one, 500)
+            self.assertGreater(sum(map(len, rows)), 0, "games ended and were dealt again")
+            self.assertEqual((rows, after), self.played(two, 500))
+
+    def test_a_share_of_one_deals_only_random_legal_decks(self):
+        rb = rb_py()
+        env = rb.VecEnv(32, seed=6, decks="pool", threads=2, deck_sampling="mix", random_share=1.0)
+        random = rb.VecEnv(32, seed=6, decks="random", threads=2)
+        match = rb.MatchEnv(16, seed=6, decks="pool", threads=2, side_steps=True, random_share=1.0)
+        for g in range(32):
+            info = env.info(g)
+            self.assertEqual(info["random_decks"], [True, True])
+            self.assertEqual(info["decks"], random.info(g)["decks"], "what decks=random deals")
+            for deck in info["decks"]:
+                self.assertEqual(rb.validate_deck_json(deck), [])
+        for g in range(16):
+            info = match.info(g)
+            self.assertEqual(info["random_decks"], dict(a=True, b=True))
+            for deck in info["decks"]:
+                self.assertEqual(rb.validate_deck_json(deck), [])
+                self.assertNotIn("sideboard", json.loads(deck))
+
+    def test_a_share_deals_about_that_share_and_leaves_the_other_seat_its_list(self):
+        rb = rb_py()
+        some = rb.VecEnv(800, seed=4, decks="pool", threads=4, deck_sampling="mix", random_share=0.3)
+        none = rb.VecEnv(800, seed=4, decks="pool", threads=4, deck_sampling="mix")
+        random = 0
+        for g in range(800):
+            info, kept = some.info(g), none.info(g)
+            for seat in range(2):
+                if info["random_decks"][seat]:
+                    random += 1
+                    self.assertTrue(json.loads(info["decks"][seat])["name"].endswith("(random)"))
+                else:
+                    self.assertEqual(info["decks"][seat], kept["decks"][seat], "the list it would have had")
+        self.assertAlmostEqual(random / 1600, 0.3, delta=0.04)
+
+    def test_match_episodes_run_and_a_random_deck_is_never_asked_to_sideboard(self):
+        rb = rb_py()
+        env = rb.MatchEnv(8, seed=12, decks="pool", bo3_share=1.0, threads=2, side_steps=True, random_share=0.5)
+        listed_asked = 0
+        episodes = []
+        for _ in range(8000):
+            for g, kind in enumerate(env.kinds()):
+                if kind == "sideboard":
+                    self.assertFalse(env.info(g)["random_decks"][env.actor(g)], "a random deck has no sideboard")
+                    listed_asked += 1
+            for row in env.step_random():
+                if row["type"] == "episode":
+                    episodes.append(row)
+            if len(episodes) >= 12:
+                break
+        self.assertGreaterEqual(len(episodes), 12)
+        self.assertGreater(listed_asked, 0, "the pool's lists still sideboard")
+        later = [row for row in episodes if row["games"] >= 2 and any(row["random_decks"].values())]
+        self.assertTrue(later, "a random deck played on past game 1")
+        self.assertTrue(any(not any(row["random_decks"].values()) for row in episodes), "and some episodes have none")
+
+    def test_the_same_seed_deals_and_plays_the_same(self):
+        rb = rb_py()
+        made = dict(decks="pool", threads=2, deck_sampling="mix", random_share=0.3)
+        for kind, extra in ((rb.VecEnv, {}), (rb.MatchEnv, dict(bo3_share=0.5, side_steps=True))):
+            one, two = kind(16, seed=3, **made, **extra), kind(16, seed=3, **made, **extra)
+            self.assertEqual(self.dealt(one), self.dealt(two))
+            self.assertGreater(self.random_seats(one), 0)
+            self.assertNotEqual(self.dealt(one), self.dealt(kind(16, seed=4, **made, **extra)))
+            rows, after = self.played(one, 500)
+            self.assertGreater(sum(map(len, rows)), 0, "games ended and were dealt again")
+            self.assertEqual((rows, after), self.played(two, 500))
 
 
 class MatchRows(unittest.TestCase):
