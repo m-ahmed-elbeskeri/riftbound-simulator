@@ -528,29 +528,39 @@ impl MatchEnv {
 
     /// Targets for the auxiliary heads, as `VecEnv.labels`: fresh arrays, **never inputs**.
     /// `last_move` names the side, not the seat. Between games `hidden_truth` is empty and
-    /// `opp_deck` is the opponent's list with their plan as it stands.
+    /// `opp_deck` is the opponent's list with their plan as it stands. Filled on the worker
+    /// threads with the interpreter released, as `observe`.
     fn labels<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let buffers = LabelBuffers::allocate(py, self.slots.len())?;
         let table = ObsCards::standard();
-        for (at, slot) in self.slots.iter().enumerate() {
-            let episode = &slot.episode;
-            // SAFETY: `at` is in range and this is the only thread writing.
-            unsafe {
-                if let (Some(live), Some(memory)) = (episode.game.as_ref(), episode.memory.as_ref()) {
-                    if let Some(decision) = live.decision.as_ref() {
-                        hidden_truth(table, &live.state, decision.actor, memory, buffers.hidden(at));
+        let threads = self.threads;
+        let chunks: Vec<(usize, &[Slot])> = self.slots.chunks(OBSERVE_CHUNK).enumerate().map(|(i, c)| (i * OBSERVE_CHUNK, c)).collect();
+        let shared = &buffers;
+        py.detach(|| {
+            run_on_threads(threads, chunks, |(first, slots)| {
+                for (offset, slot) in slots.iter().enumerate() {
+                    let at = first + offset;
+                    let episode = &slot.episode;
+                    // SAFETY: `at` is in range for the arrays, which the dict keeps alive, and
+                    // each slot belongs to one chunk and so to one thread.
+                    unsafe {
+                        if let (Some(live), Some(memory)) = (episode.game.as_ref(), episode.memory.as_ref()) {
+                            if let Some(decision) = live.decision.as_ref() {
+                                hidden_truth(table, &live.state, decision.actor, memory, shared.hidden(at));
+                            }
+                        }
+                        let rows = shared.opp_deck(at);
+                        for (i, &(row, copies)) in opponent_list_label(table, episode).iter().enumerate().take(rb_sim::obs::DECK_CAP) {
+                            rows[i * 2] = row;
+                            rows[i * 2 + 1] = copies;
+                        }
+                        if let Some((side, verb, card)) = episode.last_move {
+                            shared.last(at).copy_from_slice(&[side + 1, verb, card]);
+                        }
                     }
                 }
-                let rows = buffers.opp_deck(at);
-                for (i, &(row, copies)) in opponent_list_label(table, episode).iter().enumerate().take(rb_sim::obs::DECK_CAP) {
-                    rows[i * 2] = row;
-                    rows[i * 2 + 1] = copies;
-                }
-                if let Some((side, verb, card)) = episode.last_move {
-                    buffers.last(at).copy_from_slice(&[side + 1, verb, card]);
-                }
-            }
-        }
+            });
+        });
         Ok(buffers.dict.bind(py).clone())
     }
 

@@ -110,12 +110,16 @@ class EffectEncoder(nn.Module):
     def forward(self, packed):
         # packed (N, L) int. A row of all padding reads as a vector of zeros, and only
         # rows and tokens in use go through the transformer: most cards have few tokens,
-        # and runes and tokens have none.
-        present = (packed & ID_MASK).ne(0).any(1)
-        if not present.any():
+        # and runes and tokens have none. Those two sizes are the only waits for the GPU here:
+        # the rows are taken by index, not by mask, which would wait again each time.
+        present = (packed & ID_MASK).ne(0).any(1).nonzero().squeeze(1)
+        if not len(present):
             return self.cls.new_zeros(packed.shape[0], self.cls.shape[0]) + self.cls.sum() * 0.0
-        used = (packed[present] & ID_MASK).ne(0).any(0).nonzero().max().item() + 1
-        rows = packed[present][:, :used]
+        rows = packed[present]
+        held = (rows & ID_MASK).ne(0).any(0)
+        # The last column any row uses, plus one.
+        used = int((held * torch.arange(1, held.shape[0] + 1, device=held.device)).max())
+        rows = rows[:, :used]
         ids = rows & ID_MASK
         depth = rows >> ID_BITS
         mask = ids != 0
@@ -289,6 +293,11 @@ class TableReader(nn.Module):
         n_numeric = len(self.numeric) + 20 * len(self.keyword_pairs) + sum(bits for _, bits in self.bit_columns)
         self.value_columns = [i for kind, i in self.numeric if kind == "value"]
         self.present_columns = [i for kind, i in self.numeric if kind == "present"]
+        # The same columns as tensors on the network's device: indexing a GPU tensor with a
+        # list copies the list over and waits for the copy, three times a table per pass.
+        self.register_buffer("value_index", torch.tensor(self.value_columns, dtype=torch.long), persistent=False)
+        self.register_buffer("present_index", torch.tensor(self.present_columns, dtype=torch.long), persistent=False)
+        self.register_buffer("card_index", torch.tensor(self.cards, dtype=torch.long), persistent=False)
         self.numeric_proj = nn.Linear(n_numeric, cfg.width) if n_numeric else None
         self.card_proj = nn.ModuleList(nn.Linear(cfg.width, cfg.width) for _ in self.cards)
         self.type_token = nn.Parameter(torch.zeros(cfg.width))
@@ -300,9 +309,9 @@ class TableReader(nn.Module):
         if self.numeric_proj is not None:
             parts = []
             if self.value_columns:
-                parts.append(symlog(x[..., self.value_columns].float()))
+                parts.append(symlog(x[..., self.value_index].float()))
             if self.present_columns:
-                parts.append((x[..., self.present_columns] >= 0).float())
+                parts.append((x[..., self.present_index] >= 0).float())
             for lo, hi in self.keyword_pairs:
                 mask = (x[..., lo].long() & 0xffff) | ((x[..., hi].long() & 0xffff) << 16)
                 parts.append(((mask.unsqueeze(-1) >> torch.arange(20, device=x.device)) & 1).float())
@@ -388,6 +397,7 @@ class RiftNet(nn.Module):
         self.register_buffer("battlefield_rows", self.cards.types == battlefield_type, persistent=False)
         match_columns = schema["tables"]["match"]["columns"]
         self.opp_bf_columns = [match_columns.index(c) for c in ["opp_bf0", "opp_bf1", "opp_bf2"]]
+        self.register_buffer("opp_bf_index", torch.tensor(self.opp_bf_columns, dtype=torch.long), persistent=False)
         self.opp_bf_legal = match_columns.index("opp_bf_legal")
         self.key_scale = math.sqrt(w)
         self._cut = False
@@ -416,12 +426,14 @@ class RiftNet(nn.Module):
         return super().train(mode)
 
     def _effects(self, tokens, mask):
-        """(B, N, L) packed tokens to (B, N, W), reading only rows in use."""
-        if not mask.any():
+        """(B, N, L) packed tokens to (B, N, W), reading only rows in use: found once, and
+        taken by index, so the GPU is waited for once."""
+        at = mask.nonzero(as_tuple=True)
+        if not len(at[0]):
             return torch.zeros(*mask.shape, self.cfg.width, device=mask.device)
-        vectors = self.effect_proj(self.cards.effect(tokens[mask].long()))
+        vectors = self.effect_proj(self.cards.effect(tokens[at].long()))
         out = vectors.new_zeros(*mask.shape, self.cfg.width)
-        out[mask] = vectors
+        out[at] = vectors
         return out
 
     def encode_board(self, obs):
@@ -625,11 +637,11 @@ class RiftNet(nn.Module):
         for t, reader in list(self.readers.items()) + [("action", self.action_reader)]:
             used = self._rows_used(obs[f"{t}_mask"])
             if used and reader.cards:
-                rows.append(obs[t][:, :used][..., reader.cards].long().clamp(min=0).flatten())
+                rows.append(obs[t][:, :used][..., reader.card_index].long().clamp(min=0).flatten())
         if self.after is not None:
             used = self._rows_used(obs["after_card_mask"])
             if used:
-                rows.append(obs["after_card"][:, :used][..., self.after.reader.cards].long().clamp(min=0).flatten())
+                rows.append(obs["after_card"][:, :used][..., self.after.reader.card_index].long().clamp(min=0).flatten())
         if rows:
             self.cards.begin_batch(torch.cat(rows))
 
@@ -664,7 +676,7 @@ class RiftNet(nn.Module):
         allowed = self.battlefield_rows.unsqueeze(0).expand_as(bf)
         if obs["match_mask"].any():
             token = obs["match"][:, 0].long()
-            named = token[:, self.opp_bf_columns]
+            named = token[:, self.opp_bf_index]
             gone = (named > 0) & ~((token[:, self.opp_bf_legal].unsqueeze(1) >> torch.arange(named.shape[1], device=named.device)) & 1).bool() & obs["match_mask"][:, :1]
             if gone.any():
                 allowed = allowed.clone()

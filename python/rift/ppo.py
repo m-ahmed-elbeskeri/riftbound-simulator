@@ -79,6 +79,39 @@ def to_tensors(arrays, device):
     return {k: torch.from_numpy(np.ascontiguousarray(v)).to(device) for k, v in arrays.items()}
 
 
+#: Where each array starts in a packed buffer, in bytes: what vectorised kernels want.
+ALIGN = 64
+
+
+def send(device, *parts):
+    """Each of `parts` (name to NumPy array) as tensors on `device`, a dict each. For a GPU the
+    arrays are packed by type into one pinned buffer each and copied without waiting
+    (`non_blocking`), so preparing a chunk never waits for the GPU to finish the one before:
+    four copies, not fifty. PyTorch's pinned-memory cache keeps a buffer until its copy is done.
+    The tensors are views of those buffers."""
+    if torch.device(device).type != "cuda":
+        return [{k: torch.from_numpy(np.ascontiguousarray(v)) for k, v in arrays.items()} for arrays in parts]
+    by_type = {}
+    for i, arrays in enumerate(parts):
+        for name, array in arrays.items():
+            by_type.setdefault(array.dtype, []).append((i, name, array))
+    out = [{} for _ in parts]
+    for dtype, items in by_type.items():
+        step = max(1, ALIGN // dtype.itemsize)
+        starts, total = [], 0
+        for _, _, array in items:
+            starts.append(total)
+            total += -(-array.size // step) * step
+        host = torch.empty(max(total, 1), dtype=torch.from_numpy(np.empty(0, dtype)).dtype, pin_memory=True)
+        flat = host.numpy()
+        for (_, _, array), at in zip(items, starts):
+            flat[at:at + array.size] = array.ravel()
+        moved = host.to(device, non_blocking=True)
+        for (i, name, array), at in zip(items, starts):
+            out[i][name] = moved[at:at + array.size].view(array.shape)
+    return out
+
+
 def deck_targets(deck_rows, deck_counts, n_cards, device):
     """(rows, copies) of each opponent's list to a copies class per card of the table."""
     targets = np.zeros((len(deck_counts), n_cards), dtype=np.int64)
@@ -88,46 +121,48 @@ def deck_targets(deck_rows, deck_counts, n_cards, device):
 
 
 class Aux:
-    """Sums over a chunk, and how many there are in the whole minibatch, for one loss."""
+    """Sums over a chunk, and how many there are in the whole minibatch, for one loss. Which
+    rows have a label comes from the CPU's arrays (`chunk_arrays`), so that no count here makes
+    the CPU wait for the GPU: the counts are numbers or tensors, never read here."""
 
     @staticmethod
-    def battlefield(out, target):
-        """The opponent's battlefield, on the decisions that have heard it (`target` above 0)."""
-        has = target > 0
-        # A battlefield the head may not name would cost infinity, and teach nothing.
-        has = has & torch.isfinite(out["opp_battlefield"].gather(1, target.clamp(min=0).unsqueeze(1)).squeeze(1))
-        if not has.any():
-            return out["opp_battlefield"].new_zeros(()), 0, 0
-        scores = out["opp_battlefield"][has].float()
-        loss = F.cross_entropy(scores, target[has], reduction="sum")
+    def battlefield(out, target, rows):
+        """The opponent's battlefield, on the decisions that have heard it: `rows`, those whose
+        `target` is above 0. The loss, right answers and count are tensors, all 0 if no row has
+        a finite score."""
+        scores = out["opp_battlefield"][rows].float()
+        target = target[rows]
+        # A battlefield the head may not name would cost infinity, and teach nothing. Whether one
+        # is named is the GPU's to say: such a row's scores are zeros, and its target ignored.
+        has = torch.isfinite(scores.gather(1, target.unsqueeze(1)).squeeze(1))
+        loss = F.cross_entropy(torch.where(has.unsqueeze(1), scores, 0.0), torch.where(has, target, -100), reduction="sum")
         with torch.no_grad():
-            right = (scores.argmax(-1) == target[has]).sum().item()
-        return loss, right, has.sum().item()
+            right = ((scores.argmax(-1) == target) & has).sum()
+        return loss, right, has.sum()
 
     @staticmethod
-    def next_action(out, verb, card):
-        has_verb = verb >= 0
-        has_card = card > 0
-        verb_loss = F.cross_entropy(out["opp_next_verb"][has_verb], verb[has_verb], reduction="sum") if has_verb.any() else out["opp_next_verb"].sum() * 0.0
-        card_loss = F.cross_entropy(out["opp_next_card"][has_card], card[has_card], reduction="sum") if has_card.any() else out["opp_next_card"].sum() * 0.0
+    def next_action(out, verb_rows, verb, card_rows, card):
+        """`verb_rows` the decisions that have heard the opponent's next verb, `verb` it; the same
+        for the card. Both are on the device, and their lengths are the counts."""
+        n_verb, n_card = len(verb_rows), len(card_rows)
+        verb_loss = F.cross_entropy(out["opp_next_verb"][verb_rows], verb, reduction="sum") if n_verb else out["opp_next_verb"].sum() * 0.0
+        card_loss = F.cross_entropy(out["opp_next_card"][card_rows], card, reduction="sum") if n_card else out["opp_next_card"].sum() * 0.0
         with torch.no_grad():
-            right_verb = (out["opp_next_verb"][has_verb].argmax(-1) == verb[has_verb]).sum().item() if has_verb.any() else 0
-            right_card = (out["opp_next_card"][has_card].argmax(-1) == card[has_card]).sum().item() if has_card.any() else 0
-        return verb_loss, card_loss, right_verb, right_card, has_verb.sum().item(), has_card.sum().item()
+            right_verb = (out["opp_next_verb"][verb_rows].argmax(-1) == verb).sum() if n_verb else 0
+            right_card = (out["opp_next_card"][card_rows].argmax(-1) == card).sum() if n_card else 0
+        return verb_loss, card_loss, right_verb, right_card, n_verb, n_card
 
     @staticmethod
-    def hidden(out, truth, mask):
+    def hidden(out, at, target):
+        """`at`, (decision, row) of each hidden row in use, and `target` what it really is."""
         scores = out["hidden"]
-        rows = scores.shape[1]
-        if rows == 0 or not mask.any():
+        if scores.shape[1] == 0 or not len(target):
             return scores.sum() * 0.0, 0, 0
-        mask = mask[:, :rows]
-        picked = scores[mask]
-        target = truth[:, :rows, 0][mask].long()
+        picked = scores[at[0], at[1]]
         loss = F.cross_entropy(picked, target, reduction="sum")
         with torch.no_grad():
-            right = (picked.argmax(-1) == target).sum().item()
-        return loss, right, mask.sum().item()
+            right = (picked.argmax(-1) == target).sum()
+        return loss, right, len(target)
 
     @staticmethod
     def deck(out, targets):
@@ -139,8 +174,8 @@ class Aux:
         per_game = (losses * in_list).sum(1) / in_list.sum(1).clamp(min=1) + (losses * ~in_list).sum(1) / (~in_list).sum(1).clamp(min=1)
         with torch.no_grad():
             guess = scores.argmax(-1)
-            right = ((guess == targets) & in_list).sum().item()
-        return per_game.sum() / 2, right, in_list.sum().item()
+            right = ((guess == targets) & in_list).sum()
+        return per_game.sum() / 2, right, in_list.sum()
 
 
 def refresh_match_rows(net, rollout, rows, chunk, tokens, device, amp):
@@ -163,10 +198,60 @@ def refresh_match_rows(net, rollout, rows, chunk, tokens, device, amp):
             f["value"][part] = torch.sigmoid(out["match_value"].float()).cpu().numpy()
 
 
+def chunk_arrays(rollout, window, chunk, at, scaled):
+    """Everything one chunk of a minibatch reads, as NumPy arrays, and how many rows have each
+    label: the CPU's work for a chunk, done before the GPU needs it. Returns (the network's
+    arrays, the losses' arrays, counts)."""
+    f = rollout.fields
+    obs = rollout.obs.take(chunk)
+    match_row = f["kind"][chunk] > 0
+    verb = f["opp_verb"][chunk].astype(np.int64)
+    card = f["opp_card"][chunk].astype(np.int64)
+    bf = f["opp_bf"][chunk].astype(np.int64)
+    hidden_truth, hidden_mask = rollout.hidden.take(chunk)
+    # The hidden head's rows are the hidden table's, cut to this chunk's longest.
+    hidden_mask = hidden_mask[:, : obs["hidden_mask"].shape[1]]
+    hidden_at = np.nonzero(hidden_mask)
+    deck_rows, deck_counts = rollout.deck.select(chunk)
+    rows = dict(
+        game_rows=np.nonzero(~match_row)[0],
+        match_rows=np.nonzero(match_row)[0],
+        legal_rows=np.nonzero(f["legal"][chunk] > 1)[0],
+        verb_rows=np.nonzero(verb >= 0)[0],
+        card_rows=np.nonzero(card > 0)[0],
+        bf_rows=np.nonzero(bf > 0)[0],
+    )
+    labels = dict(
+        rows,
+        old_logp=f["logp"][chunk],
+        actions=f["action"][chunk].astype(np.int64),
+        adv=scaled[at],
+        ret=window.returns[at],
+        verb=verb[rows["verb_rows"]],
+        card=card[rows["card_rows"]],
+        bf=bf,
+        hidden_at_0=hidden_at[0].astype(np.int64),
+        hidden_at_1=hidden_at[1].astype(np.int64),
+        hidden_target=hidden_truth[:, : hidden_mask.shape[1], 0][hidden_mask].astype(np.int64),
+        # A list's rows are distinct cards (`ObsMemory`), so each target is written once.
+        deck_at=np.repeat(np.arange(len(chunk), dtype=np.int64), deck_counts),
+        deck_card=deck_rows[:, 0].astype(np.int64),
+        deck_copies=np.minimum(deck_rows[:, 1], COPY_CLASSES - 1).astype(np.int64),
+    )
+    counts = {name: len(v) for name, v in rows.items()}
+    return obs, labels, counts
+
+
 def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, device, amp, check_ratio=None):
     """Epochs of minibatches over a window, updating `net`. Returns the means. If
     `check_ratio` is a list, it gets the (ratios, carried) of the first minibatch before
-    any step, which is what the test of the ratio reads."""
+    any step, which is what the test of the ratio reads.
+
+    **The CPU runs ahead of the GPU.** A chunk asks the GPU for one number, whether its loss is
+    finite. Which rows have a label comes from the NumPy arrays, the arrays go over from pinned
+    memory without waiting, and every metric stays a tensor until the minibatch ends, when one
+    copy brings them all back to be added up in the order they came, as numbers, as before. So
+    the CPU prepares the next chunk while the GPU runs this one's backward pass."""
     ppo, aux, match = cfg.ppo, cfg.aux, cfg.match
     net.train()
     store = rollout.obs
@@ -216,88 +301,137 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
             has_verb = max(1, int((f["opp_verb"][rows] >= 0).sum()))
             has_card = max(1, int((f["opp_card"][rows] > 0).sum()))
             has_bf = max(1, int((f["opp_bf"][rows] > 0).sum()))
-            kl_sum = 0.0
+            # A chunk's metrics, in order: None for one kept out of the backward pass.
+            records = []
+            battlefield_tried = False
             for chunk in chunks_of(rows, sizes, ppo.chunk, ppo.train_tokens):
-                arrays = store.take(chunk)
-                t = to_tensors(arrays, device)
-                at = position_of[chunk]
-                old_logp = torch.from_numpy(f["logp"][chunk]).to(device)
-                actions = torch.from_numpy(f["action"][chunk].astype(np.int64)).to(device)
-                adv = torch.from_numpy(scaled[at]).to(device)
-                match_row = torch.from_numpy(f["kind"][chunk] > 0).to(device)
-                ret = torch.from_numpy(window.returns[at]).to(device)
-                hidden_truth, hidden_mask = rollout.hidden.take(chunk)
-                hidden_truth = torch.from_numpy(hidden_truth).to(device)
-                hidden_mask = torch.from_numpy(hidden_mask).to(device)
-                deck_rows, deck_counts = rollout.deck.select(chunk)
-                targets = deck_targets(deck_rows, deck_counts, n_cards, device)
-                verb = torch.from_numpy(f["opp_verb"][chunk].astype(np.int64)).to(device)
-                card = torch.from_numpy(f["opp_card"][chunk].astype(np.int64)).to(device)
+                arrays, labels, n = chunk_arrays(rollout, window, chunk, position_of[chunk], scaled)
+                t, y = send(device, arrays, labels)
+                targets = torch.zeros((len(chunk), n_cards), dtype=torch.int64, device=device)
+                targets[y["deck_at"], y["deck_card"]] = y["deck_copies"]
+                game_rows, match_rows = y["game_rows"], y["match_rows"]
                 with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
                     # A batch with no match decision costs what it always did.
-                    out = net(t, heads="all" if match_row.any() else "ppo", cut=True)
-                    logp, entropy = masked_policy(out["policy"], actions)
-                    policy_rows, ratio = clipped_policy_rows(logp, old_logp, adv, ppo.clip, ppo.dual_clip)
-                    policy_loss = policy_rows[~match_row].sum()
+                    out = net(t, heads="all" if n["match_rows"] else "ppo", cut=True)
+                    logp, entropy = masked_policy(out["policy"], y["actions"])
+                    policy_rows, ratio = clipped_policy_rows(logp, y["old_logp"], y["adv"], ppo.clip, ppo.dual_clip)
+                    policy_loss = policy_rows[game_rows].sum()
                     value_logit = out["value"].float()
-                    value_loss = F.binary_cross_entropy_with_logits(value_logit[~match_row], ret[~match_row], reduction="sum")
+                    value_loss = F.binary_cross_entropy_with_logits(value_logit[game_rows], y["ret"][game_rows], reduction="sum")
                     match_policy_loss = match_value_loss = bf_loss = policy_rows.new_zeros(())
                     right_bf = n_bf = 0
-                    if match_row.any():
-                        match_policy_loss = policy_rows[match_row].sum()
+                    if n["match_rows"]:
+                        match_policy_loss = policy_rows[match_rows].sum()
                         match_logit = out["match_value"].float()
-                        match_value_loss = F.binary_cross_entropy_with_logits(match_logit[match_row], ret[match_row], reduction="sum")
-                        bf_target = torch.from_numpy(f["opp_bf"][chunk].astype(np.int64)).to(device)
-                        bf_loss, right_bf, n_bf = Aux.battlefield(out, bf_target)
-                    verb_loss, card_loss, right_verb, right_card, n_verb, n_card = Aux.next_action(out, verb, card)
-                    hidden_loss, right_hidden, n_hidden = Aux.hidden(out, hidden_truth, hidden_mask)
+                        match_value_loss = F.binary_cross_entropy_with_logits(match_logit[match_rows], y["ret"][match_rows], reduction="sum")
+                        if n["bf_rows"]:
+                            battlefield_tried = True
+                            bf_loss, right_bf, n_bf = Aux.battlefield(out, y["bf"], y["bf_rows"])
+                        else:
+                            bf_loss = out["opp_battlefield"].new_zeros(())
+                    verb_loss, card_loss, right_verb, right_card, n_verb, n_card = Aux.next_action(out, y["verb_rows"], y["verb"], y["card_rows"], y["card"])
+                    hidden_loss, right_hidden, n_hidden = Aux.hidden(out, (y["hidden_at_0"], y["hidden_at_1"]), y["hidden_target"])
                     deck_loss, right_deck, n_deck = Aux.deck(out, targets)
                     weight = len(picked)
                     loss = (policy_loss + match.policy_weight * match_policy_loss + ppo.value_weight * value_loss + match.value_weight * match_value_loss - entropy_weight * entropy.sum() + aux.opp_verb * verb_loss * weight / has_verb + aux.opp_card * card_loss * weight / has_card + aux.hidden * hidden_loss * weight / total_hidden + aux.opp_deck * deck_loss + match.opp_battlefield * bf_loss * weight / has_bf) / weight
                 if check_ratio is not None and steps == 0:
                     check_ratio.append((ratio.detach().cpu().numpy(), f["carried"][chunk].copy()))
+                # The chunk's one wait, at the end of its forward pass: the CPU then prepares the
+                # next chunk while the GPU runs this backward pass.
                 if not torch.isfinite(loss):
                     # Kept out of the backward pass, where it would only overflow and lower the scale.
-                    tally("nonfinite_chunks")
+                    records.append(None)
                     continue
                 scaler.scale(loss).backward()
                 with torch.no_grad():
-                    kl = (old_logp - logp).sum().item()
-                    kl_sum += kl
-                    add("clip_fraction", ((ratio - 1).abs() > ppo.clip).sum().item(), len(chunk))
-                    legal = f["legal"][chunk] > 1
-                    add("entropy", entropy.sum().item(), len(chunk))
-                    if legal.any():
-                        add("entropy_choices", entropy[torch.from_numpy(legal).to(device)].sum().item(), int(legal.sum()))
-                    n_game = int((~match_row).sum().item())
-                    add("policy_loss", policy_loss.item(), n_game)
-                    add("value_loss", value_loss.item(), n_game)
-                    add("value_accuracy_update", ((torch.sigmoid(value_logit[~match_row]) > 0.5) == (ret[~match_row] > 0.5)).sum().item(), n_game)
-                    if match_row.any():
-                        n_match = int(match_row.sum().item())
-                        add("match_rows", n_match)
-                        add("match_policy_loss", match_policy_loss.item(), n_match)
-                        add("match_value_loss", match_value_loss.item(), n_match)
-                        add("match_value_accuracy", ((torch.sigmoid(match_logit[match_row]) > 0.5) == (ret[match_row] > 0.5)).sum().item(), n_match)
-                        add("match_clip_fraction", ((ratio[match_row] - 1).abs() > ppo.clip).sum().item(), n_match)
-                        kept = totals.setdefault("match_log_ratio_max", [0.0, 1.0])
-                        kept[0] = max(kept[0], float((logp - old_logp)[match_row].abs().max()))
-                        if n_bf:
-                            add("opp_battlefield_loss", bf_loss.item(), n_bf)
-                            add("opp_battlefield_accuracy", right_bf, n_bf)
-                    add("opp_verb_loss", verb_loss.item(), n_verb)
-                    add("opp_card_loss", card_loss.item(), n_card)
-                    add("hidden_loss", hidden_loss.item(), n_hidden)
-                    add("deck_loss", deck_loss.item(), len(chunk))
-                    add("opp_verb_accuracy", right_verb, n_verb)
-                    add("opp_card_accuracy", right_card, n_card)
-                    add("hidden_accuracy", right_hidden, n_hidden)
-                    add("deck_recall", right_deck, n_deck)
+                    old_logp = y["old_logp"]
+                    metrics = [
+                        (old_logp - logp).sum(),
+                        ((ratio - 1).abs() > ppo.clip).sum(),
+                        entropy.sum(),
+                        entropy[y["legal_rows"]].sum(),
+                        policy_loss,
+                        value_loss,
+                        ((torch.sigmoid(value_logit[game_rows]) > 0.5) == (y["ret"][game_rows] > 0.5)).sum(),
+                        verb_loss,
+                        card_loss,
+                        hidden_loss,
+                        deck_loss,
+                        right_verb,
+                        right_card,
+                        right_hidden,
+                        right_deck,
+                        n_deck,
+                    ]
+                    if n["match_rows"]:
+                        metrics += [
+                            match_policy_loss,
+                            match_value_loss,
+                            ((torch.sigmoid(match_logit[match_rows]) > 0.5) == (y["ret"][match_rows] > 0.5)).sum(),
+                            ((ratio[match_rows] - 1).abs() > ppo.clip).sum(),
+                            (logp - old_logp)[match_rows].abs().max(),
+                            bf_loss,
+                            right_bf,
+                            n_bf,
+                        ]
+                    # Each as float64, which holds a float32 loss and a count alike exactly.
+                    records.append((len(chunk), n, n_verb, n_card, n_hidden, torch.stack([m.double() if torch.is_tensor(m) else logp.new_full((), m, dtype=torch.float64) for m in metrics])))
+            side = None
             if aux.side_task:
                 with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
                     side, _ = net.cards.side_task()
                 scaler.scale(aux.side_task * side).backward()
-                add("side_task_loss", side.item())
+            # The minibatch's one wait for its numbers, then the sums as they always were.
+            flat = [record[-1] for record in records if record is not None] + ([side.detach().double().reshape(1)] if side is not None else [])
+            numbers = torch.cat(flat).tolist() if flat else []
+            at = 0
+            kl_sum = 0.0
+            battlefield_rows = 0
+            for record in records:
+                if record is None:
+                    tally("nonfinite_chunks")
+                    continue
+                size, n, n_verb, n_card, n_hidden, values = record
+                v = numbers[at:at + len(values)]
+                at += len(values)
+                kl_sum += v[0]
+                add("clip_fraction", v[1], size)
+                add("entropy", v[2], size)
+                if n["legal_rows"]:
+                    add("entropy_choices", v[3], n["legal_rows"])
+                n_game = n["game_rows"]
+                add("policy_loss", v[4], n_game)
+                add("value_loss", v[5], n_game)
+                add("value_accuracy_update", v[6], n_game)
+                if n["match_rows"]:
+                    n_match = n["match_rows"]
+                    add("match_rows", n_match)
+                    add("match_policy_loss", v[16], n_match)
+                    add("match_value_loss", v[17], n_match)
+                    add("match_value_accuracy", v[18], n_match)
+                    add("match_clip_fraction", v[19], n_match)
+                    kept = totals.setdefault("match_log_ratio_max", [0.0, 1.0])
+                    kept[0] = max(kept[0], v[20])
+                    n_bf = int(v[23])
+                    battlefield_rows += n_bf
+                    if n_bf:
+                        add("opp_battlefield_loss", v[21], n_bf)
+                        add("opp_battlefield_accuracy", v[22], n_bf)
+                add("opp_verb_loss", v[7], n_verb)
+                add("opp_card_loss", v[8], n_card)
+                add("hidden_loss", v[9], n_hidden)
+                add("deck_loss", v[10], size)
+                add("opp_verb_accuracy", v[11], n_verb)
+                add("opp_card_accuracy", v[12], n_card)
+                add("hidden_accuracy", v[13], n_hidden)
+                add("deck_recall", v[14], v[15])
+            if side is not None:
+                add("side_task_loss", numbers[at])
+            if battlefield_tried and not battlefield_rows:
+                # Every battlefield row's score was infinite, so the head took no part in the loss:
+                # Adam leaves alone a parameter with no gradient, and moves one with a zero gradient.
+                for p in net.battlefield_guess.parameters():
+                    p.grad = None
             scaler.unscale_(optimizer)
             norm = torch.nn.utils.clip_grad_norm_(net.parameters(), ppo.grad_clip)
             if torch.isfinite(norm):
