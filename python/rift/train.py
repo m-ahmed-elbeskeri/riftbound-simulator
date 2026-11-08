@@ -16,6 +16,7 @@ import os
 import re
 import signal
 import sys
+import threading
 import time
 
 import numpy as np
@@ -35,8 +36,13 @@ MB = 1024 * 1024
 REPOSITORY = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 #: RNG streams, one per purpose, so that a new use of one leaves the others alone.
 STREAMS = ["act", "opponent", "league", "batches", "names"]
+#: The streams the playing side draws from. Under `ppo.overlap` it runs a window ahead of the learner.
+PLAYING_STREAMS = ["act", "opponent", "league", "names"]
 #: Instead of an opponent's id: a game with one legal move.
 FORCED = -1
+#: `ppo.overlap_clip: proximal`: the most a row's advantage is scaled by its importance weight. One update apart the
+#: weights are near 1; this only bounds the rare row the last update moved far.
+PROXIMAL_WEIGHT_CAP = 2.0
 
 
 class Log:
@@ -45,6 +51,8 @@ class Log:
     def __init__(self, run_dir, tensorboard=True):
         self.file = open(os.path.join(run_dir, "log.jsonl"), "a", encoding="utf-8")
         self.writer = None
+        # The overlapped actor logs engine errors from its own thread.
+        self.lock = threading.Lock()
         if tensorboard:
             from torch.utils.tensorboard import SummaryWriter
 
@@ -53,12 +61,13 @@ class Log:
     def record(self, kind, step, values):
         # NaN (nothing to measure this time) is not JSON.
         values = {k: None if isinstance(v, float) and math.isnan(v) else v for k, v in values.items()}
-        self.file.write(json.dumps(dict(type=kind, update=step, time=round(time.time(), 1), **values)) + "\n")
-        self.file.flush()
-        if self.writer is not None:
-            for key, value in values.items():
-                if isinstance(value, (int, float)) and not isinstance(value, bool):
-                    self.writer.add_scalar(f"{kind}/{key}", value, step)
+        with self.lock:
+            self.file.write(json.dumps(dict(type=kind, update=step, time=round(time.time(), 1), **values)) + "\n")
+            self.file.flush()
+            if self.writer is not None:
+                for key, value in values.items():
+                    if isinstance(value, (int, float)) and not isinstance(value, bool):
+                        self.writer.add_scalar(f"{kind}/{key}", value, step)
 
     def close(self):
         self.file.close()
@@ -107,6 +116,25 @@ class Trainer:
         # A game is its seed and its moves: what a checkpoint keeps of the environment.
         self.journal = [[] for _ in range(n)]
         self.rollout = Rollout(self.schema, n)
+        # `ppo.overlap` (`one_update_overlapped`): the actor's frozen copy of the network, the second buffer,
+        # the actor's CUDA stream; what the newest window not yet trained on started from (`play_window`),
+        # whether a window waits to be trained on, and what a checkpoint asks the first window to replay.
+        self.overlap = cfg.ppo.overlap
+        self.actor_net = self.spare = self.actor_stream = self.resume_point = self.next_point = None
+        self.window_number = 0
+        self.collected = False
+        self.behaviour = None
+        self.pending_tail = False
+        self.halt = threading.Event()
+        self.actor_error = None
+        self.actor_done = 0.0
+        if self.overlap:
+            self.actor_net = self.new_player()
+            for p in self.actor_net.parameters():
+                p.requires_grad_(False)
+            self.spare = Rollout(self.schema, n)
+            if self.device == "cuda":
+                self.actor_stream = torch.cuda.Stream()
         self.update = 0
         self.seconds = 0.0
         self.totals = dict(games=0, decisions=0, errors=0, no_winner=0, snapshots=0)
@@ -125,6 +153,13 @@ class Trainer:
 
     def new_network(self):
         return RiftNet(self.schema, self.table, self.net_cfg).to(self.device).eval()
+
+    def new_player(self):
+        """A network to play with whose weights are loaded next, built without drawing on torch's own
+        generator. Under `ppo.overlap` that generator is the learner's alone, so a snapshot made again when a
+        checkpoint's window is replayed (`resume`) leaves it where it was."""
+        with torch.random.fork_rng(devices=[]):
+            return self.new_network()
 
     def say(self, text):
         if not self.quiet:
@@ -153,26 +188,36 @@ class Trainer:
         weights = state_copy(self.net)
         relative = os.path.join("snapshots", f"u{self.update}.pt")
         atomic_save(weights, os.path.join(self.run_dir, relative))
-        self.league.add_snapshot(self.new_network, weights, self.update, relative)
+        self.league.add_snapshot(self.new_player if self.overlap else self.new_network, weights, self.update, relative)
         self.totals["snapshots"] += 1
 
-    def draw_hidden_names(self):
-        """One set per window, for playing and for its update: `CardEncoder.hide_names`."""
+    def draw_hidden_names(self, net=None):
+        """One set per window, for playing and for its update: `CardEncoder.hide_names`. Returns
+        them, or None without name dropout."""
+        net = self.net if net is None else net
         chance = self.net_cfg.name_dropout
         if chance > 0:
-            hidden = self.rngs["names"].random(self.net.cards.n_cards) < chance
-            self.net.cards.hide_names(torch.from_numpy(hidden).to(self.device))
+            hidden = self.rngs["names"].random(net.cards.n_cards) < chance
+            hidden = torch.from_numpy(hidden).to(self.device)
+            net.cards.hide_names(hidden)
+            return hidden
+        return None
 
-    def collect(self):
-        """Step every game `steps_per_update` times."""
+    def collect(self, net=None, stop_early=False):
+        """Step every game `steps_per_update` times, with `net`, the live network by default. With
+        `stop_early` (the overlapped actor), stop at the next step once the run is stopping: a checkpoint
+        replays that window from its start."""
         cfg = self.cfg
+        net = self.net if net is None else net
         env, rollout, stats = self.env, self.rollout, self.window_stats
         timers = stats["timers"]
-        self.net.eval()
-        self.draw_hidden_names()
+        net.eval()
+        rollout.names = self.draw_hidden_names(net)
         n = cfg.env.games
         clock = time.perf_counter
         for _ in range(cfg.ppo.steps_per_update):
+            if stop_early and (self.stop_reason or self.halt.is_set()):
+                break
             t0 = clock()
             obs = env.observe()
             t1 = clock()
@@ -193,7 +238,7 @@ class Trainer:
                 games = waiting[live]
                 ctx = context(env, obs, self.rngs["act"], self.device, self.amp, cfg.ppo.act_chunk)
                 t3 = clock()
-                chosen, logp, value = play_network(self.net, obs, games, ctx)
+                chosen, logp, value = play_network(net, obs, games, ctx)
                 t4 = clock()
                 timers["network"] += t4 - t3
                 legal = obs["action_mask"][games].sum(1)
@@ -338,6 +383,8 @@ class Trainer:
         self.assign[g] = self.league.draw(self.rngs["league"])
 
     def one_update(self):
+        if self.overlap:
+            return self.one_update_overlapped()
         cfg = self.cfg
         if self.device == "cuda":
             torch.cuda.reset_peak_memory_stats()
@@ -365,16 +412,213 @@ class Trainer:
         t3 = time.perf_counter()
         self.rollout.next_window()
         self.update += 1
-        if self.update % cfg.league.snapshot_every == 0:
+        self.end_update()
+        self.seconds += t3 - t0
+        self.report(metrics, stored, accuracy, explained, lr, entropy_weight, t1 - t0, t3 - t2, len(window.index), self.window_stats)
+        self.window_stats = self._fresh_stats()
+
+    def end_update(self):
+        """What comes after an update in the league: a snapshot when one is due, and retired ones no game
+        plays against let go."""
+        if self.update % self.cfg.league.snapshot_every == 0:
             self.take_snapshot()
         self.league.drop_unused(self.assign)
-        self.seconds += t3 - t0
-        self.report(metrics, stored, accuracy, explained, lr, entropy_weight, t1 - t0, t3 - t2, len(window.index))
 
-    def report(self, metrics, stored, accuracy, explained, lr, entropy_weight, collect_s, update_s, trained):
+    def one_update_overlapped(self):
+        """`ppo.overlap`: train on the window played during the last update while an actor thread plays the next.
+
+        **Two buffers.** The actor plays window N+1 into one with a copy of the network made as the window starts and
+        never changed during it, on a CUDA stream of its own; the learner meanwhile trains on window N, in the other,
+        and then they swap. The actor's Rust steps and Torch's kernels let go of the interpreter, which is what lets
+        the two run at once.
+
+        **What a window keeps of its playing:** the log-probabilities and values as played, so PPO's ratio is the
+        importance ratio against a policy one update older than the learner's (`staleness`, and `approx_kl` against
+        it, in the log); its hidden names, which the learner trains it with; the league's draws for its games and the
+        snapshots that played them.
+
+        **Match rows** that end with the window are scored again with the learner's network as it is before training
+        on it, and the window's names, as `refresh_match_rows` always was: a row played several updates ago has no
+        useful ratio against what played it, and the policy the update starts from is what PPO bounds its step from.
+        The actor's copy would be an update further back, for nothing.
+
+        **Between updates** neither plays nor trains: the window just played is closed, its held rows start the next,
+        and the league changes (a snapshot, retiring one) take effect from the window after. The first window of a
+        process plays alone. Returns without training if the run was told to stop while it played."""
         cfg = self.cfg
-        stats = self.window_stats
+        clock = time.perf_counter
+        if self.device == "cuda":
+            torch.cuda.reset_peak_memory_stats()
+        t0 = clock()
+        if not self.collected:
+            self.start_window(self.update, self.rollout._select(np.arange(self.rollout.size)), self.pending_tail)
+            self.play_window()
+            if self.stop_reason:
+                return
+            self.collected = True
+            if self.pending_tail:
+                # The window a checkpoint was taken in is played again: now what followed it there.
+                self.end_update()
+                self.pending_tail = False
+        t1 = clock()
+        learn, stats = self.rollout, self.window_stats
+        staleness = self.update - learn.played_by
+        self.net.cards.hide_names(learn.names)
+        if learn.names is not None and self.actor_stream is not None:
+            # Made on the actor's stream and read now on this one: not to be handed back to the actor before.
+            learn.names.record_stream(torch.cuda.current_stream())
+        stored = dict(rollout_mb_used=learn.nbytes_used / MB, rollout_mb_allocated=(learn.nbytes_allocated + self.spare.nbytes_allocated) / MB, decisions_stored=learn.size, bytes_per_decision=learn.obs.nbytes_used / max(1, learn.size))
+        if self.matches:
+            ppo_module.refresh_match_rows(self.net, learn, learn.match_rows_ending(), cfg.ppo.chunk, cfg.ppo.train_tokens, self.device, self.amp)
+        window = learn.close(cfg.ppo.gamma, cfg.ppo.lam, cfg.match.lam)
+        accuracy = window.value_accuracy
+        game_rows = learn.fields["kind"][window.index] == 0
+        returns = window.returns[game_rows]
+        values = learn.fields["value"][window.index][game_rows]
+        explained = 1.0 - float(np.var(returns - values)) / max(float(np.var(returns)), 1e-9) if len(returns) else float("nan")
+        self.rollout, self.spare = self.spare, learn
+        self.rollout.next_window(learn.held)
+        self.window_stats = self._fresh_stats()
+        self.start_window(self.update + 1, learn.held, True)
+        self.actor_error = None
+        actor = threading.Thread(target=self.actor_thread, name="actor", daemon=True)
+        actor.start()
+        total_updates = cfg.run.updates
+        lr = lr_at(cfg.ppo, self.update, total_updates)
+        for group in self.optimizer.param_groups:
+            group["lr"] = lr
+        entropy_weight = entropy_at(cfg.ppo, self.update, total_updates)
+        t2 = clock()
+        try:
+            weighting = self.clip_at_proximal(learn, window) if cfg.ppo.overlap_clip == "proximal" and staleness > 0 else {}
+            metrics = ppo_module.update(self.net, self.optimizer, self.scaler, learn, window, cfg, entropy_weight, self.rngs["batches"], self.device, self.amp)
+        except BaseException:
+            self.halt.set()
+            actor.join()
+            self.halt.clear()
+            raise
+        t3 = clock()
+        while actor.is_alive():
+            # In steps, so that a signal's handler (`main`) runs meanwhile, and the actor hears it.
+            actor.join(0.1)
+        t4 = clock()
+        if self.actor_error is not None:
+            raise self.actor_error
+        if self.actor_stream is not None:
+            # Before a snapshot it played with is let go (`end_update`).
+            self.actor_stream.synchronize()
+        self.update += 1
+        self.end_update()
+        t5 = clock()
+        self.seconds += t5 - t0
+        playing = self.window_stats["collect_seconds"]
+        overlap = dict(
+            staleness=staleness,
+            wall_seconds=t5 - t0,
+            first_window_seconds=t1 - t0,
+            wait_learner_seconds=t4 - t3,
+            wait_actor_seconds=max(0.0, t3 - self.actor_done),
+            serial_seconds=(t2 - t1) + (t5 - t4),
+            overlap_fraction=min(playing, t3 - t2) / max(t5 - t1, 1e-9),
+            **weighting,
+        )
+        self.report(metrics, stored, accuracy, explained, lr, entropy_weight, playing, t3 - t2, len(window.index), stats, overlap)
+        return True
+
+    def clip_at_proximal(self, rollout, window):
+        """`ppo.overlap_clip: proximal`, decoupled PPO (Hilton et al. 2021, "Batch size-invariance for policy
+        optimization"). The window's rows are scored again with the learner's network as the update starts, which PPO's
+        ratio and clip then measure from, and each row's advantage is weighted by the ratio of that network's
+        probability to the one that played, at most `PROXIMAL_WEIGHT_CAP`: the surrogate is linear in the advantage, so
+        that is the importance weight, outside the clip. Clipped against the copy that played (`behaviour`), an update
+        may take the policy only as far from it as one update should go, and the update before has already gone much
+        of that way: over 40 updates of `local.yaml` the entropy per choice fell from 1.51 to 1.02, against 0.73 without
+        overlap, with two to four times the KL and clip fraction. In the learner's own time, before `ppo.update`; one
+        pass over the window, without gradients. Returns what it logs."""
+        cfg = self.cfg
+        rows = window.index
+        if not len(rows):
+            return {}
+        f = rollout.fields
+        behaviour = f["logp"][rows].copy()
+        sizes = ppo_module.sizes_of(rollout.obs, self.net.BOARD_TABLES)
+        self.net.eval()
+        with torch.inference_mode():
+            for part in ppo_module.chunks_of(rows, sizes, cfg.ppo.chunk, cfg.ppo.train_tokens):
+                t = ppo_module.to_tensors(rollout.obs.take(part), self.device)
+                with torch.autocast("cuda", dtype=torch.float16, enabled=self.amp):
+                    out = self.net(t, heads="policy_value", cut=True)
+                actions = torch.from_numpy(f["action"][part].astype(np.int64)).to(self.device)
+                f["logp"][part] = ppo_module.masked_policy(out["policy"], actions)[0].cpu().numpy()
+        proximal = f["logp"][rows]
+        weight = np.minimum(np.exp(proximal - behaviour), PROXIMAL_WEIGHT_CAP).astype(np.float32)
+        window.advantages = window.advantages * weight
+        return dict(behaviour_kl=float(np.mean(behaviour - proximal)), proximal_weight_mean=float(weight.mean()), proximal_weight_capped=float((weight >= PROXIMAL_WEIGHT_CAP).mean()))
+
+    def start_window(self, number, held, tail):
+        """Set the actor up for window `number` (`one_update_overlapped`), between updates: the weights it plays with,
+        the learner's as they are now unless a checkpoint gave others (`resume`). `held` are the rows the window starts
+        with and `tail` whether an `end_update` comes after it starts: what a checkpoint keeps (`play_window`)."""
+        self.window_number = number
+        self.next_point = dict(held=held, tail=tail)
+        if self.actor_stream is not None:
+            # The actor's last window is done with these weights before they are written.
+            torch.cuda.current_stream().wait_stream(self.actor_stream)
+        if self.behaviour is not None:
+            weights, played_by = self.behaviour
+            self.behaviour = None
+        else:
+            weights, played_by = self.net.state_dict(), self.update
+        self.actor_net.load_state_dict(weights)
+        self.actor_net.clear_cache()
+        self.rollout.played_by = played_by
+        if self.actor_stream is not None:
+            # And its first pass reads them, and any snapshot just made, as written.
+            self.actor_stream.wait_stream(torch.cuda.current_stream())
+
+    def play_window(self):
+        """The actor's window. First, as it starts, what a checkpoint keeps of the playing side: that side runs a
+        window ahead of the learner, and a checkpoint is taken between updates with a window played and not yet
+        trained on, so it saves where that window began, and resuming plays it again (`resume`). Taken here, in the
+        actor's time: reading every slot's deal for `deals_digest` takes a quarter of a second at 4,096 games."""
+        began = time.perf_counter()
+        point = dict(self.next_point)
+        point.update(
+            league=self.league.state_dict(),
+            assign=self.assign.copy(),
+            episode=self.episode.copy(),
+            match_number=self.match_number.copy(),
+            journal=[list(moves) for moves in self.journal],
+            deals=self.deals_digest(),
+            rngs={name: self.rngs[name].bit_generator.state for name in PLAYING_STREAMS},
+            totals=dict(self.totals),
+            played_by=self.rollout.played_by,
+        )
+        self.resume_point = point
+        try:
+            if self.window_number % self.cfg.league.rotate_every == 0:
+                self.league.rotate(self.rngs["league"])
+            if self.actor_stream is None:
+                self.collect(self.actor_net, stop_early=True)
+            else:
+                with torch.cuda.stream(self.actor_stream):
+                    self.collect(self.actor_net, stop_early=True)
+        finally:
+            self.actor_done = time.perf_counter()
+            self.window_stats["collect_seconds"] = self.actor_done - began
+
+    def actor_thread(self):
+        try:
+            self.play_window()
+        except BaseException as error:
+            self.actor_error = error
+
+    def report(self, metrics, stored, accuracy, explained, lr, entropy_weight, collect_s, update_s, trained, stats, overlap=None):
+        """`stats` are the window's that was trained on. With `overlap` (`one_update_overlapped`), `collect_s` is
+        the actor's time playing the next window meanwhile, and the rate is over the update's wall clock."""
+        cfg = self.cfg
         games = stats["games"]
+        wall = overlap["wall_seconds"] if overlap else collect_s + update_s
         process = psutil.Process().memory_info()
         record = dict(
             collect_seconds=collect_s,
@@ -391,7 +635,7 @@ class Trainer:
             agent_errors_total=self.env.agent_errors,
             no_winner_total=self.totals["no_winner"],
             seconds_total=self.seconds,
-            games_per_second=games / max(collect_s + update_s, 1e-9),
+            games_per_second=games / max(wall, 1e-9),
             decisions_per_second_playing=cfg.env.games * cfg.ppo.steps_per_update / max(collect_s, 1e-9),
             seat0_win_rate=stats["seat_wins"][0] / games if games else float("nan"),
             game_decisions=stats["steps"] / games if games else float("nan"),
@@ -401,6 +645,7 @@ class Trainer:
             ram_free_mb=psutil.virtual_memory().available / MB,
             **stored,
             **metrics,
+            **(overlap or {}),
         )
         if self.device == "cuda":
             record["gpu_peak_mb"] = torch.cuda.max_memory_allocated() / MB
@@ -432,8 +677,12 @@ class Trainer:
             # What a blow-up looks like before it freezes the network (ppo.MIN_LOSS_SCALE).
             trouble = "".join(f" {name} {metrics[name]:.0f}" for name in ("skipped_steps", "nonfinite_chunks", "loss_scale_floored") if metrics.get(name))
             scale = f" scale {metrics['loss_scale']:.0f}" if "loss_scale" in metrics else ""
-            self.say(f"u{self.update:5} {collect_s:5.1f}s+{update_s:5.1f}s games {games:4} ({record['games_per_second']:.1f}/s) ent {metrics.get('entropy_choices', 0):.2f} kl {metrics.get('approx_kl', 0):+.4f} clip {metrics.get('clip_fraction', 0):.2f} value {metrics.get('value_loss', 0):.3f} acc {accuracy:.2f} ev {explained:.2f} hidden {metrics.get('hidden_accuracy', 0):.2f} league: {fixed} ram {record['ram_private_mb']:.0f}MB free {record['ram_free_mb']:.0f}MB gpu {record.get('gpu_peak_mb', 0):.0f}MB{scale}{trouble}")
-        self.window_stats = self._fresh_stats()
+            if overlap:
+                # Playing | training, the update's wall clock, and how long the learner, then the actor, waited.
+                timing = f"{collect_s:5.1f}s|{update_s:5.1f}s {wall:5.1f}s wait {overlap['wait_learner_seconds']:.1f}/{overlap['wait_actor_seconds']:.1f}s"
+            else:
+                timing = f"{collect_s:5.1f}s+{update_s:5.1f}s"
+            self.say(f"u{self.update:5} {timing} games {games:4} ({record['games_per_second']:.1f}/s) ent {metrics.get('entropy_choices', 0):.2f} kl {metrics.get('approx_kl', 0):+.4f} clip {metrics.get('clip_fraction', 0):.2f} value {metrics.get('value_loss', 0):.3f} acc {accuracy:.2f} ev {explained:.2f} hidden {metrics.get('hidden_accuracy', 0):.2f} league: {fixed} ram {record['ram_private_mb']:.0f}MB free {record['ram_free_mb']:.0f}MB gpu {record.get('gpu_peak_mb', 0):.0f}MB{scale}{trouble}")
 
     def evaluate(self):
         """Argmax and sampled, both seats, paired seeds, against each fixed opponent, on
@@ -488,27 +737,38 @@ class Trainer:
 
     def save_checkpoint(self, name="latest.pt"):
         cuda = torch.cuda.get_rng_state_all() if self.device == "cuda" else None
+        rng_numpy = {name: rng.bit_generator.state for name, rng in self.rngs.items()}
+        point = self.resume_point
+        if point is None:
+            point = dict(totals=self.totals, league=self.league.state_dict(), assign=self.assign, episode=self.episode, match_number=self.match_number, journal=self.journal, held=self.rollout._select(np.arange(self.rollout.size)), deals=self.deals_digest())
+        else:
+            # `ppo.overlap`: the playing side as the window not yet trained on began (`play_window`).
+            rng_numpy.update(point["rngs"])
         state = dict(
             format="rift-ppo/1",
             update=self.update,
             seconds=self.seconds,
-            totals=self.totals,
+            totals=point["totals"],
             config=self.cfg.raw,
             identity=self.identity,
             net=state_copy(self.net),
             optimizer=self.optimizer.state_dict(),
             scaler=self.scaler.state_dict(),
-            league=self.league.state_dict(),
-            assign=self.assign.copy(),
-            episode=self.episode.copy(),
-            match_number=self.match_number.copy(),
-            journal=[np.array(moves, dtype=np.int16) for moves in self.journal],
-            held=self.rollout._select(np.arange(self.rollout.size)),
-            deals=self.deals_digest(),
-            rng_numpy={name: rng.bit_generator.state for name, rng in self.rngs.items()},
+            league=point["league"],
+            assign=point["assign"].copy(),
+            episode=point["episode"].copy(),
+            match_number=point["match_number"].copy(),
+            journal=[np.array(moves, dtype=np.int16) for moves in point["journal"]],
+            held=point["held"],
+            deals=point["deals"],
+            rng_numpy=rng_numpy,
             rng_torch=torch.get_rng_state(),
             rng_cuda=cuda,
         )
+        if self.resume_point is not None:
+            # The weights that played that window, to play it again with, and whether the end of the update after
+            # it (`end_update`) had run since it began: it has, unless the run stopped during a replay before it.
+            state["overlap"] = dict(behaviour=state_copy(self.actor_net), played_by=point["played_by"], tail=point["tail"])
         atomic_save(state, os.path.join(self.run_dir, name))
 
     def resume(self, path):
@@ -540,6 +800,16 @@ class Trainer:
         torch.set_rng_state(state["rng_torch"])
         if state["rng_cuda"] is not None and self.device == "cuda":
             torch.cuda.set_rng_state_all(state["rng_cuda"])
+        overlap = state.get("overlap")
+        if overlap is not None:
+            # Taken under `ppo.overlap`, with a window played and not trained on: the playing side is as that window
+            # began. Overlapped, it is played again with the weights that played it, and then the end of the update
+            # before it; not overlapped, that end comes now and the window is played afresh.
+            if self.overlap:
+                self.behaviour = (overlap["behaviour"], overlap["played_by"])
+                self.pending_tail = overlap["tail"]
+            elif overlap["tail"]:
+                self.end_update()
         self.log.record("resume", self.update, dict(path=path))
         self.say(f"resumed {path} at update {self.update}")
 
@@ -551,8 +821,11 @@ class Trainer:
         if self.update == 0 and cfg.eval.every:
             self.evaluate()
         while self.update < cfg.run.updates:
+            before = self.update
             self.one_update()
-            if cfg.eval.every and self.update % cfg.eval.every == 0:
+            # Not if the run stopped while an overlapped run's first window played, before training on it.
+            trained = self.update > before
+            if trained and cfg.eval.every and self.update % cfg.eval.every == 0:
                 self.evaluate()
             minutes = (time.perf_counter() - begun) / 60
             if cfg.run.max_minutes and minutes >= cfg.run.max_minutes:
@@ -561,7 +834,7 @@ class Trainer:
             if due or self.stop_reason or self.update == cfg.run.updates:
                 self.save_checkpoint()
                 last_save = time.perf_counter()
-            if cfg.run.keep_every and self.update % cfg.run.keep_every == 0:
+            if trained and cfg.run.keep_every and self.update % cfg.run.keep_every == 0:
                 self.save_checkpoint(f"u{self.update}.pt")
             if self.stop_reason:
                 self.say(f"stopping at update {self.update}: {self.stop_reason}")

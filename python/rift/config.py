@@ -73,6 +73,15 @@ DEFAULTS = {
         # `loss`: a game with no winner (the move limit, no legal move) scores 0 for both.
         # `draw`: 0.5 for both. See `draw_value`.
         "no_winner": "loss",
+        # Play the next window while training on the last, as IMPALA and APPO do (`Trainer.one_update_overlapped`):
+        # an actor thread plays with a copy of the network frozen at the window's start, so every row's policy is one
+        # update older than the one training on it, and PPO's ratio is the importance ratio against it. False is the
+        # trainer as it was, update for update.
+        "overlap": False,
+        # With `overlap`, what PPO's ratio is clipped against. `behaviour`: the copy that played, so the ratio is the
+        # importance ratio. `proximal`: the learner's network as the update starts, each row's advantage weighted by the
+        # ratio of that to the one that played (decoupled PPO, `Trainer.clip_at_proximal`, which says why).
+        "overlap_clip": "behaviour",
     },
     # Decisions around a game, with `env.match`. A match decision's trajectory is that side's match
     # decisions of the episode, with the match's result at its end.
@@ -163,6 +172,8 @@ def from_dict(raw):
     merged = _merge(DEFAULTS, raw)
     if merged["ppo"]["no_winner"] not in ("loss", "draw"):
         raise ValueError("ppo.no_winner is loss or draw")
+    if merged["ppo"]["overlap_clip"] not in ("behaviour", "proximal"):
+        raise ValueError("ppo.overlap_clip is behaviour or proximal")
     if merged["env"]["deck_sampling"]["mode"] not in ("lists", "legends", "mix"):
         raise ValueError("env.deck_sampling.mode is lists, legends or mix")
     cfg = _namespace(merged)
