@@ -58,6 +58,23 @@ carries on after a reboot.
 - **At the end:** `latest.pt` against `benchmark` and against `runs/home/best.pt`, 200 deals on proper, exam and
   held-out, pushed, then `STOP_COMMAND` if set. Without one the machine keeps billing until it is destroyed.
 
+### Starting from a trained network
+
+A machine that is destroyed takes its checkpoints with it; what is kept is the pushed `network.pt` (the network
+alone, without the optimizer or the league). A changed deck pool also refuses a resume. To go on from such a
+network, the job's settings are `CONFIG=python/rift/configs/cloud-continue.yaml` and `WARM_START=0`: no behaviour
+cloning, and a new run whose `init_from` is the network. Copy it to the machine before the job starts:
+
+```bash
+git show origin/cloud-results:network.pt > runs/cloud-results/network.pt    # on this PC
+scp -P PORT runs/cloud-results/network.pt root@HOST:D/runs/cloud-results/
+scp -P PORT runs/cloud-results/network.pt root@HOST:D/runs/home/best.pt     # what the final evaluation compares with
+```
+
+A network trained before a card was fixed still loads: when the same cards are there and only some cards' rows of
+the card table changed, `checkpoint.check_identity` says so and goes on, because the table is what the network
+reads, not its weights. Any other difference is still refused.
+
 ## Exploiters (the league loop)
 
 **Never run yet, here or on a rented machine.** Off unless `EXPLOITER_EVERY` is in `settings.sh`; without it PPO

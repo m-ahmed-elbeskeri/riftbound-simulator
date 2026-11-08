@@ -12,6 +12,9 @@
 #   PUSH_EMAIL=...          the commits' author email
 #   PUSH_EVERY_MINUTES=120
 #   STOP_COMMAND='...'      run once everything is done and pushed, e.g. the provider's stop command
+#   CONFIG=python/rift/configs/cloud.yaml   the trainer's settings, main's and the exploiters'
+#   WARM_START=1            0 skips behaviour cloning: for a CONFIG whose init_from is a network already
+#                           trained, copied to the machine before the job starts (port/CLOUD.md)
 # The league loop (exploiters, port/CLOUD.md), off unless EXPLOITER_EVERY is set:
 #   EXPLOITER_EVERY=50      main trains this many updates a round, then an exploiter trains against it
 #                           frozen, and its network joins main's league in runs/ppo/$RUN-exploiters
@@ -29,6 +32,7 @@ exec 9>"$JOB/lock"
 flock -n 9 || { echo "another copy of the job is running"; exit 0; }
 
 HOURS=24 RUN=cloud PUSH_REMOTE="" PUSH_BRANCH=cloud-results PUSH_EMAIL=cloud-job@localhost PUSH_EVERY_MINUTES=120 STOP_COMMAND=""
+CONFIG=python/rift/configs/cloud.yaml WARM_START=1
 EXPLOITER_EVERY="" EXPLOITER_UPDATES=50 EXPLOITER_BAR=0.65 EXPLOITER_MIN_UPDATES=10 EXPLOITER_SHARE=0.15
 [ -f "$JOB/settings.sh" ] && . "$JOB/settings.sh"
 PPO_DIR="runs/ppo/$RUN"
@@ -128,7 +132,7 @@ train_phase() {
 # is in league.round, so a restart goes on from the round it was in.
 league_loop() {
     mkdir -p "$EXPLOITER_DIR" "$JOB/league"
-    local main=(--config python/rift/configs/cloud.yaml --run "$RUN" --set "league.exploiter_dir=$EXPLOITER_DIR" --set "league.exploiter_share=$EXPLOITER_SHARE")
+    local main=(--config "$CONFIG" --run "$RUN" --set "league.exploiter_dir=$EXPLOITER_DIR" --set "league.exploiter_share=$EXPLOITER_SHARE")
     while true; do
         local round k goal run dir target
         round=$(cat "$JOB/league.round" 2>/dev/null || echo 0)
@@ -141,7 +145,7 @@ league_loop() {
         run="$RUN-x$k" dir="runs/ppo/$RUN-x$k" target="$JOB/league/main-r$k.pt"
         [ -f "$target" ] || python -m rift.exploit export "$PPO_DIR/latest.pt" "$target" || fail "copying main's network"
         say "== league round $k: exploiter $run against main's update $goal"
-        if train_phase "$dir" --config python/rift/configs/cloud.yaml --run "$run" --set "init_from=$target" --set "league.target=$target" \
+        if train_phase "$dir" --config "$CONFIG" --run "$run" --set "init_from=$target" --set "league.target=$target" \
             --set "run.updates=$EXPLOITER_UPDATES" --set "run.stop_win_rate=$EXPLOITER_BAR" --set "run.stop_min_updates=$EXPLOITER_MIN_UPDATES" --set eval.every=0; then
             python -m rift.exploit export "$dir/latest.pt" "$EXPLOITER_DIR/r$k.pt" || fail "copying exploiter $k's network"
             python -m rift.exploit record "$dir" --round "$k" --main-update "$goal" --file "$EXPLOITER_DIR/r$k.pt" >> "$JOB/league.jsonl"
@@ -158,7 +162,7 @@ league_loop() {
     done
 }
 
-say "== job starts: run $RUN, $HOURS hours of PPO${EXPLOITER_EVERY:+, an exploiter every $EXPLOITER_EVERY updates}"
+say "== job starts: run $RUN, $HOURS hours of PPO from $CONFIG${EXPLOITER_EVERY:+, an exploiter every $EXPLOITER_EVERY updates}"
 
 if [ ! -f "$JOB/setup.done" ]; then
     say "== setup"
@@ -175,7 +179,7 @@ if [ -n "$PUSH_REMOTE" ] && [ ! -f "$JOB/deploy_key" ]; then
 fi
 [ -f "$JOB/deploy_key.pub" ] && say "deploy key: $(cat "$JOB/deploy_key.pub")"
 
-if [ ! -f runs/bc/run-cloud/check.json ]; then
+if [ "$WARM_START" = 1 ] && [ ! -f runs/bc/run-cloud/check.json ]; then
     say "== warm start (resumes if stopped)"
     watched python -m rift.bc_warmstart --config python/rift/configs/bc-cloud.yaml || fail "the warm start"
     push "warm start done"
@@ -193,7 +197,7 @@ if [ ! -f "$JOB/ppo.done" ]; then
             [ "$left" -gt 0 ] || break
             resume=()
             [ -f "$PPO_DIR/latest.pt" ] && resume=(--resume)
-            if watched ppo python -m rift.train --config python/rift/configs/cloud.yaml --run "$RUN" "${resume[@]}" --max-minutes "$left"; then
+            if watched ppo python -m rift.train --config "$CONFIG" --run "$RUN" "${resume[@]}" --max-minutes "$left"; then
                 break
             fi
             # A crash (the PC run's CUDA "unknown error", say) resumes from the last checkpoint, three times.
