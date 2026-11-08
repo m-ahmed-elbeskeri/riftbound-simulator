@@ -5,23 +5,29 @@
 was read from a public page; nothing was completed or corrected by hand. All of it is
 self-reported by players and organizers, third-party and unofficial.
 
-Read on 2026-10-31.
+Read on 2026-10-31, and on 2026-11-08 for the Orlando Showdown and the tier 2 lists of that date.
 
 ## What counts
 
 - **Radiance format:** the event ran on or after 2026-10-16 (Pre-Rift; Radiance entered
   Standard on 2026-10-23), and the source tags it Radiance or says so. Earlier events under the
   tag are previews and do not count (League Cup #4, Haven Online Challenger #5, Aserty's Creator
-  Invitational, Fast Cup Radiance #1), nor do Vendetta events (Murcia, Chengdu). 78 of the 91
-  lists hold a Radiance card; the other 13 are in by date alone.
+  Invitational, Fast Cup Radiance #1), nor do Vendetta events (Murcia, Chengdu). 90 of the 105
+  lists hold a Radiance card in the main deck or battlefields; the other 15 are in by date alone,
+  except the Master Yi, Wuju Bladesman community list, whose Radiance cards are all in its sideboard.
 - **The field:** `field: true` is top 8 of an event of 32 players or more, or the top three of 16
   to 31 (`inField` in `sim/decklists.ts`). Exact duplicates stay: the pool reflects the field.
 - **Tiers,** in the file and the manifest, for every Legend:
   1. A Radiance-format tournament list, best placing first, at any event size. A list that is
      not in the field is here only so its Legend is in the pool (`field: false`), and most of
      these are poor results.
-  2. A Radiance-era community list (`community/`), the most viewed with Radiance cards on the
-     first page of Piltover Archive's browser for the Legend.
+  2. A Radiance-era community list (`community/`, `field: false`). For a Legend with no
+     tournament list: the most viewed with Radiance cards on the first page of Piltover
+     Archive's browser for the Legend (2026-10-31). Since 2026-11-08 also one for each of the
+     meta's top Legends (Riven, Kai'Sa, Kennen, Master Yi, Vex, Rek'Sai), beside their tournament
+     lists: the most viewed list with Radiance cards, last edited on or after 2026-10-23, among
+     the first 12 pages of the unfiltered browser. The site's robots.txt allows `/decks?page=N`
+     and no other query, so the per-Legend filter is no longer read.
   3. The newest older tournament list still legal today (`pre-radiance/`). None is used.
 - A list that cannot be read in full is skipped. A missing sideboard is fine and stays missing.
 
@@ -69,6 +75,7 @@ them. A network's "never trained on" holds only against the manifest it trained 
 | Event | Date | Players | Field lists | Coverage lists |
 |---|---|---|---|---|
 | Riftbound Showdown 25k, LDXP Sacramento | 2026-10-24 | 755 | 8 | 3 |
+| Riftbound Showdown 25k, CoolStuffInc Orlando | 2026-11-01 | 556 | 8 | 0 |
 | Riftbound Showdown Melbourne 2026 | 2026-10-23 | 251 | 4 | 1 |
 | 401 Games Vaughan, Riftbound Radiance 5k | 2026-10-25 | 126 | 8 | 1 |
 | Riftbound $5k, CoolStuffCon Orlando 2026 | 2026-10-30 | 123 | 1 | 0 |
@@ -94,35 +101,48 @@ them. A network's "never trained on" holds only against the manifest it trained 
 | Mint Meow Card Ranked Tournament, BO1 | 2026-10-28 | 10 | 0 | 2 |
 
 Sources: [Runes & Rift's decklists](https://runesandrift.com/category/riftbound-decklists/) for
-Sacramento's top 8, its Set Release tournament and Open 25; [riftdecks.com](https://riftdecks.com/riftbound-tournaments)
-for the rest, each file's `source` naming its page; [Piltover Archive](https://piltoverarchive.com/decks)
-for tier 2. The big events publish only some lists: Orlando has 1 of its top 8, Melbourne 4, and the
-second Sacramento Win-A-Case and Hartford's Sunday top 8 were not read.
+the Orlando and Sacramento Showdowns' top 8, its Set Release tournament and Open 25;
+[riftdecks.com](https://riftdecks.com/riftbound-tournaments) for the rest, read up to 2026-10-31,
+each file's `source` naming its page; [Piltover Archive](https://piltoverarchive.com/decks) for
+tier 2. The big events publish only some lists: CoolStuffCon's $5k has 1 of its top 8, Melbourne 4,
+and the second Sacramento Win-A-Case and Hartford's Sunday top 8 were not read.
+
+Since 2026-11-08 lists are read only from sites whose robots.txt allows it: Runes & Rift and
+Piltover Archive (only its allowed pages). riftdecks.com, riftbound.gg and riftmana.com disallow
+Anthropic's agents and are not read. On 2026-11-08 Runes & Rift had no Radiance event after
+2026-10-28 other than Orlando.
 
 ## Coverage, one row per Legend
 
-Lists are `train` + held out. Field is how many are in the field. "Best list" is the one that
-gave the Legend its tier.
+Lists are `train` + held out, community lists among them: Riven, Kennen, Kai'Sa, Master Yi
+(Wuju Bladesman), Vex and Rek'Sai each have one beside their tournament lists. Field is how many
+are in the field. "Best list" is the one that gave the Legend its tier.
+
+Shares of the 105 lists: Riven 23 (22%), Kennen 7 (7%), Kai'Sa 6 (6%), Akali 4 (4%), Rengar and
+Jayce 3 each (3%), and 2 each for Vex, Rek'Sai, Kha'Zix, Master Yi (Wuju Bladesman), Lillia, Ornn
+and Viktor. Of the 64 field lists Riven holds 22 (34%), Kennen 6 (9%), Kai'Sa 5 (8%) and Akali 4 (6%).
 
 | Legend | Lists | Field | Tier | Best list |
 |---|---|---|---|---|
-| Riven, The Exile | 16 + 2 | 18 | 1 | 1st of 755, LDXP Sacramento Showdown |
-| Kennen, Heart of the Tempest | 4 + 2 | 6 | 1 | 1st of 22, Runes & Rift Open 25 |
-| Akali, Rogue Assassin | 2 + 2 | 4 | 1 | 3rd of 755, LDXP Sacramento Showdown |
-| Kai'Sa, Daughter of the Void | 3 + 1 | 4 | 1 | 2nd of 105, Radiance Set Release Case |
+| Riven, The Exile | 22 + 1 | 22 | 1 | 1st of 755, LDXP Sacramento Showdown |
+| Kennen, Heart of the Tempest | 6 + 1 | 6 | 1 | 1st of 22, Runes & Rift Open 25 |
+| Kai'Sa, Daughter of the Void | 5 + 1 | 5 | 1 | 2nd of 105, Radiance Set Release Case |
+| Akali, Rogue Assassin | 3 + 1 | 4 | 1 | 3rd of 755, LDXP Sacramento Showdown |
 | Rengar, Pridestalker | 2 + 1 | 3 | 1 | 1st of 126, 401 Games Vaughan |
+| Jayce, Defender of Tomorrow | 2 + 1 | 2 | 1 | Top 4 of 12, Shenyang practice |
 | Lillia, Bashful Bloom | 1 + 1 | 2 | 1 | 1st of 105, Radiance Set Release Case |
-| Ornn, Fire Below the Mountain | 1 + 1 | 2 | 1 | 3rd of 105, Radiance Set Release Case |
 | Viktor, Herald of the Arcane | 1 + 1 | 2 | 1 | 2nd of 755, LDXP Sacramento Showdown |
+| Ornn, Fire Below the Mountain | 1 + 1 | 2 | 1 | 3rd of 105, Radiance Set Release Case |
+| Rek'Sai, Void Burrower | 1 + 1 | 1 | 1 | 1st of 64, LDXP Sacramento Nexus Night |
+| Kha'Zix, Voidreaver | 1 + 1 | 1 | 1 | 3rd of 556, Orlando Showdown |
+| Master Yi, Wuju Bladesman | 1 + 1 | 1 | 1 | 3rd of 63, LDXP Sacramento Win-A-Case |
+| Vex, Gloomist | 1 + 1 | 1 | 1 | 6th of 126, 401 Games Vaughan |
 | Diana, Scorn of the Moon | 1 | 1 | 1 | 1st of 251, Melbourne Showdown |
-| Rek'Sai, Void Burrower | 1 | 1 | 1 | 1st of 64, LDXP Sacramento Nexus Night |
 | Evelynn, Agony's Embrace | 1 | 1 | 1 | 1st of 41, Vegas Singles Nexus Night |
 | Fiora, Grand Duelist | 1 | 1 | 1 | 2nd of 52, Online Series S5 Week 1 |
-| Master Yi, Wuju Bladesman | 1 | 1 | 1 | 3rd of 63, LDXP Sacramento Win-A-Case |
 | Volibear, Relentless Storm | 1 | 1 | 1 | 3rd of 37, Zulu's Nexus Night |
 | Orianna, Lady of Clockwork | 1 | 1 | 1 | 3rd of 16, BO3 at 卡之域卡牌 |
 | Ekko, Boy Who Shattered Time | 1 | 1 | 1 | 5th of 64, LDXP Sacramento Nexus Night |
-| Vex, Gloomist | 1 | 1 | 1 | 6th of 126, 401 Games Vaughan |
 | LeBlanc, Deceiver | 1 | 1 | 1 | 6th of 105, Radiance Set Release Case |
 | Irelia, Blade Dancer | 1 | 1 | 1 | 7th of 126, 401 Games Vaughan |
 | Rumble, Mechanized Menace | 1 | 1 | 1 | 7th of 64, LDXP Sacramento Nexus Night |
@@ -133,14 +153,12 @@ gave the Legend its tier.
 | Ezreal, Prodigal Explorer | 1 | 0 | 1 | 2nd of 14, BO3 at 沉淀桌游馆 |
 | Renata Glasc, Chem-Baroness | 1 | 0 | 1 | 2nd of 14, Robo Hunters Nexus Night |
 | Ambessa, Matriarch of War | 1 | 0 | 1 | 3rd of 12, Huage TCG release |
-| Jayce, Defender of Tomorrow | 1 | 0 | 1 | Top 4 of 12, Shenyang practice |
 | Leona, Radiant Dawn | 1 | 0 | 1 | Top 4 of 12, POPBEES release |
 | Seraphine, Starry-Eyed Songstress | 1 | 0 | 1 | Top 4 of 10, BO3 at 沉淀桌游馆 |
 | Ivern, Green Father | 1 | 0 | 1 | 5th of 10, Mint Meow |
 | K'Sante, Pride of Nazumah | 1 | 0 | 1 | 6th of 10, Mint Meow |
 | Draven, Glorious Executioner | 1 | 0 | 1 | Top 8 of 10, BO3 at 沉淀桌游馆 |
 | Teemo, Swift Scout | 1 | 0 | 1 | Top 8 of 21, Fast Cup Radiance #2 |
-| Kha'Zix, Voidreaver | 1 | 0 | 1 | 11th of 106, SCG CON Hartford |
 | Vi, Piltover Enforcer | 1 | 0 | 1 | 13th of 64, LDXP Sacramento Nexus Night |
 | Jarvan IV, Exemplar of Demacia | 1 | 0 | 1 | Top 16 of 38, LDXP Sacramento Challenge |
 | Lux, Lady of Luminosity | 1 | 0 | 1 | Top 16 of 38, LDXP Sacramento Challenge |
@@ -165,19 +183,30 @@ gave the Legend its tier.
 | Garen, Might of Demacia | 1 | 0 | 2 | 2.3k views, Garen Control |
 | Yasuo, Unforgiven | 1 | 0 | 2 | 1.9k views, Yasuo Windrider Movement |
 
-The six in tier 2 had no Radiance-format tournament list dated on or after 2026-10-16 on
+The six Legends in tier 2 had no Radiance-format tournament list dated on or after 2026-10-16 on
 riftdecks.com; Jinx, Miss Fortune, Garen and Annie have lists there only from Aserty's Creator
-Invitational on 2026-10-10, and Lee Sin and Yasuo none. Tier 3 and "no list" are empty.
+Invitational on 2026-10-10, and Lee Sin and Yasuo none. Orlando's top 8 has none of them. The other
+six tier 2 lists, of 2026-11-08, are the community lists of the meta's top Legends named above: Riven
+16.2k views, Kennen 12.4k, Kai'Sa 9.2k, Rek'Sai 4.3k, Vex 1.8k, Master Yi 1.1k. Tier 3 and "no
+list" are empty.
 
 ## What to keep in mind
 
 - **Placing rule for coverage, by the letter:** lowest rank, then the bigger event. It ranks Draven's
-  "Top 8 of 10" above his 15th of 106. A "Top N" of at least the event's size (Top 16 of 12) sorts last.
+  "Top 8 of 10" above his 15th of 106, and Jayce's Top 4 of 12 above his 7th of 556 at Orlando. A
+  "Top N" of at least the event's size (Top 16 of 12) sorts last.
 - **Sacramento's standings differ between sources.** Runes & Rift prints 1st Nam Dang, 2nd Calvin
   Jin, 3rd Alex Gorica; riftdecks has 1st Nam Dang, 2nd Alex Gorica, 5th Calvin Jin. The same eight
   players; the files keep Runes & Rift's order.
 - **Daniel Vu's Sacramento list differs by two cards between sources.** Runes & Rift: 2 Grim Apothecary,
   2 Pyke. riftdecks: 3 and 1. Both legal; the file holds Runes & Rift's.
 - **Nam Dang (1st) and Arnon (7th) at Sacramento played the same list,** on both sites.
-- **Tier 2 lists were read through a page summary** (the site's deck page would not render in the
+- **Tier 2 lists of 2026-10-31 were read through a page summary** (the site's deck page would not render in the
   browser here), so a misread is possible; each section's count was checked against its printed total.
+  Those of 2026-11-08 were read from the data each deck page carries, in the order the page shows,
+  with the same check. Piltover Archive prints RAD-114 as "Riven Deserter" (`NAME_ALIASES`).
+- **Piltover Archive lists are edited in place,** so a page read later can show another list. Lists
+  Runes & Rift reposted there (Orlando's 1st, 3rd and 4th among them) are left out: the pool has them.
+- **CTCG Relivia played one main deck at both Orlando events:** 1st at CoolStuffCon's $5k on 2026-10-30
+  and 6th at the Showdown. The sideboards differ by one card. Both stay, one per event.
+- **Orlando's Showdown ran October 31 to November 1;** the file dates it by its last day.

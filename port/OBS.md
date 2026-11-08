@@ -22,19 +22,19 @@ the match layer (B8).
 Every list went through `validate_spec`, and `deck_pool::load` refuses the manifest if
 one in those three stops passing.
 
-`train` holds 80 lists from `decks/tournament` (`decks/tournament/README.md`: events,
-tiers, the coverage table and how to add a tournament): 74 Radiance-format tournament
-lists, 45 of them placed well enough to speak for the field (`field`), and 6 community
-lists for Legends with no such list. All 58 Legends have one: `legendsMissing` is empty.
+`train` holds 92 lists from `decks/tournament` (`decks/tournament/README.md`: events,
+tiers, the coverage table and how to add a tournament): 82 Radiance-format tournament
+lists, 54 of them placed well enough to speak for the field (`field`), and 10 community
+lists, for Legends with no such list and for the meta's top Legends. All 58 Legends have one: `legendsMissing` is empty.
 Each entry says `legend`, `hasSideboard`, `sideboardCards`, `tier` and `legendLists`, how
 many `train` lists play that Legend. The field's duplicates stay as they are (Riven has
-16 lists and 53 Legends have one).
+22 lists and 52 Legends have one).
 
 **Sampling.** `VecEnv` and `MatchEnv` take `deck_sampling`: `lists` (the default there) draws a
 list evenly, `legends` a Legend evenly and then one of its lists, which is a weight of
 `1 / legendLists`, and `mix` the second with chance `legend_share`, for each seat on its own. The
-trainer's default is `mix` at 50% (`env.deck_sampling`): a seat is then Riven about 11% of the time
-and not 20%, and any given one of the rare Legends about 1.5% and not 1.25%. It counts lists per
+trainer's default is `mix` at 50% (`env.deck_sampling`): a seat is then Riven about 13% of the time
+and not 24%, and any given one of the rare Legends about 1.4% and not 1.1%. It counts lists per
 Legend in the list it is given, which on `pool` is the manifest's `legendLists`, and a test says so.
 Where every Legend has one list the draw is the old one, seed for seed. Evaluation stays `lists`.
 `random_share` (the trainer's `env.deck_sampling.random`, 0 by default) deals a seat the random legal
@@ -43,7 +43,7 @@ deck `decks="random"` would deal it instead, with that chance, drawn from a stre
 a seed deals what it always dealt. A random deck has no sideboard, so in `MatchEnv` its side is never
 asked to sideboard. `info` and every finished game's row say which seats had one (`random_decks`).
 
-`heldout` holds 11 real lists the network never trains on (about one in eight, fixed by a
+`heldout` holds 13 real lists the network never trains on (about one in eight, fixed by a
 seed in `rb-deck-pool`): spread a Legend at a time, never a Legend's only list, never more
 than half of a Legend's, never one with a twin in `train`. `archive` holds the older lists
 (`decks/meta`, `decks/proper`, the Piltover Archive Yasuo lists): nothing samples it. The proper decks
