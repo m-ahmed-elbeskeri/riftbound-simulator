@@ -38,14 +38,14 @@ ppo:
   act_chunk: 4096
   # Memory knobs, not learning ones: each minibatch's loss is divided by its own size and
   # counts, and its gradient is the sum over its chunks, so how its rows are cut into chunks
-  # changes nothing but float rounding. A training chunk of the default preset takes about
-  # 44 KB of GPU a token of `train_tokens` (this PC, 3,000 to 12,000), and the first rented
-  # run peaked at 14 GB of the 32 at 1,024 and 200,000: 1.8 times that is 25 GB at most.
-  # Half the chunks a minibatch (35 to 18), each about 3,000 kernel launches whatever its size.
-  # `act_chunk` stays: at about 1.4 MB a game 8,192 would fit, but a pass pads every game to
-  # its longest, and nothing on this PC showed a bigger pass faster.
-  chunk: 2048
-  train_tokens: 360000
+  # changes nothing but float rounding. On the rented 5090 a training pass takes about 75 KB
+  # of GPU a token of `train_tokens` (this PC's 44 KB was too low): 1,024 and 200,000 peaked
+  # at 14 GB, 2,048 and 360,000 ran out of the 31.4 GB (27 GB allocated), and 1,536 and
+  # 280,000 peak at 20 to 21 GB. Fewer chunks a minibatch, each about 3,000 kernel launches
+  # whatever its size: with the update that no longer waits on the GPU, the update went from
+  # 163 s to 140 s there (2026-11-08). `act_chunk` stays: a pass pads every game to its longest.
+  chunk: 1536
+  train_tokens: 280000
   # Half of local.yaml's: at 3e-4 the first rented run's KL rose from 0.05 to 0.39 in three
   # updates (2026-11-07, plan/STATUS.md); at 1.5e-4 it settled to about 0.01.
   lr: 1.5e-4

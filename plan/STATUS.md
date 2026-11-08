@@ -399,6 +399,20 @@ job of `port/CLOUD.md` with `HOURS=24`, results force-pushed to the `cloud-resul
 - **Not the cause:** a match decision's log-probability does not depend on the rows that share its batch (the same
   rows alone, mixed with 64 game rows, and one at a time agree to 0.0004). The swings happen within an update's 24
   optimizer steps: those rows' scores are very sensitive to the weights. Still open; the dual clip holds them.
+- **The run's own checks against `benchmark`** (256 pairs, greedy): proper 59.0% at update 20, 70.7% at 40, 77.1% at
+  60, 80.5% at 80, 86.3% at 140, 87.1% at 180; exam 56.6%, 60.2%, 63.3%, 65.4%, 66.0%, then 61.7% at 160 and 62.5% at
+  180. The network the user beat 8 to 3 (the PC's u300) scored 67.2% and 59.8% on 200 pairs.
+- **Speed.** Measured on the machine at update 80: the GPU about 33% busy while playing and 67% while training, the
+  trainer on one core most of the time. Deployed at update 192 (stopped with SIGTERM, code copied, `rb-py` rebuilt,
+  resumed): the update without host syncs (`ppo.update`, `net.py`), `labels()` on the env's threads, and bigger
+  training chunks. Updates 189 to 192 against 193 to 196: training 163 s to 140 s, labels 4.7 s to 1.5 s, playing
+  about 60 s either way, so an update about 223 s to 198 s, 11% faster; the GPU about 100% busy while training.
+  `chunk` 2,048 and `train_tokens` 360,000 ran out of memory at once (27 GB allocated of 31.4); 1,536 and 280,000,
+  with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, peak at 20 to 21 GB.
+- **Overlap** (`ppo.overlap`, merged, off): on this PC 13% faster, both halves sharing few cores; with the clip
+  measured against the actor it learned worse, with `ppo.overlap_clip: proximal` (decoupled PPO) as well as overlap
+  off. Not switched on here: the 5090 is now busy while training, so playing at the same time would mostly compete
+  for it (estimated 10 to 15% more), and it changes the update mid-run.
 
 ### PPO with the fix beats benchmark-v9 on every deck set (2026-11-07)
 

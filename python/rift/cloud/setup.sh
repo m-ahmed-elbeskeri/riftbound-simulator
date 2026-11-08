@@ -72,6 +72,8 @@ export PATH="\$CARGO_HOME/bin:\$PATH"
 export CARGO_TARGET_DIR="$PWD/riftbound-rs/target"
 export RB_PY_DLL="$PWD/riftbound-rs/target/fast/librb_py.so"
 export PYTHONPATH="$PWD/python"
+# Training passes of different lengths leave the GPU's memory in pieces; this lets them reuse it.
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 EOF
 . runs/cloud-env.sh
 
