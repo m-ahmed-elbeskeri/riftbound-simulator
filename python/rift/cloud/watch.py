@@ -79,8 +79,34 @@ def evals(rows):
     return out
 
 
-def summary(rows, started=None, now=None):
-    """A page in Markdown: where the run is, how healthy, and every evaluation so far."""
+def read_league(path):
+    """The league loop's rounds (`pipeline.sh`, `rift.exploit record`), one JSON line each."""
+    out = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            try:
+                out.append(json.loads(line))
+            except ValueError:
+                continue
+    return out
+
+
+def league_table(rows, rounds):
+    """Each exploiter: what it was trained against, how far it got, and the main network's win rate against
+    it as of its log's last update (`league_<name>_win_rate`): what the league is for."""
+    updates = [r for r in rows if r.get("type") == "update"]
+    last = updates[-1] if updates else {}
+    lines = ["| Exploiter | Against main's update | Its updates | Its win rate against main | Stopped | Main against it now |", "|---|---:|---:|---:|---|---:|"]
+    for r in rounds:
+        theirs = r.get("target_win_rate")
+        ours = last.get(f"league_{r.get('name')}_win_rate")
+        lines.append(f"| {r.get('name')} | {r.get('main_update')} | {r.get('updates')} | {'n/a' if theirs is None else f'{theirs:.1%}'} | {r.get('reason')} | {'not played yet' if ours is None else f'{ours:.1%}'} |")
+    return lines + [""]
+
+
+def summary(rows, started=None, now=None, league=None):
+    """A page in Markdown: where the run is, how healthy, and every evaluation so far. With `league`, the
+    league loop's rounds, a table of its exploiters."""
     now = time.time() if now is None else now
     updates = [r for r in rows if r.get("type") == "update"]
     lines = ["# Cloud training run", ""]
@@ -108,6 +134,8 @@ def summary(rows, started=None, now=None):
             cells = [f"{sets[s][0]:.1%} ({sets[s][1]:.1%} to {sets[s][2]:.1%})" if s in sets else "" for s in SETS]
             lines.append(f"| {update} | " + " | ".join(cells) + " |")
         lines.append("")
+    if league:
+        lines += ["## Exploiters", ""] + league_table(rows, league)
     return "\n".join(lines) + "\n"
 
 
@@ -118,13 +146,14 @@ def main(argv=None):
     ap.add_argument("--started", type=float, default=None, help="when the job started, unix seconds")
     ap.add_argument("--hours", type=float, default=None, help="the time budget, from --started")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--league", default=None, help="the league loop's rounds, runs/cloud-job/league.jsonl, for the summary")
     args = ap.parse_args(argv)
     rows = read_log(args.run_dir)
     if args.what == "verdict":
         decision, why = verdict(rows, args.started or time.time(), args.hours)
         print(decision if decision == "go" else f"stop: {why}")
         return 0 if decision == "go" else 3
-    text = summary(rows, args.started)
+    text = summary(rows, args.started, league=read_league(args.league) if args.league else None)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
             f.write(text)

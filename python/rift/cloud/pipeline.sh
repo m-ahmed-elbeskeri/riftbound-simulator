@@ -12,6 +12,13 @@
 #   PUSH_EMAIL=...          the commits' author email
 #   PUSH_EVERY_MINUTES=120
 #   STOP_COMMAND='...'      run once everything is done and pushed, e.g. the provider's stop command
+# The league loop (exploiters, port/CLOUD.md), off unless EXPLOITER_EVERY is set:
+#   EXPLOITER_EVERY=50      main trains this many updates a round, then an exploiter trains against it
+#                           frozen, and its network joins main's league in runs/ppo/$RUN-exploiters
+#   EXPLOITER_UPDATES=50    an exploiter's most updates
+#   EXPLOITER_BAR=0.65      it stops sooner once its win rate against main reaches this
+#   EXPLOITER_MIN_UPDATES=10    and not before this many updates
+#   EXPLOITER_SHARE=0.15    the share of main's games against exploiters
 # Everything it says goes to runs/cloud-job/log.txt too.
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
@@ -22,8 +29,12 @@ exec 9>"$JOB/lock"
 flock -n 9 || { echo "another copy of the job is running"; exit 0; }
 
 HOURS=24 RUN=cloud PUSH_REMOTE="" PUSH_BRANCH=cloud-results PUSH_EMAIL=cloud-job@localhost PUSH_EVERY_MINUTES=120 STOP_COMMAND=""
+EXPLOITER_EVERY="" EXPLOITER_UPDATES=50 EXPLOITER_BAR=0.65 EXPLOITER_MIN_UPDATES=10 EXPLOITER_SHARE=0.15
 [ -f "$JOB/settings.sh" ] && . "$JOB/settings.sh"
 PPO_DIR="runs/ppo/$RUN"
+EXPLOITER_DIR="runs/ppo/$RUN-exploiters"
+# The run the watcher reads (`watched ppo`): main's, or an exploiter's while one trains.
+WATCH_DIR="$PPO_DIR"
 say() { echo "$(date -u '+%F %T') $*"; }
 fail() { say "STOPPED: $*"; push "stopped: $*"; exit 1; }
 export GIT_SSH_COMMAND="ssh -i $PWD/$JOB/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
@@ -33,7 +44,9 @@ push() {
     local out=runs/cloud-results
     rm -rf "$out" && mkdir -p "$out"
     if [ -d "$PPO_DIR" ]; then
-        python -m rift.cloud.watch summary "$PPO_DIR" --started "$(cat "$JOB/ppo.started" 2>/dev/null || date +%s)" --out "$out/summary.md"
+        local league=()
+        [ -f "$JOB/league.jsonl" ] && league=(--league "$JOB/league.jsonl") && cp "$JOB/league.jsonl" "$out/"
+        python -m rift.cloud.watch summary "$PPO_DIR" --started "$(cat "$JOB/ppo.started" 2>/dev/null || date +%s)" "${league[@]}" --out "$out/summary.md"
         cp "$PPO_DIR/log.jsonl" "$out/" 2>/dev/null
         # The network alone, with what loading it needs (`evaluate.network_from_checkpoint`).
         [ -f "$PPO_DIR/latest.pt" ] && python - "$PPO_DIR/latest.pt" "$out/network.pt" <<'EOF'
@@ -64,7 +77,7 @@ watched() {
     while kill -0 "$pid" 2>/dev/null; do
         sleep 60
         if [ -n "$watch_ppo" ] && [ -z "$asked" ]; then
-            verdict=$(python -m rift.cloud.watch verdict "$PPO_DIR" --started "$(cat "$JOB/ppo.started")" --hours "$HOURS")
+            verdict=$(python -m rift.cloud.watch verdict "$WATCH_DIR" --started "$(cat "$JOB/ppo.started")" --hours "$HOURS")
             if [ "$verdict" != go ]; then
                 say "$verdict"
                 echo "$verdict" > "$JOB/ppo.verdict"
@@ -80,7 +93,72 @@ watched() {
     wait "$pid"
 }
 
-say "== job starts: run $RUN, $HOURS hours of PPO"
+minutes_left() { echo $(( HOURS * 60 - ( $(date +%s) - $(cat "$JOB/ppo.started") ) / 60 )); }
+
+# One training run of the league loop, watched, and resumed after a crash (three in all over PPO): the run's
+# folder, then the trainer's arguments. Returns 0 when it stopped by itself, 1 when time is up or the
+# watcher stopped it.
+train_phase() {
+    local dir=$1
+    shift
+    while true; do
+        local left resume=()
+        left=$(minutes_left)
+        [ "$left" -gt 0 ] || return 1
+        # u0.pt: stopped before its first checkpoint, which a new start would refuse.
+        if [ -f "$dir/latest.pt" ]; then resume=(--resume); elif [ -f "$dir/u0.pt" ]; then resume=(--resume u0.pt); fi
+        WATCH_DIR="$dir"
+        if watched ppo python -m rift.train "$@" "${resume[@]}" --max-minutes "$left"; then
+            WATCH_DIR="$PPO_DIR"
+            [ -f "$JOB/ppo.verdict" ] && return 1
+            return 0
+        fi
+        WATCH_DIR="$PPO_DIR"
+        [ -f "$JOB/ppo.verdict" ] && return 1
+        crashes=$((crashes + 1))
+        say "training exited with an error ($crashes)"
+        [ "$crashes" -lt 3 ] || fail "training crashed three times"
+        sleep 30
+    done
+}
+
+# AlphaStar's main exploiters, in rounds until the time is up: main trains to the round's update; an
+# exploiter starts from main's network and trains against it frozen until it wins EXPLOITER_BAR of its
+# games or has had EXPLOITER_UPDATES; its network goes to main's league (rift.exploit). A finished round
+# is in league.round, so a restart goes on from the round it was in.
+league_loop() {
+    mkdir -p "$EXPLOITER_DIR" "$JOB/league"
+    local main=(--config python/rift/configs/cloud.yaml --run "$RUN" --set "league.exploiter_dir=$EXPLOITER_DIR" --set "league.exploiter_share=$EXPLOITER_SHARE")
+    while true; do
+        local round k goal run dir target
+        round=$(cat "$JOB/league.round" 2>/dev/null || echo 0)
+        k=$((round + 1))
+        goal=$((k * EXPLOITER_EVERY))
+        say "== league round $k: main to update $goal"
+        train_phase "$PPO_DIR" "${main[@]}" --until "$goal" || return 0
+        # Short of its goal it stopped for good: run.updates, or short of RAM.
+        [ "$(python -m rift.exploit ended "$PPO_DIR")" = "$goal until update $goal" ] || return 0
+        run="$RUN-x$k" dir="runs/ppo/$RUN-x$k" target="$JOB/league/main-r$k.pt"
+        [ -f "$target" ] || python -m rift.exploit export "$PPO_DIR/latest.pt" "$target" || fail "copying main's network"
+        say "== league round $k: exploiter $run against main's update $goal"
+        if train_phase "$dir" --config python/rift/configs/cloud.yaml --run "$run" --set "init_from=$target" --set "league.target=$target" \
+            --set "run.updates=$EXPLOITER_UPDATES" --set "run.stop_win_rate=$EXPLOITER_BAR" --set "run.stop_min_updates=$EXPLOITER_MIN_UPDATES" --set eval.every=0; then
+            python -m rift.exploit export "$dir/latest.pt" "$EXPLOITER_DIR/r$k.pt" || fail "copying exploiter $k's network"
+            python -m rift.exploit record "$dir" --round "$k" --main-update "$goal" --file "$EXPLOITER_DIR/r$k.pt" >> "$JOB/league.jsonl"
+            say "exploiter $k stopped at $(python -m rift.exploit ended "$dir")"
+        elif [ "$(minutes_left)" -gt 0 ] && [ -f "$JOB/ppo.verdict" ]; then
+            # The watcher stopped it as a run gone bad, not for the time: main goes on without it.
+            say "exploiter $k dropped: $(cat "$JOB/ppo.verdict")"
+            mv "$JOB/ppo.verdict" "$JOB/league/x$k.verdict"
+        else
+            return 0
+        fi
+        echo "$k" > "$JOB/league.round"
+        push "league round $k"
+    done
+}
+
+say "== job starts: run $RUN, $HOURS hours of PPO${EXPLOITER_EVERY:+, an exploiter every $EXPLOITER_EVERY updates}"
 
 if [ ! -f "$JOB/setup.done" ]; then
     say "== setup"
@@ -107,21 +185,25 @@ if [ ! -f "$JOB/ppo.done" ]; then
     say "== PPO"
     [ -f "$JOB/ppo.started" ] || date +%s > "$JOB/ppo.started"
     crashes=0
-    while true; do
-        left=$(( HOURS * 60 - ( $(date +%s) - $(cat "$JOB/ppo.started") ) / 60 ))
-        [ "$left" -gt 0 ] || break
-        resume=()
-        [ -f "$PPO_DIR/latest.pt" ] && resume=(--resume)
-        if watched ppo python -m rift.train --config python/rift/configs/cloud.yaml --run "$RUN" "${resume[@]}" --max-minutes "$left"; then
-            break
-        fi
-        # A crash (the PC run's CUDA "unknown error", say) resumes from the last checkpoint, three times.
-        [ -f "$JOB/ppo.verdict" ] && break
-        crashes=$((crashes + 1))
-        say "training exited with an error ($crashes)"
-        [ "$crashes" -lt 3 ] || fail "training crashed three times"
-        sleep 30
-    done
+    if [ -n "$EXPLOITER_EVERY" ]; then
+        league_loop
+    else
+        while true; do
+            left=$(minutes_left)
+            [ "$left" -gt 0 ] || break
+            resume=()
+            [ -f "$PPO_DIR/latest.pt" ] && resume=(--resume)
+            if watched ppo python -m rift.train --config python/rift/configs/cloud.yaml --run "$RUN" "${resume[@]}" --max-minutes "$left"; then
+                break
+            fi
+            # A crash (the PC run's CUDA "unknown error", say) resumes from the last checkpoint, three times.
+            [ -f "$JOB/ppo.verdict" ] && break
+            crashes=$((crashes + 1))
+            say "training exited with an error ($crashes)"
+            [ "$crashes" -lt 3 ] || fail "training crashed three times"
+            sleep 30
+        done
+    fi
     touch "$JOB/ppo.done"
     push "PPO done"
 fi
