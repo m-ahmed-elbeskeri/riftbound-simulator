@@ -226,7 +226,7 @@ export const server = createServer(async (req, res) => {
     if (p === "/api/decks") return send(res, 200, deckOptions());
     if (p === "/api/art") return send(res, 200, { ...CARD_ART, ...TOKEN_ART });
     if (p === "/api/debug/sessions") return send(res, 200, debugSessions());
-    // Trained networks the bot can be (`net:<checkpoint>`, netbot.ts).
+    // Trained networks the bot can be (`net:<checkpoint>`, `net+search:...@<checkpoint>`, netbot.ts).
     if (p === "/api/networks") return send(res, 200, knownNetworks());
     if (p.startsWith("/api/builder/")) {
       let body = "";

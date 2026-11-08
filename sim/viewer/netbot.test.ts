@@ -1,13 +1,15 @@
 /**
- * The trained network as the viewer's bot (`net:<checkpoint>`, netbot.ts), on a tiny untrained
- * network built here: whole games through a viewer session with every move's state hash checked
- * against the Rust mirror, a person's own rune taps among the moves, a mirror fed the wrong
- * state failing loudly, and a checkpoint from another observation refused.
+ * The trained network as the viewer's bot (`net:<checkpoint>`, and with play-time search
+ * `net+search:<settings>@<checkpoint>`, netbot.ts), on a tiny untrained network built here:
+ * whole games through a viewer session with every move's state hash checked against the Rust
+ * mirror, a person's own rune taps among the moves, a searched game, a mirror fed the wrong
+ * state failing loudly, and a checkpoint from another observation refused. The spec's syntax
+ * and the networks offered are checked without Python.
  *
- * Needs RB_PY_DLL (`python/rift/README.md`) and Python with torch: skipped without RB_PY_DLL.
+ * The games need RB_PY_DLL (`python/rift/README.md`) and Python with torch: skipped without RB_PY_DLL.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -18,7 +20,7 @@ import { legalMoves, runeMoves, whoActs } from "../moves.js";
 import { rng } from "../rng.js";
 import { duelSetup } from "../setup.js";
 import { act, decisionOf, netStatus, startSession } from "./human.js";
-import { NetBot, stopNetworks } from "./netbot.js";
+import { DEFAULT_SEARCH, NetBot, isNetSpec, knownNetworks, parseNetSpec, stopNetworks } from "./netbot.js";
 
 const DLL = process.env.RB_PY_DLL;
 const PYTHON = process.env.RB_PYTHON ?? (process.platform === "win32" ? "python" : "python3");
@@ -51,6 +53,40 @@ async function playOut(id: string, taps: number, seed: number): Promise<number> 
   }
   return tapped;
 }
+
+describe("the network's bot spec", () => {
+  it("reads net: and net+search: specs, make_agent's kind:args@file", () => {
+    expect(parseNetSpec("net:runs/x/u3.pt")).toEqual({ checkpoint: "runs/x/u3.pt", search: null });
+    expect(parseNetSpec("net:C:/a b/network.pt")).toEqual({ checkpoint: "C:/a b/network.pt", search: null });
+    expect(parseNetSpec("net+search:sims=256,worlds=16@C:/runs/network.pt")).toEqual({ checkpoint: "C:/runs/network.pt", search: "sims=256,worlds=16" });
+    expect(parseNetSpec("net+search@runs/a@b.pt")).toEqual({ checkpoint: "runs/a@b.pt", search: "" });
+    expect(parseNetSpec("net+search:sims=64,sampler=heads@x.pt").search).toBe("sims=64,sampler=heads");
+    for (const spec of ["net:x.pt", "net+search:sims=8@x.pt", "net+search@x.pt"]) expect(isNetSpec(spec)).toBe(true);
+    for (const spec of ["greedy", "policy@value=x.json", "net+searchy:x", "tree:ms=2200,sims=96@value=x.json"]) expect(isNetSpec(spec)).toBe(false);
+    expect(() => parseNetSpec("net:")).toThrow(/needs a checkpoint/);
+    expect(() => parseNetSpec("net+search:sims=256")).toThrow(/after "@"/);
+    expect(() => parseNetSpec("net+search:sims=256@")).toThrow(/no checkpoint/);
+    expect(() => parseNetSpec("net+search:sims@x.pt")).toThrow(/not a setting/);
+  });
+
+  it("offers the cloud checkpoint alone and with search", () => {
+    const root = mkdtempSync(join(tmpdir(), "netbot-root-"));
+    try {
+      expect(knownNetworks(root)).toEqual([]);
+      const cloud = join(root, "runs", "cloud-results", "network.pt");
+      mkdirSync(join(root, "runs", "cloud-results"), { recursive: true });
+      writeFileSync(cloud, "");
+      const nets = knownNetworks(root);
+      expect(nets).toEqual([
+        { spec: `net:${cloud}`, label: "cloud-results/network.pt" },
+        { spec: `net+search:${DEFAULT_SEARCH}@${cloud}`, label: "cloud-results/network.pt", search: DEFAULT_SEARCH },
+      ]);
+      expect(parseNetSpec(nets[1]!.spec)).toEqual({ checkpoint: cloud, search: DEFAULT_SEARCH });
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
 
 describe.skipIf(!DLL)("the network as the viewer's bot", () => {
   let folder = "";
@@ -90,6 +126,25 @@ describe.skipIf(!DLL)("the network as the viewer's bot", () => {
     expect(status.checked).toBe(status.steps);
     expect(status.listsDiffered).toBe(0);
   }, 300_000);
+
+  it("plays a whole game with play-time search, a person's rune taps among the moves", async () => {
+    const id = await startSession({ deck: resolveDeck("irelia"), botDeck: resolveDeck("yi"), bot: `net+search:sims=8,worlds=2@${spec.slice("net:".length)}`, seat: 0, seed: 23, autoPass: true, autoEnd: false, keep: false });
+    const tapped = await playOut(id, 0.25, 23);
+    const status = netStatus(id)!;
+    expect(status.failure).toBeNull();
+    expect(status.winner).not.toBeNull();
+    expect(status.checked).toBe(status.steps);
+    expect(status.listsDiffered).toBe(0);
+    expect(tapped).toBeGreaterThan(0);
+    expect(status.search).toBe("sims=8,worlds=2");
+    // Every decision with a choice was searched: at least one simulation each.
+    expect(status.asked).toBeGreaterThan(10);
+    expect(status.sims).toBeGreaterThanOrEqual(status.asked);
+  }, 600_000);
+
+  it("refuses a search setting it does not know", async () => {
+    await expect(startSession({ deck: resolveDeck("yi"), botDeck: resolveDeck("vex"), bot: `net+search:sims=8,depth=3@${spec.slice("net:".length)}`, seat: 0, seed: 2, keep: false })).rejects.toThrow(/no setting depth=3/);
+  }, 120_000);
 
   it("stops at the first move the two engines disagree on", async () => {
     const yi = resolveDeck("yi");

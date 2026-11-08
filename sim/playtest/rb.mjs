@@ -1,6 +1,6 @@
 // Tiny text client for the human-vs-bot API (see sim/playtest/PLAYTEST.md). Usage:
 //   node sim/playtest/rb.mjs new <botSpec> <seat> <myDeck> <botDeck> [battlefield]  |  node rb.mjs m <i|label> [<i|label> ...]  |  v  |  log [n]
-// <botSpec> "net:<checkpoint.pt>" is the trained play network (PLAYTEST.md section 7).
+// <botSpec> "net:<checkpoint.pt>" is the trained play network, "net+search:sims=256,worlds=16@<checkpoint.pt>" the same with play-time search (PLAYTEST.md section 7).
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { pickMove } from "./pick.mjs";
 import { facedownText, handText, unitText } from "./board.mjs";

@@ -1,6 +1,6 @@
-"""The trained network as the viewer's bot (`net:<checkpoint>`, `sim/viewer/netbot.ts`): one
-long-lived process that loads Torch and a checkpoint once, then follows the viewer's games and
-answers its bot's decisions.
+"""The trained network as the viewer's bot (`net:<checkpoint>`, and with play-time search
+`net+search:sims=N,worlds=K@<checkpoint>`, `sim/viewer/netbot.ts`): one long-lived process that
+loads Torch and a checkpoint once, then follows the viewer's games and answers its bot's decisions.
 
     python -m rift.netplay --checkpoint ../runs/ppo/b8-2026-11-07/u300.pt [--device cpu]
     python -m rift.netplay --tiny out.pt [--mismatch]    # a small untrained checkpoint, for tests
@@ -17,8 +17,11 @@ step, and the Rust state is written beside it for `sim/cli/summary-diff.ts`.
 
 **A decision** is the network's greedy move, as `rift.evaluate --modes greedy` plays (argmax of
 the policy), on the observation `VecEnv` would give, after-state tables included when the network
-reads them. A move with one legal option needs no network. **A battlefield** is the network's
-pick on `MatchEnv`'s question before a single game (`rb_py.battlefield_question`).
+reads them. A game dealt with `search` settings is played by B6's search instead (`rift.search`,
+`LiveGame.search`), as `rift.evaluate --agent net+search:...` plays a `VecEnv` game: the same
+settings, the same trees in Rust, the worlds sampled from what the deciding seat could know. A move
+with one legal option needs neither. **A battlefield** is the network's pick on `MatchEnv`'s
+question before a single game (`rb_py.battlefield_question`), never searched.
 
 **The protocol**: one JSON object a line each way. The first line out is `{"ready": true, ...}`, or
 `{"ready": false, "error": ...}` for a checkpoint this build refuses, and the process exits. Then
@@ -27,9 +30,9 @@ each request `{"id": n, "op": ...}` gets `{"id": n, "ok": true, ...}` or `{"id":
 
 | op | Takes | Answers |
 |---|---|---|
-| `new` | `game`, `decks` (p1's and p2's as JSON text), `seed`, `picks` (two battlefield ids or nulls) | `hash` |
+| `new` | `game`, `decks` (p1's and p2's as JSON text), `seed`, `picks` (two battlefield ids or nulls), `search` (optional: settings as `net+search:` takes them, `"sims=256,worlds=16"`, or `""` for the defaults) | `hash`, `search` (the settings, or null) |
 | `apply` | `game`, `actions` (one move's, JSON text), `hash` (the viewer's after it) | `hash` |
-| `choose` | `game`, `seat` | `pick`, `count`, `o` (the legal-move list's hash), `actions` (canonical JSON), `win` |
+| `choose` | `game`, `seat` | `pick`, `count`, `o` (the legal-move list's hash), `actions` (canonical JSON), `p` (the pick's share of the policy, or of the search's), `win` (P(win): the network's, or the search's for its pick), `seconds`, `sims` (0 unsearched) |
 | `battlefield` | `mine`, `theirs` (JSON text), `seed` | `battlefield`, `options` |
 | `close` | `game` | |
 | `quit` | | and the process exits; so does a closed stdin |
@@ -50,6 +53,7 @@ from .env import load_rb_py
 from .evaluate import network_from_checkpoint
 from .league import play_network, state_copy
 from .net import NetConfig, RiftNet
+from .search import SPEC_PREFIX, parse_spec, run_job
 
 #: Where a mismatch writes the Rust state, beside the viewer's own (`netbot.ts`).
 DUMPS = os.path.join(os.path.dirname(__file__), "..", "..", "runs", "netplay")
@@ -68,6 +72,8 @@ class Server:
         self.after = bool(net.cfg.after_state)
         self.ctx = SimpleNamespace(chunk=256, device=device, amp=False, rng=np.random.default_rng(0))
         self.games = {}
+        #: Each game's search settings, or None for the network alone.
+        self.search = {}
         #: A game whose mirror went out of step, and why: nothing more is done with it.
         self.broken = {}
 
@@ -83,15 +89,30 @@ class Server:
         picks, logp, value = play_network(self.net, obs, np.array([0]), self.ctx, greedy=True)
         return int(picks[0]), float(math.exp(logp[0])), 1.0 / (1.0 + math.exp(-float(value[0])))
 
+    def searched(self, game, seat, settings):
+        """B6's search of the decision, from `seat`'s view: the pick, its share of what the
+        worlds would play, the search's P(win) for it, and how many simulations ran."""
+        job = game.search(seat, **settings)
+        results, _ = run_job(self.net, job, self.ctx.chunk, self.ctx.device, self.ctx.amp)
+        r = results[0]
+        pick = int(r["pick"])
+        win = r["q"][pick] if r["visits"][pick] > 0 else r["root_value"]
+        if r["errors"]:
+            print(f"netplay: the search hit {r['errors']} engine errors: {r['first_error']}", file=sys.stderr)
+        return pick, float(r["policy"][pick]), float(win), int(r["sims"])
+
     def handle(self, req):
         op = req.get("op")
         if op == "new":
             a, b = req["decks"]
             picks = tuple(req.get("picks") or (None, None))
+            search = req.get("search")
+            settings = None if search is None else parse_spec(SPEC_PREFIX + (":" + search if search else ""))
             game = self.rb.LiveGame(a, b, int(req["seed"]), picks=picks, after=self.after)
             self.games[req["game"]] = game
+            self.search[req["game"]] = settings
             self.broken.pop(req["game"], None)
-            return dict(hash=game.hash())
+            return dict(hash=game.hash(), search=settings)
         if op == "apply":
             game = self.game(req)
             got = game.apply(req["actions"])
@@ -107,20 +128,26 @@ class Server:
             return dict(hash=got)
         if op == "choose":
             game = self.game(req)
+            started = time.perf_counter()
+            settings = self.search.get(req["game"])
             obs = game.observe(req.get("seat"))
             moves = game.moves()
             o = game.legal_summary()["o"]
+            sims = 0
             if len(moves) == 1:
                 pick, p, win = 0, 1.0, None
-            else:
+            elif settings is None:
                 pick, p, win = self.pick(obs)
-            return dict(pick=pick, count=len(moves), o=o, actions=moves[pick]["actions"], p=p, win=win)
+            else:
+                pick, p, win, sims = self.searched(game, req.get("seat"), settings)
+            return dict(pick=pick, count=len(moves), o=o, actions=moves[pick]["actions"], p=p, win=win, seconds=round(time.perf_counter() - started, 4), sims=sims)
         if op == "battlefield":
             obs, options = self.rb.battlefield_question(req["mine"], req["theirs"], int(req["seed"]), after=self.after)
             pick = 0 if len(options) == 1 else self.pick(obs)[0]
             return dict(battlefield=options[pick], options=options)
         if op == "close":
             self.games.pop(req["game"], None)
+            self.search.pop(req["game"], None)
             self.broken.pop(req["game"], None)
             return {}
         raise Refused(f"no op {op}")

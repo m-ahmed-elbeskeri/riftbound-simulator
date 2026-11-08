@@ -48,6 +48,30 @@ def parse_spec(spec):
     return settings
 
 
+def run_job(net, job, chunk, device, amp):
+    """Answer what a search job asks, one batch a round, until it is done: `env.search`'s job
+    or a live game's (`LiveGame.search`, `rift.netplay`). Returns its results and the seconds
+    spent in the network."""
+    network = 0.0
+    while True:
+        n, obs = job.requests()
+        if n == 0:
+            break
+        at = time.perf_counter()
+        rows = np.arange(n)
+        with torch.inference_mode():
+            if job.wants_heads():
+                policy, value, hidden, deck = net.search_heads(obs, rows, chunk=chunk, device=device, amp=amp)
+                job.set_heads(hidden, deck)
+            else:
+                policy, value = net.act_arrays(obs, rows, chunk=chunk, device=device, amp=amp)
+                policy = policy.float().cpu().numpy()
+                value = value.float().cpu().numpy()
+        network += time.perf_counter() - at
+        job.answer(np.asarray(policy, dtype=np.float32, order="C"), np.asarray(value, dtype=np.float32, order="C"))
+    return job.results(), network
+
+
 class SearchOpponent(Opponent):
     """`act` searches each game's decision and plays the best move. Deterministic at a fixed
     `sims` given the deal, on a device that repeats. `summary()` says what it cost."""
@@ -67,24 +91,7 @@ class SearchOpponent(Opponent):
     def act(self, ctx, games):
         started = time.perf_counter()
         job = ctx.env.search(games.tolist(), threads=self.threads, after=self.net.cfg.after_state, **self.settings)
-        network = 0.0
-        while True:
-            n, obs = job.requests()
-            if n == 0:
-                break
-            at = time.perf_counter()
-            rows = np.arange(n)
-            with torch.inference_mode():
-                if job.wants_heads():
-                    policy, value, hidden, deck = self.net.search_heads(obs, rows, chunk=ctx.chunk, device=ctx.device, amp=ctx.amp)
-                    job.set_heads(hidden, deck)
-                else:
-                    policy, value = self.net.act_arrays(obs, rows, chunk=ctx.chunk, device=ctx.device, amp=ctx.amp)
-                    policy = policy.float().cpu().numpy()
-                    value = value.float().cpu().numpy()
-            network += time.perf_counter() - at
-            job.answer(np.asarray(policy, dtype=np.float32, order="C"), np.asarray(value, dtype=np.float32, order="C"))
-        results = job.results()
+        results, network = run_job(self.net, job, ctx.chunk, ctx.device, ctx.amp)
         self._count(job, results, network, time.perf_counter() - started)
         self.last = results
         return np.array([r["pick"] for r in results], dtype=np.int64)

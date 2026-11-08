@@ -90,7 +90,8 @@ interface Session {
   human: PlayerId;
   /**
    * Null when both seats are people (bot spec "human"): two LLMs, or two players. A
-   * `NetBot` is the trained network (`net:<checkpoint>`), which answers asynchronously.
+   * `NetBot` is the trained network (`net:<checkpoint>`, or `net+search:...@<checkpoint>` with
+   * play-time search), which answers asynchronously.
    */
   bot: Agent | NetBot | null;
   /** What stopped a network game, kept so every later request says it. */
@@ -155,7 +156,7 @@ export function newSession(opts: SessionOptions): string {
 }
 
 /**
- * Any game, the trained network's included (`net:<checkpoint>`): its process is loaded first,
+ * Any game, the trained network's included (`net:` or `net+search:`): its process is loaded first,
  * so a checkpoint it refuses is refused here. When the person chooses a battlefield, the
  * network presents its own, as it learned to before a single game (`MatchEnv`); if it cannot
  * (a list `MatchEnv` refuses), `chooseBattlefield` does, and the log says so.
@@ -592,10 +593,11 @@ export function decisionOf(id: string): { state: GameState; actor: PlayerId; mov
 }
 
 /** What the network's mirror of a game has checked: moves sent, hashes agreed, lists that differed. */
-export function netStatus(id: string): { sent: number; checked: number; listsDiffered: number; steps: number; winner: PlayerId | null; failure: string | null } | undefined {
+export function netStatus(id: string): { sent: number; checked: number; listsDiffered: number; steps: number; winner: PlayerId | null; failure: string | null; search: string | null; asked: number; sims: number; thinking: number } | undefined {
   const s = sessions.get(id);
   if (s === undefined || !(s.bot instanceof NetBot)) return undefined;
-  return { sent: s.bot.sent, checked: s.bot.checked, listsDiffered: s.bot.listsDiffered, steps: s.record.steps, winner: s.state.winner, failure: s.failure };
+  const b = s.bot;
+  return { sent: b.sent, checked: b.checked, listsDiffered: b.listsDiffered, steps: s.record.steps, winner: s.state.winner, failure: s.failure, search: b.search, asked: b.asked, sims: b.sims, thinking: b.thinking };
 }
 
 /** How a game stands, for the Match layer: who won (if anyone yet) and the score. */

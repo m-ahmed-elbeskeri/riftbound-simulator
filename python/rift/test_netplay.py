@@ -94,6 +94,47 @@ class Followed(unittest.TestCase):
             game.apply(json.dumps([{"type": "endTurn", "playerId": other}]))
         self.assertEqual(game.hash(), start)
         self.assertEqual(game.steps, 0)
+        with self.assertRaises(ValueError):
+            game.search(other, sims=4, worlds=2)
+        with self.assertRaises(ValueError):
+            game.search(sims=4, worlds=2, sampler="psychic")
+
+    def test_a_live_search_does_not_see_the_opponents_deck(self):
+        # The same deal with one card of p2's list another card: wherever it lies in p2's deck
+        # unseen, p1's search, run in full through `LiveGame.search` and `rift.search.run_job`,
+        # is the same to the last bit. `rb-sim/tests/search_live.rs` does this for every secret.
+        from .evaluate import network_from_checkpoint
+        from .netplay import make_tiny
+        from .search import run_job
+
+        rb = rb_py()
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "tiny.pt")
+            make_tiny(path, rb)
+            net, _ = network_from_checkpoint(path, rb, "cpu")
+        yi, vex, kennen = (json.loads(rb.proper_deck(n)[0]) for n in ("yi", "vex", "kennen"))
+        new_card = next(c for c in kennen["main"] if c not in vex["main"] and c != kennen.get("champion"))
+        old_card = list(vex["main"])[-1]
+        other = dict(vex, main={(new_card if c == old_card else c): n for c, n in vex["main"].items()})
+        games = [rb.LiveGame(json.dumps(yi), json.dumps(d), 21, after=True) for d in (vex, other)]
+        self.assertNotEqual(games[0].hash(), games[1].hash(), "the two deals should differ")
+        rng = np.random.default_rng(21)
+        compared = 0
+        for step in range(300):
+            moves = [g.moves() for g in games]
+            if not moves[0] or [m["actions"] for m in moves[0]] != [m["actions"] for m in moves[1]]:
+                break  # over, or the changed card has come to light
+            if games[0].actor() == "p1" and len(moves[0]) > 1 and compared < 12:
+                results = [run_job(net, g.search("p1", sims=8, worlds=2, threads=2), 8, "cpu", False)[0][0] for g in games]
+                for key in ("pick", "visits", "policy", "q", "prior", "root_value", "evals", "nodes"):
+                    self.assertEqual(results[0][key], results[1][key], f"step {step}: {key}")
+                self.assertEqual(results[0]["errors"], 0, results[0]["first_error"])
+                self.assertFalse(results[0]["root_mismatch"])
+                compared += 1
+            pick = int(rng.integers(len(moves[0])))
+            for g in games:
+                g.apply(moves[0][pick]["actions"])
+        self.assertGreaterEqual(compared, 6, f"only {compared} decisions compared, to step {step}")
 
 
 @unittest.skipUnless(DLL, "needs RB_PY_DLL")
@@ -133,6 +174,46 @@ class Protocol(unittest.TestCase):
         os.remove(dump)
         with self.assertRaises(Refused):
             server.handle(dict(op="choose", game="g", seat=twin.actor()))
+
+    def test_a_searched_game(self):
+        # `new` with `search` settings: every choice with more than one move is searched.
+        from .netplay import Server, make_tiny
+        from .evaluate import network_from_checkpoint
+
+        rb = rb_py()
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "tiny.pt")
+            make_tiny(path, rb)
+            net, _ = network_from_checkpoint(path, rb, "cpu")
+        server = Server(rb, net, "cpu")
+        plain = Server(rb, net, "cpu")
+        texts = [rb.proper_deck("kennen")[0], rb.proper_deck("irelia")[0]]
+        twin = rb.LiveGame(texts[0], texts[1], 13, after=True)
+        new = dict(op="new", decks=texts, seed=13, picks=[None, None])
+        self.assertEqual(server.handle(dict(new, game="s", search="sims=8,worlds=2"))["search"], dict(sims=8, worlds=2))
+        self.assertIsNone(plain.handle(dict(new, game="p"))["search"])
+        # One world and no simulations is the network alone.
+        self.assertEqual(server.handle(dict(new, game="z", search="sims=0,worlds=1"))["search"], dict(sims=0, worlds=1))
+        with self.assertRaises(ValueError):
+            server.handle(dict(new, game="x", search="sims=8,depth=2"))
+        searched = 0
+        for _ in range(60):
+            if twin.winner is not None:
+                break
+            seat = twin.actor()
+            answer = server.handle(dict(op="choose", game="s", seat=seat))
+            self.assertEqual(answer["o"], twin.legal_summary()["o"])
+            self.assertEqual(answer["actions"], twin.moves()[answer["pick"]]["actions"])
+            self.assertEqual(server.handle(dict(op="choose", game="z", seat=seat))["pick"], plain.handle(dict(op="choose", game="p", seat=seat))["pick"])
+            if answer["count"] > 1:
+                searched += 1
+                self.assertGreater(answer["sims"], 0)
+                self.assertTrue(0.0 <= answer["win"] <= 1.0 and 0.0 <= answer["p"] <= 1.0)
+            want = twin.apply(answer["actions"])
+            for game in ("s", "z", "p"):
+                target = plain if game == "p" else server
+                self.assertEqual(target.handle(dict(op="apply", game=game, actions=answer["actions"], hash=want))["hash"], want)
+        self.assertGreater(searched, 5)
 
     def test_a_checkpoint_from_another_observation_is_refused(self):
         from .netplay import make_tiny

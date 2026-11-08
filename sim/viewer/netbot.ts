@@ -1,6 +1,13 @@
 /**
  * The trained play network (plan Phase B, `python -m rift.train`) as the viewer's bot: the
- * agent spec `net:<checkpoint>`, any file `rift.evaluate --a` accepts.
+ * agent spec `net:<checkpoint>`, any file `rift.evaluate --a` accepts, played greedily.
+ *
+ * **With play-time search** (plan B6): `net+search:<settings>@<checkpoint>`, for example
+ * `net+search:sims=256,worlds=16@runs/cloud-results/network.pt`. The shape is `make_agent`'s
+ * (`kind:args@file`), and kind and settings are exactly `rift.evaluate --agent`'s
+ * (`python/rift/README.md`); `net+search@<checkpoint>` takes the search's defaults. Each
+ * decision samples worlds from what the bot's seat could know and searches them to the end of
+ * the opponent's next turn (`LiveGame.search`). A searched game shares the plain one's process.
  *
  * The network runs in Python (`python/rift/netplay.py`), one long-lived process per
  * checkpoint, started when a game first asks for it and stopped when no game has used it for
@@ -35,9 +42,34 @@ import type { DeckSpec } from "../deck.js";
 import type { Move } from "../moves.js";
 
 export const NET_PREFIX = "net:";
+/** The network with play-time search, `rift.evaluate`'s agent name. */
+export const SEARCH_PREFIX = "net+search";
+/** The search the viewer offers for human play (plan/STATUS.md, B6, "On a live game"). */
+export const DEFAULT_SEARCH = "sims=256,worlds=16";
 
 export function isNetSpec(spec: string): boolean {
-  return spec.startsWith(NET_PREFIX);
+  return spec.startsWith(NET_PREFIX) || spec.startsWith(`${SEARCH_PREFIX}:`) || spec.startsWith(`${SEARCH_PREFIX}@`);
+}
+
+/** A network spec's checkpoint, and its search settings (`""` for the defaults), or null for none. */
+export function parseNetSpec(spec: string): { checkpoint: string; search: string | null } {
+  if (spec.startsWith(NET_PREFIX)) {
+    const path = spec.slice(NET_PREFIX.length).trim();
+    if (path === "") throw new Error("net: needs a checkpoint, as net:<path to .pt>");
+    return { checkpoint: path, search: null };
+  }
+  if (!isNetSpec(spec)) throw new Error(`not a network spec: ${spec}`);
+  // The settings never hold an "@", and a path may: the first one ends them.
+  const at = spec.indexOf("@");
+  if (at < 0) throw new Error(`${spec}: the checkpoint goes after "@", as ${SEARCH_PREFIX}:${DEFAULT_SEARCH}@<path to .pt>`);
+  const head = spec.slice(0, at);
+  const path = spec.slice(at + 1).trim();
+  if (path === "") throw new Error(`${spec}: no checkpoint after "@"`);
+  const search = head === SEARCH_PREFIX ? "" : head.slice(SEARCH_PREFIX.length + 1);
+  for (const part of search === "" ? [] : search.split(",")) {
+    if (!/^[a-z_]+=[^=,@]+$/.test(part)) throw new Error(`${spec}: "${part}" is not a setting, as sims=256`);
+  }
+  return { checkpoint: path, search };
 }
 
 /** How long a process is kept after its last game ends, so the next game starts at once. */
@@ -227,6 +259,12 @@ function dumpOurs(game: string, step: number, state: GameState): string {
 export class NetBot {
   readonly name: string;
   readonly checkpoint: string;
+  /** The search's settings as the spec names them (`""` for the defaults), or null for the network alone. */
+  readonly search: string | null;
+  /** Decisions the network was asked, the simulations searched for them, and the seconds they took there. */
+  asked = 0;
+  sims = 0;
+  thinking = 0;
   /** Moves whose hash this side and Rust agreed on. */
   checked = 0;
   /** Moves sent to Rust so far. */
@@ -244,10 +282,9 @@ export class NetBot {
 
   /** Start (or share) the process for this spec's checkpoint. Nothing is awaited here. */
   constructor(spec: string) {
-    if (!isNetSpec(spec)) throw new Error(`not a network spec: ${spec}`);
-    const path = spec.slice(NET_PREFIX.length).trim();
-    if (path === "") throw new Error("net: needs a checkpoint, as net:<path to .pt>");
-    this.checkpoint = resolve(path);
+    const parsed = parseNetSpec(spec);
+    this.search = parsed.search;
+    this.checkpoint = resolve(parsed.checkpoint);
     if (!existsSync(this.checkpoint)) throw new Error(`no checkpoint ${this.checkpoint}`);
     this.name = spec;
     const device = process.env.RB_NET_DEVICE ?? "cpu";
@@ -288,7 +325,7 @@ export class NetBot {
   /** Deal the mirror: the same `startGame(duelSetup(...))` as the viewer's, checked by its hash. */
   async start(decks: [DeckSpec, DeckSpec], seed: number, picks: [string | undefined, string | undefined], state: GameState): Promise<void> {
     const want = stateHash(state);
-    const r = await this.proc.request("new", { game: this.game, decks: decks.map((d) => JSON.stringify(d)), seed, picks: picks.map((p) => p ?? null) });
+    const r = await this.proc.request("new", { game: this.game, decks: decks.map((d) => JSON.stringify(d)), seed, picks: picks.map((p) => p ?? null), ...(this.search !== null ? { search: this.search } : {}) });
     if (!r.ok) throw this.fail(new Error(`the network could not deal this game: ${r.error}`));
     if (r.hash !== want) {
       const file = dumpOurs(this.game, 0, state);
@@ -335,6 +372,9 @@ export class NetBot {
     await this.settled();
     if (!r.ok) throw this.fail(new Error(`the network: ${r.error}`));
     this.lastValue = typeof r.win === "number" ? r.win : undefined;
+    this.asked += 1;
+    this.sims += typeof r.sims === "number" ? r.sims : 0;
+    this.thinking += typeof r.seconds === "number" ? r.seconds : 0;
     const items = moves.map((m) => canon(m.actions));
     const pick = Number(r.pick);
     if (r.o === hashLines(items) && items[pick] === r.actions) return pick;
@@ -361,14 +401,19 @@ export function stopNetworks(): void {
   for (const proc of [...processes.values()]) proc.stop();
 }
 
-/** Checkpoints the viewer can offer: `RB_NET_CHECKPOINT`, each run's newest in `runs/ppo/`, and the cloud job's. */
-export function knownNetworks(root = resolve(".")): { spec: string; label: string }[] {
-  const out: { spec: string; label: string }[] = [];
+/**
+ * Checkpoints the viewer can offer: `RB_NET_CHECKPOINT`, each run's newest in `runs/ppo/`, and
+ * the cloud job's, which is offered with play-time search as well (`search`: its settings).
+ */
+export function knownNetworks(root = resolve(".")): { spec: string; label: string; search?: string }[] {
+  const out: { spec: string; label: string; search?: string }[] = [];
   const add = (file: string, label: string) => {
     if (existsSync(file) && !out.some((o) => o.spec === `${NET_PREFIX}${file}`)) out.push({ spec: `${NET_PREFIX}${file}`, label });
   };
   for (const file of (process.env.RB_NET_CHECKPOINT ?? "").split(";").filter(Boolean)) add(resolve(file), `${basename(dirname(resolve(file)))}/${basename(file)}`);
-  add(join(root, "runs", "cloud-results", "network.pt"), "cloud-results/network.pt");
+  const cloud = join(root, "runs", "cloud-results", "network.pt");
+  add(cloud, "cloud-results/network.pt");
+  if (existsSync(cloud)) out.push({ spec: `${SEARCH_PREFIX}:${DEFAULT_SEARCH}@${cloud}`, label: "cloud-results/network.pt", search: DEFAULT_SEARCH });
   const ppo = join(root, "runs", "ppo");
   if (existsSync(ppo)) {
     const runs = readdir(ppo).filter((d) => statSync(join(ppo, d)).isDirectory());

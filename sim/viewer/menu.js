@@ -17,8 +17,10 @@ const TIERS = [
 ];
 
 // The trained play network (plan Phase B, `python -m rift.train`): one tier per checkpoint the
-// server finds (`/api/networks`), played as the bot spec `net:<checkpoint>`.
+// server finds (`/api/networks`), played as the bot spec `net:<checkpoint>`, and for the cloud
+// checkpoint a tier with play-time search too, `net+search:<settings>@<checkpoint>` (plan B6).
 const NET_TIER = { rank: "Network", level: 5, splash: "Viktor", desc: "The play network, trained by reinforcement learning on games against itself. No search: it answers in a moment." };
+const NET_SEARCH_TIER = { rank: "Network+", level: 6, splash: "Jayce", desc: "The same network, looking ahead before it moves: it imagines what you might be holding and plays out the rest of its turn and all of your next one, many times over. Stronger, and about a second a move." };
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem("rb-" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
@@ -38,7 +40,10 @@ const MENU = {
 
   /** The fixed tiers, then a tier for each trained network the server has. */
   tiers() {
-    const nets = (this.networks || []).map((n) => ({ ...NET_TIER, id: `net-${n.label}`, name: "Trained network", bot: n.spec, desc: `${NET_TIER.desc} Checkpoint ${n.label}.` }));
+    const nets = (this.networks || []).map((n) =>
+      n.search
+        ? { ...NET_SEARCH_TIER, id: `net-search-${n.label}`, name: "Trained network + search", bot: n.spec, desc: `${NET_SEARCH_TIER.desc} Checkpoint ${n.label}, search ${n.search}.` }
+        : { ...NET_TIER, id: `net-${n.label}`, name: "Trained network", bot: n.spec, desc: `${NET_TIER.desc} Checkpoint ${n.label}.` });
     return [...TIERS, ...nets];
   },
 

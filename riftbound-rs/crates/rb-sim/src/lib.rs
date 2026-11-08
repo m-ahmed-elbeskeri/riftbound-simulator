@@ -19,6 +19,7 @@ pub mod features;
 pub mod game;
 pub mod jsmath;
 mod labels;
+pub mod live;
 pub mod moves;
 pub mod nn;
 pub mod obs;

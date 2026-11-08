@@ -16,6 +16,8 @@
 //! `env.observe()`. The first batch is the real decisions: if `job.wants_heads()`, also
 //! `job.set_heads(hidden, deck)`, logits of the hidden-card head `(n, rows, cards)` and of
 //! the decklist head `(n, cards, 5)`.
+//!
+//! `LiveGame.search(...)` (`live.rs`) makes the same job for a live game's one decision.
 
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -23,6 +25,17 @@ use pyo3::types::{PyDict, PyList};
 use rb_sim::search::{self, SearchInput, SearchSettings};
 
 use crate::obs::ObsBuffers;
+
+/// The settings `env.search` and `LiveGame.search` take, checked.
+#[allow(clippy::too_many_arguments)]
+pub fn settings(sims: usize, worlds: usize, threads: usize, c_puct: f64, fpu: f64, surprise: f64, table: usize, rm_iterations: usize, ms: f64, sampler: &str, transpositions: bool, after: bool) -> PyResult<SearchSettings> {
+    let sampler = match sampler {
+        "uniform" => search::Sampler::Uniform,
+        "heads" => search::Sampler::Heads,
+        other => return Err(PyValueError::new_err(format!("no sampler {other}: uniform or heads"))),
+    };
+    Ok(SearchSettings { sims, worlds: worlds.max(1), c_puct, fpu, surprise, table, rm_iterations: rm_iterations.max(1), ms, sampler, transpositions, after, threads: threads.max(1) })
+}
 
 /// A float32 array's data and shape.
 fn floats<'a>(array: &Bound<'a, PyAny>, name: &str) -> PyResult<(*const f32, Vec<usize>)> {

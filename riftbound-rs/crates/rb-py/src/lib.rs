@@ -608,12 +608,7 @@ impl VecEnv {
     #[pyo3(signature = (games, sims=64, worlds=16, seed=0, threads=None, c_puct=1.5, fpu=0.0, surprise=0.65, table=0, rm_iterations=64, ms=0.0, sampler="uniform", transpositions=true, after=false))]
     #[allow(clippy::too_many_arguments)]
     fn search(&self, games: Vec<usize>, sims: usize, worlds: usize, seed: i64, threads: Option<usize>, c_puct: f64, fpu: f64, surprise: f64, table: usize, rm_iterations: usize, ms: f64, sampler: &str, transpositions: bool, after: bool) -> PyResult<search::SearchJob> {
-        let sampler = match sampler {
-            "uniform" => rb_sim::search::Sampler::Uniform,
-            "heads" => rb_sim::search::Sampler::Heads,
-            other => return Err(PyValueError::new_err(format!("no sampler {other}: uniform or heads"))),
-        };
-        let settings = rb_sim::search::SearchSettings { sims, worlds: worlds.max(1), c_puct, fpu, surprise, table, rm_iterations: rm_iterations.max(1), ms, sampler, transpositions, after, threads: threads.unwrap_or(self.threads).max(1) };
+        let settings = search::settings(sims, worlds, threads.unwrap_or(self.threads), c_puct, fpu, surprise, table, rm_iterations, ms, sampler, transpositions, after)?;
         let mut inputs = Vec::with_capacity(games.len());
         for game in games {
             let slot = self.slot(game)?;
