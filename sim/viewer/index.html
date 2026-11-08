@@ -419,7 +419,7 @@ async function openHuman() {
   // Trained networks the server found (net:<checkpoint>, net+search:...@<checkpoint>, sim/viewer/netbot.ts).
   api("/api/networks").then((nets) => {
     for (const n of nets) $("#ba").insertAdjacentHTML("beforeend", n.search
-      ? `<option value="${esc(n.spec)}">NETWORK + SEARCH: ${esc(n.label)}, the play network looking ahead (${esc(n.search)}, about a second a move)</option>`
+      ? `<option value="${esc(n.spec)}">NETWORK + SEARCH: ${esc(n.label)}, the play network looking ahead (${esc(n.search)}, about 1.5 s a move on a GPU, 3 s on the CPU)</option>`
       : `<option value="${esc(n.spec)}">NETWORK: ${esc(n.label)}, the trained play network (no search)</option>`);
   }).catch(() => {});
   const show = () => ($("#hdeck").textContent = decks[$("#hd").selectedIndex].text + "\n\n" + decks[$("#bd").selectedIndex].text);

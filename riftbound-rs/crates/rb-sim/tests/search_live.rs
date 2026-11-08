@@ -427,7 +427,7 @@ fn nothing_hidden_reaches_a_live_search() {
         with_hidden.sort_by_key(|d| std::cmp::Reverse(has_hidden_cards(pool, d)));
         assert!(with_hidden.len() >= 2, "no decks in the pool with [Hidden] cards to test on");
         let debug = common::debug_limit(1).is_some();
-        let (games, steps, every) = if debug { (1, 50, 16) } else { (6, 260, 16) };
+        let (games, steps, every) = if debug { (1, 50, 16) } else { (12, 300, 12) };
         let mut cover = Coverage::default();
         for game in 0..games {
             let a = with_hidden[game % with_hidden.len()];

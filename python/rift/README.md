@@ -118,6 +118,13 @@ server starts `python -m rift.netplay` once per checkpoint, which follows each g
 a `VecEnv` slot's memory) and answers each decision greedily. `rift.test_netplay` checks that a followed game
 reads byte for byte as a `VecEnv` slot; `sim/viewer/netbot.test.ts` plays whole games through the viewer.
 
+`net+search:<settings>@<checkpoint>` is the same with play-time search (below), the settings as `--agent
+net+search:...` takes them. The viewer sends them with the game (`new`'s `search`), and each decision with a choice
+is `LiveGame.search(seat, ...)`: the job `env.search` makes, of the one decision, answered by `rift.search.run_job`.
+`LiveGame.search` builds its input in `rb_sim::live` from the live game's state, the deciding seat, its moves and
+its memory, and the worlds' seed from `seed` and the moves applied, never the deal's seed. `rb-sim/tests/search_live.rs`
+checks that nothing hidden reaches it. One process serves a checkpoint's plain and searched games.
+
 ## Match decisions (plan B8)
 
 `env.match: true` plays through `MatchEnv` instead of `VecEnv`. Every game opens with a battlefield and a turn
@@ -152,7 +159,7 @@ all of it.
 **Sideboarding is learned by PPO alone.** The plan has it imitate the guide's plans first, because a long sequence where only
 the whole plan is scored is hard for PPO. That is not built, and `side_done_bias` keeps an untrained network from wrecking
 its list meanwhile. Nor are `bftable`'s numbers fed back as simulation targets. **Search does not play matches:** `net+search`
-works on `VecEnv` only, and `MatchEnv` has no `search`.
+works on `VecEnv` and on a live single game (`LiveGame`, the viewer's bot), and `MatchEnv` has no `search`.
 
 **Checkpoints from before this** load through `checkpoint.load_network`: the three tables' readers and the bias never ran in
 such a network, as their tables were masked out, so they start fresh. Everything else has to fit, and the identity
@@ -170,7 +177,8 @@ A random guess at `opp_battlefield` is about 1 in the number of battlefields of 
 
 ## Play-time search (plan B6)
 
-`net+search:sims=N,worlds=K` is the network with search around it, for `rift.evaluate`:
+`net+search:sims=N,worlds=K` is the network with search around it, for `rift.evaluate`, and with `@<checkpoint>`
+after it for the viewer's bot (above):
 
 ```
 python -m rift.evaluate --a ../runs/ppo/mine/latest.pt --agent net+search:sims=64,worlds=16 --b net --decks proper --modes greedy --group 16
@@ -194,10 +202,10 @@ after every group, with what the search cost.
 | `rm_iterations` | 64 | Regret matching's iterations (four times that for the final answer at the root) |
 | `ms` | 0 | A time cap per decision, checked between batches. **Measure with `sims`**: a time cap does not carry over between machines, and breaks repeating (`plan/STATUS.md`, A8) |
 | `transpositions` | 1 | Lines that reach one position share a node |
-| `seed` | 0 | With the game's seed and step, what every world is drawn from |
+| `seed` | 0 | With the game's seed and step, what every world is drawn from. In a live game, with the moves applied only |
 
-**How it runs.** `rift/search.py` calls `env.search(games, ...)`, then answers `job.requests()`
-with one network pass until it returns 0. The trees run in Rust between calls (`rb_sim::search`),
+**How it runs.** `rift/search.py` calls `env.search(games, ...)` (or a live game's `LiveGame.search`), then
+`run_job` answers `job.requests()` with one network pass until it returns 0. The trees run in Rust between calls (`rb_sim::search`),
 each until it needs the network, so one batch covers every world of every game, and a position
 two worlds ask about, or one seen before, is asked once. `plan/STATUS.md`, B6, has what it costs.
 

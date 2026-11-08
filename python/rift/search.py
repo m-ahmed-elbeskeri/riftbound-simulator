@@ -5,7 +5,8 @@ world of every game.
     net+search:sims=64,worlds=16
     net+search:sims=64,worlds=16,sampler=heads,table=0,surprise=0.65
 
-`rift/README.md` has every setting.
+`rift/README.md` has every setting. `run_job` also answers a live game's search
+(`LiveGame.search`, the viewer's `net+search:...@<checkpoint>` bot in `rift.netplay`).
 """
 import time
 

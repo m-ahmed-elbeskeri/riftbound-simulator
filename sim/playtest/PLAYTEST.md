@@ -183,11 +183,22 @@ The play network that `python -m rift.train` trains (plan Phase B) can be the bo
 the spec `net:<checkpoint>`, any file `rift.evaluate --a` accepts. It plays
 greedily, as `rift.evaluate --modes greedy` does, with no search.
 
+**With play-time search** (plan B6) the spec is
+`net+search:<settings>@<checkpoint>`: `make_agent`'s shape (`kind:args@file`),
+with the kind and settings `rift.evaluate --agent` takes
+(`python/rift/README.md`, "Play-time search"), and `net+search@<checkpoint>`
+for the search's own defaults. Before each decision with a choice it samples
+worlds from what its own seat could know (your hand, your deck's order and
+facedown cards stay unknown to it) and searches each to the end of your next
+turn, so it sees threats a whole turn out that the network alone misses. It is
+stronger and slower: see the numbers below.
+
 ```bash
 # once: Python with torch, and rb_py built as python/rift/README.md says
 export RB_PY_DLL=<target dir>/<profile>/rb_py.dll    # optional: see below
 PORT=5288 npm run viewer:fast
-RB_SLOT=n node sim/playtest/rb.mjs new "net:runs/ppo/b8-2026-11-07/u300.pt" 0 yi vex
+RB_SLOT=n node sim/playtest/rb.mjs new "net:runs/cloud-results/network.pt" 0 yi vex
+RB_SLOT=n node sim/playtest/rb.mjs new "net+search:sims=256,worlds=16@runs/cloud-results/network.pt" 0 yi vex
 ```
 
 **Which checkpoint.** Today `runs/ppo/b8-2026-11-07/u300.pt`, the run that beat
@@ -197,13 +208,23 @@ pushes to the `cloud-results` branch: fetch that file to
 In the browser the main menu shows a "Trained network" tier for each
 checkpoint the server finds (`RB_NET_CHECKPOINT`, `runs/cloud-results/network.pt`
 and each run's newest `u*.pt` in `runs/ppo/`), and the developer "Play vs bot"
-page lists them under Bot.
+page lists them under Bot. The cloud checkpoint also gets a "Trained network +
+search" tier, `net+search:sims=256,worlds=16@runs/cloud-results/network.pt`
+(`DEFAULT_SEARCH` in `sim/viewer/netbot.ts`).
 
 - **The first game** waits while the server starts the network's Python process
   (`python/rift/netplay.py`) and loads Torch: about 7 seconds on an idle PC, and
   40 were seen with tests filling the RAM. After that a move takes about 25 ms
   on the CPU. The process stays up 10 minutes after the last
   game ends, so the next game starts at once.
+- **With search a move takes longer.** On this PC with the cloud network, a
+  decision with a choice at `sims=256,worlds=16` took 1.5 s on average on the
+  GPU (median 1.4, 9 in 10 under 2.0) and 2.9 s on the CPU; `sims=512` took
+  2.4 s on the GPU and `sims=1024` 4.8 s. A turn of the bot's has several
+  decisions, so its turns take several seconds. A searched game runs on the GPU
+  when there is one (`--device auto`), the network alone on the CPU, so each
+  has a process of its own. `plan/STATUS.md`, B6, "On a live game", has how
+  much stronger each setting plays.
 - **Battlefields:** with one chosen (the optional last argument of `new`), the
   network presents its own, as it learned to before a single game; at random
   (no argument) both are random (R485.5). You choose who goes first by seat.
@@ -216,10 +237,15 @@ page lists them under Bot.
   <ts.json> <rust.json>`). Report that as an engine bug.
 - **Refused:** a checkpoint trained on another observation, card table or
   effect vocabulary is refused when the game starts, with what differs.
-- `RB_NET_DEVICE=cuda` runs it on the GPU, `RB_PYTHON` names the Python, and
+- `RB_NET_DEVICE=cuda` (or `cpu`, or `auto`) runs every network game there, `RB_PYTHON` names the Python, and
   `RB_PY_DLL` the build (by default the newest `rb_py.dll` under
   `riftbound-rs/target-shared/` or `riftbound-rs/target/`, profiles `netplay`,
   `ppo-fast`, `fast` and `release`).
+- **What the search may know.** Its worlds are drawn from what the bot's seat
+  could know: never your hand, your facedown cards, either deck's order or
+  what is in your rune deck, as `rb-sim/tests/search_live.rs` checks through
+  this very path (`rb_py.LiveGame.search`). Report a move that shows it knew a
+  hidden card as a bug.
 - Single games only: the match mode (section 6) does not play the network yet.
 
 ## Already known: do not report these

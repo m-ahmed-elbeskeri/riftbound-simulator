@@ -20,7 +20,7 @@ const TIERS = [
 // server finds (`/api/networks`), played as the bot spec `net:<checkpoint>`, and for the cloud
 // checkpoint a tier with play-time search too, `net+search:<settings>@<checkpoint>` (plan B6).
 const NET_TIER = { rank: "Network", level: 5, splash: "Viktor", desc: "The play network, trained by reinforcement learning on games against itself. No search: it answers in a moment." };
-const NET_SEARCH_TIER = { rank: "Network+", level: 6, splash: "Jayce", desc: "The same network, looking ahead before it moves: it imagines what you might be holding and plays out the rest of its turn and all of your next one, many times over. Stronger, and about a second a move." };
+const NET_SEARCH_TIER = { rank: "Network+", level: 6, splash: "Jayce", desc: "The same network, looking ahead before it moves: it imagines what you might be holding and plays out the rest of its turn and all of your next one, many times over. Stronger, and slower: about a second and a half a move with a graphics card, three without." };
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem("rb-" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },

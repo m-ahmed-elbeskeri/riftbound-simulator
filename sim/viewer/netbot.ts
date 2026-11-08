@@ -29,9 +29,10 @@
  * Environment: `RB_PYTHON` (default `python`), `RB_PY_DLL` (default: the newest
  * `rb_py.dll` under `riftbound-rs/`), `RB_NET_DEVICE` (`cpu`, `cuda` or `auto`, for every
  * game). Without it the network alone runs on the CPU, and a searched game on the GPU if there
- * is one (`auto`): the search asks the network about 16 positions a round, which the CPU
- * answers about three times slower here (plan/STATUS.md, B6, "On a live game"). A process is
- * per checkpoint and device, so a searched game and a plain one have a process each.
+ * is one (`auto`): the search asks the network about 16 positions a round, and a decision at
+ * `DEFAULT_SEARCH` took 1.5 s on this PC's GPU, 2.9 s on its CPU (plan/STATUS.md, B6, "On a
+ * live game"). A process is per checkpoint and device, so a searched game and a plain one have
+ * a process each.
  */
 import { spawn } from "node:child_process";
 import type { ChildProcessByStdio } from "node:child_process";
@@ -48,7 +49,11 @@ import type { Move } from "../moves.js";
 export const NET_PREFIX = "net:";
 /** The network with play-time search, `rift.evaluate`'s agent name. */
 export const SEARCH_PREFIX = "net+search";
-/** The search the viewer offers for human play (plan/STATUS.md, B6, "On a live game"). */
+/**
+ * The search the viewer offers for human play: the most that stayed under about 2 s a decision
+ * on this PC's GPU (1.5 s on average; 512 took 2.4 s), and stronger than the network alone
+ * (plan/STATUS.md, B6, "On a live game").
+ */
 export const DEFAULT_SEARCH = "sims=256,worlds=16";
 
 export function isNetSpec(spec: string): boolean {
