@@ -7,7 +7,7 @@
  * (`kind:args@file`), and kind and settings are exactly `rift.evaluate --agent`'s
  * (`python/rift/README.md`); `net+search@<checkpoint>` takes the search's defaults. Each
  * decision samples worlds from what the bot's seat could know and searches them to the end of
- * the opponent's next turn (`LiveGame.search`). A searched game shares the plain one's process.
+ * the opponent's next turn (`LiveGame.search`).
  *
  * The network runs in Python (`python/rift/netplay.py`), one long-lived process per
  * checkpoint, started when a game first asks for it and stopped when no game has used it for
@@ -27,7 +27,11 @@
  * move does not wait: its hash comes back later, and a mismatch fails the next `choose`.
  *
  * Environment: `RB_PYTHON` (default `python`), `RB_PY_DLL` (default: the newest
- * `rb_py.dll` under `riftbound-rs/`), `RB_NET_DEVICE` (`cpu`, or `cuda`).
+ * `rb_py.dll` under `riftbound-rs/`), `RB_NET_DEVICE` (`cpu`, `cuda` or `auto`, for every
+ * game). Without it the network alone runs on the CPU, and a searched game on the GPU if there
+ * is one (`auto`): the search asks the network about 16 positions a round, which the CPU
+ * answers about three times slower here (plan/STATUS.md, B6, "On a live game"). A process is
+ * per checkpoint and device, so a searched game and a plain one have a process each.
  */
 import { spawn } from "node:child_process";
 import type { ChildProcessByStdio } from "node:child_process";
@@ -287,7 +291,7 @@ export class NetBot {
     this.checkpoint = resolve(parsed.checkpoint);
     if (!existsSync(this.checkpoint)) throw new Error(`no checkpoint ${this.checkpoint}`);
     this.name = spec;
-    const device = process.env.RB_NET_DEVICE ?? "cpu";
+    const device = process.env.RB_NET_DEVICE ?? (this.search === null ? "cpu" : "auto");
     const key = `${this.checkpoint}|${device}`;
     let proc = processes.get(key);
     if (proc === undefined) {

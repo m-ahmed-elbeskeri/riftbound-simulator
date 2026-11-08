@@ -2,7 +2,7 @@
 `net+search:sims=N,worlds=K@<checkpoint>`, `sim/viewer/netbot.ts`): one long-lived process that
 loads Torch and a checkpoint once, then follows the viewer's games and answers its bot's decisions.
 
-    python -m rift.netplay --checkpoint ../runs/ppo/b8-2026-11-07/u300.pt [--device cpu]
+    python -m rift.netplay --checkpoint ../runs/ppo/b8-2026-11-07/u300.pt [--device cpu|cuda|auto]
     python -m rift.netplay --tiny out.pt [--mismatch]    # a small untrained checkpoint, for tests
 
 The viewer starts it; a person never needs to. Run from `python/`, with `RB_PY_DLL` set.
@@ -165,6 +165,8 @@ def serve(args):
     started = time.time()
     try:
         rb_py = load_rb_py(args.dll)
+        if args.device == "auto":
+            args.device = "cuda" if torch.cuda.is_available() else "cpu"
         if args.device == "cpu":
             torch.set_num_threads(max(1, min(args.threads, os.cpu_count() or 1)))
         if not hasattr(rb_py, "LiveGame"):
@@ -219,7 +221,7 @@ def make_tiny(path, rb_py, mismatch=False, seed=3):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--checkpoint", help="a checkpoint `rift.evaluate --a` accepts")
-    ap.add_argument("--device", default="cpu", help="cpu or cuda")
+    ap.add_argument("--device", default="cpu", help="cpu, cuda, or auto: cuda if there is one")
     ap.add_argument("--threads", type=int, default=4, help="Torch threads on the CPU")
     ap.add_argument("--dll", default=None, help="rb_py.dll, or set RB_PY_DLL")
     ap.add_argument("--tiny", default=None, help="write a small untrained checkpoint here and stop")

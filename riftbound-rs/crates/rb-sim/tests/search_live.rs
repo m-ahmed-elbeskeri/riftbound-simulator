@@ -182,16 +182,28 @@ fn read_if_asked(live: &mut LiveGame, bot: PlayerId) {
     }
 }
 
-/// A game played again through the live path from `start`, the moves sent as they were.
-fn replay(start: &GameState, moves: &[Vec<Action>], bot: PlayerId, at: &str) -> LiveGame {
+/// A game played again through the live path from `start`, the moves sent as they were. An
+/// error if the engine refuses one: in a twin, a move of theirs that was legal only with the
+/// real card (hiding it needs [Hidden]).
+fn replay(start: &GameState, moves: &[Vec<Action>], bot: PlayerId) -> Result<LiveGame, String> {
     let mut live = LiveGame::from_state(start.clone());
     for (step, actions) in moves.iter().enumerate() {
         read_if_asked(&mut live, bot);
-        if let Err(e) = live.apply(actions) {
-            panic!("{at}: the twin refused move {step}: {e}");
-        }
+        live.apply(actions).map_err(|e| format!("move {step}: {e}"))?;
     }
-    live
+    Ok(live)
+}
+
+fn has_hidden(state: &GameState, id: &str) -> bool {
+    state.cards[id].keywords.contains(&Keyword::Hidden)
+}
+
+/// A card of `pool` to stand where `x` stood: another name, and if there is one, the same type
+/// and [Hidden] or not, so that what they did with `x` unseen they could have done with it.
+fn partner(state: &GameState, x: &Str, pool: &[Str]) -> Option<Str> {
+    let other_name = |y: &&Str| name_of(state, y) != name_of(state, x);
+    let alike = |y: &&Str| has_hidden(state, y) == has_hidden(state, x) && state.cards[y.as_str()].r#type == state.cards[x.as_str()].r#type;
+    pool.iter().filter(other_name).find(alike).or_else(|| pool.iter().find(other_name)).copied()
 }
 
 /// The game so far, as the live path saw it.
@@ -227,18 +239,27 @@ struct Coverage {
     twin_other_card: usize,
     told_apart: usize,
     seat_refused: usize,
+    /// Twins the engine would not play: a move of theirs was legal only with the real card.
+    twins_refused: usize,
     cuts_seen: u64,
 }
 
-/// The twin with `x` and `y` exchanged from the deal on: its search, after checking that
-/// it is the real game with only those two cards' places exchanged.
-fn twin_search(played: &Played, live: &LiveGame, bot: PlayerId, x: Str, y: Str, sampler: Sampler, debug: bool, at: &str) -> SearchResult {
+impl Coverage {
+    fn twins(&self) -> usize {
+        self.twin_hand + self.twin_facedown + self.twin_opp_deck + self.twin_own_deck + self.twin_rune_deck + self.twin_other_card
+    }
+}
+
+/// The twin with `x` and `y` exchanged from the deal on, its search, after checking that it is
+/// the real game with only those two cards' places exchanged; None if the engine refuses a move.
+#[allow(clippy::too_many_arguments)]
+fn twin_search(played: &Played, live: &LiveGame, bot: PlayerId, x: Str, y: Str, sampler: Sampler, debug: bool, at: &str) -> Option<SearchResult> {
     let start = swapped_state(&played.start, &x, &y);
     let told: Vec<Vec<Action>> = played.moves.iter().map(|m| swapped_actions(m, &x, &y)).collect();
-    let mut twin = replay(&start, &told, bot, at);
+    let mut twin = replay(&start, &told, bot).ok()?;
     let want = serde_json::to_value(swapped_state(live.state(), &x, &y)).unwrap();
     assert_eq!(serde_json::to_value(twin.state()).unwrap(), want, "{at}: the twin with {x} and {y} exchanged is not the real game with their places exchanged");
-    live_search(&mut twin, bot, SEED, sampler, debug)
+    Some(live_search(&mut twin, bot, SEED, sampler, debug))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -261,41 +282,46 @@ fn check(played: &Played, live: &mut LiveGame, bot: PlayerId, sampler: Sampler, 
     let opp_seat = &state.players[player_key(&opp)];
     let my_seat = &state.players[player_key(&bot)];
     let opp_deck: Vec<Str> = opp_seat.main_deck.iter().filter(hidden).copied().collect();
-    let same = |what: &str, x: Str, y: Str| {
-        let changed = twin_search(played, live, bot, x, y, sampler, debug, at);
+    let live = &*live;
+    // The same search, or the twin could not be played: which of those, for the counts.
+    let same = |what: &str, x: Str, y: Str| -> bool {
+        let Some(changed) = twin_search(played, live, bot, x, y, sampler, debug, at) else { return false };
         assert_same(what, &base, &changed, &format!("{at}, {x} with {y}"));
+        true
+    };
+    let count = |done: bool, counter: &mut usize, refused: &mut usize| {
+        if done {
+            *counter += 1;
+        } else {
+            *refused += 1;
+        }
     };
 
     // A card in their hand for one in their deck.
     if let Some(x) = opp_seat.hand.iter().find(hidden) {
-        if let Some(y) = opp_deck.iter().find(|y| name_of(&state, y) != name_of(&state, x)) {
-            same("the opponent's hand", *x, *y);
-            cover.twin_hand += 1;
+        if let Some(y) = partner(&state, x, &opp_deck) {
+            count(same("the opponent's hand", *x, y), &mut cover.twin_hand, &mut cover.twins_refused);
         }
     }
     // A facedown card of theirs for one in their deck.
     for f in state.facedown.values().filter(|f| f.controller == opp && !shown.contains(&f.card_id)) {
-        if let Some(y) = opp_deck.iter().find(|y| name_of(&state, y) != name_of(&state, &f.card_id)) {
-            same("the opponent's facedown card", f.card_id, *y);
-            cover.twin_facedown += 1;
+        if let Some(y) = partner(&state, &f.card_id, &opp_deck) {
+            count(same("the opponent's facedown card", f.card_id, y), &mut cover.twin_facedown, &mut cover.twins_refused);
         }
     }
     let differing_pair = |deck: &[Str]| -> Option<(Str, Str)> {
         let x = *deck.first()?;
-        let y = *deck.iter().find(|y| name_of(&state, y) != name_of(&state, &x))?;
-        Some((x, y))
+        Some((x, partner(&state, &x, deck)?))
     };
     // Their deck's order.
     if let Some((x, y)) = differing_pair(&opp_deck) {
-        same("the opponent's deck order", x, y);
-        cover.twin_opp_deck += 1;
+        count(same("the opponent's deck order", x, y), &mut cover.twin_opp_deck, &mut cover.twins_refused);
     }
     // My own deck's order: cards I have never held.
     let ever_mine = |id: &Str| played.states.iter().any(|s| s.players[player_key(&bot)].hand.contains(id));
     let my_deck: Vec<Str> = my_seat.main_deck.iter().filter(hidden).filter(|id| !ever_mine(id)).copied().collect();
     if let Some((x, y)) = differing_pair(&my_deck) {
-        same("my own deck's order", x, y);
-        cover.twin_own_deck += 1;
+        count(same("my own deck's order", x, y), &mut cover.twin_own_deck, &mut cover.twins_refused);
     }
     // A rune deck's order.
     let rune_of = |id: &Str| state.cards[id.as_str()].domain;
@@ -303,8 +329,7 @@ fn check(played: &Played, live: &mut LiveGame, bot: PlayerId, sampler: Sampler, 
         let deck: Vec<Str> = seat.rune_deck.iter().filter(hidden).copied().collect();
         if let Some(x) = deck.first() {
             if let Some(y) = deck.iter().find(|y| rune_of(y) != rune_of(x)) {
-                same("a rune deck's order", *x, *y);
-                cover.twin_rune_deck += 1;
+                count(same("a rune deck's order", *x, *y), &mut cover.twin_rune_deck, &mut cover.twins_refused);
             }
         }
     }
@@ -313,22 +338,28 @@ fn check(played: &Played, live: &mut LiveGame, bot: PlayerId, sampler: Sampler, 
     if let Some(x) = opp_deck.first() {
         let mut start = played.start.clone();
         *start.cards.get_mut(x.as_str()).unwrap() = another_card(&state, x).into();
-        let mut twin = replay(&start, &played.moves, bot, at);
-        assert_ne!(twin.view().1.decklist(opp), memory.decklist(opp), "{at}: the memory's list should have changed");
-        let changed = live_search(&mut twin, bot, SEED, sampler, debug);
-        assert_same("a card of theirs being another card since the deal", &base, &changed, &format!("{at}, {x}"));
-        cover.twin_other_card += 1;
+        match replay(&start, &played.moves, bot) {
+            Ok(mut twin) => {
+                assert_ne!(twin.view().1.decklist(opp), memory.decklist(opp), "{at}: the memory's list should have changed");
+                let changed = live_search(&mut twin, bot, SEED, sampler, debug);
+                assert_same("a card of theirs being another card since the deal", &base, &changed, &format!("{at}, {x}"));
+                cover.twin_other_card += 1;
+            }
+            Err(_) => cover.twins_refused += 1,
+        }
     }
     // A card the bot holds: it can tell, so the search has to change.
     if let Some(x) = my_seat.hand.first() {
-        let deck: Vec<Str> = my_seat.main_deck.iter().copied().filter(|y| name_of(&state, y) != name_of(&state, x)).collect();
-        if let Some(y) = deck.first() {
-            let changed = twin_search(played, live, bot, *x, *y, sampler, debug, at);
-            assert!(differs(&base, &changed), "{at}: a card of the bot's own hand being another left the search alone");
-            cover.told_apart += 1;
+        let deck: Vec<Str> = my_seat.main_deck.to_vec();
+        if let Some(y) = partner(&state, x, &deck) {
+            if let Some(changed) = twin_search(played, live, bot, *x, y, sampler, debug, at) {
+                assert!(differs(&base, &changed), "{at}: a card of the bot's own hand being another left the search alone");
+                cover.told_apart += 1;
+            }
         }
     }
 }
+
 
 fn has_hidden_cards(pool: &Pool, deck: &DeckSpec) -> usize {
     deck.main.iter().filter(|(id, _)| pool.card(id).keywords.contains(&Keyword::Hidden)).map(|(_, n)| *n as usize).sum()
@@ -408,6 +439,8 @@ fn nothing_hidden_reaches_a_live_search() {
         println!("{cover:#?}");
         assert!(cover.states > 0 && cover.taps > 0 && cover.seat_refused > 0, "{cover:?}");
         assert!(cover.twin_hand > 0 && cover.twin_opp_deck > 0 && cover.twin_other_card > 0 && cover.twin_rune_deck > 0 && cover.told_apart > 0, "{cover:?}");
+        // Twins the engine refuses are few: the partner is chosen to do what the card did.
+        assert!(cover.twins_refused * 10 <= cover.twins(), "too many twins refused: {cover:?}");
         if !debug {
             assert!(cover.twin_facedown > 0, "no facedown card turned up in these games: {cover:?}");
             assert!(cover.twin_own_deck > 0, "{cover:?}");
