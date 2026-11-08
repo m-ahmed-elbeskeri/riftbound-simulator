@@ -24,12 +24,17 @@ python -m unittest rift.test_ppo                                     # the machi
 python -m unittest rift.test_match                                   # the match layer, about three
 python -m unittest rift.test_meta                                    # the metagame tools, seconds
 python -m unittest rift.test_netplay                                 # the viewer's network bot, under a minute
+python -m unittest rift.test_exploit                                 # exploiters, below, a few minutes
 python -m rift.check                                                 # the network
 tensorboard --logdir ../runs/ppo
 ```
 
 `--updates` and `--max-minutes` override the config's. A run stops by itself at either, on
-Ctrl-C, or when free RAM stays under `run.ram_stop_mb`, and checkpoints first.
+Ctrl-C, or when free RAM stays under `run.ram_stop_mb`, and checkpoints first. `--until N` stops
+it the same way at update N without changing `run.updates`, which the learning-rate and entropy
+schedules are spread over. `--set key.path=value`, as often as needed, sets anything a config can,
+read as YAML (`--set league.target=../runs/x.pt --set eval.every=0`); the checkpoint keeps the
+merged settings, and `config.yaml` lists the `--set`s under the file.
 
 | Config | For |
 |---|---|
@@ -73,6 +78,42 @@ and a checkpoint from before the setting resumes as 0.
 PFSP, `fixed_share` against fixed opponents. New games draw from `active_snapshots` at a
 time, changing every `rotate_every` updates, because every network asked per step costs a
 forward pass of its own.
+
+**Exploiters** (AlphaStar's main exploiters, `rift/exploit.py`). Self-play and snapshots share the
+live network's blind spots, so nothing in them punishes, say, spending every rune with no answer held
+back. An exploiter is a run trained only to beat a frozen copy of the main network; its network then
+joins the main run's league, and the main network has to fix what it found.
+
+| Setting | Default | What |
+|---|---|---|
+| `league.target` | null | An exploiter's run: a checkpoint, or a network file, whose network is a frozen opponent (`NetworkOpponent`). Copied to `league/target.pt` in the run's folder. Start from it too, with `init_from` |
+| `league.target_share` | null | The share of games against the target; null is all of them once a target is set. The other shares split the rest |
+| `run.stop_win_rate` | null | With a target: checkpoint and stop once the live network's win rate against it reaches this. The rate is `league_target_win_rate`'s, decayed by `pfsp_decay` (0.995: about the last 200 games) with a prior of one win in two |
+| `run.stop_min_updates` | 0 | Not before this many updates, and never before the first. Otherwise it stops at `run.updates` |
+| `league.exploiter_dir` | null | The main run: every `.pt` file there joins the league as an `exploiter`, named `x-` and the file's name |
+| `league.exploiter_share` | 0 | The main run's games against exploiters, by PFSP among the active ones. The live, snapshot and fixed shares split the rest in their proportions |
+| `league.active_exploiters` | 1 | How many of the `active_snapshots` networks a step runs may be exploiters, so exploiters cost no extra forward passes |
+
+The main run looks in `exploiter_dir` between updates (at the start, on resuming, and after every update),
+so the next `rotate` can choose a new one. A file's weights are copied to `league/` in the run's folder,
+so a checkpoint needs nothing outside it, and the folder's names it has seen are in the checkpoint, so none
+joins twice. A file trained on other cards or of another shape is refused and logged (`exploiter_refused`);
+one that does not read is tried again next time (`exploiter_unreadable`), so write files there atomically, as
+`rift.exploit export` does. Exploiters are never retired. A checkpoint from before exploiters resumes, with
+none.
+
+The log gains `target_win_rate` and `target_games` in an exploiter's run, and `exploiters` (how many are in
+the league) and `league_x-<name>_win_rate` (the main network against each) in the main run. One round by hand,
+from `python/`:
+
+```
+python -m rift.exploit export ../runs/ppo/mine/latest.pt ../runs/ppo/mine-r1.pt
+python -m rift.train --config rift/configs/local.yaml --run mine-x1 --set init_from=../runs/ppo/mine-r1.pt --set league.target=../runs/ppo/mine-r1.pt --set run.updates=50 --set run.stop_win_rate=0.65 --set run.stop_min_updates=10 --set eval.every=0
+python -m rift.exploit export ../runs/ppo/mine-x1/latest.pt ../runs/ppo/mine-exploiters/r1.pt
+python -m rift.train --config rift/configs/local.yaml --run mine --resume --set league.exploiter_dir=../runs/ppo/mine-exploiters --set league.exploiter_share=0.15
+```
+
+The cloud job does this in a loop (`port/CLOUD.md`, "Exploiters").
 
 **Opponents.** Anything with `act(ctx, games)` returning a move per game is one. Name a fixed
 one in `league.fixed`, `eval.opponents` or `rift.evaluate --b`:
@@ -277,7 +318,8 @@ opponents' match-win rate (game-win rates need the games of a match).
 
 ## Reading the log
 
-`log.jsonl` has a line per update, `eval` pass, `engine_error`, `resume` and `end`. TensorBoard
+`log.jsonl` has a line per update, `eval` pass, `engine_error`, `resume`, `end`, and `exploiter`,
+`exploiter_refused` or `exploiter_unreadable` for each file of `league.exploiter_dir`. TensorBoard
 has the same numbers. After a crash, updates between the last checkpoint and the crash appear
 twice; the later line is the one that counts.
 

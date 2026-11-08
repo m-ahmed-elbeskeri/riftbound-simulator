@@ -28,6 +28,7 @@ from .checkpoint import atomic_save, check_identity, identity, load_file, load_n
 from .config import draw_value, entropy_at, load, lr_at
 from .env import load_rb_py, resolve_decks
 from .evaluate import net_config, play_match_pairs, play_pairs, summarize, summarize_match
+from .exploit import entry_name
 from .league import LIVE, League, NetworkOpponent, RustAgent, context, make_fixed, play_network, state_copy
 from .net import RiftNet
 from .rollout import DROPPED, Rollout
@@ -179,6 +180,9 @@ class Trainer:
             load_network(self.net, state["net"])
             self.say(f"network from {self.cfg.init_from}")
         self.take_snapshot()
+        if self.cfg.league.target:
+            self.add_target()
+        self.pick_up_exploiters()
         self.league.rotate(self.rngs["league"])
         for g in range(self.cfg.env.games):
             self.assign[g] = self.league.draw(self.rngs["league"])
@@ -190,6 +194,59 @@ class Trainer:
         atomic_save(weights, os.path.join(self.run_dir, relative))
         self.league.add_snapshot(self.new_player if self.overlap else self.new_network, weights, self.update, relative)
         self.totals["snapshots"] += 1
+
+    def frozen_network(self, path):
+        """Another run's network as an opponent: a checkpoint, or a file with its `identity` and `net`
+        (`rift.exploit export`). Refused, with SystemExit, if it was trained on another observation or
+        is not this run's shape. Built without drawing on torch's generator (`new_player`), so taking
+        one in changes nothing else the run does."""
+        state = load_file(path)
+        check_identity(state["identity"], self.identity, path)
+        net = self.new_player()
+        load_network(net, state["net"])
+        return net, int(state.get("update") or 0)
+
+    def add_target(self):
+        """`league.target`, in an exploiter's run (`rift.exploit`): the network it is trained to beat,
+        kept in the run's folder as `league/target.pt`, so a resume needs nothing outside it."""
+        path = self.cfg.league.target
+        net, update = self.frozen_network(path)
+        relative = os.path.join("league", "target.pt")
+        atomic_save(state_copy(net), os.path.join(self.run_dir, relative))
+        self.league.set_target(net, relative, path, update)
+        self.say(f"target: {path}, its update {update}")
+
+    def pick_up_exploiters(self):
+        """`league.exploiter_dir`: each `.pt` file there not seen before joins the league as an exploiter,
+        named `x-` and the file's name, its weights copied to `league/` in the run's folder. Between
+        updates, so the next `rotate` can choose it. A file trained on other cards or of another shape is
+        refused and logged, not a reason to stop the run; one that does not read is tried again next time,
+        in case it was being written (`rift.exploit export` writes atomically)."""
+        league = self.cfg.league
+        folder = league.exploiter_dir
+        if not league.exploiter_share or not folder or not os.path.isdir(folder):
+            return
+        for file in sorted(os.listdir(folder)):
+            if not file.endswith(".pt") or file in self.league.exploiters_seen:
+                continue
+            path = os.path.join(folder, file)
+            try:
+                net, trained = self.frozen_network(path)
+            except SystemExit as refused:
+                self.league.exploiters_seen.add(file)
+                self.log.record("exploiter_refused", self.update, dict(file=path, error=str(refused)))
+                self.say(f"exploiter {path} refused: {refused}")
+                continue
+            except Exception as error:  # noqa: BLE001 - a file half written, say: tried again next time
+                self.log.record("exploiter_unreadable", self.update, dict(file=path, error=repr(error)))
+                self.say(f"exploiter {path} does not read yet: {error!r}")
+                continue
+            name = entry_name(file)
+            relative = os.path.join("league", f"{name}.pt")
+            atomic_save(state_copy(net), os.path.join(self.run_dir, relative))
+            self.league.add_exploiter(net, name, self.update, relative, file)
+            self.log.record("exploiter", self.update, dict(file=path, name=name, trained=trained))
+            self.say(f"exploiter {name} joins the league, from {path}")
 
     def draw_hidden_names(self, net=None):
         """One set per window, for playing and for its update: `CardEncoder.hide_names`. Returns
@@ -426,10 +483,11 @@ class Trainer:
         self.window_stats = self._fresh_stats()
 
     def end_update(self):
-        """What comes after an update in the league: a snapshot when one is due, and retired ones no game
-        plays against let go."""
+        """What comes after an update in the league: a snapshot when one is due, new exploiters, and retired
+        ones no game plays against let go."""
         if self.update % self.cfg.league.snapshot_every == 0:
             self.take_snapshot()
+        self.pick_up_exploiters()
         self.league.drop_unused(self.assign)
 
     def one_update_overlapped(self):
@@ -667,6 +725,14 @@ class Trainer:
             if entry.kind != "live" and entry.total_games:
                 record[f"league_{entry.name}_win_rate"] = entry.win_rate()
                 record[f"league_{entry.name}_games"] = entry.total_games
+        target = self.league.target
+        if target is not None:
+            # What `run.stop_win_rate` reads: decayed as PFSP's, with its prior of one win in two.
+            record["target_win_rate"] = target.win_rate()
+            record["target_games"] = target.total_games
+        exploiters = self.league.exploiters()
+        if exploiters:
+            record["exploiters"] = len(exploiters)
         if stats["reasons"]:
             record["reasons"] = stats["reasons"]
         if self.matches:
@@ -684,7 +750,8 @@ class Trainer:
             )
         self.log.record("update", self.update, record)
         if self.update % cfg.run.log_every == 0:
-            fixed = " ".join(f"{e.name} {e.win_rate():.2f}" for e in self.league.fixed())
+            shown = self.league.fixed() + ([target] if target is not None else []) + [e for e in exploiters if e.id in self.league.active]
+            fixed = " ".join(f"{e.name} {e.win_rate():.2f}" for e in shown)
             # What a blow-up looks like before it freezes the network (ppo.MIN_LOSS_SCALE).
             trouble = "".join(f" {name} {metrics[name]:.0f}" for name in ("skipped_steps", "nonfinite_chunks", "loss_scale_floored") if metrics.get(name))
             scale = f" scale {metrics['loss_scale']:.0f}" if "loss_scale" in metrics else ""
@@ -800,6 +867,12 @@ class Trainer:
         self.optimizer.load_state_dict(state["optimizer"])
         self.scaler.load_state_dict(state["scaler"])
         self.league.load_state_dict(state["league"], self.run_dir, self.new_network)
+        if self.cfg.league.target and self.league.target is None:
+            # A run that had no target is given one: from now on, `league.target_share` of its new games.
+            self.add_target()
+        # Any that came while it was stopped. They change the window an overlapped checkpoint replays: new games
+        # are new information, not a run that did not stop.
+        self.pick_up_exploiters()
         self.assign = state["assign"].copy()
         self.episode = state["episode"].copy()
         self.match_number = state["match_number"].copy()
@@ -829,7 +902,21 @@ class Trainer:
         self.log.record("resume", self.update, dict(path=path))
         self.say(f"resumed {path} at update {self.update}")
 
-    def run(self):
+    def goal_reached(self, until=None):
+        """Why the run is done before `run.updates`, or None: `until` (`--until`, which leaves the schedules
+        alone), or `run.stop_win_rate` against the target, after at least `run.stop_min_updates` updates and
+        never before the first."""
+        run = self.cfg.run
+        if until is not None and self.update >= until:
+            return f"until update {until}"
+        target = self.league.target
+        if run.stop_win_rate is not None and target is not None and self.update >= max(1, run.stop_min_updates):
+            rate = target.win_rate()
+            if rate >= run.stop_win_rate:
+                return f"win rate {rate:.3f} against the target, the bar is {run.stop_win_rate:g}"
+        return None
+
+    def run(self, until=None):
         cfg = self.cfg
         begun = time.perf_counter()
         last_save = begun
@@ -837,6 +924,12 @@ class Trainer:
         if self.update == 0 and cfg.eval.every:
             self.evaluate()
         while self.update < cfg.run.updates:
+            done = self.goal_reached(until)
+            if done:
+                # Resumed where it had already stopped: nothing has changed since its checkpoint.
+                self.stop_reason = done
+                self.say(f"stopping at update {self.update}: {done}")
+                break
             before = self.update
             self.one_update()
             # Not if the run stopped while an overlapped run's first window played, before training on it.
@@ -846,6 +939,8 @@ class Trainer:
             minutes = (time.perf_counter() - begun) / 60
             if cfg.run.max_minutes and minutes >= cfg.run.max_minutes:
                 self.stop_reason = self.stop_reason or f"{cfg.run.max_minutes} minutes"
+            if trained:
+                self.stop_reason = self.stop_reason or self.goal_reached(until)
             due = self.update % cfg.run.checkpoint_every == 0 or time.perf_counter() - last_save > cfg.run.checkpoint_minutes * 60
             if due or self.stop_reason or self.update == cfg.run.updates:
                 self.save_checkpoint()
@@ -867,8 +962,10 @@ def main():
     ap.add_argument("--resume", nargs="?", const="latest.pt", default=None, help="continue from this checkpoint in the run's folder, latest.pt by default")
     ap.add_argument("--updates", type=int, default=None, help="overrides run.updates")
     ap.add_argument("--max-minutes", type=float, default=None, help="overrides run.max_minutes")
+    ap.add_argument("--until", type=int, default=None, help="stop, checkpointing, at this update; unlike --updates the schedules stay as run.updates sets them")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="a setting over the config's, read as YAML, e.g. league.target=runs/x.pt; again for more")
     args = ap.parse_args()
-    cfg = load(args.config)
+    cfg = load(args.config, args.set)
     if args.updates is not None:
         cfg.run.updates = cfg.raw["run"]["updates"] = args.updates
     if args.max_minutes is not None:
@@ -893,10 +990,13 @@ def main():
     if args.resume is None:
         with open(os.path.join(run_dir, "config.yaml"), "w", encoding="utf-8") as f, open(args.config, encoding="utf-8") as source:
             f.write(source.read())
+            if args.set:
+                # The checkpoint's `config` has them merged in; this keeps the file readable.
+                f.write("\n# And from the command line (--set):\n" + "".join(f"#   {item}\n" for item in args.set))
         trainer.start()
     else:
         trainer.resume(args.resume if os.path.isabs(args.resume) else os.path.join(run_dir, args.resume))
-    trainer.run()
+    trainer.run(args.until)
     return 0
 
 

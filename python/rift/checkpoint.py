@@ -8,6 +8,7 @@ next adds a card to a run in progress.
 """
 import hashlib
 import os
+import sys
 import time
 
 import numpy as np
@@ -28,6 +29,11 @@ def identity(schema, table):
     }
 
 
+#: `identity_differences`' words when the cards are the same ones and only what the table says of some of them
+#: changed: a card fixed since the network was trained (Void Assault's second destination, 2026-11-08).
+CARD_ROWS_CHANGED = "card table: same names, different stats, effects or tags"
+
+
 def identity_differences(saved, current):
     """Plain words for each thing that differs: empty if nothing does."""
     out = []
@@ -36,7 +42,7 @@ def identity_differences(saved, current):
     if saved["card_ids"] != current["card_ids"] or saved["card_names"] != current["card_names"]:
         out.append(f"card table: {len(saved['card_ids'])} rows saved, {len(current['card_ids'])} now, or a row changed")
     elif saved["card_table_sha256"] != current["card_table_sha256"]:
-        out.append("card table: same names, different stats, effects or tags")
+        out.append(CARD_ROWS_CHANGED)
     a, b = saved["schema"], current["schema"]
     for key in sorted(set(a) | set(b)):
         if key != "effect_vocab" and a.get(key) != b.get(key):
@@ -45,7 +51,14 @@ def identity_differences(saved, current):
 
 
 def check_identity(saved, current, path):
+    """Refuses, with SystemExit, a network trained on another observation. The same cards with only some
+    cards' rows changed (`CARD_ROWS_CHANGED`: a card fixed since) is not another observation: the table is
+    what the network reads, not its weights, so it reads each card as it is now. That is said and allowed,
+    for training, evaluation and play alike."""
     differences = identity_differences(saved, current)
+    if differences == [CARD_ROWS_CHANGED]:
+        print(f"{path}: some cards' rows of the card table changed since it was trained; it reads them as they are now", file=sys.stderr)
+        return
     if differences:
         raise SystemExit(f"{path} was trained on a different observation, refusing it:\n  " + "\n  ".join(differences))
 

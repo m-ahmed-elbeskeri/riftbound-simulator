@@ -119,6 +119,20 @@ DEFAULTS = {
         "pfsp_power": 2.0,
         # The share of old results kept per new one: 0.995 remembers about 200 games.
         "pfsp_decay": 0.995,
+        # Exploiters (AlphaStar's main exploiters; `rift.exploit`). In the main run: every network
+        # file in `exploiter_dir` joins the league as an `exploiter`, found between updates and drawn
+        # from by PFSP, for `exploiter_share` of the games; the shares above split the rest in their
+        # proportions. Of the `active_snapshots` networks new games draw from, up to
+        # `active_exploiters` are exploiters, so a step runs no more networks than before.
+        "exploiter_dir": None,
+        "exploiter_share": 0.0,
+        "active_exploiters": 1,
+        # In an exploiter's own run: a checkpoint whose network is a frozen opponent, for
+        # `target_share` of the games (all of them when null and a target is set); the shares above
+        # split the rest. Start it from the same network with `init_from`, and stop it with
+        # `run.stop_win_rate`.
+        "target": None,
+        "target_share": None,
     },
     "eval": {
         # Updates between passes; 0 never.
@@ -145,8 +159,41 @@ DEFAULTS = {
         "ram_stop_mb": 150,
         "ram_stop_seconds": 60,
         "log_every": 1,
+        # With `league.target`: checkpoint and stop once the live network's win rate against the
+        # target (decayed as PFSP's, `league.pfsp_decay`) reaches this, after at least
+        # `stop_min_updates` updates. Null never: it stops at `updates` as any run does.
+        "stop_win_rate": None,
+        "stop_min_updates": 0,
     },
 }
+
+
+def _share(value):
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and 0 <= value <= 1
+
+
+def _check_league(merged):
+    """The exploiter and target settings (`rift.exploit`): what they need of each other."""
+    league, run = merged["league"], merged["run"]
+    if not _share(league["exploiter_share"]):
+        raise ValueError("league.exploiter_share is a share from 0 to 1")
+    if league["exploiter_share"] > 0:
+        if not league["exploiter_dir"]:
+            raise ValueError("league.exploiter_share needs league.exploiter_dir")
+        if isinstance(league["active_exploiters"], bool) or not isinstance(league["active_exploiters"], int) or league["active_exploiters"] < 1:
+            raise ValueError("league.active_exploiters is a whole number, at least 1")
+    if league["target_share"] is not None:
+        if not _share(league["target_share"]):
+            raise ValueError("league.target_share is a share from 0 to 1")
+        if league["target_share"] > 0 and not league["target"]:
+            raise ValueError("league.target_share needs league.target")
+    if run["stop_win_rate"] is not None:
+        if not _share(run["stop_win_rate"]):
+            raise ValueError("run.stop_win_rate is a win rate from 0 to 1")
+        if not league["target"]:
+            raise ValueError("run.stop_win_rate is the win rate against league.target, which is not set")
+    if isinstance(run["stop_min_updates"], bool) or not isinstance(run["stop_min_updates"], int) or run["stop_min_updates"] < 0:
+        raise ValueError("run.stop_min_updates is a whole number")
 
 
 def _merge(base, extra, path=""):
@@ -181,14 +228,33 @@ def from_dict(raw):
     share = merged["env"]["deck_sampling"]["random"]
     if isinstance(share, bool) or not isinstance(share, (int, float)) or not 0 <= share <= 1:
         raise ValueError("env.deck_sampling.random is a share from 0 to 1")
+    _check_league(merged)
     cfg = _namespace(merged)
     cfg.raw = merged
     return cfg
 
 
-def load(path):
+def apply_sets(raw, sets):
+    """`raw` with each `key.path=value` of `sets` written in, the value read as YAML: what
+    `rift.train --set` does. A key that is not a setting is refused later, by `from_dict`."""
+    raw = copy.deepcopy(raw or {})
+    for item in sets:
+        key, equals, text = item.partition("=")
+        if not equals or not key:
+            raise ValueError(f"--set takes key.path=value, not {item!r}")
+        *sections, last = key.split(".")
+        place = raw
+        for section in sections:
+            place = place.setdefault(section, {})
+            if not isinstance(place, dict):
+                raise ValueError(f"{key}: {section} is not a section")
+        place[last] = yaml.safe_load(text)
+    return raw
+
+
+def load(path, sets=()):
     with open(path, encoding="utf-8") as f:
-        return from_dict(yaml.safe_load(f))
+        return from_dict(apply_sets(yaml.safe_load(f), sets))
 
 
 def draw_value(no_winner):

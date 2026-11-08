@@ -55,6 +55,21 @@ class Summary(unittest.TestCase):
         self.assertIn("1.0 minutes an update", text)
         self.assertIn("| 10 | 60.0% (55.0% to 65.0%) |  |", text)
 
+    def test_the_league_loops_exploiters(self):
+        rows = [update(n) for n in range(3)]
+        rows[-1]["league_x-r1_win_rate"] = 0.42
+        rounds = [dict(round=1, main_update=50, name="x-r1", updates=23, target_win_rate=0.651, reason="win rate 0.651 against the target, the bar is 0.65"), dict(round=2, main_update=100, name="x-r2", updates=50, target_win_rate=None, reason="updates done")]
+        text = watch.summary(rows, league=rounds)
+        self.assertIn("## Exploiters", text)
+        self.assertIn("| x-r1 | 50 | 23 | 65.1% | win rate 0.651 against the target, the bar is 0.65 | 42.0% |", text)
+        self.assertIn("| x-r2 | 100 | 50 | n/a | updates done | not played yet |", text)
+        self.assertNotIn("Exploiters", watch.summary(rows), "nothing without the league loop")
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "league.jsonl")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(json.dumps(rounds[0]) + "\n" + '{"round": 2, "na')
+            self.assertEqual(watch.read_league(path), rounds[:1])
+
     def test_an_empty_or_cut_log(self):
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(watch.read_log(folder), [])

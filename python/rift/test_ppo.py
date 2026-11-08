@@ -454,7 +454,7 @@ class FakeOpponent(Opponent):
 
 
 def league_config(**values):
-    return SimpleNamespace(**{**dict(live_share=0.5, snapshot_share=0.45, fixed_share=0.05, fixed=["random"], max_snapshots=3, active_snapshots=3, pfsp_power=2.0, pfsp_decay=0.99), **values})
+    return SimpleNamespace(**{**dict(live_share=0.5, snapshot_share=0.45, fixed_share=0.05, fixed=["random"], max_snapshots=3, active_snapshots=3, pfsp_power=2.0, pfsp_decay=0.99, exploiter_share=0.0, active_exploiters=1, target_share=None), **values})
 
 
 class TinyNet(torch.nn.Module):

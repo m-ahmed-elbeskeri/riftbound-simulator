@@ -417,6 +417,46 @@ pool's effects regenerated. `obs_hidden` passes again.
 (was `2fa08b10137d18b9`). `checkpoint.check_identity` now loads a network when the same cards are there and only
 some cards' rows changed, saying so, since the table is what the network reads; anything else is refused.
 
+### Exploiters in the league (built 2026-11-08, not yet run)
+
+**Why:** the network trained on the 5090 is sharp tactically but has habits nothing in training punishes: it
+spends every rune with no answer held back, pulls units off a battlefield it holds to fire "when I move" or "when
+I become exhausted" triggers, misses that the opponent can take both battlefields next turn, and splits a winning
+attack into waves. Self-play and its own snapshots share those blind spots. AlphaStar's answer is the main
+exploiter: a network trained only to beat the frozen main one, whose snapshots then join the main league.
+
+**Built** (`python/rift/README.md`, "Exploiters"; `port/CLOUD.md`, "Exploiters"):
+- **An exploiter's run:** `league.target` is a frozen opponent for `league.target_share` of the games (all, by
+  default), started from the same network with `init_from`, logging `target_win_rate` each update, and stopped by
+  `run.stop_win_rate` after `run.stop_min_updates`, or at `run.updates`.
+- **The main run:** `league.exploiter_dir` and `league.exploiter_share` (0 by default). Each file there joins the
+  league as an `exploiter`, picked up between updates, drawn by PFSP, and kept across a resume; up to
+  `league.active_exploiters` (1) of the `active_snapshots` networks a step runs are exploiters, so a step runs no
+  more networks than before.
+- **`rift.train --until N`** stops at an update without changing the schedules, and **`--set key=value`** sets any
+  setting from the command line. **`rift.exploit`** copies a checkpoint's network alone and reads how a run ended.
+- **The cloud job's league loop** (`pipeline.sh`, `EXPLOITER_EVERY`): main N updates, an exploiter against it up to
+  M updates or the bar, its network into main's league, until the time is up; the summary gains a table of them.
+  Unset, the job is as it was.
+- **Today's behaviour is kept:** with no target and `exploiter_share` 0 the league draws and rotates exactly as
+  before (held to a copy of the old code, `rift.test_exploit.Draws`), and a checkpoint from before resumes.
+
+**Checked** (`rift.test_exploit`, `rift.test_cloud`): the draw shares with exploiters and with a target; rotation
+keeping the count of networks and choosing exploiters by PFSP; a file joining at the next rotate, one from other
+cards refused, a half-written one tried again; resuming with exploiters bit for bit, plain and overlapped; an old
+checkpoint resuming; target mode with the target frozen; the stop rule, and a stopped run resumed stopping again;
+`--until`; a whole round on the CPU, main to an update, an exploiter against it, and main resumed with it in its
+league; the summary's table. `pipeline.sh` passes `bash -n` and has not run.
+
+**Not measured:**
+- Whether an exploiter reaches the bar at all, and how fast: from the same weights against a frozen copy, the
+  first updates are a mirror at 50%.
+- Whether its wins come from the blind spots above, or from something narrower; nothing here names what it found.
+  Reading its games against main in the viewer (`net:` bot specs) is the way to tell.
+- Whether main's rate against each exploiter rises once it is in the league, and whether that costs it anything
+  against `benchmark` or on held-out decks. The summary's table and the final evaluation are where to read both.
+- The bar (0.65), the share (0.15) and the round lengths are guesses. Exploiters play every game against the
+  frozen target, a step's second network, so an exploiter's update should cost about what main's does.
 ### The first rented run: an RTX 5090 on vast.ai (2026-11-07 to 2026-11-08, done)
 
 **Result:** PPO stopped by its time budget at update 344 (637 minutes of PPO, 24.1 hours in all). The network is

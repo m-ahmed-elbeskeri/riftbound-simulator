@@ -1,0 +1,73 @@
+# The second rented run (plan/STATUS.md): cloud.yaml, started from the first run's network instead of
+# the warm start, with a share of random legal decks and the pool as of 2026-11-08 (105 lists). Its
+# pipeline settings are CONFIG=python/rift/configs/cloud-continue.yaml and WARM_START=0, and the first
+# run's `network.pt` (the cloud-results branch, update 344) is copied to runs/cloud-results/network.pt
+# before the job starts (port/CLOUD.md). The pool changed since that run, so it is a new run, not a
+# resume; its optimizer and league start afresh.
+device: cuda
+torch_threads: 4
+# The first rented run's network, update 344.
+init_from: runs/cloud-results/network.pt
+env:
+  games: 8192
+  # The rented machine's 64 threads, four left for the trainer and the job.
+  threads: 60
+  decks: pool
+  # As match-local.yaml, the run that passed B5's gate (plan/STATUS.md, 2026-11-07): battlefields
+  # and turn order in every game, a quarter of the episodes best-of-three with sideboarding.
+  match: true
+  bo3_share: 0.25
+  # A quarter of the seats get a random legal deck, so the network sees more of Riftbound than the
+  # pool's matchups: the first run's exam rate stopped rising at update 140 while proper kept on.
+  deck_sampling: {mode: mix, mix: 0.5, random: 0.25}
+net:
+  preset: default
+  # The position each move leads to (port/OBS.md, plan/STATUS.md "After-state inputs").
+  overrides: {after_state: true}
+ppo:
+  steps_per_update: 64
+  epochs: 3
+  minibatches: 8
+  act_chunk: 4096
+  # Memory knobs, not learning ones: each minibatch's loss is divided by its own size and
+  # counts, and its gradient is the sum over its chunks, so how its rows are cut into chunks
+  # changes nothing but float rounding. On the rented 5090 a training pass takes about 75 KB
+  # of GPU a token of `train_tokens` (this PC's 44 KB was too low): 1,024 and 200,000 peaked
+  # at 14 GB, 2,048 and 360,000 ran out of the 31.4 GB (27 GB allocated), and 1,536 and
+  # 280,000 peak at 20 to 21 GB. Fewer chunks a minibatch, each about 3,000 kernel launches
+  # whatever its size: with the update that no longer waits on the GPU, the update went from
+  # 163 s to 140 s there (2026-11-08). `act_chunk` stays: a pass pads every game to its longest.
+  chunk: 1536
+  train_tokens: 280000
+  # Half of local.yaml's: at 3e-4 the first rented run's KL rose from 0.05 to 0.39 in three
+  # updates (2026-11-07, plan/STATUS.md); at 1.5e-4 it settled to about 0.01.
+  # A trained network, a fresh optimizer: lower than the first run's 1.5e-4, which it ended near.
+  lr: 1.0e-4
+  lr_warmup_updates: 10
+  lr_final: 5.0e-5
+  entropy: 0.01
+  entropy_final: 0.001
+# The match decisions' largest log-ratio in an update reached 145 at full lr: a quarter of the
+# weight on their policy loss keeps a handful of rows from setting the pace for the rest.
+match:
+  policy_weight: 0.25
+league:
+  snapshot_every: 50
+  max_snapshots: 16
+  active_snapshots: 4
+  rotate_every: 8
+  fixed: [random, greedy, benchmark]
+eval:
+  # An update here is 5 to 15 minutes (port/CLOUD.md), so 20 is an evaluation every few hours.
+  every: 20
+  deals: 256
+  deck_sets: [exam, proper]
+  modes: [greedy, sampled]
+  opponents: [random, benchmark]
+  match_deals: 64
+run:
+  updates: 5000
+  checkpoint_every: 25
+  checkpoint_minutes: 15
+  keep_every: 500
+  ram_stop_mb: 1000
