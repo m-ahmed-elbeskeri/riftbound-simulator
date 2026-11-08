@@ -518,27 +518,37 @@ impl VecEnv {
     /// Training labels for the auxiliary heads, as fresh arrays. **Never give these
     /// to the network as inputs**: `hidden_truth` is what each hidden row really
     /// is, and `opp_deck` the opponent's real list as (card row, copies) rows.
-    /// `last_move` is each game's last move as (seat + 1, verb, card row), or zeros.
+    /// `last_move` is each game's last move as (seat + 1, verb, card row), or zeros. Filled on
+    /// the worker threads with the interpreter released, as `observe`.
     fn labels<'py>(&mut self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         let buffers = obs::LabelBuffers::allocate(py, self.slots.len())?;
         let table = ObsCards::standard();
-        for (game, slot) in self.slots.iter().enumerate() {
-            // SAFETY: `game` is in range and this is the only thread writing.
-            unsafe {
-                if let Some(decision) = slot.game.decision.as_ref() {
-                    rb_sim::obs::hidden_truth(table, &slot.game.state, decision.actor, &slot.memory, buffers.hidden(game));
-                    let opp = if decision.actor == rb_data::PlayerId::P1 { rb_data::PlayerId::P2 } else { rb_data::PlayerId::P1 };
-                    let rows = buffers.opp_deck(game);
-                    for (i, &(row, copies)) in slot.memory.decklist(opp).iter().enumerate().take(rb_sim::obs::DECK_CAP) {
-                        rows[i * 2] = row;
-                        rows[i * 2 + 1] = copies;
+        let threads = self.threads;
+        let chunks: Vec<(usize, &mut [Slot])> = self.slots.chunks_mut(OBSERVE_CHUNK).enumerate().map(|(i, c)| (i * OBSERVE_CHUNK, c)).collect();
+        let shared = &buffers;
+        py.detach(|| {
+            run_on_threads(threads, chunks, |(first, slots)| {
+                for (offset, slot) in slots.iter().enumerate() {
+                    let game = first + offset;
+                    // SAFETY: `game` is in range for the arrays, which the dict keeps alive, and
+                    // each game belongs to one chunk and so to one thread.
+                    unsafe {
+                        if let Some(decision) = slot.game.decision.as_ref() {
+                            rb_sim::obs::hidden_truth(table, &slot.game.state, decision.actor, &slot.memory, shared.hidden(game));
+                            let opp = if decision.actor == rb_data::PlayerId::P1 { rb_data::PlayerId::P2 } else { rb_data::PlayerId::P1 };
+                            let rows = shared.opp_deck(game);
+                            for (i, &(row, copies)) in slot.memory.decklist(opp).iter().enumerate().take(rb_sim::obs::DECK_CAP) {
+                                rows[i * 2] = row;
+                                rows[i * 2 + 1] = copies;
+                            }
+                        }
+                        if let Some((seat, verb, card)) = slot.last_move {
+                            shared.last(game).copy_from_slice(&[seat + 1, verb, card]);
+                        }
                     }
                 }
-                if let Some((seat, verb, card)) = slot.last_move {
-                    buffers.last(game).copy_from_slice(&[seat + 1, verb, card]);
-                }
-            }
-        }
+            });
+        });
         Ok(buffers.dict.bind(py).clone())
     }
 
