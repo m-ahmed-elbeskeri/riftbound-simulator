@@ -12206,8 +12206,8 @@ pub struct AssignDamageResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: AssignDamageResultIterator11,
-    #[serde(rename = "__@toStringTag@4744")]
-    pub ___to_string_tag_4744: Str,
+    #[serde(rename = "__@toStringTag@4746")]
+    pub ___to_string_tag_4746: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12368,8 +12368,8 @@ pub struct PayersNamedResult {
     /// Iterates over values in the set.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: PayersNamedResultIterator11,
-    #[serde(rename = "__@toStringTag@4744")]
-    pub ___to_string_tag_4744: Str,
+    #[serde(rename = "__@toStringTag@4746")]
+    pub ___to_string_tag_4746: Str,
 }
 
 /// Appends a new element with a specified value to the end of the Set.
@@ -12742,8 +12742,8 @@ pub struct SharedMemoResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: SharedMemoResultIterator11,
-    #[serde(rename = "__@toStringTag@4744")]
-    pub ___to_string_tag_4744: Str,
+    #[serde(rename = "__@toStringTag@4746")]
+    pub ___to_string_tag_4746: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12934,8 +12934,8 @@ pub struct UnitsAtByControllerResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: UnitsAtByControllerResultIterator11,
-    #[serde(rename = "__@toStringTag@4744")]
-    pub ___to_string_tag_4744: Str,
+    #[serde(rename = "__@toStringTag@4746")]
+    pub ___to_string_tag_4746: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

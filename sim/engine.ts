@@ -34,6 +34,7 @@ export {
 export type {
   CardId,
   CardInstance,
+  Cost,
   Domain,
   GameState,
   Keyword,

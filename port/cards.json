@@ -1,6 +1,6 @@
 {
  "format": "riftbound-cards/1",
- "oracle": "engine-tree:077a75fcbe4c6e90249795b442f753cbeb26f8a6",
+ "oracle": "engine-tree:002508567c1f349d8b2f0c5676dd8ccb02dc65c4+dirty",
  "counts": {
   "cards": 1085,
   "runes": 6,
@@ -47634,7 +47634,8 @@
        {
         "type": "location",
         "notLocationOf": 2,
-        "anyBase": true
+        "anyBase": true,
+        "again": true
        }
       ]
      }

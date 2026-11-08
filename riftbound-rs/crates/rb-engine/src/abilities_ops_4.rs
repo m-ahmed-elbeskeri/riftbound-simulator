@@ -533,16 +533,12 @@ pub fn op_move_source_if_stronger(state: &GameState, effect: &Effect, context: &
 /// `case "nameTag"`: TypeScript `engine/src/abilities.ts:10065-10080`.
 pub fn op_name_tag(state: &GameState, effect: &Effect, context: &EffectContext) -> EffectOutcome {
     let Effect::NameTag { among, gain } = effect else { unreachable!() };
-    // Any tag a card in this game carries; a tag nothing has could never matter.
+    // R763 — any tag on a card or token in Riftbound, the chooser's own first (`crate::tags`):
+    // this game's tags alone showed ones only the opponent's hidden cards carry.
     // Ivern, Friend to All names from a printed list instead.
     let tags: Vec<Str> = match among {
         Some(among) => among.clone(),
-        None => {
-            let set: IndexSet<&Str> = state.cards.values().flat_map(|card| card.tags.iter().flatten()).collect();
-            let mut tags: Vec<Str> = set.into_iter().cloned().collect();
-            tags.sort();
-            tags
-        }
+        None => crate::tags::tags_to_name(state, &context.controller),
     };
     if tags.is_empty() {
         return unchanged(state);

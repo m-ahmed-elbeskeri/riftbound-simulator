@@ -2578,9 +2578,11 @@ built when a card asks for it.
   - *Riven, Broken Blade: "choose one that hasn't been chosen this turn" is
     held to the letter (TriggeredAbility `modesOncePerTurn`).* An arm she
     took earlier in the turn is not offered, nor is one that could not be
-    put on the chain: "Spend my buff to ..." with no buff (R383.3.b.1, the
-    arm's cost is the ability's base cost, `Mode.costs`) or "[Stun] an enemy
-    unit" with no enemy unit to choose (R355.8). With no arm left the
+    put on the chain: "[Stun] an enemy unit" with no enemy unit to choose
+    (R355.8). "Spend my buff to ..." is offered with no buff: the Radiance
+    FAQ (2026-10-26, item 8) makes it a cost within the instructions, paid
+    as the arm resolves, so without a buff then nothing happens and the arm
+    still counts as chosen (`spendOwnBuffThen`). With no arm left the
     ability comes off the chain and does nothing (R355.3). The tally is kept
     per object (R124: it is forgotten when she leaves the board) and cleared
     as each turn opens. Aphelios, Exalted (`distinctModes`) keeps its

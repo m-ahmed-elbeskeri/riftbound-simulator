@@ -473,7 +473,12 @@ pub(crate) fn pay_trigger_deflect(state: &GameState, chain_index: i64, item: &Tr
     let mut current = state.clone();
     let mut events: Vec<GameEvent> = Vec::new();
     let source_id = item.source_id.clone();
-    let deflect_ignored = crate::layers::deflect_ignored_for(state, &targets);
+    // R809.1.c taxes "each time they choose [me]". A trigger whose object its
+    // condition named (Vex, Apathetic's "[Stun] it") chooses nothing, as
+    // `chooses_friendly` and `chooses_only_friendly_at` already read it, so it
+    // owes nothing. No such trigger in the pool chooses further targets.
+    let named = item.ability.targets_subject.is_some() || item.ability.targets_source.is_some();
+    let deflect_ignored = named || crate::layers::deflect_ignored_for(state, &targets);
     for index in 0..targets.len() {
         if deflect_ignored {
             break;

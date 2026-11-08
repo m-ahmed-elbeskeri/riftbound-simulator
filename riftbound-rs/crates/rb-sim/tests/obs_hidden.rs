@@ -1164,7 +1164,9 @@ fn lock_step(a: &DeckSpec, b: &DeckSpec, twin_b: &DeckSpec, seed: i64, scripts: 
             run.ended = "a watched card was shown";
             return run;
         }
-        let at = format!("{} vs {}, seed {seed}, game {}", a.name, b.name, one.m.game_number());
+        // The pending prompt goes into the message, so a leak through it names the prompt.
+        let pending = |e: &Episode| e.game.as_ref().and_then(|g| g.state.pending.as_ref()).map(|p| format!("{:?}", p.prompt)).unwrap_or_default();
+        let at = format!("{} vs {}, seed {seed}, game {} (pending {} / {})", a.name, b.name, one.m.game_number(), pending(&one), pending(&two));
         assert_eq!(one.asked().map(Asked::kind), two.asked().map(Asked::kind), "{at}: the twins are asked different things");
         assert_eq!(one.asked_side(), two.asked_side(), "{at}");
         if one.asked_side() == Some(viewer) {

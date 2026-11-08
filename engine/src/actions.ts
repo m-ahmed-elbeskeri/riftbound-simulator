@@ -694,6 +694,11 @@ function payTriggerDeflect(
   const events: GameEvent[] = [];
   const sourceId = chainItemCardId(item);
   if (deflectIgnoredFor(state, targets)) return { state, events, targets };
+  // R809.1.c taxes "each time they choose [me]". A trigger whose object its
+  // condition named (Vex, Apathetic's "[Stun] it") chooses nothing, as
+  // `choosesFriendly` and `choosesOnlyFriendlyAt` already read it, so it owes
+  // nothing. No such trigger in the pool chooses further targets.
+  if (item.ability.targetsSubject === true || item.ability.targetsSource === true) return { state, events, targets };
   targets.forEach((targetId, index) => {
     if (targetId === NO_TARGET || current.permanents[targetId] === undefined) return;
     if (controllerOf(current, targetId) === item.controller) return;

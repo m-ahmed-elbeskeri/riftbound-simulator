@@ -13,6 +13,7 @@ import { seatOf } from "../src/state.js";
 import * as chaos from "../src/decks/chaos-unl.js";
 import { COLLECTION_TARGETED } from "./collection-abilities.js";
 import { makeState, pool, runeCard, unit } from "./fixtures.js";
+import { RIFTBOUND_TAGS } from "../src/tags.js";
 
 const NORTH: Location = { kind: "battlefield", id: "bf-north" };
 const SOUTH: Location = { kind: "battlefield", id: "bf-south" };
@@ -392,6 +393,31 @@ describe("The List", () => {
     now = settle(take(now, { type: "activateAbility", playerId: "p1", sourceId: "list", abilityIndex: 1, targets: ["yordle"] })).state;
     expect(mightOf(now, "yordle")).toBe(3);
   });
+
+  /**
+   * R763 — any tag on a card or token in Riftbound may be named. The offer was this game's tags, so a
+   * tag only the opponent's hidden deck carried showed in it (found by `rb-sim`'s `obs_hidden`).
+   */
+  it("offers every tag in Riftbound, the chooser's own first, whatever the opponent hides", () => {
+    const offered = (theirDeckTag: string) => {
+      const state = makeState({
+        p1: { hand: ["list"], runePool: CHAOS_RICH },
+        p2: { mainDeck: ["hidden"] },
+        cards: [as(chaos.theList, "list"), unit("mine", { tags: ["Zaun"] }), unit("hidden", { tags: [theirDeckTag] })],
+        permanents: [{ cardId: "mine" }],
+      });
+      let legal: string[] = [];
+      settle(playUnit(state, "list"), (_options, now) => {
+        const asked = now.pending?.prompt;
+        if (asked?.kind === "chooseOne") legal = [...asked.legal];
+        return undefined;
+      });
+      return legal;
+    };
+    const withDemon = offered("Demon");
+    expect(withDemon).toEqual(offered("Noxus"));
+    expect(withDemon).toEqual(["Zaun", ...RIFTBOUND_TAGS.filter((tag) => tag !== "Zaun")]);
+  });
 });
 
 describe("Vicious Snapjaws", () => {
@@ -416,6 +442,31 @@ describe("Void Assault", () => {
     const done = settle(play(state, "va", { targets: ["ally", "bf-south", "foe", "p2"] })).state;
     expect(done.permanents.ally?.location).toEqual(SOUTH);
     expect(done.permanents.foe?.location).toEqual({ kind: "base", player: "p2" });
+  });
+
+  /**
+   * "(If they both move to a battlefield you don't control, you're the
+   * attacker.)" Two instructions, each choosing its own destination, so the
+   * second may name the battlefield the first did. Found in a playtest, where
+   * the move list never offered it.
+   */
+  it("may move both units to the same battlefield", () => {
+    const state = makeState({
+      p1: { hand: ["va"], runePool: CHAOS_RICH },
+      cards: [as(chaos.voidAssault, "va"), unit("ally"), unit("foe")],
+      permanents: [{ cardId: "ally" }, { cardId: "foe", controller: "p2" }],
+      battlefields: [["bf-north", "p2"], "bf-south"],
+    });
+    const offered = legalActions(state, "p1").some(
+      (action) => action.type === "playSpell" && action.cardId === "va" && JSON.stringify(action.targets) === JSON.stringify(["ally", "bf-south", "foe", "bf-south"]),
+    );
+    expect(offered).toBe(true);
+    const { events } = settle(play(state, "va", { targets: ["ally", "bf-south", "foe", "bf-south"] }));
+    const movedTo = (id: CardId) => events.find((e) => e.type === "unitMoved" && e.cardId === id);
+    expect(movedTo("ally")).toMatchObject({ to: SOUTH });
+    expect(movedTo("foe")).toMatchObject({ to: SOUTH });
+    // The reminder text: both at a battlefield p1 doesn't control, so p1 attacks.
+    expect(events.find((e) => e.type === "showdownOpened")).toMatchObject({ battlefieldId: "bf-south", attacker: "p1" });
   });
 });
 

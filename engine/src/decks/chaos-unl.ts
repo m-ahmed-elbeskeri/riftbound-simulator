@@ -414,7 +414,10 @@ export const voidAssault: CardInstance = {
           { type: "unit", controller: "friendly" },
           { type: "location", notLocationOf: 0 },
           { type: "unit", controller: "enemy" },
-          { type: "location", notLocationOf: 2, anyBase: true },
+          // "(If they both move to a battlefield you don't control, you're
+          // the attacker.)" Its own instruction's choice, so it may name the
+          // battlefield the friendly unit went to.
+          { type: "location", notLocationOf: 2, anyBase: true, again: true },
         ],
       },
     },

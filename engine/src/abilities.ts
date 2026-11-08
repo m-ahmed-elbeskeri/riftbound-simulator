@@ -38,6 +38,7 @@ import { legendEmpowered, legendExhausted, legendSeat, legendsOf, withLegendStat
 import { burnOut, drawCards } from "./draw.js";
 import { abilitiesOf, characteristicsOf, controllerOf, copyRootOf, isUnit, mightOf, movementRestricted, offHandGrantsFrom, restricted } from "./layers.js";
 import { nextUnitKeywords } from "./layers.js";
+import { tagsToName } from "./tags.js";
 import { brushCard, tokenCard } from "./tokens.js";
 import type { TokenKind } from "./tokens.js";
 import type {
@@ -10272,9 +10273,10 @@ function executeEffect(
     }
 
     case "nameTag": {
-      // Any tag a card in this game carries; a tag nothing has could never matter.
-      // Ivern, Friend to All names from a printed list instead.
-      const tags = effect.among !== undefined ? [...effect.among] : [...new Set(Object.values(state.cards).flatMap((card) => card.tags ?? []))].sort();
+      // R763 — any tag on a card or token in Riftbound, the chooser's own first
+      // (`tagsToName`): this game's tags alone showed ones only the opponent's
+      // hidden cards carry. Ivern, Friend to All names from a printed list instead.
+      const tags = effect.among !== undefined ? [...effect.among] : tagsToName(state, context.controller);
       if (tags.length === 0) return { state, events: [] };
       return {
         state,

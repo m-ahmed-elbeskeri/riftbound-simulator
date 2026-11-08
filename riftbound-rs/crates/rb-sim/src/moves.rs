@@ -759,6 +759,14 @@ fn pay_key(a: &Action) -> String {
 /// order counts as it does in TypeScript: two equal costs with their Domains in
 /// another order get separate plans. A throw reads as no price.
 fn priced(state: &GameState, player: PlayerId, target: &Action) -> String {
+    cost_of_play(state, player, target).map(|cost| serde_json::to_string(&cost).expect("a cost serializes")).unwrap_or_default()
+}
+
+/// `totalCostOf` for a play, as the plan's key and the recycle search's depth
+/// read it; `None` for anything else, or when it throws.
+///
+/// TypeScript: `sim/moves.ts` (`costOfPlay`).
+fn cost_of_play(state: &GameState, player: PlayerId, target: &Action) -> Option<rb_data::Cost> {
     let empty = CostOptions {
         destination: None,
         effect_play: None,
@@ -795,9 +803,9 @@ fn priced(state: &GameState, player: PlayerId, target: &Action) -> String {
                 ..empty
             },
         ),
-        _ => return String::new(),
+        _ => return None,
     };
-    catch_unwind(AssertUnwindSafe(|| serde_json::to_string(&total_cost_of(state, &player, card_id, Some(&options))).expect("a cost serializes"))).unwrap_or_default()
+    catch_unwind(AssertUnwindSafe(|| total_cost_of(state, &player, card_id, Some(&options)))).ok()
 }
 
 /// A rune payment replayed from the state: `Step` in TypeScript.
@@ -1056,7 +1064,18 @@ fn pay_for(gen: &Gen<'_>, player: PlayerId, wanted: &[Action], rune_acts: &[Acti
         }
     }
     domains.sort_by(|x, y| spent(y).cmp(&spent(x)).then_with(|| spare(y).cmp(&spare(x))));
-    let combos = recycle_combos(&domains, 3.min(payer.recycles.len()));
+    // Recycling more runes than a play's Power cost is never its cheapest plan,
+    // so the combinations stop at the dearest Power cost among the plays: at
+    // least 3, the depth this always searched. A fixed 3 hid every card costing
+    // 4 Power or more (Elder Dragon, Time Warp, Commander Ledros).
+    let mut deepest: usize = 3;
+    for target in wanted.iter() {
+        if let Some(price) = cost_of_play(state, player, target) {
+            let power = price.power.values().sum::<i64>() + price.any_power;
+            deepest = deepest.max(power.max(0) as usize);
+        }
+    }
+    let combos = recycle_combos(&domains, deepest.min(payer.recycles.len()));
 
     let mut plans: HashMap<String, Option<(usize, usize)>> = HashMap::new();
     let mut moves = Vec::new();

@@ -378,6 +378,45 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
+### Four bugs found in play against the network (rules fix, 2026-11-08)
+
+Found by LLM players in eleven games against the first rented run's network (the proper decks, and the
+Orlando Showdown top 8 played twice, each deck once by each side), and by `rb-sim`'s `obs_hidden` after the
+pool changed. Each is fixed in both engines with a test that failed before:
+
+- **Deflect taxed a trigger that chooses nothing** (R809.1.c: "each time they choose [me]"). Vex, Apathetic's
+  "[Stun] it" names the unit the condition saw played; `payTriggerDeflect` charged its controller a rune
+  anyway. A trigger whose object its condition named (`targetsSubject`, `targetsSource`) now owes nothing,
+  as `choosesFriendly` already read it. No such trigger in the pool chooses further targets.
+- **No card costing 4 Power or more was ever offered** (`sim/moves.ts` `payFor`, `rb-sim` `pay_for`): the
+  payment search tried at most 3 recycled runes, so Elder Dragon, Time Warp and Commander Ledros were dead
+  in hand, to the bots, the network and the text client alike. It now searches as deep as the dearest Power
+  cost among the plays it prices, never less than 3, so nothing else changes. Elder Dragon is in 7 pool lists;
+  the near-zero Jayce and Aurora results of C5 were partly this.
+- **Void Assault could not move both units to one battlefield** (its reminder text: "If they both move to a
+  battlefield you don't control, you're the attacker"). Its second destination is its own instruction's
+  choice, `again: true`. Its card-table row changed with it (below).
+- **The List's "name a tag" showed the opponent's hidden tags.** It offered the tags of every card in the
+  game, the opponent's deck and hand included, so the options themselves told what they held (`obs_hidden`'s
+  twin runs: one unseen card swapped, the list changed). R763 allows any tag on a card or token in
+  Riftbound: `engine/src/tags.ts` (`rb-engine/src/tags.rs`) holds the 137, kept equal to `port/cards.json` by
+  a test on each side, and the chooser's own cards' tags come first, so the network's 96 actions keep them.
+  This one was older than the pool change; the new pool's pairs exposed it.
+
+Not bugs, checked: Riven, Broken Blade offering "spend my buff" with no buff follows the Radiance FAQ
+(2026-10-26, item 8); the survey's line said otherwise and is corrected. Void Assault offering my base for
+an enemy unit is R447.2.c's recall.
+
+**Checked:** the engine's 4,412 tests; golden export and verify, 4,102 scenarios clean; Rust's harness on
+those (4,102 of 4,102), states (3,222 of 3,222) and `port/traces` re-recorded (30 of 30); every `rb-sim` test
+file with `RB_SIM_ALL=1`, with `fresh-games`, `bo3-matches`, `bots-cases` and `bots-games` re-recorded from
+the fixed TypeScript (8 of 55 matches and some games changed); `rb-engine`'s oracle fixtures for ops 4 and the
+pool's effects regenerated. `obs_hidden` passes again.
+
+**The card table changed** (Void Assault's row), so the observation fingerprint is now `04caff1d168aeb8e`
+(was `2fa08b10137d18b9`). `checkpoint.check_identity` now loads a network when the same cards are there and only
+some cards' rows changed, saying so, since the table is what the network reads; anything else is refused.
+
 ### The first rented run: an RTX 5090 on vast.ai (2026-11-07 to 2026-11-08, done)
 
 **Result:** PPO stopped by its time budget at update 344 (637 minutes of PPO, 24.1 hours in all). The network is

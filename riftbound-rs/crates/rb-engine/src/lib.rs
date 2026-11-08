@@ -41,6 +41,7 @@ pub mod scoring;
 pub mod show_off;
 pub mod showdown;
 pub mod state;
+pub mod tags;
 pub mod tasks;
 pub mod tokens;
 pub mod trash;

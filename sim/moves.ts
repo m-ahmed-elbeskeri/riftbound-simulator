@@ -1,5 +1,5 @@
 import { abilitiesOf, applyAction, candidates, controllerOf, keywordsOf, PAY_MOVE_TAX, totalCostOf } from "./engine.js";
-import type { Action, CardId, GameEvent, GameState, PlayerId } from "./engine.js";
+import type { Action, CardId, Cost, GameEvent, GameState, PlayerId } from "./engine.js";
 
 /**
  * What an agent chooses between: one decision, possibly several engine actions.
@@ -497,7 +497,19 @@ function payFor(state: GameState, player: PlayerId, wanted: Action[], runeActs: 
     return have - (needs.get(d) ?? 0);
   };
   const domains = [...new Set(recycles.map(domainOf))].sort((x, y) => spent(y) - spent(x) || spare(y) - spare(x));
-  const combos = recycleCombos(domains, Math.min(3, recycles.length));
+  // Recycling more runes than a play's Power cost is never its cheapest plan, so
+  // the combinations stop at the dearest Power cost among the plays: at least 3,
+  // the depth this always searched (an ability's price isn't read here). A fixed
+  // 3 hid every card costing 4 Power or more (Elder Dragon, Time Warp,
+  // Commander Ledros), however many runes paid for it.
+  let deepest = 3;
+  for (const target of wanted) {
+    const price = costOfPlay(state, player, target);
+    if (price === undefined) continue;
+    const power = Object.values(price.power).reduce((sum: number, n) => sum + (n ?? 0), 0) + price.anyPower;
+    if (power > deepest) deepest = power;
+  }
+  const combos = recycleCombos(domains, Math.min(deepest, recycles.length));
 
   /**
    * Recycle one rune per domain in `combo`, preferring runes that are already
@@ -595,15 +607,8 @@ function payFor(state: GameState, player: PlayerId, wanted: Action[], runeActs: 
     // these targets is part of the key too. Keyed on Deflect alone, the plan
     // for a dearer target was reused for a cheaper one and recycled a rune
     // the spell did not need.
-    let priced = "";
-    if (target.type === "playSpell" || target.type === "playUnitFromHand") {
-      const chosen = (target as { targets?: CardId[] }).targets;
-      try {
-        priced = JSON.stringify(totalCostOf(state, player, target.cardId, { ...(chosen !== undefined ? { targets: chosen } : {}), ...(target.payOptional === true ? { payOptional: true } : {}), ...(target.type === "playSpell" && target.payLegend === true ? { payLegend: true } : {}), ...(target.type === "playSpell" && (target.payX ?? 0) > 0 ? { payX: target.payX } : {}), ...(target.type === "playUnitFromHand" && target.destination !== undefined ? { destination: target.destination } : {}), ...(target.type === "playUnitFromHand" && target.declineDiscount === true ? { declineDiscount: true } : {}) }));
-      } catch {
-        priced = "";
-      }
-    }
+    const price = costOfPlay(state, player, target);
+    const priced = price === undefined ? "" : JSON.stringify(price);
     const key = `${payKey(target)}|deflect:${taxed.join()}|cost:${priced}`;
     const known = plans.get(key);
     if (known === null) continue;
@@ -705,6 +710,20 @@ function spareFirst(state: GameState, player: PlayerId, exhausts: Action[]): Act
     })
     .sort((x, y) => x.kept - y.kept || (x.kept === 0 ? x.wanted - y.wanted : 0) || y.spare - x.spare || x.i - y.i)
     .map((x) => x.a);
+}
+
+/**
+ * `totalCostOf` for a play, as the plan's key and the recycle search's depth
+ * read it; undefined for anything else, or when it throws.
+ */
+function costOfPlay(state: GameState, player: PlayerId, target: Action): Cost | undefined {
+  if (target.type !== "playSpell" && target.type !== "playUnitFromHand") return undefined;
+  const chosen = (target as { targets?: CardId[] }).targets;
+  try {
+    return totalCostOf(state, player, target.cardId, { ...(chosen !== undefined ? { targets: chosen } : {}), ...(target.payOptional === true ? { payOptional: true } : {}), ...(target.type === "playSpell" && target.payLegend === true ? { payLegend: true } : {}), ...(target.type === "playSpell" && (target.payX ?? 0) > 0 ? { payX: target.payX } : {}), ...(target.type === "playUnitFromHand" && target.destination !== undefined ? { destination: target.destination } : {}), ...(target.type === "playUnitFromHand" && target.declineDiscount === true ? { declineDiscount: true } : {}) });
+  } catch {
+    return undefined;
+  }
 }
 
 /** Multisets of domains, smallest first: [], [a], [b], [a,a], [a,b], ... */
