@@ -63,6 +63,12 @@ side task. Match value and battlefield train on match decisions, below.
 update. Otherwise the update would score moves with a different network from the one that
 played them, and the policy ratio would be noise.
 
+**Decks.** `env.decks: pool` deals the tournament lists, each seat drawn by `env.deck_sampling`
+(`port/OBS.md`, "Sampling"). `env.deck_sampling.random`, 0 by default, is the share of seats dealt a
+random legal deck instead, so the network learns Riftbound beyond the pool's matchups; the log's
+`random_deck_games` (either seat) and `random_deck_seats` count them. At 0 every deal is what it was,
+and a checkpoint from before the setting resumes as 0.
+
 **The league.** `league.py`: `live_share` self-play, `snapshot_share` against snapshots by
 PFSP, `fixed_share` against fixed opponents. New games draw from `active_snapshots` at a
 time, changing every `rotate_every` updates, because every network asked per step costs a
