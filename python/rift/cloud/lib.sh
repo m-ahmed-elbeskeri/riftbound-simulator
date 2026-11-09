@@ -27,6 +27,9 @@ push() {
         [ -f "$JOB/league.jsonl" ] && league=(--league "$JOB/league.jsonl") && cp "$JOB/league.jsonl" "$out/"
         python -m rift.cloud.watch summary "$PPO_DIR" --started "$(cat "$JOB/ppo.started" 2>/dev/null || date +%s)" "${league[@]}" --out "$out/summary.md"
         cp "$PPO_DIR/log.jsonl" "$out/" 2>/dev/null
+        # The deck builder's best decks and every scored deck (plan C7b), when the run has one.
+        [ -d "$PPO_DIR/builder" ] && mkdir -p "$out/builder" &&
+            cp -r "$PPO_DIR/builder/best" "$PPO_DIR/builder/best.json" "$PPO_DIR/builder/scored.jsonl" "$out/builder/" 2>/dev/null
         # The network alone, with what loading it needs (`evaluate.network_from_checkpoint`).
         [ -f "$PPO_DIR/latest.pt" ] && python - "$PPO_DIR/latest.pt" "$out/network.pt" <<'EOF'
 import sys, torch
