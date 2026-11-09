@@ -30,7 +30,9 @@ BAD_UPDATES = 5
 #: healthy one rose from 0.66 to 1.14.
 FROZEN_SHARE = 0.02
 EARLY = 20
-SETS = ("proper", "exam")
+#: The deck sets an evaluation may have; a table shows proper and exam always, and held-out once an evaluation has
+#: it: the real lists the network never trains on, which plan C7b's guard measures once the deck builder deals decks.
+SETS = ("proper", "exam", "heldout")
 
 
 def read_log(run_dir):
@@ -154,12 +156,54 @@ def match_health(rows):
             lines.append(f"| {label} | {'n/a' if not isinstance(last, (int, float)) else format(last, form)} | {format(sum(values) / len(values), form)} |")
         lines.append("")
     if found:
-        lines += ["Against random match decisions (the gate):", "", "| Update | " + " | ".join(f"Gate, {s}" for s in SETS) + " |", "|---:|" + "---:|" * len(SETS)]
-        for update, sets in found:
-            cells = [f"{sets[s][0]:.1%} ({sets[s][1]:.1%} to {sets[s][2]:.1%})" if s in sets else "" for s in SETS]
-            lines.append(f"| {update} | " + " | ".join(cells) + " |")
-        lines.append("")
+        lines += ["Against random match decisions (the gate):", ""] + eval_table(found, "Gate")
     return lines
+
+
+def eval_table(found, label):
+    """(update, {set: (rate, low, high)}) rows as a table: proper and exam, as always, and held-out once some row
+    has it."""
+    sets_shown = [s for s in SETS if s != "heldout" or any(s in sets for _, sets in found)]
+    lines = ["| Update | " + " | ".join(f"{label}, {s}" for s in sets_shown) + " |", "|---:|" + "---:|" * len(sets_shown)]
+    for update, sets in found:
+        cells = [f"{sets[s][0]:.1%} ({sets[s][1]:.1%} to {sets[s][2]:.1%})" if s in sets else "" for s in sets_shown]
+        lines.append(f"| {update} | " + " | ".join(cells) + " |")
+    return lines + [""]
+
+
+#: What the summary shows of the deck builder in training (plan C7b, `rift.builder_train`): label, field, format.
+BUILDER_HEALTH = (
+    ("Share of games with a built deck", "builder_game_share", ".3f"),
+    ("Counted games (self-play)", "builder_counted_games", ".0f"),
+    ("Decks scored, mean score", "builder_score_mean", "+.3f"),
+    ("Decks scored, best score", "builder_score_best", "+.3f"),
+    ("Builder loss", "builder_loss", ".4f"),
+    ("Builder entropy (nats a step)", "builder_entropy", ".3f"),
+    ("KL from the warm start (nats a deck)", "builder_kl_warm_deck", ".3f"),
+    ("KL from the sampled builder (k3, a step)", "builder_approx_kl", ".4f"),
+    ("Builder clip fraction", "builder_clip_fraction", ".3f"),
+)
+
+
+def builder_health(rows):
+    """The deck builder (plan C7b): its share of games, scores and learning at the last update that has each and over
+    the last `RECENT`, with how many decks it has scored and how often it has learnt. No lines for a run without it."""
+    updates = [r for r in rows if r.get("type") == "update"]
+    with_builder = [r for r in updates if "builder_game_share" in r]
+    if not with_builder:
+        return []
+    recent = with_builder[-RECENT:]
+    last = with_builder[-1]
+    lines = ["## Deck builder", "", f"{last.get('builder_scored_total', 0)} decks scored, {last.get('builder_updates', 0)} updates of the builder; the best are in the run's `builder/best/`.", ""]
+    lines += [f"| | Latest | Mean of the last {len(recent)} updates |", "|---|---:|---:|"]
+    for label, key, form in BUILDER_HEALTH:
+        values = [r[key] for r in recent if isinstance(r.get(key), (int, float))]
+        latest = next((r[key] for r in reversed(with_builder) if isinstance(r.get(key), (int, float))), None)
+        if latest is None:
+            continue
+        mean = format(sum(values) / len(values), form) if values else "n/a"
+        lines.append(f"| {label} | {format(latest, form)} | {mean} |")
+    return lines + [""]
 
 
 def read_league(path):
@@ -213,12 +257,9 @@ def summary(rows, started=None, now=None, league=None):
         lines += [f"About {(times[-1] - times[0]) / (len(times) - 1) / 60:.1f} minutes an update lately.", ""]
     found = evals(rows)
     if found:
-        lines += ["| Update | " + " | ".join(f"Against benchmark, {s}" for s in SETS) + " |", "|---:|" + "---:|" * len(SETS)]
-        for update, sets in found:
-            cells = [f"{sets[s][0]:.1%} ({sets[s][1]:.1%} to {sets[s][2]:.1%})" if s in sets else "" for s in SETS]
-            lines.append(f"| {update} | " + " | ".join(cells) + " |")
-        lines.append("")
+        lines += eval_table(found, "Against benchmark")
     lines += match_health(rows)
+    lines += builder_health(rows)
     if league:
         lines += ["## Exploiters", ""] + league_table(rows, league)
     return "\n".join(lines) + "\n"

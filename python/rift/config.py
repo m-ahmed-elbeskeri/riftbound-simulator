@@ -32,8 +32,10 @@ DEFAULTS = {
         # then one of its lists, which weights a list by 1/legendLists. `mix`: the second with
         # chance `mix`. Riven is 16 of the pool's 80, and 53 Legends have one list. `random`: the
         # chance that a seat is dealt a random legal deck instead, so the network sees Riftbound
-        # beyond the pool's matchups; 0 deals exactly what it always dealt.
-        "deck_sampling": {"mode": "mix", "mix": 0.5, "random": 0.0},
+        # beyond the pool's matchups; 0 deals exactly what it always dealt. `builder`: the share of games
+        # with a deck of the learned deck builder in one seat (plan C7b, the `builder` section below); 0 is
+        # no builder at all, and the run as it was.
+        "deck_sampling": {"mode": "mix", "mix": 0.5, "random": 0.0, "builder": 0.0},
     },
     "net": {
         "preset": "small",
@@ -144,6 +146,38 @@ DEFAULTS = {
         "target": None,
         "target_share": None,
     },
+    # The deck builder in training (plan C7b, `rift/builder_train.py`), on when `env.deck_sampling.builder` is
+    # above 0: its decks are dealt into that share of the games, each scored by its results in self-play games
+    # against the field, and the builder learns from the scores by a PPO-style update of its own.
+    "builder": {
+        # The warm-started builder to begin from: `python -m rift.builder warmstart`'s builder.pt. Copied into
+        # the run's folder, so a resume needs nothing outside it. Needed once the share is above 0.
+        "init": None,
+        # Decks dealt at a time; each is dealt to a game with chance share / decks.
+        "decks": 16,
+        # Counted games (the live network on both sides) before a deck is scored and replaced.
+        "min_games": 64,
+        # Scored decks per update of the builder.
+        "batch": 16,
+        "epochs": 4,
+        "minibatches": 4,
+        "lr": 1.0e-4,
+        "clip": 0.2,
+        "entropy": 0.01,
+        # On the KL from the warm start, nats a step: what keeps the builder near real decks early.
+        "kl": 0.1,
+        # On the warm start's own loss, over `bc_lists` tournament lists of the train split an update; 0 never.
+        "bc": 0.0,
+        "bc_lists": 8,
+        "value_weight": 0.5,
+        "grad_clip": 1.0,
+        # Advantages normalized over each update's steps.
+        "normalize": True,
+        # The field's results by seat fade by this a game: the score's baseline.
+        "field_decay": 0.999,
+        # Best decks kept as DeckSpec JSON in the run's builder/best/.
+        "best": 8,
+    },
     "eval": {
         # Updates between passes; 0 never.
         "every": 25,
@@ -223,6 +257,36 @@ def _check_match(merged):
             raise ValueError(f"match.policy_weight_by_kind.{kind} is null or a number from 0 up")
 
 
+def _whole(value, least):
+    return not isinstance(value, bool) and isinstance(value, int) and value >= least
+
+
+def _check_builder(merged):
+    """The deck builder's share and settings (plan C7b)."""
+    share = merged["env"]["deck_sampling"]["builder"]
+    if not _share(share):
+        raise ValueError("env.deck_sampling.builder is a share from 0 to 1")
+    builder = merged["builder"]
+    if share > 0 and not isinstance(builder["init"], str):
+        raise ValueError("env.deck_sampling.builder needs builder.init, a warm-started builder (python -m rift.builder warmstart)")
+    for key in ("decks", "min_games", "batch", "epochs", "minibatches"):
+        if not _whole(builder[key], 1):
+            raise ValueError(f"builder.{key} is a whole number, at least 1")
+    for key in ("bc_lists", "best"):
+        if not _whole(builder[key], 0):
+            raise ValueError(f"builder.{key} is a whole number")
+    for key in ("entropy", "kl", "bc", "value_weight"):
+        if not _weight(builder[key]):
+            raise ValueError(f"builder.{key} is a number from 0 up")
+    for key in ("lr", "clip", "grad_clip"):
+        if not _weight(builder[key]) or builder[key] <= 0:
+            raise ValueError(f"builder.{key} is a number above 0")
+    if not _share(builder["field_decay"]) or builder["field_decay"] <= 0:
+        raise ValueError("builder.field_decay is above 0 and at most 1")
+    if not isinstance(builder["normalize"], bool):
+        raise ValueError("builder.normalize is true or false")
+
+
 def _merge(base, extra, path=""):
     out = copy.deepcopy(base)
     for key, value in (extra or {}).items():
@@ -257,6 +321,7 @@ def from_dict(raw):
         raise ValueError("env.deck_sampling.random is a share from 0 to 1")
     _check_league(merged)
     _check_match(merged)
+    _check_builder(merged)
     cfg = _namespace(merged)
     cfg.raw = merged
     return cfg
