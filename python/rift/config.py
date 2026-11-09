@@ -4,6 +4,7 @@ A config file is YAML naming only what it changes. A key this file does not know
 refused, so a typo can't quietly leave a default in place.
 """
 import copy
+import re
 from types import SimpleNamespace
 
 import yaml
@@ -234,6 +235,10 @@ def from_dict(raw):
     return cfg
 
 
+#: A number with an exponent and no dot, such as `3e-4`, which YAML 1.2 reads as a number and PyYAML as a string.
+EXPONENT = re.compile(r"[-+]?(\d+\.?\d*|\.\d+)[eE][-+]?\d+")
+
+
 def apply_sets(raw, sets):
     """`raw` with each `key.path=value` of `sets` written in, the value read as YAML: what
     `rift.train --set` does. A key that is not a setting is refused later, by `from_dict`."""
@@ -248,7 +253,12 @@ def apply_sets(raw, sets):
             place = place.setdefault(section, {})
             if not isinstance(place, dict):
                 raise ValueError(f"{key}: {section} is not a section")
-        place[last] = yaml.safe_load(text)
+        value = yaml.safe_load(text)
+        if isinstance(value, str) and EXPONENT.fullmatch(value):
+            # PyYAML reads YAML 1.1, where `3e-4` is a string and `3.0e-4` the number. Nothing checked the
+            # type, so `--set ppo.lr=3e-4` would have failed the trainer at its first update; it means the number.
+            value = float(value)
+        place[last] = value
     return raw
 
 

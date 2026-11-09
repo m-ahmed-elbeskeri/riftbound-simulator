@@ -378,6 +378,35 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
+### The cloud job after the second rented run: crash rule, GPU wait, stall watchdog, exploiters' settings (2026-11-09)
+
+The second rented run (RTX 5090, from the first run's network, `cloud-continue.yaml`) had two crashes in 9 hours, and
+the job allowed three over all of PPO. `port/CLOUD.md`, "After a crash", has the details; the job's functions moved
+to `python/rift/cloud/lib.sh`.
+
+- **Crash rule:** the job stops at `CRASH_LIMIT` (3) crashes in a row with no new update between them; a crash after
+  training has passed its newest update starts the count again. Updates replayed from a checkpoint do not count.
+- **CUDA at start-up** ("CUDA driver initialization failed" as main started after an exploiter): a GPU probe before
+  every trainer start, up to `GPU_TRIES` (5) with back-off, and 2 minutes instead of 30 seconds after such a crash.
+- **The OOM kill was a stall.** The trainer logged update 32 at 9.3 GB, then nothing for 3 hours 14 minutes until the
+  kernel killed it at the container's 171 GB; resumed, it passed update 33 as usual. Something within one update
+  never finished while memory grew; the logs do not say what. Now a trainer silent for `STALL_MINUTES` (60) is
+  killed and resumed, after its memory and every thread's stack (SIGUSR1, `faulthandler` in `rift.train`) go to the
+  job's log; `runs/cloud-job/memory.tsv` samples memory each minute, and update rows gain `ram_peak_mb`,
+  `cgroup_mb` and `cgroup_peak_mb`. Found on the way: `ram_free_mb` and `run.ram_stop_mb` read the host's memory in
+  a container (about 400 GB free under a 171 GB limit), and the console's `ram` read 0 MB on Linux (fixed).
+- **Exploiters' own settings:** `EXPLOITER_SETS`, `--set key=value`s for exploiter runs only. The first round, with
+  main's settings, ended at 50.4% against frozen main after 50 updates and 149,209 games, found nothing and cost 1.8
+  hours. Main's schedules also compress into the exploiter's 50 updates. Suggested, untried:
+  `ppo.lr=3.0e-4 ppo.lr_final=1.5e-4 ppo.entropy=0.03 ppo.entropy_final=0.01`. `--set` now reads `3e-4` as a number
+  (PyYAML read it as a string, which would have failed the trainer).
+
+**Checked:** `rift.test_cloud` runs `pipeline.sh` whole with stubs for the trainer, the GPU probe, flock and a
+cgroup: crashes after progress forgiven, replayed updates not, CUDA retried after the probe, a GPU that never
+returns still stopping the job, a stall killed after its stack dump and resumed, an OOM kill named, the restart
+file, `EXPLOITER_SETS` reaching only the exploiter. `rift.test_exploit` and `rift.test_ppo` pass with the DLL. Not
+yet run on a rented machine.
+
 ### Four bugs found in play against the network (rules fix, 2026-11-08)
 
 Found by LLM players in eleven games against the first rented run's network (the proper decks, and the
@@ -417,7 +446,7 @@ pool's effects regenerated. `obs_hidden` passes again.
 (was `2fa08b10137d18b9`). `checkpoint.check_identity` now loads a network when the same cards are there and only
 some cards' rows changed, saying so, since the table is what the network reads; anything else is refused.
 
-### Exploiters in the league (built 2026-11-08, not yet run)
+### Exploiters in the league (built 2026-11-08; one round on 2026-11-09 found nothing, see above)
 
 **Why:** the network trained on the 5090 is sharp tactically but has habits nothing in training punishes: it
 spends every rune with no answer held back, pulls units off a battlefield it holds to fire "when I move" or "when

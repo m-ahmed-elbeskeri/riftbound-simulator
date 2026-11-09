@@ -54,7 +54,8 @@ carries on after a reboot.
   (5 of the last 10 updates with skipped steps or a floored loss scale, or gradient norms fallen under 2% of the
   run's start, as in the frozen run of 2026-11-06). Whether another day is worth paying for is decided from the
   summary, not by the job.
-- **After a crash** training resumes from its last checkpoint, three times, then the job stops and says so.
+- **After a crash** training resumes from its last checkpoint, until `CRASH_LIMIT` (3) crashes in a row with no new
+  update between them (below).
 - **At the end:** `latest.pt` against `benchmark` and against `runs/home/best.pt`, 200 deals on proper, exam and
   held-out, pushed, then `STOP_COMMAND` if set. Without one the machine keeps billing until it is destroyed.
 
@@ -72,6 +73,51 @@ The job resumes it with the new settings (only `seed`, `env` and `net` must stay
 shell or its tmux session to do this:** the session ends with it, the trainer dies without a checkpoint, and a
 `sleep` left behind holds the job's lock for up to a minute, so a new job started at once exits ("another copy of
 the job is running"). That is how the second run lost two updates when overlap was switched on (2026-11-09).
+
+### After a crash
+
+The job starts the trainer again from its last checkpoint, 30 seconds after it fails. **It stops at `CRASH_LIMIT`
+(3) crashes in a row with no new update between them.** A crash after training has gone past the newest update it
+had reached before that start counts as the first again, so a crash after 20 good updates starts the count over.
+Updates replayed from the checkpoint are not new: a crash that comes back at the same update still runs out the
+count. Before, three crashes over the whole of PPO stopped the job, and the second run had two in 9 hours, each
+followed by normal training. Each crash gets a line saying why, as far as the job can tell (stalled, the kernel's OOM
+killer, CUDA would not start, or the exit status), how far training got, and the count. The settings, in
+`settings.sh`:
+
+```bash
+CRASH_LIMIT=3 STALL_MINUTES=60 GPU_TRIES=5
+```
+
+- **CUDA at start-up.** Before each trainer start a small process puts a tensor on the GPU, up to `GPU_TRIES` (5)
+  times, 15, 30, 60 and 120 seconds apart; after the last the trainer starts anyway and the crash rule decides. A
+  crash whose output shows CUDA failing to start waits 2 minutes rather than 30 seconds. On 2026-11-09 main
+  started right after an exploiter's process had exited and got "CUDA driver initialization failed"; the retry 30
+  seconds later worked. Nothing says why: at that run's other starts CUDA came up, the exploiter's too, which started
+  a minute after main's process exited. `GPU_TRIES=0` skips the probe.
+- **A stalled trainer.** One that has written nothing to its `log.jsonl` for `STALL_MINUTES` (60), since it started
+  or last wrote, is killed and resumed, and that counts as a crash. First the job logs memory (below) and sends it
+  SIGUSR1, on which `rift.train` writes every thread's stack to the job's log (`faulthandler`): where it hung.
+  Then SIGKILL, not SIGTERM, which a trainer that came back would answer by finishing its update and exiting 0, read
+  as done. An update is about 3 minutes there and an evaluation about 7; a config with much longer updates needs a
+  larger value. 0 switches it off.
+- **Memory.** While a trainer runs the job writes a line a minute to `runs/cloud-job/memory.tsv`: the trainer's
+  resident memory and its peak (`/proc/<pid>/status`), and the container's (cgroup `memory.current` and
+  `memory.peak`). After a crash or a stall it logs the cgroup's numbers, `memory.events` and `memory.stat` (anon,
+  file, shmem and the rest), `free -m`, the processes holding the most, and memory.tsv's last 4 hours, a line every
+  20 minutes. Each update in `log.jsonl` also has `ram_peak_mb`, the trainer's peak so far, and `cgroup_mb` and
+  `cgroup_peak_mb`.
+
+**The OOM kill of 2026-11-09, what the logs show.** The trainer logged update 32 at 02:33 at 9.3 GB resident, then
+nothing at all for 3 hours 14 minutes, until the kernel killed it at 05:47 (`memory.events`: `oom_kill 1`, a 171 GB
+limit). Its 32 updates before had been at most 9.3 GB, and the rest of the run stayed between 8.8 and 9.8 GB.
+Resumed from update 30, it replayed 31 and 32 and went past 33 as usual. So it was not memory creeping up over
+updates: something in one update never finished, and memory grew until the kernel killed the trainer, the largest
+process, at the limit. When it grew, and what was working, the logs cannot say (the games, the engine or the
+learner); memory.tsv and the stack dump will the next time, and the stall watchdog bounds the cost to about an hour. Two things it did show: `ram_free_mb` and `run.ram_stop_mb` read
+the host's memory (psutil, `/proc/meminfo`), which said about 400 GB free under the container's 171 GB, so the
+trainer's own RAM guard could not have stopped it cleanly; and the console's `ram` read 0 MB on Linux, where
+`ram_private_mb` does not exist (it shows the resident memory there now).
 
 ### Starting from a trained network
 
@@ -92,8 +138,9 @@ reads, not its weights. Any other difference is still refused.
 
 ## Exploiters (the league loop)
 
-**Never run yet, here or on a rented machine.** Off unless `EXPLOITER_EVERY` is in `settings.sh`; without it PPO
-runs as above. With it, PPO goes in rounds, one process at a time on the one GPU, until `HOURS` is used:
+**Run for one round, on the second rented run, which found nothing (below).** Off unless `EXPLOITER_EVERY` is in
+`settings.sh`; without it PPO runs as above. With it, PPO goes in rounds, one process at a time on the one GPU, until
+`HOURS` is used:
 
 1. **Main** trains `EXPLOITER_EVERY` updates (`rift.train --until`, which leaves its schedules alone), with
    `league.exploiter_dir` set to `runs/ppo/$RUN-exploiters` and `EXPLOITER_SHARE` (0.15) of its games against
@@ -110,11 +157,31 @@ runs as above. With it, PPO goes in rounds, one process at a time on the one GPU
 HOURS=24
 EXPLOITER_EVERY=50
 EXPLOITER_UPDATES=50 EXPLOITER_BAR=0.65 EXPLOITER_MIN_UPDATES=10 EXPLOITER_SHARE=0.15
+EXPLOITER_SETS="ppo.lr=3.0e-4 ppo.lr_final=1.5e-4 ppo.entropy=0.03 ppo.entropy_final=0.01"
 ```
 
+**The exploiters' own settings:** `EXPLOITER_SETS` (empty by default) is a list of `rift.train --set key=value`,
+separated by spaces, given to every exploiter after the job's own settings for it; main keeps `CONFIG`'s. Without
+it an exploiter trains with main's settings, and that is what the first round did:
+
+- **The first round found nothing.** On the second rented run (2026-11-09), with `cloud-continue.yaml`'s settings
+  (lr 1e-4, entropy 0.01), the exploiter against main's update 50 stood at 50.4% against it after all 50 updates and
+  149,209 games, and main's rate against it in its league ended near 50% too (50.3%). It cost 1.8 hours of the
+  GPU, and the rounds were switched off mid-run.
+- **Why main's settings may suit it badly** (reasoning, not measured): they are for fine-tuning a trained network,
+  a small step and a small entropy weight, and an exploiter starts from those weights at 50%. The schedules also span the exploiter's own `run.updates` (`EXPLOITER_UPDATES`, 50), not main's
+  5,000, so within its 50 updates its lr halves and its entropy weight falls tenfold, to 0.001.
+- **A suggested start, not yet tried,** is the line above: three times main's step and entropy weight, with finals
+  that keep them up to the end of the round. At lr 3e-4 the first rented run's KL ran away (plan/STATUS.md,
+  2026-11-07); that was in the match decisions, which `match.policy_weight: 0.25` now holds, and an exploiter the
+  watcher stops for going bad is dropped while main goes on. Watch its `kl` and `target` in the log.
+- Any setting can go there, but not those the job sets for exploiters: `init_from`, `league.target`, `run.updates`,
+  `run.stop_win_rate`, `run.stop_min_updates` and `eval.every` come from the settings above. Write the
+  exponent either way: `--set` reads `3e-4` as the number, where PyYAML alone reads it as text.
+
 - **The watcher** reads whichever run is training: the budget stops both, as before. An exploiter it stops for
-  going bad is dropped (its verdict kept in `runs/cloud-job/league/`) and main goes on. Crashes are three in
-  all, across both kinds of run.
+  going bad is dropped (its verdict kept in `runs/cloud-job/league/`) and main goes on. The crash rule counts
+  crashes across both kinds of run.
 - **Stopping and restarting** work as before: SIGTERM checkpoints, and a restart goes on from the round it was in,
   resuming whichever run was training.
 - **The summary** gains a table of the exploiters: what each was trained against, its updates, its win rate
@@ -122,7 +189,8 @@ EXPLOITER_UPDATES=50 EXPLOITER_BAR=0.65 EXPLOITER_MIN_UPDATES=10 EXPLOITER_SHARE
 - **What it costs:** while an exploiter trains main does not. On the first rented run an update was about 4
   minutes, so 50 main updates and up to 50 an exploiter is up to about 6.7 hours a round, 3 to 4 rounds a day
   if every exploiter runs to its limit, and half of the day's updates go to exploiters. Fewer exploiter updates,
-  or a bar they reach sooner, leave main more of it.
+  or a bar they reach sooner, leave main more of it. On the second run main's updates were about 3 minutes and
+  the exploiter's about 2.
 - **Main's network at the end** is still `runs/ppo/$RUN/latest.pt`, which the final evaluation plays.
 
 ## Running by hand

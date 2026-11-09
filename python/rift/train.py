@@ -9,6 +9,7 @@ Run from `python/`. Everything goes under `runs/ppo/<run>/`: `latest.pt`, kept c
 `README.md`.
 """
 import argparse
+import faulthandler
 import hashlib
 import json
 import math
@@ -44,6 +45,35 @@ FORCED = -1
 #: `ppo.overlap_clip: proximal`: the most a row's advantage is scaled by its importance weight. One update apart the
 #: weights are near 1; this only bounds the rare row the last update moved far.
 PROXIMAL_WEIGHT_CAP = 2.0
+#: Where a Linux container's memory counters are (cgroup v2). `psutil.virtual_memory()` reads /proc/meminfo, the
+#: whole host's in a container: on the second rented run `ram_free_mb` said about 400 GB were free under a 171 GB
+#: limit, so it cannot show how close the container is to its limit, nor can `run.ram_stop_mb` act on it.
+CGROUP = "/sys/fs/cgroup"
+
+
+def peak_rss_mb(memory):
+    """The process's largest resident memory so far, from `psutil.Process().memory_info()`: Windows' peak working
+    set, or Linux's `ru_maxrss` (in KB there). None where neither is known."""
+    if hasattr(memory, "peak_wset"):
+        return memory.peak_wset / MB
+    try:
+        import resource
+    except ImportError:
+        return None
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024 / MB
+
+
+def container_memory(root=CGROUP):
+    """The container's memory now and its peak (`memory.current`, `memory.peak`), what its limit is counted
+    against, page cache included: `cgroup_mb` and `cgroup_peak_mb`, those it could read."""
+    out = {}
+    for key, name in (("cgroup_mb", "memory.current"), ("cgroup_peak_mb", "memory.peak")):
+        try:
+            with open(os.path.join(root, name), encoding="ascii") as f:
+                out[key] = int(f.read()) / MB
+        except (OSError, ValueError):
+            continue
+    return out
 
 
 class Log:
@@ -686,6 +716,7 @@ class Trainer:
         games = stats["games"]
         wall = overlap["wall_seconds"] if overlap else collect_s + update_s
         process = psutil.Process().memory_info()
+        peak = peak_rss_mb(process)
         record = dict(
             collect_seconds=collect_s,
             update_seconds=update_s,
@@ -712,6 +743,9 @@ class Trainer:
             ram_process_mb=process.rss / MB,
             ram_private_mb=process.private / MB if hasattr(process, "private") else 0.0,
             ram_free_mb=psutil.virtual_memory().available / MB,
+            # For finding a kill for memory (port/CLOUD.md): the process's peak so far, and the container's own count.
+            **({} if peak is None else dict(ram_peak_mb=peak)),
+            **container_memory(),
             **stored,
             **metrics,
             **(overlap or {}),
@@ -760,7 +794,7 @@ class Trainer:
                 timing = f"{collect_s:5.1f}s|{update_s:5.1f}s {wall:5.1f}s wait {overlap['wait_learner_seconds']:.1f}/{overlap['wait_actor_seconds']:.1f}s"
             else:
                 timing = f"{collect_s:5.1f}s+{update_s:5.1f}s"
-            self.say(f"u{self.update:5} {timing} games {games:4} ({record['games_per_second']:.1f}/s) ent {metrics.get('entropy_choices', 0):.2f} kl {metrics.get('approx_kl', 0):+.4f} clip {metrics.get('clip_fraction', 0):.2f} value {metrics.get('value_loss', 0):.3f} acc {accuracy:.2f} ev {explained:.2f} hidden {metrics.get('hidden_accuracy', 0):.2f} league: {fixed} ram {record['ram_private_mb']:.0f}MB free {record['ram_free_mb']:.0f}MB gpu {record.get('gpu_peak_mb', 0):.0f}MB{scale}{trouble}")
+            self.say(f"u{self.update:5} {timing} games {games:4} ({record['games_per_second']:.1f}/s) ent {metrics.get('entropy_choices', 0):.2f} kl {metrics.get('approx_kl', 0):+.4f} clip {metrics.get('clip_fraction', 0):.2f} value {metrics.get('value_loss', 0):.3f} acc {accuracy:.2f} ev {explained:.2f} hidden {metrics.get('hidden_accuracy', 0):.2f} league: {fixed} ram {record['ram_private_mb'] or record['ram_process_mb']:.0f}MB free {record['ram_free_mb']:.0f}MB gpu {record.get('gpu_peak_mb', 0):.0f}MB{scale}{trouble}")
 
     def evaluate(self):
         """Argmax and sampled, both seats, paired seeds, against each fixed opponent, on
@@ -987,6 +1021,10 @@ def main():
     if hasattr(signal, "SIGBREAK"):
         signal.signal(signal.SIGBREAK, ask_to_stop)
     signal.signal(signal.SIGTERM, ask_to_stop)
+    if hasattr(signal, "SIGUSR1"):
+        # The cloud job asks for every thread's stack before it kills a trainer that has stopped writing to its
+        # log (cloud/lib.sh, stop_stalled): where it hung, in the job's log.
+        faulthandler.register(signal.SIGUSR1, all_threads=True)
     if args.resume is None:
         with open(os.path.join(run_dir, "config.yaml"), "w", encoding="utf-8") as f, open(args.config, encoding="utf-8") as source:
             f.write(source.read())
