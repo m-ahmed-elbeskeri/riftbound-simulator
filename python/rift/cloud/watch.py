@@ -2,11 +2,16 @@
 keep training, and a short summary to push home. From the repository root:
 
     python -m rift.cloud.watch verdict runs/ppo/cloud --started 1794016886 --hours 24
+    python -m rift.cloud.watch verdict runs/ppo/cloud --started 1794016886 --hours 24 --launched 1794020000 --stall-minutes 60
+    python -m rift.cloud.watch reached runs/ppo/cloud
     python -m rift.cloud.watch summary runs/ppo/cloud --out runs/cloud-results/summary.md
 
-`verdict` prints `go` or `stop: <why>` and exits 0 or 3. It stops only on the time budget or on a
-run going bad, the way b8-2026-11-06 did (plan/STATUS.md, 2026-11-07): whether another day of
-training is worth paying for is decided by people, from the summary, not here.
+`verdict` prints `go`, `stop: <why>` or `stall: <why>` and exits 0, 3 or 4. It stops only on the time
+budget or on a run going bad, the way b8-2026-11-06 did (plan/STATUS.md, 2026-11-07): whether another
+day of training is worth paying for is decided by people, from the summary, not here. A stall is a
+trainer that has written nothing to its log for `--stall-minutes` since it was `--launched`, which the
+job kills and resumes. `reached` prints the newest update in the log, what the job's crash rule counts
+as progress.
 """
 import argparse
 import json
@@ -48,9 +53,28 @@ def troubled(row):
     return any(row.get(name) for name in ("skipped_steps", "nonfinite_chunks", "loss_scale_floored"))
 
 
-def verdict(rows, started, hours, now=None):
-    """("go", "") or ("stop", why): past `hours` since `started`, or too many troubled updates."""
+def reached(rows):
+    """The newest update the log has, 0 for none. The cloud job's crash rule forgives a crash once training
+    has gone past the update it had reached before that start; updates replayed from a checkpoint do not."""
+    return max((r["update"] for r in rows if r.get("type") == "update" and isinstance(r.get("update"), int)), default=0)
+
+
+def quiet_minutes(rows, launched, now):
+    """Minutes since the trainer started at `launched` or last wrote a row, whichever is later."""
+    times = [r["time"] for r in rows if isinstance(r.get("time"), (int, float))]
+    return (now - max([launched] + times)) / 60
+
+
+def verdict(rows, started, hours, now=None, launched=None, stall_minutes=None):
+    """("go", "") or ("stop", why): past `hours` since `started`, or too many troubled updates. With `launched`
+    and `stall_minutes`, ("stall", why) first, when nothing has been written for that long: a stalled trainer
+    cannot answer a stop. On 2026-11-09 one wrote nothing for 3 hours 14 minutes before the kernel killed it
+    for memory; its updates took about 3 minutes, evaluations about 7."""
     now = time.time() if now is None else now
+    if stall_minutes and launched is not None:
+        quiet = quiet_minutes(rows, launched, now)
+        if quiet >= stall_minutes:
+            return "stall", f"the trainer has written nothing to its log for {quiet:.1f} minutes"
     if hours is not None and now - started >= hours * 3600:
         return "stop", f"the {hours:g}-hour budget is used"
     updates = [r for r in rows if r.get("type") == "update"]
@@ -141,18 +165,23 @@ def summary(rows, started=None, now=None, league=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["verdict", "summary"])
+    ap.add_argument("what", choices=["verdict", "reached", "summary"])
     ap.add_argument("run_dir")
     ap.add_argument("--started", type=float, default=None, help="when the job started, unix seconds")
     ap.add_argument("--hours", type=float, default=None, help="the time budget, from --started")
     ap.add_argument("--out", default=None)
     ap.add_argument("--league", default=None, help="the league loop's rounds, runs/cloud-job/league.jsonl, for the summary")
+    ap.add_argument("--launched", type=float, default=None, help="when this trainer process started, unix seconds, for --stall-minutes")
+    ap.add_argument("--stall-minutes", type=float, default=None, help="a stall: nothing written to the log for this long; 0 never")
     args = ap.parse_args(argv)
     rows = read_log(args.run_dir)
     if args.what == "verdict":
-        decision, why = verdict(rows, args.started or time.time(), args.hours)
-        print(decision if decision == "go" else f"stop: {why}")
-        return 0 if decision == "go" else 3
+        decision, why = verdict(rows, args.started or time.time(), args.hours, launched=args.launched, stall_minutes=args.stall_minutes)
+        print(decision if decision == "go" else f"{decision}: {why}")
+        return dict(go=0, stop=3, stall=4)[decision]
+    if args.what == "reached":
+        print(reached(rows))
+        return 0
     text = summary(rows, args.started, league=read_league(args.league) if args.league else None)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as f:
