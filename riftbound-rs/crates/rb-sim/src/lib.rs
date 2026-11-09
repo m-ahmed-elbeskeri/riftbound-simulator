@@ -10,6 +10,7 @@ pub mod agents;
 pub mod bc_expert;
 pub mod bc_log;
 pub mod bo3;
+pub mod build_space;
 pub mod deals;
 pub mod deck;
 pub mod deck_pool;

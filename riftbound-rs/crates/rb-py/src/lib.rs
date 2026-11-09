@@ -25,6 +25,7 @@ use rb_sim::obs::{ObsCards, ObsMemory};
 use rb_sim::{make_agent, on_big_stack, random_deck, validate_spec, Agent, DeckSpec, Game, Pool, RandomAgent, BIG_STACK, MAX_STEPS};
 
 mod bc;
+mod build;
 mod live;
 mod match_env;
 mod search;
@@ -720,6 +721,7 @@ fn rb_py(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<match_env::MatchEnv>()?;
     m.add_class::<search::SearchJob>()?;
     m.add_class::<live::LiveGame>()?;
+    m.add_class::<build::BuildSpace>()?;
     m.add_function(wrap_pyfunction!(live::battlefield_question, m)?)?;
     m.add_function(wrap_pyfunction!(bc::log_games, m)?)?;
     m.add_function(wrap_pyfunction!(bc::obs_fingerprint, m)?)?;
