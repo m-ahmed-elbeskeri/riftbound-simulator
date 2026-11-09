@@ -1,12 +1,16 @@
 """The match decisions' learning in PPO (plan B8, 2026-11-09): the KL logged apart for game and match rows, the
-match rows' own entropy bonus, per-kind policy weights, and the defaults leaving the trainer as it was.
+match rows' own entropy bonus, per-kind policy weights, and the defaults leaving the trainer as it was. And the
+network's settings for the match rows' scores (`net.match_logit_cap`, `net.match_head`): off, the network and a run
+as before, to the bit; on, the bound on the log-ratio, and the head's own weights.
 
     cd python
     RB_PY_DLL=<target dir>/<profile>/rb_py.dll python -m unittest rift.test_match_learning
 
-The settings and the estimators need nothing; the rest is skipped without RB_PY_DLL. All on the CPU.
+The settings, the estimators and the cap's arithmetic need nothing; the rest is skipped without RB_PY_DLL. All on
+the CPU.
 """
 import copy
+import io
 import json
 import math
 import os
@@ -649,6 +653,12 @@ class MatchHead(MatchRowsCase):
         for key, value in headed.net.match_policy.state_dict().items():
             self.assertTrue(torch.equal(value, fresh[key]), key)
         self.assertEqual(sorted(set(mine) - set(before)), sorted(f"match_policy.{k}" for k in fresh))
+        # The other way, a network without it drops the checkpoint's head, and says so.
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as said:
+            checkpoint_module.load_network(plain.net, mine)
+        self.assertIn("match_head", said.getvalue())
+        for key, value in state_copy(plain.net).items():
+            self.assertTrue(torch.equal(value, mine[key]), key)
         # A new run from a checkpoint without it, as the next rented run starts from the second one's network.
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "plain.pt")
