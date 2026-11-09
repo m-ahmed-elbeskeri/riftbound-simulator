@@ -18,6 +18,12 @@
 #   - The log splits the KL (python/rift/README.md, "Reading the log"): `approx_kl` is the game rows' and
 #     `match_approx_kl` the match rows', both k3, never negative; `match_entropy_<kind>` and
 #     `match_approx_kl_<kind>` per kind. The cloud summary has a "Match decisions" section with them and the gate.
+#   - The deck builder in training (plan C7b, python/rift/README.md "Deck builder in training"): a tenth of the
+#     games deal one seat a deck the builder made, the builder (C7a's warm start) learning from how its decks do.
+#     It needs runs/builder/warm/builder.pt on the machine (port/CLOUD.md, "Starting from a trained network").
+#     The three changes are measured together; to tell the builder's part apart, start with `builder: 0` below
+#     and switch it on later through the restart file (port/CLOUD.md, "Changing settings mid-run"): the share
+#     alone of `env` may change on resuming.
 # Nothing here is measured yet.
 device: cuda
 torch_threads: 4
@@ -34,7 +40,9 @@ env:
   bo3_share: 0.5
   # A quarter of the seats get a random legal deck, so the network sees more of Riftbound than the
   # pool's matchups: the first run's exam rate stopped rising at update 140 while proper kept on.
-  deck_sampling: {mode: mix, mix: 0.5, random: 0.25}
+  # A tenth of the episodes give one side a built deck (plan C7b: "the builder joins at about 10%"); the
+  # other side is dealt as always. 0 turns the builder off, and the run is as without it.
+  deck_sampling: {mode: mix, mix: 0.5, random: 0.25, builder: 0.1}
 net:
   preset: default
   # The position each move leads to (port/OBS.md, plan/STATUS.md "After-state inputs").
@@ -72,11 +80,31 @@ league:
   active_snapshots: 4
   rotate_every: 8
   fixed: [random, greedy, benchmark]
+# The deck builder (plan C7b, python/rift/README.md "Deck builder in training"), on at env.deck_sampling.builder.
+builder:
+  # C7a's warm start, copied to the machine before the job starts (port/CLOUD.md). The run keeps its own copy.
+  init: runs/builder/warm/builder.pt
+  # 16 decks dealt at a time, each scored after 64 self-play episodes (about 12 points either way), the builder
+  # learning from every 16 scored. At a tenth of about 1,500 episodes an update, half of them self-play, that is
+  # one builder update every 14 updates or so, and about 30 in a 24-hour run.
+  decks: 16
+  min_games: 64
+  batch: 16
+  # Its own PPO, on its own Adam: the plan's guards are the KL from the warm start (nats a step) and an entropy
+  # bonus, so that it stays near real decks early and does not collapse onto one archetype.
+  lr: 1.0e-4
+  epochs: 4
+  minibatches: 4
+  clip: 0.2
+  entropy: 0.01
+  kl: 0.1
 eval:
   # An update here is 5 to 15 minutes (port/CLOUD.md), so 20 is an evaluation every few hours.
   every: 20
   deals: 256
-  deck_sets: [exam, proper]
+  # The held-out tournament lists too: with built decks dealt, the guard is that the pilot does not get worse at
+  # real decks it never trains on (plan C7b). An evaluation takes half as long again.
+  deck_sets: [exam, proper, heldout]
   modes: [greedy, sampled]
   opponents: [random, benchmark]
   # The gate: whether the match decisions learn. 64 deals is about 9 points either way.

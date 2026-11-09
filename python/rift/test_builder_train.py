@@ -4,7 +4,7 @@ scored against the field, the builder's own update, checkpoints, and a share of 
     cd python
     RB_PY_DLL=<target dir>/<profile>/rb_py.dll python -m unittest rift.test_builder_train
 
-The settings need nothing; the rest is skipped without RB_PY_DLL. All on the CPU, a few minutes.
+The settings need nothing; the rest is skipped without RB_PY_DLL. All on the CPU, about a quarter of an hour.
 """
 import hashlib
 import json

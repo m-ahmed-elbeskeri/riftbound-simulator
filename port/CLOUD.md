@@ -125,14 +125,25 @@ A machine that is destroyed takes its checkpoints with it; what is kept is the p
 alone, without the optimizer or the league). A changed deck pool also refuses a resume. To go on from such a
 network, the job's settings are `CONFIG=python/rift/configs/cloud-continue.yaml` and `WARM_START=0`: no behaviour
 cloning, and a new run whose `init_from` is the network. The run after the second is
-`CONFIG=python/rift/configs/cloud-next.yaml`, the same with twice the best-of-threes and `match.entropy` (its header
-says why). Copy the network to the machine before the job starts:
+`CONFIG=python/rift/configs/cloud-next.yaml`, the same with twice the best-of-threes, `match.entropy`, and the deck
+builder dealing a tenth of the games (plan C7b; its header says why). Copy the network, and for `cloud-next.yaml` the
+deck builder, to the machine before the job starts:
 
 ```bash
 git show origin/cloud-results:network.pt > runs/cloud-results/network.pt    # on this PC
 scp -P PORT runs/cloud-results/network.pt root@HOST:D/runs/cloud-results/
 scp -P PORT runs/cloud-results/network.pt root@HOST:D/runs/home/best.pt     # what the final evaluation compares with
+ssh -p PORT root@HOST mkdir -p D/runs/builder/warm
+scp -P PORT runs/builder/warm/builder.pt root@HOST:D/runs/builder/warm/     # cloud-next.yaml's builder.init
 ```
+
+**The deck builder** (`builder.init: runs/builder/warm/builder.pt`, from the repository's root, where the job runs) is
+C7a's warm start, `python -m rift.builder warmstart`'s file, git-ignored like every run. Without it the trainer stops
+at once ("builder.init: no deck builder at ...") and the crash rule ends the job. It must be made from the same cards
+as the commit the machine runs, or loading refuses it. The run copies it to `builder/warm.pt` in its own folder, so a
+resume needs nothing more; the run's `builder/best/`, `best.json` and `scored.jsonl` are pushed with the results. Its
+share alone of `env` may change on resuming: with `builder: 0` in the config's `deck_sampling` the run starts without
+it, and it can join later by editing the share back and using the restart file ("Changing settings mid-run").
 
 A network trained before a card was fixed still loads: when the same cards are there and only some cards' rows of
 the card table changed, `checkpoint.check_identity` says so and goes on, because the table is what the network
