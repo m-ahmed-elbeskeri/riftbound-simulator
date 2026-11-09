@@ -33,7 +33,7 @@ use rb_sim::obs::{hidden_truth, ObsCards};
 use rb_sim::{DeckSpec, Pool, MAX_STEPS};
 
 use crate::obs::{zeros, LabelBuffers, ObsBuffers};
-use crate::{deck_source, give_agent, resolve_deck, run_on_threads, take_agent, with_sampling, DeckSource, AGENT_CHUNK, AGENT_SALT, OBSERVE_CHUNK};
+use crate::{built_ids, built_list, deck_source, forced_built, give_agent, resolve_deck, run_on_threads, take_agent, with_sampling, Built, BuiltSeat, DeckSource, AGENT_CHUNK, AGENT_SALT, OBSERVE_CHUNK};
 
 /// Salts for an episode's seed from the environment's seed, its slot and its
 /// number, and for which kind it is, apart from every salt `sim/` uses.
@@ -46,22 +46,25 @@ struct Slot {
     number: i64,
     /// Which sides were dealt a random legal deck (`random_share`), a then b.
     random: [bool; 2],
+    /// The built deck on a side, if any (`builder_share`): seat 0 is side a.
+    built: Option<BuiltSeat>,
 }
 
 /// What `step` hands to Python: a game's end, then the episode's if that ended it.
 enum Finished {
-    Game { slot: usize, number: i64, random: [bool; 2], game: GameEnded },
-    Episode { slot: usize, number: i64, seed: i64, kind: EpisodeKind, winner: Option<Side>, wins: [i64; 2], no_result: Option<NoResult>, games: usize, legends: [String; 2], random: [bool; 2] },
+    Game { slot: usize, number: i64, random: [bool; 2], built: [i64; 2], game: GameEnded },
+    Episode { slot: usize, number: i64, seed: i64, kind: EpisodeKind, winner: Option<Side>, wins: [i64; 2], no_result: Option<NoResult>, games: usize, legends: [String; 2], random: [bool; 2], built: [i64; 2] },
 }
 
+/// `forced`: a restored episode's built deck (`Some(None)` for none), in place of the draw from `built`'s list.
 #[allow(clippy::too_many_arguments)]
-fn deal_slot(slot: usize, number: i64, base_seed: i64, source: &DeckSource, bo3_share: f64, max_steps: usize, side_steps: bool) -> Result<Slot, String> {
+fn deal_slot(slot: usize, number: i64, base_seed: i64, source: &DeckSource, built: &Built, forced: Option<Option<BuiltSeat>>, bo3_share: f64, max_steps: usize, side_steps: bool) -> Result<Slot, String> {
     let seed = i64::from(mix(base_seed, &[EPISODE_SALT, slot as i64, number]));
-    let ([a, b], random) = source.deal_marked(seed);
+    let ([a, b], random, built) = built.deal(source, seed, forced);
     let draw = Rng::new(i64::from(mix(seed, &[KIND_SALT]))).next_f64();
     let kind = if draw < bo3_share { EpisodeKind::Bo3 } else { EpisodeKind::Single };
     let episode = Episode::new(Pool::standard(), kind, a, b, seed, max_steps)?;
-    Ok(Slot { episode: if side_steps { episode.with_side_steps() } else { episode }, seed, number, random })
+    Ok(Slot { episode: if side_steps { episode.with_side_steps() } else { episode }, seed, number, random, built })
 }
 
 fn side_of(text: &str) -> PyResult<Side> {
@@ -133,11 +136,14 @@ fn no_result_dict<'py>(py: Python<'py>, n: &NoResult) -> PyResult<Bound<'py, PyD
 /// `done`, `bring_in`, `champion` and `exchange` by step, and `step` takes an index into that.
 /// `deck_sampling`, `legend_share`, `random_share`: as `VecEnv`. A random legal deck registers no
 /// sideboard, so its side is never asked to sideboard, as with any list without one; `random_decks`
-/// in `info` and in what `step` returns says which sides have one.
+/// in `info` and in what `step` returns says which sides have one. `builder_share`, `set_built`,
+/// `built_slots` and `restore`'s `built`: as `VecEnv`, a side for a seat; `built` in `info` and in
+/// what `step` returns is each side's built deck id or -1.
 #[pyclass]
 pub struct MatchEnv {
     slots: Vec<Slot>,
     source: DeckSource,
+    built: Built,
     base_seed: i64,
     bo3_share: f64,
     threads: usize,
@@ -163,6 +169,7 @@ impl MatchEnv {
         let failed: Mutex<Option<String>> = Mutex::new(None);
         let (base_seed, bo3_share, max_steps, threads, side_steps) = (self.base_seed, self.bo3_share, self.max_steps, self.threads, self.side_steps);
         let source = self.source.clone();
+        let built = self.built.clone();
         py.detach(|| {
             run_on_threads(threads, answers, |(slot, index, pick)| {
                 let pool = Pool::standard();
@@ -173,7 +180,7 @@ impl MatchEnv {
                 }
                 let mut rows = Vec::new();
                 for game in slot.episode.ended.drain(..) {
-                    rows.push(Finished::Game { slot: index, number: slot.number, random: slot.random, game });
+                    rows.push(Finished::Game { slot: index, number: slot.number, random: slot.random, built: built_ids(&slot.built), game });
                 }
                 if slot.episode.is_over() {
                     let m = &slot.episode.m;
@@ -189,8 +196,9 @@ impl MatchEnv {
                         games: m.history.len(),
                         legends: [m.registered[0].legend.clone(), m.registered[1].legend.clone()],
                         random: slot.random,
+                        built: built_ids(&slot.built),
                     });
-                    match deal_slot(index, slot.number + 1, base_seed, &source, bo3_share, max_steps, side_steps) {
+                    match deal_slot(index, slot.number + 1, base_seed, &source, &built, None, bo3_share, max_steps, side_steps) {
                         Ok(next) => *slot = next,
                         Err(message) => *failed.lock().expect("a worker never panics holding the error") = Some(message),
                     }
@@ -210,11 +218,12 @@ impl MatchEnv {
         for (_, _, row) in finished {
             let d = PyDict::new(py);
             match row {
-                Finished::Game { slot, number, random, game } => {
+                Finished::Game { slot, number, random, built, game } => {
                     d.set_item("type", "game")?;
                     d.set_item("slot", slot)?;
                     d.set_item("episode", number)?;
                     d.set_item("random_decks", pair_dict(py, &random)?)?;
+                    d.set_item("built", pair_dict(py, &built)?)?;
                     match game {
                         GameEnded::Won(g) => {
                             d.set_item("reason", "winner")?;
@@ -226,7 +235,7 @@ impl MatchEnv {
                         }
                     }
                 }
-                Finished::Episode { slot, number, seed, kind, winner, wins, no_result, games, legends, random } => {
+                Finished::Episode { slot, number, seed, kind, winner, wins, no_result, games, legends, random, built } => {
                     self.finished_total += 1;
                     d.set_item("type", "episode")?;
                     d.set_item("slot", slot)?;
@@ -240,6 +249,7 @@ impl MatchEnv {
                     d.set_item("games", games)?;
                     d.set_item("legends", pair_dict(py, &legends)?)?;
                     d.set_item("random_decks", pair_dict(py, &random)?)?;
+                    d.set_item("built", pair_dict(py, &built)?)?;
                 }
             }
             out.append(d)?;
@@ -251,22 +261,23 @@ impl MatchEnv {
 #[pymethods]
 impl MatchEnv {
     #[new]
-    #[pyo3(signature = (n_games, seed=1, decks=None, bo3_share=1.0, threads=4, max_steps=MAX_STEPS, after=false, side_steps=false, deck_sampling="lists", legend_share=0.5, random_share=0.0))]
+    #[pyo3(signature = (n_games, seed=1, decks=None, bo3_share=1.0, threads=4, max_steps=MAX_STEPS, after=false, side_steps=false, deck_sampling="lists", legend_share=0.5, random_share=0.0, builder_share=0.0))]
     #[allow(clippy::too_many_arguments)]
-    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, bo3_share: f64, threads: usize, max_steps: usize, after: bool, side_steps: bool, deck_sampling: &str, legend_share: f64, random_share: f64) -> PyResult<Self> {
+    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, bo3_share: f64, threads: usize, max_steps: usize, after: bool, side_steps: bool, deck_sampling: &str, legend_share: f64, random_share: f64, builder_share: f64) -> PyResult<Self> {
         let source = with_sampling(deck_source(decks)?, deck_sampling, legend_share, random_share)?;
+        let built = Built::new(builder_share).map_err(PyValueError::new_err)?;
         let threads = threads.max(1);
         let dealt: Mutex<Vec<(usize, Result<Slot, String>)>> = Mutex::new(Vec::with_capacity(n_games));
         py.detach(|| {
             run_on_threads(threads, (0..n_games).collect(), |i| {
-                let slot = deal_slot(i, 0, seed, &source, bo3_share, max_steps, side_steps);
+                let slot = deal_slot(i, 0, seed, &source, &built, None, bo3_share, max_steps, side_steps);
                 dealt.lock().expect("a worker never panics holding the list").push((i, slot));
             });
         });
         let mut dealt = dealt.into_inner().expect("no worker panicked");
         dealt.sort_by_key(|row| row.0);
         let slots = dealt.into_iter().map(|(_, slot)| slot.map_err(PyValueError::new_err)).collect::<PyResult<Vec<_>>>()?;
-        Ok(MatchEnv { slots, source, base_seed: seed, bo3_share, threads, max_steps, finished_total: 0, after, side_steps, buffers: None, kinds_at: 0, agent_errors: 0, agent_error_text: None })
+        Ok(MatchEnv { slots, source, built, base_seed: seed, bo3_share, threads, max_steps, finished_total: 0, after, side_steps, buffers: None, kinds_at: 0, agent_errors: 0, agent_error_text: None })
     }
 
     fn __len__(&self) -> usize {
@@ -462,7 +473,7 @@ impl MatchEnv {
     }
 
     /// A slot's seed, its episode number and kind, its registered decks as JSON text, and by side
-    /// whether each is a random legal deck.
+    /// whether each is a random legal deck and its built deck id or -1.
     fn info<'py>(&self, py: Python<'py>, game: usize) -> PyResult<Bound<'py, PyDict>> {
         let slot = self.slot(game)?;
         let d = PyDict::new(py);
@@ -472,7 +483,34 @@ impl MatchEnv {
         d.set_item("game_seed", slot.episode.game.as_ref().map(|_| slot.episode.game_seed))?;
         d.set_item("decks", slot.episode.m.registered.iter().map(|x| serde_json::to_string(x).expect("a deck serializes")).collect::<Vec<_>>())?;
         d.set_item("random_decks", pair_dict(py, &slot.random)?)?;
+        d.set_item("built", pair_dict(py, &built_ids(&slot.built))?)?;
         Ok(d)
+    }
+
+    /// As `VecEnv.set_built`: the deck builder's decks for episodes dealt from now on.
+    fn set_built(&mut self, decks: Vec<(i64, String)>) -> PyResult<()> {
+        self.built.set(built_list(decks)?).map_err(PyValueError::new_err)
+    }
+
+    /// The ids of the decks `set_built` gave last, in order.
+    fn built_ids(&self) -> Vec<i64> {
+        self.built.decks().iter().map(|(id, _)| *id).collect()
+    }
+
+    /// `builder_share`: the share of episodes dealt a built deck, while there are some.
+    #[getter]
+    fn builder_share(&self) -> f64 {
+        self.built.share()
+    }
+
+    /// Every slot holding a built deck: (slot, seat, id, deck JSON text), seat 0 side a; what `restore`'s
+    /// `built` takes.
+    fn built_slots(&self) -> Vec<(usize, usize, i64, String)> {
+        self.slots
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| s.built.as_ref().map(|b| (i, b.seat, b.id, serde_json::to_string(&b.deck).expect("a deck serializes"))))
+            .collect()
     }
 
     /// Put a chosen episode in a slot, in place of whatever was there: for paired
@@ -486,7 +524,7 @@ impl MatchEnv {
         let number = self.slot(game)?.number;
         let episode = rb_sim::on_big_stack(|| Episode::new(Pool::standard(), kind, a, b, seed, max_steps)).map_err(PyValueError::new_err)?;
         let episode = if self.side_steps { episode.with_side_steps() } else { episode };
-        self.slots[game] = Slot { episode, seed, number, random: [false, false] };
+        self.slots[game] = Slot { episode, seed, number, random: [false, false], built: None };
         Ok(())
     }
 
@@ -575,8 +613,9 @@ impl MatchEnv {
 
     /// Put slots back where they were: each `(slot, episode number, answers)` deals that episode
     /// again and gives every answer since it began, as `VecEnv.restore`. A trainer's journal is
-    /// that, whole Matches included. Not for an episode put there by `start`.
-    fn restore(&mut self, py: Python<'_>, games: Vec<(usize, i64, Vec<usize>)>) -> PyResult<()> {
+    /// that, whole Matches included. Not for an episode put there by `start`. `built`: as `VecEnv.restore`'s.
+    #[pyo3(signature = (games, built=None))]
+    fn restore(&mut self, py: Python<'_>, games: Vec<(usize, i64, Vec<usize>)>, built: Option<Vec<(usize, usize, i64, String)>>) -> PyResult<()> {
         let mut wanted: BTreeMap<usize, (i64, Vec<usize>)> = BTreeMap::new();
         for (game, number, moves) in games {
             self.slot(game)?;
@@ -584,14 +623,17 @@ impl MatchEnv {
                 return Err(PyValueError::new_err(format!("slot {game} restored twice")));
             }
         }
+        let forced = built.map(|rows| forced_built(rows, self.slots.len())).transpose()?;
         let (base_seed, bo3_share, max_steps, threads, side_steps) = (self.base_seed, self.bo3_share, self.max_steps, self.threads, self.side_steps);
         let source = self.source.clone();
+        let built = self.built.clone();
         let failed: Mutex<Option<String>> = Mutex::new(None);
         let work: Vec<(usize, &mut Slot, i64, Vec<usize>)> = self.slots.iter_mut().enumerate().filter_map(|(i, s)| wanted.remove(&i).map(|(n, m)| (i, s, n, m))).collect();
         py.detach(|| {
             run_on_threads(threads, work, |(index, slot, number, moves)| {
                 let pool = Pool::standard();
-                let result = deal_slot(index, number, base_seed, &source, bo3_share, max_steps, side_steps).and_then(|mut next| {
+                let named = forced.as_ref().map(|by_slot| by_slot.get(&index).cloned());
+                let result = deal_slot(index, number, base_seed, &source, &built, named, bo3_share, max_steps, side_steps).and_then(|mut next| {
                     for (at, &pick) in moves.iter().enumerate() {
                         next.episode.answer(pool, pick).map_err(|e| format!("slot {index} episode {number}: answer {at}: {e}"))?;
                     }
