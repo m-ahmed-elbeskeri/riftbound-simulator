@@ -24,6 +24,8 @@ python -m unittest rift.test_ppo                                     # the machi
 python -m unittest rift.test_match                                   # the match layer, about three
 python -m unittest rift.test_match_learning                          # the match rows' KL, entropy and weights, a few
 python -m unittest rift.test_meta                                    # the metagame tools, seconds
+python -m rift.builder warmstart                                     # the deck builder (C7a), below
+python -m unittest rift.test_builder                                 # the deck builder, a minute or two
 python -m unittest rift.test_netplay                                 # the viewer's network bot, under a minute
 python -m unittest rift.test_exploit                                 # exploiters, below, a few minutes
 python -m rift.check                                                 # the network
@@ -336,6 +338,108 @@ share}`; or `id=share,...`.
 **Not built:** decks searched against a field (C5.3's second half, which is C4's job), tech cards (C5.4), a network
 or search pilot until a network is retrained on today's observation, and Riftbound's own tiebreakers past
 opponents' match-win rate (game-win rates need the games of a match).
+
+## Deck builder (plan C7a)
+
+`rift/builder.py` is plan C7's learned deck builder, at its first stage, C7a ("Builder warm start"): a network
+that builds a whole registration for a Legend, taught first to reproduce the tournament lists, that only ever
+produces legal decks. `plan/STATUS.md`, C7a, has what it measured.
+
+```
+python -m rift.builder warmstart                                      # ../runs/builder/warm/; card encoder of ../runs/cloud-results/network.pt
+python -m rift.builder warmstart --play-net <a play checkpoint> --run ../runs/builder/mine
+python -m rift.builder sample --legend the-exile --n 10 --show        # ../runs/builder/warm/samples/the-exile/*.json
+python -m rift.builder sample --legend all --n 4 --temperature 0.8 --style cost=2.6,units=0.6
+python -m rift.builder evaluate                                      # eval.md, eval.json, eval-examples.txt beside the checkpoint
+python -m unittest rift.test_builder
+```
+
+**The steps**, each "choose one of these candidates":
+
+| Step | Candidates | Done when |
+|---|---|---|
+| Champion | the Legend's eligible champions; its copy goes into the main deck at once (R103.2.a.1) | one chosen |
+| Main deck | one more copy of any card the masks allow | the masks allow none: 40 cards |
+| Runes | how many of the 12 are the Legend's first domain (0 to 12) | one chosen |
+| Battlefields | any battlefield whose name is not taken | three |
+| Sideboard | one more copy of an allowed card, or stop | stop, or 10 cards |
+
+One copy per step rather than a card with a count: every step is the same kind of choice, the state is a
+multiset (so C10's "complete my deck" can start from any partial list), and a list's log-probability is a sum
+over steps. A list has many orders, so the warm start shows each in a fresh random order every epoch, and the
+battlefields and sideboard too: the builder learns the list, not an order. The champion comes first because it
+sets the archetype, the runes after the main deck because they serve its costs.
+
+**Legality is Rust's.** Every mask comes from `rb_py.BuildSpace` (`rb_sim::build_space`): copies of a name
+(three, one for Unique, any for Spiderling), the three Signature cards, main deck and sideboard counted together
+(Tournament Rules 601.1.c.3), 40 and 10, battlefield names. Those are `validate_spec`'s rules for one more copy,
+and `riftbound-rs/crates/rb-sim/tests/build_space.rs` holds them to `validate_spec` itself: asked about the list
+with each card added, as the builder page's `blockedCards` does (`addable_by_validation`), on random partial
+lists of every Legend; whole builds under the masks are legal; every pool list builds step by step under them.
+Every sampled list also goes through `validate_deck_json`. Python holds no deck rule.
+
+**The network** (`DeckBuilderNet`, 0.6M trainable parameters):
+- **Card vectors** from the play network's card encoder (`net.CardEncoder`: name, stats, tags and the effect
+  transformer over the ability tree), loaded from a play checkpoint (`--play-net`; a training checkpoint or an
+  exported network) and frozen, so the builder starts out knowing what cards do. A checkpoint trained on other
+  cards or another effect vocabulary is refused (`checkpoint.identity_differences`), and so is a missing one:
+  then a fresh encoder, taught the play network's side task (cost, power, type and keywords from the effect) for
+  `--side-steps` steps. A trainable projection sits on top (`--residual` adds a trainable vector per card;
+  the validation was no better with it).
+- **Context:** the Legend's card vector; a style target (`--style`: average energy cost, unit, spell and gear
+  shares, any subset; the warm start shows each list's own, but the builder learns to ignore it, so it does not
+  steer yet: `plan/STATUS.md`, C7a); a field summary (`--field`: Legends with shares, as the share-weighted card vectors of
+  those Legends; its projection starts at zero, so it does nothing until C7b trains it); the phase; how full each
+  part is; the rune split once chosen.
+- **The deck so far:** a token per card held (copies in the main deck and sideboard, the champion marked) and per
+  battlefield, through a small transformer: a set, so order-free.
+- **Scoring:** a pointer. A candidate card's key is the card at the count it already has, through an MLP (so
+  "this card is a 1-of" is the card's own); a rune split's is its value plus the main deck's power-pip share of
+  the first domain; "stop" has its own. One query per phase from the context token. A value head on the context
+  token is there for C7b and untrained here.
+
+**The warm start** reads `decks/pool/manifest.json`'s `train` split only; `heldout` and `exam` lists are never
+read by it. It sets aside up to two lists each of Legends with several (`valid_split`: the held-out split's
+shape), trains on the rest over the whole schedule (`--epochs`, 80, a cosine), and keeps the epoch the
+validation liked best; then it trains again from scratch on every train list, on the same schedule, stopping at
+that epoch (`--no-refit` keeps the first fit). `--patience N` stops the first fit after N evaluations without
+improvement instead; the default runs it all, because the validation plateaus mid-way and improves again as the
+learning rate anneals. Each epoch shows every list in fresh random orders, and half the style dimensions as the
+list's own, so the style input means something. Label smoothing (`--smoothing`) spreads a little of each step's
+target over its legal candidates. On this PC's RTX 3050 it takes about four minutes; `--device cpu` works, about
+20 times slower a step.
+
+**Sampled decks** are DeckSpec JSON as `decks/tournament/*.json` are, plus `source` and a `builder` block (seed,
+temperature, log-probability), so `validateSpec`, `rb_py` and the viewer read them. They go to the run's
+`samples/` folder, not under `decks/`, because the other tools take that folder's files as real decks.
+`--temperature 0` takes the likeliest choice at each step.
+
+**`evaluate`** (`rift/builder_eval.py`) measures plan C7a's gate:
+- **Legality:** `--samples` decks for every Legend the engine knows, each through `validate_deck_json`.
+- **Likelihood:** each held-out list's log-probability, against random legal decks of the same Legends
+  (`random_deck_json`) and against a policy choosing uniformly among the legal options; train and exam lists
+  beside. A list's probability sums over every order of its copies, so it is estimated by importance sampling
+  over `--orders` random orders: log N + log of the mean probability of an order, N the number of distinct
+  orders. That is a lower bound in expectation, and exact for a builder that gives every order the same
+  probability, which random-order training teaches. The battlefields' six orders are summed exactly.
+- **Overlap:** main-deck copies a sampled deck shares with the nearest real list of its Legend, out of 40,
+  against random legal decks; also the champion and battlefields, and how alike the samples are to each other.
+- **Play:** for `--play-legends` Legends, a built deck and a real list of that Legend each play `--games` games
+  against the same pool list of another Legend, both seats `--agent` (`greedy`): no crashes, every game ends.
+
+**For C7b** (dealing builder decks in PPO games and learning from their results), the pieces are here:
+- `Builder.sample(legend, n, temperature, seed, style, field)` returns one `Built` per registration: the DeckSpec,
+  `validate_deck_json`'s verdict, its log-probability, and its `steps` (each a `State` with the chosen candidate
+  and its log-probability when sampled, at temperature 1).
+- `Builder.step_log_probs(steps)` rescores those steps with gradients, and returns each step's entropy:
+  `test_builder` checks it gives back what sampling recorded. `Builder.value(states)` is the baseline head.
+- So a PPO update is: one reward per build (its win rate in its games minus the field's), the advantage
+  broadcast to the build's steps, the clipped ratio of new to recorded log-probabilities, an entropy bonus, the
+  value head on each build's first state as the baseline. Keeping a little of the warm start's loss on the
+  tournament lists (or a KL penalty to the warm-start builder) holds it near real decks while it learns.
+- What C7b still has to build: a way to deal fresh lists into a running `VecEnv` (today a `DeckSource` is fixed
+  when the environment is made), the batch of games per built deck and its reward, the field summary from C5's
+  equilibrium, and refreshing the card vectors when the play network's encoder moves.
 
 ## Reading the log
 
