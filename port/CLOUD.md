@@ -58,6 +58,21 @@ carries on after a reboot.
 - **At the end:** `latest.pt` against `benchmark` and against `runs/home/best.pt`, 200 deals on proper, exam and
   held-out, pushed, then `STOP_COMMAND` if set. Without one the machine keeps billing until it is destroyed.
 
+### Changing settings mid-run
+
+Edit the config on the machine, then ask the job to resume the trainer rather than move on, and stop the trainer the
+usual way (it finishes its update and checkpoints):
+
+```bash
+touch runs/cloud-job/restart
+kill -TERM $(pgrep -f '^python -m rift.train')
+```
+
+The job resumes it with the new settings (only `seed`, `env` and `net` must stay the same). **Never kill the job's
+shell or its tmux session to do this:** the session ends with it, the trainer dies without a checkpoint, and a
+`sleep` left behind holds the job's lock for up to a minute, so a new job started at once exits ("another copy of
+the job is running"). That is how the second run lost two updates when overlap was switched on (2026-11-09).
+
 ### Starting from a trained network
 
 A machine that is destroyed takes its checkpoints with it; what is kept is the pushed `network.pt` (the network

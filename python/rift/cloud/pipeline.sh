@@ -115,6 +115,12 @@ train_phase() {
         if watched ppo python -m rift.train "$@" "${resume[@]}" --max-minutes "$left"; then
             WATCH_DIR="$PPO_DIR"
             [ -f "$JOB/ppo.verdict" ] && return 1
+            # Stopped by hand to change its settings (port/CLOUD.md): resumed with them, and the round goes on.
+            if [ -f "$JOB/restart" ]; then
+                rm -f "$JOB/restart"
+                say "restarting $dir with its settings as they are now"
+                continue
+            fi
             return 0
         fi
         WATCH_DIR="$PPO_DIR"
@@ -198,6 +204,12 @@ if [ ! -f "$JOB/ppo.done" ]; then
             resume=()
             [ -f "$PPO_DIR/latest.pt" ] && resume=(--resume)
             if watched ppo python -m rift.train --config "$CONFIG" --run "$RUN" "${resume[@]}" --max-minutes "$left"; then
+                # Stopped by hand to change its settings (port/CLOUD.md): resumed with them.
+                if [ -f "$JOB/restart" ] && [ ! -f "$JOB/ppo.verdict" ]; then
+                    rm -f "$JOB/restart"
+                    say "restarting with the settings as they are now"
+                    continue
+                fi
                 break
             fi
             # A crash (the PC run's CUDA "unknown error", say) resumes from the last checkpoint, three times.

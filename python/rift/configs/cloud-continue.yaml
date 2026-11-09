@@ -28,7 +28,12 @@ ppo:
   steps_per_update: 64
   epochs: 3
   minibatches: 8
-  act_chunk: 4096
+  # Overlapped (switched on at update 3 of the second run, 2026-11-09): the actor plays the next window while the
+  # learner trains on the last, so the GPU is not idle while games are played nor the CPU while it trains. The
+  # actor's passes are halved to leave room beside the learner's 21 GB peak.
+  act_chunk: 2048
+  overlap: true
+  overlap_clip: proximal
   # Memory knobs, not learning ones: each minibatch's loss is divided by its own size and
   # counts, and its gradient is the sum over its chunks, so how its rows are cut into chunks
   # changes nothing but float rounding. On the rented 5090 a training pass takes about 75 KB
