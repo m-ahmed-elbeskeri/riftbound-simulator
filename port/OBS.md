@@ -260,6 +260,13 @@ are offered to a network.
 nothing learned about either would bring in random cards for random cards in nearly every game 2. With it, an
 untrained network says done about two times in three at each step. It can learn away from it.
 
+**How the network scores a match decision's options** (`net.py`, 2026-11-09). The arrays are read as above; what
+can differ is the head. By default the shared policy head scores them, as it scores game moves. Two `NetConfig`
+options act on the match rows alone, told apart by the action's `verb` (`MATCH_VERBS`: the five above, which no game
+decision uses): `match_head`, a policy head of their own on the same inputs (`match_policy`), and `match_logit_cap`,
+a soft cap on their scores about the decision's mean, applied after `side_done_bias`. Why: `python/rift/README.md`,
+"Match decisions", and `plan/STATUS.md`, "Match decisions: the drag on their scores".
+
 ## The static table
 
 `rb_py.card_table()`: 1,106 rows (all cards, runes, tokens, Baron Pit and Brush, sorted by
@@ -355,7 +362,7 @@ table's vectors for the input tokens are computed per batch, with gradients.
 
 | Head | Output | Train with |
 |---|---|---|
-| Policy | `policy (B, A)` logits, -inf on illegal rows | PPO |
+| Policy | `policy (B, A)` logits, -inf on illegal rows; a match decision's from `match_policy` with `match_head` | PPO |
 | Value | `value (B)` logit | win or loss; a draw at the move cap is 0.5 |
 | Opponent's next action | `opp_next_verb (B, verbs)`, `opp_next_card (B, cards)` | `labels()["last_move"]` |
 | Hidden cards | `hidden (B, H, cards)`, H the rows in use in that batch | `hidden_truth`, masked by `hidden_mask` |

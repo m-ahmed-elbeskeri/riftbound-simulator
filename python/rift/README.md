@@ -174,8 +174,8 @@ removal and the loser choosing the order. The first player of `seat0_win_rate` i
 told to go first.
 
 **One network.** A match decision is a decision like any other: the options are action tokens, chosen by the same
-policy head (`port/OBS.md`, "Between games"). It goes through the same `act` batch as the game decisions, and the
-league's opponents and snapshots make their own.
+policy head (`port/OBS.md`, "Between games"), or with `net.overrides.match_head` by a head of their own (below). It
+goes through the same `act` batch as the game decisions, and the league's opponents and snapshots make their own.
 
 **What each decision is trained on:**
 
@@ -204,6 +204,24 @@ theirs alone, and their defaults leave the trainer exactly as it was (`rift.test
 
 `configs/cloud-next.yaml`, the next rented run, sets `match.entropy` 0.02 and `env.bo3_share` 0.5. Whether either
 makes the match decisions learn is not measured.
+
+**Why their log-ratios move so far** (`plan/STATUS.md`, "Match decisions: the drag on their scores"). A match
+decision's options are scored from a between-games observation, far from the positions the trunk trains on. From the
+second rented run's network, one update moves those scores by 30 to 380 logits, and almost all of it is the trunk's
+inputs changing under the shared policy head: the head's own new weights, given the inputs of before, move them by
+1.4 at most. The trained head is steep there, a battlefield decision's options all scoring far past any cap tried,
+on the same side. Two network
+settings (`net.overrides`) act on the match rows alone, told apart by the action's verb (`net.MATCH_VERBS`). Off, the
+network is what it was, to the bit (`rift.test_match_learning`):
+
+| Setting | Default | What |
+|---|---|---|
+| `match_head` | false | A policy head of their own (`match_policy`), the shared head's shape on the same inputs, which only match rows train. It starts as a new network's head, scores near 0, so the match decisions start at random. 0.2M weights in the default preset. A checkpoint without it loads with the head fresh (`checkpoint.NEVER_RAN`), so `init_from` an older network works; a network without it drops one a checkpoint has |
+| `match_logit_cap` | null | `cap * tanh((score - mean) / cap)`, `mean` over the decision's legal options, after `side_done_bias`. No weights. No update can then move a match row's log-probability by more than `net.match_log_ratio_bound(cap, options)`: 2 x cap with two options, under 2 x cap + log(options - 1) with more. Centred because a softmax ignores what every option shares: uncentred, the battlefield decisions, their scores all far past the cap on one side, came out exactly uniform, with no gradient |
+
+The cap alone bounds the ratio but cannot make the decisions learn: on the trained head the scores still swing by tens
+of logits an update, and the capped ones sit saturated where the gradient is about zero. The head is what takes the
+drag away. `configs/cloud-next.yaml` sets both, `match_head: true` and `match_logit_cap: 5.0`.
 
 **The opponent's-battlefield head** (`opp_battlefield`, `match.opp_battlefield`): on a battlefield decision, which one
 they presented, once both are shown. Over all battlefields, less those they have shown and can no longer present,

@@ -60,8 +60,8 @@ def cap_match_logits(logits, is_match, cap, legal):
     """`cap * tanh((logits - mean) / cap)` where `is_match`, `mean` the mean of the decision's `legal` options'
     logits; the logits as they are elsewhere (`NetConfig.match_logit_cap`). Centred, because a softmax does not
     change when every option's score moves by the same amount, and the cap should not either: uncentred, a decision
-    whose scores all sit near +150, as the trained network's battlefield decisions do, came out exactly uniform, its
-    gradient zero."""
+    whose scores all sit far past the cap on one side, as the trained network's battlefield decisions do, came out
+    exactly uniform, its gradient zero."""
     scores = logits.float()
     legal = legal & is_match
     mean = torch.where(legal, scores, 0.0).sum(-1, keepdim=True) / legal.sum(-1, keepdim=True).clamp(min=1)

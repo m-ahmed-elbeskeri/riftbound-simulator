@@ -443,7 +443,7 @@ class CapBound(unittest.TestCase):
             self.assertTrue(torch.allclose(capped[row], 3.0 * torch.tanh((logits[row] - mean) / 3.0), atol=1e-6), row)
             self.assertTrue((capped[row].abs() <= 3.0).all())
         # A score every option shares changes nothing, as it changes nothing in the softmax: uncentred, scores all
-        # near +150 would come out equal, the decision uniform.
+        # far past the cap would come out equal, the decision uniform.
         shifted = net_module.cap_match_logits(logits + 150.0, is_match, 3.0, legal)
         self.assertTrue(torch.allclose(shifted[is_match], capped[is_match], atol=1e-4))
 
