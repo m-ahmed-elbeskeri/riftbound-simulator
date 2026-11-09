@@ -378,6 +378,94 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
+### Match decisions: the drag on their scores, a cap and a head of their own (built 2026-11-09, not yet run)
+
+**Why:** in the second rented run the match decisions did not learn (the gate 0.50 to 0.59) while their largest
+log-ratio was 200 to 380 every update (the section below). The question was whether game-move training, through the
+shared trunk, moves their scores.
+
+**The probe** (on this PC): a `test_match.match_config` trainer from that run's network (`runs/cloud2/network.pt`,
+default preset, after-state), 16 games, every episode a best-of-three, decks irelia, yi, kennen and vex, 48 steps a
+window, 3 epochs of 4 minibatches, lr 1e-4 with a fresh Adam and no warm-up, entropy 0.01 on every row, on the RTX 3050
+Ti with float16. 16 windows; matches end from about the sixth, so 8 to 11 windows have match rows to train on, 108 to
+211 rows in all. Each window: each match row's log-probability as recorded (after `refresh_match_rows`) against the
+training pass before any step, then `ppo.update`, then the same rows again. The probe is harsh on the game rows too
+(their KL 0.13 to 0.96 an update, the cloud runs' 0.01 to 0.04) because of the fresh Adam without warm-up; it is the
+same in every row of the table.
+
+**Found:**
+- **Step 0 agrees** (within 0.0005 in float32 on the CPU; within 0.35 in float16, where scores near 200 are kept to
+  0.125): no recording bug.
+- **The trunk moves the scores, not the head.** In one update a match decision's scores (each option's change less
+  the decision's mean change) move by 30 to 380 logits. Split in the five runs on the shared head: its own new
+  weights, given the inputs of before, move them by 0.003 to 1.4; its inputs changing under it, by 1.3 to 217, as
+  much as both together. The pooled board changes by 17 to 47% of its size in an update, the action tokens by 7 to
+  50%. The trained head is steep there: a battlefield decision's options all score far past any cap tried, on the
+  same side (the largest scores 130 to 350), and its turn-order decisions are certain (entropy 1e-13 or less).
+- **Normalising the inputs does not help.** Layer norm without affine on each part the head reads (action token,
+  pooled board, after-state vector), match rows alone: the drag stays 14 to 168. The inputs turn; their size is not it.
+- **A cap bounds the ratio but freezes the decisions.** `cap * tanh(score / cap)` took the largest log-ratio from 344
+  to under 2 x cap plus the log of the options, as it must. But with every option far past the cap the capped scores
+  come out equal: every battlefield decision exactly uniform (0.896 nats, the mean of ln 2 and ln 3 as each match has one
+  decision of each size), most turn orders too, with no gradient at all; many updates moved them by 0.0. Centred on
+  the decision's mean, the scores keep their order, but tens of logits apart they sit at the cap, turn order certain
+  (entropy 0.0005), and the drag throws them from one end of it to the other: the log-ratio was 8.4 to 10.0, near
+  the bound of 2 x cap, in 5 of 8 windows.
+- **A head of their own takes the drag away.** The same shape as the shared head on the same inputs, trained by the
+  match rows alone and starting fresh: the drag fell to 0.13 to 0.83 a window, and most of that is the head's own
+  learning (its new weights on the inputs of before), the inputs' share 0.03 to 0.34. The scores stay within a few
+  logits, the ratio inside PPO's clip, and the entropy has its range: in one run turn order's fell from 0.67 to 0.27
+  over 11 windows, in the other it stayed near 0.67 while sideboarding's moved between 1.1 and 1.7.
+
+| Setup | Match log-ratio after update, median / max | Match KL, median / max | Game KL, median | Entropy: battlefield / turn order / sideboard | Drag on the scores |
+|---|---|---|---|---|---|
+| Off, as before | 26 / 344 | 7.7e4 / 1.9e8 | 0.25 | 0 to 0.12 / 0 / 0 to 1.6 | 30 to 380 |
+| Cap 3, uncentred | 0.69 / 4.3 | 0.002 / 1.9 | 0.26 | 0.896 always / 0.02 to 0.69 / 1.3 to 2.4 | 12 to 126 |
+| Cap 5, uncentred | 0.0001 / 0.69 | 2e-10 / 0.011 | 0.23 | 0.896 always / 0.42 to 0.69 / 2.2 to 2.4 | 3 to 141 |
+| Cap 8, uncentred | 0.45 / 15.3 | 0.004 / 3.3e5 | 0.30 | 0.896 always / 0.07 to 0.69 / 1.5 to 2.5 | 18 to 182 |
+| Layer norm + cap 5, uncentred | 0.69 / 8.6 | 0.03 / 290 | 0.25 | 0.896 but once / 0.0005 to 0.35 / 0 to 2.3 | 14 to 168 |
+| Cap 5, centred | 8.8 / 10.0 | 27 / 904 | 0.28 | 0.02 to 0.38 / 0.0005 to 0.04 / 0.4 to 1.6 | 52 to 400 |
+| Own head + cap 5, uncentred | 0.33 / 0.77 | 0.007 / 0.048 | 0.24 | 0.86 to 0.895 / 0.67 falling to 0.27 / 1.4 to 2.4 | 0.24 to 0.74 |
+| **Own head + cap 5, centred** (`cloud-next.yaml`) | 0.31 / 0.45 | 0.004 / 0.013 | 0.34 | 0.85 to 0.895 / 0.65 to 0.69 / 1.1 to 1.7 | 0.13 to 0.83 |
+| Off, with `cloud-next.yaml`'s `match` settings | 11 / 369 | 3.7 / 1.9e8 | 0.27 | 0.03 to 0.42 / 0 / 0 to 2.2 | 3.6 to 365 |
+| **Own head + cap 5, centred, with them** | 0.16 / 0.40 | 0.0015 / 0.0023 | 0.22 | 0.89 to 0.896 / 0.69 falling to 0.43 / 1.3 to 1.9 | 0.08 to 0.41 |
+
+The last two rows use the next run's own match settings (`match.policy_weight` 0.25, `match.entropy` 0.02 on the match
+rows alone). Off, the bonus does not move a decision already certain: turn order stayed at entropy 0 in every window.
+
+**The game rows' KL** moves with the games each run happens to play, so it was also compared from one state: a
+window with 40 match rows, the same update repeated under each setting. Off 0.26, 0.29, 0.37; cap 5 0.25, 0.43; own
+head 0.30, 0.43; own head and cap 5 0.29, 0.32, 0.54. The float16 update on the GPU does not repeat, and repeats of one
+setting spread as wide as the settings do: no change from the setting shows. From that state the match rows read: off,
+log-ratio 295 to 307 and KL 1.2e8; cap 5, 5.8 to 8.1 and 0.2; own head, with the cap or without, 0.82 to 0.88 and 0.03
+to 0.04, with entropy 0.89 (battlefield), 0.61 (turn order) and 1.96 (sideboard) where off had 0.09 to 0.15, 0 and 1.3
+to 1.5.
+
+**Built** (`python/rift/README.md`, "Match decisions"; `port/OBS.md`, "How the network scores a match decision's
+options"):
+- **`net.overrides.match_logit_cap`:** `cap * tanh((score - mean) / cap)` on the match rows' scores, `mean` over the
+  decision's legal options, after `side_done_bias`. No weights. No update can move a match row's log-probability by
+  more than `net.match_log_ratio_bound(cap, options)`: 2 x cap with two options, under 2 x cap + log(options - 1).
+- **`net.overrides.match_head`:** a policy head of the match rows' own (`match_policy`), the shared head's shape on
+  the same inputs, which game rows never train. 0.2M weights in the default preset. It starts fresh, so the match
+  decisions start at random; a checkpoint without it loads with the head fresh (`checkpoint.NEVER_RAN`), so
+  `init_from` the second run's network works, and loading one with it into a network without it says so on stderr.
+- Match rows are told apart by the action's verb (`net.MATCH_VERBS`), which no game decision uses.
+- **`configs/cloud-next.yaml`:** `match_head: true`, `match_logit_cap: 5.0`.
+
+**Today's behaviour is kept:** both default off, and off the network scores every row as the `score_actions` of
+before, to the bit, and a small run trains to the same weights (`rift.test_match_learning.LogitCap`).
+
+**Checked** (`rift.test_match_learning`): the bound's arithmetic, reached at the extremes and never passed, on scores
+of the trained network's size; centring ignoring a shared score; on a tiny network made trained-like (its policy's last
+layer 300 times larger) and trained at lr 3e-3, an update moves match rows far past the bound without the cap and
+never past it with it, within the update and after it, row by row; game rows untouched by the cap and by the head to
+the bit; game rows never training the head; checkpoints either way, and `init_from` an older one. The Python suite
+passes on the CPU.
+
+**Not measured:** whether the match decisions now learn in a real run (the gate, `eval.match_deals`, is the measure),
+and what the head costs in time (it scores every action row, about 2% of the network's weights).
+
 ### The cloud job after the second rented run: crash rule, GPU wait, stall watchdog, exploiters' settings (2026-11-09)
 
 The second rented run (RTX 5090, from the first run's network, `cloud-continue.yaml`) had two crashes in 9 hours, and

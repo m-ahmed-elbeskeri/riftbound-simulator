@@ -65,14 +65,18 @@ def check_identity(saved, current, path):
 
 #: What plan B8 reads for the first time. No checkpoint from before it ever ran these, because
 #: their tables were masked out in every game it saw, so they hold their first random weights
-#: and nothing is lost by replacing them. The warm start is such a checkpoint.
-NEVER_RAN = ("readers.match.", "readers.sideboard.", "readers.seen.", "side_done_bias")
+#: and nothing is lost by replacing them. The warm start is such a checkpoint. `match_policy.` is
+#: `NetConfig.match_head`'s, which a checkpoint from before it does not have: it starts fresh. A
+#: network without that head drops one a checkpoint has.
+NEVER_RAN = ("readers.match.", "readers.sideboard.", "readers.seen.", "side_done_bias", "match_policy.")
 
 
 def load_network(net, weights):
     """A network's weights from a checkpoint, including one from before plan B8. Anything but
     `NEVER_RAN` has to be there and fit, or this refuses."""
     own = net.state_dict()
+    if any(k.startswith("match_policy.") and k not in own for k in weights):
+        print("this checkpoint has a match decisions' policy head (net match_head) and this network has none: it is not loaded", file=sys.stderr)
     kept = {k: v for k, v in weights.items() if not k.startswith(NEVER_RAN) or (k in own and own[k].shape == v.shape)}
     missing, unexpected = net.load_state_dict(kept, strict=False)
     bad = [k for k in list(missing) + list(unexpected) if not k.startswith(NEVER_RAN)]
