@@ -78,7 +78,9 @@ the job is running"). That is how the second run lost two updates when overlap w
 A machine that is destroyed takes its checkpoints with it; what is kept is the pushed `network.pt` (the network
 alone, without the optimizer or the league). A changed deck pool also refuses a resume. To go on from such a
 network, the job's settings are `CONFIG=python/rift/configs/cloud-continue.yaml` and `WARM_START=0`: no behaviour
-cloning, and a new run whose `init_from` is the network. Copy it to the machine before the job starts:
+cloning, and a new run whose `init_from` is the network. The run after the second is
+`CONFIG=python/rift/configs/cloud-next.yaml`, the same with twice the best-of-threes and `match.entropy` (its header
+says why). Copy the network to the machine before the job starts:
 
 ```bash
 git show origin/cloud-results:network.pt > runs/cloud-results/network.pt    # on this PC
