@@ -116,6 +116,7 @@ class Settings(unittest.TestCase):
             (dict(builder=0.1), dict(init, decks=0)), (dict(builder=0.1), dict(init, min_games=2.5)), (dict(builder=0.1), dict(init, batch=True)),
             (dict(builder=0.1), dict(init, lr=0)), (dict(builder=0.1), dict(init, kl=-1)), (dict(builder=0.1), dict(init, field_decay=0)),
             (dict(builder=0.1), dict(init, field_decay=1.5)), (dict(builder=0.1), dict(init, normalize="yes")), (dict(builder=0.1), dict(init, best=-1)),
+            (dict(builder=0.1), dict(init, target_kl=0)), (dict(builder=0.1), dict(init, target_kl="small")),
         ):
             with self.assertRaises(ValueError, msg=f"{env} {builder}"):
                 config_module.from_dict(dict(env=dict(deck_sampling=env), builder=builder))
@@ -505,7 +506,7 @@ class Learning(unittest.TestCase):
         """Every deck's score is how many copies of one card it plays: after a few updates the builder plays more
         of it, and each update's loss on its batch is lower after it than before."""
         with tempfile.TemporaryDirectory() as folder:
-            learner = self.learner(folder, decks=24, epochs=4, minibatches=2, lr=3e-3, kl=0.0, entropy=0.0)
+            learner = self.learner(folder, decks=24, epochs=4, minibatches=2, lr=3e-3, kl=0.0, entropy=0.0, target_kl=None)
             legend = learner.legends[0]
             learner.legends = [legend]
             space = learner.cards.space(legend)
@@ -537,6 +538,18 @@ class Learning(unittest.TestCase):
             self.assertGreater(after, before + 0.5, f"{space.legend}: {card} {before:.2f} copies a deck before, {after:.2f} after")
             for first, last in losses:
                 self.assertLess(last, first, "an update lowers its loss on its batch")
+
+    def test_an_update_stops_past_the_target_kl(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for target, stops in ((1e-4, True), (None, False)):
+                learner = self.learner(folder, decks=4, lr=3e-3, target_kl=target)
+                learner.refill(0)
+                for k, d in enumerate(learner.active):
+                    d.score = float(k % 2)
+                metrics = learner.learn(learner.active)
+                self.assertEqual(bool(metrics["builder_stopped_early"]), stops, target)
+                self.assertEqual(metrics["builder_passes"] < 2 * 2, stops, "built_config: 2 epochs of 2 minibatches")
+                self.assertGreaterEqual(metrics["builder_passes"], 1, "at least the first pass is taken")
 
     def test_the_kl_and_bc_terms(self):
         with tempfile.TemporaryDirectory() as folder:

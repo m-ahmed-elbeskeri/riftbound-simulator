@@ -1498,6 +1498,100 @@ the bot B8 will train, and it is a baseline, not a finding about the game.
 
 ## Phase C: Deck AI
 
+### C7b. Builder in training (built 2026-11-09, first stage; not yet run at scale)
+
+**Built:** plan C7's deck builder learning inside the PPO loop, from how its decks do (`python/rift/builder_train.py`;
+`python/rift/README.md`, "Deck builder in training", has how it works, the settings and the log). Off by default:
+`env.deck_sampling.builder` is the share of games with a built deck, and at 0 nothing of it runs.
+
+- **Dealing, in Rust** (`rb_sim::deals::Built`, `VecEnv`/`MatchEnv`'s `builder_share`, `set_built`, `built_slots`,
+  `restore(..., built=...)`): with that chance a game gives one seat, either one, a deck drawn evenly from the list
+  the trainer last gave; the other seat is dealt as always (the pool mix with its random legal decks: the field).
+  Its draws are a stream of their own, so the rest of every deal is unchanged, and with a share of 0 or no list
+  nothing is drawn. The list changes between updates, so a deal is no longer the seed alone: the trainer keeps each
+  game's built deck and `restore` deals it again. A Rust-only addition: the TypeScript oracle and the parity
+  fixtures do not deal built decks. Every deck passes `validate_spec` on its way in.
+- **The decks:** `builder.decks` (16) at a time, each a Legend drawn evenly, so every Legend is explored, then a
+  list sampled from the builder at temperature 1, with a sideboard only where best-of-three is played.
+- **The score:** a deck's games count when the live network plays both sides (`league.live_share`), so the pilot
+  is the same and the deck is what differs. After `builder.min_games` (64) it is scored: its mean result minus the
+  field's in the same seats, the field's being each seat's mean in counted games without a built deck, fading at
+  0.999 a game. With `MatchEnv` a game is an episode and its result the episode's (a match, in best-of-three).
+- **The update:** every `builder.batch` (16) scored decks, PPO over the decks' build steps: one reward a deck, the
+  value head at each step as the baseline, advantages normalized, the clipped ratio against the log-probabilities
+  recorded at sampling, an entropy bonus (0.01), and the plan's guard as a KL penalty (0.1) to the warm start, the
+  exact KL over each step's legal candidates; the warm start's own loss on train lists can be mixed in
+  (`builder.bc`, 0 by default). Its own Adam (3e-5, below), 4 epochs of 4 minibatches stopping early past a KL of 0.02 a step, dropout off.
+- **Checkpoints** keep all of it; a deck is its choices and recorded log-probabilities, its steps rebuilt under the
+  same Rust masks. Under `ppo.overlap` it is kept as the window not yet trained on began. The share alone of `env`
+  may change on resuming, so the builder can join a run later (the plan: "only after the network passes B5's gate").
+- **Guards:** the builder starts at a tenth of the games in `configs/cloud-next.yaml`; built decks live in the
+  run's `builder/` (`scored.jsonl`, `best/`), never under `decks/`, so never in the pool, the exam or the held-out
+  lists; evaluation and the gate deal from their own environments, and `cloud-next.yaml` adds `heldout` to the
+  evaluations, which the cloud summary now shows beside proper and exam.
+- **Logging:** the share of builder games, decks scored and their mean and best score, the builder's loss (and on
+  the whole batch before and after its step), entropy, KL from the warm start (a step and a deck), KL from the
+  sampled builder, clip fraction, its time between updates; the best decks as DeckSpec JSON in `builder/best/`; a
+  "Deck builder" section in the cloud summary. The job pushes `builder/`.
+
+**Checked** (`rift.test_builder_train`, 18 tests, about a quarter of an hour; `cargo test -p rb-sim --test deals`, 4 new):
+- **A share of 0 is the run of before, bit for bit:** two small deterministic runs (`pool` with random decks,
+  plain; `MatchEnv` best-of-three, overlapped with proximal clipping) give the digest the code of 262c53c gave on
+  this PC (weights, totals, every game's moves, controllers, deals in progress); and the same with every builder
+  setting given but the share 0, with nothing of a builder in the log or the checkpoint.
+- **Dealing:** in Rust, a share of 0 or no decks deals what the source deals, seed for seed; a share deals about it,
+  both seats, every deck evenly, and the other seat keeps the list it would have had; a restored game gets the deck
+  it was named whatever the list is now; illegal decks and repeated ids are refused. In Python, through both
+  environments: built decks dealt, reported in `info` and finished rows, and restored into the same games.
+- **The score** is the result minus the field's in the same seats; games against another pilot and late games are
+  not counted.
+- **Resume with built decks in progress**, plain and overlapped: the run that stopped at update 4 and resumed ends
+  at update 8 as the one that did not stop, play network and builder bit for bit, the builder's decks, scores,
+  field, generator and best decks too.
+- **Learning:** rebuilt steps are the sampled ones, array for array, and rescore to the recorded log-probabilities;
+  a toy reward (a deck's score is its copies of one card) raises that card's copies a deck over 6 updates (an
+  untrained small builder, 24 decks an update of the Legend `agonys-embrace`: `seraphic-wyvern` from 0.13 copies a
+  deck to 0.83), and each update's loss on its batch is lower after it than before; an update stops past
+  `target_kl`; the KL term starts at 0 and grows once the builder moves; the warm start's loss runs.
+- Every dealt deck, scored deck and best deck passes `validate_deck_json`.
+- The cloud summary's "Deck builder" section and held-out column. The whole Python suite passes on the CPU (216
+  tests, 40 minutes, before the `target_kl` test), and so do `rb-py`'s `match_env_test.py` (recorded Matches
+  replayed, all agree) and `smoke_test.py`.
+
+**Smoke run** (`runs/ppo/c7b-smoke`, local): `configs/match-local.yaml` on this PC's RTX 3050 Ti from the cloud
+network in `runs/cloud-results` (default preset, after-state), 256 games, best-of-three a quarter, `match.entropy`
+0.02, the builder at 0.4 of the episodes with C7a's warm start, 6 decks at a time scored after 3 counted games, a
+batch of 6, and the builder's learning rate then 1e-4. 14 updates, then resumed to 16.
+- **Dealt and scored:** built decks reach finished games from update 7 (only episodes dealt after the start can hold
+  one, and an episode lasts several updates), then 29 to 44% of the games. Six decks were scored by update 13, at
+  -0.50 to +0.10 (3 to 5 counted games each: noise), the best a Purifier list with Lucian, Merciless (`builder/best/`).
+  Every deck legal.
+- **One builder update** (update 13): 324 steps, its loss on the batch 0.007 before and -0.147 after, entropy 2.79
+  nats a step, KL from the warm start 4.85 nats a deck, KL from the sampled builder 0.11 a step, **clip fraction
+  0.55**. The builder's turn took 3.8 s with the update, at most 1.1 s without, against 25 to 100 s an update.
+- **Resumed** at update 14 with built decks in games in progress, on the GPU, and went on.
+- **Late games:** with 3 games to a score and many games of a deck in flight, 36 games had ended after their deck was
+  scored by update 16. At 64 games, a tenth of the episodes and 16 decks, more like a quarter of a deck's games will
+  end after it is scored; they still train the pilot.
+- **The step size was too big,** so I measured it: one update on noise (16 decks of C7a's warm start scored as a
+  64-game win rate's noise around 0, two orders each) moves the builder 3.0 nats a deck from where it was, KL 0.053 a
+  step, clipping 46% at 1e-4; 0.6 nats, 0.012 and 18% at 3e-5; 0.13 nats, 0.003 and 3% at 1e-5. The default is now
+  **3e-5**, with `builder.target_kl` 0.02 as a guard that 3e-5 does not reach on noise.
+- **Not the builder's, seen on the way** (for `cloud-next.yaml`): from that network at `ppo.lr` 1e-4, the match rows'
+  KL grew from 1e-11 to 1.4e6 within 14 updates despite `match.entropy` 0.02, and the game rows' `approx_kl` rose to
+  0.06 to 0.09 with a clip fraction of 0.14 to 0.16. This PC's process sat at 6 to 9 GB of private bytes, as in B8's
+  runs here, and an update in which a second torch process ran took half an hour of paging.
+
+**Not measured:** whether the builder finds decks that beat the field, and whether the pilot's exam and held-out
+results hold with built decks dealt (C7b's done-when); what 64 games a deck is worth against the noise (about 12
+points either way); the cost on the 5090.
+
+**Next:** the deck league with the Nash mix (C5's `metagame.py` has the solver): opponents' decks from the
+equilibrium over the hall of fame and the builder's best, and the field summary fed to the builder from it; style
+targets with rewards per style; the surrogate (C4); then the Legend chosen by the builder, games against snapshots
+counted with a baseline per pilot, refreshing the card vectors as the play network's encoder moves, and the hall of
+fame's entry rule (several pilot snapshots, C3).
+
 ### C7a. Builder warm start (2026-11-09)
 
 **Built:** plan C7's learned deck builder, taught the tournament lists, and its tools: `python -m rift.builder
@@ -1622,7 +1716,8 @@ keeps decks legal; the warm start lowers its loss on a tiny run; save and load. 
 run on built decks (this worktree has no `node_modules`); Rust's `validate_spec`, which `rb-sim/tests/deck.rs`
 holds to it, passes them.
 
-**What C7b needs next** (the README has the interface): a way to deal fresh lists into a running `VecEnv` (a
+**What C7b needs next** (built since, apart from the field summary, the style rewards and refreshing the card vectors:
+C7b above) (the README has the interface): a way to deal fresh lists into a running `VecEnv` (a
 `DeckSource` is fixed when the environment is made); a batch of games per built deck and its reward (win rate
 minus the field's); the PPO update over `Built.steps` with `Builder.step_log_probs` and the value head as baseline,
 plus some of the warm start's loss or a KL penalty to this builder so it stays near real decks; style targets with

@@ -91,8 +91,11 @@ builder:
   min_games: 64
   batch: 16
   # Its own PPO, on its own Adam: the plan's guards are the KL from the warm start (nats a step) and an entropy
-  # bonus, so that it stays near real decks early and does not collapse onto one archetype.
-  lr: 1.0e-4
+  # bonus, so that it stays near real decks early and does not collapse onto one archetype. 3e-5: on noise an update
+  # moves the warm start 0.6 nats a deck and clips 18% of steps; 1e-4 moved it 3 nats and clipped 46%
+  # (plan/STATUS.md, C7b). target_kl stops an update that goes further.
+  lr: 3.0e-5
+  target_kl: 0.02
   epochs: 4
   minibatches: 4
   clip: 0.2

@@ -469,7 +469,8 @@ the one reward. Each step's advantage is the score minus the value head at that 
 PPO's clipped ratio of the builder's probability to the one recorded at sampling; `builder.entropy` on the entropy;
 `builder.kl` on the exact KL from the warm start (a frozen copy of the builder as loaded), over each step's legal
 candidates; optionally `builder.bc` on the warm start's own loss over `builder.bc_lists` train-split lists a pass. A
-step with one legal choice is left out. Its own Adam, with dropout off, so the ratio starts at 1.
+step with one legal choice is left out. Its own Adam, with dropout off, so the ratio starts at 1; the update's
+passes stop early past `builder.target_kl`.
 
 **Checkpoints** keep the builder, its optimizer and generator, every deck (as its choices and their recorded
 log-probabilities: `rebuild_steps` makes its states again under the same Rust masks) and the field, and each game in
@@ -486,7 +487,8 @@ Under `ppo.overlap` all of it is kept as the window not yet trained on began, li
 | `builder.min_games` | 64 | Counted games before a deck is scored and replaced |
 | `builder.batch` | 16 | Scored decks per update of the builder |
 | `builder.epochs`, `builder.minibatches` | 4, 4 | Its PPO's passes |
-| `builder.lr`, `builder.clip`, `builder.grad_clip` | 1e-4, 0.2, 1.0 | |
+| `builder.lr`, `builder.clip`, `builder.grad_clip` | 3e-5, 0.2, 1.0 | At 3e-5 an update on noise moves the warm start about 0.6 nats a deck; 1e-4 moved it 3 (`plan/STATUS.md`, C7b) |
+| `builder.target_kl` | 0.02 | The update stops once the builder is 1.5 times this (k3, a step) from the one that built its decks; null never |
 | `builder.entropy` | 0.01 | The entropy bonus, nats a step |
 | `builder.kl` | 0.1 | On the KL from the warm start, nats a step |
 | `builder.bc`, `builder.bc_lists` | 0, 8 | On the warm start's loss on tournament lists (train split), and how many a pass |
@@ -507,7 +509,7 @@ decks were scored; `builder_active`, `builder_waiting`, `builder_scored_total`, 
 `builder_late_games`, `builder_field_seat0`, `builder_seconds` (its turn between updates); and on a learning step `builder_loss` (with `builder_loss_before` and
 `_after` on the whole batch), `builder_policy_loss`, `builder_value_loss`, `builder_entropy` (nats a step),
 `builder_kl_warm` (a step) and `builder_kl_warm_deck` (a deck), `builder_approx_kl`, `builder_clip_fraction`,
-`builder_grad_norm`, `builder_explained_variance`. The console shows `built` (the share), `scored n mean` and `bkl`,
+`builder_grad_norm`, `builder_explained_variance`, `builder_passes` and `builder_stopped_early`. The console shows `built` (the share), `scored n mean` and `bkl`,
 `bent`; the cloud summary has a "Deck builder" section.
 
 **Not built yet** (C7b's next stages): the league of decks with the Nash mix (opponents' decks from C5's equilibrium

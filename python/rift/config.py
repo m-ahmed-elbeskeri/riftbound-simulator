@@ -161,8 +161,13 @@ DEFAULTS = {
         "batch": 16,
         "epochs": 4,
         "minibatches": 4,
-        "lr": 1.0e-4,
+        # On noise (16 decks scored as 64-game win rates around 0), one update of the warm start at 3e-5 moves it
+        # 0.6 nats a deck from where it was, clipping 18% of steps; at 1e-4, 3 nats and 46% (plan/STATUS.md, C7b).
+        "lr": 3.0e-5,
         "clip": 0.2,
+        # Stop an update's passes once the builder is past 1.5 times this mean KL (k3, a step) from the one that built
+        # its decks: a guard, which 3e-5 does not reach on noise. Null never.
+        "target_kl": 0.02,
         "entropy": 0.01,
         # On the KL from the warm start, nats a step: what keeps the builder near real decks early.
         "kl": 0.1,
@@ -281,6 +286,8 @@ def _check_builder(merged):
     for key in ("lr", "clip", "grad_clip"):
         if not _weight(builder[key]) or builder[key] <= 0:
             raise ValueError(f"builder.{key} is a number above 0")
+    if builder["target_kl"] is not None and (not _weight(builder["target_kl"]) or builder["target_kl"] <= 0):
+        raise ValueError("builder.target_kl is null or a number above 0")
     if not _share(builder["field_decay"]) or builder["field_decay"] <= 0:
         raise ValueError("builder.field_decay is above 0 and at most 1")
     if not isinstance(builder["normalize"], bool):

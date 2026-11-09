@@ -396,10 +396,21 @@ class DeckLearner:
         out["builder_loss_before"] = whole_batch()
         sums = dict(loss=0.0, policy=0.0, value=0.0, entropy=0.0, kl_warm=0.0, approx_kl=0.0, clip=0.0, bc=0.0, grad=0.0)
         passes = 0
+        stopped = False
         for _ in range(cfg.epochs):
+            if stopped:
+                break
             order = self.rng.permutation(n)
             for part in np.array_split(order, min(cfg.minibatches, n)):
                 t = self.terms(states, part, adv, old, ret)
+                if cfg.target_kl is not None and passes:
+                    # As Stable-Baselines3: once the policy is this far from the one that built the decks, by the
+                    # minibatch about to be stepped on, the update stops there.
+                    with torch.no_grad():
+                        log_ratio = t["log_ratio"].double()
+                        if float((torch.expm1(log_ratio) - log_ratio).mean()) > 1.5 * cfg.target_kl:
+                            stopped = True
+                            break
                 loss = t["loss"]
                 bc = None
                 if cfg.bc > 0:
@@ -429,6 +440,8 @@ class DeckLearner:
                 out[f"builder_{name}"] = sums[key] / passes
         # Nats a step above; the KL from the warm start also for a whole deck.
         out["builder_kl_warm_deck"] = out["builder_kl_warm"] * n / len(decks)
+        out["builder_passes"] = passes
+        out["builder_stopped_early"] = int(stopped)
         out["builder_explained_variance"] = explained
         out["builder_return_mean"] = float(ret.mean())
         return out
