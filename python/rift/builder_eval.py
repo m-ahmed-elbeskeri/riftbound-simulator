@@ -208,7 +208,7 @@ def play_check(builder, rb, legends, train, games, agent, seed, threads=4, max_s
                     row["agent_errors"] = row["agent_errors"] + env.agent_errors
             row[who] = {
                 "games": len(results),
-                "ended": sum(r["reason"] in ("winner", "noMoves") for r in results),
+                "ended": sum(r["reason"] == "winner" for r in results),
                 "reasons": {r: sum(x["reason"] == r for x in results) for r in sorted({x["reason"] for x in results})},
                 "errors": [r["error"] for r in results if r["error"]],
                 "wins": sum(r["won"] for r in results),
@@ -220,7 +220,7 @@ def play_check(builder, rb, legends, train, games, agent, seed, threads=4, max_s
     return out
 
 
-def evaluate(builder, rb, samples=32, orders=12, random_per_list=4, games=8, play_legends=8, agent="greedy", seed=1, log=say):
+def evaluate(builder, rb, samples=32, orders=12, random_per_list=4, games=8, play_legends=8, agent="greedy", seed=1, cold=0.7, log=say):
     started = time.time()
     cards = builder.cards
     train, heldout, exam = targets(cards, "train"), targets(cards, "heldout"), targets(cards, "exam")
@@ -265,10 +265,19 @@ def evaluate(builder, rb, samples=32, orders=12, random_per_list=4, games=8, pla
         summary[name] = part
     report["overlap"] = {"summary": summary, "legends": rows}
     s = summary["legends_in_train"]
-    log(f"  Legends in train: built {s['built_train']:.2f} of 40 shared with the nearest train list, random {s['random_train']:.2f}; with held-out lists built {s['built_heldout'] or 0:.2f}, random {s['random_heldout'] or 0:.2f}")
+    log(f"  Legends in train: built {40 * s['built_train']:.1f} of 40 copies shared with the nearest train list, random {40 * s['random_train']:.1f}; with held-out lists built {40 * (s['built_heldout'] or 0):.1f}, random {40 * (s['random_heldout'] or 0):.1f}")
     s2 = summary["legends_not_in_train"]
     if s2["built_heldout"] is not None:
-        log(f"  Legends only held out: built {s2['built_heldout']:.2f}, random {s2['random_heldout']:.2f}")
+        log(f"  Legends only held out: built {40 * s2['built_heldout']:.1f}, random {40 * s2['random_heldout']:.1f}")
+    if cold:
+        # The same at a lower temperature: what `sample --temperature` gives someone who wants a deck to play.
+        cold_decks = {legend: builder.sample(legend, samples, cold, seed=seed * 1000 + 500 + k) for k, legend in enumerate(sorted({t.legend for t in train + heldout}))}
+        cold_rows = overlap_report(builder, cold_decks, real, 1, seed)
+        part = {}
+        for key in ("built_train", "built_heldout", "built_train_champion", "built_heldout_champion", "built_train_battlefields", "built_heldout_battlefields", "built_self"):
+            part[key], part[f"{key}_legends"] = _group_mean(cold_rows, key, lambda r: r["legend"] in trained_legends)
+        report["overlap_cold"] = {"temperature": cold, "legends_in_train": part}
+        log(f"  at temperature {cold}: built {40 * part['built_train']:.1f} with train lists, {40 * (part['built_heldout'] or 0):.1f} with held-out lists; samples share {40 * part['built_self']:.1f} with each other")
 
     if games > 0:
         with_lists = sorted({t.legend for t in train}, key=lambda l: (-sum(t.legend == l for t in train), l))
@@ -277,7 +286,6 @@ def evaluate(builder, rb, samples=32, orders=12, random_per_list=4, games=8, pla
         log(f"play: {len(chosen)} Legends, {games} games each for a built deck and a real list, agent {agent}")
         report["play"] = play_check(builder, rb, chosen, train, games, agent, seed)
     report["minutes"] = (time.time() - started) / 60
-    report["examples"] = {legend: [describe(cards, b.spec, b.log_prob) for b in decks[legend][:3]] for legend in list(decks)[:0]}
     return report, decks
 
 
@@ -303,6 +311,9 @@ def markdown(report, cards):
             lines.append(f"| {label} ({s[group][f'built_{split}_legends']}) | {split} lists | {40 * b:.1f} | {40 * r:.1f} | {s[group][f'built_{split}_champion']:.2f} | {s[group][f'random_{split}_champion']:.2f} | {s[group][f'built_{split}_battlefields']:.2f} | {s[group][f'random_{split}_battlefields']:.2f} |")
     if s["legends_in_train"]["built_self"] is not None:
         lines += ["", f"Sampled decks of one Legend share {40 * s['legends_in_train']['built_self']:.1f} of 40 copies with each other on average."]
+    if "overlap_cold" in report:
+        c = report["overlap_cold"]["legends_in_train"]
+        lines += ["", f"At temperature {report['overlap_cold']['temperature']}: {40 * c['built_train']:.1f} of 40 shared with the nearest train list, {40 * (c['built_heldout'] or 0):.1f} with the nearest held-out list; champion {c['built_train_champion']:.2f}, battlefields {c['built_train_battlefields']:.2f}; samples share {40 * c['built_self']:.1f} with each other."]
     if "play" in report:
         lines += ["", "**Play** (both seats the same Rust agent; each deck against the same pool list of another Legend):", "", "| Legend | Opponent | Built: won | Built: ended | Real: won | Real: ended | Errors |", "|---|---|---:|---:|---:|---:|---|"]
         for row in report["play"]:
@@ -316,13 +327,23 @@ def evaluate_command(args):
     rb = load_rb_py(args.dll)
     device = pick_device(args.device)
     builder = load_builder(args.checkpoint, rb, device)
-    report, decks = evaluate(builder, rb, args.samples, args.orders, args.random, args.games, args.play_legends, args.agent, args.seed)
+    report, decks = evaluate(builder, rb, args.samples, args.orders, args.random, args.games, args.play_legends, args.agent, args.seed, args.cold)
     out = Path(args.out) if args.out else Path(args.checkpoint).parent
     out.mkdir(parents=True, exist_ok=True)
     with open(out / "eval.json", "w", encoding="utf-8") as f:
         json.dump(report, f, indent=1)
     with open(out / "eval.md", "w", encoding="utf-8") as f:
         f.write(markdown(report, builder.cards))
+    # Every deck the legality check sampled, a line each, and the first three of each Legend as text.
+    samples = out / "eval-samples"
+    samples.mkdir(exist_ok=True)
+    with open(out / "eval-examples.txt", "w", encoding="utf-8") as text:
+        for legend, built in decks.items():
+            with open(samples / f"{legend}.jsonl", "w", encoding="utf-8") as f:
+                for b in built:
+                    f.write(json.dumps({"logProb": round(b.log_prob, 3), "errors": b.errors, "deck": b.spec}) + "\n")
+            for b in built[:3]:
+                text.write(describe(builder.cards, b.spec, b.log_prob) + "\n\n")
     say(f"wrote {out / 'eval.json'} and {out / 'eval.md'}")
     if report["legality"]["legal"] != report["legality"]["decks"]:
         raise SystemExit("some sampled decks are illegal")

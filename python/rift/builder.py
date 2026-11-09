@@ -29,7 +29,7 @@ The network (`DeckBuilderNet`):
                    checkpoint and frozen, so the builder starts out knowing what cards do.
                    Without one, a fresh encoder taught the play network's side task (cost,
                    type and keywords from the effect) for a few hundred steps. A trainable
-                   projection and a per-card residual sit on top.
+                   projection sits on top (and, with `--residual`, a vector per card).
     context        the Legend's card vector, a style target (average cost and unit, spell
                    and gear shares, each optional), a field summary (the Legends of the
                    field, weighted, through their card vectors; zero until C7b feeds one),
@@ -37,8 +37,11 @@ The network (`DeckBuilderNet`):
     deck so far    one token per card held (copies in the main deck and sideboard, the
                    chosen champion marked) and per battlefield: a set, so order-free
     transformer    over the context token and the deck tokens
-    candidates     each candidate (a card with its copies so far, a rune split, or "stop")
-                   attends to the deck, then an MLP scores it with the context's output
+    candidates     a pointer: each candidate has a key (a card at the count it already has,
+                   through an MLP, so "a 1-of" is the card's own; a rune split with the main
+                   deck's power-pip share of the first domain; "stop"), scored against one
+                   query per phase from the context token's output. Keys are made only for the
+                   cards a batch names, so a step costs little with ~300 candidates
     value          a scalar from the context's output: the baseline C7b's PPO update needs
 
 `python -m rift.builder warmstart` teaches it the tournament lists (train split only),
@@ -81,6 +84,8 @@ ROLE_CARD, ROLE_CHAMPION, ROLE_BATTLEFIELD = 1, 2, 3
 MAX_COUNT = 4
 #: Rune split values 0 to 12, and 13 for "not chosen yet". Sizes the embedding only.
 RUNE_VALUES = 14
+#: Features of a rune candidate (`State.cand_feat`).
+RUNE_FEATURES = 3
 #: The style target's dimensions, from the main deck: average energy cost / 5, unit, spell and gear shares.
 STYLE = ["cost", "units", "spells", "gear"]
 #: Feature scales for how full each part is. Only features: when a part is full is the masks' to say.
@@ -119,6 +124,8 @@ class Cards:
         kinds = list(self.schema["card_types"])
         self.type = stats[:, columns["type"]].astype(np.int64)
         self.type_codes = {name: kinds.index(name) + 1 for name in ("unit", "spell", "gear")}
+        #: Power pips of each domain a card's cost asks for, by domain key (`power_fury`, ...).
+        self.pips = {c[len("power_"):]: stats[:, i].astype(np.float32) for c, i in columns.items() if c.startswith("power_") and c != "power_any"}
         self.legends = list(rb.BuildSpace.legends())
         self._spaces = {}
 
@@ -162,6 +169,8 @@ class Space:
         self.battlefield_rows = np.array([cards.row[c] for c in self.battlefields], dtype=np.int64)
         self.rune_options = list(rust.rune_options())
         self.index = {c: i for i, c in enumerate(self.main)}
+        zero = np.zeros(len(self.main), dtype=np.float32)
+        self.main_pips = [cards.pips[d][self.main_rows] if d in cards.pips else zero for d in self.domains]
 
 
 # ---------------------------------------------------------------------------
@@ -191,6 +200,8 @@ class State:
     cand_side: np.ndarray
     cand_value: np.ndarray
     cand_mask: np.ndarray
+    #: Rune candidates only: (split share, the main deck's pip share of the first domain, their difference).
+    cand_feat: np.ndarray = None
     target: int = -1
     logp: float = 0.0
 
@@ -272,6 +283,11 @@ class Build:
             kind = np.full(len(value), RUNE)
             cm = cs = np.zeros(len(value), dtype=np.int64)
             mask = np.ones(len(value), dtype=bool)
+            # What the main deck's costs ask of each domain, as a share: a feature, not a rule.
+            demand = [float((self.main * pips).sum()) for pips in sp.main_pips]
+            share = demand[0] / sum(demand) if len(demand) > 1 and sum(demand) > 0 else 0.5
+            split = value / float(max(sp.rune_options))
+            feat = np.stack([split, np.full(len(value), share), split - share], 1).astype(np.float32)
         elif phase == BATTLEFIELD:
             rows = sp.battlefield_rows
             kind = np.full(len(rows), CARD)
@@ -285,6 +301,8 @@ class Build:
             value = np.zeros(len(rows), dtype=np.int64)
             side = self.side_mask() if mask is None else mask
             mask = np.concatenate([[True], side])
+        if phase != RUNES:
+            feat = None
         progress = np.array([self.main.sum() / SCALE_MAIN, self.side.sum() / SCALE_SIDE, len(self.battlefields) / SCALE_BATTLEFIELDS], dtype=np.float32)
         return State(
             legend=sp.legend_row, phase=phase, rune=RUNE_VALUES - 1 if self.runes is None else int(self.runes),
@@ -292,6 +310,7 @@ class Build:
             tok_rows=tok_rows.astype(np.int64), tok_main=tok_main, tok_side=tok_side, tok_role=tok_role,
             cand_kind=np.asarray(kind, dtype=np.int64), cand_rows=np.asarray(rows, dtype=np.int64), cand_main=np.asarray(cm, dtype=np.int64).copy(),
             cand_side=np.asarray(cs, dtype=np.int64).copy(), cand_value=np.asarray(value, dtype=np.int64), cand_mask=np.asarray(mask, dtype=bool),
+            cand_feat=feat,
         )
 
     def spec(self, name):
@@ -408,8 +427,9 @@ class BuilderConfig:
     layers: int = 2
     heads: int = 4
     dropout: float = 0.1
-    #: A trainable vector per card on top of the frozen card vectors.
-    card_residual: bool = True
+    #: A trainable vector per card on top of the frozen card vectors. Off: the warm start's
+    #: validation was no better with it (plan/STATUS.md, C7a), and it is 141k parameters to memorize with.
+    card_residual: bool = False
 
 
 class DeckBuilderNet(nn.Module):
@@ -433,6 +453,7 @@ class DeckBuilderNet(nn.Module):
         self.cand_phase = nn.Embedding(len(PHASES), d)
         self.cand_kind = nn.Embedding(3, d)
         self.rune_value = nn.Embedding(RUNE_VALUES, d)
+        self.rune_feat = nn.Sequential(nn.Linear(RUNE_FEATURES, d), nn.GELU(), nn.Linear(d, d))
         self.legend_proj = nn.Sequential(nn.LayerNorm(wc), nn.Linear(wc, d))
         self.style_proj = nn.Linear(2 * len(STYLE), d)
         self.field_proj = nn.Linear(wc, d)
@@ -487,7 +508,7 @@ class DeckBuilderNet(nn.Module):
         zero = keys.new_zeros(())
         keys = (
             torch.where(is_card, keys, zero)
-            + torch.where(is_rune, self.rune_value(b["cand_value"].clamp(0, RUNE_VALUES - 1)), zero)
+            + torch.where(is_rune, self.rune_value(b["cand_value"].clamp(0, RUNE_VALUES - 1)) + self.rune_feat(b["cand_feat"]), zero)
             + self.cand_kind(b["cand_kind"])
             + self.cand_phase(b["phase"]).unsqueeze(1)
         )
@@ -518,6 +539,7 @@ def collate(states, device, field_width):
     for name in ("cand_kind", "cand_rows", "cand_main", "cand_side", "cand_value"):
         out[name] = np.zeros((n, c), dtype=np.int64)
     out["cand_mask"] = np.zeros((n, c), dtype=bool)
+    out["cand_feat"] = np.zeros((n, c, RUNE_FEATURES), dtype=np.float32)
     for i, s in enumerate(states):
         k = len(s.tok_rows)
         out["tok_rows"][i, :k] = s.tok_rows
@@ -532,6 +554,8 @@ def collate(states, device, field_width):
         out["cand_side"][i, :k] = s.cand_side
         out["cand_value"][i, :k] = s.cand_value
         out["cand_mask"][i, :k] = s.cand_mask
+        if s.cand_feat is not None:
+            out["cand_feat"][i, :k] = s.cand_feat
         if s.field is not None:
             out["field"][i] = s.field
     return {k: torch.from_numpy(v).to(device) for k, v in out.items()}
@@ -629,15 +653,21 @@ class Builder:
         when training: the warm start's loss, and what a PPO update needs to rescore a build."""
         logps, entropies = [], []
         for start in range(0, len(states), chunk):
-            b = collate(states[start:start + chunk], self.device, self.field_width)
-            logits, _ = self.net(b)
-            logp = torch.log_softmax(logits, -1)
-            chosen = logp.gather(1, b["target"].clamp(min=0).unsqueeze(1)).squeeze(1)
-            p = logp.exp()
-            entropy = -(p * logp.masked_fill(~b["cand_mask"], 0.0)).sum(-1)
+            chosen, entropy, _ = self._score(states[start:start + chunk])
             logps.append(chosen)
             entropies.append(entropy)
         return torch.cat(logps), torch.cat(entropies)
+
+    def _score(self, states):
+        """(log-probability of each target, entropy, mean log-probability over the legal candidates)."""
+        b = collate(states, self.device, self.field_width)
+        logits, _ = self.net(b)
+        logp = torch.log_softmax(logits, -1)
+        chosen = logp.gather(1, b["target"].clamp(min=0).unsqueeze(1)).squeeze(1)
+        legal = logp.masked_fill(~b["cand_mask"], 0.0)
+        entropy = -(logp.exp() * legal).sum(-1)
+        mean_legal = legal.sum(-1) / b["cand_mask"].sum(-1).clamp(min=1)
+        return chosen, entropy, mean_legal
 
     def value(self, states):
         """The value head on these states (C7b's baseline). Untrained by the warm start."""
@@ -781,7 +811,8 @@ def load_builder(path, rb, device="cpu"):
 
 @dataclass
 class WarmConfig:
-    epochs: int = 400
+    #: Also the cosine schedule's length, so a refit stopped at the chosen epoch has had the fit's schedule.
+    epochs: int = 80
     batch: int = 512
     lr: float = 1e-3
     weight_decay: float = 0.01
@@ -789,22 +820,39 @@ class WarmConfig:
     style_drop: float = 0.5
     #: Train lists set aside to choose the number of epochs, then trained on too (`refit`).
     valid_share: float = 0.12
-    eval_every: int = 10
-    patience: int = 6
+    eval_every: int = 4
+    patience: int = 5
     #: Orderings per validation list, the same ones every time.
     valid_orders: int = 4
+    #: Label smoothing, spread over each step's legal candidates.
+    smoothing: float = 0.0
     refit: bool = True
     seed: int = 1
 
 
-def valid_split(train, share, seed):
-    """Train lists set aside for choosing the epoch count: whole lists, by a seeded draw."""
+def valid_split(train, share, seed, per_legend=2):
+    """Train lists set aside for choosing the epoch count: whole lists, by a seeded draw, only
+    from Legends that keep at least one list in training, and at most `per_legend` of one Legend.
+    That is the held-out split's shape (one list each of 13 Legends, every one with a train list),
+    so the validation asks what it asks: another list of a Legend the builder has seen, and not
+    mostly Riven's, which has 22."""
     if share <= 0:
         return list(train), []
     rng = np.random.default_rng(seed)
     order = rng.permutation(len(train))
     k = max(1, int(round(share * len(train))))
-    held = set(order[:k].tolist())
+    left, taken = {}, {}
+    for t in train:
+        left[t.legend] = left.get(t.legend, 0) + 1
+    held = set()
+    for i in order.tolist():
+        if len(held) >= k:
+            break
+        legend = train[i].legend
+        if left[legend] > 1 and taken.get(legend, 0) < per_legend:
+            held.add(i)
+            left[legend] -= 1
+            taken[legend] = taken.get(legend, 0) + 1
     return [t for i, t in enumerate(train) if i not in held], [t for i, t in enumerate(train) if i in held]
 
 
@@ -858,8 +906,10 @@ def train_epochs(builder, lists, cfg, epochs, valid=None, log=say, writer=None, 
         losses = []
         for start in range(0, len(states), cfg.batch):
             batch = [states[i] for i in order[start:start + cfg.batch]]
-            logp, _ = builder.step_log_probs(batch, chunk=cfg.batch)
-            loss = -logp.mean()
+            logp, _, mean_legal = builder._score(batch)
+            # Label smoothing over the legal candidates: a list's flex slots are a choice among
+            # several cards, and a held-out list of the same Legend makes other ones.
+            loss = -((1 - cfg.smoothing) * logp + cfg.smoothing * mean_legal).mean()
             opt.zero_grad()
             loss.backward()
             nn.utils.clip_grad_norm_(net.parameters(), 1.0)
@@ -908,13 +958,13 @@ def warmstart(args):
         log_file.flush()
 
     play = args.play_net if args.play_net else (str(PLAY_NETWORK) if PLAY_NETWORK.exists() else None)
-    cfg = BuilderConfig(width=args.width, layers=args.layers, heads=args.heads, dropout=args.dropout, card_residual=not args.no_residual)
+    cfg = BuilderConfig(width=args.width, layers=args.layers, heads=args.heads, dropout=args.dropout, card_residual=args.residual)
     builder = new_builder(rb, play, cfg, device, side_steps=args.side_steps, seed=args.seed)
     cards = builder.cards
     train = targets(cards, "train")
     if args.limit:
         train = train[: args.limit]
-    wcfg = WarmConfig(epochs=args.epochs, batch=args.batch, lr=args.lr, weight_decay=args.weight_decay, style_drop=args.style_drop, valid_share=args.valid_share, eval_every=args.eval_every, patience=args.patience, refit=not args.no_refit, seed=args.seed)
+    wcfg = WarmConfig(epochs=args.epochs, batch=args.batch, lr=args.lr, weight_decay=args.weight_decay, style_drop=args.style_drop, smoothing=args.smoothing, valid_share=args.valid_share, eval_every=args.eval_every, patience=args.patience, refit=not args.no_refit, seed=args.seed)
     fit, valid = valid_split(train, wcfg.valid_share, wcfg.seed)
     say(f"device {device}; {len(train)} train lists ({len(fit)} fitted, {len(valid)} for choosing the epochs); held-out and exam lists are never read here")
     say(f"network: {sum(p.numel() for p in builder.net.parameters()):,} trainable parameters, card vectors {tuple(builder.net.card_vectors.shape)}")
@@ -1025,6 +1075,7 @@ def main(argv=None):
     w.add_argument("--lr", type=float, default=WarmConfig.lr)
     w.add_argument("--weight-decay", type=float, default=WarmConfig.weight_decay)
     w.add_argument("--style-drop", type=float, default=WarmConfig.style_drop)
+    w.add_argument("--smoothing", type=float, default=WarmConfig.smoothing)
     w.add_argument("--valid-share", type=float, default=WarmConfig.valid_share)
     w.add_argument("--eval-every", type=int, default=WarmConfig.eval_every)
     w.add_argument("--patience", type=int, default=WarmConfig.patience)
@@ -1033,7 +1084,7 @@ def main(argv=None):
     w.add_argument("--layers", type=int, default=BuilderConfig.layers)
     w.add_argument("--heads", type=int, default=BuilderConfig.heads)
     w.add_argument("--dropout", type=float, default=BuilderConfig.dropout)
-    w.add_argument("--no-residual", action="store_true")
+    w.add_argument("--residual", action="store_true", help="a trainable vector per card on top of the card vectors")
     w.add_argument("--side-steps", type=int, default=300, help="side-task steps for a fresh card encoder")
     w.add_argument("--limit", type=int, default=0, help="only the first N train lists (a smoke test)")
     w.add_argument("--seed", type=int, default=1)
@@ -1059,6 +1110,7 @@ def main(argv=None):
     e.add_argument("--play-legends", type=int, default=8)
     e.add_argument("--agent", default="greedy")
     e.add_argument("--seed", type=int, default=1)
+    e.add_argument("--cold", type=float, default=0.7, help="overlap again at this temperature; 0 skips it")
     e.add_argument("--out", default=None, help="eval.json and eval.md here (default: beside the checkpoint)")
 
     args = parser.parse_args(argv)

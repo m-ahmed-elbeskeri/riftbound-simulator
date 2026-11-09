@@ -25,6 +25,9 @@ use rb_engine::state::domain_key;
 use crate::deck::{copy_cap, validate_spec, DeckSpec, MAIN_SIZE, RUNES, SIDEBOARD_MAX};
 use crate::pool::{identity_of, is_signature, Pool};
 
+/// The masks before each main-deck copy, and before each sideboard copy and after the last.
+pub type SequenceMasks = (Vec<Vec<bool>>, Vec<Vec<bool>>);
+
 /// One Legend's choices. Counts passed to the masks are aligned with [`BuildSpace::main`].
 #[derive(Debug, Clone)]
 pub struct BuildSpace {
@@ -140,7 +143,7 @@ impl BuildSpace {
     /// indices into `main`; `side_order` the sideboard's. Returns the mask before each main
     /// copy, then before each sideboard copy and once more after the last (where only
     /// stopping may be left). Fails at the first copy its mask refuses.
-    pub fn sequence_masks(&self, champion: usize, main_order: &[usize], side_order: &[usize]) -> Result<(Vec<Vec<bool>>, Vec<Vec<bool>>), String> {
+    pub fn sequence_masks(&self, champion: usize, main_order: &[usize], side_order: &[usize]) -> Result<SequenceMasks, String> {
         let n = self.main.len();
         let at = *self.champion_main.get(champion).ok_or_else(|| format!("no champion {champion}"))?;
         let mut main = vec![0i64; n];
@@ -171,6 +174,7 @@ impl BuildSpace {
     /// The registration these choices make. `main` and `side` are counts aligned with
     /// `main` (the champion's copy included); `order` lists main indices in the order the
     /// main deck's keys should take, which decides a game's shuffle (port/DETERMINISM.md).
+    #[allow(clippy::too_many_arguments)]
     pub fn spec(&self, name: &str, champion: usize, main: &[i64], order: &[usize], first_runes: i64, battlefields: &[usize], side: &[i64]) -> Result<DeckSpec, String> {
         self.check_lengths(main, side)?;
         let champion_id = self.champions.get(champion).ok_or_else(|| format!("no champion {champion}"))?.clone();
