@@ -4,7 +4,7 @@ decks are legal, the warm start lowers its loss, and a seed repeats a build or a
     cd python
     RB_PY_DLL=<target dir>/<profile>/rb_py.dll python -m unittest rift.test_builder
 
-Everything here needs `rb_py` and is skipped without RB_PY_DLL. About two minutes on the CPU.
+Everything here needs `rb_py` and is skipped without RB_PY_DLL. A minute or two on the CPU.
 The masks themselves are Rust's (`rb_sim::build_space`); `riftbound-rs/crates/rb-sim/tests/build_space.rs`
 holds them to `validate_spec` too.
 """

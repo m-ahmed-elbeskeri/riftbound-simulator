@@ -821,7 +821,9 @@ class WarmConfig:
     #: Train lists set aside to choose the number of epochs, then trained on too (`refit`).
     valid_share: float = 0.12
     eval_every: int = 4
-    patience: int = 5
+    #: Evaluations without improvement before stopping; 0 runs the whole schedule and keeps the best.
+    #: The default is 0: the validation plateaus mid-way and improves again as the cosine anneals.
+    patience: int = 0
     #: Orderings per validation list, the same ones every time.
     valid_orders: int = 4
     #: Label smoothing, spread over each step's legal candidates.
@@ -928,7 +930,7 @@ def train_epochs(builder, lists, cfg, epochs, valid=None, log=say, writer=None, 
             else:
                 bad += 1
             log(f"{label} epoch {epoch}: loss {row['loss']:.3f} a step; validation {v['registration']:.1f} nats a list ({v['per_step']:.3f} a step), main {v['main']:.1f}, champion {v['champion']:.2f}, runes {v['runes']:.2f}, battlefields {v['battlefield']:.2f}, sideboard {v['side']:.1f}; {row['seconds']}s")
-            if stop_early and bad >= cfg.patience:
+            if stop_early and cfg.patience and bad >= cfg.patience:
                 history.append(row)
                 if writer:
                     writer(row)

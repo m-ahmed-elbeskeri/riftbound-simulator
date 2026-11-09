@@ -1437,6 +1437,137 @@ the bot B8 will train, and it is a baseline, not a finding about the game.
 
 ## Phase C: Deck AI
 
+### C7a. Builder warm start (2026-11-09)
+
+**Built:** plan C7's learned deck builder, taught the tournament lists, and its tools: `python -m rift.builder
+warmstart|sample|evaluate` (`python/rift/builder.py`, `builder_eval.py`), with its legality in Rust
+(`rb_sim::build_space`, exposed as `rb_py.BuildSpace`). `python/rift/README.md`, "Deck builder (plan C7a)", has
+how it works and the commands. Not built: C7b, dealing its decks in PPO games and learning from their results.
+
+- **What it builds:** a whole registration for a Legend, one decision at a time: the champion (whose copy goes
+  into the main deck at once), the main deck one copy at a time to 40, how many of the 12 runes are the first
+  domain's, three battlefields, and a sideboard of up to 10 copies ending in "stop". One copy per step, not a card
+  with a count: every step is the same kind of choice, the state is a multiset (so C10's "complete my deck" can
+  start from any partial list), and a list's log-probability is a sum over steps.
+- **Legal by construction:** every step's options come from Rust. `BuildSpace` holds a Legend's eligible
+  champions, cards and battlefields and, from the copies so far, which cards may take one more copy (copies of a
+  name, Unique, Spiderling, the three Signature cards, main deck and sideboard counted together, 40 and 10) and
+  which battlefields are left. `rb-sim/tests/build_space.rs` holds those masks to `validate_spec` itself, asked
+  about the list with each card added (the builder page's `blockedCards`), on random partial lists of all 58
+  Legends. Every sampled list also goes through `validate_deck_json`. Python holds no deck rule.
+- **Card knowledge:** the card vectors are the play network's card encoder (name, stats, tags and the effect
+  transformer over the ability tree), read from `runs/cloud-results/network.pt` (the cloud run's update 344) and
+  frozen. Some of that checkpoint's card rows differ from today's, for cards fixed after it was trained, which
+  `checkpoint.py` allows: the encoder reads today's rows. Without a checkpoint it falls back to a fresh encoder
+  taught the play network's side task.
+- **The network:** 0.57M trainable parameters: a projection of the card vectors; a 2-layer transformer over a
+  context token (Legend, style target, field summary, phase, progress, rune split) and one token per card held and
+  per battlefield; and a pointer over the candidates' keys (a card at the count it already has, through an MLP; a
+  rune split with the main deck's power-pip share of the first domain; "stop"), one query per phase. A value head
+  for C7b, untrained.
+
+**The warm start** (`runs/builder/warm/`, local): the 92 train lists only, of 58 Legends (Riven 22, Kennen 6,
+Kai'Sa 5, Akali 3, Rengar and Jayce 2, the other 52 one each). The 13 held-out and 3 exam lists are never read.
+Each epoch shows every list in fresh random orders of its main deck, battlefields and sideboard, and half the style
+dimensions as the list's own. 10 lists (two each of Riven, Kennen, Kai'Sa and Akali, one each of Rengar and Jayce:
+the held-out split's shape, another list of a Legend still trained on) chose the epoch count over an 80-epoch
+cosine schedule: 164.4 nats a list at epoch 4, 126.0 at epoch 24 (2.86 a step: main deck 119.6, champion 0.02,
+runes 1.24, battlefields 5.11; sideboard 35.8 apart), then flat (126.0 again at 76) while the training loss kept
+falling. It then trained from scratch on all 92 for 24 epochs: 2.55 nats a step. **4.3 minutes on this PC's RTX
+3050**, both fits. On the CPU a step is about 20 times slower; a whole warm start there was not timed.
+
+A sweep on an earlier validation split (11 lists, 6 of them Riven, 60 epochs, before the rune feature) found
+nothing that matters: the default 117.8 nats a list, label smoothing 0.1 119.2, no per-card residual 116.7,
+dropout 0.3 and weight decay 0.1 117.7, those with smoothing and no residual 118.4, width 64 and one layer 118.9,
+learning rate 3e-4 117.6, **a fresh card encoder instead of the play network's 118.6**. The residual is now off
+by default; smoothing stays an option. The rune feature took the runes' validation from 2.2 nats (uniform over 13
+is 2.56) to 1.2.
+
+**Measured** (`python -m rift.builder evaluate`, `runs/builder/warm/eval.md`, 4.9 minutes):
+
+| Gate | Builder | Reference |
+|---|---|---|
+| Sampled decks legal (`validate_spec`), 32 for each of the 58 Legends | **1,856 of 1,856** | |
+| Held-out lists, log-likelihood a list (no sideboard) | **-55.8 nats** | random legal decks of the same Legends -298.6; the same lists under a uniform choice among legal options -148.1 |
+| Held-out list more likely than each of its Legend's random legal decks | **52 of 52 pairs** | |
+| Main-deck copies shared with the Legend's nearest train list, out of 40 | **31.3** (33.4 at temperature 0.7) | random legal decks 2.7 |
+| The same with the Legend's held-out list (13 Legends) | **26.5** (27.8 at 0.7) | random legal decks 2.6 |
+| Champion one of the real lists', battlefields shared | 0.98, 0.72 | random 0.46, 0.05 |
+| Play: 8 Legends, a built deck and a real list of each, 8 games each against the same pool list, `greedy` both seats | **128 games, all won by someone, no engine or agent errors**; built decks won 30 of 64 | the Legends' real lists won 28 of 64 |
+
+| Lists | Builder | Uniform over legal choices | Champion | Main deck | Runes | Battlefields | Sideboard |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Held out (13) | -55.8 | -148.1 | -0.02 | -50.2 | -0.77 | -4.81 | -34.1 |
+| Random legal decks, same Legends (52) | -298.6 | -139.3 | -3.01 | -271.5 | -3.12 | -20.97 | - |
+| Train (92) | -21.0 | -147.2 | -0.02 | -19.0 | -0.75 | -1.27 | -7.9 |
+| Exam (3) | -285.5 | -139.4 | -2.86 | -260.5 | -2.29 | -19.87 | - |
+
+A list's likelihood sums over every order of its copies; `builder_eval.py` estimates it by importance sampling over
+12 random orders (a lower bound in expectation, exact for a builder indifferent to order, which random-order
+training teaches), and sums the battlefields' six orders exactly. Twelve held-out lists score -19 to -88. The
+thirteenth, Vex's community list, scores -180.6, below the uniform policy: the builder learned Vex's one train
+list, a tournament list, and the community list shares only 9 of its 40 copies with what it builds. The exam lists
+score like random decks, which they are (`npm run exam-decks` draws them with `randomDeck`).
+
+**Example decks** (`python -m rift.builder sample`; the nearest real list in brackets):
+- **Riven, The Exile** at temperature 0.7: champion Riven, Broken Blade; calm 5, chaos 7; Emperor's Dais, Star
+  Spring, Rakelstake; 3 Defy, 2 Gust, 2 Battle Preparations, 3 Bedeviling Stranger, 3 Discipline, 2 Rebuke, 3
+  Scuttle Crab, 1 Switcheroo, 2 Tideturner, 3 Zhonya's Hourglass, 3 Blade of the Exile, 3 Reckless Innovator, 1
+  Star-Crossed, 1 Riven, 3 Stellacorn Herder, 2 Blitzcrank, Impassive, 3 Astral Heron (37 of 40 with the LDXP
+  Sacramento winner; runes and battlefields are that list's). A second sample shares 39.
+- **Kai'Sa, Daughter of the Void** at 0.7: Kai'Sa, Survivor; fury 7, mind 5; Rockfall Path, Frozen Fortress, Void
+  Gate; 3 Hextech Ray, 3 Stupefy, 3 Falling Star, 3 Plundering Poro, 3 Temporal Breach, 3 Bilgewater Tracker, 3
+  Lecturing Yordle, 3 Noxus Hopeful, 3 Brynhir Thundersong, 3 Thousand-Tailed Watcher, 2 The Empyrean, 2 Time Warp
+  and the rest (35 and 36 of 40 with the 401 Games 3rd place list, which plays Watchful Sentry where these play
+  Shock Blast or a third Hextech Ray).
+- **Vex, Gloomist** at 0.7: Vex, Apathetic (3 copies, as its list); calm 5, chaos 7 and its list's three
+  battlefields; Defy, Steel Paws, Mutated Mouser, Zhonya's, Boots of Swiftness, Sneaky Deckhand, Tornado Warrior,
+  Astral Heron as its 401 Games list, plus a few calm and chaos cards the Riven lists play (Reckless Innovator,
+  Tideturner, Stellacorn Herder): 30 to 34 of 40.
+
+Judgment: **sensible, and close to the lists it learned.** Champions, rune splits and battlefields are the real
+lists'; curves and card counts look like real decks (3-ofs of the core, 1-2 of flex cards); at temperature 1 a few
+odd singles appear (a Blossoming Dreamroot in a Vex list). It is a reproducer, as C7a asks: samples of one Legend
+share 28.4 of 40 copies with each other at temperature 1 (32.7 at 0.7), and a Legend with one train list gets that
+list with variations. Finding new decks is C7b's job.
+
+**What the warm start does not do:**
+- **The play network's card knowledge did not measurably help.** Against a fresh encoder: 117.8 against 118.6 nats
+  on the validation lists (above), and on 12 lists whose Legend has no other train list, left out so the Legend is
+  unseen: 190.9 against 188.4 (uniform 237.7), each at its best epoch, 4 and 8. On unseen Legends both get worse with
+  training, past uniform by epochs 40 and 52, as they learn lists by heart. Every Legend in today's pool has a train
+  list, so this matters for new sets (C8), not for these numbers. The shared encoder is kept for C7b, where the
+  play network and the builder learn from the same games.
+- **The style input does not steer yet.** Shown the list's own style half the time, the builder learned to ignore
+  it, because the Legend and the cards so far say the same: Riven's samples average 2.75 energy asked for nothing,
+  2.4 or 3.6 (2.75, 2.77), and 0.48 to 0.49 units asked for 0.4 or 0.75. C7's style-conditioned rewards have to
+  teach it.
+- **The field input is a placeholder:** the share-weighted card vectors of the field's Legends, through a
+  projection that starts at zero, so it changes nothing until C7b trains it (a test checks this).
+- The value head is untrained. The play check used the `greedy` agent, not the network. Archive elites (plan C7) do
+  not exist yet (C4), so only tournament lists taught it.
+
+**Checked:** `cargo test -p rb-sim --test build_space` (3 tests, 23 seconds in a debug build): the masks against
+`validate_spec` (all of one Legend's cards at five points of a build, and 10 refused and 10 allowed cards at random
+at five points for each of the other 57 Legends), 174 random builds under the masks legal, and all 165 pool lists
+(92 train, 13 held out, 3 exam, 57 archive) buildable step by step under them. `python -m unittest
+rift.test_builder` (11 tests, one to two and a half minutes on the CPU, as busy as the PC is): at main and sideboard steps of sampled
+builds the open candidates are exactly what `validate_spec` accepts one more copy of; sampled decks of all 58
+Legends are legal, with 40 cards, 12 runes, 3 battlefields and at most 10 in the sideboard; every train, held-out
+and exam list can be taught (each real choice open at its step); a built list reads like a tournament file and
+deals into a `VecEnv`; a seed repeats a sample and a training run; the log-probability recorded while sampling is
+what rescoring the steps gives (what C7b's PPO update relies on); a field changes nothing until trained, and a style
+keeps decks legal; the warm start lowers its loss on a tiny run; save and load. TypeScript's `validateSpec` was not
+run on built decks (this worktree has no `node_modules`); Rust's `validate_spec`, which `rb-sim/tests/deck.rs`
+holds to it, passes them.
+
+**What C7b needs next** (the README has the interface): a way to deal fresh lists into a running `VecEnv` (a
+`DeckSource` is fixed when the environment is made); a batch of games per built deck and its reward (win rate
+minus the field's); the PPO update over `Built.steps` with `Builder.step_log_probs` and the value head as baseline,
+plus some of the warm start's loss or a KL penalty to this builder so it stays near real decks; style targets with
+rewards per style, and the field summary from C5's equilibrium; and refreshing the card vectors when the play
+network's encoder moves.
+
 ### C5. Metagame analysis (2026-11-05)
 
 **Built:** `python -m rift.meta matrix|nash|respond|tournament` (`python/rift/meta.py`, the arithmetic in
