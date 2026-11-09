@@ -79,6 +79,65 @@ def evals(rows):
     return out
 
 
+#: What the summary shows of the match decisions' training (`ppo.update`), from an update row: label, field, format.
+#: The KL is k3 (`ppo.kl_rows`), never negative; a match row's log-ratio is capped at 20 for it, so it can read e^20.
+MATCH_HEALTH = (
+    ("KL, game rows", "approx_kl", ".4f"),
+    ("KL, match rows", "match_approx_kl", ".3g"),
+    ("KL, battlefield", "match_approx_kl_battlefield", ".3g"),
+    ("KL, turn order", "match_approx_kl_order", ".3g"),
+    ("KL, sideboard", "match_approx_kl_sideboard", ".3g"),
+    ("Entropy, battlefield (nats)", "match_entropy_battlefield", ".3f"),
+    ("Entropy, turn order", "match_entropy_order", ".3f"),
+    ("Entropy, sideboard", "match_entropy_sideboard", ".3f"),
+    ("Largest log-ratio", "match_log_ratio_max", ".1f"),
+    ("Clip fraction", "match_clip_fraction", ".3f"),
+    ("Match value accuracy", "match_value_accuracy", ".3f"),
+)
+
+
+def gates(rows):
+    """Each evaluation of the match decisions (`eval.match_deals`: the network's own against random ones), as
+    (update, {set: (rate, low, high)})."""
+    out = []
+    for r in rows:
+        if r.get("type") != "eval":
+            continue
+        found = {s: (r[f"gate_{s}_win_rate"], r[f"gate_{s}_ci_low"], r[f"gate_{s}_ci_high"]) for s in SETS if r.get(f"gate_{s}_win_rate") is not None}
+        if found:
+            out.append((r["update"], found))
+    return out
+
+
+def match_health(rows):
+    """The match decisions (plan B8): their KL, entropy, largest log-ratio and the rest at the last update and over the
+    last `RECENT`, and every gate evaluation. No lines for a run without them."""
+    updates = [r for r in rows if r.get("type") == "update"]
+    recent = updates[-RECENT:]
+    shown = [entry for entry in MATCH_HEALTH if any(isinstance(r.get(entry[1]), (int, float)) for r in recent)]
+    # The game rows' KL, beside the match rows' for scale, only in a run that has match rows.
+    if all(key == "approx_kl" for _, key, _ in shown):
+        shown = []
+    found = gates(rows)
+    if not shown and not found:
+        return []
+    lines = ["## Match decisions", ""]
+    if shown:
+        lines += [f"| | Update {updates[-1]['update']} | Mean of the last {len(recent)} |", "|---|---:|---:|"]
+        for label, key, form in shown:
+            values = [r[key] for r in recent if isinstance(r.get(key), (int, float))]
+            last = updates[-1].get(key)
+            lines.append(f"| {label} | {'n/a' if not isinstance(last, (int, float)) else format(last, form)} | {format(sum(values) / len(values), form)} |")
+        lines.append("")
+    if found:
+        lines += ["Against random match decisions (the gate):", "", "| Update | " + " | ".join(f"Gate, {s}" for s in SETS) + " |", "|---:|" + "---:|" * len(SETS)]
+        for update, sets in found:
+            cells = [f"{sets[s][0]:.1%} ({sets[s][1]:.1%} to {sets[s][2]:.1%})" if s in sets else "" for s in SETS]
+            lines.append(f"| {update} | " + " | ".join(cells) + " |")
+        lines.append("")
+    return lines
+
+
 def read_league(path):
     """The league loop's rounds (`pipeline.sh`, `rift.exploit record`), one JSON line each."""
     out = []
@@ -105,8 +164,9 @@ def league_table(rows, rounds):
 
 
 def summary(rows, started=None, now=None, league=None):
-    """A page in Markdown: where the run is, how healthy, and every evaluation so far. With `league`, the
-    league loop's rounds, a table of its exploiters."""
+    """A page in Markdown: where the run is, how healthy, every evaluation so far, and how the match decisions
+    train (`match_health`) in a run that has them. With `league`, the league loop's rounds, a table of its
+    exploiters."""
     now = time.time() if now is None else now
     updates = [r for r in rows if r.get("type") == "update"]
     lines = ["# Cloud training run", ""]
@@ -134,6 +194,7 @@ def summary(rows, started=None, now=None, league=None):
             cells = [f"{sets[s][0]:.1%} ({sets[s][1]:.1%} to {sets[s][2]:.1%})" if s in sets else "" for s in SETS]
             lines.append(f"| {update} | " + " | ".join(cells) + " |")
         lines.append("")
+    lines += match_health(rows)
     if league:
         lines += ["## Exploiters", ""] + league_table(rows, league)
     return "\n".join(lines) + "\n"

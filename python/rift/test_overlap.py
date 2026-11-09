@@ -136,7 +136,7 @@ class Overlap(unittest.TestCase):
             real = ppo_module.update
             seen = {}
 
-            def checked(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, device, amp, check_ratio=None):
+            def checked(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, device, amp, check_ratio=None, match_entropy=None):
                 # The learner's log-probability of each row, scored as the update scores it, before any step.
                 rows = window.index
                 logp = np.zeros(len(rows), dtype=np.float32)
@@ -150,7 +150,7 @@ class Overlap(unittest.TestCase):
                 net.eval()
                 seen["expected"] = np.exp(logp - rollout.fields["logp"][rows])
                 ratios = []
-                out = real(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, device, amp, check_ratio=ratios)
+                out = real(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, device, amp, check_ratio=ratios, match_entropy=match_entropy)
                 seen["ratios"] = np.concatenate([r for r, _ in ratios])
                 return out
 

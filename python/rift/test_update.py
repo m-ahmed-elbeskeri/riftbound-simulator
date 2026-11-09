@@ -263,8 +263,14 @@ class SameUpdate(unittest.TestCase):
 
     def check(self, results, rtol, atol, weights_exact):
         (old, old_net, old_opt), (new, new_net, new_opt) = results
+        # Since 2026-11-09 the update logs its KL apart for game and match rows, by k3 (`ppo.kl_rows`), and the match
+        # rows' entropy: `approx_kl` measures something else now (`rift.test_match_learning` tests it), and the rest
+        # are new. Nothing else may change.
+        new = {name: value for name, value in new.items() if not name.startswith(("match_approx_kl", "match_entropy"))}
         self.assertEqual(list(old), list(new), "the same metrics, in the same order")
         for name in old:
+            if name == "approx_kl":
+                continue
             self.assertTrue(math.isclose(old[name], new[name], rel_tol=rtol, abs_tol=atol), f"{name}: {old[name]} then, {new[name]} now")
         for key in old_net:
             if weights_exact:

@@ -1,0 +1,89 @@
+# The third rented run: cloud-continue.yaml (the second run, overlapped with proximal clipping), started from
+# the second run's final network, with the match decisions given more practice and an exploration bonus of
+# their own. Pipeline settings: CONFIG=python/rift/configs/cloud-next.yaml and WARM_START=0, with the second
+# run's `network.pt` (the cloud-results branch) copied to runs/cloud-results/network.pt before the job starts
+# (port/CLOUD.md, "Starting from a trained network"). A new run, not a resume: `env` changed.
+#
+# What changed from cloud-continue.yaml, and why. In the second run the in-game play kept improving (exam
+# against benchmark 65.0% to 70.3% over 120 updates) but the match decisions did not learn: the gate (the
+# network's own battlefields, turn order and sideboarding against random ones, `eval.match_deals`) read 0.50 to
+# 0.59, noise. About 100 to 150 match rows an update against 500,000 game rows, their largest log-ratio 200 to
+# 380 every update, and `approx_kl` swinging from -1.2 to +2.1 because those few rows set it.
+#   - env.bo3_share 0.25 to 0.5: twice the best-of-threes, so more sideboard steps and more match decisions an
+#     update. Bo3 episodes are longer, so more match rows wait in the rollout for their match to end: watch
+#     `ram_free_mb` and `rollout_mb_used` in the first updates.
+#   - match.entropy 0.02 (none before): an entropy bonus on the match rows alone, keeping their probabilities
+#     off 0 and 1, where a tiny change of weights is a huge ratio. `ppo.entropy` is now the game rows' alone.
+#     Constant: a 24-hour run is about 450 of `run.updates`' 5,000, so a decay would barely start.
+#   - The log splits the KL (python/rift/README.md, "Reading the log"): `approx_kl` is the game rows' and
+#     `match_approx_kl` the match rows', both k3, never negative; `match_entropy_<kind>` and
+#     `match_approx_kl_<kind>` per kind. The cloud summary has a "Match decisions" section with them and the gate.
+# Nothing here is measured yet.
+device: cuda
+torch_threads: 4
+# The second rented run's final network.
+init_from: runs/cloud-results/network.pt
+env:
+  games: 8192
+  # The rented machine's 64 threads, four left for the trainer and the job.
+  threads: 60
+  decks: pool
+  # Battlefields and turn order in every game; half of the episodes best-of-three with sideboarding (a quarter
+  # in the second run).
+  match: true
+  bo3_share: 0.5
+  # A quarter of the seats get a random legal deck, so the network sees more of Riftbound than the
+  # pool's matchups: the first run's exam rate stopped rising at update 140 while proper kept on.
+  deck_sampling: {mode: mix, mix: 0.5, random: 0.25}
+net:
+  preset: default
+  # The position each move leads to (port/OBS.md, plan/STATUS.md "After-state inputs").
+  overrides: {after_state: true}
+ppo:
+  steps_per_update: 64
+  epochs: 3
+  minibatches: 8
+  # Overlapped (switched on at update 3 of the second run, 2026-11-09): the actor plays the next window while the
+  # learner trains on the last, so the GPU is not idle while games are played nor the CPU while it trains. The
+  # actor's passes are halved to leave room beside the learner's 21 GB peak.
+  act_chunk: 2048
+  overlap: true
+  overlap_clip: proximal
+  # Memory knobs, not learning ones (cloud-continue.yaml says how they were found): 1,536 and 280,000 peak at
+  # 20 to 21 GB on the 5090.
+  chunk: 1536
+  train_tokens: 280000
+  # As the second run: a trained network, a fresh optimizer.
+  lr: 1.0e-4
+  lr_warmup_updates: 10
+  lr_final: 5.0e-5
+  # Now the game rows' alone: the match rows have match.entropy.
+  entropy: 0.01
+  entropy_final: 0.001
+match:
+  # A quarter of the weight on their policy loss, as in the first two runs: a handful of rows should not set
+  # the pace for the rest.
+  policy_weight: 0.25
+  # Their own exploration bonus, on the match rows alone.
+  entropy: 0.02
+league:
+  snapshot_every: 50
+  max_snapshots: 16
+  active_snapshots: 4
+  rotate_every: 8
+  fixed: [random, greedy, benchmark]
+eval:
+  # An update here is 5 to 15 minutes (port/CLOUD.md), so 20 is an evaluation every few hours.
+  every: 20
+  deals: 256
+  deck_sets: [exam, proper]
+  modes: [greedy, sampled]
+  opponents: [random, benchmark]
+  # The gate: whether the match decisions learn. 64 deals is about 9 points either way.
+  match_deals: 64
+run:
+  updates: 5000
+  checkpoint_every: 25
+  checkpoint_minutes: 15
+  keep_every: 500
+  ram_stop_mb: 1000
