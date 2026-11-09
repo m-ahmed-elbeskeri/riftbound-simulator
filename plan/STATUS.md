@@ -1556,7 +1556,8 @@ the bot B8 will train, and it is a baseline, not a finding about the game.
 - Every dealt deck, scored deck and best deck passes `validate_deck_json`.
 - The cloud summary's "Deck builder" section and held-out column. The whole Python suite passes on the CPU (216
   tests, 40 minutes, before the `target_kl` test), and so do `rb-py`'s `match_env_test.py` (recorded Matches
-  replayed, all agree) and `smoke_test.py`.
+  replayed, all agree) and `smoke_test.py`. `cargo test -p rb-sim` passes whole, its TypeScript fixtures (fresh
+  games, traces, bots, best-of-three) agreeing: the dealing is a Rust-only addition, and nothing there was re-recorded.
 
 **Smoke run** (`runs/ppo/c7b-smoke`, local): `configs/match-local.yaml` on this PC's RTX 3050 Ti from the cloud
 network in `runs/cloud-results` (default preset, after-state), 256 games, best-of-three a quarter, `match.entropy`
