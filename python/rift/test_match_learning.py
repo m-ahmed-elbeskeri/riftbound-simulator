@@ -19,10 +19,11 @@ import torch
 
 from . import checkpoint as checkpoint_module
 from . import config as config_module
+from . import net as net_module
 from . import ppo as ppo_module
 from .league import state_copy
 from .test_match import match_config
-from .test_ppo import DLL, trainer_at
+from .test_ppo import DLL, TINY_NET, rb_py, trainer_at
 
 #: Settings this change added to `match`, which a checkpoint from before has none of.
 NEW_MATCH_KEYS = ("policy_weight_by_kind", "entropy", "entropy_final")
@@ -361,6 +362,230 @@ class Resuming(unittest.TestCase):
             for r in matched:
                 self.assertGreaterEqual(r["match_approx_kl"], 0)
                 self.assertGreater(r["match_entropy"], 0)
+
+
+def reference_score_actions(self, obs, out, keep, layout, pooled):
+    """`RiftNet.score_actions` as it was before `NetConfig.match_logit_cap` (2026-11-09), kept here only to be
+    compared with: with the cap off the network must score every row exactly as this does."""
+    mask = obs["action_mask"]
+    rows = max(1, self._rows_used(mask))
+    x = obs["action"][:, :rows]
+    mask = mask[:, :rows]
+    q = self.action_reader(x, self.cards)
+    batch = torch.arange(x.shape[0], device=x.device).unsqueeze(1)
+    for column, proj in zip(self.action_refs, self.ref_proj):
+        where = self._pointers(x[..., column], layout, x.device)
+        got = where >= 0
+        if got.any():
+            picked = proj(out[batch, where.clamp(min=0)])
+            q = q + picked * got.unsqueeze(-1)
+    slot = x[..., self.dest_slot].long()
+    bf_start, bf_rows = layout["battlefield"]
+    if bf_rows:
+        at = bf_start + (slot - 1).clamp(0, bf_rows - 1)
+        q = q + self.dest_proj(out[batch, at]) * (slot > 0).unsqueeze(-1)
+    leads_to = None
+    if self.after is not None:
+        leads_to = self.after(obs, rows, self._rows_used(obs["after_card_mask"]), out, layout, self._pointers, self.cards)
+        q = q + leads_to
+    q = self.action_board(q, out, ~keep)
+    reads = [q, pooled[:, : self.cfg.width].unsqueeze(1).expand_as(q)]
+    if leads_to is not None:
+        reads.append(leads_to)
+    logits = self.policy(torch.cat(reads, -1)).squeeze(-1)
+    logits = logits + self.side_done_bias * (x[..., self.verb_column] == self.verb_done)
+    return logits.masked_fill(~mask, float("-inf"))
+
+
+class CapBound(unittest.TestCase):
+    """`net.match_logit_cap`'s arithmetic, with no network: scores held in (-cap, cap) move no log-probability by
+    more than `match_log_ratio_bound`, whatever the scores were before the cap."""
+
+    def test_the_bound(self):
+        for cap in (1.0, 3.0, 5.0, 8.0):
+            self.assertAlmostEqual(net_module.match_log_ratio_bound(cap, 2), 2 * cap, places=9, msg="two options: exactly 2 x cap")
+            for n in (3, 12, 96):
+                bound = net_module.match_log_ratio_bound(cap, n)
+                self.assertGreater(bound, 2 * cap)
+                self.assertLess(bound, 2 * cap + math.log(n - 1))
+
+    def test_no_scores_inside_the_cap_move_a_log_probability_past_it(self):
+        torch.manual_seed(7)
+        for cap in (2.0, 5.0):
+            for n in (2, 3, 12):
+                # Scores before the cap of the size the trained network gives its match rows, and the extremes.
+                before, after = torch.randn(4000, n) * 300, torch.randn(4000, n) * 300
+                before[0], after[0] = cap * 40, -cap * 40
+                before[0, 0], after[0, 0] = -cap * 40, cap * 40
+                every = torch.ones(4000, n, dtype=torch.bool)
+                a = torch.log_softmax(net_module.cap_match_logits(before, every, cap), -1)
+                b = torch.log_softmax(net_module.cap_match_logits(after, every, cap), -1)
+                moved = (a - b).abs().max().item()
+                bound = net_module.match_log_ratio_bound(cap, n)
+                self.assertLessEqual(moved, bound + 1e-4, (cap, n))
+                self.assertGreater(moved, bound - 1e-3, "the extremes reach it")
+
+    def test_only_match_rows_are_capped(self):
+        torch.manual_seed(8)
+        logits = torch.randn(5, 7) * 50
+        is_match = torch.zeros(5, 7, dtype=torch.bool)
+        is_match[1:3] = True
+        capped = net_module.cap_match_logits(logits, is_match, 3.0)
+        self.assertTrue(torch.equal(capped[~is_match], logits[~is_match]), "game rows to the bit")
+        self.assertTrue(torch.equal(capped[is_match], 3.0 * torch.tanh(logits[is_match] / 3.0)))
+        self.assertTrue((capped[is_match].abs() <= 3.0).all())
+
+
+def scale_policy_head(net, factor):
+    """A network made "trained-like" in one respect: the policy's last layer `factor` times larger, so its scores run
+    to the hundreds and any change of the trunk moves them by that much more, as the trained network's match rows
+    do (plan/STATUS.md, "Match decisions' logit cap")."""
+    with torch.no_grad():
+        net.policy[-1].weight.mul_(factor)
+        net.policy[-1].bias.mul_(factor)
+
+
+@unittest.skipUnless(DLL, "needs RB_PY_DLL")
+class LogitCap(unittest.TestCase):
+    """`net.match_logit_cap` in the network and in PPO: off, the network and a run are what they were, to the bit;
+    on, the match rows' scores alone are capped, a checkpoint loads either way, and no update moves a match row's
+    log-probability past `match_log_ratio_bound`."""
+
+    def setUp(self):
+        self.addCleanup(torch.use_deterministic_algorithms, torch.are_deterministic_algorithms_enabled())
+
+    def trainer(self, cap=None, **sections):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        overrides = dict(TINY_NET, name_dropout=0.15)
+        if cap is not None:
+            overrides["match_logit_cap"] = cap
+        env = dict(games=12, bo3_share=1.0, decks=["irelia", "yi"])
+        env.update(sections.pop("env", {}))
+        ppo = dict(steps_per_update=64, chunk=6, minibatches=3)
+        ppo.update(sections.pop("ppo", {}))
+        t = trainer_at(folder.name, match_config(env=env, ppo=ppo, net=dict(preset="small", overrides=overrides), **sections))
+        self.addCleanup(t.log.close)
+        t.start()
+        return t
+
+    @staticmethod
+    def mixed_batch(t, window):
+        """Every match row of the window and as many game rows, as the tensors a training pass reads."""
+        f = t.rollout.fields
+        index = np.asarray(window.index)
+        match_rows = index[f["kind"][index] > 0]
+        game_rows = index[f["kind"][index] == 0][: max(8, len(match_rows))]
+        rows = np.concatenate([match_rows, game_rows])
+        return ppo_module.to_tensors(t.rollout.obs.take(rows), "cpu"), len(match_rows)
+
+    def test_off_the_network_scores_as_it_did(self):
+        t = self.trainer()
+        self.assertIsNone(t.net.cfg.match_logit_cap)
+        obs, n_match = self.mixed_batch(t, window_with_match_rows(t))
+        self.assertGreater(n_match, 0)
+        for training in (False, True):
+            t.net.train(training)
+            with torch.no_grad():
+                torch.manual_seed(3)
+                now = t.net(obs, heads="all", cut=True)
+                with mock.patch.object(net_module.RiftNet, "score_actions", reference_score_actions):
+                    torch.manual_seed(3)
+                    before = t.net(obs, heads="all", cut=True)
+            for key in now:
+                self.assertTrue(torch.equal(now[key], before[key]), (training, key))
+        t.net.eval()
+
+    def test_on_it_caps_the_match_rows_alone(self):
+        t = self.trainer()
+        obs, n_match = self.mixed_batch(t, window_with_match_rows(t))
+        scale_policy_head(t.net, 200.0)
+        with torch.no_grad():
+            plain = t.net(obs, heads="all", cut=True)
+        verb = obs["action"][:, : plain["policy"].shape[1], t.net.verb_column].long()
+        is_match = t.net.match_verb[verb]
+        legal = torch.isfinite(plain["policy"])
+        self.assertTrue(is_match[:n_match][legal[:n_match]].all(), "a match decision's options are all match verbs")
+        self.assertFalse(is_match[n_match:][legal[n_match:]].any(), "and a game decision's none")
+        self.assertGreater(plain["policy"][:n_match][legal[:n_match]].abs().max().item(), 5.0, "scores past the cap to cap")
+        t.net.cfg.match_logit_cap = 2.5
+        with torch.no_grad():
+            capped = t.net(obs, heads="all", cut=True)
+        self.assertTrue(torch.equal(capped["policy"][n_match:], plain["policy"][n_match:]), "game rows to the bit")
+        want = 2.5 * torch.tanh(plain["policy"][:n_match] / 2.5)
+        self.assertTrue(torch.allclose(capped["policy"][:n_match][legal[:n_match]], want[legal[:n_match]], atol=1e-6))
+        self.assertTrue((capped["policy"][:n_match][legal[:n_match]].abs() <= 2.5).all())
+        self.assertTrue(torch.equal(torch.isfinite(capped["policy"]), legal), "the same options legal")
+        for key in plain:
+            if key != "policy":
+                self.assertTrue(torch.equal(plain[key], capped[key]), key)
+
+    def test_it_adds_no_weight_and_a_checkpoint_loads_either_way(self):
+        t, capped = self.trainer(), self.trainer(cap=4.0)
+        self.assertEqual(capped.net.cfg.match_logit_cap, 4.0)
+        self.assertEqual(list(t.net.state_dict()), list(capped.net.state_dict()))
+        capped.net.load_state_dict(t.net.state_dict())
+        t.net.load_state_dict(capped.net.state_dict())
+        rb = rb_py()
+        for cap in (0.0, -1.0, True, "5"):
+            with self.assertRaises(ValueError, msg=repr(cap)):
+                net_module.RiftNet(rb.obs_schema(), rb.card_table(), net_module.NetConfig(**TINY_NET, match_logit_cap=cap))
+
+    def test_a_small_run_trains_as_before(self):
+        """The defaults: a run with the cap off trains exactly as a run whose network scores as it did before it."""
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            cfg = match_config(ppo=dict(steps_per_update=64), env=dict(games=12, bo3_share=0.25, decks=["irelia", "yi"]))
+            now = trainer_at(a, cfg)
+            try:
+                now.start()
+                for _ in range(UPDATES):
+                    now.one_update()
+            finally:
+                now.log.close()
+            with mock.patch.object(net_module.RiftNet, "score_actions", reference_score_actions):
+                before = trainer_at(b, cfg)
+                try:
+                    before.start()
+                    for _ in range(UPDATES):
+                        before.one_update()
+                finally:
+                    before.log.close()
+            mine, theirs = state_copy(now.net), state_copy(before.net)
+            for key in mine:
+                self.assertTrue(torch.equal(mine[key], theirs[key]), key)
+            self.assertEqual(now.totals, before.totals)
+            self.assertTrue(any("match_approx_kl" in r for r in logged_updates(a)), "match rows were trained on")
+
+    def test_no_update_moves_a_match_row_past_the_bound(self):
+        """The probe of plan/STATUS.md on a tiny network made trained-like (`scale_policy_head`) and trained hard: an
+        update drags its match rows' log-probabilities far past `match_log_ratio_bound` without the cap, and with it
+        never past the bound, on any row, within the update or after it."""
+        cap = 2.0
+        worst = {}
+        for capped in (False, True):
+            t = self.trainer(cap=cap if capped else None, ppo=dict(lr=3.0e-3, lr_warmup_updates=0, epochs=3))
+            scale_policy_head(t.net, 300.0)
+            window = window_with_match_rows(t)
+            f = t.rollout.fields
+            index = np.asarray(window.index)
+            match_rows = index[f["kind"][index] > 0]
+            self.assertGreater(len(match_rows), 0)
+            options = f["legal"][match_rows]
+            bounds = np.array([net_module.match_log_ratio_bound(cap, int(n)) for n in options])
+            for group in t.optimizer.param_groups:
+                group["lr"] = 3.0e-3
+            metrics = ppo_module.update(t.net, t.optimizer, t.scaler, t.rollout, window, t.cfg, 0.01, np.random.default_rng(5), "cpu", False)
+            with torch.no_grad():
+                out = t.net(ppo_module.to_tensors(t.rollout.obs.take(match_rows), "cpu"), heads="all", cut=True)
+                logp, _ = ppo_module.masked_policy(out["policy"], torch.from_numpy(f["action"][match_rows].astype(np.int64)))
+            moved = np.abs(logp.numpy().astype(np.float64) - f["logp"][match_rows])
+            worst[capped] = (metrics["match_log_ratio_max"], moved, bounds)
+        within, after_it, bounds = worst[False]
+        self.assertGreater(max(within, after_it.max()), bounds.max(), "without the cap the update drags them past it")
+        within, after_it, bounds = worst[True]
+        self.assertLessEqual(within, bounds.max() + 1e-3, "within the update")
+        self.assertTrue((after_it <= bounds + 1e-3).all(), "after it, row by row")
+        self.assertLess(bounds.max(), 2 * cap + math.log(int(f["legal"][match_rows].max())))
 
 
 if __name__ == "__main__":
