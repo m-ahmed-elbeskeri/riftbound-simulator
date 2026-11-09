@@ -76,6 +76,16 @@ def container_memory(root=CGROUP):
     return out
 
 
+def without_builder_share(section):
+    """A config section as a resume compares it: `env` without `deck_sampling.builder`, which may change between a
+    checkpoint and its resume (it starts the deck builder, or grows its share, plan C7b), since every game in progress
+    is dealt again with the built deck it had (`restore`'s `built`). A checkpoint from before it has none."""
+    if not isinstance(section, dict) or not isinstance(section.get("deck_sampling"), dict):
+        return section
+    sampling = {k: v for k, v in section["deck_sampling"].items() if k != "builder"}
+    return dict(section, deck_sampling=sampling)
+
+
 class Log:
     """One JSON line per record and the same numbers in TensorBoard."""
 
@@ -131,6 +141,9 @@ class Trainer:
         n = cfg.env.games
         sampling = cfg.env.deck_sampling
         made = dict(seed=cfg.seed, decks=resolve_decks(cfg.env.decks, self.rb_py), threads=cfg.env.threads, max_steps=cfg.env.max_steps, after=self.net_cfg.after_state, deck_sampling=sampling.mode, legend_share=sampling.mix, random_share=sampling.random)
+        if sampling.builder > 0:
+            # Plan C7b: that share of the games deal a built deck to one seat, from the list `set_built` gives.
+            made["builder_share"] = sampling.builder
         self.matches = cfg.env.match
         if self.matches:
             self.env = self.rb_py.MatchEnv(n, bo3_share=cfg.env.bo3_share, side_steps=True, **made)
@@ -174,6 +187,13 @@ class Trainer:
         self.stop_reason = None
         self.low_memory_since = None
         self.draw_score = draw_value(cfg.ppo.no_winner)
+        # Plan C7b, the deck builder learning from its decks' games (`rift.builder_train`). None at a share of 0: then
+        # nothing here touches it, and the run is the run as it was.
+        self.builder = None
+        if sampling.builder > 0:
+            from .builder_train import DeckLearner
+
+            self.builder = DeckLearner(cfg, run_dir, self.rb_py, self.device, self.say)
 
     def check_opponents(self, entries):
         """A misspelt agent or a missing model file should stop a run now, not at the first
@@ -198,7 +218,7 @@ class Trainer:
 
     @staticmethod
     def _fresh_stats():
-        return dict(games=0, steps=0, turns=0, seat_wins=[0, 0], random_games=0, random_seats=0, reasons={}, episodes=0, matches=0, match_rows=[0, 0, 0, 0], picked_first=0, side_done=0, swaps=0, plans=0, timers=dict(observe=0.0, labels=0.0, network=0.0, opponents=0.0, store=0.0, step=0.0, finish=0.0))
+        return dict(games=0, steps=0, turns=0, seat_wins=[0, 0], random_games=0, random_seats=0, built_games=0, reasons={}, episodes=0, matches=0, match_rows=[0, 0, 0, 0], picked_first=0, side_done=0, swaps=0, plans=0, timers=dict(observe=0.0, labels=0.0, network=0.0, opponents=0.0, store=0.0, step=0.0, finish=0.0))
 
     def start(self):
         """A new run: the first games' seats, and the untrained network as the league's
@@ -216,6 +236,10 @@ class Trainer:
         self.league.rotate(self.rngs["league"])
         for g in range(self.cfg.env.games):
             self.assign[g] = self.league.draw(self.rngs["league"])
+        if self.builder is not None:
+            # The first games were dealt before there were built decks: they come as games end.
+            self.builder.start(self.update)
+            self.env.set_built(self.builder.dealt())
         self.save_checkpoint("u0.pt")
 
     def take_snapshot(self):
@@ -410,6 +434,9 @@ class Trainer:
             stats["steps"] += game["steps"]
             stats["turns"] += game["turn"]
             self.count_random_decks(game["random_decks"])
+            self.count_built(game.get("built"))
+            if self.builder is not None:
+                self.builder.record(game["built"], self.assign[g], scores)
         self.episode[g] = episode + 1
         self.journal[g] = []
         self.assign[g] = self.league.draw(self.rngs["league"])
@@ -449,6 +476,8 @@ class Trainer:
             self.totals["games"] += 1
             stats["games"] += 1
             self.count_random_decks(game["random_decks"].values())
+            built = game.get("built")
+            self.count_built(None if built is None else (built["a"], built["b"]))
         self.episode[g] = counter + 1
 
     def count_random_decks(self, seats):
@@ -456,6 +485,12 @@ class Trainer:
         random = sum(bool(seat) for seat in seats)
         self.window_stats["random_seats"] += random
         self.window_stats["random_games"] += int(random > 0)
+
+    def count_built(self, seats):
+        """A played game with a built deck in a seat (`env.deck_sampling.builder`), for the log. `seats` is each
+        seat's built deck or -1, or None from an environment that has none."""
+        if seats is not None and max(seats) >= 0:
+            self.window_stats["built_games"] += 1
 
     def finish_episode(self, game):
         """An episode of a `MatchEnv` ended: its match decisions can now be trained on, and the
@@ -470,6 +505,9 @@ class Trainer:
         else:
             scores = (self.draw_score, self.draw_score)
         self.rollout.end_match(g, number, scores)
+        if self.builder is not None and scores is not DROPPED:
+            # A built deck's result in `MatchEnv` is its episode's: a single game's, or the match's.
+            self.builder.record((game["built"]["a"], game["built"]["b"]), self.assign[g], scores)
         stats = self.window_stats
         stats["episodes"] += 1
         stats["matches"] += int(game["kind"] == "bo3")
@@ -515,11 +553,15 @@ class Trainer:
 
     def end_update(self):
         """What comes after an update in the league: a snapshot when one is due, new exploiters, and retired
-        ones no game plays against let go."""
+        ones no game plays against let go. And the deck builder's turn (`DeckLearner.step`), with neither side
+        playing or training."""
         if self.update % self.cfg.league.snapshot_every == 0:
             self.take_snapshot()
         self.pick_up_exploiters()
         self.league.drop_unused(self.assign)
+        if self.builder is not None and self.builder.step(self.update):
+            # Decks with enough games scored, the builder taught by them, fresh decks dealt from the next game on.
+            self.env.set_built(self.builder.dealt())
 
     def one_update_overlapped(self):
         """`ppo.overlap`: train on the window played during the last update while an actor thread plays the next.
@@ -692,6 +734,10 @@ class Trainer:
             totals=dict(self.totals),
             played_by=self.rollout.played_by,
         )
+        if self.builder is not None:
+            # All of it: the window's games add to its decks' results, and the end of the update after it (replayed
+            # on resuming, `pending_tail`) scores and trains on them.
+            point.update(builder=self.builder.state_dict(), built_slots=self.env.built_slots())
         self.resume_point = point
         try:
             if self.window_number % self.cfg.league.rotate_every == 0:
@@ -787,6 +833,11 @@ class Trainer:
             )
             if match_entropy is not None:
                 record["match_entropy_weight"] = match_entropy
+        if self.builder is not None:
+            # Plan C7b: the games with a built deck, and what the builder's turn after this update measured.
+            record["builder_games"] = stats["built_games"]
+            record["builder_game_share"] = stats["built_games"] / games if games else float("nan")
+            record.update(self.builder.metrics)
         self.log.record("update", self.update, record)
         if self.update % cfg.run.log_every == 0:
             shown = self.league.fixed() + ([target] if target is not None else []) + [e for e in exploiters if e.id in self.league.active]
@@ -801,7 +852,19 @@ class Trainer:
                 timing = f"{collect_s:5.1f}s+{update_s:5.1f}s"
             # The match decisions' own KL and entropy (`ppo.update`), when some were trained on this update.
             matched = f" match kl {metrics['match_approx_kl']:.3g} ent {metrics['match_entropy']:.2f}" if "match_approx_kl" in metrics else ""
-            self.say(f"u{self.update:5} {timing} games {games:4} ({record['games_per_second']:.1f}/s) ent {metrics.get('entropy_choices', 0):.2f} kl {metrics.get('approx_kl', 0):.4f} clip {metrics.get('clip_fraction', 0):.2f} value {metrics.get('value_loss', 0):.3f} acc {accuracy:.2f} ev {explained:.2f} hidden {metrics.get('hidden_accuracy', 0):.2f}{matched} league: {fixed} ram {record['ram_private_mb'] or record['ram_process_mb']:.0f}MB free {record['ram_free_mb']:.0f}MB gpu {record.get('gpu_peak_mb', 0):.0f}MB{scale}{trouble}")
+            built = self.builder_line(record) if self.builder is not None else ""
+            self.say(f"u{self.update:5} {timing} games {games:4} ({record['games_per_second']:.1f}/s) ent {metrics.get('entropy_choices', 0):.2f} kl {metrics.get('approx_kl', 0):.4f} clip {metrics.get('clip_fraction', 0):.2f} value {metrics.get('value_loss', 0):.3f} acc {accuracy:.2f} ev {explained:.2f} hidden {metrics.get('hidden_accuracy', 0):.2f}{matched}{built} league: {fixed} ram {record['ram_private_mb'] or record['ram_process_mb']:.0f}MB free {record['ram_free_mb']:.0f}MB gpu {record.get('gpu_peak_mb', 0):.0f}MB{scale}{trouble}")
+
+    @staticmethod
+    def builder_line(record):
+        """The deck builder's part of the console line: its share of games, decks scored this time and their mean
+        score, and on a learning step its KL from the warm start (a deck) and entropy (a step)."""
+        text = f" built {record['builder_game_share']:.2f}"
+        if "builder_scored" in record:
+            text += f" scored {record['builder_scored']} {record['builder_score_mean']:+.3f}"
+        if "builder_loss" in record:
+            text += f" bkl {record['builder_kl_warm_deck']:.2f} bent {record['builder_entropy']:.2f}"
+        return text
 
     def evaluate(self):
         """Argmax and sampled, both seats, paired seeds, against each fixed opponent, on
@@ -860,6 +923,8 @@ class Trainer:
         point = self.resume_point
         if point is None:
             point = dict(totals=self.totals, league=self.league.state_dict(), assign=self.assign, episode=self.episode, match_number=self.match_number, journal=self.journal, held=self.rollout._select(np.arange(self.rollout.size)), deals=self.deals_digest())
+            if self.builder is not None:
+                point.update(builder=self.builder.state_dict(), built_slots=self.env.built_slots())
         else:
             # `ppo.overlap`: the playing side as the window not yet trained on began (`play_window`).
             rng_numpy.update(point["rngs"])
@@ -888,6 +953,10 @@ class Trainer:
             # The weights that played that window, to play it again with, and whether the end of the update after
             # it (`end_update`) had run since it began: it has, unless the run stopped during a replay before it.
             state["overlap"] = dict(behaviour=state_copy(self.actor_net), played_by=point["played_by"], tail=point["tail"])
+        if self.builder is not None:
+            # The deck builder (plan C7b), and each game's built deck, which `restore` deals again.
+            state["builder"] = point["builder"]
+            state["built_slots"] = point["built_slots"]
         atomic_save(state, os.path.join(self.run_dir, name))
 
     def resume(self, path):
@@ -899,7 +968,7 @@ class Trainer:
             # From before `env.deck_sampling.random`, which dealt no random decks: the same deals as 0.
             saved["env"] = dict(saved["env"], deck_sampling=dict(sampling, random=0.0))
         for section in ("seed", "env", "net"):
-            if saved[section] != self.cfg.raw[section]:
+            if without_builder_share(saved[section]) != without_builder_share(self.cfg.raw[section]):
                 raise SystemExit(f"{path} was made with a different {section}: {saved[section]} there, {self.cfg.raw[section]} here")
         self.update = state["update"]
         self.seconds = state["seconds"]
@@ -919,11 +988,23 @@ class Trainer:
         self.match_number = state["match_number"].copy()
         self.journal = [moves.tolist() for moves in state["journal"]]
         numbers = self.match_number if self.matches else self.episode
-        self.env.restore([(g, int(numbers[g]), moves) for g, moves in enumerate(self.journal)])
+        games = [(g, int(numbers[g]), moves) for g, moves in enumerate(self.journal)]
+        if "built_slots" in state:
+            # Plan C7b: each game's built deck, as it was dealt from a list that has moved on since.
+            self.env.restore(games, built=state["built_slots"])
+        else:
+            self.env.restore(games)
         # A replay can succeed on the wrong game: the card table says nothing of the pool's
         # lists, and `pool` is whatever the manifest says today.
         if state.get("deals") is not None and state["deals"] != self.deals_digest():
             raise SystemExit(f"{path} was made with other decks: the games in progress are not the same lists. The pool may have changed: start a new run, with init_from to keep the network")
+        if self.builder is not None:
+            # From a checkpoint without one (the share was 0 there) the builder starts now, from `builder.init`.
+            if state.get("builder") is not None:
+                self.builder.load_state_dict(state["builder"])
+            else:
+                self.builder.start(self.update)
+            self.env.set_built(self.builder.dealt())
         self.rollout.load_held(state["held"])
         for name, value in state["rng_numpy"].items():
             self.rngs[name].bit_generator.state = value

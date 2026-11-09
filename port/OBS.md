@@ -42,6 +42,12 @@ deck `decks="random"` would deal it instead, with that chance, drawn from a stre
 (`rb_sim::deals`): the other seat keeps the list it would have had, and at 0 nothing more is drawn, so
 a seed deals what it always dealt. A random deck has no sideboard, so in `MatchEnv` its side is never
 asked to sideboard. `info` and every finished game's row say which seats had one (`random_decks`).
+`builder_share` (the trainer's `env.deck_sampling.builder`, 0 by default, plan C7b) gives one seat of that
+share of the games, either one, a deck of the learned deck builder, drawn evenly from the list `set_built`
+last gave; the other seat keeps what it would have had (`rb_sim::deals::Built`, a stream of its own). That
+list changes between updates, so `built_slots` lists each game's built deck and `restore(games, built=...)`
+deals it again. With a share of 0, or no list yet, nothing is drawn. `info` and every finished row say
+each seat's built deck id, -1 for none (`built`).
 
 `heldout` holds 13 real lists the network never trains on (about one in eight, fixed by a
 seed in `rb-deck-pool`): spread a Legend at a time, never a Legend's only list, never more

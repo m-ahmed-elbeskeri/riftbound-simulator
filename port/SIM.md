@@ -253,6 +253,8 @@ finished = env.step({g: move_index, ...})   # or a list with one index per await
 finished = env.step_random()                # every game takes the random agent's move
 env.restore([(g, episode, moves), ...])     # deal that episode again and replay its moves: a resumed trainer's games
 picks = env.agent_picks(spec, games)        # a make_agent spec's move per game, on the threads, to send to step
+env.set_built([(id, deck_json), ...])       # with VecEnv(..., builder_share=s): the deck builder's decks for new games (plan C7b)
+env.built_slots()                           # [(g, seat, id, deck_json)] of games holding one; restore(..., built=that) deals them again
 ```
 
 `step` releases the interpreter and works on `threads` scoped threads, each on a
@@ -317,7 +319,8 @@ fills the after-state tables. `side_steps=True` asks a sideboard exchange in two
 what goes out, and `moves` lists `bring_in` at the first: what a network chooses from, since 250 exchanges
 will not fit its 96 action rows. A Rust agent has no idea about match decisions, so `agent_picks` presents a
 battlefield and chooses the order at random, from a stream named by the slot's seed, and never sideboards.
-`deck_sampling`, `legend_share` and `random_share` as `VecEnv`'s (`port/OBS.md`, "Sampling").
+`deck_sampling`, `legend_share`, `random_share` and `builder_share` (with `set_built`, `built_slots` and `restore`'s
+`built`) as `VecEnv`'s (`port/OBS.md`, "Sampling").
 
 A check: `python riftbound-rs/crates/rb-py/match_env_test.py <dll> [matches to replay]`
 replays recorded Matches through the environment and checks the hidden picks, R486.5

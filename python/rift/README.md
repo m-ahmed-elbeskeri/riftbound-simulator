@@ -26,6 +26,7 @@ python -m unittest rift.test_match_learning                          # the match
 python -m unittest rift.test_meta                                    # the metagame tools, seconds
 python -m rift.builder warmstart                                     # the deck builder (C7a), below
 python -m unittest rift.test_builder                                 # the deck builder, a minute or two
+python -m unittest rift.test_builder_train                           # the deck builder in training (C7b), about a quarter of an hour
 python -m unittest rift.test_netplay                                 # the viewer's network bot, under a minute
 python -m unittest rift.test_exploit                                 # exploiters, below, a few minutes
 python -m rift.check                                                 # the network
@@ -46,7 +47,7 @@ merged settings, and `config.yaml` lists the `--set`s under the file.
 | `configs/match-local.yaml` | This PC, on `pool`, with the match decisions and a quarter of the episodes best-of-three |
 | `configs/cloud.yaml` | A rented GPU at the plan's size: the first rented run |
 | `configs/cloud-continue.yaml` | The second rented run, from the first's network, overlapped |
-| `configs/cloud-next.yaml` | The next one, from the second's network: twice the best-of-threes and `match.entropy` (below). Not run |
+| `configs/cloud-next.yaml` | The next one, from the second's network: twice the best-of-threes, `match.entropy` (below), and the deck builder at a tenth of the games (C7b, below), with the held-out lists in each evaluation. Not run |
 
 Every setting is in `config.py`, with the plan's table as the defaults. A key it does not
 know is refused.
@@ -77,7 +78,8 @@ played them, and the policy ratio would be noise.
 (`port/OBS.md`, "Sampling"). `env.deck_sampling.random`, 0 by default, is the share of seats dealt a
 random legal deck instead, so the network learns Riftbound beyond the pool's matchups; the log's
 `random_deck_games` (either seat) and `random_deck_seats` count them. At 0 every deal is what it was,
-and a checkpoint from before the setting resumes as 0.
+and a checkpoint from before the setting resumes as 0. `env.deck_sampling.builder`, 0 by default, is the share of
+games with a deck of the learned deck builder in one seat ("Deck builder in training", below).
 
 **The league.** `league.py`: `live_share` self-play, `snapshot_share` against snapshots by
 PFSP, `fixed_share` against fixed opponents. New games draw from `active_snapshots` at a
@@ -144,7 +146,7 @@ progress as its seed and moves, which `env.restore` replays. On CPU in determini
 resumed run is bit-for-bit the run that did not stop (`test_ppo`). On a GPU it is the same
 games and the same state, but floating point is not promised to repeat. Loading refuses a
 checkpoint from another observation, card table or effect vocabulary, and resuming refuses a
-different `seed`, `env` or `net`, or games in progress on other lists: `decks: pool` is whatever
+different `seed`, `env` (but for `env.deck_sampling.builder`) or `net`, or games in progress on other lists: `decks: pool` is whatever
 `decks/pool/manifest.json` says that day, through `rb_py`. After the lists change, start a new run
 with `init_from`, which keeps the network if the cards are the same. After a card changes, that is
 refused too, and it needs remapping by name, as `python/entity_net.py`'s `widen_embedding` does,
@@ -427,19 +429,94 @@ temperature, log-probability), so `validateSpec`, `rb_py` and the viewer read th
 - **Play:** for `--play-legends` Legends, a built deck and a real list of that Legend each play `--games` games
   against the same pool list of another Legend, both seats `--agent` (`greedy`): no crashes, every game ends.
 
-**For C7b** (dealing builder decks in PPO games and learning from their results), the pieces are here:
-- `Builder.sample(legend, n, temperature, seed, style, field)` returns one `Built` per registration: the DeckSpec,
-  `validate_deck_json`'s verdict, its log-probability, and its `steps` (each a `State` with the chosen candidate
-  and its log-probability when sampled, at temperature 1).
-- `Builder.step_log_probs(steps)` rescores those steps with gradients, and returns each step's entropy:
-  `test_builder` checks it gives back what sampling recorded. `Builder.value(states)` is the baseline head.
-- So a PPO update is: one reward per build (its win rate in its games minus the field's), the advantage
-  broadcast to the build's steps, the clipped ratio of new to recorded log-probabilities, an entropy bonus, the
-  value head on each build's first state as the baseline. Keeping a little of the warm start's loss on the
-  tournament lists (or a KL penalty to the warm-start builder) holds it near real decks while it learns.
-- What C7b still has to build: a way to deal fresh lists into a running `VecEnv` (today a `DeckSource` is fixed
-  when the environment is made), the batch of games per built deck and its reward, the field summary from C5's
-  equilibrium, and refreshing the card vectors when the play network's encoder moves.
+**C7b uses** `Builder.sample(legend, n, temperature, seed, style, field)`, which returns one `Built` per
+registration (the DeckSpec, `validate_deck_json`'s verdict, its log-probability, and its `steps`, each a `State`
+with the chosen candidate and its log-probability when sampled, at temperature 1), and `Builder.step_log_probs`,
+which rescores those steps with gradients (`test_builder` checks it gives back what sampling recorded). The next
+section is how.
+
+## Deck builder in training (plan C7b)
+
+`rift/builder_train.py` puts the C7a builder inside PPO: the trainer deals its decks into a share of the games, each
+deck's games score it, and the builder learns from the scores by a PPO update of its own. Off by default; with
+`env.deck_sampling.builder` at 0 nothing of it runs and a run is the run of before, bit for bit
+(`rift.test_builder_train`, against digests of the code before it). `plan/STATUS.md`, C7b, has what it measured.
+
+```
+python -m rift.train --config rift/configs/local.yaml --run mine --set env.deck_sampling.builder=0.1 --set builder.init=../runs/builder/warm/builder.pt
+python -m unittest rift.test_builder_train                           # about a quarter of an hour on the CPU
+```
+
+**Dealing** is Rust's (`rb_sim::deals::Built`): with chance `env.deck_sampling.builder` a game gives one seat,
+either one, a deck drawn evenly from the list the trainer last gave (`env.set_built`), and the other seat is dealt
+as always: the pool mix with its random legal decks, the field. Its draws have a stream of their own, so the rest of
+a deal does not change. `builder.decks` decks are dealt at a time, each Legend drawn evenly (every Legend is
+explored) and the list sampled at temperature 1, with a sideboard only when best-of-three is played. Every deck
+passes `validate_spec` on its way into the environment. A finished game's row and `env.info` say each seat's built
+deck id, -1 for none.
+
+**Which games count:** a deck's games where the live network plays both sides (`league.live_share`), so the pilot is
+the same and the deck is what differs. With `env.match` a game is an episode, scored by its result: a single game's,
+or a best-of-three's.
+
+**The score:** once a deck has `builder.min_games` counted games it is no longer dealt and is scored: its mean result
+minus the field's in the same seats. The field's is each seat's mean result in counted games with no built deck,
+fading at `builder.field_decay` a game (a half by symmetry, off it by the first player's edge), read as each game of
+the deck ends. A fresh deck takes its place; its games still in progress are left out (`builder_late_games`).
+
+**The update**, once `builder.batch` decks are scored: each deck is one episode of build decisions with its score as
+the one reward. Each step's advantage is the score minus the value head at that step, normalized over the batch;
+PPO's clipped ratio of the builder's probability to the one recorded at sampling; `builder.entropy` on the entropy;
+`builder.kl` on the exact KL from the warm start (a frozen copy of the builder as loaded), over each step's legal
+candidates; optionally `builder.bc` on the warm start's own loss over `builder.bc_lists` train-split lists a pass. A
+step with one legal choice is left out. Its own Adam, with dropout off, so the ratio starts at 1; the update's
+passes stop early past `builder.target_kl`.
+
+**Checkpoints** keep the builder, its optimizer and generator, every deck (as its choices and their recorded
+log-probabilities: `rebuild_steps` makes its states again under the same Rust masks) and the field, and each game in
+progress's built deck (`env.built_slots`), which `env.restore(..., built=...)` deals again, since the list has moved on.
+Under `ppo.overlap` all of it is kept as the window not yet trained on began, like the rest of the playing side.
+`builder.init` is copied to `builder/warm.pt` in the run's folder. **The share may change on resuming** (alone of
+`env`): a run can start without the builder and take it on later, from `builder.init`; a share of 0 drops it.
+
+| Setting | Default | What |
+|---|---|---|
+| `env.deck_sampling.builder` | 0 | The share of games with a built deck in one seat. 0: no builder |
+| `builder.init` | null | The warm-started builder, `python -m rift.builder warmstart`'s `builder.pt`; needed above 0. Read as given, then from the repository's root |
+| `builder.decks` | 16 | Decks dealt at a time |
+| `builder.min_games` | 64 | Counted games before a deck is scored and replaced |
+| `builder.batch` | 16 | Scored decks per update of the builder |
+| `builder.epochs`, `builder.minibatches` | 4, 4 | Its PPO's passes |
+| `builder.lr`, `builder.clip`, `builder.grad_clip` | 3e-5, 0.2, 1.0 | At 3e-5 an update on noise moves the warm start about 0.6 nats a deck; 1e-4 moved it 3 (`plan/STATUS.md`, C7b) |
+| `builder.target_kl` | 0.02 | The update stops once the builder is 1.5 times this (k3, a step) from the one that built its decks; null never |
+| `builder.entropy` | 0.01 | The entropy bonus, nats a step |
+| `builder.kl` | 0.1 | On the KL from the warm start, nats a step |
+| `builder.bc`, `builder.bc_lists` | 0, 8 | On the warm start's loss on tournament lists (train split), and how many a pass |
+| `builder.value_weight` | 0.5 | The value head's squared error |
+| `builder.normalize` | true | Advantages normalized over each update |
+| `builder.field_decay` | 0.999 | How fast the field's results fade, a game |
+| `builder.best` | 8 | Best decks kept as files |
+
+**Files**, in the run's `builder/`: `scored.jsonl`, a line per scored deck (its id, Legend, games, win rate, the
+field's, score, log-probability and list; after a crash, decks scored since the checkpoint appear twice, as in
+`log.jsonl`); `best/`, the best decks so far as DeckSpec JSON with a `builder` block, and `best.json`. The cloud job
+pushes them. **Built decks never enter the pool, the exam or the held-out lists**: nothing is written under `decks/`,
+and evaluation and the gate deal from their own environments.
+
+**The log** gains `builder_games` and `builder_game_share` (games with a built deck); `builder_counted_games` and
+`builder_other_games` (since the last update); `builder_scored`, `builder_score_mean` and `builder_score_best` when
+decks were scored; `builder_active`, `builder_waiting`, `builder_scored_total`, `builder_updates`,
+`builder_late_games`, `builder_field_seat0`, `builder_seconds` (its turn between updates); and on a learning step `builder_loss` (with `builder_loss_before` and
+`_after` on the whole batch), `builder_policy_loss`, `builder_value_loss`, `builder_entropy` (nats a step),
+`builder_kl_warm` (a step) and `builder_kl_warm_deck` (a deck), `builder_approx_kl`, `builder_clip_fraction`,
+`builder_grad_norm`, `builder_explained_variance`, `builder_passes` and `builder_stopped_early`. The console shows `built` (the share), `scored n mean` and `bkl`,
+`bent`; the cloud summary has a "Deck builder" section.
+
+**Not built yet** (C7b's next stages): the league of decks with the Nash mix (opponents' decks from C5's equilibrium
+over the hall of fame and the builder's best, `metagame.py` has the solver) and the field summary from it; style
+targets with rewards per style; the surrogate; the Legend chosen by the builder rather than evenly; games against
+snapshots counted with a baseline per pilot; refreshing the card vectors as the play network's encoder moves; a
+deck entering the hall of fame only after several pilot snapshots agree.
 
 ## Reading the log
 

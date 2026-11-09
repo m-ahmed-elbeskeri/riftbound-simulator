@@ -41,6 +41,39 @@ pub(crate) fn with_sampling(source: DeckSource, mode: &str, legend_share: f64, r
     deals::with_sampling(source, mode, legend_share).and_then(|source| deals::with_random(source, random_share)).map_err(PyValueError::new_err)
 }
 
+/// The deck builder's decks (plan C7b) and their share of games (`rb_sim::deals::Built`).
+pub(crate) use rb_sim::deals::{Built, BuiltSeat};
+
+/// `set_built`'s list: (id, deck JSON text) to (id, deck).
+pub(crate) fn built_list(decks: Vec<(i64, String)>) -> PyResult<Vec<(i64, DeckSpec)>> {
+    decks.into_iter().map(|(id, text)| DeckSpec::from_json(&text).map(|deck| (id, deck)).map_err(PyValueError::new_err)).collect()
+}
+
+/// `restore`'s `built`: (slot, seat, id, deck JSON text) rows, as `built_slots` gives them, by slot. Every slot it
+/// does not name had no built deck.
+pub(crate) fn forced_built(rows: Vec<(usize, usize, i64, String)>, slots: usize) -> PyResult<HashMap<usize, BuiltSeat>> {
+    let mut out = HashMap::new();
+    for (slot, seat, id, text) in rows {
+        if slot >= slots || seat > 1 {
+            return Err(PyIndexError::new_err(format!("no slot {slot} seat {seat} to restore a built deck to")));
+        }
+        let deck = DeckSpec::from_json(&text).map_err(PyValueError::new_err)?;
+        if out.insert(slot, BuiltSeat { seat, id, deck }).is_some() {
+            return Err(PyValueError::new_err(format!("slot {slot} named twice in built")));
+        }
+    }
+    Ok(out)
+}
+
+/// Each seat's built deck id, or -1.
+pub(crate) fn built_ids(built: &Option<BuiltSeat>) -> [i64; 2] {
+    let mut ids = [-1, -1];
+    if let Some(b) = built {
+        ids[b.seat] = b.id;
+    }
+    ids
+}
+
 /// One slot of the environment: the game in it, and what started it.
 struct Slot {
     game: Game,
@@ -49,6 +82,8 @@ struct Slot {
     decks: [DeckSpec; 2],
     /// Which seats were dealt a random legal deck (`random_share`).
     random: [bool; 2],
+    /// The built deck in a seat, if any (`builder_share`).
+    built: Option<BuiltSeat>,
     /// The random agent's stream for this episode (`step_random`).
     rng: Rng,
     /// What the observation remembers of this game.
@@ -64,6 +99,7 @@ struct Finished {
     episode: i64,
     legends: [String; 2],
     random: [bool; 2],
+    built: [i64; 2],
     winner: Option<&'static str>,
     reason: &'static str,
     error: Option<String>,
@@ -72,13 +108,14 @@ struct Finished {
     points: Vec<i64>,
 }
 
-fn deal_slot(slot_index: usize, episode: i64, base_seed: i64, source: &DeckSource, max_steps: usize) -> Result<Slot, String> {
+/// `forced`: a restored game's built deck (`Some(None)` for none), in place of the draw from `built`'s list.
+fn deal_slot(slot_index: usize, episode: i64, base_seed: i64, source: &DeckSource, built: &Built, forced: Option<Option<BuiltSeat>>, max_steps: usize) -> Result<Slot, String> {
     let seed = i64::from(mix(base_seed, &[GAME_SALT, slot_index as i64, episode]));
-    let (decks, random) = source.deal_marked(seed);
+    let (decks, random, built) = built.deal(source, seed, forced);
     let state = rb_sim::deal(Pool::standard(), &decks[0], &decks[1], seed, [None, None])?;
     let game = Game::new(state, max_steps);
     let memory = ObsMemory::new(ObsCards::standard(), &game.state);
-    Ok(Slot { game, seed, episode, decks, random, rng: Game::agent_rng(seed), memory, last_move: None })
+    Ok(Slot { game, seed, episode, decks, random, built, rng: Game::agent_rng(seed), memory, last_move: None })
 }
 
 /// Take a move in a slot, keeping what its observation and labels remember.
@@ -155,6 +192,8 @@ fn give_agent(spec: &str, agent: PooledAgent) {
 struct VecEnv {
     slots: Vec<Slot>,
     source: DeckSource,
+    /// The deck builder's decks, dealt into `builder_share` of the games (`set_built`).
+    built: Built,
     base_seed: i64,
     threads: usize,
     max_steps: usize,
@@ -230,6 +269,7 @@ impl VecEnv {
         let base_seed = self.base_seed;
         let max_steps = self.max_steps;
         let source = self.source.clone();
+        let built = self.built.clone();
         let threads = self.threads;
         let failed: Mutex<Option<String>> = Mutex::new(None);
         py.detach(|| {
@@ -249,6 +289,7 @@ impl VecEnv {
                     episode: slot.episode,
                     legends: [slot.decks[0].legend.clone(), slot.decks[1].legend.clone()],
                     random: slot.random,
+                    built: built_ids(&slot.built),
                     winner: slot.game.state.winner.as_ref().map(|p| player_key(p)),
                     reason: end.reason.as_str(),
                     error: end.error,
@@ -258,7 +299,7 @@ impl VecEnv {
                 };
                 done.lock().expect("a worker never panics holding the list").push((slot_index, result));
                 // Finished games restart with fresh decks and seeds (plan B2).
-                match deal_slot(slot_index, slot.episode + 1, base_seed, &source, max_steps) {
+                match deal_slot(slot_index, slot.episode + 1, base_seed, &source, &built, None, max_steps) {
                     Ok(next) => *slot = next,
                     Err(message) => {
                         *failed.lock().expect("a worker never panics holding the error") = Some(message);
@@ -280,6 +321,7 @@ impl VecEnv {
             d.set_item("episode", row.episode)?;
             d.set_item("legends", row.legends.to_vec())?;
             d.set_item("random_decks", row.random.to_vec())?;
+            d.set_item("built", row.built.to_vec())?;
             d.set_item("winner", row.winner)?;
             d.set_item("reason", row.reason)?;
             d.set_item("error", row.error)?;
@@ -295,22 +337,23 @@ impl VecEnv {
 #[pymethods]
 impl VecEnv {
     #[new]
-    #[pyo3(signature = (n_games, seed=1, decks=None, threads=4, max_steps=MAX_STEPS, after=false, deck_sampling="lists", legend_share=0.5, random_share=0.0))]
+    #[pyo3(signature = (n_games, seed=1, decks=None, threads=4, max_steps=MAX_STEPS, after=false, deck_sampling="lists", legend_share=0.5, random_share=0.0, builder_share=0.0))]
     #[allow(clippy::too_many_arguments)]
-    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, threads: usize, max_steps: usize, after: bool, deck_sampling: &str, legend_share: f64, random_share: f64) -> PyResult<Self> {
+    fn new(py: Python<'_>, n_games: usize, seed: i64, decks: Option<Bound<'_, PyAny>>, threads: usize, max_steps: usize, after: bool, deck_sampling: &str, legend_share: f64, random_share: f64, builder_share: f64) -> PyResult<Self> {
         let source = with_sampling(deck_source(decks)?, deck_sampling, legend_share, random_share)?;
+        let built = Built::new(builder_share).map_err(PyValueError::new_err)?;
         let threads = threads.max(1);
         let dealt: Mutex<Vec<(usize, Result<Slot, String>)>> = Mutex::new(Vec::with_capacity(n_games));
         py.detach(|| {
             run_on_threads(threads, (0..n_games).collect(), |i| {
-                let slot = deal_slot(i, 0, seed, &source, max_steps);
+                let slot = deal_slot(i, 0, seed, &source, &built, None, max_steps);
                 dealt.lock().expect("a worker never panics holding the list").push((i, slot));
             });
         });
         let mut dealt = dealt.into_inner().expect("no worker panicked");
         dealt.sort_by_key(|row| row.0);
         let slots = dealt.into_iter().map(|(_, slot)| slot.map_err(PyValueError::new_err)).collect::<PyResult<Vec<_>>>()?;
-        Ok(VecEnv { slots, source, base_seed: seed, threads, max_steps, finished_total: 0, buffers: None, agent_errors: 0, agent_error_text: None, after })
+        Ok(VecEnv { slots, source, built, base_seed: seed, threads, max_steps, finished_total: 0, buffers: None, agent_errors: 0, agent_error_text: None, after })
     }
 
     fn __len__(&self) -> usize {
@@ -366,7 +409,8 @@ impl VecEnv {
         Ok(serde_json::to_string(&self.slot(game)?.game.state).expect("a state serializes"))
     }
 
-    /// A game's seed, its decks as JSON text, and which of them are random legal decks.
+    /// A game's seed, its decks as JSON text, which of them are random legal decks, and each seat's built deck
+    /// id or -1.
     fn info<'py>(&self, py: Python<'py>, game: usize) -> PyResult<Bound<'py, PyDict>> {
         let slot = self.slot(game)?;
         let d = PyDict::new(py);
@@ -376,7 +420,35 @@ impl VecEnv {
         d.set_item("turn", slot.game.state.turn.number)?;
         d.set_item("decks", slot.decks.iter().map(|x| serde_json::to_string(x).expect("a deck serializes")).collect::<Vec<_>>())?;
         d.set_item("random_decks", slot.random.to_vec())?;
+        d.set_item("built", built_ids(&slot.built).to_vec())?;
         Ok(d)
+    }
+
+    /// The deck builder's decks for games dealt from now on (plan C7b): (id, deck JSON text) each, ids unique and
+    /// not negative, every deck legal (`validate_spec`), or nothing changes. Games in progress keep theirs. With
+    /// `builder_share` 0 they are never dealt.
+    fn set_built(&mut self, decks: Vec<(i64, String)>) -> PyResult<()> {
+        self.built.set(built_list(decks)?).map_err(PyValueError::new_err)
+    }
+
+    /// The ids of the decks `set_built` gave last, in order.
+    fn built_ids(&self) -> Vec<i64> {
+        self.built.decks().iter().map(|(id, _)| *id).collect()
+    }
+
+    /// `builder_share`: the share of games dealt a built deck, while there are some.
+    #[getter]
+    fn builder_share(&self) -> f64 {
+        self.built.share()
+    }
+
+    /// Every slot holding a built deck: (slot, seat, id, deck JSON text), what `restore`'s `built` takes.
+    fn built_slots(&self) -> Vec<(usize, usize, i64, String)> {
+        self.slots
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| s.built.as_ref().map(|b| (i, b.seat, b.id, serde_json::to_string(&b.deck).expect("a deck serializes"))))
+            .collect()
     }
 
     /// Answer decisions and step those games on the worker threads. `picks`
@@ -502,7 +574,12 @@ impl VecEnv {
     /// must have this one's seed, decks and `max_steps`. A move the game does not
     /// have, or a game that ends during the replay, is an error: it is not the game
     /// that was saved.
-    fn restore(&mut self, py: Python<'_>, games: Vec<(usize, i64, Vec<usize>)>) -> PyResult<()> {
+    ///
+    /// A built deck is the one exception, since `set_built`'s list changes as a trainer runs: `built`, what
+    /// `built_slots` said when the games were saved, names each game's built deck, and every slot it does not name
+    /// is dealt none. Without it a slot draws from the list as it is now, which is right only with no built decks.
+    #[pyo3(signature = (games, built=None))]
+    fn restore(&mut self, py: Python<'_>, games: Vec<(usize, i64, Vec<usize>)>, built: Option<Vec<(usize, usize, i64, String)>>) -> PyResult<()> {
         let mut wanted: std::collections::HashMap<usize, (i64, Vec<usize>)> = std::collections::HashMap::new();
         for (game, episode, moves) in games {
             self.slot(game)?;
@@ -510,15 +587,18 @@ impl VecEnv {
                 return Err(PyValueError::new_err(format!("game {game} restored twice")));
             }
         }
+        let forced = built.map(|rows| forced_built(rows, self.slots.len())).transpose()?;
         let base_seed = self.base_seed;
         let max_steps = self.max_steps;
         let source = self.source.clone();
+        let built = self.built.clone();
         let threads = self.threads;
         let failed: Mutex<Option<String>> = Mutex::new(None);
         let work: Vec<(usize, &mut Slot, i64, Vec<usize>)> = self.slots.iter_mut().enumerate().filter_map(|(i, s)| wanted.remove(&i).map(|(e, m)| (i, s, e, m))).collect();
         py.detach(|| {
             run_on_threads(threads, work, |(index, slot, episode, moves)| {
-                let result = deal_slot(index, episode, base_seed, &source, max_steps).and_then(|mut next| {
+                let named = forced.as_ref().map(|by_slot| by_slot.get(&index).cloned());
+                let result = deal_slot(index, episode, base_seed, &source, &built, named, max_steps).and_then(|mut next| {
                     for (at, &pick) in moves.iter().enumerate() {
                         let count = next.game.decision.as_ref().map_or(0, |d| d.moves.len());
                         if pick >= count {
