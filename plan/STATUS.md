@@ -427,6 +427,11 @@ same in every row of the table.
 | Cap 5, centred | 8.8 / 10.0 | 27 / 904 | 0.28 | 0.02 to 0.38 / 0.0005 to 0.04 / 0.4 to 1.6 | 52 to 400 |
 | Own head + cap 5, uncentred | 0.33 / 0.77 | 0.007 / 0.048 | 0.24 | 0.86 to 0.895 / 0.67 falling to 0.27 / 1.4 to 2.4 | 0.24 to 0.74 |
 | **Own head + cap 5, centred** (`cloud-next.yaml`) | 0.31 / 0.45 | 0.004 / 0.013 | 0.34 | 0.85 to 0.895 / 0.65 to 0.69 / 1.1 to 1.7 | 0.13 to 0.83 |
+| Off, with `cloud-next.yaml`'s `match` settings | 11 / 369 | 3.7 / 1.9e8 | 0.27 | 0.03 to 0.42 / 0 / 0 to 2.2 | 3.6 to 365 |
+| **Own head + cap 5, centred, with them** | 0.16 / 0.40 | 0.0015 / 0.0023 | 0.22 | 0.89 to 0.896 / 0.69 falling to 0.43 / 1.3 to 1.9 | 0.08 to 0.41 |
+
+The last two rows use the next run's own match settings (`match.policy_weight` 0.25, `match.entropy` 0.02 on the match
+rows alone). Off, the bonus does not move a decision already certain: turn order stayed at entropy 0 in every window.
 
 **The game rows' KL** moves with the games each run happens to play, so it was also compared from one state: a
 window with 40 match rows, the same update repeated under each setting. Off 0.26, 0.29, 0.37; cap 5 0.25, 0.43; own

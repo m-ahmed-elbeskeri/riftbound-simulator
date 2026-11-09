@@ -451,7 +451,7 @@ class CapBound(unittest.TestCase):
 def scale_policy_head(net, factor):
     """A network made "trained-like" in one respect: the policy's last layer `factor` times larger, so its scores run
     to the hundreds and any change of the trunk moves them by that much more, as the trained network's match rows
-    do (plan/STATUS.md, "Match decisions' logit cap")."""
+    do (plan/STATUS.md, "Match decisions: the drag on their scores")."""
     with torch.no_grad():
         net.policy[-1].weight.mul_(factor)
         net.policy[-1].bias.mul_(factor)

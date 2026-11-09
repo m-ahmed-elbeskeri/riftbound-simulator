@@ -52,8 +52,9 @@ net:
   # match_head: the match decisions' own policy head (python/rift/README.md, "Match decisions"). Their scores came
   # from the shared head, which game training has made steep on a between-games observation: an update moved them
   # by 30 to 380 logits, its largest log-ratio 26 (median) to 344 in the probe. With their own head, starting fresh
-  # (so at random), the drag was under 1 logit and the log-ratio about 0.3 (plan/STATUS.md has the table). It is
-  # new to the second run's network: `init_from` gives it fresh weights (checkpoint.NEVER_RAN).
+  # (so at random), the drag was under 1 logit and the largest log-ratio 0.16 (median) to 0.40 with this file's
+  # match settings, turn order's entropy falling from 0.69 to 0.43 in 16 windows (plan/STATUS.md has the table). It
+  # is new to the second run's network: `init_from` gives it fresh weights (checkpoint.NEVER_RAN).
   # match_logit_cap 5: no update moves a match decision's log-probability by more than about 10 plus the log of its
   # options, should the head's scores ever grow steep too. Far from binding while they are a few logits apart.
   overrides: {after_state: true, match_head: true, match_logit_cap: 5.0}
