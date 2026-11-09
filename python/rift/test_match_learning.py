@@ -418,22 +418,30 @@ class CapBound(unittest.TestCase):
                 before[0], after[0] = cap * 40, -cap * 40
                 before[0, 0], after[0, 0] = -cap * 40, cap * 40
                 every = torch.ones(4000, n, dtype=torch.bool)
-                a = torch.log_softmax(net_module.cap_match_logits(before, every, cap), -1)
-                b = torch.log_softmax(net_module.cap_match_logits(after, every, cap), -1)
+                a = torch.log_softmax(net_module.cap_match_logits(before, every, cap, every), -1)
+                b = torch.log_softmax(net_module.cap_match_logits(after, every, cap, every), -1)
                 moved = (a - b).abs().max().item()
                 bound = net_module.match_log_ratio_bound(cap, n)
                 self.assertLessEqual(moved, bound + 1e-4, (cap, n))
                 self.assertGreater(moved, bound - 1e-3, "the extremes reach it")
 
-    def test_only_match_rows_are_capped(self):
+    def test_only_match_rows_are_capped_about_their_legal_options_mean(self):
         torch.manual_seed(8)
         logits = torch.randn(5, 7) * 50
         is_match = torch.zeros(5, 7, dtype=torch.bool)
         is_match[1:3] = True
-        capped = net_module.cap_match_logits(logits, is_match, 3.0)
+        legal = torch.ones(5, 7, dtype=torch.bool)
+        legal[2, 4:] = False
+        capped = net_module.cap_match_logits(logits, is_match, 3.0, legal)
         self.assertTrue(torch.equal(capped[~is_match], logits[~is_match]), "game rows to the bit")
-        self.assertTrue(torch.equal(capped[is_match], 3.0 * torch.tanh(logits[is_match] / 3.0)))
-        self.assertTrue((capped[is_match].abs() <= 3.0).all())
+        for row, options in ((1, 7), (2, 4)):
+            mean = logits[row, :options].mean()
+            self.assertTrue(torch.allclose(capped[row], 3.0 * torch.tanh((logits[row] - mean) / 3.0), atol=1e-6), row)
+            self.assertTrue((capped[row].abs() <= 3.0).all())
+        # A score every option shares changes nothing, as it changes nothing in the softmax: uncentred, scores all
+        # near +150 would come out equal, the decision uniform.
+        shifted = net_module.cap_match_logits(logits + 150.0, is_match, 3.0, legal)
+        self.assertTrue(torch.allclose(shifted[is_match], capped[is_match], atol=1e-4))
 
 
 def scale_policy_head(net, factor):
@@ -445,21 +453,21 @@ def scale_policy_head(net, factor):
         net.policy[-1].bias.mul_(factor)
 
 
-@unittest.skipUnless(DLL, "needs RB_PY_DLL")
-class LogitCap(unittest.TestCase):
-    """`net.match_logit_cap` in the network and in PPO: off, the network and a run are what they were, to the bit;
-    on, the match rows' scores alone are capped, a checkpoint loads either way, and no update moves a match row's
-    log-probability past `match_log_ratio_bound`."""
+class MatchRowsCase(unittest.TestCase):
+    """What the tests of the match rows' scoring share: a started trainer on best-of-threes, and a batch of match and
+    game rows."""
 
     def setUp(self):
         self.addCleanup(torch.use_deterministic_algorithms, torch.are_deterministic_algorithms_enabled())
 
-    def trainer(self, cap=None, **sections):
+    def trainer(self, cap=None, head=False, **sections):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         overrides = dict(TINY_NET, name_dropout=0.15)
         if cap is not None:
             overrides["match_logit_cap"] = cap
+        if head:
+            overrides["match_head"] = True
         env = dict(games=12, bo3_share=1.0, decks=["irelia", "yi"])
         env.update(sections.pop("env", {}))
         ppo = dict(steps_per_update=64, chunk=6, minibatches=3)
@@ -478,6 +486,13 @@ class LogitCap(unittest.TestCase):
         game_rows = index[f["kind"][index] == 0][: max(8, len(match_rows))]
         rows = np.concatenate([match_rows, game_rows])
         return ppo_module.to_tensors(t.rollout.obs.take(rows), "cpu"), len(match_rows)
+
+
+@unittest.skipUnless(DLL, "needs RB_PY_DLL")
+class LogitCap(MatchRowsCase):
+    """`net.match_logit_cap` in the network and in PPO: off, the network and a run are what they were, to the bit;
+    on, the match rows' scores alone are capped, a checkpoint loads either way, and no update moves a match row's
+    log-probability past `match_log_ratio_bound`."""
 
     def test_off_the_network_scores_as_it_did(self):
         t = self.trainer()
@@ -512,8 +527,10 @@ class LogitCap(unittest.TestCase):
         with torch.no_grad():
             capped = t.net(obs, heads="all", cut=True)
         self.assertTrue(torch.equal(capped["policy"][n_match:], plain["policy"][n_match:]), "game rows to the bit")
-        want = 2.5 * torch.tanh(plain["policy"][:n_match] / 2.5)
-        self.assertTrue(torch.allclose(capped["policy"][:n_match][legal[:n_match]], want[legal[:n_match]], atol=1e-6))
+        scores = plain["policy"][:n_match]
+        mean = torch.where(legal[:n_match], scores, 0.0).sum(1, keepdim=True) / legal[:n_match].sum(1, keepdim=True)
+        want = 2.5 * torch.tanh((scores - mean) / 2.5)
+        self.assertTrue(torch.allclose(capped["policy"][:n_match][legal[:n_match]], want[legal[:n_match]], atol=1e-5))
         self.assertTrue((capped["policy"][:n_match][legal[:n_match]].abs() <= 2.5).all())
         self.assertTrue(torch.equal(torch.isfinite(capped["policy"]), legal), "the same options legal")
         for key in plain:
@@ -586,6 +603,72 @@ class LogitCap(unittest.TestCase):
         self.assertLessEqual(within, bounds.max() + 1e-3, "within the update")
         self.assertTrue((after_it <= bounds + 1e-3).all(), "after it, row by row")
         self.assertLess(bounds.max(), 2 * cap + math.log(int(f["legal"][match_rows].max())))
+
+
+@unittest.skipUnless(DLL, "needs RB_PY_DLL")
+class MatchHead(MatchRowsCase):
+    """`net.match_head`: the match rows scored by a head of their own, which a checkpoint without it gives fresh and
+    which game rows never train."""
+
+    def test_it_scores_the_match_rows_alone(self):
+        t = self.trainer(head=True)
+        self.assertIsNone(self.trainer().net.match_policy, "off, there is none")
+        obs, n_match = self.mixed_batch(t, window_with_match_rows(t))
+        head = t.net.match_policy
+        with torch.no_grad():
+            own = t.net(obs, heads="all", cut=True)
+            t.net.match_policy = None
+            shared = t.net(obs, heads="all", cut=True)
+            t.net.match_policy = head
+        legal = torch.isfinite(own["policy"])
+        self.assertTrue(torch.equal(legal, torch.isfinite(shared["policy"])))
+        self.assertTrue(torch.equal(own["policy"][n_match:], shared["policy"][n_match:]), "game rows: the shared head's, to the bit")
+        mine, theirs = own["policy"][:n_match][legal[:n_match]], shared["policy"][:n_match][legal[:n_match]]
+        self.assertFalse(torch.equal(mine, theirs), "match rows: their own head's")
+        for key in own:
+            if key != "policy":
+                self.assertTrue(torch.equal(own[key], shared[key]), key)
+        # With the cap as well, the cap is on the own head's scores.
+        t.net.cfg.match_logit_cap = 0.05
+        with torch.no_grad():
+            capped = t.net(obs, heads="all", cut=True)
+        self.assertTrue(torch.equal(capped["policy"][n_match:], own["policy"][n_match:]))
+        scores = own["policy"][:n_match]
+        mean = torch.where(legal[:n_match], scores, 0.0).sum(1, keepdim=True) / legal[:n_match].sum(1, keepdim=True)
+        want = 0.05 * torch.tanh((scores - mean) / 0.05)
+        self.assertTrue(torch.allclose(capped["policy"][:n_match][legal[:n_match]], want[legal[:n_match]], atol=1e-6))
+
+    def test_a_checkpoint_without_it_loads_with_the_head_fresh(self):
+        plain, headed = self.trainer(), self.trainer(head=True)
+        fresh = {k: v.clone() for k, v in headed.net.match_policy.state_dict().items()}
+        before = state_copy(plain.net)
+        checkpoint_module.load_network(headed.net, before)
+        mine = state_copy(headed.net)
+        for key, value in before.items():
+            self.assertTrue(torch.equal(mine[key], value), key)
+        for key, value in headed.net.match_policy.state_dict().items():
+            self.assertTrue(torch.equal(value, fresh[key]), key)
+        self.assertEqual(sorted(set(mine) - set(before)), sorted(f"match_policy.{k}" for k in fresh))
+        # A new run from a checkpoint without it, as the next rented run starts from the second one's network.
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "plain.pt")
+            checkpoint_module.atomic_save(dict(identity=plain.identity, net=before), path)
+            started = self.trainer(head=True, init_from=path)
+            for key, value in before.items():
+                self.assertTrue(torch.equal(started.net.state_dict()[key], value), key)
+
+    def test_game_rows_do_not_train_it(self):
+        t = self.trainer(head=True)
+        obs, n_match = self.mixed_batch(t, window_with_match_rows(t))
+        t.net.train()
+        for rows, trains in ((slice(n_match, None), False), (slice(0, n_match), True)):
+            t.net.zero_grad(set_to_none=True)
+            _, entropy = ppo_module.masked_policy(t.net(obs, heads="all", cut=True)["policy"][rows])
+            entropy.sum().backward()
+            grads = [p.grad for p in t.net.match_policy.parameters()]
+            moved = any(g is not None and bool(g.abs().sum() > 0) for g in grads)
+            self.assertEqual(moved, trains, "game rows" if not trains else "match rows")
+        t.net.eval()
 
 
 if __name__ == "__main__":

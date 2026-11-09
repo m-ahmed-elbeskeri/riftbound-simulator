@@ -56,9 +56,16 @@ SIDE_DONE_BIAS = 3.0
 MATCH_VERBS = ("presentBattlefield", "orderFirst", "orderSecond", "sideSwap", "sideDone")
 
 
-def cap_match_logits(logits, is_match, cap):
-    """`cap * tanh(logits / cap)` where `is_match`, the logits as they are elsewhere (`NetConfig.match_logit_cap`)."""
-    capped = cap * torch.tanh(logits.float() / cap)
+def cap_match_logits(logits, is_match, cap, legal):
+    """`cap * tanh((logits - mean) / cap)` where `is_match`, `mean` the mean of the decision's `legal` options'
+    logits; the logits as they are elsewhere (`NetConfig.match_logit_cap`). Centred, because a softmax does not
+    change when every option's score moves by the same amount, and the cap should not either: uncentred, a decision
+    whose scores all sit near +150, as the trained network's battlefield decisions do, came out exactly uniform, its
+    gradient zero."""
+    scores = logits.float()
+    legal = legal & is_match
+    mean = torch.where(legal, scores, 0.0).sum(-1, keepdim=True) / legal.sum(-1, keepdim=True).clamp(min=1)
+    capped = cap * torch.tanh((scores - mean) / cap)
     return torch.where(is_match, capped.to(logits.dtype), logits)
 
 
@@ -87,13 +94,20 @@ class NetConfig:
     #: fill those tables: `VecEnv(after=True)`, or shards logged with `after`.
     after_state: bool = False
     #: A soft cap on the match decisions' scores (battlefield, turn order, sideboard steps; `MATCH_VERBS`):
-    #: `cap * tanh(score / cap)`, the last step before the mask, `side_done_bias` included. Their scores come from
-    #: a between-games observation far from the positions the shared trunk trains on, and game-move training
-    #: drags them by hundreds of logits an update (plan/STATUS.md, B8). With the cap no option's score leaves
-    #: (-cap, cap), so no update moves a match decision's log-probability by more than about 2 x cap plus the
-    #: log of its number of options (`match_log_ratio_bound`). Game decisions are untouched, and it adds no
-    #: weight: a checkpoint without it loads as it is. None, the default, is the network as it was.
+    #: `cap * tanh((score - mean) / cap)`, `mean` over the decision's options (`cap_match_logits`), the last step
+    #: before the mask, `side_done_bias` included. Their scores come from a between-games observation far from the
+    #: positions the shared trunk trains on, and game-move training drags them by hundreds of logits an update
+    #: (plan/STATUS.md, B8). With the cap no option's score leaves (-cap, cap) of the decision's mean, so no update
+    #: moves a match decision's log-probability by more than about 2 x cap plus the log of its number of options
+    #: (`match_log_ratio_bound`). Game decisions are untouched, and it adds no weight: a checkpoint without it loads
+    #: as it is. None, the default, is the network as it was.
     match_logit_cap: float | None = None
+    #: A policy head of the match decisions' own (`RiftNet.match_policy`), the shared head's shape: it reads the same
+    #: inputs, but only match rows train it, and it starts as a new network's head, its scores near 0. The drag on
+    #: the match rows' scores is the trunk's inputs moving under the shared head, which game training has made steep
+    #: (plan/STATUS.md, B8): a head with a gentle slope and its own Adam steps moves far less with them. A checkpoint
+    #: without it loads with the head fresh (`checkpoint.NEVER_RAN`). False, the default, is the network as it was.
+    match_head: bool = False
 
     @staticmethod
     def preset(name):
@@ -440,6 +454,8 @@ class RiftNet(nn.Module):
             self.ref_layout.append((t, offset, schema["tables"][t]["capacity"]))
             offset += schema["tables"][t]["capacity"]
         self.ref_total = offset
+        # Made last, so every other weight starts as it does without it.
+        self.match_policy = nn.Sequential(nn.LayerNorm(policy_in), nn.Linear(policy_in, w), nn.GELU(), nn.Linear(w, 1)) if cfg.match_head else None
 
     def parameter_count(self):
         return sum(p.numel() for p in self.parameters())
@@ -544,11 +560,18 @@ class RiftNet(nn.Module):
         reads = [q, pooled[:, : self.cfg.width].unsqueeze(1).expand_as(q)]
         if leads_to is not None:
             reads.append(leads_to)
-        logits = self.policy(torch.cat(reads, -1)).squeeze(-1)
+        reads = torch.cat(reads, -1)
+        logits = self.policy(reads).squeeze(-1)
         verb = x[..., self.verb_column]
+        is_match = None
+        if self.match_policy is not None or self.cfg.match_logit_cap is not None:
+            is_match = self.match_verb[verb.long().clamp(0, self.match_verb.shape[0] - 1)]
+        if self.match_policy is not None:
+            # Every row, so no pass waits to learn whether it has match rows; the game rows' scores are the shared head's.
+            logits = torch.where(is_match, self.match_policy(reads).squeeze(-1), logits)
         logits = logits + self.side_done_bias * (verb == self.verb_done)
         if self.cfg.match_logit_cap is not None:
-            logits = cap_match_logits(logits, self.match_verb[verb.long().clamp(0, self.match_verb.shape[0] - 1)], self.cfg.match_logit_cap)
+            logits = cap_match_logits(logits, is_match, self.cfg.match_logit_cap, mask)
         return logits.masked_fill(~mask, float("-inf"))
 
     def _card_keys(self):

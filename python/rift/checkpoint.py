@@ -65,8 +65,10 @@ def check_identity(saved, current, path):
 
 #: What plan B8 reads for the first time. No checkpoint from before it ever ran these, because
 #: their tables were masked out in every game it saw, so they hold their first random weights
-#: and nothing is lost by replacing them. The warm start is such a checkpoint.
-NEVER_RAN = ("readers.match.", "readers.sideboard.", "readers.seen.", "side_done_bias")
+#: and nothing is lost by replacing them. The warm start is such a checkpoint. `match_policy.` is
+#: `NetConfig.match_head`'s, which a checkpoint from before it does not have: it starts fresh. A
+#: network without that head drops one a checkpoint has.
+NEVER_RAN = ("readers.match.", "readers.sideboard.", "readers.seen.", "side_done_bias", "match_policy.")
 
 
 def load_network(net, weights):
