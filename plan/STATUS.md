@@ -407,6 +407,38 @@ returns still stopping the job, a stall killed after its stack dump and resumed,
 file, `EXPLOITER_SETS` reaching only the exploiter. `rift.test_exploit` and `rift.test_ppo` pass with the DLL. Not
 yet run on a rented machine.
 
+### The match decisions' own KL and entropy (built 2026-11-09, not yet run)
+
+**Why:** in the second rented run (`cloud-continue.yaml`) the in-game play kept improving (exam against `benchmark`
+65.0% to 70.3% over 120 updates) while the match decisions did not learn: the gate evaluations (`eval.match_deals`, the
+network's own battlefields, order and sideboarding against random ones) read 0.50 to 0.59, noise. About 100 to 150 match
+rows an update against 500,000 game rows, `match_log_ratio_max` 200 to 380 every update, and `approx_kl` swinging from
+-1.2 to +2.1 because those few rows set a mean over all rows, while `behaviour_kl`, which the game rows make, stayed
+within about 0.1 of 0.
+
+**Built** (`python/rift/README.md`, "Match decisions" and "Reading the log"):
+- **The KL split:** `approx_kl` is now the game rows' alone and `match_approx_kl` the match rows', both k3, (r - 1) -
+  log r, which cannot go negative (`ppo.kl_rows`), plus `match_entropy` and both per kind. The console line shows them,
+  and the cloud summary has a "Match decisions" section with them and the gate. `ppo.target_kl` reads the game rows'.
+- **`match.entropy`** (and `match.entropy_final`): an entropy bonus on the match rows alone. Once set, `ppo.entropy` is
+  the game rows' alone.
+- **`match.policy_weight_by_kind`:** `battlefield`, `order`, `sideboard`, each null (`match.policy_weight`) by default.
+- **`configs/cloud-next.yaml`:** `cloud-continue.yaml` from the second run's final network, with `env.bo3_share` 0.5 and
+  `match.entropy` 0.02.
+
+**Today's behaviour is kept:** `match.entropy` defaults to null, not 0, because 0 would take away the `ppo.entropy` the
+match rows get today; with the defaults a small run trains bit for bit as with the update of before (`reference_update`),
+plain and overlapped with proximal clipping, and a checkpoint from before resumes as the run that did not stop.
+
+**Checked** (`rift.test_match_learning`): the split on a constructed batch with one match row moved by e^300 either way,
+and in a real update with one match row's old log-probability moved by 300 (the game rows' KL unchanged to the bit); the
+match entropy changing the gradient on the match rows' logits and nothing else, and `ppo.entropy` the game rows' alone;
+per-kind weights equal to the default changing nothing; the settings refused when wrong; resuming with the new settings
+bit for bit; the summary's section (`rift.test_cloud`). The Python suite, 174 tests, passes on the CPU.
+
+**Not measured:** whether the bonus and twice the best-of-threes make the gate rise, what 0.5 costs in time and memory
+on the 5090 (bo3 episodes hold their match rows longer), and whether 0.02 is the right size. The cause of the extreme
+log-ratios is still open: the bonus keeps probabilities from reaching 0 and 1, it does not pull back one already there.
 ### Four bugs found in play against the network (rules fix, 2026-11-08)
 
 Found by LLM players in eleven games against the first rented run's network (the proper decks, and the

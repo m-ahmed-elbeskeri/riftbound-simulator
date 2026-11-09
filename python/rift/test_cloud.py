@@ -119,6 +119,22 @@ class Summary(unittest.TestCase):
                 f.write(json.dumps(rounds[0]) + "\n" + '{"round": 2, "na')
             self.assertEqual(watch.read_league(path), rounds[:1])
 
+    def test_the_match_decisions_health_and_gate(self):
+        rows = [update(n, approx_kl=0.01, match_approx_kl=2.0 + n, match_entropy_order=0.5, match_log_ratio_max=30.0) for n in range(12)]
+        rows[-1]["match_approx_kl"] = 4.85e8
+        rows.append(dict(type="eval", update=10, gate_proper_win_rate=0.55, gate_proper_ci_low=0.5, gate_proper_ci_high=0.6, gate_exam_win_rate=0.52, gate_exam_ci_low=0.47, gate_exam_ci_high=0.57))
+        text = watch.summary(rows, started=0, now=7200)
+        self.assertIn("## Match decisions", text)
+        self.assertIn("| KL, game rows | 0.0100 | 0.0100 |", text)
+        self.assertIn("| KL, match rows | 4.85e+08 |", text)
+        self.assertIn("| Entropy, turn order | 0.500 | 0.500 |", text)
+        self.assertNotIn("sideboard", text, "only what the log has")
+        self.assertIn("| 10 | 55.0% (50.0% to 60.0%) | 52.0% (47.0% to 57.0%) |", text)
+        # A run without match decisions, or a log from before the split, has no such section unless it has a field.
+        self.assertNotIn("Match decisions", watch.summary([update(n, approx_kl=0.01) for n in range(3)]))
+        older = watch.summary([update(n, match_clip_fraction=0.1, match_log_ratio_max=250.0) for n in range(3)])
+        self.assertIn("| Largest log-ratio | 250.0 | 250.0 |", older)
+
     def test_an_empty_or_cut_log(self):
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(watch.read_log(folder), [])

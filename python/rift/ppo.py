@@ -4,6 +4,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from .config import MATCH_KINDS, match_kind_weights
 from .net import COPY_CLASSES
 
 
@@ -41,6 +42,26 @@ def clipped_policy_rows(logp, old_logp, adv, clip, dual_clip=None):
     if dual_clip is not None:
         surrogate = torch.where(adv < 0, torch.max(surrogate, dual_clip * adv), surrogate)
     return -surrogate, ratio
+
+
+def kl_rows(logp, old_logp):
+    """Each row's estimate of KL(old || new), from the policy the ratio is measured against (the one that played, or
+    the proximal one) to the one training: Schulman's k3, (r - 1) - log r with r = new / old. Unlike the mean of
+    log(old / new) it is never negative, so a few rows far out cannot cancel or swamp the rest's sign, and over the
+    old policy's choices it is unbiased. In float64, the log-ratio capped above at `LOG_RATIO_CAP` as the loss caps
+    it: a row the network has left behind reads e^20 at most, not infinity. Below it needs no cap, k3 growing as
+    -log r there."""
+    log_ratio = (logp.double() - old_logp.double()).clamp(max=LOG_RATIO_CAP)
+    return torch.expm1(log_ratio) - log_ratio
+
+
+def entropy_bonus(entropy, game_rows, match_rows, entropy_weight, match_entropy):
+    """The entropy term the loss subtracts, over a chunk. `match_entropy` None (`match.entropy` null): `entropy_weight`
+    on every row, the trainer as it always was. A number: `entropy_weight` on the game rows and `match_entropy` on the
+    match rows, so neither weight reaches the other's rows."""
+    if match_entropy is None:
+        return entropy_weight * entropy.sum()
+    return entropy_weight * entropy[game_rows].sum() + match_entropy * entropy[match_rows].sum()
 
 
 def floor_loss_scale(scaler):
@@ -221,8 +242,11 @@ def chunk_arrays(rollout, window, chunk, at, scaled):
         card_rows=np.nonzero(card > 0)[0],
         bf_rows=np.nonzero(bf > 0)[0],
     )
+    # Which kind each match row is (`MATCH_KINDS`): its policy weight, and the log's per-kind numbers.
+    match_kind = f["kind"][chunk][rows["match_rows"]].astype(np.int64)
     labels = dict(
         rows,
+        match_kind=match_kind,
         old_logp=f["logp"][chunk],
         actions=f["action"][chunk].astype(np.int64),
         adv=scaled[at],
@@ -239,13 +263,21 @@ def chunk_arrays(rollout, window, chunk, at, scaled):
         deck_copies=np.minimum(deck_rows[:, 1], COPY_CLASSES - 1).astype(np.int64),
     )
     counts = {name: len(v) for name, v in rows.items()}
+    counts["by_kind"] = np.bincount(match_kind, minlength=max(MATCH_KINDS.values()) + 1).tolist()
     return obs, labels, counts
 
 
-def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, device, amp, check_ratio=None):
+def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, device, amp, check_ratio=None, match_entropy=None):
     """Epochs of minibatches over a window, updating `net`. Returns the means. If
     `check_ratio` is a list, it gets the (ratios, carried) of the first minibatch before
-    any step, which is what the test of the ratio reads.
+    any step, which is what the test of the ratio reads. `match_entropy` is the match rows' own
+    entropy weight (`config.match_entropy_at`), None for `entropy_weight` on every row (`entropy_bonus`).
+
+    **KL, game and match apart.** `approx_kl` is the mean over the game rows alone and `match_approx_kl`
+    over the match rows (and `match_approx_kl_<kind>` over each kind), all `kl_rows`' k3 and so never
+    negative. A match row's log-ratio passed 300 in an update of the second rented run, and its hundred
+    or so match rows in half a million set the sign and size of a mean over all of them. `ppo.target_kl`
+    reads the game rows' alone.
 
     **The CPU runs ahead of the GPU.** A chunk asks the GPU for one number, whether its loss is
     finite. Which rows have a label comes from the NumPy arrays, the arrays go over from pinned
@@ -265,6 +297,10 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
     position_of[window.index] = positions
     per_minibatch = max(1, count // ppo.minibatches)
     scaled = np.zeros(count, dtype=np.float32)
+    # Each kind's weight on its policy loss, by `kind`, or None for `match.policy_weight` on them all.
+    kind_weights = match_kind_weights(match)
+    if kind_weights is not None:
+        kind_weights = torch.tensor(kind_weights, dtype=torch.float32, device=device)
     totals = {}
     stop = False
     steps = 0
@@ -319,9 +355,14 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                     value_logit = out["value"].float()
                     value_loss = F.binary_cross_entropy_with_logits(value_logit[game_rows], y["ret"][game_rows], reduction="sum")
                     match_policy_loss = match_value_loss = bf_loss = policy_rows.new_zeros(())
+                    match_policy_term = match.policy_weight * match_policy_loss
                     right_bf = n_bf = 0
                     if n["match_rows"]:
                         match_policy_loss = policy_rows[match_rows].sum()
+                        if kind_weights is None:
+                            match_policy_term = match.policy_weight * match_policy_loss
+                        else:
+                            match_policy_term = (policy_rows[match_rows] * kind_weights[y["match_kind"]]).sum()
                         match_logit = out["match_value"].float()
                         match_value_loss = F.binary_cross_entropy_with_logits(match_logit[match_rows], y["ret"][match_rows], reduction="sum")
                         if n["bf_rows"]:
@@ -333,7 +374,8 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                     hidden_loss, right_hidden, n_hidden = Aux.hidden(out, (y["hidden_at_0"], y["hidden_at_1"]), y["hidden_target"])
                     deck_loss, right_deck, n_deck = Aux.deck(out, targets)
                     weight = len(picked)
-                    loss = (policy_loss + match.policy_weight * match_policy_loss + ppo.value_weight * value_loss + match.value_weight * match_value_loss - entropy_weight * entropy.sum() + aux.opp_verb * verb_loss * weight / has_verb + aux.opp_card * card_loss * weight / has_card + aux.hidden * hidden_loss * weight / total_hidden + aux.opp_deck * deck_loss + match.opp_battlefield * bf_loss * weight / has_bf) / weight
+                    bonus = entropy_bonus(entropy, game_rows, match_rows, entropy_weight, match_entropy)
+                    loss = (policy_loss + match_policy_term + ppo.value_weight * value_loss + match.value_weight * match_value_loss - bonus + aux.opp_verb * verb_loss * weight / has_verb + aux.opp_card * card_loss * weight / has_card + aux.hidden * hidden_loss * weight / total_hidden + aux.opp_deck * deck_loss + match.opp_battlefield * bf_loss * weight / has_bf) / weight
                 if check_ratio is not None and steps == 0:
                     check_ratio.append((ratio.detach().cpu().numpy(), f["carried"][chunk].copy()))
                 # The chunk's one wait, at the end of its forward pass: the CPU then prepares the
@@ -345,8 +387,9 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                 scaler.scale(loss).backward()
                 with torch.no_grad():
                     old_logp = y["old_logp"]
+                    kl = kl_rows(logp, old_logp)
                     metrics = [
-                        (old_logp - logp).sum(),
+                        kl[game_rows].sum(),
                         ((ratio - 1).abs() > ppo.clip).sum(),
                         entropy.sum(),
                         entropy[y["legal_rows"]].sum(),
@@ -373,7 +416,14 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                             bf_loss,
                             right_bf,
                             n_bf,
+                            kl[match_rows].sum(),
+                            entropy[match_rows].sum(),
                         ]
+                        # Each kind's entropy and KL, summed, by `kind` (`MATCH_KINDS`).
+                        kinds = y["match_kind"]
+                        for per_row in (entropy[match_rows].double(), kl[match_rows]):
+                            by_kind = per_row.new_zeros(len(n["by_kind"])).index_add_(0, kinds, per_row)
+                            metrics += [by_kind[kind] for kind in MATCH_KINDS.values()]
                     # Each as float64, which holds a float32 loss and a count alike exactly.
                     records.append((len(chunk), n, n_verb, n_card, n_hidden, torch.stack([m.double() if torch.is_tensor(m) else logp.new_full((), m, dtype=torch.float64) for m in metrics])))
             side = None
@@ -386,6 +436,7 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
             numbers = torch.cat(flat).tolist() if flat else []
             at = 0
             kl_sum = 0.0
+            kl_rows_counted = 0
             battlefield_rows = 0
             for record in records:
                 if record is None:
@@ -395,6 +446,7 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                 v = numbers[at:at + len(values)]
                 at += len(values)
                 kl_sum += v[0]
+                kl_rows_counted += n["game_rows"]
                 add("clip_fraction", v[1], size)
                 add("entropy", v[2], size)
                 if n["legal_rows"]:
@@ -417,6 +469,12 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                     if n_bf:
                         add("opp_battlefield_loss", v[21], n_bf)
                         add("opp_battlefield_accuracy", v[22], n_bf)
+                    add("match_approx_kl", v[24], n_match)
+                    add("match_entropy", v[25], n_match)
+                    for i, (name, kind) in enumerate(MATCH_KINDS.items()):
+                        if n["by_kind"][kind]:
+                            add(f"match_entropy_{name}", v[26 + i], n["by_kind"][kind])
+                            add(f"match_approx_kl_{name}", v[26 + len(MATCH_KINDS) + i], n["by_kind"][kind])
                 add("opp_verb_loss", v[7], n_verb)
                 add("opp_card_loss", v[8], n_card)
                 add("hidden_loss", v[9], n_hidden)
@@ -443,9 +501,11 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
             if floor_loss_scale(scaler):
                 tally("loss_scale_floored")
             steps += 1
-            kl = kl_sum / len(picked)
-            add("approx_kl", kl)
-            if ppo.target_kl is not None and kl > ppo.target_kl:
+            # The game rows' alone; a minibatch of match rows only, if one came, says nothing of them.
+            game_kl = kl_sum / max(1, kl_rows_counted)
+            if kl_rows_counted:
+                add("approx_kl", kl_sum, kl_rows_counted)
+            if ppo.target_kl is not None and game_kl > ppo.target_kl:
                 stop = True
                 break
         # The card table the auxiliary heads score from has gone stale.

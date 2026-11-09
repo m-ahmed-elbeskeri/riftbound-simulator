@@ -26,7 +26,7 @@ import torch
 
 from . import ppo as ppo_module
 from .checkpoint import atomic_save, check_identity, identity, load_file, load_network
-from .config import draw_value, entropy_at, load, lr_at
+from .config import draw_value, entropy_at, load, lr_at, match_entropy_at
 from .env import load_rb_py, resolve_decks
 from .evaluate import net_config, play_match_pairs, play_pairs, summarize, summarize_match
 from .exploit import entry_name
@@ -502,14 +502,15 @@ class Trainer:
         for group in self.optimizer.param_groups:
             group["lr"] = lr
         entropy_weight = entropy_at(cfg.ppo, self.update, total_updates)
+        match_entropy = match_entropy_at(cfg.match, self.update, total_updates)
         t2 = time.perf_counter()
-        metrics = ppo_module.update(self.net, self.optimizer, self.scaler, self.rollout, window, cfg, entropy_weight, self.rngs["batches"], self.device, self.amp)
+        metrics = ppo_module.update(self.net, self.optimizer, self.scaler, self.rollout, window, cfg, entropy_weight, self.rngs["batches"], self.device, self.amp, match_entropy=match_entropy)
         t3 = time.perf_counter()
         self.rollout.next_window()
         self.update += 1
         self.end_update()
         self.seconds += t3 - t0
-        self.report(metrics, stored, accuracy, explained, lr, entropy_weight, t1 - t0, t3 - t2, len(window.index), self.window_stats)
+        self.report(metrics, stored, accuracy, explained, lr, entropy_weight, t1 - t0, t3 - t2, len(window.index), self.window_stats, match_entropy=match_entropy)
         self.window_stats = self._fresh_stats()
 
     def end_update(self):
@@ -584,10 +585,11 @@ class Trainer:
         for group in self.optimizer.param_groups:
             group["lr"] = lr
         entropy_weight = entropy_at(cfg.ppo, self.update, total_updates)
+        match_entropy = match_entropy_at(cfg.match, self.update, total_updates)
         t2 = clock()
         try:
             weighting = self.clip_at_proximal(learn, window) if cfg.ppo.overlap_clip == "proximal" and staleness > 0 else {}
-            metrics = ppo_module.update(self.net, self.optimizer, self.scaler, learn, window, cfg, entropy_weight, self.rngs["batches"], self.device, self.amp)
+            metrics = ppo_module.update(self.net, self.optimizer, self.scaler, learn, window, cfg, entropy_weight, self.rngs["batches"], self.device, self.amp, match_entropy=match_entropy)
         except BaseException:
             self.halt.set()
             actor.join()
@@ -618,7 +620,7 @@ class Trainer:
             overlap_fraction=min(playing, t3 - t2) / max(t5 - t1, 1e-9),
             **weighting,
         )
-        self.report(metrics, stored, accuracy, explained, lr, entropy_weight, playing, t3 - t2, len(window.index), stats, overlap)
+        self.report(metrics, stored, accuracy, explained, lr, entropy_weight, playing, t3 - t2, len(window.index), stats, overlap, match_entropy)
         return True
 
     def clip_at_proximal(self, rollout, window):
@@ -709,9 +711,10 @@ class Trainer:
         except BaseException as error:
             self.actor_error = error
 
-    def report(self, metrics, stored, accuracy, explained, lr, entropy_weight, collect_s, update_s, trained, stats, overlap=None):
+    def report(self, metrics, stored, accuracy, explained, lr, entropy_weight, collect_s, update_s, trained, stats, overlap=None, match_entropy=None):
         """`stats` are the window's that was trained on. With `overlap` (`one_update_overlapped`), `collect_s` is
-        the actor's time playing the next window meanwhile, and the rate is over the update's wall clock."""
+        the actor's time playing the next window meanwhile, and the rate is over the update's wall clock.
+        `match_entropy` is the match rows' own entropy weight, None while they share `entropy_weight`."""
         cfg = self.cfg
         games = stats["games"]
         wall = overlap["wall_seconds"] if overlap else collect_s + update_s
@@ -782,6 +785,8 @@ class Trainer:
                 swaps_per_plan=stats["swaps"] / stats["plans"] if stats["plans"] else float("nan"),
                 side_done_bias=float(self.net.side_done_bias.detach().cpu()),
             )
+            if match_entropy is not None:
+                record["match_entropy_weight"] = match_entropy
         self.log.record("update", self.update, record)
         if self.update % cfg.run.log_every == 0:
             shown = self.league.fixed() + ([target] if target is not None else []) + [e for e in exploiters if e.id in self.league.active]
@@ -794,7 +799,9 @@ class Trainer:
                 timing = f"{collect_s:5.1f}s|{update_s:5.1f}s {wall:5.1f}s wait {overlap['wait_learner_seconds']:.1f}/{overlap['wait_actor_seconds']:.1f}s"
             else:
                 timing = f"{collect_s:5.1f}s+{update_s:5.1f}s"
-            self.say(f"u{self.update:5} {timing} games {games:4} ({record['games_per_second']:.1f}/s) ent {metrics.get('entropy_choices', 0):.2f} kl {metrics.get('approx_kl', 0):+.4f} clip {metrics.get('clip_fraction', 0):.2f} value {metrics.get('value_loss', 0):.3f} acc {accuracy:.2f} ev {explained:.2f} hidden {metrics.get('hidden_accuracy', 0):.2f} league: {fixed} ram {record['ram_private_mb'] or record['ram_process_mb']:.0f}MB free {record['ram_free_mb']:.0f}MB gpu {record.get('gpu_peak_mb', 0):.0f}MB{scale}{trouble}")
+            # The match decisions' own KL and entropy (`ppo.update`), when some were trained on this update.
+            matched = f" match kl {metrics['match_approx_kl']:.3g} ent {metrics['match_entropy']:.2f}" if "match_approx_kl" in metrics else ""
+            self.say(f"u{self.update:5} {timing} games {games:4} ({record['games_per_second']:.1f}/s) ent {metrics.get('entropy_choices', 0):.2f} kl {metrics.get('approx_kl', 0):.4f} clip {metrics.get('clip_fraction', 0):.2f} value {metrics.get('value_loss', 0):.3f} acc {accuracy:.2f} ev {explained:.2f} hidden {metrics.get('hidden_accuracy', 0):.2f}{matched} league: {fixed} ram {record['ram_private_mb'] or record['ram_process_mb']:.0f}MB free {record['ram_free_mb']:.0f}MB gpu {record.get('gpu_peak_mb', 0):.0f}MB{scale}{trouble}")
 
     def evaluate(self):
         """Argmax and sampled, both seats, paired seeds, against each fixed opponent, on

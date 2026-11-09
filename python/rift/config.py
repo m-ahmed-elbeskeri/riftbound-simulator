@@ -91,6 +91,15 @@ DEFAULTS = {
     "match": {
         # On the policy's loss for a match decision, per decision. They are a few in a hundred.
         "policy_weight": 1.0,
+        # The same for one kind of match decision; null is `policy_weight`.
+        "policy_weight_by_kind": {"battlefield": None, "order": None, "sideboard": None},
+        # An entropy bonus on the match decisions alone, going from `entropy` to `entropy_final` over the run as
+        # `ppo.entropy` does (`match_entropy_at`): it keeps their probabilities off 0 and 1, where a small change of
+        # weights is a huge ratio. A number, 0 included, takes the match rows out of `ppo.entropy`, which is then the
+        # game rows' alone. Null is the trainer as it was: `ppo.entropy` on every row, the match rows' too.
+        "entropy": None,
+        # Null: `entropy` for the whole run.
+        "entropy_final": None,
         # The match value head, the critic of those decisions.
         "value_weight": 0.5,
         # The opponent's-battlefield head, on the battlefield decisions that have an answer.
@@ -197,6 +206,23 @@ def _check_league(merged):
         raise ValueError("run.stop_min_updates is a whole number")
 
 
+def _weight(value):
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and value >= 0
+
+
+def _check_match(merged):
+    """The match decisions' entropy bonus and per-kind weights: null or a number from 0 up."""
+    match = merged["match"]
+    for key in ("entropy", "entropy_final"):
+        if match[key] is not None and not _weight(match[key]):
+            raise ValueError(f"match.{key} is null or a number from 0 up")
+    if match["entropy_final"] is not None and match["entropy"] is None:
+        raise ValueError("match.entropy_final needs match.entropy")
+    for kind, value in match["policy_weight_by_kind"].items():
+        if value is not None and not _weight(value):
+            raise ValueError(f"match.policy_weight_by_kind.{kind} is null or a number from 0 up")
+
+
 def _merge(base, extra, path=""):
     out = copy.deepcopy(base)
     for key, value in (extra or {}).items():
@@ -230,6 +256,7 @@ def from_dict(raw):
     if isinstance(share, bool) or not isinstance(share, (int, float)) or not 0 <= share <= 1:
         raise ValueError("env.deck_sampling.random is a share from 0 to 1")
     _check_league(merged)
+    _check_match(merged)
     cfg = _namespace(merged)
     cfg.raw = merged
     return cfg
@@ -287,3 +314,28 @@ def lr_at(ppo, update, total):
 def entropy_at(ppo, update, total):
     """Linear from `entropy` to `entropy_final` over the run."""
     return ppo.entropy + (ppo.entropy_final - ppo.entropy) * min(1.0, update / max(1, total))
+
+
+def match_entropy_at(match, update, total):
+    """The match decisions' own entropy weight (`match.entropy`), linear to `match.entropy_final` over the run as
+    `entropy_at`, or None when they share `ppo.entropy`'s."""
+    if match.entropy is None:
+        return None
+    final = match.entropy if match.entropy_final is None else match.entropy_final
+    return match.entropy + (final - match.entropy) * min(1.0, update / max(1, total))
+
+
+#: `MatchEnv`'s `kind` of each match decision (port/OBS.md, "Between games"); 0 is a game decision.
+MATCH_KINDS = {"sideboard": 1, "battlefield": 2, "order": 3}
+
+
+def match_kind_weights(match):
+    """`match.policy_weight_by_kind` as each kind's weight on its policy loss, indexed by `kind` (0 unused), or None
+    when no kind overrides `match.policy_weight`, which then weighs them all as it always did."""
+    by_kind = vars(match.policy_weight_by_kind)
+    if all(value is None for value in by_kind.values()):
+        return None
+    weights = [0.0] * (max(MATCH_KINDS.values()) + 1)
+    for name, kind in MATCH_KINDS.items():
+        weights[kind] = match.policy_weight if by_kind[name] is None else float(by_kind[name])
+    return weights

@@ -22,6 +22,7 @@ python -m rift.sideguide --a ../runs/ppo/mine/latest.pt --deck irelia --against 
 python -m rift.meta matrix --decks tournament --seeds 32 --run ../runs/metagame/pool   # plan C5, below
 python -m unittest rift.test_ppo                                     # the machinery, about a minute
 python -m unittest rift.test_match                                   # the match layer, about three
+python -m unittest rift.test_match_learning                          # the match rows' KL, entropy and weights, a few
 python -m unittest rift.test_meta                                    # the metagame tools, seconds
 python -m unittest rift.test_netplay                                 # the viewer's network bot, under a minute
 python -m unittest rift.test_exploit                                 # exploiters, below, a few minutes
@@ -41,7 +42,9 @@ merged settings, and `config.yaml` lists the `--set`s under the file.
 | `configs/overfit.yaml` | Yi against Vex: is it learning at all? About 10 minutes |
 | `configs/local.yaml` | This PC, on `pool` |
 | `configs/match-local.yaml` | This PC, on `pool`, with the match decisions and a quarter of the episodes best-of-three |
-| `configs/cloud.yaml` | A rented GPU at the plan's size. **Never run**; it says what to check |
+| `configs/cloud.yaml` | A rented GPU at the plan's size: the first rented run |
+| `configs/cloud-continue.yaml` | The second rented run, from the first's network, overlapped |
+| `configs/cloud-next.yaml` | The next one, from the second's network: twice the best-of-threes and `match.entropy` (below). Not run |
 
 Every setting is in `config.py`, with the plan's table as the defaults. A key it does not
 know is refused.
@@ -183,6 +186,21 @@ values again, with this window's network and hidden names, because rows that old
 ratio made mostly of noise. A row played a few updates ago is treated as played now, a small bias. Their advantages
 are scaled apart from the game rows' in each minibatch.
 
+**Their own weights.** Match rows are rare (about 100 to 150 an update in the second rented run, against 500,000 game
+rows), and their log-ratios move far: `match_log_ratio_max` read 200 to 380 every update there. These settings are
+theirs alone, and their defaults leave the trainer exactly as it was (`rift.test_match_learning`):
+
+| Setting | Default | What |
+|---|---|---|
+| `match.policy_weight` | 1.0 | On each match row's policy loss |
+| `match.policy_weight_by_kind` | all null | `battlefield`, `order`, `sideboard`: that kind's weight instead; null is `policy_weight` |
+| `match.entropy` | null | An entropy bonus on the match rows alone, to keep their probabilities off 0 and 1, where a tiny change of weights is a huge ratio. A number, 0 included, also takes them out of `ppo.entropy`, which is then the game rows' alone. Null: `ppo.entropy` on every row, as before |
+| `match.entropy_final` | null | Where `match.entropy` ends, linearly over `run.updates` as `ppo.entropy_final`; null keeps it at `match.entropy` |
+| `match.value_weight`, `match.opp_battlefield`, `match.lam` | 0.5, 0.1, 0.95 | The match value head, the opponent's-battlefield head, GAE's lambda |
+
+`configs/cloud-next.yaml`, the next rented run, sets `match.entropy` 0.02 and `env.bo3_share` 0.5. Whether either
+makes the match decisions learn is not measured.
+
 **The opponent's-battlefield head** (`opp_battlefield`, `match.opp_battlefield`): on a battlefield decision, which one
 they presented, once both are shown. Over all battlefields, less those they have shown and can no longer present,
 because their three are not known (R488.5). The policy does not read it yet.
@@ -206,8 +224,11 @@ check is as before. The observation's schema did not change.
 | `rift.sideguide` | For one list against one other, the best plan of each size by simulation, with its gain against no change |
 
 The log gains `decisions_battlefield`, `decisions_order`, `decisions_sideboard`, `episodes`, `matches`, `chose_first_rate`, `side_done_rate`,
-`swaps_per_plan`, `side_done_bias`, `match_value_loss`, `match_value_accuracy`, `match_policy_loss`, `match_clip_fraction`, `opp_battlefield_accuracy`.
-A random guess at `opp_battlefield` is about 1 in the number of battlefields of the pool.
+`swaps_per_plan`, `side_done_bias`, `match_value_loss`, `match_value_accuracy`, `match_policy_loss`, `match_clip_fraction`, `opp_battlefield_accuracy`,
+`match_log_ratio_max`, and the match rows' health: `match_approx_kl` and `match_entropy` (nats a row), each also per kind
+(`match_approx_kl_battlefield`, `match_entropy_order`, ...), and `match_entropy_weight` once `match.entropy` is set. The console line
+shows `match kl` and `ent` after `hidden`, and the cloud job's summary has a "Match decisions" section with them and every gate
+evaluation (`eval.match_deals`). A random guess at `opp_battlefield` is about 1 in the number of battlefields of the pool.
 
 ## Play-time search (plan B6)
 
@@ -325,6 +346,14 @@ twice; the later line is the one that counts.
 
 - **`ratio` is not logged, it is tested.** `approx_kl` over about 0.02 or `clip_fraction` over
   about 0.2 mean the updates are too big.
+- **`approx_kl` is the game rows' alone, and `match_approx_kl` the match rows'** (since 2026-11-09). Both are the k3
+  estimator, the mean of (r - 1) - log r with r = new / old probability of the move played (`ppo.kl_rows`): never
+  negative, unbiased over the old policy's moves, and close to the old mean of log(old / new) when r is near 1. The
+  old one went over every row, so a hundred match rows with log-ratios of 300 set its sign and size (-1.2 to +2.1 in
+  the second rented run). A match row's log-ratio is capped at 20 for it, as for the loss, so one row can read e^20.
+  "Old" is what the ratio is clipped against: the network as the update began under `ppo.overlap_clip: proximal`,
+  the one that played otherwise. `ppo.target_kl` reads `approx_kl`. `behaviour_kl` (proximal clipping) is still the
+  mean of log(behaviour / proximal) over every row, so it can read below 0.
 - **`value_accuracy`:** over decisions in games that ended this window, how often the value head
   called the winner. Early moves are hard to call, so 1.0 is not the goal.
 - **`explained_variance`** of the value head on the returns.
