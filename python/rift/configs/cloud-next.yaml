@@ -75,7 +75,9 @@ ppo:
   # As the second run: a trained network, a fresh optimizer.
   lr: 1.0e-4
   lr_warmup_updates: 10
-  lr_final: 5.0e-5
+  # Decays over this run's own length (run.updates below): the second run's schedule spanned 5,000 updates, a day
+  # is about 460, so its rate never fell, and it plateaued from about update 120 on.
+  lr_final: 3.0e-5
   # Now the game rows' alone: the match rows have match.entropy.
   entropy: 0.01
   entropy_final: 0.001
@@ -124,8 +126,10 @@ eval:
   # The gate: whether the match decisions learn. 64 deals is about 9 points either way.
   match_deals: 64
 run:
-  updates: 5000
+  # About one day on the 5090 at 180 to 200 s an update, so the learning rate and entropy schedules span the run.
+  # The time budget (HOURS) still stops it first if updates run slower.
+  updates: 460
   checkpoint_every: 25
   checkpoint_minutes: 15
-  keep_every: 500
+  keep_every: 100
   ram_stop_mb: 1000
