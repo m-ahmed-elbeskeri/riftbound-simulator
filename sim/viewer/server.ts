@@ -17,7 +17,7 @@ import { describe, stockDecks } from "../deck.js";
 import { card } from "../cards.js";
 import type { DeckSpec } from "../deck.js";
 import type { GameRecord } from "../game.js";
-import { RunDir, loadGames, readJsonl, resolveDeck } from "../logs.js";
+import { PROPER_DECKS, RunDir, loadGames, readJsonl, resolveDeck } from "../logs.js";
 import { GamePool } from "../pool.js";
 import { CARD_ART } from "../../engine/src/ui/card-art.js";
 import { builderApi } from "./builder-api.js";
@@ -122,8 +122,16 @@ function runDetail(run: string) {
   };
 }
 
-function deckOptions(): { ref: string; name: string; legendName: string; championName: string; cards: { name: string; n: number; type: string; cost: number }[]; battlefieldNames: string[]; text: string; spec: DeckSpec }[] {
-  const stock = stockDecks().map((spec, i) => ({ ref: String(i), spec }));
+function deckOptions(): { ref: string; name: string; legendName: string; championName: string; cards: { name: string; n: number; type: string; cost: number }[]; battlefieldNames: string[]; text: string; spec: DeckSpec; proper?: string }[] {
+  const stock: { ref: string; spec: DeckSpec; proper?: string }[] = stockDecks().map((spec, i) => ({ ref: String(i), spec }));
+  // The proper decks (sim/playtest/PLAYTEST.md) are marked with their alias, so the play
+  // menu can offer just those; one that isn't a stock list (Irelia) is added under its alias.
+  for (const alias of PROPER_DECKS) {
+    const spec = resolveDeck(alias);
+    const same = stock.find((d) => d.spec.name === spec.name && d.spec.legend === spec.legend);
+    if (same !== undefined) same.proper = alias;
+    else stock.push({ ref: alias, spec, proper: alias });
+  }
   const folder = (dir: string) =>
     existsSync(dir)
       ? readdirSync(dir)
@@ -140,8 +148,9 @@ function deckOptions(): { ref: string; name: string; legendName: string; champio
             }
           })
       : [];
-  return [...stock, ...folder("decks/evolved"), ...folder("decks/coached"), ...folder("decks/custom"), ...folder("decks/built")].map(({ ref, spec }) => ({
+  return [...stock, ...folder("decks/evolved"), ...folder("decks/coached"), ...folder("decks/custom"), ...folder("decks/built")].map(({ ref, spec, proper }: { ref: string; spec: DeckSpec; proper?: string }) => ({
     ref,
+    ...(proper !== undefined ? { proper } : {}),
     name: spec.name,
     legendName: card(spec.legend).name,
     championName: card(spec.champion).name,
@@ -198,7 +207,7 @@ export const server = createServer(async (req, res) => {
       return;
     }
     if (p === "/builder") return send(res, 200, readFileSync(join(ROOT, "sim", "viewer", "builder.html"), "utf8"), "text/html; charset=utf-8");
-    const staticFile = p.match(/^\/(menu|table|theme|builder|md)\.(js|css)$/);
+    const staticFile = p.match(/^\/(menu|table|theme|builder|md|play)\.(js|css)$/);
     if (staticFile) {
       const type = staticFile[2] === "js" ? "text/javascript; charset=utf-8" : "text/css; charset=utf-8";
       return send(res, 200, readFileSync(join(ROOT, "sim", "viewer", `${staticFile[1]}.${staticFile[2]}`), "utf8"), type);
@@ -254,6 +263,9 @@ export const server = createServer(async (req, res) => {
       for await (const chunk of req) body += chunk;
       const data = body ? (JSON.parse(body) as Record<string, unknown>) : {};
       const hints = url.searchParams.get("hints") === "1";
+      // The last step the browser has drawn: the steps after it come back to be replayed.
+      const sinceParam = url.searchParams.get("since");
+      const since = sinceParam !== null && /^\d+$/.test(sinceParam) ? Number(sinceParam) : undefined;
       if (p === "/api/human/new") {
         const id = await startSession({
           deck: resolveDeck(String(data.deck)),
@@ -278,7 +290,7 @@ export const server = createServer(async (req, res) => {
           endSession(id);
           return send(res, 200, { ok: true });
         }
-        return send(res, 200, view(id, hints, as));
+        return send(res, 200, view(id, hints, as, since));
       }
     }
     const runMatch = p.match(/^\/api\/run\/([^/]+)$/);

@@ -163,6 +163,7 @@
 </style>
 <link rel="stylesheet" href="/theme.css">
 <link rel="stylesheet" href="/menu.css">
+<link rel="stylesheet" href="/play.css">
 </head>
 <body>
 <header>
@@ -427,7 +428,7 @@ async function openHuman() {
     const hints = $("#hh").checked;
     try {
       const data = await api(`/api/human/new?hints=${hints ? 1 : 0}`, { method: "POST", body: JSON.stringify({ deck: $("#hd").value, botDeck: $("#bd").value, bot: $("#ba").value, seat: Number($("#hs").value), autoPass: $("#hp").checked, autoEnd: $("#he").checked }) });
-      H = { id: data.id, data, sel: null, hints, logOpen: false, busy: false, toasts: [] };
+      H = { id: data.id, data, sel: null, hints, logOpen: false, busy: false, seq: data.stepSeq };
       renderHuman();
     } catch (e) { $("#hstat").textContent = e.message; }
   };
@@ -470,16 +471,18 @@ function thinkStop() {
   document.body.classList.remove("bot-thinking");
 }
 
+/** The query string every play request carries: coach hints, and the last step drawn. */
+const playQuery = () => `hints=${H.hints ? 1 : 0}&since=${H.seq ?? 0}`;
+
 async function humanGroupMove(uids, where) {
-  closeMenus();
-  H.busy = true; thinkStart(); renderHuman();
-  const before = H.data.log.length;
+  closeMenus(); PLAY.cancelTarget();
+  H.busy = true; PLAY.caption = null; thinkStart(); renderHuman();
+  let d;
   try {
-    H.data = await api(`/api/human/${H.id}/group?hints=${H.hints ? 1 : 0}`, { method: "POST", body: JSON.stringify({ uids, where }) });
+    d = await api(`/api/human/${H.id}/group?${playQuery()}`, { method: "POST", body: JSON.stringify({ uids, where }) });
   } catch (e) { thinkStop(); H.busy = false; renderHuman(); toast(e.message); return; }
-  thinkStop(); H.busy = false; H.sel = null; H.group = new Set();
-  H.toasts = H.data.log.slice(Math.max(0, Math.min(before, H.data.log.length) - 1)).filter((l) => l.text && l.who !== "game").slice(-3);
-  renderHuman();
+  thinkStop(); H.sel = null; H.group = new Set();
+  await PLAY.receive(d);
 }
 
 /** My board units (instance ids) that could make a standard move to `where` right now. */
@@ -494,15 +497,15 @@ function unitsThatCanGo(where) {
 }
 
 async function humanMove(i) {
-  closeMenus(); H.mull = null;
-  H.busy = true; thinkStart(); renderHuman();
-  const before = H.data.log.length;
+  if (!H || H.busy) return;
+  closeMenus(); H.mull = null; PLAY.cancelTarget();
+  H.busy = true; PLAY.caption = null; thinkStart(); renderHuman();
+  let d;
   try {
-    H.data = await api(`/api/human/${H.id}/move?hints=${H.hints ? 1 : 0}`, { method: "POST", body: JSON.stringify({ i }) });
+    d = await api(`/api/human/${H.id}/move?${playQuery()}`, { method: "POST", body: JSON.stringify({ i }) });
   } catch (e) { thinkStop(); H.busy = false; renderHuman(); toast(e.message); return; }
-  thinkStop(); H.busy = false; H.sel = null;
-  H.toasts = H.data.log.slice(Math.max(0, Math.min(before, H.data.log.length) - 1)).filter((l) => l.text && l.who !== "game").slice(-3);
-  renderHuman();
+  thinkStop(); H.sel = null;
+  await PLAY.receive(d);
 }
 
 // ---------- drag and drop ----------
@@ -543,7 +546,7 @@ function dropTargetAt(x, y, dragged) {
 }
 
 document.addEventListener("pointerdown", (e) => {
-  if (!H || H.busy || e.button !== 0) return;
+  if (!H || H.busy || e.button !== 0 || PLAY.target) return;
   const card = e.target.closest(".gameroot .tc[data-card]");
   if (!card) return;
   const idn = elIdentity(card);
@@ -617,10 +620,10 @@ document.addEventListener("pointerup", (e) => {
 });
 
 function toast(text) {
-  const box = document.querySelector(".toasts");
-  if (!box) return;
+  let box = document.querySelector(".toasts");
+  if (!box) { box = document.createElement("div"); box.className = "toasts"; document.body.appendChild(box); }
   const t = document.createElement("div");
-  t.className = "toast"; t.textContent = String(text).replace(/\s*—\s*/g, ": ").replace(/\s*→\s*/g, " on ");
+  t.className = "toast3"; t.textContent = String(text).replace(/\s*—\s*/g, ": ").replace(/\s*→\s*/g, " on ").replace(/\s*->\s*/g, " on ");
   box.appendChild(t); setTimeout(() => t.remove(), 4200);
 }
 
@@ -708,27 +711,57 @@ function openCardMenu(base, anchor, only) {
   menu.className = "actmenu";
   const a = art(name);
   const info = (() => { const b = H.data.board; for (const p of b.players) { for (const c of p.hand) if (c && c.base === base) return c; for (const u of p.base) if (u.base === base) return u; } for (const bf of b.battlefields) for (const u of bf.units) if (u.base === base) return u; return null; })();
-  const ICON = { play: "▶", spell: "✦", move: "➜", hide: "◐", ability: "◆", decide: "?", rune: "⚡" };
+  // Moves that differ only in their target are one row: choosing it lights the targets up
+  // on the board. A card whose only action needs a target goes straight to choosing it.
+  const groups = PLAY.groups(moves);
+  const verb = (g) => friendly(g.moves[0], name).text.replace(/ on .*$/, "");
+  if (!only && groups.length === 1 && groups[0].targeted) {
+    PLAY.startTarget({ name, moves: groups[0].moves, prompt: PLAY.promptFor(verb(groups[0]), name) });
+    return;
+  }
+  const ICON = { play: "P", spell: "C", move: "M", hide: "H", ability: "A", decide: "?", rune: "R" };
+  const chipsOf = (pay) => {
+    const taps = (pay.match(/tap (\d+)/) || [])[1];
+    const rec = (pay.match(/recycle (\d+)/) || [])[1];
+    return [taps && taps !== "0" ? `<span>tap ${taps}</span>` : "", rec ? `<span class="rc">recycle ${rec}</span>` : ""].join("");
+  };
   const row = (m) => {
     const f = friendly(m, name);
     const kind = m.zone === "rune" ? "rune" : m.kind;
-    const taps = (f.pay.match(/tap (\d+)/) || [])[1];
-    const rec = (f.pay.match(/recycle (\d+)/) || [])[1];
-    const chips = [taps && taps !== "0" ? `<span>tap ${taps}</span>` : "", rec ? `<span class="rc">recycle ${rec}</span>` : ""].join("");
-    return `<button class="actbtn ${H.hints && m.best ? "best" : ""}" data-mi="${m.i}"><span class="k ${kind}">${ICON[kind] || "•"}</span><span class="lbl">${esc(f.text)}</span><span class="chips2">${chips}</span>${H.hints && m.hint != null ? `<span class="pct">${pct(m.hint)}${m.best ? " ★" : ""}</span>` : ""}</button>`;
+    return `<button class="actbtn ${H.hints && m.best ? "best" : ""}" data-mi="${m.i}"><span class="k ${kind}">${ICON[kind] || "•"}</span><span class="lbl">${esc(f.text)}</span><span class="chips2">${chipsOf(f.pay)}</span>${H.hints && m.hint != null ? `<span class="pct">${pct(m.hint)}${m.best ? " ★" : ""}</span>` : ""}</button>`;
   };
-  menu.innerHTML = `${a ? `<div class="am-art"><img src="${esc(a)}" alt=""></div>` : ""}<div class="am-body"><div class="am-title">${esc(name)}</div><div class="am-type">${esc(info?.type || (base === "rune" ? "rune" : ""))}${info?.cost ? " · cost " + esc(info.cost) : ""}</div>${moves.map(row).join("")}</div>`;
+  const groupRow = (g, k) => {
+    const m = g.moves[0];
+    const kind = m.zone === "rune" ? "rune" : m.kind;
+    const best = H.hints && g.moves.some((x) => x.best);
+    return `<button class="actbtn ${best ? "best" : ""}" data-grp="${k}"><span class="k ${kind}">${ICON[kind] || "•"}</span><span class="lbl">${esc(verb(g))}<small>choose a target (${new Set(g.moves.map((x) => (x.targets || [])[0])).size} options)</small></span><span class="chips2">${chipsOf(friendly(m, name).pay)}</span></button>`;
+  };
+  const rows = groups.map((g, k) => (g.targeted ? groupRow(g, k) : g.moves.map(row).join(""))).join("");
+  menu.innerHTML = `${a ? `<div class="am-art"><img src="${esc(a)}" alt=""></div>` : ""}<div class="am-body"><div class="am-title">${esc(name)}</div><div class="am-type">${esc(info?.type || (base === "rune" ? "rune" : ""))}${info?.cost ? " · cost " + esc(info.cost) : ""}</div>${rows}<button class="actbtn am-cancel" data-mclose="1"><span class="lbl">Cancel</span></button></div>`;
   document.body.appendChild(menu);
   const mw = menu.offsetWidth, mh = menu.offsetHeight;
   let x = r.left + r.width / 2 - mw / 2; x = Math.max(8, Math.min(innerWidth - mw - 8, x));
   let y = r.top - mh - 12; if (y < 8) y = Math.min(innerHeight - mh - 8, r.bottom + 12);
+  y = Math.max(8, y);
   menu.style.left = x + "px"; menu.style.top = y + "px";
   menu.querySelectorAll("[data-mi]").forEach((el) => (el.onclick = (e) => { e.stopPropagation(); humanMove(Number(el.dataset.mi)); }));
+  menu.querySelectorAll("[data-grp]").forEach((el) => {
+    const g = groups[Number(el.dataset.grp)];
+    el.onmouseenter = () => highlightMove({ targets: [...new Set(g.moves.map((x) => (x.targets || [])[0]))] });
+    el.onmouseleave = () => clearHighlights();
+  });
+  menu.querySelectorAll("[data-grp]").forEach((el) => (el.onclick = (e) => {
+    e.stopPropagation();
+    const g = groups[Number(el.dataset.grp)];
+    PLAY.startTarget({ name, moves: g.moves, prompt: PLAY.promptFor(verb(g), name) });
+  }));
+  const close = menu.querySelector("[data-mclose]"); if (close) close.onclick = (e) => { e.stopPropagation(); closeMenus(); };
 }
 document.addEventListener("click", (e) => {
   if (!H || !document.querySelector(".gameroot")) return;
   if (SUPPRESS_CLICK) { e.stopPropagation(); return; }
   if (e.target.closest(".actmenu")) return;
+  if (PLAY.onClick(e)) return;
   const cardEl = e.target.closest(".gameroot [data-card]");
   if (cardEl && !H.busy && (e.shiftKey || e.ctrlKey) && cardEl.dataset.zone === "board") {
     const idn = elIdentity(cardEl);
@@ -826,13 +859,19 @@ async function submitSplit() {
   for (const [uid, n] of Object.entries(H.alloc || {})) for (let i = 0; i < n; i += 1) order.push(uid);
   H.alloc = {};
   H.busy = true; thinkStart(); renderHuman();
-  for (const uid of order) {
-    if (!H.data.split) break; // the engine stops asking once only one unit is left
-    const m = H.data.moves.find((x) => x.kind === "decide" && (x.targets || [])[0] === uid);
-    if (!m) break;
-    H.data = await api(`/api/human/${H.id}/move?hints=${H.hints ? 1 : 0}`, { method: "POST", body: JSON.stringify({ i: m.i }) });
-  }
-  thinkStop(); H.busy = false; renderHuman();
+  // Each point is one answer; the replies are put together and replayed once at the end.
+  const since = H.seq ?? 0;
+  let d = H.data;
+  try {
+    for (const uid of order) {
+      if (!d.split) break; // the engine stops asking once only one unit is left
+      const m = d.moves.find((x) => x.kind === "decide" && (x.targets || [])[0] === uid);
+      if (!m) break;
+      d = await api(`/api/human/${H.id}/move?hints=${H.hints ? 1 : 0}&since=${since}`, { method: "POST", body: JSON.stringify({ i: m.i }) });
+    }
+  } catch (e) { thinkStop(); H.busy = false; renderHuman(); toast(e.message); return; }
+  thinkStop();
+  await PLAY.receive(d);
 }
 
 function dialogHtml(d) {
@@ -843,6 +882,8 @@ function dialogHtml(d) {
   H.mull = null;
   if (d.prompt === "chooseFromRevealed" && d.board.players.some((p) => p.id !== d.human && p.hand.some(Boolean))) return revealPickHtml(d, decisions);
   H.pick = null;
+  // "Choose a target" with every answer a card on the board: asked on the board itself.
+  if (PLAY.boardDecision(d, decisions)) return "";
   let [title, sub] = PROMPT_TEXT[d.prompt] || [d.prompt || "Decide", ""];
   // Say what is asking: the newest item on the chain is the one being resolved or finalised.
   const top = d.board.chain.length ? d.board.chain[d.board.chain.length - 1] : null;
@@ -879,64 +920,107 @@ function logHtml(d) {
   return out.join("");
 }
 
+/** A raw move label read aloud: "cast Defy -> Gust {tap 1}" as "cast Defy on Gust (tap 1)". */
+const plainLabel = (l) => String(l).replace(/\s*->\s*/g, " on ").replace(/\s*\{([^}]*)\}\s*$/, " ($1)");
+
 function coachHtml(d) {
   if (!H.hints || !d.moves.length) return "";
   const ranked = [...d.moves].filter((m) => m.hint != null).sort((a, b) => b.hint - a.hint);
   if (!ranked.length) return "";
   const [best, ...rest] = ranked;
   return `<div class="coachbox"><div class="ttl">Coach</div>
-    <div class="best" data-mi="${best.i}">★ ${esc(best.label)} <span style="color:#7dff9d">${pct(best.hint)}</span></div>
-    ${rest.slice(0, 3).map((m) => `<div class="alt" data-mi="${m.i}">${esc(m.label)} · ${pct(m.hint)}</div>`).join("")}
+    <div class="best" data-mi="${best.i}">★ ${esc(plainLabel(best.label))} <span style="color:#7dff9d">${pct(best.hint)}</span></div>
+    ${rest.slice(0, 3).map((m) => `<div class="alt" data-mi="${m.i}">${esc(plainLabel(m.label))} · ${pct(m.hint)}</div>`).join("")}
     <div class="wc">Your win chance now: ${pct(d.winChance)} (value model)</div></div>`;
 }
 
+/** "You 3 : 2 Bot", first to the victory score: the race at a glance, in the top bar. */
+function scoreboardHtml(d) {
+  const b = d.board;
+  const me = b.players.find((p) => p.id === d.human);
+  const them = b.players.find((p) => p.id !== d.human);
+  const pips = (p) => Array.from({ length: b.victory }, (_, i) => `<i class="${i < p.points ? "on" : ""}"></i>`).join("");
+  return `<div class="scoreboard" title="First to ${b.victory} points wins">
+    <div class="sb-side you" data-score="${me.id}"><span class="sb-name">You</span><b>${me.points}</b><span class="sb-pips">${pips(me)}</span></div>
+    <div class="sb-mid"><span>first to</span><b>${b.victory}</b></div>
+    <div class="sb-side bot" data-score="${them.id}"><span class="sb-pips">${pips(them)}</span><b>${them.points}</b><span class="sb-name">${esc(H.tierName || "Bot")}</span></div></div>`;
+}
+
+/** The end of a game: who won, the score, and where to go next. */
+function endScreenHtml(d) {
+  if (!d.winner || H.endHidden) return "";
+  const b = d.board;
+  const me = b.players.find((p) => p.id === d.human);
+  const them = b.players.find((p) => p.id !== d.human);
+  const won = d.winner === d.human;
+  const rec = window.MENU && H.tier ? (MENU.record()[H.tier] || { w: 0, l: 0 }) : null;
+  return `<div class="endscreen ${won ? "won" : "lost"}"><div class="es-box">
+    <div class="es-title">${won ? "Victory" : "Defeat"}</div>
+    <div class="es-score"><div class="es-side you"><span>You</span><b>${me.points}</b><small>${esc(me.deckName)}</small></div><div class="es-vs">:</div><div class="es-side bot"><span>${esc(H.tierName || "Bot")}</span><b>${them.points}</b><small>${esc(them.deckName)}</small></div></div>
+    <div class="es-meta">${b.turn} turns. You went ${d.human === "p1" ? "first" : "second"}.${rec ? ` Your record against ${esc(H.tierName || "this opponent")}: ${rec.w} won, ${rec.l} lost.` : ""}</div>
+    <div class="es-meta small">Game ${esc(d.id)}, seed ${esc(String(d.seed))}: saved with your games.</div>
+    <div class="es-btns"><button class="es-btn go" id="gagain">Rematch</button><button class="es-btn" id="gdecks">Change decks</button><button class="es-btn" id="gtomenu">Main menu</button></div>
+    <div class="es-links"><button class="es-link" id="gseeboard">See the final board</button><button class="es-link" id="gseelog">Read the game log</button></div>
+  </div></div>`;
+}
+
+/** The log sits docked at the right on a wide screen, over the board on a narrow one. */
+const LOG_DOCK_MIN = 1280;
+const logDocked = () => H && H.logOpen && window.innerWidth >= LOG_DOCK_MIN;
+
 function renderHuman() {
   clearGhosts();
+  PLAY.capture();
   const d = H.data; const b = d.board;
   // You are always teal and the bot always red, whichever seat you're in.
   document.body.style.setProperty("--p1", d.human === "p1" ? "#0ac8b9" : "#e84057");
   document.body.style.setProperty("--p2", d.human === "p1" ? "#e84057" : "#0ac8b9");
   document.body.classList.add("game");
+  document.body.classList.toggle("logdock", !!logDocked());
+  document.body.classList.toggle("replaying", PLAY.playing);
   const them = b.players.find((p) => p.id !== d.human);
-  const cardsWithMoves = new Set(d.moves.map((m) => m.card).filter(Boolean));
-  const canAct = (base, zone, uid) => !H.busy && movesForEl(base, zone, uid).length > 0;
+  const canAct = (base, zone, uid) => !H.busy && !PLAY.target && movesForEl(base, zone, uid).length > 0;
   const endMove = d.moves.find((m) => m.kind === "endTurn") || d.moves.find((m) => m.kind === "pass" || m.kind === "focus");
   const onlyGeneral = d.moves.length > 0 && d.moves.every((m) => !m.card && m.kind !== "decide");
+  const mineTurn = b.active === d.human;
   const endBtn = {
-    enabled: !!endMove && !H.busy,
-    label: H.busy ? "THINKING" : endMove ? (endMove.kind === "endTurn" ? "END TURN" : b.chain.length ? "PASS · RESOLVE" : "PASS") : b.active === d.human ? "END TURN" : "ENEMY TURN",
-    suggest: !!endMove && (onlyGeneral || (H.hints && endMove.best)),
+    enabled: !!endMove && !H.busy && !PLAY.target,
+    label: PLAY.playing ? (mineTurn ? "YOUR TURN" : "BOT'S TURN") : H.busy ? "WAIT" : endMove ? (endMove.kind === "endTurn" ? "END TURN" : "PASS") : mineTurn ? "END TURN" : "BOT'S TURN",
+    suggest: !!endMove && !PLAY.target && (onlyGeneral || (H.hints && endMove.best)),
   };
   const orphan = d.moves.filter((m) => m.card && !cardNameOf(m.card));
-  const alert = H.busy ? "" : d.moves.some((m) => m.kind === "decide") ? "decision needed" : d.moves.length ? (cardsWithMoves.size ? "your move: drag or click a glowing card · shift-click units to move several together" : "your move") : "";
-  const KICON = { play: "▶", spell: "✦", move: "➜", hide: "◐", ability: "◆", endTurn: "⏵", decide: "?" };
-  const toasts = (H.toasts || []).filter((l) => l.text).slice(-3).map((l) => `<div class="toast2 ${l.who === d.human ? "you" : "bot"}"><span class="ti">${KICON[l.kind] || "•"}</span><span class="tw">${l.who === d.human ? "You" : "Bot"}</span><span class="tt">${richText(l.text)}</span></div>`).join("");
-  H.toasts = [];
+  // The decision dialog first: a target question it hands to the board sets what the status line says.
+  const dialog = H.busy ? "" : dialogHtml(d);
+  // Count the result first, so the end screen's record includes this game.
+  if (d.winner && window.MENU) MENU.onGameOver(d);
   $("#view").innerHTML = `
     <div class="gamebar"><button class="gbtn icon" id="gpause" title="Menu">☰</button>
       <span style="display:none"><button id="gexit"></button><button id="gmenu"></button></span>
-      <span class="title">You: ${esc(b.players.find((p) => p.id === d.human).deckName)}</span><span class="muted">vs</span><span class="title">Bot: ${esc(them.deckName)}</span>
+      ${scoreboardHtml(d)}
       <span class="spacer"></span>
       ${orphan.length ? `<button class="gbtn" id="gother">Other actions (${orphan.length})</button>` : ""}
       <button class="gbtn ${H.hints ? "on" : ""}" id="gcoach" title="Coach hints">Coach ${H.hints ? "on" : "off"}</button>
-      <button class="gbtn icon" id="glog" title="Game log">≡ Log</button></div>
+      <button class="gbtn ${H.logOpen ? "on" : ""}" id="glog" title="Game log">Log</button></div>
     <div class="pause ${H.paused ? "open" : ""}" id="pausemenu"><div class="pbox">
       <div class="ptitle">Paused</div>
       <button class="pbtn" data-p="resume">Resume</button>
       <button class="pbtn" data-p="coach">Coach hints: ${H.hints ? "on" : "off"}</button>
+      <button class="pbtn" data-p="speed">Bot speed: ${esc(PLAY.speedName())}</button>
       <button class="pbtn" data-p="new">New game</button>
       <button class="pbtn danger" data-p="exit">Exit to main menu</button>
     </div></div>
     <div class="gameroot"><div class="gamewrap">
       ${tableHtml(b, { bottom: d.human, clickable: canAct, selected: null, hideDeckOf: them.id, gameKey: H.id, endTurn: endBtn,
-        names: { [d.human]: "You", [them.id]: "Bot" }, alert })}
-      <div class="toasts">${toasts}</div>
-      ${d.winner ? `<div class="gameover"><div class="box"><div class="big">${d.winner === d.human ? "VICTORY" : "DEFEAT"}</div><p class="muted">${esc(H.tierName ? "vs " + H.tierName : "")} · ${b.players.find((p) => p.id === d.human).points}–${them.points} in ${b.turn} turns</p><div style="display:flex;gap:12px;justify-content:center;margin-top:10px"><button class="hx-btn go" id="gagain">Rematch</button><button class="hx-btn" id="gtomenu">Main menu</button></div></div></div>` : ""}
+        names: { [d.human]: "You", [them.id]: H.tierName || "Bot" }, alert: "",
+        chainNote: d.moves.some((m) => m.kind === "decide") ? "Waiting for your choice" : "" })}
     </div>
     <div class="handlayer"></div></div>
+    ${PLAY.statusHtml(d)}
+    ${PLAY.captionHtml(d)}
     ${coachHtml(d)}
-    ${H.busy ? "" : dialogHtml(d)}
-    <div class="drawer ${H.logOpen ? "open" : ""}"><div class="dh">Game log<button class="gbtn x" id="glogx">✕</button></div><div class="body" id="glogbody">${logHtml(d)}</div></div>`;
+    ${dialog}
+    ${endScreenHtml(d)}
+    <div class="drawer logpanel ${H.logOpen ? "open" : ""}"><div class="dh">Game log<button class="gbtn x" id="glogx" title="Close the log">Close</button></div><div class="body" id="glogbody">${logHtml(d)}</div></div>`;
   document.querySelectorAll("[data-pick]").forEach((el) => (el.onclick = () => { H.pick = H.pick === el.dataset.pick ? null : el.dataset.pick; renderHuman(); }));
   document.querySelectorAll(".dialog [data-mi], .coachbox [data-mi], #mullgo[data-mi], #pickgo[data-mi]").forEach((el) => (el.onclick = () => humanMove(Number(el.dataset.mi))));
   document.querySelectorAll("[data-add]").forEach((el) => (el.onclick = () => { H.alloc[el.dataset.add] = (H.alloc[el.dataset.add] || 0) + 1; renderHuman(); }));
@@ -949,15 +1033,32 @@ function renderHuman() {
     renderHuman();
   }));
   const eb = document.querySelector("[data-endturn]"); if (eb && endMove) eb.onclick = () => humanMove(endMove.i);
-  $("#gmenu").onclick = () => { if (window.MENU) { api(`/api/human/${H.id}/end`, { method: "POST" }).catch(() => {}); H = null; MENU.show("play"); return; } api(`/api/human/${H.id}/end`, { method: "POST" }).catch(() => {}); H = null; document.body.classList.remove("game"); openHuman(); };
-  if (d.winner && window.MENU) MENU.onGameOver(d);
-  const tm = $("#gtomenu"); if (tm) tm.onclick = () => { H = null; MENU.show("main"); };
-  $("#gexit").onclick = () => { if (window.MENU) { api(`/api/human/${H.id}/end`, { method: "POST" }).catch(() => {}); H = null; MENU.show("main"); return; } api(`/api/human/${H.id}/end`, { method: "POST" }).catch(() => {}); H = null; document.body.classList.remove("game"); closeMenus(); setTab("#tab-runs"); loadRuns(); $("#view").innerHTML = '<p class="muted">Pick a run on the left.</p>'; };
-  const again = $("#gagain"); if (again) again.onclick = () => { if (window.MENU) { MENU.start(); } else $("#gmenu").click(); };
+  const skip = $("#playskip"); if (skip) skip.onclick = () => PLAY.skip();
+  const showres = $("#showresult"); if (showres) showres.onclick = () => { H.endHidden = false; renderHuman(); };
+  $("#gmenu").onclick = () => { if (window.MENU) { api(`/api/human/${H.id}/end`, { method: "POST" }).catch(() => {}); leave("play"); return; } api(`/api/human/${H.id}/end`, { method: "POST" }).catch(() => {}); H = null; document.body.classList.remove("game"); openHuman(); };
+  const leave = (screen) => { H = null; PLAY.cancelTarget(); document.body.classList.remove("logdock", "replaying", "targeting"); MENU.show(screen); };
+  const tm = $("#gtomenu"); if (tm) tm.onclick = () => leave("main");
+  const cd = $("#gdecks"); if (cd) cd.onclick = () => leave("champions");
+  const sb = $("#gseeboard"); if (sb) sb.onclick = () => { H.endHidden = true; renderHuman(); };
+  const sl = $("#gseelog"); if (sl) sl.onclick = () => { H.endHidden = true; H.logOpen = true; renderHuman(); };
+  $("#gexit").onclick = () => { if (window.MENU) { api(`/api/human/${H.id}/end`, { method: "POST" }).catch(() => {}); leave("main"); return; } api(`/api/human/${H.id}/end`, { method: "POST" }).catch(() => {}); H = null; document.body.classList.remove("game"); closeMenus(); setTab("#tab-runs"); loadRuns(); $("#view").innerHTML = '<p class="muted">Pick a run on the left.</p>'; };
+  const again = $("#gagain"); if (again) again.onclick = () => {
+    if (!window.MENU) { $("#gmenu").click(); return; }
+    // Dealing (and, for the network, loading it) takes a moment: say so, and take one click.
+    again.disabled = true; again.textContent = "Dealing";
+    PLAY.cancelTarget(); MENU.rematch();
+  };
   $("#gcoach").onclick = async () => { H.hints = !H.hints; H.data = await api(`/api/human/${H.id}?hints=${H.hints ? 1 : 0}`); renderHuman(); };
   $("#gpause").onclick = () => { H.paused = true; document.getElementById("pausemenu").classList.add("open"); };
-  document.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => {
-    const act = b.dataset.p;
+  document.querySelectorAll("[data-p]").forEach((btn) => (btn.onclick = () => {
+    const act = btn.dataset.p;
+    if (act === "speed") {
+      const order = ["slow", "normal", "fast", "instant"];
+      const next = order[(order.indexOf(PLAY.speedName()) + 1) % order.length];
+      if (window.MENU) store.set("settings", { ...MENU.settings(), botSpeed: next });
+      btn.textContent = `Bot speed: ${next}`;
+      return;
+    }
     H.paused = false;
     if (act === "resume") document.getElementById("pausemenu").classList.remove("open");
     if (act === "coach") $("#gcoach").click();
@@ -965,11 +1066,11 @@ function renderHuman() {
     if (act === "exit") $("#gexit").click();
   }));
   document.getElementById("pausemenu").onclick = (e) => { if (e.target.id === "pausemenu") { H.paused = false; e.target.classList.remove("open"); } };
-  $("#glog").onclick = () => { H.logOpen = !H.logOpen; document.querySelector(".drawer").classList.toggle("open", H.logOpen); };
-  $("#glogx").onclick = () => { H.logOpen = false; document.querySelector(".drawer").classList.remove("open"); };
+  $("#glog").onclick = () => { H.logOpen = !H.logOpen; if (typeof store !== "undefined") store.set("logOpen", H.logOpen); renderHuman(); };
+  $("#glogx").onclick = () => { H.logOpen = false; if (typeof store !== "undefined") store.set("logOpen", false); renderHuman(); };
   const other = $("#gother"); if (other) other.onclick = (e) => {
     closeMenus(); const menu = document.createElement("div"); menu.className = "actmenu";
-    menu.innerHTML = `<div class="hd"><b>Other actions</b></div>` + orphan.map((m) => `<button class="actbtn" data-mi="${m.i}"><span>${esc(m.label)}</span></button>`).join("");
+    menu.innerHTML = `<div class="hd"><b>Other actions</b></div>` + orphan.map((m) => `<button class="actbtn" data-mi="${m.i}"><span>${esc(plainLabel(m.label))}</span></button>`).join("");
     document.body.appendChild(menu); const r = e.target.getBoundingClientRect(); menu.style.left = Math.max(8, r.right - menu.offsetWidth) + "px"; menu.style.top = r.bottom + 8 + "px";
     menu.querySelectorAll("[data-mi]").forEach((el) => (el.onclick = () => humanMove(Number(el.dataset.mi))));
   };
@@ -979,6 +1080,8 @@ function renderHuman() {
   const lb = $("#glogbody"); if (lb) lb.scrollTop = lb.scrollHeight;
   if (H.group && H.group.size) document.querySelectorAll('.gameroot [data-zone="board"][data-uid]').forEach((el) => { if (H.group.has(el.dataset.uid)) el.classList.add("sel"); });
   fitGame();
+  PLAY.paintTarget();
+  PLAY.effects(b);
 }
 
 /** Scale the board so it fills the window: laid out at a fixed design size, then zoomed. */
@@ -989,11 +1092,15 @@ function fitGame() {
   const bar = document.querySelector(".gamebar");
   const mine = document.querySelector(".handlayer .hand.mine .tc");
   const opp = document.querySelector(".handlayer .hand.opp .back, .handlayer .hand.opp .tc");
-  // Half of each hand shows at the screen edge; keep the board clear of those halves.
-  const reserveBottom = mine ? mine.getBoundingClientRect().height * 0.45 : 60;
+  const status = document.querySelector(".statusbar");
+  const dock = logDocked() ? (document.querySelector(".logpanel")?.offsetWidth || 0) : 0;
+  document.body.style.setProperty("--dock", dock + "px");
+  // Half of each hand shows at the screen edge; keep the board clear of those halves,
+  // and of the status line that sits just above your hand.
+  const reserveBottom = (mine ? mine.getBoundingClientRect().height * 0.45 : 60) + (status ? status.offsetHeight + 10 : 0);
   const reserveTop = opp ? Math.max(0, opp.getBoundingClientRect().bottom - (bar ? bar.getBoundingClientRect().bottom : 0)) : 20;
-  const availW = window.innerWidth - 8;
-  const availH = Math.max(300, window.innerHeight - (bar ? bar.offsetHeight : 0) - reserveBottom - Math.max(0, reserveTop - 4) - 6);
+  const availW = window.innerWidth - 8 - dock;
+  const availH = Math.max(260, window.innerHeight - (bar ? bar.offsetHeight : 0) - reserveBottom - Math.max(0, reserveTop - 4) - 6);
   wrap.style.marginTop = Math.max(0, reserveTop - 4) + "px";
   wrap.style.transform = "none";
   let W = 1600, z = 1;
@@ -1006,10 +1113,11 @@ function fitGame() {
   z = Math.min(availW / W, availH / wrap.scrollHeight);
   wrap.style.transformOrigin = "top left";
   wrap.style.transform = `scale(${z})`;
-  wrap.style.marginLeft = Math.max(0, (window.innerWidth - W * z) / 2) + "px";
+  wrap.style.marginLeft = Math.max(0, (availW + 8 - W * z) / 2) + "px";
   wrap.style.marginBottom = -(wrap.scrollHeight * (1 - z)) + "px";
 }
-window.addEventListener("resize", () => { if (H) fitGame(); });
+let RESIZE_T = null;
+window.addEventListener("resize", () => { clearTimeout(RESIZE_T); RESIZE_T = setTimeout(() => { if (H && H.data && document.querySelector(".gameroot")) renderHuman(); }, 120); });
 
 const setTab = (id) => ["#tab-runs", "#tab-live", "#tab-human"].forEach((t) => $(t).classList.toggle("on", t === id));
 $("#tab-human").onclick = () => { setTab("#tab-human"); openHuman(); };
@@ -1027,6 +1135,7 @@ setInterval(async () => {
 </script>
 <script src="/md.js"></script>
 <script src="/table.js"></script>
+<script src="/play.js"></script>
 <script src="/menu.js"></script>
 </body>
 </html>
