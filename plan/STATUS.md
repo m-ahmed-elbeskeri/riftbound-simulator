@@ -378,6 +378,39 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
+### The second rented run: from the first run's network, random decks, overlap (2026-11-09 to 2026-11-10, done)
+
+A Michigan RTX 5090 ($0.628 an hour, 64 threads), `configs/cloud-continue.yaml`: `init_from` the first run's update
+344, the 105-list pool, `deck_sampling.random` 0.25, lr 1e-4. 304 updates in 24 hours. Overlap with proximal
+clipping from update 3 (updates 212-237 s to about 180 s); exploiter rounds off from update 60 after the first found
+nothing (50.4% after 50 updates); the stall watchdog deployed at update 151 after a 3 h 14 min hang. The network is
+`network.pt` on the `cloud-results-2` branch, copied to `runs/cloud2/network.pt`.
+
+| Final evaluation, 200 pairs, greedy | proper | exam | heldout |
+|---|---:|---:|---:|
+| Against `benchmark` | 90.2% (87.4 to 93.1) | 70.5% (66.9 to 74.1) | 95.3% (93.2 to 97.3) |
+| Against the first run's network (update 344) | 51.5% (47.5 to 55.5) | **58.0% (54.4 to 61.6)** | 53.0% (49.3 to 56.7) |
+
+Exam against `benchmark` rose from 65.0% to 70.3% by update 120 and held near 70 to 71% after: the gain is in play
+across Legends, the point of the random decks. The learning rate never decayed (its schedule spans `run.updates`
+5,000, a day is about 450), which the next run should fix. In LLM games, update 130 went 1 to 2: tactics sharper,
+the same strategic leaks (tapping out, leaving held battlefields for triggers, split attacks).
+
+**What to bring, a first answer** (`runs/metagame/next-event/`, on the machine after training): 22 Legends' best
+tournament lists, every pairing on 16 seeds both seats (7,392 games, 0 errors), this network piloting both sides.
+
+| Deck | Against the field (observed shares) | Equilibrium weight | Top 8 of 512 (base 1.6%) |
+|---|---:|---:|---:|
+| Jayce, Defender of Tomorrow | 66.8% (60.0 to 73.5) | 0.60 | 11.5% (1.6 to 28.8) |
+| Riven, The Exile | 62.1% (59.4 to 64.8) | 0.10 | 2.5% (0.8 to 4.6) |
+| Master Yi, Wuju Bladesman | 57.6% | 0 | 1.9% |
+| Volibear, Relentless Storm | 57.6% | 0 | 1.0% |
+| Viktor, Herald of the Arcane | 44.5% each equally | 0.30 | 0.1% |
+
+Jayce's ramp list leads now that Elder Dragon can be cast (the 4-Power fix); two Jayce lists made the Orlando top 8.
+Caveats: one pilot, which plays some decks better than others (it rates Riven over Kai'Sa 72%, while Kai'Sa beat
+Riven both times in the LLM exhibition); 32 games a pairing; best of three estimated from single games.
+
 ### Match decisions: the drag on their scores, a cap and a head of their own (built 2026-11-09, not yet run)
 
 **Why:** in the second rented run the match decisions did not learn (the gate 0.50 to 0.59) while their largest
