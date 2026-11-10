@@ -1,0 +1,400 @@
+u   61  75.4s|174.9s 227.9s wait 0.0/99.6s games 2980 (13.1/s) ent 0.59 kl +0.0914 clip 0.11 value 0.398 acc 0.93 ev 0.86 hidden 0.12 league: random 0.97 greedy 0.87 benchmark 0.83 x-r1 0.46 ram 0MB free 415983MB gpu 23829MB scale 16384
+u   62  72.0s|174.4s 175.3s wait 0.0/102.4s games 2951 (16.8/s) ent 0.59 kl +0.2359 clip 0.12 value 0.388 acc 0.94 ev 0.86 hidden 0.11 league: random 0.97 greedy 0.86 benchmark 0.83 x-r1 0.53 ram 0MB free 311455MB gpu 23691MB scale 16384
+u   63  69.2s|173.9s 174.7s wait 0.0/104.6s games 3018 (17.3/s) ent 0.58 kl -0.3224 clip 0.11 value 0.392 acc 0.93 ev 0.86 hidden 0.12 league: random 0.97 greedy 0.85 benchmark 0.85 x-r1 0.49 ram 0MB free 311395MB gpu 23241MB scale 16384
+u   64  69.7s|174.7s 175.7s wait 0.0/105.0s games 3000 (17.1/s) ent 0.58 kl +0.0244 clip 0.11 value 0.391 acc 0.93 ev 0.86 hidden 0.12 league: random 0.97 greedy 0.85 benchmark 0.86 ram 0MB free 311424MB gpu 23226MB scale 16384
+u   65  71.7s|176.6s 177.5s wait 0.0/105.0s games 3001 (16.9/s) ent 0.57 kl +0.0356 clip 0.11 value 0.395 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.85 benchmark 0.86 ram 0MB free 311097MB gpu 23963MB scale 16384
+u   66  69.5s|174.8s 175.6s wait 0.0/105.3s games 3012 (17.1/s) ent 0.58 kl -0.0986 clip 0.11 value 0.394 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.86 benchmark 0.85 ram 0MB free 339506MB gpu 24017MB scale 16384
+u   67  70.1s|187.1s 187.9s wait 0.0/117.0s games 3031 (16.1/s) ent 0.58 kl +0.0168 clip 0.11 value 0.390 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.87 benchmark 0.85 ram 0MB free 339527MB gpu 23672MB scale 16384
+u   68  73.3s|177.7s 178.5s wait 0.0/104.4s games 3011 (16.9/s) ent 0.58 kl +0.0214 clip 0.11 value 0.381 acc 0.94 ev 0.87 hidden 0.11 league: random 0.98 greedy 0.87 benchmark 0.84 ram 0MB free 353973MB gpu 23664MB scale 16384
+u   69  71.6s|179.4s 180.2s wait 0.0/107.8s games 3015 (16.7/s) ent 0.58 kl +0.0189 clip 0.11 value 0.392 acc 0.93 ev 0.86 hidden 0.11 league: random 0.99 greedy 0.86 benchmark 0.83 ram 0MB free 354075MB gpu 23136MB scale 16384
+u   70  76.9s|175.6s 176.6s wait 0.0/98.6s games 2991 (16.9/s) ent 0.57 kl +0.0263 clip 0.12 value 0.388 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.87 benchmark 0.84 ram 0MB free 477916MB gpu 23478MB scale 16384
+u   71  70.0s|173.1s 174.0s wait 0.0/103.2s games 3083 (17.7/s) ent 0.59 kl +0.0215 clip 0.11 value 0.392 acc 0.93 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.87 benchmark 0.84 ram 0MB free 483916MB gpu 23304MB scale 16384
+u   72 295.0s|169.5s 295.8s wait 125.4/0.0s games 2974 (10.1/s) ent 0.58 kl +0.0221 clip 0.11 value 0.392 acc 0.92 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.88 benchmark 0.84 ram 0MB free 484227MB gpu 23468MB scale 16384
+u   73  64.6s|174.0s 174.8s wait 0.0/109.4s games 3001 (17.2/s) ent 0.59 kl +0.0158 clip 0.11 value 0.393 acc 0.93 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.88 benchmark 0.85 ram 0MB free 483004MB gpu 23325MB scale 16384
+u   74  71.1s|175.6s 176.5s wait 0.0/104.5s games 3013 (17.1/s) ent 0.58 kl +0.0246 clip 0.11 value 0.392 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.88 benchmark 0.84 ram 0MB free 483122MB gpu 23585MB scale 16384
+u   75  93.1s|175.1s 175.9s wait 0.0/82.0s games 3007 (17.1/s) ent 0.58 kl +0.0519 clip 0.11 value 0.391 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.88 benchmark 0.85 ram 0MB free 482760MB gpu 23657MB scale 16384
+u   76  68.7s|175.6s 176.5s wait 0.0/107.0s games 3044 (17.2/s) ent 0.58 kl +0.0276 clip 0.11 value 0.391 acc 0.93 ev 0.86 hidden 0.11 league: random 0.97 greedy 0.87 benchmark 0.87 ram 0MB free 480822MB gpu 22711MB scale 16384
+u   77  72.5s|174.1s 175.0s wait 0.0/101.6s games 3015 (17.2/s) ent 0.57 kl +0.0300 clip 0.11 value 0.394 acc 0.94 ev 0.86 hidden 0.11 league: random 0.98 greedy 0.88 benchmark 0.87 ram 0MB free 481706MB gpu 23007MB scale 16384
+u   78  69.0s|174.6s 175.4s wait 0.0/105.6s games 2960 (16.9/s) ent 0.57 kl +0.0249 clip 0.12 value 0.394 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.87 benchmark 0.84 ram 0MB free 481756MB gpu 23186MB scale 16384
+u   79  76.6s|172.5s 173.3s wait 0.0/96.0s games 3058 (17.6/s) ent 0.57 kl +0.0235 clip 0.11 value 0.396 acc 0.93 ev 0.86 hidden 0.11 league: random 0.98 greedy 0.85 benchmark 0.84 ram 0MB free 481694MB gpu 23104MB scale 16384
+u   80  69.6s|173.3s 174.1s wait 0.0/103.7s games 2969 (17.1/s) ent 0.58 kl +0.0273 clip 0.11 value 0.395 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.87 benchmark 0.85 ram 0MB free 481889MB gpu 24072MB scale 16384
+  eval u80 random_exam_greedy: 0.924 (0.902, 0.946), p1 0.941, p2 0.906, 100 decisions
+  eval u80 benchmark_exam_greedy: 0.678 (0.645, 0.710), p1 0.734, p2 0.621, 116 decisions
+  eval u80 random_exam_sampled: 0.914 (0.891, 0.937), p1 0.953, p2 0.875, 104 decisions
+  eval u80 benchmark_exam_sampled: 0.688 (0.655, 0.720), p1 0.754, p2 0.621, 114 decisions
+  eval u80 gate_exam: 0.555 (0.496, 0.613) against random match decisions
+  eval u80 random_proper_greedy: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 141 decisions
+  eval u80 benchmark_proper_greedy: 0.910 (0.886, 0.934), p1 0.922, p2 0.898, 167 decisions
+  eval u80 random_proper_sampled: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 143 decisions
+  eval u80 benchmark_proper_sampled: 0.855 (0.827, 0.884), p1 0.898, p2 0.812, 175 decisions
+  eval u80 gate_proper: 0.594 (0.504, 0.683) against random match decisions
+u   81  66.3s|173.9s 174.7s wait 0.0/107.6s games 3113 (17.8/s) ent 0.57 kl +0.0550 clip 0.12 value 0.394 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.84 benchmark 0.83 ram 0MB free 481792MB gpu 23287MB scale 16384
+u   82  68.0s|170.9s 171.7s wait 0.0/102.9s games 2947 (17.2/s) ent 0.57 kl +0.0463 clip 0.11 value 0.392 acc 0.94 ev 0.87 hidden 0.12 league: random 0.98 greedy 0.85 benchmark 0.83 ram 0MB free 481730MB gpu 22522MB scale 16384
+u   83  70.6s|170.6s 171.4s wait 0.0/100.0s games 3028 (17.7/s) ent 0.56 kl +0.0930 clip 0.12 value 0.394 acc 0.94 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.85 benchmark 0.83 ram 0MB free 481824MB gpu 23362MB scale 16384
+u   84  66.9s|173.9s 174.7s wait 0.0/107.0s games 3032 (17.4/s) ent 0.56 kl +0.0765 clip 0.11 value 0.395 acc 0.93 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.86 benchmark 0.83 ram 0MB free 481239MB gpu 23489MB scale 32768
+u   85  65.4s|171.8s 172.6s wait 0.0/106.4s games 3021 (17.5/s) ent 0.57 kl +0.0763 clip 0.11 value 0.390 acc 0.94 ev 0.87 hidden 0.12 league: random 0.99 greedy 0.85 benchmark 0.85 ram 0MB free 476281MB gpu 23065MB scale 32768
+u   86  67.2s|173.7s 174.7s wait 0.0/106.5s games 2968 (17.0/s) ent 0.57 kl +0.0594 clip 0.12 value 0.389 acc 0.94 ev 0.87 hidden 0.12 league: random 0.99 greedy 0.86 benchmark 0.83 ram 0MB free 480783MB gpu 23712MB scale 32768
+u   87  69.5s|173.5s 174.3s wait 0.0/103.9s games 3061 (17.6/s) ent 0.57 kl +0.0294 clip 0.12 value 0.384 acc 0.93 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.86 benchmark 0.81 ram 0MB free 457473MB gpu 23602MB scale 32768
+u   88  70.3s|175.3s 176.1s wait 0.0/105.0s games 2986 (17.0/s) ent 0.57 kl +0.0456 clip 0.12 value 0.386 acc 0.93 ev 0.87 hidden 0.12 league: random 0.99 greedy 0.87 benchmark 0.83 ram 0MB free 449042MB gpu 23338MB scale 32768
+u   89  67.4s|172.7s 173.6s wait 0.0/105.3s games 3011 (17.3/s) ent 0.59 kl +0.0472 clip 0.12 value 0.380 acc 0.93 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.87 benchmark 0.84 ram 0MB free 444713MB gpu 23844MB scale 32768
+u   90  65.4s|173.6s 174.6s wait 0.0/108.3s games 3080 (17.6/s) ent 0.58 kl +0.1287 clip 0.12 value 0.380 acc 0.94 ev 0.87 hidden 0.12 league: random 0.99 greedy 0.87 benchmark 0.84 ram 0MB free 428205MB gpu 22838MB scale 32768
+u   91  70.0s|171.4s 172.2s wait 0.0/101.4s games 2994 (17.4/s) ent 0.57 kl +0.1532 clip 0.12 value 0.384 acc 0.94 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.86 benchmark 0.84 ram 0MB free 443588MB gpu 23371MB scale 32768
+u   92  67.4s|172.7s 173.5s wait 0.0/105.3s games 2998 (17.3/s) ent 0.58 kl +0.1460 clip 0.11 value 0.376 acc 0.94 ev 0.87 hidden 0.12 league: random 0.99 greedy 0.84 benchmark 0.84 ram 0MB free 433253MB gpu 23964MB scale 32768
+u   93  71.5s|172.5s 173.4s wait 0.0/101.1s games 3084 (17.8/s) ent 0.58 kl +0.1029 clip 0.12 value 0.377 acc 0.94 ev 0.87 hidden 0.11 league: random 0.99 greedy 0.84 benchmark 0.84 ram 0MB free 425008MB gpu 23521MB scale 32768
+u   94  66.9s|172.6s 173.6s wait 0.0/105.7s games 3034 (17.5/s) ent 0.58 kl +0.0658 clip 0.11 value 0.373 acc 0.95 ev 0.88 hidden 0.12 league: random 0.98 greedy 0.86 benchmark 0.83 ram 0MB free 414492MB gpu 22838MB scale 32768
+u   95  68.7s|174.1s 174.9s wait 0.0/105.4s games 3051 (17.4/s) ent 0.58 kl +0.0052 clip 0.12 value 0.375 acc 0.94 ev 0.87 hidden 0.12 league: random 0.97 greedy 0.85 benchmark 0.84 ram 0MB free 424038MB gpu 24028MB scale 32768
+u   96  87.9s|183.4s 184.4s wait 0.0/95.5s games 3078 (16.7/s) ent 0.58 kl +0.1311 clip 0.12 value 0.375 acc 0.94 ev 0.87 hidden 0.12 league: random 0.97 greedy 0.86 benchmark 0.86 ram 0MB free 422860MB gpu 23853MB scale 32768
+u   97  71.7s|174.1s 187.6s wait 0.0/102.4s games 3013 (16.1/s) ent 0.58 kl +0.0828 clip 0.12 value 0.383 acc 0.93 ev 0.86 hidden 0.12 league: random 0.95 greedy 0.87 benchmark 0.85 ram 0MB free 418061MB gpu 23761MB scale 32768
+u   98  99.2s|195.3s 197.7s wait 0.0/96.1s games 3002 (15.2/s) ent 0.58 kl +0.0395 clip 0.12 value 0.378 acc 0.94 ev 0.87 hidden 0.12 league: random 0.96 greedy 0.87 benchmark 0.86 ram 0MB free 409380MB gpu 23816MB scale 32768
+2026-11-09 11:42:01 pushed: progress
+u   99  68.7s|173.5s 174.3s wait 0.0/104.8s games 2973 (17.1/s) ent 0.59 kl +0.1625 clip 0.12 value 0.385 acc 0.94 ev 0.86 hidden 0.12 league: random 0.97 greedy 0.88 benchmark 0.85 ram 0MB free 412273MB gpu 23238MB scale 32768
+u  100  88.8s|186.0s 187.0s wait 0.0/97.2s games 3042 (16.3/s) ent 0.60 kl +0.0564 clip 0.11 value 0.381 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.89 benchmark 0.84 ram 0MB free 409599MB gpu 23266MB scale 32768
+  eval u100 random_exam_greedy: 0.914 (0.891, 0.937), p1 0.930, p2 0.898, 102 decisions
+  eval u100 benchmark_exam_greedy: 0.695 (0.663, 0.727), p1 0.746, p2 0.645, 115 decisions
+  eval u100 random_exam_sampled: 0.895 (0.869, 0.920), p1 0.914, p2 0.875, 104 decisions
+  eval u100 benchmark_exam_sampled: 0.676 (0.642, 0.709), p1 0.742, p2 0.609, 116 decisions
+  eval u100 gate_exam: 0.547 (0.479, 0.615) against random match decisions
+  eval u100 random_proper_greedy: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 142 decisions
+  eval u100 benchmark_proper_greedy: 0.896 (0.870, 0.923), p1 0.910, p2 0.883, 175 decisions
+  eval u100 random_proper_sampled: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 145 decisions
+  eval u100 benchmark_proper_sampled: 0.826 (0.793, 0.859), p1 0.887, p2 0.766, 180 decisions
+  eval u100 gate_proper: 0.500 (0.424, 0.576) against random match decisions
+u  101  69.7s|171.2s 172.0s wait 0.0/101.5s games 2988 (17.4/s) ent 0.59 kl +0.0743 clip 0.12 value 0.384 acc 0.94 ev 0.87 hidden 0.12 league: random 0.98 greedy 0.87 benchmark 0.84 ram 0MB free 413265MB gpu 23361MB scale 32768
+u  102  63.5s|171.1s 171.9s wait 0.0/107.6s games 3052 (17.8/s) ent 0.59 kl -0.0346 clip 0.12 value 0.382 acc 0.94 ev 0.87 hidden 0.12 league: random 0.98 greedy 0.87 benchmark 0.84 ram 0MB free 413298MB gpu 22776MB scale 32768
+u  103  68.2s|170.6s 171.4s wait 0.0/102.4s games 2963 (17.3/s) ent 0.59 kl +0.0531 clip 0.12 value 0.387 acc 0.94 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.88 benchmark 0.84 ram 0MB free 408126MB gpu 23627MB scale 32768
+u  104  71.7s|172.3s 173.1s wait 0.0/100.6s games 2999 (17.3/s) ent 0.59 kl +0.0417 clip 0.12 value 0.385 acc 0.93 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.89 benchmark 0.85 ram 0MB free 404494MB gpu 23163MB scale 32768
+u  105  73.9s|172.3s 173.1s wait 0.0/98.4s games 2996 (17.3/s) ent 0.60 kl +0.0270 clip 0.11 value 0.380 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.89 benchmark 0.84 ram 0MB free 401309MB gpu 23440MB scale 32768
+u  106  79.3s|168.2s 169.2s wait 0.0/89.0s games 3036 (17.9/s) ent 0.59 kl +0.0282 clip 0.11 value 0.384 acc 0.94 ev 0.87 hidden 0.12 league: random 0.99 greedy 0.90 benchmark 0.83 ram 0MB free 403233MB gpu 23168MB scale 32768
+u  107  72.4s|170.9s 171.8s wait 0.0/98.5s games 2892 (16.8/s) ent 0.60 kl +0.0105 clip 0.11 value 0.390 acc 0.93 ev 0.86 hidden 0.12 league: random 0.97 greedy 0.90 benchmark 0.83 ram 0MB free 403786MB gpu 24269MB scale 32768
+u  108  76.2s|171.7s 172.7s wait 0.0/95.5s games 3047 (17.6/s) ent 0.60 kl +0.0400 clip 0.12 value 0.383 acc 0.94 ev 0.86 hidden 0.11 league: random 0.97 greedy 0.90 benchmark 0.81 ram 0MB free 403099MB gpu 23277MB scale 32768
+u  109  72.9s|173.1s 174.2s wait 0.0/100.3s games 3019 (17.3/s) ent 0.60 kl +0.0381 clip 0.12 value 0.387 acc 0.94 ev 0.87 hidden 0.11 league: random 0.97 greedy 0.90 benchmark 0.81 ram 0MB free 402369MB gpu 23964MB scale 32768
+u  110  71.6s|172.6s 173.7s wait 0.0/101.0s games 2993 (17.2/s) ent 0.60 kl +0.1282 clip 0.12 value 0.381 acc 0.94 ev 0.87 hidden 0.11 league: random 0.96 greedy 0.89 benchmark 0.82 ram 0MB free 412512MB gpu 23726MB scale 32768
+u  111  70.0s|174.4s 175.6s wait 0.0/104.4s games 2939 (16.7/s) ent 0.61 kl +0.0527 clip 0.12 value 0.388 acc 0.94 ev 0.86 hidden 0.11 league: random 0.97 greedy 0.89 benchmark 0.83 ram 0MB free 407851MB gpu 23395MB scale 32768
+u  112  71.7s|176.2s 177.4s wait 0.0/104.5s games 2968 (16.7/s) ent 0.60 kl +1.2405 clip 0.13 value 0.389 acc 0.93 ev 0.86 hidden 0.12 league: random 0.97 greedy 0.91 benchmark 0.82 ram 0MB free 404484MB gpu 23238MB scale 32768
+u  113 107.6s|206.4s 225.0s wait 0.0/98.8s games 2995 (13.3/s) ent 0.61 kl +1.1076 clip 0.13 value 0.385 acc 0.93 ev 0.86 hidden 0.11 league: random 0.98 greedy 0.91 benchmark 0.84 ram 0MB free 391505MB gpu 23515MB scale 32768
+u  114  81.6s|176.7s 177.8s wait 0.0/95.1s games 2990 (16.8/s) ent 0.60 kl +0.9638 clip 0.12 value 0.391 acc 0.93 ev 0.86 hidden 0.11 league: random 0.98 greedy 0.91 benchmark 0.84 ram 0MB free 384404MB gpu 23206MB scale 32768
+u  115 132.3s|225.1s 226.1s wait 0.0/92.8s games 2960 (13.1/s) ent 0.60 kl +1.1170 clip 0.13 value 0.388 acc 0.93 ev 0.86 hidden 0.11 league: random 0.98 greedy 0.89 benchmark 0.82 ram 0MB free 383950MB gpu 23530MB scale 32768
+u  116 183.9s|274.6s 320.9s wait 0.0/90.7s games 2994 (9.3/s) ent 0.60 kl +0.1676 clip 0.13 value 0.385 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.89 benchmark 0.80 ram 0MB free 379478MB gpu 23338MB scale 32768
+u  117  73.4s|177.6s 187.9s wait 0.0/104.2s games 3082 (16.4/s) ent 0.58 kl +1.5219 clip 0.14 value 0.385 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.90 benchmark 0.80 ram 0MB free 372325MB gpu 24101MB scale 32768
+u  118  73.0s|178.2s 182.5s wait 0.0/105.2s games 2958 (16.2/s) ent 0.58 kl +0.2273 clip 0.13 value 0.396 acc 0.94 ev 0.86 hidden 0.11 league: random 0.97 greedy 0.88 benchmark 0.81 ram 0MB free 375599MB gpu 22999MB scale 32768
+u  119  90.9s|190.6s 195.8s wait 0.0/99.7s games 2996 (15.3/s) ent 0.58 kl +0.2610 clip 0.13 value 0.389 acc 0.93 ev 0.86 hidden 0.12 league: random 0.96 greedy 0.88 benchmark 0.81 ram 0MB free 374530MB gpu 23295MB scale 32768
+u  120  90.1s|190.2s 208.8s wait 0.0/100.1s games 2996 (14.4/s) ent 0.57 kl +0.6930 clip 0.13 value 0.402 acc 0.93 ev 0.86 hidden 0.12 league: random 0.97 greedy 0.90 benchmark 0.81 ram 0MB free 367208MB gpu 24132MB scale 32768
+  eval u120 random_exam_greedy: 0.902 (0.878, 0.927), p1 0.930, p2 0.875, 102 decisions
+  eval u120 benchmark_exam_greedy: 0.703 (0.672, 0.734), p1 0.758, p2 0.648, 114 decisions
+  eval u120 random_exam_sampled: 0.906 (0.882, 0.930), p1 0.941, p2 0.871, 104 decisions
+  eval u120 benchmark_exam_sampled: 0.680 (0.648, 0.711), p1 0.746, p2 0.613, 113 decisions
+  eval u120 gate_exam: 0.531 (0.466, 0.596) against random match decisions
+  eval u120 random_proper_greedy: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 142 decisions
+  eval u120 benchmark_proper_greedy: 0.887 (0.860, 0.914), p1 0.895, p2 0.879, 169 decisions
+  eval u120 random_proper_sampled: 0.996 (0.991, 1.001), p1 1.000, p2 0.992, 144 decisions
+  eval u120 benchmark_proper_sampled: 0.848 (0.818, 0.877), p1 0.875, p2 0.820, 177 decisions
+  eval u120 gate_proper: 0.523 (0.446, 0.600) against random match decisions
+u  121 187.7s|210.3s 220.4s wait 0.0/22.6s games 2927 (13.3/s) ent 0.58 kl +0.6727 clip 0.13 value 0.390 acc 0.93 ev 0.86 hidden 0.12 league: random 0.97 greedy 0.89 benchmark 0.83 ram 0MB free 367783MB gpu 23662MB scale 32768
+u  122 136.5s|222.8s 227.4s wait 0.0/86.2s games 3074 (13.5/s) ent 0.58 kl -0.1159 clip 0.13 value 0.392 acc 0.94 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.90 benchmark 0.81 ram 0MB free 357295MB gpu 24761MB scale 32768
+u  123 160.6s|250.0s 263.1s wait 0.0/89.4s games 3027 (11.5/s) ent 0.57 kl -1.1355 clip 0.13 value 0.382 acc 0.93 ev 0.87 hidden 0.12 league: random 0.98 greedy 0.91 benchmark 0.84 ram 0MB free 351611MB gpu 24105MB scale 32768
+u  124 122.6s|209.4s 227.0s wait 0.0/86.9s games 2949 (13.0/s) ent 0.57 kl +0.0389 clip 0.12 value 0.390 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.89 benchmark 0.83 ram 0MB free 341491MB gpu 24064MB scale 32768
+u  125  94.6s|182.2s 187.8s wait 0.0/87.6s games 2955 (15.7/s) ent 0.57 kl +0.1024 clip 0.12 value 0.381 acc 0.93 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.88 benchmark 0.83 ram 0MB free 359046MB gpu 22779MB scale 32768
+u  126  69.8s|172.5s 173.5s wait 0.0/102.7s games 2965 (17.1/s) ent 0.57 kl +0.0268 clip 0.12 value 0.387 acc 0.93 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.89 benchmark 0.83 ram 0MB free 349664MB gpu 23127MB scale 32768
+u  127 104.1s|199.8s 223.8s wait 0.0/95.6s games 3037 (13.6/s) ent 0.57 kl +0.0252 clip 0.12 value 0.389 acc 0.94 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.88 benchmark 0.83 ram 0MB free 345888MB gpu 23891MB scale 32768
+u  128  98.9s|191.2s 201.1s wait 0.0/92.4s games 2948 (14.7/s) ent 0.57 kl +0.0993 clip 0.12 value 0.392 acc 0.94 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.90 benchmark 0.84 ram 0MB free 344766MB gpu 24384MB scale 32768
+u  129 109.2s|195.9s 214.4s wait 0.0/86.7s games 3100 (14.5/s) ent 0.58 kl +0.4438 clip 0.12 value 0.388 acc 0.93 ev 0.86 hidden 0.11 league: random 0.98 greedy 0.91 benchmark 0.84 ram 0MB free 348508MB gpu 23773MB scale 32768
+u  130  73.8s|176.3s 177.1s wait 0.0/102.5s games 3007 (17.0/s) ent 0.57 kl +0.2709 clip 0.13 value 0.391 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.90 benchmark 0.86 ram 0MB free 348130MB gpu 23186MB scale 32768
+u  131  79.1s|178.1s 179.0s wait 0.0/99.1s games 2992 (16.7/s) ent 0.57 kl +0.1556 clip 0.13 value 0.385 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.90 benchmark 0.86 ram 0MB free 359300MB gpu 24318MB scale 32768
+u  132  99.0s|190.7s 191.5s wait 0.0/91.7s games 3014 (15.7/s) ent 0.57 kl +1.2976 clip 0.13 value 0.392 acc 0.93 ev 0.86 hidden 0.12 league: random 0.97 greedy 0.90 benchmark 0.84 ram 0MB free 364707MB gpu 23837MB scale 32768
+2026-11-09 13:43:47 pushed: progress
+u  133  76.6s|177.3s 187.7s wait 0.0/100.7s games 3021 (16.1/s) ent 0.58 kl -0.9757 clip 0.14 value 0.390 acc 0.94 ev 0.86 hidden 0.12 league: random 0.97 greedy 0.89 benchmark 0.84 ram 0MB free 372923MB gpu 24463MB scale 32768
+u  134  70.3s|174.4s 180.5s wait 0.0/104.1s games 2979 (16.5/s) ent 0.58 kl +0.8197 clip 0.13 value 0.390 acc 0.93 ev 0.86 hidden 0.11 league: random 0.97 greedy 0.89 benchmark 0.85 ram 0MB free 364880MB gpu 23368MB scale 32768
+u  135 125.7s|226.4s 242.0s wait 0.0/100.6s games 3042 (12.6/s) ent 0.58 kl -1.9110 clip 0.13 value 0.385 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.88 benchmark 0.84 ram 0MB free 354025MB gpu 24171MB scale 32768
+u  136  72.0s|173.4s 174.3s wait 0.0/101.4s games 3033 (17.4/s) ent 0.59 kl +0.3103 clip 0.13 value 0.388 acc 0.94 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.87 benchmark 0.85 ram 0MB free 370123MB gpu 23700MB scale 32768
+u  137  99.0s|197.0s 197.8s wait 0.0/98.1s games 3018 (15.3/s) ent 0.59 kl +0.4249 clip 0.13 value 0.385 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.89 benchmark 0.84 ram 0MB free 348475MB gpu 23380MB scale 32768
+u  138 321.0s|371.9s 382.6s wait 0.0/50.9s games 3018 (7.9/s) ent 0.59 kl +0.1690 clip 0.12 value 0.389 acc 0.94 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.89 benchmark 0.84 ram 0MB free 339379MB gpu 23291MB scale 32768
+u  139 132.6s|221.3s 243.2s wait 0.0/88.8s games 2938 (12.1/s) ent 0.59 kl +0.2933 clip 0.12 value 0.389 acc 0.94 ev 0.86 hidden 0.12 league: random 0.99 greedy 0.88 benchmark 0.85 ram 0MB free 362668MB gpu 24716MB scale 32768
+u  140 109.1s|201.1s 222.3s wait 0.0/92.0s games 3056 (13.7/s) ent 0.58 kl +0.3773 clip 0.12 value 0.392 acc 0.94 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.89 benchmark 0.85 ram 0MB free 366488MB gpu 23381MB scale 32768
+  eval u140 random_exam_greedy: 0.934 (0.913, 0.954), p1 0.945, p2 0.922, 101 decisions
+  eval u140 benchmark_exam_greedy: 0.695 (0.663, 0.728), p1 0.734, p2 0.656, 114 decisions
+  eval u140 random_exam_sampled: 0.936 (0.915, 0.956), p1 0.957, p2 0.914, 104 decisions
+  eval u140 benchmark_exam_sampled: 0.689 (0.658, 0.721), p1 0.746, p2 0.633, 114 decisions
+  eval u140 gate_exam: 0.562 (0.507, 0.618) against random match decisions
+  eval u140 random_proper_greedy: 0.998 (0.994, 1.002), p1 1.000, p2 0.996, 141 decisions
+  eval u140 benchmark_proper_greedy: 0.881 (0.855, 0.907), p1 0.902, p2 0.859, 173 decisions
+  eval u140 random_proper_sampled: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 142 decisions
+  eval u140 benchmark_proper_sampled: 0.846 (0.816, 0.876), p1 0.855, p2 0.836, 178 decisions
+  eval u140 gate_proper: 0.641 (0.567, 0.715) against random match decisions
+u  141 143.6s|227.0s 247.4s wait 0.0/83.4s games 2953 (11.9/s) ent 0.58 kl +0.0126 clip 0.12 value 0.395 acc 0.92 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.91 benchmark 0.86 ram 0MB free 385485MB gpu 23705MB scale 32768
+u  142 138.0s|228.2s 229.0s wait 0.0/90.2s games 3006 (13.1/s) ent 0.58 kl +0.4268 clip 0.12 value 0.390 acc 0.92 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.90 benchmark 0.85 ram 0MB free 385601MB gpu 24256MB scale 32768
+u  143  76.6s|177.0s 177.9s wait 0.0/100.4s games 2977 (16.7/s) ent 0.59 kl +0.0972 clip 0.12 value 0.389 acc 0.94 ev 0.87 hidden 0.12 league: random 0.97 greedy 0.90 benchmark 0.86 ram 0MB free 366246MB gpu 25798MB scale 32768
+u  144 106.9s|205.5s 249.7s wait 0.0/98.5s games 3042 (12.2/s) ent 0.58 kl +0.1272 clip 0.11 value 0.387 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.89 benchmark 0.86 ram 0MB free 381604MB gpu 23644MB scale 32768
+u  145  72.0s|176.5s 177.3s wait 0.0/104.5s games 2956 (16.7/s) ent 0.59 kl +0.8400 clip 0.12 value 0.387 acc 0.94 ev 0.87 hidden 0.12 league: random 0.98 greedy 0.90 benchmark 0.85 ram 0MB free 375449MB gpu 24085MB scale 32768
+u  146 157.4s|246.4s 247.2s wait 0.0/89.1s games 2905 (11.8/s) ent 0.59 kl -0.3904 clip 0.12 value 0.384 acc 0.93 ev 0.86 hidden 0.12 league: random 0.97 greedy 0.88 benchmark 0.85 ram 0MB free 375292MB gpu 23653MB scale 32768
+u  147 151.5s|245.7s 256.4s wait 0.0/94.3s games 3109 (12.1/s) ent 0.60 kl -0.0523 clip 0.11 value 0.386 acc 0.93 ev 0.86 hidden 0.11 league: random 0.97 greedy 0.88 benchmark 0.86 ram 0MB free 391040MB gpu 23982MB scale 32768
+u  148  79.3s|176.1s 177.0s wait 0.0/96.8s games 2939 (16.6/s) ent 0.59 kl +0.0436 clip 0.11 value 0.384 acc 0.93 ev 0.86 hidden 0.12 league: random 0.97 greedy 0.89 benchmark 0.88 ram 0MB free 366000MB gpu 23013MB scale 32768
+u  149 108.1s|198.0s 201.6s wait 0.0/89.9s games 3040 (15.1/s) ent 0.59 kl +0.0457 clip 0.11 value 0.386 acc 0.93 ev 0.87 hidden 0.12 league: random 0.97 greedy 0.90 benchmark 0.86 ram 0MB free 380057MB gpu 24701MB scale 32768
+u  150  76.6s|173.5s 175.4s wait 0.0/96.8s games 3053 (17.4/s) ent 0.58 kl +0.0102 clip 0.11 value 0.387 acc 0.93 ev 0.86 hidden 0.12 league: random 0.98 greedy 0.89 benchmark 0.86 ram 0MB free 388140MB gpu 24953MB scale 32768
+2026-11-09 14:57:23 deploy: stopping the trainer (3005154) after its update to deploy the watchdog
+stopping at the end of this update, then a checkpoint; once more to kill
+u  151  77.2s|175.1s 175.9s wait 0.0/98.0s games 2938 (16.7/s) ent 0.58 kl +0.0269 clip 0.11 value 0.389 acc 0.94 ev 0.87 hidden 0.12 league: random 0.96 greedy 0.90 benchmark 0.87 ram 0MB free 372900MB gpu 24717MB scale 32768
+stopping at update 151: signal 15
+2026-11-09 14:58:57 pushed: PPO done
+2026-11-09 14:59:37 pushed: finished
+2026-11-09 14:59:37 == finished
+2026-11-09 14:59:38 == job starts: run cloud2, 24 hours of PPO from python/rift/configs/cloud-continue.yaml
+NVIDIA GeForce RTX 5090, 0 MiB, 32607 MiB
+2026-11-09 14:59:38 deploy key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPdMHpgb1S9wEEjVDYdoICR0x5OWBFzmc1Cdg/6N1TWm riftbound-cloud-job
+2026-11-09 14:59:38 == PPO
+run: /workspace/riftbound-simulator/runs/ppo/cloud2
+resumed /workspace/riftbound-simulator/runs/ppo/cloud2/latest.pt at update 151
+network: 10.76M parameters, on cuda; 8192 games, 64 steps per update, decks pool
+/workspace/riftbound-simulator/python/rift/train.py:652: RuntimeWarning: overflow encountered in exp
+  weight = np.minimum(np.exp(proximal - behaviour), PROXIMAL_WEIGHT_CAP).astype(np.float32)
+u  152 271.9s|270.9s 357.7s wait 1.0/0.0s games 3004 (8.4/s) ent 0.58 kl 0.0347 clip 0.11 value 0.383 acc 0.94 ev 0.87 hidden 0.12 match kl 2.38e+06 ent 0.54 league: random 0.97 greedy 0.90 benchmark 0.87 ram 8703MB free 393353MB gpu 24218MB scale 32768
+u  153 116.5s|200.4s 201.2s wait 0.0/83.9s games 2936 (14.6/s) ent 0.57 kl 0.0265 clip 0.11 value 0.392 acc 0.94 ev 0.86 hidden 0.12 match kl 6.99e+05 ent 0.51 league: random 0.97 greedy 0.90 benchmark 0.86 ram 8684MB free 352152MB gpu 23947MB scale 32768
+u  154  78.7s|176.7s 188.8s wait 0.0/98.0s games 2980 (15.8/s) ent 0.58 kl 0.0809 clip 0.11 value 0.384 acc 0.94 ev 0.87 hidden 0.12 match kl 6.05e+06 ent 0.57 league: random 0.98 greedy 0.90 benchmark 0.87 ram 8722MB free 372666MB gpu 23438MB scale 32768
+u  155  87.7s|180.8s 190.7s wait 0.0/93.1s games 3015 (15.8/s) ent 0.58 kl 0.0585 clip 0.11 value 0.388 acc 0.95 ev 0.87 hidden 0.12 match kl 3.27e+06 ent 0.56 league: random 0.97 greedy 0.88 benchmark 0.86 ram 8731MB free 369522MB gpu 23762MB scale 32768
+u  156 227.7s|282.9s 285.6s wait 0.0/55.2s games 3015 (10.6/s) ent 0.57 kl 0.5997 clip 0.11 value 0.385 acc 0.94 ev 0.87 hidden 0.12 match kl 1.5e+06 ent 0.58 league: random 0.98 greedy 0.89 benchmark 0.86 ram 8755MB free 362378MB gpu 24530MB scale 32768
+u  157 223.6s|293.7s 305.7s wait 0.0/70.1s games 3000 (9.8/s) ent 0.58 kl 0.0396 clip 0.11 value 0.388 acc 0.93 ev 0.87 hidden 0.12 match kl 3.15e+06 ent 0.57 league: random 0.98 greedy 0.90 benchmark 0.87 ram 8693MB free 358931MB gpu 24640MB scale 32768
+u  158 182.1s|262.6s 273.7s wait 0.0/80.5s games 2952 (10.8/s) ent 0.57 kl 754.1163 clip 0.11 value 0.385 acc 0.94 ev 0.86 hidden 0.12 match kl 1.68e+06 ent 0.50 league: random 0.98 greedy 0.90 benchmark 0.86 ram 8652MB free 351086MB gpu 23726MB scale 32768
+u  159 213.7s|290.0s 336.6s wait 0.0/76.3s games 2971 (8.8/s) ent 0.58 kl 0.1302 clip 0.12 value 0.388 acc 0.93 ev 0.86 hidden 0.12 match kl 3.95e+06 ent 0.56 league: random 0.98 greedy 0.89 benchmark 0.88 ram 8674MB free 350705MB gpu 24115MB scale 32768
+u  160 354.7s|401.8s 422.3s wait 0.0/47.1s games 3053 (7.2/s) ent 0.58 kl 0.0500 clip 0.11 value 0.380 acc 0.94 ev 0.87 hidden 0.12 match kl 5.37e+06 ent 0.61 league: random 0.98 greedy 0.89 benchmark 0.87 ram 8620MB free 351456MB gpu 23518MB scale 32768
+  eval u160 random_exam_greedy: 0.928 (0.906, 0.949), p1 0.945, p2 0.910, 102 decisions
+  eval u160 benchmark_exam_greedy: 0.705 (0.674, 0.736), p1 0.750, p2 0.660, 118 decisions
+  eval u160 random_exam_sampled: 0.930 (0.908, 0.951), p1 0.953, p2 0.906, 105 decisions
+  eval u160 benchmark_exam_sampled: 0.686 (0.654, 0.717), p1 0.730, p2 0.641, 119 decisions
+  eval u160 gate_exam: 0.555 (0.496, 0.613) against random match decisions
+  eval u160 random_proper_greedy: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 137 decisions
+  eval u160 benchmark_proper_greedy: 0.914 (0.891, 0.937), p1 0.926, p2 0.902, 169 decisions
+  eval u160 random_proper_sampled: 0.996 (0.991, 1.001), p1 1.000, p2 0.992, 141 decisions
+  eval u160 benchmark_proper_sampled: 0.867 (0.840, 0.895), p1 0.906, p2 0.828, 177 decisions
+  eval u160 gate_proper: 0.539 (0.463, 0.616) against random match decisions
+u  161 200.4s|217.9s 253.3s wait 0.0/17.5s games 2958 (11.7/s) ent 0.57 kl 0.1891 clip 0.11 value 0.386 acc 0.94 ev 0.87 hidden 0.12 match kl 4.51e+06 ent 0.53 league: random 0.98 greedy 0.89 benchmark 0.85 ram 8620MB free 340043MB gpu 23826MB scale 32768
+u  162 119.5s|198.1s 198.9s wait 0.0/78.6s games 2975 (15.0/s) ent 0.58 kl 0.1471 clip 0.11 value 0.382 acc 0.93 ev 0.86 hidden 0.12 match kl 1.78e+06 ent 0.56 league: random 0.99 greedy 0.90 benchmark 0.87 ram 8599MB free 356497MB gpu 23882MB scale 32768
+u  163 141.2s|218.4s 219.9s wait 0.0/77.2s games 3039 (13.8/s) ent 0.58 kl 0.5779 clip 0.12 value 0.384 acc 0.93 ev 0.87 hidden 0.12 match kl 7.18e+06 ent 0.61 league: random 0.99 greedy 0.88 benchmark 0.87 ram 8571MB free 351343MB gpu 22729MB scale 32768
+u  164 125.2s|202.3s 203.1s wait 0.0/77.0s games 2943 (14.5/s) ent 0.57 kl 0.0824 clip 0.12 value 0.387 acc 0.94 ev 0.87 hidden 0.12 match kl 6.27e+05 ent 0.58 league: random 0.98 greedy 0.88 benchmark 0.84 ram 8571MB free 349997MB gpu 25122MB scale 32768
+u  165  98.1s|179.6s 193.8s wait 0.0/81.5s games 2992 (15.4/s) ent 0.57 kl 1.1433 clip 0.12 value 0.389 acc 0.93 ev 0.86 hidden 0.12 match kl 1.82e+06 ent 0.62 league: random 0.98 greedy 0.88 benchmark 0.83 ram 8587MB free 352875MB gpu 24151MB scale 32768
+u  166 193.3s|258.2s 261.9s wait 0.0/64.9s games 2988 (11.4/s) ent 0.56 kl 0.8925 clip 0.12 value 0.388 acc 0.93 ev 0.86 hidden 0.12 match kl 1.44e+05 ent 0.55 league: random 0.99 greedy 0.89 benchmark 0.86 ram 8585MB free 344100MB gpu 25048MB scale 32768
+u  167 321.7s|367.3s 464.4s wait 0.0/45.6s games 2992 (6.4/s) ent 0.57 kl 0.0468 clip 0.12 value 0.383 acc 0.93 ev 0.87 hidden 0.12 match kl 2.85e+06 ent 0.57 league: random 0.99 greedy 0.87 benchmark 0.86 ram 8560MB free 331424MB gpu 24998MB scale 32768
+u  168 258.0s|308.1s 347.7s wait 0.0/50.0s games 2982 (8.6/s) ent 0.57 kl 0.0411 clip 0.12 value 0.383 acc 0.93 ev 0.87 hidden 0.12 match kl 4.22e+06 ent 0.63 league: random 0.99 greedy 0.87 benchmark 0.85 ram 8555MB free 334966MB gpu 23331MB scale 65536
+u  169 141.5s|203.5s 250.9s wait 0.0/62.0s games 2959 (11.8/s) ent 0.58 kl 0.0330 clip 0.11 value 0.381 acc 0.94 ev 0.87 hidden 0.12 match kl 1.17e+06 ent 0.64 league: random 0.99 greedy 0.88 benchmark 0.84 ram 8581MB free 338129MB gpu 23187MB scale 65536
+u  170  96.6s|180.8s 211.6s wait 0.0/84.1s games 3038 (14.4/s) ent 0.57 kl 50.3256 clip 0.12 value 0.379 acc 0.94 ev 0.87 hidden 0.12 match kl 4.04e+05 ent 0.66 league: random 0.99 greedy 0.89 benchmark 0.85 ram 8548MB free 334526MB gpu 23514MB scale 65536
+u  171 135.4s|208.5s 235.4s wait 0.0/73.1s games 2964 (12.6/s) ent 0.58 kl 247.1076 clip 0.12 value 0.381 acc 0.94 ev 0.87 hidden 0.12 match kl 2.25e+05 ent 0.63 league: random 0.99 greedy 0.90 benchmark 0.83 ram 8555MB free 335344MB gpu 23361MB scale 65536
+u  172 227.6s|296.4s 359.2s wait 0.0/68.9s games 3033 (8.4/s) ent 0.58 kl 2.6153 clip 0.12 value 0.378 acc 0.93 ev 0.87 hidden 0.12 match kl 4.61e+05 ent 0.69 league: random 0.99 greedy 0.89 benchmark 0.83 ram 8564MB free 327670MB gpu 23795MB scale 65536
+u  173 253.1s|304.2s 338.5s wait 0.0/51.1s games 2981 (8.8/s) ent 0.60 kl 9.3983 clip 0.12 value 0.377 acc 0.94 ev 0.87 hidden 0.12 match kl 5.23e+06 ent 0.67 league: random 0.99 greedy 0.88 benchmark 0.84 ram 8566MB free 319461MB gpu 24566MB scale 65536
+u  174 169.7s|236.7s 266.0s wait 0.0/67.0s games 2886 (10.9/s) ent 0.59 kl 0.6161 clip 0.12 value 0.384 acc 0.94 ev 0.86 hidden 0.12 match kl 3.59e+06 ent 0.69 league: random 0.99 greedy 0.87 benchmark 0.84 ram 8532MB free 316407MB gpu 23624MB scale 65536
+u  175 115.1s|201.1s 216.4s wait 0.0/86.0s games 3028 (14.0/s) ent 0.59 kl 0.0340 clip 0.12 value 0.376 acc 0.94 ev 0.87 hidden 0.12 match kl 6.99e+05 ent 0.67 league: random 0.99 greedy 0.88 benchmark 0.85 ram 8530MB free 313841MB gpu 24098MB scale 65536
+2026-11-09 17:00:48 pushed: progress
+u  176 240.4s|296.0s 304.8s wait 0.0/55.6s games 2942 (9.7/s) ent 0.58 kl 0.0743 clip 0.12 value 0.382 acc 0.94 ev 0.87 hidden 0.12 match kl 4.14e+05 ent 0.66 league: random 0.99 greedy 0.87 benchmark 0.85 ram 8559MB free 318842MB gpu 23888MB scale 65536
+u  177 302.0s|367.0s 374.4s wait 0.0/65.0s games 2943 (7.9/s) ent 0.58 kl 14.4483 clip 0.12 value 0.376 acc 0.94 ev 0.87 hidden 0.12 match kl 6.19e+05 ent 0.63 league: random 0.99 greedy 0.89 benchmark 0.85 ram 8559MB free 311584MB gpu 23670MB scale 65536
+u  178 198.7s|266.0s 296.6s wait 0.0/67.2s games 2967 (10.0/s) ent 0.58 kl 2267.3178 clip 0.13 value 0.382 acc 0.94 ev 0.87 hidden 0.12 match kl 6.91e+05 ent 0.63 league: random 0.99 greedy 0.89 benchmark 0.84 ram 8559MB free 310178MB gpu 24554MB scale 65536
+u  179 120.0s|201.4s 235.9s wait 0.0/81.4s games 3020 (12.8/s) ent 0.58 kl 0.0457 clip 0.12 value 0.386 acc 0.94 ev 0.87 hidden 0.12 match kl 4.44e+07 ent 0.62 league: random 0.97 greedy 0.88 benchmark 0.85 ram 8566MB free 304309MB gpu 23830MB scale 65536
+u  180 196.0s|271.8s 291.2s wait 0.0/75.7s games 2915 (10.0/s) ent 0.58 kl 47.5326 clip 0.12 value 0.386 acc 0.92 ev 0.86 hidden 0.12 match kl 6.86e+06 ent 0.65 league: random 0.96 greedy 0.87 benchmark 0.82 ram 8553MB free 300462MB gpu 23863MB scale 65536
+  eval u180 random_exam_greedy: 0.926 (0.904, 0.948), p1 0.949, p2 0.902, 102 decisions
+  eval u180 benchmark_exam_greedy: 0.711 (0.680, 0.742), p1 0.773, p2 0.648, 116 decisions
+  eval u180 random_exam_sampled: 0.910 (0.887, 0.934), p1 0.930, p2 0.891, 104 decisions
+  eval u180 benchmark_exam_sampled: 0.707 (0.674, 0.740), p1 0.770, p2 0.645, 118 decisions
+  eval u180 gate_exam: 0.547 (0.486, 0.608) against random match decisions
+  eval u180 random_proper_greedy: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 140 decisions
+  eval u180 benchmark_proper_greedy: 0.904 (0.880, 0.929), p1 0.926, p2 0.883, 172 decisions
+  eval u180 random_proper_sampled: 0.998 (0.994, 1.002), p1 0.996, p2 1.000, 143 decisions
+  eval u180 benchmark_proper_sampled: 0.850 (0.819, 0.880), p1 0.863, p2 0.836, 178 decisions
+  eval u180 gate_proper: 0.555 (0.479, 0.631) against random match decisions
+u  181 243.1s|316.8s 363.7s wait 0.0/73.6s games 3062 (8.4/s) ent 0.58 kl 0.2549 clip 0.12 value 0.379 acc 0.93 ev 0.87 hidden 0.12 match kl 9.09e+05 ent 0.59 league: random 0.96 greedy 0.87 benchmark 0.83 ram 8578MB free 297361MB gpu 24349MB scale 65536
+u  182 148.1s|229.7s 271.7s wait 0.0/81.6s games 3043 (11.2/s) ent 0.57 kl 747.8509 clip 0.12 value 0.381 acc 0.94 ev 0.87 hidden 0.12 match kl 9.07e+06 ent 0.55 league: random 0.97 greedy 0.87 benchmark 0.83 ram 8579MB free 312983MB gpu 23345MB scale 65536
+u  183 196.4s|278.7s 305.2s wait 0.0/82.4s games 2929 (9.6/s) ent 0.57 kl 0.0579 clip 0.11 value 0.383 acc 0.93 ev 0.87 hidden 0.12 match kl 3.56e+06 ent 0.48 league: random 0.97 greedy 0.88 benchmark 0.83 ram 8565MB free 347884MB gpu 23830MB scale 65536
+u  184 128.7s|214.8s 226.0s wait 0.0/86.1s games 3028 (13.4/s) ent 0.58 kl 0.0376 clip 0.11 value 0.377 acc 0.94 ev 0.87 hidden 0.12 match kl 1.3e+06 ent 0.40 league: random 0.97 greedy 0.87 benchmark 0.83 ram 8574MB free 343057MB gpu 23972MB scale 65536
+u  185 116.3s|194.9s 195.6s wait 0.0/78.5s games 2991 (15.3/s) ent 0.57 kl 1493.6144 clip 0.11 value 0.377 acc 0.94 ev 0.87 hidden 0.12 match kl 1.76e+07 ent 0.37 league: random 0.97 greedy 0.87 benchmark 0.83 ram 8563MB free 307288MB gpu 22674MB scale 65536
+u  186 111.4s|195.7s 223.7s wait 0.0/84.3s games 3064 (13.7/s) ent 0.56 kl 584.7554 clip 0.11 value 0.381 acc 0.94 ev 0.87 hidden 0.12 match kl 2.05e+06 ent 0.38 league: random 0.98 greedy 0.88 benchmark 0.84 ram 8595MB free 323913MB gpu 23778MB scale 65536
+u  187  90.3s|179.6s 192.6s wait 0.0/89.3s games 3001 (15.6/s) ent 0.56 kl 0.0614 clip 0.11 value 0.377 acc 0.94 ev 0.87 hidden 0.12 match kl 2.92e+06 ent 0.40 league: random 0.97 greedy 0.89 benchmark 0.84 ram 8465MB free 329715MB gpu 24211MB scale 65536
+u  188 210.2s|289.9s 318.9s wait 0.0/79.7s games 3037 (9.5/s) ent 0.55 kl 2.8014 clip 0.11 value 0.374 acc 0.93 ev 0.87 hidden 0.12 match kl 5.11e+05 ent 0.34 league: random 0.98 greedy 0.88 benchmark 0.86 ram 8463MB free 333694MB gpu 24635MB scale 65536
+u  189 210.3s|294.2s 311.7s wait 0.0/83.8s games 3072 (9.9/s) ent 0.55 kl 0.0404 clip 0.11 value 0.378 acc 0.94 ev 0.87 hidden 0.12 match kl 4.51e+05 ent 0.36 league: random 0.98 greedy 0.90 benchmark 0.85 ram 8465MB free 337746MB gpu 23589MB scale 65536
+u  190 199.5s|271.0s 272.0s wait 0.0/71.5s games 3016 (11.1/s) ent 0.56 kl 2221.5757 clip 0.10 value 0.375 acc 0.94 ev 0.87 hidden 0.12 match kl 1.09e+05 ent 0.34 league: random 0.98 greedy 0.91 benchmark 0.84 ram 8524MB free 332825MB gpu 23649MB scale 65536
+u  191 150.0s|232.5s 240.9s wait 0.0/82.5s games 3038 (12.6/s) ent 0.56 kl 0.0368 clip 0.11 value 0.371 acc 0.94 ev 0.87 hidden 0.12 match kl 5.52e+04 ent 0.34 league: random 0.98 greedy 0.92 benchmark 0.84 ram 8531MB free 339162MB gpu 23791MB scale 65536
+u  192  84.9s|179.3s 195.3s wait 0.0/94.4s games 2969 (15.2/s) ent 0.56 kl 1.7634 clip 0.11 value 0.372 acc 0.94 ev 0.87 hidden 0.12 match kl 19.2 ent 0.31 league: random 0.98 greedy 0.91 benchmark 0.85 ram 8538MB free 451610MB gpu 24071MB scale 65536
+u  193  80.6s|178.8s 179.7s wait 0.0/98.3s games 3032 (16.9/s) ent 0.55 kl 0.0448 clip 0.11 value 0.374 acc 0.93 ev 0.87 hidden 0.12 match kl 0.0185 ent 0.28 league: random 0.98 greedy 0.89 benchmark 0.85 ram 8547MB free 435942MB gpu 24322MB scale 65536
+u  194  82.9s|177.1s 177.8s wait 0.0/94.2s games 3021 (17.0/s) ent 0.56 kl 0.2521 clip 0.11 value 0.377 acc 0.94 ev 0.87 hidden 0.12 match kl 2.36 ent 0.36 league: random 0.98 greedy 0.90 benchmark 0.84 ram 8551MB free 435908MB gpu 23902MB scale 65536
+u  195  77.8s|173.3s 174.2s wait 0.0/95.5s games 3033 (17.4/s) ent 0.56 kl 0.1453 clip 0.12 value 0.374 acc 0.93 ev 0.87 hidden 0.12 match kl 5.83 ent 0.35 league: random 0.98 greedy 0.89 benchmark 0.85 ram 8558MB free 435925MB gpu 24103MB scale 65536
+u  196  76.3s|174.1s 174.8s wait 0.0/97.8s games 3044 (17.4/s) ent 0.56 kl 5.2496 clip 0.11 value 0.376 acc 0.94 ev 0.87 hidden 0.12 match kl 20.6 ent 0.38 league: random 0.98 greedy 0.90 benchmark 0.83 ram 8556MB free 435834MB gpu 23543MB scale 65536
+u  197  86.9s|174.5s 175.2s wait 0.0/87.5s games 3001 (17.1/s) ent 0.56 kl 0.1254 clip 0.11 value 0.379 acc 0.94 ev 0.87 hidden 0.12 match kl 25.3 ent 0.39 league: random 0.98 greedy 0.88 benchmark 0.84 ram 8555MB free 432577MB gpu 23812MB scale 65536
+u  198  78.2s|174.0s 174.7s wait 0.0/95.8s games 3036 (17.4/s) ent 0.57 kl 0.7144 clip 0.11 value 0.382 acc 0.93 ev 0.86 hidden 0.12 match kl 1.17e+04 ent 0.44 league: random 0.97 greedy 0.89 benchmark 0.84 ram 8549MB free 437179MB gpu 23684MB scale 65536
+u  199  78.3s|174.1s 175.0s wait 0.0/95.8s games 3029 (17.3/s) ent 0.57 kl 9.5120 clip 0.11 value 0.386 acc 0.93 ev 0.86 hidden 0.12 match kl 6.68e+04 ent 0.43 league: random 0.96 greedy 0.90 benchmark 0.82 ram 8544MB free 436693MB gpu 23390MB scale 65536
+u  200  78.0s|173.0s 174.3s wait 0.0/95.0s games 3008 (17.3/s) ent 0.56 kl 0.4900 clip 0.11 value 0.386 acc 0.94 ev 0.86 hidden 0.12 match kl 78.9 ent 0.37 league: random 0.97 greedy 0.90 benchmark 0.81 ram 8544MB free 434348MB gpu 23935MB scale 65536
+  eval u200 random_exam_greedy: 0.920 (0.897, 0.943), p1 0.949, p2 0.891, 101 decisions
+  eval u200 benchmark_exam_greedy: 0.691 (0.659, 0.724), p1 0.758, p2 0.625, 116 decisions
+  eval u200 random_exam_sampled: 0.906 (0.882, 0.930), p1 0.922, p2 0.891, 104 decisions
+  eval u200 benchmark_exam_sampled: 0.691 (0.660, 0.723), p1 0.746, p2 0.637, 117 decisions
+  eval u200 gate_exam: 0.508 (0.434, 0.582) against random match decisions
+  eval u200 random_proper_greedy: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 139 decisions
+  eval u200 benchmark_proper_greedy: 0.893 (0.866, 0.919), p1 0.926, p2 0.859, 173 decisions
+  eval u200 random_proper_sampled: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 143 decisions
+  eval u200 benchmark_proper_sampled: 0.887 (0.860, 0.914), p1 0.914, p2 0.859, 175 decisions
+  eval u200 gate_proper: 0.594 (0.525, 0.662) against random match decisions
+u  201  77.8s|172.4s 173.1s wait 0.0/94.6s games 3023 (17.5/s) ent 0.56 kl 1.5174 clip 0.11 value 0.385 acc 0.93 ev 0.86 hidden 0.12 match kl 0.153 ent 0.38 league: random 0.97 greedy 0.91 benchmark 0.81 ram 8578MB free 440122MB gpu 23241MB scale 65536
+u  202 100.3s|175.0s 175.8s wait 0.0/74.6s games 2979 (16.9/s) ent 0.57 kl 0.0585 clip 0.11 value 0.384 acc 0.94 ev 0.86 hidden 0.12 match kl 1.7e+03 ent 0.41 league: random 0.97 greedy 0.91 benchmark 0.84 ram 8591MB free 418049MB gpu 24994MB scale 65536
+u  203  80.4s|173.6s 174.2s wait 0.0/93.2s games 3000 (17.2/s) ent 0.57 kl 0.0366 clip 0.11 value 0.386 acc 0.94 ev 0.86 hidden 0.12 match kl 26.4 ent 0.39 league: random 0.97 greedy 0.91 benchmark 0.85 ram 8603MB free 432599MB gpu 23374MB scale 65536
+u  204  77.9s|172.4s 173.1s wait 0.0/94.5s games 3064 (17.7/s) ent 0.58 kl 0.1751 clip 0.11 value 0.387 acc 0.94 ev 0.86 hidden 0.12 match kl 3.46e+04 ent 0.44 league: random 0.98 greedy 0.91 benchmark 0.87 ram 8598MB free 433708MB gpu 23772MB scale 65536
+2026-11-09 19:01:45 pushed: progress
+u  205  84.2s|171.9s 172.7s wait 0.0/87.7s games 2999 (17.4/s) ent 0.59 kl 0.1967 clip 0.11 value 0.384 acc 0.93 ev 0.86 hidden 0.12 match kl 0.121 ent 0.52 league: random 0.98 greedy 0.92 benchmark 0.85 ram 8493MB free 431945MB gpu 23040MB scale 65536
+u  206 107.1s|169.2s 169.9s wait 0.0/62.2s games 3006 (17.7/s) ent 0.58 kl 0.0388 clip 0.11 value 0.386 acc 0.93 ev 0.86 hidden 0.12 match kl 1.7e+04 ent 0.45 league: random 0.97 greedy 0.91 benchmark 0.86 ram 8526MB free 427373MB gpu 23325MB scale 65536
+u  207  86.4s|171.4s 172.1s wait 0.0/85.0s games 3029 (17.6/s) ent 0.58 kl 0.0475 clip 0.11 value 0.384 acc 0.94 ev 0.86 hidden 0.12 match kl 3.4e+03 ent 0.45 league: random 0.98 greedy 0.90 benchmark 0.86 ram 8598MB free 414302MB gpu 23970MB scale 65536
+u  208  82.7s|169.9s 170.6s wait 0.0/87.2s games 3026 (17.7/s) ent 0.57 kl 0.0620 clip 0.11 value 0.386 acc 0.93 ev 0.86 hidden 0.12 match kl 3.65e+04 ent 0.47 league: random 0.98 greedy 0.90 benchmark 0.87 ram 8606MB free 423512MB gpu 23440MB scale 65536
+u  209  78.2s|171.9s 172.7s wait 0.0/93.8s games 2994 (17.3/s) ent 0.58 kl 0.0810 clip 0.11 value 0.382 acc 0.93 ev 0.86 hidden 0.12 match kl 148 ent 0.49 league: random 0.98 greedy 0.90 benchmark 0.86 ram 8610MB free 443502MB gpu 24740MB scale 65536
+u  210  81.1s|173.2s 173.9s wait 0.0/92.1s games 3049 (17.5/s) ent 0.58 kl 0.0464 clip 0.11 value 0.383 acc 0.94 ev 0.87 hidden 0.12 match kl 7.81e+05 ent 0.43 league: random 0.98 greedy 0.91 benchmark 0.86 ram 8611MB free 423634MB gpu 23614MB scale 65536
+u  211  80.8s|173.5s 174.3s wait 0.0/92.7s games 3020 (17.3/s) ent 0.57 kl 0.0639 clip 0.11 value 0.387 acc 0.93 ev 0.86 hidden 0.12 match kl 5e+04 ent 0.51 league: random 0.98 greedy 0.90 benchmark 0.85 ram 8615MB free 447837MB gpu 23968MB scale 65536
+u  212  81.5s|173.3s 174.0s wait 0.0/91.8s games 3027 (17.4/s) ent 0.56 kl 0.6714 clip 0.11 value 0.390 acc 0.94 ev 0.86 hidden 0.12 match kl 3.68e+05 ent 0.45 league: random 0.98 greedy 0.90 benchmark 0.86 ram 8612MB free 442690MB gpu 23123MB scale 65536
+u  213  98.7s|171.6s 172.4s wait 0.0/72.9s games 2959 (17.2/s) ent 0.56 kl 0.0605 clip 0.11 value 0.387 acc 0.93 ev 0.86 hidden 0.12 match kl 1.62e+06 ent 0.46 league: random 0.98 greedy 0.90 benchmark 0.86 ram 8580MB free 436045MB gpu 23402MB scale 65536
+u  214  82.7s|173.3s 174.0s wait 0.0/90.6s games 2990 (17.2/s) ent 0.57 kl 0.0305 clip 0.11 value 0.386 acc 0.93 ev 0.86 hidden 0.12 match kl 1.42e+05 ent 0.47 league: random 0.98 greedy 0.89 benchmark 0.87 ram 8582MB free 437017MB gpu 23542MB scale 65536
+u  215  80.2s|175.6s 176.3s wait 0.0/95.4s games 3002 (17.0/s) ent 0.57 kl 758.0190 clip 0.11 value 0.385 acc 0.93 ev 0.86 hidden 0.12 match kl 9.71e+04 ent 0.54 league: random 0.98 greedy 0.87 benchmark 0.89 ram 8589MB free 450221MB gpu 23498MB scale 65536
+u  216  82.3s|174.1s 174.8s wait 0.0/91.7s games 3044 (17.4/s) ent 0.58 kl 0.3802 clip 0.11 value 0.381 acc 0.93 ev 0.87 hidden 0.12 match kl 6.89e+06 ent 0.47 league: random 0.98 greedy 0.87 benchmark 0.87 ram 8593MB free 447966MB gpu 23813MB scale 65536
+u  217  83.5s|177.0s 177.8s wait 0.0/93.5s games 2988 (16.8/s) ent 0.58 kl 0.9109 clip 0.11 value 0.381 acc 0.94 ev 0.87 hidden 0.12 match kl 7.31e+04 ent 0.52 league: random 0.99 greedy 0.88 benchmark 0.88 ram 8592MB free 447155MB gpu 24134MB scale 65536
+u  218  83.1s|177.0s 177.8s wait 0.0/93.9s games 2977 (16.7/s) ent 0.58 kl 525.1601 clip 0.10 value 0.377 acc 0.94 ev 0.87 hidden 0.12 match kl 1.73e+05 ent 0.47 league: random 0.99 greedy 0.87 benchmark 0.87 ram 8597MB free 437859MB gpu 25156MB scale 65536
+u  219  80.6s|175.7s 176.4s wait 0.0/95.1s games 3004 (17.0/s) ent 0.59 kl 0.0382 clip 0.11 value 0.379 acc 0.93 ev 0.87 hidden 0.12 match kl 1.87e+05 ent 0.53 league: random 0.99 greedy 0.89 benchmark 0.85 ram 8591MB free 419227MB gpu 24796MB scale 65536
+u  220  76.2s|173.7s 174.4s wait 0.0/97.4s games 2977 (17.1/s) ent 0.58 kl 0.0327 clip 0.11 value 0.380 acc 0.94 ev 0.87 hidden 0.12 match kl 50.8 ent 0.51 league: random 0.99 greedy 0.89 benchmark 0.86 ram 8585MB free 449890MB gpu 23927MB scale 65536
+  eval u220 random_exam_greedy: 0.906 (0.882, 0.930), p1 0.934, p2 0.879, 102 decisions
+  eval u220 benchmark_exam_greedy: 0.699 (0.667, 0.732), p1 0.762, p2 0.637, 114 decisions
+  eval u220 random_exam_sampled: 0.906 (0.882, 0.930), p1 0.938, p2 0.875, 103 decisions
+  eval u220 benchmark_exam_sampled: 0.691 (0.659, 0.724), p1 0.730, p2 0.652, 116 decisions
+  eval u220 gate_exam: 0.539 (0.476, 0.602) against random match decisions
+  eval u220 random_proper_greedy: 0.998 (0.994, 1.002), p1 1.000, p2 0.996, 145 decisions
+  eval u220 benchmark_proper_greedy: 0.902 (0.877, 0.928), p1 0.926, p2 0.879, 171 decisions
+  eval u220 random_proper_sampled: 0.998 (0.994, 1.002), p1 1.000, p2 0.996, 143 decisions
+  eval u220 benchmark_proper_sampled: 0.834 (0.802, 0.866), p1 0.891, p2 0.777, 176 decisions
+  eval u220 gate_proper: 0.578 (0.502, 0.654) against random match decisions
+u  221  76.4s|173.6s 174.5s wait 0.0/97.1s games 3099 (17.8/s) ent 0.58 kl 0.0793 clip 0.11 value 0.378 acc 0.94 ev 0.87 hidden 0.12 match kl 18.6 ent 0.48 league: random 0.99 greedy 0.90 benchmark 0.86 ram 8619MB free 446365MB gpu 24987MB scale 65536
+u  222  77.2s|172.0s 172.8s wait 0.0/94.9s games 2955 (17.1/s) ent 0.57 kl 0.0486 clip 0.11 value 0.377 acc 0.94 ev 0.87 hidden 0.12 match kl 3.47e+04 ent 0.47 league: random 0.98 greedy 0.91 benchmark 0.85 ram 8518MB free 450001MB gpu 24716MB scale 65536
+u  223  77.3s|172.8s 173.5s wait 0.0/95.5s games 3003 (17.3/s) ent 0.58 kl 0.2375 clip 0.11 value 0.380 acc 0.94 ev 0.87 hidden 0.12 match kl 6.68e+04 ent 0.59 league: random 0.98 greedy 0.91 benchmark 0.86 ram 8605MB free 447924MB gpu 23077MB scale 65536
+u  224  83.3s|170.8s 171.5s wait 0.0/87.5s games 2995 (17.5/s) ent 0.58 kl 0.1209 clip 0.11 value 0.378 acc 0.93 ev 0.86 hidden 0.12 match kl 3.19e+04 ent 0.53 league: random 0.98 greedy 0.92 benchmark 0.85 ram 8616MB free 447870MB gpu 24033MB scale 65536
+u  225  79.1s|170.3s 171.1s wait 0.0/91.2s games 3073 (18.0/s) ent 0.59 kl 757.4374 clip 0.11 value 0.378 acc 0.94 ev 0.87 hidden 0.12 match kl 2.25e+05 ent 0.60 league: random 0.98 greedy 0.90 benchmark 0.87 ram 8622MB free 448037MB gpu 23186MB scale 65536
+u  226  82.1s|171.4s 172.1s wait 0.0/89.3s games 2926 (17.0/s) ent 0.58 kl 0.2656 clip 0.11 value 0.379 acc 0.93 ev 0.86 hidden 0.12 match kl 3.59e+06 ent 0.55 league: random 0.98 greedy 0.90 benchmark 0.89 ram 8623MB free 447887MB gpu 23634MB scale 65536
+u  227  76.6s|171.2s 172.1s wait 0.0/94.6s games 3131 (18.2/s) ent 0.58 kl 0.0492 clip 0.11 value 0.373 acc 0.94 ev 0.87 hidden 0.12 match kl 2.97e+05 ent 0.59 league: random 0.98 greedy 0.90 benchmark 0.88 ram 8619MB free 447922MB gpu 23105MB scale 65536
+u  228  84.3s|169.6s 170.3s wait 0.0/85.3s games 2984 (17.5/s) ent 0.58 kl 0.2589 clip 0.11 value 0.378 acc 0.94 ev 0.87 hidden 0.11 match kl 5.5e+05 ent 0.55 league: random 0.98 greedy 0.90 benchmark 0.87 ram 8620MB free 447835MB gpu 23767MB scale 65536
+u  229  84.0s|173.5s 174.2s wait 0.0/89.5s games 2947 (16.9/s) ent 0.59 kl 0.0693 clip 0.11 value 0.376 acc 0.94 ev 0.87 hidden 0.11 match kl 2.82e+05 ent 0.58 league: random 0.98 greedy 0.89 benchmark 0.87 ram 8619MB free 465576MB gpu 23967MB scale 65536
+u  230  81.7s|174.2s 174.9s wait 0.0/92.4s games 3101 (17.7/s) ent 0.59 kl 0.0277 clip 0.11 value 0.372 acc 0.93 ev 0.87 hidden 0.12 match kl 1.95e+06 ent 0.55 league: random 0.98 greedy 0.90 benchmark 0.84 ram 8623MB free 449919MB gpu 23775MB scale 65536
+u  231  84.3s|173.5s 174.2s wait 0.0/89.1s games 2932 (16.8/s) ent 0.58 kl 0.5483 clip 0.11 value 0.381 acc 0.94 ev 0.86 hidden 0.12 match kl 1.68e+05 ent 0.58 league: random 0.98 greedy 0.91 benchmark 0.84 ram 8610MB free 429012MB gpu 24176MB scale 65536
+u  232  88.6s|173.4s 174.2s wait 0.0/84.8s games 3026 (17.4/s) ent 0.59 kl 2.3346 clip 0.11 value 0.380 acc 0.94 ev 0.87 hidden 0.12 match kl 2.57e+05 ent 0.67 league: random 0.98 greedy 0.90 benchmark 0.85 ram 8608MB free 444232MB gpu 23332MB scale 65536
+u  233  85.4s|173.7s 174.5s wait 0.0/88.2s games 2954 (16.9/s) ent 0.58 kl 0.0316 clip 0.11 value 0.381 acc 0.93 ev 0.87 hidden 0.12 match kl 5.36e+06 ent 0.64 league: random 0.98 greedy 0.91 benchmark 0.87 ram 8611MB free 464958MB gpu 23189MB scale 65536
+u  234  83.3s|173.4s 174.2s wait 0.0/90.2s games 3023 (17.4/s) ent 0.57 kl 0.5902 clip 0.11 value 0.380 acc 0.94 ev 0.87 hidden 0.12 match kl 3.92e+05 ent 0.60 league: random 0.98 greedy 0.89 benchmark 0.87 ram 8622MB free 449765MB gpu 24142MB scale 65536
+u  235  83.4s|175.0s 176.0s wait 0.0/91.6s games 2993 (17.0/s) ent 0.58 kl 0.7974 clip 0.11 value 0.387 acc 0.93 ev 0.86 hidden 0.12 match kl 3.29e+05 ent 0.66 league: random 0.98 greedy 0.89 benchmark 0.87 ram 8627MB free 449724MB gpu 23173MB scale 65536
+u  236  85.2s|174.5s 175.3s wait 0.0/89.3s games 2993 (17.1/s) ent 0.59 kl 86.4832 clip 0.11 value 0.378 acc 0.93 ev 0.86 hidden 0.12 match kl 1.87e+06 ent 0.69 league: random 0.98 greedy 0.90 benchmark 0.84 ram 8636MB free 449673MB gpu 23423MB scale 65536
+u  237  83.2s|174.5s 175.3s wait 0.0/91.2s games 3003 (17.1/s) ent 0.58 kl 0.0333 clip 0.11 value 0.384 acc 0.93 ev 0.87 hidden 0.12 match kl 7.54e+05 ent 0.64 league: random 0.98 greedy 0.89 benchmark 0.85 ram 8651MB free 450015MB gpu 23744MB scale 65536
+u  238  88.4s|175.7s 176.5s wait 0.0/87.3s games 2958 (16.8/s) ent 0.58 kl 0.0477 clip 0.11 value 0.384 acc 0.93 ev 0.86 hidden 0.12 match kl 2.37e+06 ent 0.75 league: random 0.96 greedy 0.89 benchmark 0.85 ram 8651MB free 450028MB gpu 24167MB scale 65536
+u  239  85.7s|178.5s 179.3s wait 0.0/92.8s games 2936 (16.4/s) ent 0.58 kl 0.2878 clip 0.11 value 0.383 acc 0.94 ev 0.87 hidden 0.12 match kl 9.37e+06 ent 0.74 league: random 0.97 greedy 0.88 benchmark 0.84 ram 8647MB free 449947MB gpu 23050MB scale 65536
+u  240  84.6s|177.0s 177.9s wait 0.0/92.4s games 2992 (16.8/s) ent 0.59 kl 439.2749 clip 0.12 value 0.379 acc 0.94 ev 0.87 hidden 0.12 match kl 2.8e+06 ent 0.73 league: random 0.97 greedy 0.88 benchmark 0.85 ram 8621MB free 446714MB gpu 24394MB scale 65536
+  eval u240 random_exam_greedy: 0.912 (0.889, 0.935), p1 0.918, p2 0.906, 102 decisions
+  eval u240 benchmark_exam_greedy: 0.715 (0.684, 0.746), p1 0.773, p2 0.656, 113 decisions
+  eval u240 random_exam_sampled: 0.908 (0.884, 0.932), p1 0.922, p2 0.895, 104 decisions
+  eval u240 benchmark_exam_sampled: 0.678 (0.646, 0.710), p1 0.727, p2 0.629, 115 decisions
+  eval u240 gate_exam: 0.508 (0.437, 0.579) against random match decisions
+  eval u240 random_proper_greedy: 0.998 (0.994, 1.002), p1 1.000, p2 0.996, 144 decisions
+  eval u240 benchmark_proper_greedy: 0.867 (0.840, 0.895), p1 0.902, p2 0.832, 172 decisions
+  eval u240 random_proper_sampled: 0.998 (0.994, 1.002), p1 0.996, p2 1.000, 145 decisions
+  eval u240 benchmark_proper_sampled: 0.842 (0.811, 0.873), p1 0.887, p2 0.797, 175 decisions
+  eval u240 gate_proper: 0.516 (0.428, 0.603) against random match decisions
+u  241 408.7s|164.5s 409.5s wait 244.2/0.0s games 2925 (7.1/s) ent 0.59 kl 0.0305 clip 0.12 value 0.387 acc 0.93 ev 0.86 hidden 0.12 match kl 2.15e+06 ent 0.67 league: random 0.98 greedy 0.88 benchmark 0.86 ram 8711MB free 440296MB gpu 22649MB scale 65536
+u  242  84.6s|176.0s 176.9s wait 0.0/91.5s games 3008 (17.0/s) ent 0.59 kl 0.1186 clip 0.12 value 0.378 acc 0.93 ev 0.87 hidden 0.12 match kl 5.71e+06 ent 0.65 league: random 0.98 greedy 0.89 benchmark 0.85 ram 8769MB free 440692MB gpu 25138MB scale 65536
+u  243  85.4s|175.3s 176.2s wait 0.0/89.9s games 2861 (16.2/s) ent 0.59 kl 0.0638 clip 0.13 value 0.380 acc 0.94 ev 0.87 hidden 0.12 match kl 1.02e+07 ent 0.65 league: random 0.98 greedy 0.89 benchmark 0.83 ram 8770MB free 441263MB gpu 23350MB scale 65536
+u  244  81.8s|177.1s 178.0s wait 0.0/95.3s games 3055 (17.2/s) ent 0.60 kl 2256.0290 clip 0.13 value 0.378 acc 0.94 ev 0.87 hidden 0.12 match kl 7.06e+06 ent 0.67 league: random 0.98 greedy 0.90 benchmark 0.83 ram 8768MB free 440982MB gpu 23469MB scale 65536
+2026-11-09 21:10:19 pushed: progress
+u  245  87.5s|178.8s 179.7s wait 0.0/91.3s games 2895 (16.1/s) ent 0.60 kl 0.3665 clip 0.12 value 0.387 acc 0.94 ev 0.87 hidden 0.11 match kl 3.94e+07 ent 0.74 league: random 0.98 greedy 0.91 benchmark 0.84 ram 8756MB free 439361MB gpu 23276MB scale 65536
+u  246  84.4s|178.7s 179.6s wait 0.0/94.3s games 2946 (16.4/s) ent 0.59 kl 0.0432 clip 0.13 value 0.384 acc 0.93 ev 0.86 hidden 0.12 match kl 1.06e+07 ent 0.58 league: random 0.98 greedy 0.91 benchmark 0.83 ram 8736MB free 438399MB gpu 23520MB scale 65536
+u  247  87.2s|177.5s 178.3s wait 0.0/90.3s games 2933 (16.5/s) ent 0.61 kl 0.3231 clip 0.13 value 0.386 acc 0.94 ev 0.87 hidden 0.12 match kl 7.26e+07 ent 0.77 league: random 0.98 greedy 0.91 benchmark 0.84 ram 8722MB free 438764MB gpu 23638MB scale 65536
+u  248  79.4s|174.6s 175.4s wait 0.0/95.3s games 2858 (16.3/s) ent 0.60 kl 0.2242 clip 0.11 value 0.379 acc 0.94 ev 0.87 hidden 0.12 match kl 2.12e+07 ent 0.64 league: random 0.98 greedy 0.90 benchmark 0.84 ram 8716MB free 439336MB gpu 23867MB scale 65536
+u  249  85.5s|176.6s 177.3s wait 0.0/91.1s games 2997 (16.9/s) ent 0.59 kl 0.2782 clip 0.12 value 0.383 acc 0.94 ev 0.87 hidden 0.12 match kl 2.43e+06 ent 0.61 league: random 0.97 greedy 0.91 benchmark 0.86 ram 8716MB free 437633MB gpu 24180MB scale 65536
+u  250  84.2s|174.4s 175.6s wait 0.0/90.2s games 3053 (17.4/s) ent 0.59 kl 0.3492 clip 0.12 value 0.382 acc 0.93 ev 0.86 hidden 0.12 match kl 7.65e+05 ent 0.55 league: random 0.97 greedy 0.89 benchmark 0.87 ram 8719MB free 437771MB gpu 23481MB scale 65536
+u  251  82.8s|174.2s 175.0s wait 0.0/91.4s games 2872 (16.4/s) ent 0.59 kl 0.2606 clip 0.11 value 0.387 acc 0.94 ev 0.87 hidden 0.12 match kl 1.54e+06 ent 0.51 league: random 0.97 greedy 0.91 benchmark 0.87 ram 8732MB free 437829MB gpu 23279MB scale 131072
+u  252  81.2s|174.8s 175.6s wait 0.0/93.7s games 2973 (16.9/s) ent 0.59 kl 0.0897 clip 0.12 value 0.370 acc 0.94 ev 0.87 hidden 0.12 match kl 3.17e+06 ent 0.60 league: random 0.96 greedy 0.90 benchmark 0.88 ram 8739MB free 438206MB gpu 23809MB scale 131072
+u  253  84.3s|176.8s 177.7s wait 0.0/92.5s games 2971 (16.7/s) ent 0.58 kl 0.1082 clip 0.12 value 0.383 acc 0.94 ev 0.87 hidden 0.12 match kl 2.63e+06 ent 0.66 league: random 0.96 greedy 0.90 benchmark 0.88 ram 8743MB free 437763MB gpu 23765MB scale 131072
+u  254  91.9s|175.8s 176.7s wait 0.0/83.9s games 2923 (16.5/s) ent 0.59 kl 0.0717 clip 0.12 value 0.369 acc 0.94 ev 0.87 hidden 0.12 match kl 1.7e+06 ent 0.59 league: random 0.97 greedy 0.91 benchmark 0.87 ram 8741MB free 435176MB gpu 23532MB scale 131072
+u  255  81.0s|176.3s 177.1s wait 0.0/95.3s games 2992 (16.9/s) ent 0.60 kl 0.0354 clip 0.12 value 0.381 acc 0.94 ev 0.87 hidden 0.12 match kl 1.04e+07 ent 0.59 league: random 0.97 greedy 0.91 benchmark 0.87 ram 8741MB free 433947MB gpu 23897MB scale 131072
+u  256  84.9s|176.3s 177.1s wait 0.0/91.4s games 2891 (16.3/s) ent 0.59 kl 0.2096 clip 0.12 value 0.370 acc 0.94 ev 0.87 hidden 0.12 match kl 3.96e+05 ent 0.56 league: random 0.97 greedy 0.89 benchmark 0.86 ram 8734MB free 433149MB gpu 23370MB scale 131072
+u  257  83.2s|177.9s 178.8s wait 0.0/94.7s games 3005 (16.8/s) ent 0.60 kl 2.1749 clip 0.12 value 0.380 acc 0.93 ev 0.87 hidden 0.12 match kl 1.96e+07 ent 0.57 league: random 0.98 greedy 0.89 benchmark 0.85 ram 8699MB free 434135MB gpu 24075MB scale 131072
+u  258  81.9s|178.6s 179.5s wait 0.0/96.7s games 2948 (16.4/s) ent 0.59 kl 0.1436 clip 0.12 value 0.374 acc 0.93 ev 0.87 hidden 0.12 match kl 1.26e+06 ent 0.51 league: random 0.98 greedy 0.88 benchmark 0.86 ram 8685MB free 433745MB gpu 23911MB scale 131072
+u  259  89.4s|176.0s 176.7s wait 0.0/86.5s games 2868 (16.2/s) ent 0.59 kl 0.6293 clip 0.12 value 0.381 acc 0.94 ev 0.87 hidden 0.12 match kl 2.37e+07 ent 0.47 league: random 0.98 greedy 0.89 benchmark 0.88 ram 8679MB free 431211MB gpu 24089MB scale 131072
+u  260  85.6s|176.7s 177.4s wait 0.0/91.1s games 3010 (17.0/s) ent 0.59 kl 6.3246 clip 0.11 value 0.372 acc 0.93 ev 0.87 hidden 0.12 match kl 1.27e+07 ent 0.45 league: random 0.97 greedy 0.89 benchmark 0.86 ram 8684MB free 430521MB gpu 24067MB scale 131072
+  eval u260 random_exam_greedy: 0.932 (0.911, 0.953), p1 0.949, p2 0.914, 101 decisions
+  eval u260 benchmark_exam_greedy: 0.709 (0.678, 0.740), p1 0.742, p2 0.676, 113 decisions
+  eval u260 random_exam_sampled: 0.928 (0.906, 0.949), p1 0.945, p2 0.910, 104 decisions
+  eval u260 benchmark_exam_sampled: 0.686 (0.654, 0.718), p1 0.734, p2 0.637, 117 decisions
+  eval u260 gate_exam: 0.562 (0.499, 0.626) against random match decisions
+  eval u260 random_proper_greedy: 0.998 (0.994, 1.002), p1 1.000, p2 0.996, 145 decisions
+  eval u260 benchmark_proper_greedy: 0.887 (0.861, 0.912), p1 0.922, p2 0.852, 170 decisions
+  eval u260 random_proper_sampled: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 145 decisions
+  eval u260 benchmark_proper_sampled: 0.861 (0.832, 0.890), p1 0.914, p2 0.809, 176 decisions
+  eval u260 gate_proper: 0.570 (0.489, 0.652) against random match decisions
+u  261  87.0s|174.5s 175.3s wait 0.0/87.5s games 2925 (16.7/s) ent 0.57 kl 0.0430 clip 0.12 value 0.381 acc 0.94 ev 0.87 hidden 0.12 match kl 7.81e+06 ent 0.38 league: random 0.97 greedy 0.89 benchmark 0.85 ram 8762MB free 428980MB gpu 23833MB scale 131072
+u  262  85.3s|176.7s 177.3s wait 0.0/91.4s games 3030 (17.1/s) ent 0.58 kl 749.9941 clip 0.11 value 0.376 acc 0.93 ev 0.87 hidden 0.12 match kl 6.59e+06 ent 0.31 league: random 0.98 greedy 0.89 benchmark 0.84 ram 8764MB free 428925MB gpu 24489MB scale 131072
+u  263  93.7s|176.1s 176.8s wait 0.0/82.4s games 2950 (16.7/s) ent 0.58 kl 0.1326 clip 0.12 value 0.379 acc 0.94 ev 0.87 hidden 0.12 match kl 9.46e+06 ent 0.23 league: random 0.97 greedy 0.91 benchmark 0.85 ram 8757MB free 428625MB gpu 23929MB scale 131072
+u  264  92.7s|177.2s 178.0s wait 0.0/84.5s games 2943 (16.5/s) ent 0.58 kl 0.0610 clip 0.11 value 0.381 acc 0.94 ev 0.87 hidden 0.12 match kl 9.46e+05 ent 0.21 league: random 0.97 greedy 0.91 benchmark 0.83 ram 8755MB free 428020MB gpu 25552MB scale 131072
+u  265  88.4s|175.6s 176.3s wait 0.0/87.2s games 2994 (17.0/s) ent 0.57 kl 0.2675 clip 0.11 value 0.383 acc 0.93 ev 0.87 hidden 0.12 match kl 4.03e+05 ent 0.24 league: random 0.97 greedy 0.92 benchmark 0.83 ram 8748MB free 428001MB gpu 24681MB scale 131072
+u  266  84.0s|173.6s 174.3s wait 0.0/89.7s games 2980 (17.1/s) ent 0.58 kl 0.0929 clip 0.11 value 0.380 acc 0.94 ev 0.87 hidden 0.12 match kl 3.6e+05 ent 0.20 league: random 0.97 greedy 0.92 benchmark 0.84 ram 8751MB free 427883MB gpu 24295MB scale 131072
+u  267  85.1s|174.9s 175.8s wait 0.0/89.8s games 2964 (16.9/s) ent 0.57 kl 0.1727 clip 0.11 value 0.382 acc 0.93 ev 0.87 hidden 0.12 match kl 6.73e+05 ent 0.21 league: random 0.98 greedy 0.92 benchmark 0.84 ram 8736MB free 427479MB gpu 24271MB scale 131072
+u  268  92.2s|174.5s 175.1s wait 0.0/82.3s games 2981 (17.0/s) ent 0.57 kl 0.4051 clip 0.11 value 0.379 acc 0.94 ev 0.87 hidden 0.12 match kl 4.96e+05 ent 0.20 league: random 0.98 greedy 0.91 benchmark 0.84 ram 8727MB free 427625MB gpu 23468MB scale 131072
+u  269  86.6s|174.5s 175.3s wait 0.0/87.9s games 2963 (16.9/s) ent 0.57 kl 10.5674 clip 0.11 value 0.383 acc 0.94 ev 0.87 hidden 0.12 match kl 7.92e+06 ent 0.20 league: random 0.99 greedy 0.91 benchmark 0.85 ram 8731MB free 427376MB gpu 23510MB scale 131072
+u  270  86.9s|173.2s 174.0s wait 0.0/86.2s games 3074 (17.7/s) ent 0.57 kl 0.0352 clip 0.11 value 0.381 acc 0.94 ev 0.87 hidden 0.12 match kl 2.88e+05 ent 0.19 league: random 0.98 greedy 0.89 benchmark 0.86 ram 8731MB free 426994MB gpu 23376MB scale 131072
+u  271  86.0s|174.6s 175.3s wait 0.0/88.7s games 2932 (16.7/s) ent 0.57 kl 9.2112 clip 0.11 value 0.384 acc 0.94 ev 0.87 hidden 0.12 match kl 2.96e+06 ent 0.20 league: random 0.99 greedy 0.88 benchmark 0.87 ram 8733MB free 426875MB gpu 23031MB scale 131072
+u  272 100.4s|177.6s 178.3s wait 0.0/77.2s games 3058 (17.2/s) ent 0.57 kl 1.2159 clip 0.11 value 0.382 acc 0.94 ev 0.87 hidden 0.12 match kl 1.02e+06 ent 0.21 league: random 0.99 greedy 0.89 benchmark 0.84 ram 8733MB free 427157MB gpu 25399MB scale 131072
+u  273  83.4s|175.2s 175.9s wait 0.0/91.8s games 2982 (17.0/s) ent 0.57 kl 0.0286 clip 0.11 value 0.384 acc 0.94 ev 0.87 hidden 0.12 match kl 1.71e+06 ent 0.23 league: random 0.97 greedy 0.90 benchmark 0.85 ram 8690MB free 485447MB gpu 24326MB scale 131072
+u  274  83.1s|175.3s 176.2s wait 0.0/92.1s games 3022 (17.2/s) ent 0.57 kl 0.0600 clip 0.11 value 0.380 acc 0.94 ev 0.87 hidden 0.12 match kl 1.46e+06 ent 0.25 league: random 0.98 greedy 0.89 benchmark 0.85 ram 8580MB free 485660MB gpu 24922MB scale 131072
+u  275  88.5s|174.3s 175.1s wait 0.0/85.9s games 3016 (17.2/s) ent 0.57 kl 0.0505 clip 0.11 value 0.382 acc 0.94 ev 0.87 hidden 0.12 match kl 1.62e+06 ent 0.25 league: random 0.97 greedy 0.90 benchmark 0.85 ram 8588MB free 483692MB gpu 23825MB scale 131072
+u  276  84.6s|173.5s 174.1s wait 0.0/88.9s games 3038 (17.4/s) ent 0.57 kl 0.6529 clip 0.11 value 0.386 acc 0.94 ev 0.87 hidden 0.12 match kl 9.46e+05 ent 0.22 league: random 0.97 greedy 0.90 benchmark 0.84 ram 8704MB free 485536MB gpu 24758MB scale 131072
+u  277  95.1s|173.0s 173.7s wait 0.0/77.9s games 3096 (17.8/s) ent 0.57 kl 0.0893 clip 0.11 value 0.385 acc 0.94 ev 0.86 hidden 0.12 match kl 1.7e+06 ent 0.22 league: random 0.98 greedy 0.90 benchmark 0.83 ram 8698MB free 485522MB gpu 23546MB scale 131072
+u  278  83.6s|172.6s 173.5s wait 0.0/89.0s games 3020 (17.4/s) ent 0.56 kl 0.2204 clip 0.11 value 0.384 acc 0.93 ev 0.87 hidden 0.12 match kl 4.88e+05 ent 0.21 league: random 0.98 greedy 0.92 benchmark 0.84 ram 8709MB free 485519MB gpu 24708MB scale 131072
+u  279  83.3s|172.7s 173.4s wait 0.0/89.4s games 3063 (17.7/s) ent 0.56 kl 0.1002 clip 0.11 value 0.384 acc 0.94 ev 0.87 hidden 0.12 match kl 1.78e+05 ent 0.23 league: random 0.98 greedy 0.89 benchmark 0.84 ram 8713MB free 485520MB gpu 22885MB scale 131072
+u  280  89.7s|172.9s 173.6s wait 0.0/83.2s games 2958 (17.0/s) ent 0.56 kl 0.1622 clip 0.11 value 0.380 acc 0.93 ev 0.87 hidden 0.12 match kl 9.13e+05 ent 0.24 league: random 0.98 greedy 0.89 benchmark 0.82 ram 8711MB free 485523MB gpu 24357MB scale 131072
+  eval u280 random_exam_greedy: 0.914 (0.891, 0.937), p1 0.938, p2 0.891, 98 decisions
+  eval u280 benchmark_exam_greedy: 0.705 (0.673, 0.737), p1 0.734, p2 0.676, 111 decisions
+  eval u280 random_exam_sampled: 0.918 (0.895, 0.941), p1 0.953, p2 0.883, 103 decisions
+  eval u280 benchmark_exam_sampled: 0.682 (0.652, 0.712), p1 0.746, p2 0.617, 113 decisions
+  eval u280 gate_exam: 0.500 (0.438, 0.562) against random match decisions
+  eval u280 random_proper_greedy: 0.998 (0.994, 1.002), p1 1.000, p2 0.996, 136 decisions
+  eval u280 benchmark_proper_greedy: 0.885 (0.857, 0.912), p1 0.934, p2 0.836, 170 decisions
+  eval u280 random_proper_sampled: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 143 decisions
+  eval u280 benchmark_proper_sampled: 0.867 (0.839, 0.895), p1 0.871, p2 0.863, 173 decisions
+  eval u280 gate_proper: 0.594 (0.522, 0.666) against random match decisions
+u  281  85.7s|174.0s 174.7s wait 0.0/88.4s games 3063 (17.5/s) ent 0.56 kl 0.1417 clip 0.11 value 0.382 acc 0.94 ev 0.87 hidden 0.12 match kl 1.14e+06 ent 0.29 league: random 0.99 greedy 0.88 benchmark 0.82 ram 8757MB free 485370MB gpu 24377MB scale 131072
+u  282  83.9s|173.9s 174.6s wait 0.0/90.0s games 3033 (17.4/s) ent 0.56 kl 756.6410 clip 0.11 value 0.382 acc 0.94 ev 0.87 hidden 0.12 match kl 7.94e+05 ent 0.29 league: random 0.98 greedy 0.88 benchmark 0.85 ram 8756MB free 485338MB gpu 24419MB scale 131072
+u  283  81.2s|171.8s 172.5s wait 0.0/90.6s games 3017 (17.5/s) ent 0.55 kl 0.0454 clip 0.12 value 0.382 acc 0.93 ev 0.86 hidden 0.12 match kl 1.62e+06 ent 0.23 league: random 0.98 greedy 0.89 benchmark 0.86 ram 8760MB free 484887MB gpu 24243MB scale 131072
+u  284  80.1s|173.1s 173.8s wait 0.0/92.9s games 3066 (17.6/s) ent 0.56 kl 0.0298 clip 0.11 value 0.381 acc 0.94 ev 0.87 hidden 0.12 match kl 1.06e+07 ent 0.21 league: random 0.98 greedy 0.89 benchmark 0.87 ram 8811MB free 484564MB gpu 24172MB scale 131072
+u  285  84.4s|172.6s 173.5s wait 0.0/88.2s games 2980 (17.2/s) ent 0.57 kl 0.6119 clip 0.12 value 0.382 acc 0.94 ev 0.87 hidden 0.12 match kl 2.55e+07 ent 0.28 league: random 0.97 greedy 0.91 benchmark 0.88 ram 8759MB free 484631MB gpu 23420MB scale 131072
+u  286  86.0s|175.6s 176.2s wait 0.0/89.5s games 3085 (17.5/s) ent 0.56 kl 62.1133 clip 0.12 value 0.374 acc 0.93 ev 0.87 hidden 0.12 match kl 4.3e+06 ent 0.23 league: random 0.96 greedy 0.91 benchmark 0.87 ram 8755MB free 484612MB gpu 24249MB scale 131072
+u  287  84.1s|172.2s 172.9s wait 0.0/88.1s games 3062 (17.7/s) ent 0.56 kl 2.1217 clip 0.12 value 0.379 acc 0.94 ev 0.87 hidden 0.12 match kl 5.4e+06 ent 0.21 league: random 0.97 greedy 0.91 benchmark 0.88 ram 8729MB free 484652MB gpu 24291MB scale 131072
+u  288  94.5s|173.4s 174.1s wait 0.0/78.9s games 3002 (17.2/s) ent 0.56 kl 0.0560 clip 0.11 value 0.378 acc 0.94 ev 0.87 hidden 0.12 match kl 9.94e+06 ent 0.17 league: random 0.97 greedy 0.90 benchmark 0.87 ram 8735MB free 486373MB gpu 23883MB scale 131072
+u  289  98.5s|172.9s 173.6s wait 0.0/74.4s games 3042 (17.5/s) ent 0.57 kl 2.3752 clip 0.11 value 0.375 acc 0.94 ev 0.87 hidden 0.12 match kl 5.33e+06 ent 0.14 league: random 0.98 greedy 0.91 benchmark 0.88 ram 8737MB free 486543MB gpu 23665MB scale 131072
+u  290  91.1s|173.7s 174.5s wait 0.0/82.7s games 3109 (17.8/s) ent 0.56 kl 11.6088 clip 0.11 value 0.373 acc 0.94 ev 0.87 hidden 0.12 match kl 8.24e+05 ent 0.15 league: random 0.98 greedy 0.91 benchmark 0.85 ram 8748MB free 482150MB gpu 23868MB scale 131072
+u  291  89.8s|173.6s 174.5s wait 0.0/83.9s games 2939 (16.8/s) ent 0.56 kl 1.1920 clip 0.11 value 0.385 acc 0.93 ev 0.86 hidden 0.12 match kl 1.28e+05 ent 0.18 league: random 0.98 greedy 0.91 benchmark 0.85 ram 8637MB free 458170MB gpu 23789MB scale 131072
+u  292  91.2s|176.3s 177.0s wait 0.0/85.1s games 2968 (16.8/s) ent 0.57 kl 0.1452 clip 0.12 value 0.377 acc 0.94 ev 0.87 hidden 0.12 match kl 9.1e+05 ent 0.22 league: random 0.98 greedy 0.89 benchmark 0.86 ram 8654MB free 461558MB gpu 24527MB scale 131072
+u  293  84.4s|175.9s 176.5s wait 0.0/91.5s games 3099 (17.6/s) ent 0.56 kl 47.5485 clip 0.11 value 0.374 acc 0.94 ev 0.87 hidden 0.12 match kl 6e+04 ent 0.19 league: random 0.98 greedy 0.89 benchmark 0.86 ram 8764MB free 461540MB gpu 24089MB scale 131072
+u  294  91.6s|175.6s 176.4s wait 0.0/84.0s games 2940 (16.7/s) ent 0.56 kl 0.0364 clip 0.11 value 0.375 acc 0.93 ev 0.87 hidden 0.12 match kl 5.34e+05 ent 0.22 league: random 0.98 greedy 0.90 benchmark 0.85 ram 8761MB free 459930MB gpu 23769MB scale 131072
+u  295  86.0s|176.8s 177.5s wait 0.0/90.9s games 2999 (16.9/s) ent 0.56 kl 0.0607 clip 0.11 value 0.379 acc 0.93 ev 0.86 hidden 0.12 match kl 5.15e+05 ent 0.16 league: random 0.98 greedy 0.88 benchmark 0.84 ram 8735MB free 462345MB gpu 24887MB scale 131072
+u  296  87.5s|176.0s 176.7s wait 0.0/88.5s games 3107 (17.6/s) ent 0.56 kl 0.0485 clip 0.11 value 0.378 acc 0.94 ev 0.87 hidden 0.12 match kl 1.89 ent 0.19 league: random 0.98 greedy 0.87 benchmark 0.85 ram 8734MB free 448287MB gpu 24215MB scale 131072
+u  297  86.2s|174.5s 175.4s wait 0.0/88.3s games 2945 (16.8/s) ent 0.56 kl 31.2558 clip 0.11 value 0.386 acc 0.94 ev 0.87 hidden 0.12 match kl 1.21e+05 ent 0.21 league: random 0.98 greedy 0.87 benchmark 0.85 ram 8730MB free 447128MB gpu 23693MB scale 131072
+u  298  84.8s|176.7s 177.5s wait 0.0/91.9s games 3052 (17.2/s) ent 0.56 kl 0.2439 clip 0.12 value 0.387 acc 0.94 ev 0.86 hidden 0.12 match kl 5.93e+04 ent 0.20 league: random 0.98 greedy 0.88 benchmark 0.86 ram 8732MB free 446609MB gpu 24718MB scale 131072
+u  299  92.4s|177.8s 178.7s wait 0.0/85.4s games 2977 (16.7/s) ent 0.55 kl 0.0747 clip 0.12 value 0.385 acc 0.93 ev 0.86 hidden 0.12 match kl 5.18e+03 ent 0.20 league: random 0.98 greedy 0.88 benchmark 0.86 ram 8730MB free 429525MB gpu 25190MB scale 131072
+u  300  98.6s|176.0s 176.9s wait 0.0/77.4s games 3039 (17.2/s) ent 0.56 kl 0.1626 clip 0.11 value 0.385 acc 0.94 ev 0.87 hidden 0.12 match kl 27 ent 0.27 league: random 0.97 greedy 0.87 benchmark 0.86 ram 8721MB free 431313MB gpu 24533MB scale 131072
+  eval u300 random_exam_greedy: 0.918 (0.895, 0.941), p1 0.938, p2 0.898, 100 decisions
+  eval u300 benchmark_exam_greedy: 0.715 (0.684, 0.746), p1 0.742, p2 0.688, 112 decisions
+  eval u300 random_exam_sampled: 0.906 (0.882, 0.930), p1 0.926, p2 0.887, 104 decisions
+  eval u300 benchmark_exam_sampled: 0.707 (0.675, 0.739), p1 0.770, p2 0.645, 114 decisions
+  eval u300 gate_exam: 0.492 (0.415, 0.569) against random match decisions
+  eval u300 random_proper_greedy: 1.000 (1.000, 1.000), p1 1.000, p2 1.000, 143 decisions
+  eval u300 benchmark_proper_greedy: 0.893 (0.867, 0.918), p1 0.902, p2 0.883, 171 decisions
+  eval u300 random_proper_sampled: 0.990 (0.982, 0.999), p1 0.992, p2 0.988, 145 decisions
+  eval u300 benchmark_proper_sampled: 0.855 (0.827, 0.884), p1 0.875, p2 0.836, 176 decisions
+  eval u300 gate_proper: 0.547 (0.469, 0.625) against random match decisions
+u  301  95.4s|176.5s 177.4s wait 0.0/81.1s games 3010 (17.0/s) ent 0.56 kl 0.0422 clip 0.11 value 0.384 acc 0.93 ev 0.87 hidden 0.12 match kl 9.35e+04 ent 0.20 league: random 0.97 greedy 0.86 benchmark 0.85 ram 8765MB free 419101MB gpu 24441MB scale 131072
+u  302 112.3s|178.1s 179.1s wait 0.0/65.9s games 3013 (16.8/s) ent 0.56 kl 777.9257 clip 0.11 value 0.388 acc 0.93 ev 0.87 hidden 0.12 match kl 9.01e+04 ent 0.20 league: random 0.97 greedy 0.88 benchmark 0.86 ram 8779MB free 424493MB gpu 23929MB scale 131072
+u  303  86.4s|177.4s 178.1s wait 0.0/91.0s games 2944 (16.5/s) ent 0.56 kl 0.2229 clip 0.11 value 0.387 acc 0.94 ev 0.86 hidden 0.12 match kl 0.227 ent 0.21 league: random 0.97 greedy 0.89 benchmark 0.86 ram 8773MB free 436001MB gpu 23459MB scale 131072
+2026-11-10 00:19:30 pushed: progress
+2026-11-10 00:21:30 stop: the 24-hour budget is used
+stopping at the end of this update, then a checkpoint; once more to kill
+u  304  95.4s|180.8s 182.1s wait 0.0/85.4s games 2992 (16.4/s) ent 0.56 kl 1.8968 clip 0.11 value 0.391 acc 0.94 ev 0.87 hidden 0.12 match kl 13.9 ent 0.20 league: random 0.97 greedy 0.90 benchmark 0.86 ram 8779MB free 441958MB gpu 24165MB scale 131072
+stopping at update 304: signal 15
+2026-11-10 00:52:43 pushed: PPO done
+2026-11-10 00:52:43 == final evaluation
+a: runs/ppo/cloud2/latest.pt, update 304
+proper  greedy   a wins 0.902 (0.874, 0.931) over 200 pairs; as p1 0.950, as p2 0.855; both 162, split 37, neither 1; 168 decisions, 13.1 turns; {'winner': 400}
+exam    greedy   a wins 0.705 (0.669, 0.741) over 200 pairs; as p1 0.735, as p2 0.675; both 85, split 112, neither 3; 111 decisions, 14.2 turns; {'winner': 400}
+heldout greedy   a wins 0.953 (0.932, 0.973) over 200 pairs; as p1 0.970, as p2 0.935; both 181, split 19, neither 0; 168 decisions, 13.3 turns; {'winner': 400}
+a: runs/ppo/cloud2/latest.pt, update 304
+runs/home/best.pt: some cards' rows of the card table changed since it was trained; it reads them as they are now
+b: runs/home/best.pt, update 344
+proper  greedy   a wins 0.515 (0.475, 0.555) over 200 pairs; as p1 0.575, as p2 0.455; both 37, split 132, neither 31; 194 decisions, 13.5 turns; {'winner': 400}
+exam    greedy   a wins 0.580 (0.544, 0.616) over 200 pairs; as p1 0.620, as p2 0.540; both 46, split 140, neither 14; 116 decisions, 14.3 turns; {'winner': 400}
+heldout greedy   a wins 0.530 (0.493, 0.567) over 200 pairs; as p1 0.620, as p2 0.440; both 35, split 142, neither 23; 196 decisions, 13.5 turns; {'winner': 400}
