@@ -57,7 +57,10 @@ carries on after a reboot.
 - **After a crash** training resumes from its last checkpoint, until `CRASH_LIMIT` (3) crashes in a row with no new
   update between them (below).
 - **At the end:** `latest.pt` against `benchmark` and against `runs/home/best.pt`, 200 deals on proper, exam and
-  held-out, pushed, then `STOP_COMMAND` if set. Without one the machine keeps billing until it is destroyed.
+  held-out, pushed, then `STOP_COMMAND` if set. Without one the machine keeps billing until it is destroyed. On
+  vast.ai the instance can stop itself with its own key, which vast.ai puts in `/etc/environment`:
+  `STOP_COMMAND='. /etc/environment; vastai stop instance "$CONTAINER_ID" --api-key "$CONTAINER_API_KEY"'`. A stopped
+  instance no longer bills the GPU; its disk (and the files on it) is billed until it is destroyed.
 
 ### Changing settings mid-run
 

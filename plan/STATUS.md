@@ -378,6 +378,21 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
+### The third rented run: match head, deck builder in training (started 2026-11-10, running)
+
+Started 2026-11-10 10:51 UTC on vast.ai instance 60056625 (RTX 5090, machine 51313 in Michigan, the second run's
+machine, $0.684/hr, 64 CPUs, 100 GB disk), `RUN=cloud3`, `HOURS=24`, results to the `cloud-results-3` branch.
+- **Config:** `cloud-next.yaml` from the second run's update 304 (`init_from`, no warm start): match decisions' own
+  head and centred logit cap, best-of-three 0.5, `match.entropy` 0.02, the deck builder dealing a tenth of the games
+  (`builder.init` the C7a warm start), the learning rate decaying to 3e-5 over the run's 460 updates.
+- **Update 0:** held-out against `benchmark` 0.945 greedy, 0.938 sampled; the match gate 0.469 against random match
+  decisions, as in the second run (the head starts untrained).
+- **End:** the job stops its own instance after the final evaluation is pushed (`STOP_COMMAND`, the instance's own
+  `CONTAINER_API_KEY` with `vastai stop instance`), so GPU billing ends even if no one is watching; the disk is
+  billed until the instance is destroyed.
+- **A first machine was dropped:** an India host (96 CPUs) whose internet took over 20 minutes on `apt-get update`
+  and never opened SSH; destroyed after 25 minutes, about $0.35.
+
 ### The second rented run: from the first run's network, random decks, overlap (2026-11-09 to 2026-11-10, done)
 
 A Michigan RTX 5090 ($0.628 an hour, 64 threads), `configs/cloud-continue.yaml`: `init_from` the first run's update
