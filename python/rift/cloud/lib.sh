@@ -16,7 +16,14 @@ CUDA_START_ERRORS='CUDA driver initialization failed|CUDA error: initialization 
 crashes=${crashes:-0} crashes_total=${crashes_total:-0} STALLED=""
 
 say() { echo "$(date -u '+%F %T') $*"; }
-fail() { say "STOPPED: $*"; push "stopped: $*"; exit 1; }
+# The machine is stopped (STOP_COMMAND) when the job ends, finished or failed: a failed job left running bills an
+# idle GPU until someone looks (2026-11-10). A stopped machine keeps its disk, so nothing is lost.
+stop_machine() {
+    [ -n "$STOP_COMMAND" ] || return 0
+    say "stopping the machine: $STOP_COMMAND"
+    eval "$STOP_COMMAND"
+}
+fail() { say "STOPPED: $*"; push "stopped: $*"; stop_machine; exit 1; }
 
 push() {
     [ -n "$PUSH_REMOTE" ] && [ -f "$JOB/deploy_key" ] || return 0

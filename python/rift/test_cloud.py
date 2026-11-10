@@ -357,6 +357,24 @@ class Job(unittest.TestCase):
         self.assertEqual(len(self.starts()), 3)
         self.assertFalse(os.path.exists(self.path("runs", "cloud-job", "ppo.done")))
 
+    def test_the_machine_is_stopped_whether_the_job_finishes_or_fails(self):
+        stop = "STOP_COMMAND='echo stopped >> \"$STUBS/calls.txt\"'"
+        code, log = self.job(["updates=4 exit=1", "from=2 updates=2 exit=1", "from=2 updates=1 exit=1"], stop)
+        self.assertEqual(code, 1, log)
+        self.assertLess(log.index("STOPPED: training crashed"), log.index("stopping the machine"), log)
+        self.assertEqual(self.read("stubs", "calls.txt").splitlines().count("stopped"), 1)
+        os.remove(self.path("stubs", "calls.txt"))
+        for name in os.listdir(self.path("runs", "cloud-job")):
+            if name not in ("settings.sh", "setup.done"):
+                path = self.path("runs", "cloud-job", name)
+                if os.path.isfile(path):
+                    os.remove(path)
+        shutil.rmtree(self.path("runs", "ppo"), ignore_errors=True)
+        code, log = self.job(["updates=2 end=done"], stop)
+        self.assertFinished(code, log)
+        self.assertLess(log.index("== finished"), log.index("stopping the machine"), log)
+        self.assertEqual(self.read("stubs", "calls.txt").splitlines().count("stopped"), 1)
+
     def test_cuda_that_will_not_start_is_waited_for(self):
         # 2026-11-09: main started as an exploiter's process exited, and CUDA would not initialise. The first
         # probe passes; the trainer still fails; the next two probes fail, the third passes.

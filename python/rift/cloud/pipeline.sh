@@ -11,7 +11,7 @@
 #   PUSH_BRANCH=cloud-results   force-pushed each time: one commit, the newest results only
 #   PUSH_EMAIL=...          the commits' author email
 #   PUSH_EVERY_MINUTES=120
-#   STOP_COMMAND='...'      run once everything is done and pushed, e.g. the provider's stop command
+#   STOP_COMMAND='...'      run once everything is done and pushed, or the job has failed: the provider's stop command
 #   CONFIG=python/rift/configs/cloud.yaml   the trainer's settings, main's and the exploiters'
 #   WARM_START=1            0 skips behaviour cloning: for a CONFIG whose init_from is a network already
 #                           trained, copied to the machine before the job starts (port/CLOUD.md)
@@ -101,7 +101,4 @@ fi
 
 push "finished"
 say "== finished"
-if [ -n "$STOP_COMMAND" ]; then
-    say "stopping the machine: $STOP_COMMAND"
-    eval "$STOP_COMMAND"
-fi
+stop_machine
