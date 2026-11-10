@@ -390,6 +390,11 @@ machine, $0.684/hr, 64 CPUs, 100 GB disk), `RUN=cloud3`, `HOURS=24`, results to 
 - **End:** the job stops its own instance after the final evaluation is pushed (`STOP_COMMAND`, the instance's own
   `CONTAINER_API_KEY` with `vastai stop instance`), so GPU billing ends even if no one is watching; the disk is
   billed until the instance is destroyed.
+- **Update 180 against the second run's final network** (this PC, greedy, 200 deals a set, each played twice):
+  proper 0.532 (0.487 to 0.578), exam 0.525 (0.492 to 0.558), held-out 0.507 (0.468 to 0.547); about 0.52 over
+  the 1,200 games, a small edge at the limit of what that many games can show. Against `benchmark` flat since update
+  0 (exam 0.72, proper 0.89, held-out 0.95); the match gate about 0.55 (0.46 at update 0); the deck builder's 164
+  scored decks still average the field's result.
 - **A first machine was dropped:** an India host (96 CPUs) whose internet took over 20 minutes on `apt-get update`
   and never opened SSH; destroyed after 25 minutes, about $0.35.
 
