@@ -378,7 +378,26 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
-### The third rented run: match head, deck builder in training (started 2026-11-10, running)
+### The third rented run: match head, deck builder in training (2026-11-10 to 2026-11-11, done)
+
+**Result: a little stronger than the second run, so the new best network.** It reached update 388 of its 460 at
+the 24-hour budget (about 213 s an update with the evaluations; 4.3 minutes an update near the end) and pushed its
+final evaluation to `cloud-results-3` at 10:59 UTC on 2026-11-11, then stopped its own instance (`STOP_COMMAND`);
+the results are on this PC in `runs/cloud3/final/`.
+
+| Update 388, greedy, 200 deals a set | Proper | Exam | Held-out |
+|---|---:|---:|---:|
+| Against the second run's final network (update 304) | 0.540 (0.499, 0.581) | 0.507 (0.476, 0.539) | 0.570 (0.533, 0.607) |
+| Against `benchmark` | 0.917 (0.891, 0.944) | 0.720 (0.686, 0.754) | 0.963 (0.944, 0.981) |
+| The second run's final against `benchmark`, for comparison | 0.902 | 0.705 | 0.953 |
+
+About 0.54 against the second run over the 1,200 games, some +27 Elo (update 180 had 0.52). The match gate stayed
+at 0.50 to 0.60 from update 20 to the end (0.453 to 0.539 at 380). Turn order ended nearly fixed, its entropy 0.04,
+and its KL 146 at the last update (226 the mean of the last 10): the rare rows going second swing by their own
+size, as in the cycle below. The deck builder scored 360 decks in 22 updates, means by block of 64 decks +0.015,
++0.015, -0.004, +0.061, +0.015, +0.006: no trend. Its best eight, five of them The Exile (Riven), at +0.30 to +0.39
+(win rates 0.80 to 0.89 over 65 to 72 games), all of them within its first and last updates alike.
+
 
 Started 2026-11-10 10:51 UTC on vast.ai instance 60056625 (RTX 5090, machine 51313 in Michigan, the second run's
 machine, $0.684/hr, 64 CPUs, 100 GB disk), `RUN=cloud3`, `HOURS=24`, results to the `cloud-results-3` branch.
