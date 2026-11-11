@@ -1356,6 +1356,13 @@ what the worlds would play and plays the best. Trees run on worker threads until
 network, then one pass answers every world of every game. No thread waits, so a fixed `sims`
 repeats whatever the threads do. A position two worlds ask about is asked once, keyed by its observation.
 
+**Around the third rented run's final network (2026-11-11): nothing at 256.** `net+search:sims=256,worlds=16` against
+the same network alone, the proper decks, 32 pairs: 0.469 (0.408, 0.530); 28 of the 32 deals split, each side winning
+its first-player seat. 1.21 searched decisions a second on this PC (RTX 3050 Ti), the network 68% of the time.
+Against `runs/bc/final.pt` below the same setting gained about +50 Elo: the trained network's own choice is now as
+good as what 16 simulations a world find with its value at the leaves. Untried: more simulations a world (fewer
+worlds, or 1,024), which only a rented GPU makes affordable.
+
 **What search gained over the network alone.** `runs/bc/final.pt` (2M, about 45% against
 benchmark-v9's `policy@`), the proper decks (`yi`, `vex`, `kennen`, `irelia`, mirrors included),
 paired deals in both seats, argmax for the network, uniform sampling, no payoff tables. 95% intervals:
