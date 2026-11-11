@@ -451,6 +451,14 @@ to 135 s. Its tests, the update against the reference on the CPU exactly and in 
 and match tests pass. `chunk: 1792, train_tokens: 320000` may now fit (packing frees 16 to 28% a chunk): not set,
 until the 5090's peak memory is seen.
 
+**The fourth run's config, smoke-run on this PC** (`cloud-run4.yaml` at 128 games, 6 updates, a resume at 4, from
+update 180): built decks dealt and scored, the builder learning at update 5 against its Legends' means, no built
+game uncounted, the gate and the evaluations run. `ppo.logit_spread` 1e-3: the share of game rows with a move past
+15 logits fell from 13.4% to 4.6% by update 4 and held (2.6% at 6), the penalty a game row from 18.8 to 3.6. Against
+update 180 on the proper decks (200 deals, greedy) the smoke's update 6 won 0.460 (0.421, 0.499), and the same smoke
+without the penalty 0.472 (0.434, 0.511): six updates on 128 games cost a little either way, and the penalty's part
+is within the noise.
+
 ### The second rented run: from the first run's network, random decks, overlap (2026-11-09 to 2026-11-10, done)
 
 A Michigan RTX 5090 ($0.628 an hour, 64 threads), `configs/cloud-continue.yaml`: `init_from` the first run's update

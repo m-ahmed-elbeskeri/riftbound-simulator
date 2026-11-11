@@ -129,8 +129,9 @@ alone, without the optimizer or the league). A changed deck pool also refuses a 
 network, the job's settings are `CONFIG=python/rift/configs/cloud-continue.yaml` and `WARM_START=0`: no behaviour
 cloning, and a new run whose `init_from` is the network. The run after the second is
 `CONFIG=python/rift/configs/cloud-next.yaml`, the same with twice the best-of-threes, `match.entropy`, and the deck
-builder dealing a tenth of the games (plan C7b; its header says why). Copy the network, and for `cloud-next.yaml` the
-deck builder, to the machine before the job starts:
+builder dealing a tenth of the games (plan C7b; its header says why). The fourth is `CONFIG=python/rift/configs/cloud-run4.yaml`
+from the third run's network (the `cloud-results-3` branch): its header lists what changed and why. Copy the network,
+and for `cloud-next.yaml` and `cloud-run4.yaml` the deck builder, to the machine before the job starts:
 
 ```bash
 git show origin/cloud-results:network.pt > runs/cloud-results/network.pt    # on this PC
