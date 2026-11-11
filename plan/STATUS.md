@@ -398,6 +398,59 @@ machine, $0.684/hr, 64 CPUs, 100 GB disk), `RUN=cloud3`, `HOURS=24`, results to 
 - **A first machine was dropped:** an India host (96 CPUs) whose internet took over 20 minutes on `apt-get update`
   and never opened SSH; destroyed after 25 minutes, about $0.35.
 
+**What the third run showed, measured at update 200 to 218, and what the fourth changes** (`cloud-run4.yaml`):
+- **Turn order cycles.** The share of turn-order decisions going first, by 10 updates: 0.61, 0.88, 0.93, 0.92,
+  0.86, **0.37, 0.40**, 0.86, 0.94, 0.95, 0.94, 0.89, **0.42, 0.40**, 0.86, 0.97, 0.97, 0.90, **0.52**, 0.67, 0.93,
+  0.97: about every 65 updates, its entropy 0.10 at the tops and 0.55 at the bottoms (0.69 is a coin). Going
+  first wins (0.53 in training; 0.60 in update 180's head-to-head against the second run), and in the dips the
+  first player's rate rose to 0.56, the chooser handing the edge away. The network itself moves, not just its
+  sampling: greedy best-of-three on the proper decks went first in 1.00 of its choices at updates 100 and 150, 0.79
+  at 180 and 0.90 at 200 (sampled 0.92, 0.99, 0.64, 0.83; 32 deals each). The match rows' entropy bonus (0.02) is not scaled by
+  `match.policy_weight` (0.25) as their policy loss is, so against the signal it weighs 8 times what `ppo.entropy`
+  does on game rows; near 0.97 it outpulls a 2-option decision's small edge, and the lag of match rows (trained
+  when their match ends) with Adam's momentum makes the pull and the signal take turns. Fourth run: turn order's
+  policy loss at full weight (`match.policy_weight_by_kind.order: 1.0`), the match entropy decaying to 0.005.
+- **Greedy sideboarding swings too:** 0.00 swaps a plan at updates 100 and 150, 0.45 at 200 (sampled 0.15, 0.28,
+  0.54). Not changed yet.
+- **Game moves' scores are steep.** Update 180 in 128 self-play games on the pool (13,795 decisions with two or
+  more moves): a decision's farthest move from its mean, percentiles 50/90/99/99.9, 6.0, 16.7, 68.5, 180.1 logits,
+  260 at most. A small change of weights moves such a score by tens of logits, the `approx_kl` spikes (56 of 200
+  updates above 1, up to 810: a single row at the log-ratio cap of 20 reads about 7,000 in its minibatch). A centred
+  tanh cap was measured and rejected: at 10 it changes the policy by 0.039 nats a decision, mostly by squeezing
+  the gap between the best two moves when many bad ones pull the mean down, and it would flatten the gradient of
+  any move past it. Instead `ppo.logit_spread`: a penalty on scores more than `ppo.logit_margin` (15) from the
+  mean, which leaves play alone (a move 15 logits down is never played) and every gradient intact.
+- **The deck builder did not learn** in 164 decks and 10 updates: the score's mean stayed at the field's (-0.02
+  to +0.03 a block of 32 decks) and its value head's explained variance swung from -1.06 to 0.70. A deck's
+  Legend, dealt evenly and not chosen, set most of a score (Battle Mistress -0.49 over 8 decks, The Exile +0.35
+  over 2), and only a third of a built deck's games counted (`league.live_share`). Fourth run:
+  `builder.baseline: legend` (a deck learnt from against the mean score of its Legend's earlier decks; the score
+  itself still against the whole field), `builder.live_only` (a slot dealt a built deck has the live network on
+  both sides, `VecEnv.built_seats`), and a batch of 32.
+- **Evaluations took 16% of the run**: each about 573 s more than an update (eleven in the first 11 hours, 1.75
+  hours). Fourth run: every 40 updates, greedy against benchmark alone, the gate at 128 deals.
+- **The learner sets the pace**: an update's actors played for about 90 s and waited 94 s for the learner's 183 s.
+
+**The learner, faster (2026-11-11).** Profiled on this PC (RTX 3050 Ti, 4 GB, other work on the GPU, so chunks of
+128) on a 20,078-decision window from update 180: a minibatch of 800 rows took 424 ms forward and 980 ms backward,
+the body transformer half the forward and the card encoder more than a third (every chunk encoded nearly all 1,106
+cards again with the same weights). Three changes, none changing what is computed:
+- **The body reads each decision's own tokens end to end** (`RiftNet._packed_board`, a GPU only): table by table,
+  about 40% of a chunk's tokens were padding at the rented run's chunk sizes. Nothing reads a token's place and
+  padding is masked either way: outputs the same to about 1e-6 (fp32), gradients to 3.5e-5. The CPU keeps the old
+  layout, so a deterministic CPU run repeats bit for bit (`test_builder_train`'s reference digests).
+- **The cards are encoded once a minibatch** (`CardEncoder.hold` / `release`, a GPU only, the hidden names fixed for
+  the window as in training): the chunks' gradients on the held vectors go back through the encoder once, the same
+  gradient to 3.9e-7.
+- **Only rows in use go to the GPU** (`CompactObs.take_rows`, `ppo.send`), padded there: a third of the CPU's packing
+  time, half the bytes; the tensors identical. Also in `refresh_match_rows` and the proximal pass.
+
+Forward 424 to 223 ms, backward 980 to 560 ms; a 4,000-row update 8.4 to 9.0 s before, 5.5 to 6.1 s after (old and
+new alternated). On the 5090, an estimate, not a measurement: 1.35 to 1.45 times, the learner's 183 s to about 125
+to 135 s. Its tests, the update against the reference on the CPU exactly and in float16 on the GPU, and the overlap
+and match tests pass. `chunk: 1792, train_tokens: 320000` may now fit (packing frees 16 to 28% a chunk): not set,
+until the 5090's peak memory is seen.
+
 ### The second rented run: from the first run's network, random decks, overlap (2026-11-09 to 2026-11-10, done)
 
 A Michigan RTX 5090 ($0.628 an hour, 64 threads), `configs/cloud-continue.yaml`: `init_from` the first run's update

@@ -205,6 +205,8 @@ class CardEncoder(nn.Module):
         self._cache = None
         self._batch = None
         self._hidden_names = None
+        # Every card's vector and its stand-in the passes read, while a PPO minibatch holds them (`hold`).
+        self._held = None
 
     @staticmethod
     def _bits(lo, hi):
@@ -254,6 +256,30 @@ class CardEncoder(nn.Module):
     def end_batch(self):
         self._batch = None
 
+    def hold(self):
+        """While training, encode every card once for all the forward passes until `release`, and read them from
+        there: a PPO minibatch's passes (`ppo.update`) between two optimizer steps, whose weights do not change, so each
+        pass would encode the same cards to the same vectors, nearly every card in each. The passes' gradients reach
+        the held vectors, and `release` sends their sum back through the encoder once: the sum of the gradients of
+        every pass, as encoding them pass by pass gives, up to float rounding. Only with the names fixed
+        (`hide_names`): drawn per pass, the passes' cards differ. Returns whether it holds them."""
+        self._held = None
+        if not self.training or (self._hidden_names is None and self.cfg.name_dropout > 0):
+            return False
+        vectors = self.encode(torch.arange(self.n_cards, device=self.effects.device))
+        self._held = (vectors, vectors.detach().requires_grad_(True))
+        return True
+
+    def release(self, backward=True):
+        """Stop reading held vectors (`hold`), sending back through the encoder the gradient the passes left on them."""
+        held, self._held = self._held, None
+        if held is not None and backward and held[1].grad is not None:
+            held[0].backward(held[1].grad)
+
+    def holding(self):
+        """The vectors the passes read while `hold` holds them, else None."""
+        return None if self._held is None else self._held[1]
+
     @torch.no_grad()
     def table_vectors(self):
         """Every card's vector, kept until `clear_cache`. Used while not training, and by
@@ -275,7 +301,7 @@ class CardEncoder(nn.Module):
             return self.table_vectors()[rows]
         if self._batch is not None:
             position, vectors = self._batch
-            return vectors[position[rows]]
+            return vectors[rows if position is None else position[rows]]
         unique, inverse = torch.unique(rows, return_inverse=True)
         return self.encode(unique)[inverse]
 
@@ -518,19 +544,83 @@ class RiftNet(nn.Module):
             parts[index.index("opp_legend")] = self.archetype(legend_tokens, memory, ignore)
         tokens = torch.cat([self.cls.expand(batch, 1, -1)] + parts, 1)
         keep = torch.cat([torch.ones(batch, 1, dtype=torch.bool, device=device)] + masks, 1)
+        if self.pack_board and masks and tokens.is_cuda:
+            return self._packed_board(tokens, keep, masks, layout)
         out = self.body(tokens, src_key_padding_mask=~keep)
         counts = keep[:, 1:].sum(1, keepdim=True).clamp(min=1)
         pooled = torch.cat([out[:, 0], (out[:, 1:] * keep[:, 1:].unsqueeze(-1)).sum(1) / counts], 1)
         return out, keep, layout, self.pool_norm(pooled)
 
+    #: On a GPU, run the transformer on each decision's tokens end to end (`_packed_board`) rather than table by table.
+    #: The CPU keeps the layout as it was, so a deterministic CPU run repeats its weights bit for bit
+    #: (`rift.test_builder_train`'s reference digests).
+    pack_board = True
+
+    def _packed_board(self, tokens, keep, masks, layout):
+        """The transformer over each decision's own tokens, end to end: the class token, then each table's rows in
+        `BOARD_TABLES` order. Table by table, a batch is as long as the sum of each table's longest, 1.6 times a
+        decision's own length at the rented run's chunk sizes, and the transformer reads the padding as it reads the rest. Nothing reads a token's
+        place in the sequence, and padding is masked either way, so the outputs are the same up to float rounding.
+
+        `layout[t]` becomes (where table `t`'s rows start, for each decision, (B, 1); the rows of the batch's longest),
+        so `start + row` is a row's place as it was (rows fill a table from the top, port/OBS.md). The output is padded
+        with zeros as far as any such place can reach, masked, so a pointer past a decision's own rows (a padding
+        action's, say) reads a finite token, as it did."""
+        batch = tokens.shape[0]
+        device = tokens.device
+        used = torch.stack([m.sum(1) for m in masks], 1)
+        starts = used.cumsum(1) - used + 1
+        length = used.sum(1) + 1
+        nonempty = [t for t in self.BOARD_TABLES if layout[t][1]]
+        # The tables whose rows are read by place: the pointers' (`ref_layout`), `dest_slot`'s, the hidden head's.
+        by_place = {t for t, _, _ in self.ref_layout} | {"battlefield", "hidden"}
+        reach = [starts[:, i] + layout[t][1] for i, t in enumerate(nonempty) if t in by_place]
+        # The batch's one wait here: how long the sequence is, and how far a row read by place can reach.
+        longest, padded = torch.stack([length.max(), torch.stack(reach, 1).max() if reach else length.max()]).tolist()
+        padded = max(longest, padded)
+        # Each decision's kept tokens first, in order; `stable` keeps the order.
+        source = torch.argsort((~keep).to(torch.uint8), dim=1, stable=True)[:, :longest]
+        packed = tokens.gather(1, source.unsqueeze(-1).expand(-1, -1, tokens.shape[-1]))
+        kept = torch.arange(longest, device=device).unsqueeze(0) < length.unsqueeze(1)
+        out = self.body(packed, src_key_padding_mask=~kept)
+        counts = kept[:, 1:].sum(1, keepdim=True).clamp(min=1)
+        pooled = torch.cat([out[:, 0], (out[:, 1:] * kept[:, 1:].unsqueeze(-1)).sum(1) / counts], 1)
+        if padded > longest:
+            out = F.pad(out, (0, 0, 0, padded - longest))
+            kept = F.pad(kept, (0, padded - longest))
+        for i, t in enumerate(nonempty):
+            layout[t] = (starts[:, i : i + 1], layout[t][1])
+        for t in self.BOARD_TABLES:
+            if not layout[t][1]:
+                layout[t] = (torch.ones(batch, 1, dtype=torch.long, device=device), 0)
+        return out, kept, layout, self.pool_norm(pooled)
+
     def _pointers(self, values, layout, device):
         """`*_ref` values to positions in the transformer's output; -1 stays -1."""
+        if self.pack_board and torch.is_tensor(next(iter(layout.values()))[0]):
+            return self._packed_pointers(values, layout, device)
         table = torch.full((self.ref_total + 1,), -1, dtype=torch.long, device=device)
         for t, offset, capacity in self.ref_layout:
             start, rows = layout[t]
             if rows:
                 table[1 + offset:1 + offset + rows] = torch.arange(start, start + rows, device=device)
         return table[values.long() + 1]
+
+    def _packed_pointers(self, values, layout, device):
+        """`_pointers` for `_packed_board`'s layout: a row's place is its table's start, by decision, plus the row. A row
+        past the batch's longest of its table is -1, as table by table."""
+        row = torch.full((self.ref_total + 1,), -1, dtype=torch.long, device=device)
+        which = torch.zeros(self.ref_total + 1, dtype=torch.long, device=device)
+        for i, (t, offset, capacity) in enumerate(self.ref_layout):
+            rows = layout[t][1]
+            if rows:
+                row[1 + offset:1 + offset + rows] = torch.arange(rows, device=device)
+            which[1 + offset:1 + offset + capacity] = i
+        starts = torch.cat([layout[t][0] for t, _, _ in self.ref_layout], 1)
+        at = values.long() + 1
+        place = row[at]
+        start = starts.gather(1, which[at].reshape(at.shape[0], -1)).view(at.shape)
+        return torch.where(place >= 0, start + place, -1)
 
     def score_actions(self, obs, out, keep, layout, pooled):
         """Policy head: a logit per legal action, -inf elsewhere."""
@@ -690,6 +780,11 @@ class RiftNet(nn.Module):
             self.cards.end_batch()
 
     def _begin_card_batch(self, obs):
+        held = self.cards.holding()
+        if held is not None:
+            # Every card, encoded once for a PPO minibatch (`CardEncoder.hold`): read by row.
+            self.cards._batch = (None, held)
+            return
         rows = []
         for t, reader in list(self.readers.items()) + [("action", self.action_reader)]:
             used = self._rows_used(obs[f"{t}_mask"])
@@ -715,7 +810,13 @@ class RiftNet(nn.Module):
             result["opp_next_card"] = self.opp_card(pooled) @ keys.T
         start, rows = layout["hidden"]
         if rows:
-            result["hidden"] = self.hidden_card(out[:, start:start + rows]) @ keys.T
+            if torch.is_tensor(start):
+                # `_packed_board`: each decision's hidden rows start at their own place.
+                at = (start + torch.arange(rows, device=out.device)).unsqueeze(-1)
+                seen = out.gather(1, at.expand(-1, -1, out.shape[-1]))
+            else:
+                seen = out[:, start:start + rows]
+            result["hidden"] = self.hidden_card(seen) @ keys.T
         else:
             result["hidden"] = out.new_zeros(out.shape[0], 0, keys.shape[0])
         guess = self.deck_guess(pooled).view(-1, COPY_CLASSES, self.cfg.width)

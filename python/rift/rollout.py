@@ -111,6 +111,27 @@ class Ragged:
         return rows, counts
 
 
+class Rows:
+    """One table's rows in use for some decisions, still end to end, and where each goes once padded: `take_rows`'s,
+    for `ppo.send` to pad on the GPU. The rows are `data[source]`; row `i` goes to row `to[i]` of the padded array
+    reshaped to (decisions x longest, columns), whose shape is `shape`; the rest is zeros, as `Ragged.take` pads."""
+
+    __slots__ = ("data", "source", "to", "shape")
+
+    def __init__(self, data, source, to, shape):
+        self.data, self.source, self.to, self.shape = data, source, to, shape
+
+    @property
+    def dtype(self):
+        return self.data.dtype
+
+    def padded(self):
+        """The padded array, here: `Ragged.take`'s values."""
+        values = np.zeros(self.shape, dtype=self.data.dtype)
+        values.reshape(-1, self.shape[2])[self.to] = self.data[self.source]
+        return values
+
+
 class CompactObs:
     """Every table of a decision, rows in use only. `take` gives what `RiftNet` reads."""
 
@@ -151,6 +172,24 @@ class CompactObs:
             out[name] = values
             if name in self.tables:
                 out[f"{name}_mask"] = mask
+        return out
+
+    def take_rows(self, index):
+        """`take`, each table's values as `Rows`, unpadded: a padded table is mostly zeros (the after-state's 166
+        columns per legal move, padded to the batch's most moves), which the CPU then filled and copied for nothing.
+        The masks as `take` gives them."""
+        out = {}
+        decisions = len(index)
+        for name, _, table in self._stores():
+            counts = table.counts(index)
+            most = int(counts.max()) if decisions else 0
+            before = np.cumsum(counts) - counts
+            place = np.arange(int(counts.sum()))
+            source = place + np.repeat(table.offsets[index] - before, counts)
+            to = place + np.repeat(np.arange(decisions, dtype=np.int64) * most - before, counts)
+            out[name] = Rows(table.data, source, to, (decisions, most, table.columns))
+            if name in self.tables:
+                out[f"{name}_mask"] = np.arange(most)[None, :] < counts[:, None]
         return out
 
     def select(self, index):

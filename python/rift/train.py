@@ -701,7 +701,8 @@ class Trainer:
         self.net.eval()
         with torch.inference_mode():
             for part in ppo_module.chunks_of(rows, sizes, cfg.ppo.chunk, cfg.ppo.train_tokens):
-                t = ppo_module.to_tensors(rollout.obs.take(part), self.device)
+                # Its rows in use alone, padded on the GPU (`ppo.send`), as the learner's own passes.
+                t = ppo_module.send(self.device, rollout.obs.take_rows(part))[0]
                 with torch.autocast("cuda", dtype=torch.float16, enabled=self.amp):
                     out = self.net(t, heads="policy_value", cut=True)
                 actions = torch.from_numpy(f["action"][part].astype(np.int64)).to(self.device)
