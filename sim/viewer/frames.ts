@@ -208,6 +208,12 @@ function unit(state: GameState, id: string): UnitView {
 }
 
 export function boardView(state: GameState, deckNames: string[], hideHandOf?: PlayerId, known?: ReadonlySet<string>): BoardView {
+  // Scuttle Crab, "You can look at their facedown cards this turn": the one looking (the player whose cards are not
+  // hidden) sees the other's facedown cards while the permission lasts, as the engine's own view does (`viewOf`).
+  const viewer = hideHandOf === undefined ? undefined : (Object.keys(state.players) as PlayerId[]).find((id) => id !== hideHandOf);
+  const mayLook =
+    viewer !== undefined &&
+    state.modifiers.some((modifier) => modifier.targetId === viewer && modifier.modification.op === "seeFacedown");
   const players = state.turnOrder.map((pid, i): PlayerView => {
     const p = state.players[pid]!;
     const pool = p.runePool.buckets.reduce(
@@ -293,11 +299,11 @@ export function boardView(state: GameState, deckNames: string[], hideHandOf?: Pl
         .map(([id]) => unit(state, id)),
       facedown: state.facedown[bid]?.controller ?? null,
       facedownCard:
-        state.facedown[bid] !== undefined && state.facedown[bid]!.controller !== hideHandOf
+        state.facedown[bid] !== undefined && (state.facedown[bid]!.controller !== hideHandOf || mayLook)
           ? { ...face(state, state.facedown[bid]!.cardId), id: state.facedown[bid]!.cardId }
           : null,
       facedownExtra: (state.facedownExtra?.[bid] ?? []).map((entry) =>
-        entry.controller !== hideHandOf ? { ...face(state, entry.cardId), id: entry.cardId } : null,
+        entry.controller !== hideHandOf || mayLook ? { ...face(state, entry.cardId), id: entry.cardId } : null,
       ),
     };
   });

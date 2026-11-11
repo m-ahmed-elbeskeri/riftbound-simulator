@@ -133,12 +133,14 @@ and find which deck the bot comes closest to beating you with.
    start the fourth when one finishes.
 4. **Record each game** as a row in `runs/playtest/results.md` the moment it
    ends: deck, game number, your seat, seed (from the `v` header), winner,
-   final score (yours and the bot's), and the model win% the header showed
-   for the bot at its best point. After the last game, write `ALL DONE`.
+   final score (yours and the bot's), and the bot's best point as the
+   model saw it: the header's `model win%` is **your** chance
+   (`sim/viewer/human.ts`), so the bot's is 100 minus its lowest reading.
+   After the last game, write `ALL DONE`.
 5. **Rank the decks** by how close the bot came:
    1. bot wins (more is closer)
    2. then the smallest average margin (your points minus the bot's)
-   3. then the bot's highest model win% reached
+   3. then the bot's highest model win% reached (100 minus your lowest)
 
 Report: the results table, the ranking, the deck the bot is closest with, and
 for that deck the bot's best and worst decisions (with turn numbers), plus any
