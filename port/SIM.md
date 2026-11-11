@@ -255,6 +255,7 @@ env.restore([(g, episode, moves), ...])     # deal that episode again and replay
 picks = env.agent_picks(spec, games)        # a make_agent spec's move per game, on the threads, to send to step
 env.set_built([(id, deck_json), ...])       # with VecEnv(..., builder_share=s): the deck builder's decks for new games (plan C7b)
 env.built_slots()                           # [(g, seat, id, deck_json)] of games holding one; restore(..., built=that) deals them again
+env.built_seats()                           # [(g, seat, id)]: the same without the deck, cheap enough for every step
 ```
 
 `step` releases the interpreter and works on `threads` scoped threads, each on a

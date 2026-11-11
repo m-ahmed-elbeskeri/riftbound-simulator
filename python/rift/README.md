@@ -513,6 +513,8 @@ Under `ppo.overlap` all of it is kept as the window not yet trained on began, li
 | `builder.value_weight` | 0.5 | The value head's squared error |
 | `builder.normalize` | true | Advantages normalized over each update |
 | `builder.field_decay` | 0.999 | How fast the field's results fade, a game |
+| `builder.baseline`, `builder.legend_prior` | value, 4 | What a score is learnt against: `value`, the value head at each step; or `legend`, the mean score of the decks of its Legend learnt from before, drawn toward all decks' mean by `legend_prior` decks. A score is always against the whole field; `legend` takes the Legend's own strength, which the builder does not choose, out of the advantage |
+| `builder.live_only` | false | Every game a built deck is dealt to has the live network on both sides (`Trainer.live_for_built`, by `VecEnv.built_seats`), so all its games count, not the league's live share of them |
 | `builder.best` | 8 | Best decks kept as files |
 
 **Files**, in the run's `builder/`: `scored.jsonl`, a line per scored deck (its id, Legend, games, win rate, the

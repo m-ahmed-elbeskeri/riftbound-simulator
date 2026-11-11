@@ -154,6 +154,8 @@ class Trainer:
         self.league = League(cfg.league)
         self.check_opponents(self.league.fixed())
         self.assign = np.zeros((n, 2), dtype=np.int32)
+        # Slots dealt again in the step being answered, whose controllers were just drawn (`live_for_built`).
+        self.fresh = []
         self.episode = np.zeros(n, dtype=np.int64)
         # With `MatchEnv`, `episode` counts a slot's games, and this its episodes.
         self.match_number = np.zeros(n, dtype=np.int64)
@@ -381,8 +383,20 @@ class Trainer:
                     self.finish_match_game(game)
                 else:
                     self.finish_episode(game)
+            self.live_for_built(env)
             timers["finish"] += clock() - t5
             self.check_memory()
+
+    def live_for_built(self, env):
+        """With `builder.live_only`, a slot just dealt a built deck has the live network on both sides, whatever the
+        league drew, so every game of a built deck counts toward its score (`DeckLearner.record`). The draw is made
+        all the same, so the league's generator moves as it would have."""
+        if self.fresh and self.builder is not None and self.cfg.builder.live_only:
+            held = {slot for slot, _, _ in env.built_seats()}
+            for g in self.fresh:
+                if g in held:
+                    self.assign[g] = (LIVE, LIVE)
+        self.fresh.clear()
 
     def count_match_rows(self, kinds, chosen, obs, games):
         """What the live network chose around its games, for the log."""
@@ -440,6 +454,7 @@ class Trainer:
         self.episode[g] = episode + 1
         self.journal[g] = []
         self.assign[g] = self.league.draw(self.rngs["league"])
+        self.fresh.append(g)
 
     def finish_match_game(self, game):
         """A game of a `MatchEnv` episode ended. Its decisions are trained on this game's result;
@@ -514,6 +529,7 @@ class Trainer:
         self.match_number[g] = number + 1
         self.journal[g] = []
         self.assign[g] = self.league.draw(self.rngs["league"])
+        self.fresh.append(g)
 
     def one_update(self):
         if self.overlap:

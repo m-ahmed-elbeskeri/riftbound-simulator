@@ -117,11 +117,71 @@ class Settings(unittest.TestCase):
             (dict(builder=0.1), dict(init, lr=0)), (dict(builder=0.1), dict(init, kl=-1)), (dict(builder=0.1), dict(init, field_decay=0)),
             (dict(builder=0.1), dict(init, field_decay=1.5)), (dict(builder=0.1), dict(init, normalize="yes")), (dict(builder=0.1), dict(init, best=-1)),
             (dict(builder=0.1), dict(init, target_kl=0)), (dict(builder=0.1), dict(init, target_kl="small")),
+            (dict(builder=0.1), dict(init, baseline="field")), (dict(builder=0.1), dict(init, legend_prior=-1)),
+            (dict(builder=0.1), dict(init, live_only="yes")),
         ):
             with self.assertRaises(ValueError, msg=f"{env} {builder}"):
                 config_module.from_dict(dict(env=dict(deck_sampling=env), builder=builder))
         with self.assertRaises(ValueError):
             config_module.from_dict(dict(builder=dict(temperature=1.0)))
+
+    def test_the_legend_baseline_and_live_only_default_off(self):
+        cfg = config_module.from_dict({})
+        self.assertEqual((cfg.builder.baseline, cfg.builder.legend_prior, cfg.builder.live_only), ("value", 4, False))
+        cfg = config_module.from_dict(dict(env=dict(deck_sampling=dict(builder=0.1)), builder=dict(init="x.pt", baseline="legend", live_only=True)))
+        self.assertEqual((cfg.builder.baseline, cfg.builder.live_only), ("legend", True))
+
+
+class LegendBaseline(unittest.TestCase):
+    """`builder.baseline: legend`, and `builder.live_only`, without the environment."""
+
+    def bare(self, prior=4):
+        from types import SimpleNamespace
+
+        from .builder_train import DeckLearner
+
+        learner = DeckLearner.__new__(DeckLearner)
+        learner.cfg = SimpleNamespace(legend_prior=prior)
+        learner.legend_scores = {}
+        learner.all_scores = [0.0, 0.0]
+        return learner
+
+    def test_a_legend_mean_drawn_toward_all_decks(self):
+        learner = self.bare(prior=4)
+        self.assertEqual(learner.legend_baseline("a"), 0.0, "nothing learnt from yet")
+        learner.legend_scores = {"a": [0.6, 2.0], "b": [-0.2, 2.0]}
+        learner.all_scores = [0.4, 4.0]
+        # a: (0.6 + 4 x 0.1) / (2 + 4); a Legend never seen: all decks' mean.
+        self.assertAlmostEqual(learner.legend_baseline("a"), 1.0 / 6.0)
+        self.assertAlmostEqual(learner.legend_baseline("c"), 0.1)
+        learner.cfg.legend_prior = 0
+        self.assertAlmostEqual(learner.legend_baseline("a"), 0.3)
+        self.assertAlmostEqual(learner.legend_baseline("c"), 0.1)
+
+    def test_live_only_gives_fresh_built_slots_the_live_network(self):
+        from types import SimpleNamespace
+
+        from .league import LIVE
+        from .train import Trainer
+
+        class Env:
+            def built_seats(self):
+                return [(1, 0, 7), (3, 1, 8)]
+
+        for live_only, expect in ((True, [[5, 6], [LIVE, LIVE], [5, 6], [5, 6]]), (False, [[5, 6]] * 4)):
+            t = Trainer.__new__(Trainer)
+            t.cfg = SimpleNamespace(builder=SimpleNamespace(live_only=live_only))
+            t.builder = object()
+            t.assign = np.array([[5, 6]] * 4, dtype=np.int32)
+            # Slots 1 and 2 were dealt again; 3 holds a built deck from a game still in progress.
+            t.fresh = [1, 2]
+            t.live_for_built(Env())
+            self.assertEqual(t.assign.tolist(), expect)
+            self.assertEqual(t.fresh, [])
+        t.builder = None
+        t.fresh = [1]
+        t.live_for_built(None)
+        self.assertEqual(t.fresh, [], "cleared with no builder, and the environment never asked")
 
     def test_a_resume_may_change_the_share_alone(self):
         from .train import without_builder_share
@@ -368,6 +428,25 @@ class Training(unittest.TestCase):
             state = checkpoint_module.load_file(os.path.join(folder, "u0.pt"))
             self.assertIn("builder", state)
 
+    def test_live_only_counts_every_built_game(self):
+        """Half the games against a fixed agent: without `live_only` some built games do not count; with it, none is
+        lost, and games with no built deck still meet the league's opponents."""
+        league = dict(snapshot_every=2, live_share=0.5, snapshot_share=0.0, fixed_share=0.5, fixed=["random"])
+        for live_only in (False, True):
+            with tempfile.TemporaryDirectory() as folder:
+                # A built deck in every game dealt, so enough of them end in a few updates for both cases to show.
+                t = trainer_at(folder, built_config(share=1.0, league=league, builder=dict(live_only=live_only, baseline="legend")))
+                run_updates(t, 10)
+                rows = logged(folder)
+                counted = sum(r["builder_counted_games"] for r in rows)
+                other = sum(r["builder_other_games"] for r in rows)
+                self.assertGreater(counted, 0)
+                if live_only:
+                    self.assertEqual(other, 0, "every built game counted")
+                    self.assertGreater(sum(r.get("league_random_games", 0) for r in rows[-1:]), 0, "the rest still meet the league")
+                else:
+                    self.assertGreater(other, 0, "some built games met the fixed agent")
+
     def test_the_score_is_the_result_against_the_fields_in_the_same_seat(self):
         from .builder_train import Deck, DeckLearner
         from .league import LIVE
@@ -538,6 +617,39 @@ class Learning(unittest.TestCase):
             self.assertGreater(after, before + 0.5, f"{space.legend}: {card} {before:.2f} copies a deck before, {after:.2f} after")
             for first, last in losses:
                 self.assertLess(last, first, "an update lowers its loss on its batch")
+
+    def test_the_legend_baseline_credits_cards_not_the_legend(self):
+        """Two Legends, one scoring 0.4 above the other whatever its cards: against the Legend's mean, as against
+        the value head, a reward for one card still raises it, and the batch's means are kept for the next."""
+        with tempfile.TemporaryDirectory() as folder:
+            learner = self.learner(folder, decks=24, epochs=4, minibatches=2, lr=3e-3, kl=0.0, entropy=0.0, target_kl=None, baseline="legend", legend_prior=0)
+            strong, weak = learner.legends[0], learner.legends[1]
+            learner.legends = [strong, weak]
+            learner.refill(0)
+            first = learner.active
+            for d in first:
+                d.score = 0.4 if d.legend == strong else 0.0
+            metrics = learner.learn(first)
+            self.assertIn("builder_legend_explained", metrics)
+            n = {legend: sum(d.legend == legend for d in first) for legend in (strong, weak)}
+            self.assertEqual(learner.all_scores[1], len(first))
+            self.assertAlmostEqual(learner.legend_baseline(strong), 0.4 if n[strong] else 0.0)
+            self.assertAlmostEqual(learner.legend_baseline(weak), 0.0)
+            state = learner.state_dict()
+            again = self.learner(folder, decks=24, baseline="legend")
+            again.load_state_dict(state)
+            self.assertEqual(again.legend_scores, learner.legend_scores)
+            old = dict(state)
+            del old["legend_scores"], old["all_scores"]
+            again.load_state_dict(old)
+            self.assertEqual((again.legend_scores, again.all_scores), ({}, [0.0, 0.0]), "a checkpoint from before starts empty")
+            # The second batch: the Legend's 0.4 is fully explained by its mean, so all that is left is the card.
+            learner.active = []
+            learner.refill(1)
+            for d in learner.active:
+                d.score = (0.4 if d.legend == strong else 0.0) + 0.05 * (d.spec["main"].get(d.spec["champion"], 0))
+            metrics = learner.learn(learner.active)
+            self.assertGreater(metrics["builder_legend_explained"], 0.5)
 
     def test_an_update_stops_past_the_target_kl(self):
         with tempfile.TemporaryDirectory() as folder:
