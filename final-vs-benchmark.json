@@ -1,0 +1,101 @@
+[
+ {
+  "win_rate": 0.9175,
+  "ci_low": 0.8907945425561284,
+  "ci_high": 0.9442054574438715,
+  "pairs": 200,
+  "pairs_won_both": 168,
+  "pairs_split": 31,
+  "pairs_lost_both": 1,
+  "seats": {
+   "p1": {
+    "win_rate": 0.95,
+    "games": 200,
+    "low": 0.9104209437021562,
+    "high": 0.9726176509713551
+   },
+   "p2": {
+    "win_rate": 0.885,
+    "games": 200,
+    "low": 0.8333517476611362,
+    "high": 0.9221368277817569
+   }
+  },
+  "reasons": {
+   "winner": 400
+  },
+  "errors": 0,
+  "agent_errors": 0,
+  "mean_decisions": 166.79,
+  "mean_turns": 12.9975,
+  "decks": "proper",
+  "mode": "greedy",
+  "search": []
+ },
+ {
+  "win_rate": 0.72,
+  "ci_low": 0.6855158211209136,
+  "ci_high": 0.7544841788790864,
+  "pairs": 200,
+  "pairs_won_both": 88,
+  "pairs_split": 112,
+  "pairs_lost_both": 0,
+  "seats": {
+   "p1": {
+    "win_rate": 0.76,
+    "games": 200,
+    "low": 0.69626534544272,
+    "high": 0.8139347314797533
+   },
+   "p2": {
+    "win_rate": 0.68,
+    "games": 200,
+    "low": 0.612479733946457,
+    "high": 0.7407357039229475
+   }
+  },
+  "reasons": {
+   "winner": 400
+  },
+  "errors": 0,
+  "agent_errors": 0,
+  "mean_decisions": 112.165,
+  "mean_turns": 14.12,
+  "decks": "exam",
+  "mode": "greedy",
+  "search": []
+ },
+ {
+  "win_rate": 0.9625,
+  "ci_low": 0.9442021090267115,
+  "ci_high": 0.9807978909732885,
+  "pairs": 200,
+  "pairs_won_both": 185,
+  "pairs_split": 15,
+  "pairs_lost_both": 0,
+  "seats": {
+   "p1": {
+    "win_rate": 0.975,
+    "games": 200,
+    "low": 0.9428208558483829,
+    "high": 0.9892754385292123
+   },
+   "p2": {
+    "win_rate": 0.95,
+    "games": 200,
+    "low": 0.9104209437021562,
+    "high": 0.9726176509713551
+   }
+  },
+  "reasons": {
+   "winner": 400
+  },
+  "errors": 0,
+  "agent_errors": 0,
+  "mean_decisions": 166.85,
+  "mean_turns": 13.095,
+  "decks": "heldout",
+  "mode": "greedy",
+  "search": []
+ }
+]

@@ -1,0 +1,57 @@
+{
+  "name": "Built Mechanized Menace 74",
+  "legend": "mechanized-menace",
+  "champion": "rumble-hotheaded",
+  "main": {
+    "rumble-hotheaded": 2,
+    "forecaster": 3,
+    "thousand-tailed-watcher": 3,
+    "gem-jammer": 3,
+    "rengar-pouncing": 1,
+    "ferrous-forerunner": 3,
+    "detonate": 1,
+    "noxus-hopeful": 2,
+    "amateur-demolitionist": 1,
+    "stupefy": 3,
+    "void-seeker": 2,
+    "dangerous-duo": 3,
+    "antagonistic-apparatus": 2,
+    "singularity": 2,
+    "bubble-bot": 3,
+    "clanging-sentry": 2,
+    "crescent-strike": 1,
+    "rocket-barrage": 2,
+    "temporal-breach": 1
+  },
+  "battlefields": [
+    "rockfall-path",
+    "marai-spire",
+    "ruined-monastery"
+  ],
+  "runes": {
+    "fury": 5,
+    "mind": 7
+  },
+  "sideboard": {
+    "thermo-beam": 2,
+    "against-the-odds": 3,
+    "decree-of-rage": 1,
+    "turn-to-dust": 1,
+    "decree-of-insight": 1,
+    "supernova": 2
+  },
+  "source": "rift.builder_train (plan C7b)",
+  "builder": {
+    "id": 74,
+    "legend": "mechanized-menace",
+    "update": 69,
+    "games": 66,
+    "other_games": 66,
+    "win_rate": 0.803030303030303,
+    "field": 0.5013966695612346,
+    "score": 0.3016336334690684,
+    "log_prob": -144.05256730131805,
+    "scored_at": 86,
+    "rank": 7
+  }
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "id": 80,
+    "legend": "the-exile",
+    "update": 80,
+    "games": 65,
+    "other_games": 80,
+    "win_rate": 0.8923076923076924,
+    "field": 0.49922949078338125,
+    "score": 0.39307820152431105,
+    "log_prob": -133.17956146784127,
+    "scored_at": 98
+  },
+  {
+    "id": 334,
+    "legend": "the-exile",
+    "update": 343,
+    "games": 65,
+    "other_games": 50,
+    "win_rate": 0.8461538461538461,
+    "field": 0.5013937191878091,
+    "score": 0.3447601269660371,
+    "log_prob": -142.12893925921526,
+    "scored_at": 358
+  },
+  {
+    "id": 271,
+    "legend": "the-exile",
+    "update": 276,
+    "games": 65,
+    "other_games": 59,
+    "win_rate": 0.8307692307692308,
+    "field": 0.5032147576398617,
+    "score": 0.32755447312936914,
+    "log_prob": -135.41848538536578,
+    "scored_at": 292
+  },
+  {
+    "id": 213,
+    "legend": "the-exile",
+    "update": 214,
+    "games": 65,
+    "other_games": 67,
+    "win_rate": 0.8153846153846154,
+    "field": 0.5002408748910854,
+    "score": 0.31514374049353006,
+    "log_prob": -139.6094023087062,
+    "scored_at": 233
+  },
+  {
+    "id": 37,
+    "legend": "wuju-bladesman",
+    "update": 33,
+    "games": 70,
+    "other_games": 70,
+    "win_rate": 0.8142857142857143,
+    "field": 0.5008330039393787,
+    "score": 0.31345271034633554,
+    "log_prob": -134.70010770857334,
+    "scored_at": 50
+  },
+  {
+    "id": 200,
+    "legend": "grand-duelist",
+    "update": 202,
+    "games": 72,
+    "other_games": 85,
+    "win_rate": 0.8055555555555556,
+    "field": 0.49928653152091734,
+    "score": 0.30626902403463824,
+    "log_prob": -139.13941207155585,
+    "scored_at": 219
+  },
+  {
+    "id": 74,
+    "legend": "mechanized-menace",
+    "update": 69,
+    "games": 66,
+    "other_games": 66,
+    "win_rate": 0.803030303030303,
+    "field": 0.5013966695612346,
+    "score": 0.3016336334690684,
+    "log_prob": -144.05256730131805,
+    "scored_at": 86
+  },
+  {
+    "id": 33,
+    "legend": "the-exile",
+    "update": 32,
+    "games": 65,
+    "other_games": 66,
+    "win_rate": 0.8,
+    "field": 0.49923822197960943,
+    "score": 0.30076177802039056,
+    "log_prob": -136.2774427975528,
+    "scored_at": 50
+  }
+]

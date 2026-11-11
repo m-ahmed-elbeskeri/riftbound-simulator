@@ -1,0 +1,56 @@
+{
+  "name": "Built Wuju Bladesman 37",
+  "legend": "wuju-bladesman",
+  "champion": "master-yi-tempered",
+  "main": {
+    "master-yi-tempered": 1,
+    "rengar-trophy-hunter": 3,
+    "punch-first": 3,
+    "rampage": 2,
+    "charm": 2,
+    "defy": 3,
+    "nidalee": 1,
+    "scuttle-crab": 3,
+    "discipline": 3,
+    "pit-rookie": 3,
+    "en-garde": 3,
+    "mask-of-foresight": 3,
+    "lonely-poro": 3,
+    "alpha-strike": 2,
+    "stellacorn-herder": 2,
+    "ruin-runner": 2,
+    "zhonyas-hourglass": 1
+  },
+  "battlefields": [
+    "emperors-dais",
+    "amateur-recital",
+    "hunters-circle"
+  ],
+  "runes": {
+    "calm": 6,
+    "body": 6
+  },
+  "sideboard": {
+    "sabotage": 2,
+    "akali-silent": 1,
+    "decree-of-focus": 2,
+    "not-so-fast": 1,
+    "trinity-force": 1,
+    "decree-of-strength": 1,
+    "graves-blasting-through": 2
+  },
+  "source": "rift.builder_train (plan C7b)",
+  "builder": {
+    "id": 37,
+    "legend": "wuju-bladesman",
+    "update": 33,
+    "games": 70,
+    "other_games": 70,
+    "win_rate": 0.8142857142857143,
+    "field": 0.5008330039393787,
+    "score": 0.31345271034633554,
+    "log_prob": -134.70010770857334,
+    "scored_at": 50,
+    "rank": 5
+  }
+}

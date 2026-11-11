@@ -1,0 +1,54 @@
+{
+  "name": "Built Grand Duelist 200",
+  "legend": "grand-duelist",
+  "champion": "fiora-victorious",
+  "main": {
+    "fiora-victorious": 1,
+    "punch-first": 3,
+    "akshan-mischievous": 3,
+    "kayle-justified": 2,
+    "rift-herald": 3,
+    "pit-rookie": 3,
+    "kennen-keeper-of-balance": 1,
+    "rampage": 3,
+    "elder-dragon": 2,
+    "kinkou-initiate": 2,
+    "irresistible-faefolk": 3,
+    "shady-spectacles": 2,
+    "riposte": 3,
+    "mordekaiser-dominating": 3,
+    "vi-peacekeeper": 2,
+    "shepherds-heirloom": 3,
+    "rengar-trophy-hunter": 1
+  },
+  "battlefields": [
+    "sunken-temple",
+    "bandle-tree",
+    "black-market"
+  ],
+  "runes": {
+    "body": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "sabotage": 2,
+    "decree-of-unity": 1,
+    "salvage": 2,
+    "unyielding-spirit": 2,
+    "repulse": 3
+  },
+  "source": "rift.builder_train (plan C7b)",
+  "builder": {
+    "id": 200,
+    "legend": "grand-duelist",
+    "update": 202,
+    "games": 72,
+    "other_games": 85,
+    "win_rate": 0.8055555555555556,
+    "field": 0.49928653152091734,
+    "score": 0.30626902403463824,
+    "log_prob": -139.13941207155585,
+    "scored_at": 219,
+    "rank": 6
+  }
+}

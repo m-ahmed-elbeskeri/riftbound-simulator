@@ -1,0 +1,57 @@
+{
+  "name": "Built The Exile 80",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "blade-of-the-exile": 3,
+    "tideturner": 3,
+    "discipline": 3,
+    "scuttle-crab": 3,
+    "reckless-innovator": 2,
+    "rebuke": 2,
+    "not-so-fast": 1,
+    "battle-preparations": 3,
+    "star-crossed": 2,
+    "stellacorn-herder": 3,
+    "blitzcrank-impassive": 2,
+    "gust": 2,
+    "bedeviling-stranger": 2,
+    "defy": 2,
+    "astral-heron": 3,
+    "zhonyas-hourglass": 2,
+    "switcheroo": 1
+  },
+  "battlefields": [
+    "emperors-dais",
+    "star-spring",
+    "hunters-circle"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "sideboard": {
+    "vex-apathetic": 1,
+    "decree-of-focus": 3,
+    "not-so-fast": 2,
+    "baron-nashor": 1,
+    "ravenbloom-prefect": 1,
+    "blitzcrank-impassive": 1,
+    "an-offer-you-cant-refuse": 1
+  },
+  "source": "rift.builder_train (plan C7b)",
+  "builder": {
+    "id": 80,
+    "legend": "the-exile",
+    "update": 80,
+    "games": 65,
+    "other_games": 80,
+    "win_rate": 0.8923076923076924,
+    "field": 0.49922949078338125,
+    "score": 0.39307820152431105,
+    "log_prob": -133.17956146784127,
+    "scored_at": 98,
+    "rank": 1
+  }
+}
