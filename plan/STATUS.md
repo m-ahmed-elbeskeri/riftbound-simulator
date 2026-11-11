@@ -391,6 +391,14 @@ the results are on this PC in `runs/cloud3/final/`.
 | Against `benchmark` | 0.917 (0.891, 0.944) | 0.720 (0.686, 0.754) | 0.963 (0.944, 0.981) |
 | The second run's final against `benchmark`, for comparison | 0.902 | 0.705 | 0.953 |
 
+**Against two agent players** (four games on the proper decks, `runs/playtest/run3-yi.md` and
+`run3-irelia-kennen.md`): 2-2. In all four it gave up battlefields it held, pulling its units home after scoring and
+leaving the hold free (three of the four games); it spent its Legend and spells for nothing (an Assault on an exhausted
+Kennen, Discipline on a dying Crab, a turn of Tideturner swaps); it played its champion with no runes up to guard it;
+and it attacked into a trick it had seen in the agent's hand. Strong: reaction timing (Star-Crossed held until the
+agent was spent, Defy saved for what mattered, an ambush with six runes kept up), chaining several attacks in one
+turn, and finding the exact double conquest to win. Mostly looking one turn ahead, which search does.
+
 About 0.54 against the second run over the 1,200 games, some +27 Elo (update 180 had 0.52). The match gate stayed
 at 0.50 to 0.60 from update 20 to the end (0.453 to 0.539 at 380). Turn order ended nearly fixed, its entropy 0.04,
 and its KL 146 at the last update (226 the mean of the last 10): the rare rows going second swing by their own
@@ -469,6 +477,14 @@ new alternated). On the 5090, an estimate, not a measurement: 1.35 to 1.45 times
 to 135 s. Its tests, the update against the reference on the CPU exactly and in float16 on the GPU, and the overlap
 and match tests pass. `chunk: 1792, train_tokens: 320000` may now fit (packing frees 16 to 28% a chunk): not set,
 until the 5090's peak memory is seen.
+
+**A GPU crash, not reproduced (2026-11-11).** One of two `rift.meta matrix` workers sharing this PC's 4 GB GPU stopped
+with "CUDA error: an illegal memory access" inside `RiftNet.score_actions`, after about 200 games with the packed
+board. Not seen again: 300,067 decisions of self-play on the pool with half the seats random legal decks, every batch
+through the packed and the unpacked board (`CUDA_LAUNCH_BLOCKING=1`), no error, the scores at most 0.625 logits
+apart (float16 on scores in the hundreds) and the favourite move different in 0.10% of decisions, near ties; and the
+matrix's other 3,212 games on one worker, synchronous, no error. A rented run's crash resumes from its checkpoint
+(`CRASH_LIMIT`), so one would cost minutes; watch the fourth run's log for it.
 
 **The fourth run's config, smoke-run on this PC** (`cloud-run4.yaml` at 128 games, 6 updates, a resume at 4, from
 update 180): built decks dealt and scored, the builder learning at update 5 against its Legends' means, no built
@@ -1720,6 +1736,24 @@ the bot B8 will train, and it is a baseline, not a finding about the game.
 ## Phase C: Deck AI
 
 ### C7b. Builder in training (built 2026-11-09, first stage; not yet run at scale)
+
+**The third rented run's best built decks against real lists (2026-11-11).** `rift.meta matrix` with the third run's
+final network piloting every deck: the 22 tournament lists of the next-event analysis (C5, one a Legend) and the
+builder's best 8 (`runs/cloud3/built-decks/`), 8 seeds a pairing, 6,960 games (`runs/metagame/run3-built/`). Each
+deck against the 22 lists alone, about 340 games, about 5 points either way:
+
+| Legend | Tournament list | Built |
+|---|---:|---:|
+| Riven, The Exile | 64.3% | 64.8%, 63.6%, 63.6%, 60.8%, 58.0% |
+| Fiora, Grand Duelist | 59.2% | 54.0% |
+| Master Yi, Wuju Bladesman | 60.1% | 52.0% |
+| Rumble, Mechanized Menace | 53.3% | 51.4% |
+
+The builder's best match the human lists at best, most of them below: their +0.30 to +0.39 in the run were against
+the training field (the pool mix and random legal decks, weaker than tournament lists) and the luckiest 8 of 360
+noisy scores. The same matrix with this pilot: Jayce first (70.8%), Volibear second (67.0%, 58% with the second
+run's pilot), then Riven (64.3%); Diana last (33.9%).
+
 
 **Built:** plan C7's deck builder learning inside the PPO loop, from how its decks do (`python/rift/builder_train.py`;
 `python/rift/README.md`, "Deck builder in training", has how it works, the settings and the log). Off by default:
