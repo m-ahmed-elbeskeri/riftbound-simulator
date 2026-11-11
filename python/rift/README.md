@@ -538,6 +538,32 @@ targets with rewards per style; the surrogate; the Legend chosen by the builder 
 snapshots counted with a baseline per pilot; refreshing the card vectors as the play network's encoder moves; a
 deck entering the hall of fame only after several pilot snapshots agree.
 
+## Deck search (plan C7, beside the learning builder)
+
+`rift/deck_search.py` improves one deck against the field it will meet, and keeps only changes it can show are
+better. The learning builder learns from one noisy score a deck; its best decks of the third rented run tied the
+tournament lists at best (plan/STATUS.md, C7b). The search starts from a real list instead.
+
+```bash
+python -m rift.deck_search --run ../runs/deck-search/riven --start the-exile --pilot ../runs/cloud3/final/network.pt --device cuda --slots 512 --threads 56
+python -m rift.deck_search --run ../runs/deck-search/riven --report     # report.md from what the run has
+```
+
+- **A unit** is one opponent, drawn from the field's weights (`--field` tournament, `--weights` observed), and one
+  seed, played twice with the seats swapped. Every deck tested on unit `u` meets the same opponent on the same deal,
+  so two decks are compared unit by unit: most of the opponent's and the deal's noise cancels.
+- **A step** races `--candidates` (24) one-change neighbours of the incumbent (a card swapped, two copies swapped, a
+  battlefield, a rune moved; every one legal, `validate_deck_json`), the card added drawn by how often the tournament
+  lists play it. Successive halving over `--rounds` (32, 64, 128, 256 units, cumulative), then the best two
+  confirmed on `--confirm` (1,000) units no screen used, new for each step. Taken if ahead by `--z` (2) standard
+  errors there.
+- **It stops** after `--steps` (20) or `--patience` (4) steps in a row with nothing taken, then plays the deck it has
+  against the start on `--final` (2,000) fresh units.
+- **Files** in `--run`: `run.json`, `games.jsonl` (each deck's result on each unit: nothing is played twice, and a
+  stopped run goes on where it was), `steps.jsonl`, `best.json`, `final.json`, `report.md`.
+- **The pilot plays every seat**, so a deck is judged by how that network plays it. Check what it finds in agent games
+  before trusting it.
+
 ## Reading the log
 
 `log.jsonl` has a line per update, `eval` pass, `engine_error`, `resume`, `end`, and `exploiter`,

@@ -32,6 +32,9 @@ that trains and runs a game-playing bot on it (`sim/`).
   page. Its jobs (`sim/viewer/jobs.ts`) write to `runs/builder-*/` and
   `decks/built/`. `sim/builder/` holds the searches `npm run evolve` and
   `npm run coach` run too.
+- **Improve a deck against the field:** `python -m rift.deck_search` (in `python/`; its section in
+  `python/rift/README.md`): starts from a real list, races one-card changes on paired games against the
+  tournament field with a network piloting, keeps only what it confirms on fresh games.
 - **Play against the bot / mirror matches:** follow `sim/playtest/PLAYTEST.md`.
   Start the server with `PORT=5288 npm run viewer:fast`, use the client
   `node sim/playtest/rb.mjs`, and use only the proper decks: `yi`, `vex`,

@@ -122,6 +122,19 @@ the host's memory (psutil, `/proc/meminfo`), which said about 400 GB free under 
 trainer's own RAM guard could not have stopped it cleanly; and the console's `ram` read 0 MB on Linux, where
 `ram_private_mb` does not exist (it shows the resident memory there now).
 
+### Deck search on a rented machine
+
+`rift.deck_search` (plan C7, `python/rift/README.md`) needs only the network and the code: after `setup.sh`, one
+search a Legend in `tmux`, one after another, and its folder brought home with `rsync` as the training run's. A
+stopped search goes on where it was when started again with the same `--run`.
+
+```bash
+. runs/cloud-env.sh && cd python
+for legend in defender-of-tomorrow relentless-storm the-exile wuju-bladesman grand-duelist; do
+  python -m rift.deck_search --run ../runs/deck-search/$legend --start $legend --pilot ../runs/cloud-results/network.pt --device cuda --slots 512 --threads 56
+done
+```
+
 ### Starting from a trained network
 
 A machine that is destroyed takes its checkpoints with it; what is kept is the pushed `network.pt` (the network

@@ -1742,6 +1742,28 @@ the bot B8 will train, and it is a baseline, not a finding about the game.
 
 ## Phase C: Deck AI
 
+### C7. Deck search beside the learning builder (built 2026-11-11; not yet run at scale)
+
+`rift/deck_search.py` (`python/rift/README.md`, "Deck search"): from a real list, races one-change neighbours on
+paired units against the weighted tournament field, a network piloting every seat, and keeps a change only when
+it is ahead by two standard errors on fresh units its screen never used. Why: the learning builder's best decks
+tied the tournament lists at best (below), its 64-game scores about 12 points either way against changes worth a
+few. A unit (one opponent from the field's weights, one seed, both seat orders) is the same for every deck, so
+two decks' difference is measured unit by unit, and each deck's result on each unit is kept, so nothing is played
+twice and a stopped search goes on.
+
+**Smoke run on this PC** (Riven from its tournament list, the third run's final network, 6 candidates a step,
+screens of 16 and 32 units, 64 to confirm, 2 steps; 1,152 games at 3.3 a second, no engine error): the screens'
+best at +0.125 (16 units) and +0.078 (32) were -0.016 (0.046) and -0.023 (0.032) on fresh units, nothing taken:
+the winner's curse the confirmation is there for. At the defaults (24 candidates; 32, 64, 128 and 256 units;
+1,000 to confirm) a step is about 10,400 games, some 7 minutes at an estimated 25 a second on the 5090 (not yet
+measured there), 20 steps about 2.5 hours a Legend. At 1,000 units a confirmation's standard error is about 1.2
+points, so a change of about 2.5 points or more is taken.
+
+**Next:** run it on the rented machine for the Legends that matter to the next event (Jayce, Volibear, Riven, Yi,
+Fiora), then check each result against its start in agent games, and use what it finds as the learning builder's
+targets.
+
 ### C7b. Builder in training (built 2026-11-09, first stage; not yet run at scale)
 
 **The third rented run's best built decks against real lists (2026-11-11).** `rift.meta matrix` with the third run's
