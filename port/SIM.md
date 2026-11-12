@@ -49,6 +49,16 @@ binary, and refuses to load if the two files disagree about which cards exist.
 The random-deck oracle below is what shows the order is right: a wrong one gives
 different decks at once.
 
+## A play's variants are bounded, in both
+
+`legalMoves` and `legal_moves` keep at most `PLAY_VARIANT_CAP` (256) variants of one play, variants differing only in
+their targets and in what a cost chooses (`boundPlayVariants`, `bound_play_variants`): past it, those with the
+fewest targets (`NO_TARGET` is none), then the fewest cards a cost chooses, in the engine's order. Bellows Breath's
+"up to three units" with a Legend's three-unit cost, on a board of 85 units, was 202,000 variants; the fourth rented
+run's trainer stood an hour in that one step, its memory at 67 GB (`plan/STATUS.md`). The engine's `candidates` and
+`legalActions` are unchanged: a bot chooses from fewer, a rule allows the same. `python -m rift.stall_hunt` found the
+game: it plays fast games on the Rust engine and replays any step that runs past its limit alone.
+
 ## How the move list differs from TypeScript's, on purpose
 
 `legalMoves` keeps every move's next state and label. A Rust `Move` is its

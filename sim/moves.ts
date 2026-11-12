@@ -1,4 +1,4 @@
-import { abilitiesOf, applyAction, candidates, controllerOf, keywordsOf, PAY_MOVE_TAX, totalCostOf } from "./engine.js";
+import { abilitiesOf, applyAction, candidates, controllerOf, keywordsOf, NO_TARGET, PAY_MOVE_TAX, totalCostOf } from "./engine.js";
 import type { Action, CardId, Cost, GameEvent, GameState, PlayerId } from "./engine.js";
 
 /**
@@ -60,7 +60,7 @@ export function legalMoves(state: GameState, player: PlayerId): Move[] {
   const unaffordable: Action[] = [];
   const runeActs: Action[] = [];
 
-  for (const a of candidates(state, player)) {
+  for (const a of boundPlayVariants(candidates(state, player))) {
     if (a.type === "concede") continue;
     if (isRuneAbility(state, a)) {
       runeActs.push(a);
@@ -399,6 +399,52 @@ function applyAll(from: Step, actions: Action[]): Step | undefined {
     state = res.state;
   }
   return { state, actions: [...from.actions, ...actions] };
+}
+
+/**
+ * The most variants of one play a move list offers, where variants differ only in their targets and in what a cost
+ * chooses (`playVariantKey`). Bellows Breath's "up to three units at the same location", paid with a Legend whose
+ * cost exhausts three units, on a board of 85 units, is 1,534 target choices times 132 cost choices, twice
+ * (with and without Repeat): 202,000 variants. In a game of two random legal decks the fourth rented run's trainer
+ * stood an hour inside that one step, trying each and planning a payment for each, its memory growing to 67 GB
+ * (plan/STATUS.md). Past this cap the variants kept are those with the fewest targets (a declined slot,
+ * `NO_TARGET`, is none), then the fewest cards a cost chooses, in the engine's order: every single target, then
+ * pairs. Fewer is always legal for "up to"; a play that must have more keeps the first of its own. The engine's
+ * legality is untouched: this bounds what a bot chooses from.
+ */
+export const PLAY_VARIANT_CAP = 256;
+
+const realTargets = (a: Action): number =>
+  ("targets" in a && Array.isArray(a.targets) ? a.targets : []).filter((t) => t !== NO_TARGET).length;
+const costChosen = (a: Action): number =>
+  ("costChoices" in a && Array.isArray(a.costChoices) ? a.costChoices : []).reduce((n: number, c: unknown[]) => n + c.length, 0);
+
+/** A play less its targets and cost choices; undefined for actions that have neither. */
+function playVariantKey(a: Action): string | undefined {
+  if (a.type !== "playSpell" && a.type !== "activateAbility" && a.type !== "playUnitFromHand") return undefined;
+  const { targets: _targets, costChoices: _choices, ...rest } = a as Action & { targets?: unknown; costChoices?: unknown };
+  return JSON.stringify(rest);
+}
+
+/** `candidates` with no play past `PLAY_VARIANT_CAP` variants: see there. */
+export function boundPlayVariants(actions: Action[]): Action[] {
+  const groups = new Map<string, number[]>();
+  actions.forEach((a, i) => {
+    const key = playVariantKey(a);
+    if (key === undefined) return;
+    const group = groups.get(key);
+    if (group === undefined) groups.set(key, [i]);
+    else group.push(i);
+  });
+  const drop = new Set<number>();
+  for (const group of groups.values()) {
+    if (group.length <= PLAY_VARIANT_CAP) continue;
+    const order = [...group].sort(
+      (x, y) => realTargets(actions[x]!) - realTargets(actions[y]!) || costChosen(actions[x]!) - costChosen(actions[y]!) || x - y,
+    );
+    for (const i of order.slice(PLAY_VARIANT_CAP)) drop.add(i);
+  }
+  return drop.size === 0 ? actions : actions.filter((_, i) => !drop.has(i));
 }
 
 /** Group candidates that differ only in targets, so one plan serves them all. */

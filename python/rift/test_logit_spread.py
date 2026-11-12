@@ -50,6 +50,35 @@ class LogitSpread(unittest.TestCase):
         self.assertAlmostEqual(float(logit_spread_penalty(scores, torch.tensor([0]), 15.0)), 625.0, places=2)
 
 
+class MatchNormalization(unittest.TestCase):
+    """`ppo.normalized_advantages`: game and match rows apart; with `by_kind`, each kind of match row apart too."""
+
+    def test_together_and_by_kind(self):
+        from .ppo import normalized_advantages
+
+        rng = np.random.default_rng(1)
+        kinds = np.array([0] * 50 + [1] * 40 + [2] * 10 + [3] * 20)
+        adv = rng.normal(size=len(kinds)).astype(np.float32)
+        adv[kinds == 1] += 2.0  # the sideboard steps' advantages run high
+        together = normalized_advantages(adv, kinds, "together")
+        by_kind = normalized_advantages(adv, kinds, "by_kind")
+        self.assertAlmostEqual(float(together[kinds == 0].mean()), 0.0, places=5)
+        self.assertAlmostEqual(float(together[kinds > 0].mean()), 0.0, places=5)
+        # Together, the sideboard steps pull every turn-order row down; by kind, each kind's mean is its own 0.
+        self.assertLess(float(together[kinds == 3].mean()), -0.5)
+        for k in (1, 2, 3):
+            self.assertAlmostEqual(float(by_kind[kinds == k].mean()), 0.0, places=5)
+            self.assertAlmostEqual(float(by_kind[kinds == k].std()), 1.0, places=3)
+        np.testing.assert_allclose(by_kind[kinds == 0], together[kinds == 0])
+
+    def test_no_match_rows_is_the_whole_minibatch(self):
+        from .ppo import normalized_advantages
+
+        adv = np.array([1.0, 2.0, 3.0], dtype=np.float32)
+        for mode in ("together", "by_kind"):
+            np.testing.assert_allclose(normalized_advantages(adv, np.zeros(3, dtype=np.int64), mode), (adv - 2.0) / (adv.std() + 1e-8), rtol=1e-6)
+
+
 @unittest.skipUnless(os.environ.get("RB_PY_DLL"), "needs RB_PY_DLL")
 class InTheUpdate(unittest.TestCase):
     """`ppo.logit_spread` above 0: the update logs the penalty and the share of game rows past the margin, and the

@@ -387,6 +387,35 @@ class Trainer:
             timers["finish"] += clock() - t5
             self.check_memory()
 
+    @staticmethod
+    def order_signal(rollout, window):
+        """What the update learns turn order from: of the window's turn-order rows (`kind` 3; row 0 goes first), how
+        many went first, and the mean advantage, return (the match's result through GAE) and value of those that went
+        first and of those that went second. Going first won 0.578 of best-of-threes against the network's own choice
+        at update 189 of the fourth run, which by then went second in about 60% of its choices (plan/STATUS.md): a
+        signal that favours going second is learnt from the wrong thing."""
+        f = rollout.fields
+        rows = window.index
+        kinds = f["kind"][rows]
+        per_kind = {}
+        for name, kind in (("sideboard", 1), ("battlefield", 2), ("order", 3)):
+            m = kinds == kind
+            if m.any():
+                per_kind[f"match_adv_mean_{name}"] = float(window.advantages[m].mean())
+                per_kind[f"match_adv_std_{name}"] = float(window.advantages[m].std())
+        order = kinds == 3
+        if not order.any():
+            return per_kind
+        first = order & (f["action"][rows] == 0)
+        second = order & (f["action"][rows] != 0)
+        out = dict(per_kind, order_rows=int(order.sum()), order_first_share=float(first.sum() / order.sum()))
+        for name, m in (("first", first), ("second", second)):
+            if m.any():
+                out[f"order_adv_{name}"] = float(window.advantages[m].mean())
+                out[f"order_ret_{name}"] = float(window.returns[m].mean())
+                out[f"order_value_{name}"] = float(f["value"][rows][m].mean())
+        return out
+
     def live_for_built(self, env):
         """With `builder.live_only`, a slot just dealt a built deck has the live network on both sides, whatever the
         league drew, so every game of a built deck counts toward its score (`DeckLearner.record`). The draw is made
@@ -558,7 +587,9 @@ class Trainer:
         entropy_weight = entropy_at(cfg.ppo, self.update, total_updates)
         match_entropy = match_entropy_at(cfg.match, self.update, total_updates)
         t2 = time.perf_counter()
+        signal = self.order_signal(self.rollout, window) if self.matches else {}
         metrics = ppo_module.update(self.net, self.optimizer, self.scaler, self.rollout, window, cfg, entropy_weight, self.rngs["batches"], self.device, self.amp, match_entropy=match_entropy)
+        metrics.update(signal)
         t3 = time.perf_counter()
         self.rollout.next_window()
         self.update += 1
@@ -647,7 +678,9 @@ class Trainer:
         t2 = clock()
         try:
             weighting = self.clip_at_proximal(learn, window) if cfg.ppo.overlap_clip == "proximal" and staleness > 0 else {}
+            signal = self.order_signal(learn, window) if self.matches else {}
             metrics = ppo_module.update(self.net, self.optimizer, self.scaler, learn, window, cfg, entropy_weight, self.rngs["batches"], self.device, self.amp, match_entropy=match_entropy)
+            metrics.update(signal)
         except BaseException:
             self.halt.set()
             actor.join()

@@ -29,6 +29,7 @@ use rb_engine::actions::{apply_action, probe_action};
 use rb_engine::costing::total_cost_of;
 use rb_engine::layers::{abilities_of, controller_of, keywords_of};
 use rb_engine::legal::plausible_candidates;
+use rb_engine::decisions::NO_TARGET;
 use rb_engine::state::{domain_key, player_key};
 
 use crate::labels;
@@ -312,6 +313,73 @@ fn rune_action(player: PlayerId, source: &str, ability_index: i64) -> Action {
     Action::ActivateAbility { targets: None, mode: None, player_id: player, source_id: source.into(), ability_index, cost_choices: None, exhaust_legend: None }
 }
 
+/// `PLAY_VARIANT_CAP`: the most variants of one play a move list offers, variants differing only in their targets
+/// and in what a cost chooses. Bellows Breath with a Legend's three-unit cost on a board of 85 units was 202,000 of
+/// them, the step the fourth rented run stood an hour in (`sim/moves.ts` says more).
+///
+/// TypeScript: `sim/moves.ts` (`PLAY_VARIANT_CAP`).
+pub const PLAY_VARIANT_CAP: usize = 256;
+
+fn real_targets(a: &Action) -> usize {
+    match a {
+        Action::PlaySpell { targets, .. } | Action::ActivateAbility { targets, .. } => targets.as_ref().map_or(0, |t| t.iter().filter(|x| x.as_str() != NO_TARGET).count()),
+        _ => 0,
+    }
+}
+
+fn cost_chosen(a: &Action) -> usize {
+    match a {
+        Action::PlaySpell { cost_choices, .. } | Action::ActivateAbility { cost_choices, .. } | Action::PlayUnitFromHand { cost_choices, .. } => {
+            cost_choices.as_ref().map_or(0, |c| c.iter().map(Vec::len).sum())
+        }
+        _ => 0,
+    }
+}
+
+/// A play less its targets and cost choices; `None` for an action that has neither.
+fn play_variant_key(a: &Action) -> Option<String> {
+    let mut rest = a.clone();
+    match &mut rest {
+        Action::PlaySpell { targets, cost_choices, .. } | Action::ActivateAbility { targets, cost_choices, .. } => {
+            *targets = None;
+            *cost_choices = None;
+        }
+        Action::PlayUnitFromHand { cost_choices, .. } => *cost_choices = None,
+        _ => return None,
+    }
+    Some(serde_json::to_string(&rest).expect("an action serializes"))
+}
+
+/// `boundPlayVariants(actions)`: no play past `PLAY_VARIANT_CAP` variants, keeping those with the fewest targets
+/// (`NO_TARGET` is none), then the fewest cards a cost chooses, in the engine's order.
+///
+/// TypeScript: `sim/moves.ts` (`boundPlayVariants`).
+pub fn bound_play_variants(actions: Vec<Action>) -> Vec<Action> {
+    let mut groups: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, a) in actions.iter().enumerate() {
+        if let Some(key) = play_variant_key(a) {
+            groups.entry(key).or_default().push(i);
+        }
+    }
+    let mut drop = vec![false; actions.len()];
+    let mut any = false;
+    for group in groups.values() {
+        if group.len() <= PLAY_VARIANT_CAP {
+            continue;
+        }
+        let mut order = group.clone();
+        order.sort_by_key(|&i| (real_targets(&actions[i]), cost_chosen(&actions[i]), i));
+        for &i in &order[PLAY_VARIANT_CAP..] {
+            drop[i] = true;
+            any = true;
+        }
+    }
+    if !any {
+        return actions;
+    }
+    actions.into_iter().enumerate().filter(|(i, _)| !drop[*i]).map(|(_, a)| a).collect()
+}
+
 /// `legalMoves(state, player)`.
 pub fn legal_moves(state: &GameState, player: PlayerId) -> Vec<Move> {
     if state.winner.is_some() {
@@ -322,7 +390,7 @@ pub fn legal_moves(state: &GameState, player: PlayerId) -> Vec<Move> {
     let mut unaffordable: Vec<Action> = Vec::new();
     let mut rune_acts: Vec<Action> = Vec::new();
 
-    for a in plausible_candidates(state, &player) {
+    for a in bound_play_variants(plausible_candidates(state, &player)) {
         if matches!(a, Action::Concede { .. }) {
             continue;
         }

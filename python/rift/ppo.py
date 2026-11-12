@@ -81,6 +81,21 @@ def logit_spread_penalty(policy, rows, margin):
     return torch.where(n > 1, per_row, 0.0).sum()
 
 
+def normalized_advantages(advantages, kinds, mode="together"):
+    """A minibatch's advantages, normalized: game rows (`kinds` 0) and match rows apart, since a match's result is a
+    bigger, noisier signal than a game decision's, and much rarer: scaled together, one set would set the scale for
+    the other. `mode` "together" normalizes the match rows as one; "by_kind" each kind of them apart
+    (`match.normalize`). A part of one row keeps the minibatch's scaling."""
+    out = (advantages - float(advantages.mean())) / (float(advantages.std()) + 1e-8)
+    is_match = kinds > 0
+    if is_match.any():
+        parts = (is_match, ~is_match) if mode == "together" else tuple(kinds == kind for kind in MATCH_KINDS.values()) + (~is_match,)
+        for part in parts:
+            if part.sum() > 1:
+                out[part] = (advantages[part] - float(advantages[part].mean())) / (float(advantages[part].std()) + 1e-8)
+    return out
+
+
 def floor_loss_scale(scaler):
     """Raise the loss scale back to `MIN_LOSS_SCALE` if overflowing steps took it lower.
     Returns whether it had to."""
@@ -411,12 +426,7 @@ def _update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, d
             advantages = window.advantages[picked]
             # A match's result is a bigger, noisier signal than a game decision's, and much rarer:
             # scaled together, one set of rows would set the scale for the other.
-            is_match = f["kind"][rows] > 0
-            scaled[picked] = (advantages - float(advantages.mean())) / (float(advantages.std()) + 1e-8)
-            if is_match.any():
-                for part in (is_match, ~is_match):
-                    if part.sum() > 1:
-                        scaled[picked[part]] = (advantages[part] - float(advantages[part].mean())) / (float(advantages[part].std()) + 1e-8)
+            scaled[picked] = normalized_advantages(advantages, f["kind"][rows], match.normalize)
             optimizer.zero_grad(set_to_none=True)
             total_hidden = max(1, int(store.counts("hidden", rows).sum()))
             has_verb = max(1, int((f["opp_verb"][rows] >= 0).sum()))

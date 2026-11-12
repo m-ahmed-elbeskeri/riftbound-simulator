@@ -103,6 +103,12 @@ DEFAULTS = {
         "policy_weight": 1.0,
         # The same for one kind of match decision; null is `policy_weight`.
         "policy_weight_by_kind": {"battlefield": None, "order": None, "sideboard": None},
+        # How match rows' advantages are normalized in a minibatch: "together", all kinds as one (as it always was),
+        # or "by_kind", each kind (sideboard, battlefield, turn order) apart. Together, the sideboard steps' mean
+        # (about four rows in five) set a constant on every turn-order advantage; a constant cancels in a policy
+        # gradient only on-policy, and match rows train updates after they were played, so it pushed whichever choice
+        # was common: turn order cycled in the third run and slid to going second in the fourth (plan/STATUS.md).
+        "normalize": "together",
         # An entropy bonus on the match decisions alone, going from `entropy` to `entropy_final` over the run as
         # `ppo.entropy` does (`match_entropy_at`): it keeps their probabilities off 0 and 1, where a small change of
         # weights is a huge ratio. A number, 0 included, takes the match rows out of `ppo.entropy`, which is then the
@@ -284,6 +290,11 @@ def _whole(value, least):
     return not isinstance(value, bool) and isinstance(value, int) and value >= least
 
 
+def _check_match_normalize(merged):
+    if merged["match"]["normalize"] not in ("together", "by_kind"):
+        raise ValueError("match.normalize is together or by_kind")
+
+
 def _check_builder(merged):
     """The deck builder's share and settings (plan C7b)."""
     share = merged["env"]["deck_sampling"]["builder"]
@@ -355,6 +366,7 @@ def from_dict(raw):
         raise ValueError("env.deck_sampling.random is a share from 0 to 1")
     _check_league(merged)
     _check_match(merged)
+    _check_match_normalize(merged)
     _check_builder(merged)
     cfg = _namespace(merged)
     cfg.raw = merged

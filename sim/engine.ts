@@ -19,6 +19,8 @@ export { abilitiesOf, controllerOf, isUnit, keywordsOf, mightOf } from "../engin
 export { totalCostOf } from "../engine/src/costing.js";
 // Gravity Field's answers to "pay to move it there?" (R204.4.c), for move labels.
 export { PAY_MOVE_TAX } from "../engine/src/abilities.js";
+// A declined target slot, for the move list's bound on a play's variants (`sim/moves.ts`).
+export { NO_TARGET } from "../engine/src/decisions.js";
 // Every card in every Facedown Zone, a second one hidden at a battlefield
 // (Bushwhack Trap) included.
 export { everyFacedown, facedownCardsAt } from "../engine/src/hidden.js";
