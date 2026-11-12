@@ -378,6 +378,27 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
+### The fourth rented run: turn order, the builder's signal, the score penalty, a faster learner (started 2026-11-12, running)
+
+Started 2026-11-12 about 11:05 UTC on vast.ai instance 60343824 (RTX 5090, machine 116630, $0.657/hr, about 37
+CPUs of quota, 64 GB of RAM in its offer, 100 GB disk), `RUN=run4`, `HOURS=24`, results to `cloud-results-4`, from
+the third run's final network (`init_from`, no warm start). The machine's clock runs about 18 minutes behind.
+- **Config:** `cloud-run4.yaml` (its header lists the changes, from "What the third run showed" below) with
+  `env.threads` 34 for this machine's threads, as `runs/cloud-job/run4-38cpu.yaml` on the machine; `nproc` 34.
+- **The job:** `runs/cloud-job/run4-job.sh` runs the pipeline (no `STOP_COMMAND`), then `rift.deck_search` for
+  Jayce, Volibear and Riven with run 4's `latest.pt` as the pilot (at most 2.5 hours each), pushes their small files
+  to the `deck-search-4` branch with the job's deploy key, and stops the instance on exit whatever happened (a
+  `trap`, unless `runs/cloud-job/no-stop` exists).
+- **Update 0:** against `benchmark` exam 0.738, proper 0.916, held-out 0.953; the gate 0.543, 0.543, 0.527.
+- **The learner, measured on the 5090:** 124 to 133 s an update (the third run 175 to 185), the actors waiting
+  51 to 55 s for it (94): about 1.4 times, as estimated. Collecting about 72 to 84 s on 34 threads. 560 updates at
+  this pace and the evaluations every 40 are about 21.5 hours, inside the 24.
+- **Updates 1 to 4:** turn order chose first 0.93 to 0.99, its entropy 0.016 to 0.104, and its KL 0.27, 1.9, 47,
+  81 (battlefield 1.6 to 77): the third run's match head is nearly sure, so the rare rows going the other way move by
+  the cap's whole range, the largest log-ratio 10.4 (the cap's bound for two options is 10). Watch the share going
+  first and the gate. `logit_beyond_margin` 0.212, 0.098, 0.082, 0.092 and the penalty a game row 32.1 to 2.5: the
+  third run's steep scores pulled in. Every built game counted (69 counted, none lost, `builder.live_only`).
+
 ### The third rented run: match head, deck builder in training (2026-11-10 to 2026-11-11, done)
 
 **Result: a little stronger than the second run, so the new best network.** It reached update 388 of its 460 at
