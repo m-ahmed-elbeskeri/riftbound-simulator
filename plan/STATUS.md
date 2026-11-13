@@ -411,23 +411,23 @@ engine's actions are each a few milliseconds. Fix: `PLAY_VARIANT_CAP` (256) vari
 (`port/SIM.md`), the fewest targets first: the same position's next move list is 2,241 candidates and 1,088 moves in
 11.7 s (TypeScript). One of the 120 `bots-cases` games changed and was re-recorded; Rust and TypeScript agree on it.
 
-**Turn order learnt from a skewed signal: why, and the fix (2026-11-12).** Run 4 went first in 0.93 to 0.99 of its
-turn-order choices for 76 updates, then 0.42, then 0.37 to 0.44 from update 137 on, its entropy about 0.01: going
-second on purpose. Going first is better: at update 189, a copy that always goes first won 0.578 (+-0.062) of
-best-of-three matches against the network's own choices (proper decks, 128 deals both ways). The environment is
-right (pick 0 put the chooser first in 121, 126 and 45 games of games 1, 2 and 3 with random agents). The update is
-not: match rows' advantages were normalized together, and in a local probe from update 189 (bo3 only, 256 games)
-the raw means by kind were sideboard +0.022 (spread 0.041), battlefield +0.076 (0.163), turn order -0.036 (0.050).
-The sideboard steps, about four rows in five, set the mean, so every turn-order row sat about 0.8 units below zero
-whichever way it went, twice the real difference between going first and second (about 0.4 units). A constant
-cancels in a policy gradient only when the rows were played by the policy being trained, and match rows train
-updates after they were played (`rollout.py`): it pushed down whichever choice was common, with a lag. Hence the
-third run's cycle, and with turn order's policy at full weight in the fourth, a slide to going second that its
-near-zero entropy then kept. Fix: `match.normalize: by_kind` (`ppo.normalized_advantages`), each kind of match row
-normalized apart; off by default so a run in progress keeps its update. The log gains `order_first_share`,
-`order_adv_first` / `_second`, `order_ret_*`, `order_value_*` and `match_adv_mean_<kind>` / `_std_<kind>`. Not
-changed in the running fourth run: its deck searches and single games do not ask for turn order. The next run sets
-`by_kind` and starts the match head fresh, as the third did, when it learnt to go first within 20 updates.
+**Turn order: going second is learnt, and why is not settled (2026-11-12).** Run 4 went first in 0.93 to 0.99 of
+its turn-order choices for 76 updates, then 0.42, then 0.37 to 0.44 from update 137 on, its entropy about 0.01.
+Going first is better: at update 189, a copy that always goes first won 0.578 (+-0.062) of best-of-three matches
+against the network's own choices (proper decks, 128 deals both ways). The environment is right (pick 0 put the
+chooser first in 121, 126 and 45 games of games 1, 2 and 3, random agents).
+- **A bias in the update, measured but not the cause.** Match rows' advantages were normalized together; in a
+  local probe from update 189 (best-of-three only, 256 games, 8 updates) the raw means by kind were sideboard +0.022
+  to +0.110, battlefield -0.028 to +0.076, turn order -0.059 to +0.099: the sideboard steps, about four rows in
+  five, set the mean, often leaving every turn-order row below zero whichever way it went. `match.normalize: by_kind`
+  (`ppo.normalized_advantages`, off by default) normalizes each kind apart. But the same probe with it moved the same
+  way: going first 0.94, 0.89, 0.73, 0.52, 0.48, 0.52, 0.58 (together: 0.94, 0.85, 0.79, 0.42, 0.42, 0.51, 0.57).
+- **What the rows show:** the network chooses by situation: it went first almost only as the side a game down with
+  its match value at 0.01 to 0.1 (and those all lost), and second in the first game. A row's advantage there compares
+  different situations, not the two choices in one, and a choice it makes 1% of the time is seldom tried again.
+- **Next run:** turn order as a rule (go first), not learnt, until a measured way to learn it beats the rule; keep
+  `by_kind` for the battlefield and sideboard rows. The log now has `order_first_share`, `order_adv_*`,
+  `order_ret_*`, `order_value_*` and `match_adv_mean_<kind>` / `_std_<kind>` to watch it.
 
 
 ### The third rented run: match head, deck builder in training (2026-11-10 to 2026-11-11, done)

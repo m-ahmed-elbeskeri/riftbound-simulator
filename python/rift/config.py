@@ -105,9 +105,9 @@ DEFAULTS = {
         "policy_weight_by_kind": {"battlefield": None, "order": None, "sideboard": None},
         # How match rows' advantages are normalized in a minibatch: "together", all kinds as one (as it always was),
         # or "by_kind", each kind (sideboard, battlefield, turn order) apart. Together, the sideboard steps' mean
-        # (about four rows in five) set a constant on every turn-order advantage; a constant cancels in a policy
-        # gradient only on-policy, and match rows train updates after they were played, so it pushed whichever choice
-        # was common: turn order cycled in the third run and slid to going second in the fourth (plan/STATUS.md).
+        # (about four rows in five) sets a constant on the other kinds' advantages, which cancels in a policy gradient
+        # only on-policy, and match rows train updates after they were played. Not what made the fourth run's turn
+        # order go second (plan/STATUS.md): a probe with "by_kind" moved the same way.
         "normalize": "together",
         # An entropy bonus on the match decisions alone, going from `entropy` to `entropy_final` over the run as
         # `ppo.entropy` does (`match_entropy_at`): it keeps their probabilities off 0 and 1, where a small change of
