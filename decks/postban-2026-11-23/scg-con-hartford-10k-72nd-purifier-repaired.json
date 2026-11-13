@@ -1,0 +1,44 @@
+{
+  "name": "Riftbound $10K, SCG CON Hartford 72nd 2-3-0 (riftdecks.com, Shrek2onVHS) (repaired for the 2026-11-23 bans)",
+  "legend": "purifier",
+  "champion": "lucian-merciless",
+  "main": {
+    "lucian-merciless": 1,
+    "gem-jammer": 1,
+    "irresistible-faefolk": 3,
+    "pit-rookie": 2,
+    "first-mate": 3,
+    "kinkou-initiate": 3,
+    "akshan-mischievous": 1,
+    "kaisa": 3,
+    "graves-blasting-through": 3,
+    "dorans-blade": 3,
+    "long-sword": 3,
+    "portable-portal": 1,
+    "blighted-battleaxe": 2,
+    "punch-first": 3,
+    "repulse": 2,
+    "sabotage": 2,
+    "relentless-pursuit": 2,
+    "rampage": 2
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "forge-of-the-fluft",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "body": 7,
+    "fury": 5
+  },
+  "sideboard": {
+    "decree-of-strength": 1,
+    "repulse": 1,
+    "brittle-steel": 1,
+    "relentless-pursuit": 1,
+    "akshan-mischievous": 1,
+    "trinity-force": 1,
+    "ferrous-forerunner": 1,
+    "ruin-runner": 2
+  }
+}

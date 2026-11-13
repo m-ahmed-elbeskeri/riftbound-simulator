@@ -1,0 +1,43 @@
+{
+  "name": "Riftbound Online Series Season 5 Week 1 19th 2-2-0 (riftdecks.com, crackl1ng)",
+  "legend": "hexplosives-expert",
+  "champion": "ziggs-explosive",
+  "main": {
+    "ziggs-explosive": 1,
+    "amateur-demolitionist": 3,
+    "bewitching-spirit": 3,
+    "bilgewater-tracker": 2,
+    "fizz-trickster": 2,
+    "shimmering-swimmer": 3,
+    "kaisa": 2,
+    "vex-apathetic": 2,
+    "seal-of-rage": 2,
+    "runeblade-anvil": 2,
+    "the-list": 2,
+    "pack-of-wonders": 3,
+    "treasure-trove": 2,
+    "acceptable-losses": 2,
+    "detonate": 3,
+    "falling-star": 3,
+    "lost-to-the-sands": 1,
+    "star-crossed": 2
+  },
+  "battlefields": [
+    "forgotten-monument",
+    "rockfall-path",
+    "sigil-of-the-storm"
+  ],
+  "runes": {
+    "chaos": 5,
+    "fury": 7
+  },
+  "sideboard": {
+    "gust": 2,
+    "hard-bargain": 1,
+    "bilgewater-tracker": 1,
+    "whirlwind": 2,
+    "khazix": 1,
+    "angler-beast": 2,
+    "mindsplitter": 1
+  }
+}

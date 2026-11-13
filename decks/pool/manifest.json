@@ -118,7 +118,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 5,
+      "legendLists": 6,
       "deck": {
         "name": "401 Games Vaughan, Riftbound Radiance 5k 3rd 6-1-0 (riftdecks.com, Priscient#NA1)",
         "legend": "daughter-of-the-void",
@@ -168,7 +168,7 @@
       "sideboardCards": 9,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "401 Games Vaughan, Riftbound Radiance 5k 4th 6-1-0 (riftdecks.com, buttöns#YGO)",
         "legend": "the-exile",
@@ -218,7 +218,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "401 Games Vaughan, Riftbound Radiance 5k 5th 6-1-0 (riftdecks.com, jyk#tcg)",
         "legend": "the-exile",
@@ -593,7 +593,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound $5k, CoolStuffCon Orlando 2026 1st (riftdecks.com, CTCG Relivia)",
         "legend": "the-exile",
@@ -1163,62 +1163,6 @@
       }
     },
     {
-      "id": "ldxp-sacramento-nexus-night-3rd-rogue-assassin",
-      "source": "decks/tournament/ldxp-sacramento-nexus-night-3rd-rogue-assassin.json",
-      "legend": "rogue-assassin",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 3,
-      "deck": {
-        "name": "Nexus Night Constructed, LDXP Sacramento 3rd (riftdecks.com, Aiden Jung)",
-        "legend": "rogue-assassin",
-        "champion": "akali-deadly-weapon",
-        "main": {
-          "akali-deadly-weapon": 1,
-          "lonely-poro": 2,
-          "mischievous-marai": 2,
-          "mournful-witness": 1,
-          "bilgewater-tracker": 2,
-          "kaisa": 3,
-          "stellacorn-herder": 3,
-          "blitzcrank-impassive": 2,
-          "astral-heron": 3,
-          "long-sword": 2,
-          "zhonyas-hourglass": 3,
-          "steraks-gage": 1,
-          "defy": 3,
-          "shuriken-flip": 3,
-          "block": 1,
-          "discipline": 3,
-          "double-trouble": 1,
-          "falling-star": 2,
-          "back-off": 2
-        },
-        "battlefields": [
-          "ruined-monastery",
-          "sigil-of-the-storm",
-          "void-gate"
-        ],
-        "runes": {
-          "calm": 5,
-          "fury": 7
-        },
-        "sideboard": {
-          "decree-of-focus": 1,
-          "decree-of-rage": 1,
-          "hush": 1,
-          "not-so-fast": 1,
-          "disarming-rake": 1,
-          "akali-silent": 1,
-          "tomb-raider-barbara": 1,
-          "irelia-fervent": 1,
-          "ferrous-forerunner": 2
-        }
-      }
-    },
-    {
       "id": "ldxp-sacramento-nexus-night-46th-eye-of-twilight",
       "source": "decks/tournament/ldxp-sacramento-nexus-night-46th-eye-of-twilight.json",
       "legend": "eye-of-twilight",
@@ -1340,7 +1284,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Nexus Night Constructed, LDXP Sacramento 4th (riftdecks.com, Taro)",
         "legend": "the-exile",
@@ -1561,7 +1505,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound Showdown 25k, LDXP Sacramento 1st (runesandrift.com, Nam Dang)",
         "legend": "the-exile",
@@ -1769,7 +1713,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 3,
+      "legendLists": 2,
       "deck": {
         "name": "Riftbound Showdown 25k, LDXP Sacramento 3rd (runesandrift.com, Alex Gorica)",
         "legend": "rogue-assassin",
@@ -1823,7 +1767,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound Showdown 25k, LDXP Sacramento 4th (runesandrift.com, Bo Su)",
         "legend": "the-exile",
@@ -1876,7 +1820,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound Showdown 25k, LDXP Sacramento 5th (runesandrift.com, Capt.Dewgong)",
         "legend": "the-exile",
@@ -1935,7 +1879,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 6,
+      "legendLists": 9,
       "deck": {
         "name": "Riftbound Showdown 25k, LDXP Sacramento 6th (runesandrift.com, Dylan Sumner)",
         "legend": "heart-of-the-tempest",
@@ -1993,7 +1937,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound Showdown 25k, LDXP Sacramento 7th (runesandrift.com, Arnon)",
         "legend": "the-exile",
@@ -2211,7 +2155,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound Showdown Melbourne 2026 2nd 10-1-1 (riftdecks.com, his sion)",
         "legend": "the-exile",
@@ -2320,7 +2264,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riven Top 4 (riftdecks.com, dunkMATTic)",
         "legend": "the-exile",
@@ -2379,7 +2323,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riven! (riftdecks.com, Yecob)",
         "legend": "the-exile",
@@ -2538,7 +2482,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "NovaRiftbound's $2,000 Online Showdown 5 1st (riftdecks.com, Sithis)",
         "legend": "the-exile",
@@ -2594,7 +2538,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 5,
+      "legendLists": 6,
       "deck": {
         "name": "NovaRiftbound's $2,000 Online Showdown 5 2nd (riftdecks.com, YBE piorro)",
         "legend": "daughter-of-the-void",
@@ -2646,7 +2590,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 3,
+      "legendLists": 2,
       "deck": {
         "name": "NovaRiftbound's $2,000 Online Showdown 5 4th (riftdecks.com, Connor Morganfield)",
         "legend": "rogue-assassin",
@@ -2700,7 +2644,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "NovaRiftbound's $2,000 Online Showdown 5 8th (riftdecks.com, 쓰레기캔)",
         "legend": "the-exile",
@@ -2962,7 +2906,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 1st (runesandrift.com, MERC Koopastar)",
         "legend": "the-exile",
@@ -3017,7 +2961,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 2nd (runesandrift.com, Felipe)",
         "legend": "the-exile",
@@ -3131,7 +3075,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 5,
+      "legendLists": 6,
       "deck": {
         "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 4th (runesandrift.com, Frosty)",
         "legend": "daughter-of-the-void",
@@ -3182,7 +3126,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 5th (runesandrift.com, TM2)",
         "legend": "the-exile",
@@ -3236,7 +3180,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 6th (runesandrift.com, CTCG Relivia)",
         "legend": "the-exile",
@@ -3450,7 +3394,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 5,
+      "legendLists": 6,
       "deck": {
         "name": "Radiance Set Release Case Tournament, Runes & Rift 2nd (runesandrift.com, IcrazyFool)",
         "legend": "daughter-of-the-void",
@@ -3504,7 +3448,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 6,
+      "legendLists": 9,
       "deck": {
         "name": "Radiance Set Release Case Tournament, Runes & Rift 4th (runesandrift.com, Redik)",
         "legend": "heart-of-the-tempest",
@@ -3658,6 +3602,392 @@
       }
     },
     {
+      "id": "regional-europe-stuttgart-1st-heart-of-the-tempest",
+      "source": "decks/tournament/regional-europe-stuttgart-1st-heart-of-the-tempest.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 9,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 1st (runesandrift.com, ASC Evansrhim)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "traveling-merchant": 3,
+          "rhasa-the-sunderer": 3,
+          "seal-of-discord": 3,
+          "lightning-rush": 3,
+          "trifarian-captain": 3,
+          "gust": 2,
+          "edge-of-night": 2,
+          "switcheroo": 2,
+          "last-rites": 2,
+          "star-crossed": 2,
+          "reckless-innovator": 2,
+          "bedeviling-stranger": 2,
+          "rebuke": 1,
+          "ride-the-wind": 1,
+          "tideturner": 1,
+          "hidden-blade": 1,
+          "hard-bargain": 1,
+          "an-offer-you-cant-refuse": 1,
+          "nocturne-horrifying": 3,
+          "fizz-trickster": 1
+        },
+        "battlefields": [
+          "zaun-warrens",
+          "minefield",
+          "veiled-temple"
+        ],
+        "runes": {
+          "chaos": 9,
+          "order": 3
+        },
+        "sideboard": {
+          "ravenbloom-prefect": 2,
+          "decree-of-unity": 2,
+          "ride-the-wind": 1,
+          "fizz-trickster": 1,
+          "abandon": 1,
+          "lacerate": 1,
+          "an-offer-you-cant-refuse": 1,
+          "the-good-stuff": 1
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-2nd-the-exile",
+      "source": "decks/tournament/regional-europe-stuttgart-2nd-the-exile.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 2nd (runesandrift.com, Sonecon)",
+        "legend": "the-exile",
+        "champion": "riven-broken-blade",
+        "main": {
+          "riven-broken-blade": 1,
+          "discipline": 3,
+          "zhonyas-hourglass": 3,
+          "stellacorn-herder": 3,
+          "astral-heron": 3,
+          "blade-of-the-exile": 3,
+          "defy": 2,
+          "gust": 2,
+          "traveling-merchant": 2,
+          "tideturner": 2,
+          "switcheroo": 2,
+          "scuttle-crab": 2,
+          "reckless-innovator": 2,
+          "bedeviling-stranger": 2,
+          "en-garde": 1,
+          "rebuke": 1,
+          "not-so-fast": 1,
+          "star-crossed": 1,
+          "baron-nashor": 1,
+          "battle-preparations": 1,
+          "blitzcrank-impassive": 2
+        },
+        "battlefields": [
+          "emperors-dais",
+          "star-spring",
+          "hunters-circle"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "decree-of-focus": 2,
+          "an-offer-you-cant-refuse": 2,
+          "rebuke": 1,
+          "abandon": 1,
+          "vex-apathetic": 1,
+          "ravenbloom-prefect": 1,
+          "hush": 1,
+          "reckless-innovator": 1
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-3rd-the-exile",
+      "source": "decks/tournament/regional-europe-stuttgart-3rd-the-exile.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 3rd (runesandrift.com, DiamondHat)",
+        "legend": "the-exile",
+        "champion": "riven-broken-blade",
+        "main": {
+          "riven-broken-blade": 1,
+          "teemo-scout": 1,
+          "tideturner": 2,
+          "bedeviling-stranger": 3,
+          "scuttle-crab": 2,
+          "reckless-innovator": 3,
+          "blitzcrank-impassive": 2,
+          "astral-heron": 3,
+          "baron-nashor": 1,
+          "defy": 2,
+          "en-garde": 1,
+          "gust": 2,
+          "discipline": 3,
+          "rebuke": 2,
+          "not-so-fast": 1,
+          "switcheroo": 2,
+          "zhonyas-hourglass": 3,
+          "the-good-stuff": 3,
+          "blade-of-the-exile": 3
+        },
+        "battlefields": [
+          "hunters-circle",
+          "star-spring",
+          "emperors-dais"
+        ],
+        "runes": {
+          "calm": 5,
+          "chaos": 7
+        },
+        "sideboard": {
+          "an-offer-you-cant-refuse": 2,
+          "star-crossed": 2,
+          "decree-of-focus": 2,
+          "defy": 1,
+          "vex-apathetic": 2,
+          "hush": 1
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-4th-the-exile",
+      "source": "decks/tournament/regional-europe-stuttgart-4th-the-exile.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 4th (runesandrift.com, BQO Caravaggio)",
+        "legend": "the-exile",
+        "champion": "riven-broken-blade",
+        "main": {
+          "riven-broken-blade": 1,
+          "discipline": 3,
+          "tideturner": 3,
+          "stellacorn-herder": 3,
+          "astral-heron": 3,
+          "bedeviling-stranger": 3,
+          "blade-of-the-exile": 3,
+          "defy": 2,
+          "zhonyas-hourglass": 2,
+          "gust": 2,
+          "switcheroo": 2,
+          "battle-preparations": 2,
+          "reckless-innovator": 2,
+          "charm": 1,
+          "rebuke": 1,
+          "traveling-merchant": 1,
+          "not-so-fast": 1,
+          "scuttle-crab": 1,
+          "star-crossed": 1,
+          "baron-nashor": 1,
+          "blitzcrank-impassive": 2
+        },
+        "battlefields": [
+          "star-spring",
+          "hunters-circle",
+          "rakelstake"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "vex-apathetic": 2,
+          "an-offer-you-cant-refuse": 2,
+          "zhonyas-hourglass": 1,
+          "rebuke": 1,
+          "decree-of-focus": 2,
+          "hush": 1,
+          "reckless-innovator": 1
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-5th-daughter-of-the-void",
+      "source": "decks/tournament/regional-europe-stuttgart-5th-daughter-of-the-void.json",
+      "legend": "daughter-of-the-void",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 6,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 5th (runesandrift.com, CTCG DZiden)",
+        "legend": "daughter-of-the-void",
+        "champion": "kaisa",
+        "main": {
+          "kaisa": 1,
+          "plundering-poro": 3,
+          "lecturing-yordle": 2,
+          "bilgewater-tracker": 3,
+          "noxus-hopeful": 3,
+          "brynhir-thundersong": 3,
+          "thousand-tailed-watcher": 3,
+          "the-empyrean": 2,
+          "hextech-ray": 3,
+          "stupefy": 3,
+          "bellows-breath": 1,
+          "falling-star": 3,
+          "smoke-screen": 2,
+          "brittle-steel": 1,
+          "temporal-breach": 3,
+          "singularity": 2,
+          "time-warp": 2
+        },
+        "battlefields": [
+          "frozen-fortress",
+          "void-gate",
+          "rockfall-path"
+        ],
+        "runes": {
+          "mind": 6,
+          "fury": 6
+        },
+        "sideboard": {
+          "sprite-fountain": 1,
+          "brittle-steel": 1,
+          "decree-of-insight": 1,
+          "decree-of-rage": 3,
+          "bellows-breath": 1,
+          "the-empyrean": 1,
+          "ferrous-forerunner": 2
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-7th-heart-of-the-tempest",
+      "source": "decks/tournament/regional-europe-stuttgart-7th-heart-of-the-tempest.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 9,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 7th (runesandrift.com, HXN Gonkra)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "traveling-merchant": 3,
+          "tideturner": 1,
+          "bedeviling-stranger": 2,
+          "trifarian-captain": 3,
+          "reckless-innovator": 2,
+          "fizz-trickster": 2,
+          "nocturne-horrifying": 3,
+          "rhasa-the-sunderer": 3,
+          "gust": 2,
+          "lightning-rush": 3,
+          "ride-the-wind": 2,
+          "hard-bargain": 1,
+          "switcheroo": 2,
+          "star-crossed": 2,
+          "seal-of-discord": 3,
+          "burn-away": 1,
+          "edge-of-night": 2,
+          "last-rites": 2
+        },
+        "battlefields": [
+          "zaun-warrens",
+          "shadow-temple",
+          "minefield"
+        ],
+        "runes": {
+          "chaos": 9,
+          "order": 3
+        },
+        "sideboard": {
+          "an-offer-you-cant-refuse": 1,
+          "invert-timelines": 1,
+          "decree-of-unity": 2,
+          "abandon": 1,
+          "rebuke": 1,
+          "angler-beast": 1,
+          "glasc-mixologist": 1,
+          "vex-apathetic": 1,
+          "ravenbloom-prefect": 1
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-8th-heart-of-the-tempest",
+      "source": "decks/tournament/regional-europe-stuttgart-8th-heart-of-the-tempest.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 9,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 8th (runesandrift.com, On Curve Willy)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "traveling-merchant": 3,
+          "tideturner": 1,
+          "bedeviling-stranger": 2,
+          "trifarian-captain": 3,
+          "fizz-trickster": 2,
+          "tornado-warrior": 2,
+          "nocturne-horrifying": 3,
+          "tail-cloaked-matriarch": 3,
+          "rhasa-the-sunderer": 3,
+          "gust": 3,
+          "lightning-rush": 3,
+          "ride-the-wind": 2,
+          "switcheroo": 1,
+          "star-crossed": 2,
+          "seal-of-discord": 3,
+          "an-offer-you-cant-refuse": 1,
+          "last-rites": 2
+        },
+        "battlefields": [
+          "shadow-temple",
+          "zaun-warrens",
+          "minefield"
+        ],
+        "runes": {
+          "order": 3,
+          "chaos": 9
+        },
+        "sideboard": {
+          "ravenbloom-prefect": 1,
+          "baron-nashor": 1,
+          "hard-bargain": 1,
+          "switcheroo": 1,
+          "abandon": 1,
+          "lacerate": 1,
+          "decree-of-unity": 2,
+          "the-harrowing": 1,
+          "an-offer-you-cant-refuse": 1
+        }
+      }
+    },
+    {
       "id": "robo-hunters-nexus-night-2nd-chem-baroness",
       "source": "decks/tournament/robo-hunters-nexus-night-2nd-chem-baroness.json",
       "legend": "chem-baroness",
@@ -3717,7 +4047,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 6,
+      "legendLists": 9,
       "deck": {
         "name": "Runes & Rift Open 25 1st (runesandrift.com, Simple)",
         "legend": "heart-of-the-tempest",
@@ -3773,7 +4103,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Runes & Rift Open 25 3rd (runesandrift.com, AA Romomo)",
         "legend": "the-exile",
@@ -3829,7 +4159,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound $10K, SCG CON Hartford 1st 8-0-0 (riftdecks.com, NicT17)",
         "legend": "the-exile",
@@ -3881,7 +4211,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 6,
+      "legendLists": 9,
       "deck": {
         "name": "Riftbound $10K, SCG CON Hartford 2nd 8-2-0 (riftdecks.com, theslipster)",
         "legend": "heart-of-the-tempest",
@@ -3935,7 +4265,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound $10K, SCG CON Hartford 4th 6-1-0 (riftdecks.com, PowersFire)",
         "legend": "the-exile",
@@ -4037,7 +4367,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 6,
+      "legendLists": 9,
       "deck": {
         "name": "Riftbound $10K, SCG CON Hartford 6th 5-1-0 (riftdecks.com, Klymb)",
         "legend": "heart-of-the-tempest",
@@ -4145,7 +4475,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Riftbound $10K, SCG CON Hartford 8th 5-2-0 (riftdecks.com, DThai94)",
         "legend": "the-exile",
@@ -4563,7 +4893,7 @@
       "hasSideboard": true,
       "sideboardCards": 10,
       "tier": 2,
-      "legendLists": 5,
+      "legendLists": 6,
       "deck": {
         "name": "Kai'Sa - Stuttgart (piltoverarchive.com, Takolandia)",
         "legend": "daughter-of-the-void",
@@ -4612,7 +4942,7 @@
       "hasSideboard": true,
       "sideboardCards": 10,
       "tier": 2,
-      "legendLists": 6,
+      "legendLists": 9,
       "deck": {
         "name": "Kennen Test Set5 (piltoverarchive.com, Koko_Lopez)",
         "legend": "heart-of-the-tempest",
@@ -4770,7 +5100,7 @@
       "hasSideboard": true,
       "sideboardCards": 10,
       "tier": 2,
-      "legendLists": 22,
+      "legendLists": 25,
       "deck": {
         "name": "Best of riven guaranteed Priven Oriented (piltoverarchive.com, Cesar)",
         "legend": "the-exile",
@@ -5164,6 +5494,61 @@
           "kennen-keeper-of-balance": 1,
           "sprite-burst": 2,
           "thousand-tailed-watcher": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-nexus-night-3rd-rogue-assassin",
+      "source": "decks/tournament/ldxp-sacramento-nexus-night-3rd-rogue-assassin.json",
+      "legend": "rogue-assassin",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "deck": {
+        "name": "Nexus Night Constructed, LDXP Sacramento 3rd (riftdecks.com, Aiden Jung)",
+        "legend": "rogue-assassin",
+        "champion": "akali-deadly-weapon",
+        "main": {
+          "akali-deadly-weapon": 1,
+          "lonely-poro": 2,
+          "mischievous-marai": 2,
+          "mournful-witness": 1,
+          "bilgewater-tracker": 2,
+          "kaisa": 3,
+          "stellacorn-herder": 3,
+          "blitzcrank-impassive": 2,
+          "astral-heron": 3,
+          "long-sword": 2,
+          "zhonyas-hourglass": 3,
+          "steraks-gage": 1,
+          "defy": 3,
+          "shuriken-flip": 3,
+          "block": 1,
+          "discipline": 3,
+          "double-trouble": 1,
+          "falling-star": 2,
+          "back-off": 2
+        },
+        "battlefields": [
+          "ruined-monastery",
+          "sigil-of-the-storm",
+          "void-gate"
+        ],
+        "runes": {
+          "calm": 5,
+          "fury": 7
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "decree-of-rage": 1,
+          "hush": 1,
+          "not-so-fast": 1,
+          "disarming-rake": 1,
+          "akali-silent": 1,
+          "tomb-raider-barbara": 1,
+          "irelia-fervent": 1,
+          "ferrous-forerunner": 2
         }
       }
     },

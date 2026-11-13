@@ -1,0 +1,41 @@
+{
+  "name": "Riftbound Showdown 25k, LDXP Sacramento 1st (runesandrift.com, Nam Dang) (repaired for the 2026-11-23 bans)",
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "main": {
+    "astral-heron": 3,
+    "battle-preparations": 2,
+    "bedeviling-stranger": 2,
+    "blade-of-the-exile": 3,
+    "blitzcrank-impassive": 2,
+    "defy": 3,
+    "discipline": 3,
+    "gust": 2,
+    "not-so-fast": 2,
+    "rebuke": 2,
+    "reckless-innovator": 2,
+    "scuttle-crab": 3,
+    "star-crossed": 2,
+    "switcheroo": 2,
+    "tideturner": 3,
+    "riven-deserter": 1,
+    "an-offer-you-cant-refuse": 1,
+    "decree-of-focus": 1,
+    "baron-nashor": 1
+  },
+  "battlefields": [
+    "hunters-circle",
+    "rakelstake",
+    "valley-of-idols"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 1,
+    "decree-of-focus": 1,
+    "hush": 1,
+    "tomb-raider-barbara": 1
+  }
+}

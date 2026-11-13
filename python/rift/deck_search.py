@@ -43,7 +43,7 @@ from collections import Counter
 
 import numpy as np
 
-from . import meta
+from . import bans, meta
 
 FORMAT = "rift-deck-search/1"
 #: Units for a step's confirmation start here, `--confirm` apart, and the final check past them: never a screen's.
@@ -120,12 +120,14 @@ class Proposer:
     #: How often each kind of change is drawn.
     KINDS = (("swap", 0.6), ("swap2", 0.2), ("battlefield", 0.1), ("runes", 0.1))
 
-    def __init__(self, rb, legend, lists, floor=0.25):
+    def __init__(self, rb, legend, lists, floor=0.25, exclude=()):
         self.rb = rb
         space = rb.BuildSpace(legend)
         self.legend = legend
-        self.main = list(space.main)
-        self.battlefields = list(space.battlefields)
+        # Cards it never proposes (`--exclude`): a ban list the engine does not hold yet, say (`rift/bans.py`).
+        self.exclude = frozenset(exclude)
+        self.main = [c for c in space.main if c not in self.exclude]
+        self.battlefields = [b for b in space.battlefields if b not in self.exclude]
         self.domains = list(space.domains)
         self.rune_options = set(space.rune_options())
         weight = Counter()
@@ -327,12 +329,21 @@ def open_run(args, rb):
     if args.pilot is None:
         raise SystemExit(f"{args.run} is a new search: say --pilot")
     spec = start_spec(args.start, rb)
+    exclude = sorted(bans.resolve(getattr(args, "exclude", "")))
+    held = bans.banned_in(spec, exclude)
+    if held:
+        raise SystemExit(f"the start deck holds excluded cards ({', '.join(held)}): repair it first (python -m rift.bans)")
     decks = meta.field_decks(args.field, rb)
     weights = field_weights(args.weights, decks)
+    for d, w in zip(decks, weights):
+        held = bans.banned_in(json.loads(d["text"]), exclude)
+        if held and w > 0:
+            print(f"warning: the field's {d['id']} holds excluded cards ({', '.join(held)})")
     settings = dict(
         format=FORMAT,
         start=canonical(spec),
         legend=spec["legend"],
+        exclude=exclude,
         pilot=args.pilot,
         seed=args.seed,
         field=[dict(id=d["id"], legend=d["legend"], name=d["name"], text=d["text"], weight=float(w)) for d, w in zip(decks, weights / weights.sum())],
@@ -376,7 +387,7 @@ def search(args, rb, say=print):
     steps = read_steps(args.run)
     tried = {deck_hash(c["text"]) for step in steps for c in step["candidates"]}
     lists = [row["deck"] for row in meta.tournament_lists()[1]]
-    proposer = Proposer(rb, settings["legend"], lists)
+    proposer = Proposer(rb, settings["legend"], lists, exclude=settings.get("exclude", ()))
     rounds = [int(x) for x in str(settings["rounds"]).split(",")]
     failures = 0
     for step in reversed(steps):
@@ -445,7 +456,7 @@ def card_changes(before, after):
 
 def write_report(folder, settings, steps):
     lines = [f"# Deck search: {settings['legend']}", ""]
-    lines.append(f"Pilot `{settings['pilot']}`. The field: {sum(1 for d in settings['field'] if d.get('weight', 0) > 0)} decks with weight (of {len(settings['field'])}), the largest {max(settings['field'], key=lambda d: d.get('weight', 0)).get('name', '?')} at {100 * max(d.get('weight', 0) for d in settings['field']):.0f}%; each unit one opponent and one seed, played with the seats swapped. Screen rounds {settings['rounds']} units, the best {settings['finalists']} confirmed on {settings['confirm']} fresh units, taken above {settings['z']} standard errors.")
+    lines.append(f"Pilot `{settings['pilot']}`. The field: {sum(1 for d in settings['field'] if d.get('weight', 0) > 0)} decks with weight (of {len(settings['field'])}), the largest {max(settings['field'], key=lambda d: d.get('weight', 0)).get('name', '?')} at {100 * max(d.get('weight', 0) for d in settings['field']):.0f}%; each unit one opponent and one seed, played with the seats swapped. Screen rounds {settings['rounds']} units, the best {settings['finalists']} confirmed on {settings['confirm']} fresh units, taken above {settings['z']} standard errors." + (f" Never proposed: {', '.join(settings['exclude'])}." if settings.get("exclude") else ""))
     lines.append("")
     lines.append("| Step | Candidates | Best screened | Confirmed | Taken |")
     lines.append("|---:|---:|---|---|---|")
@@ -478,6 +489,7 @@ def main(argv=None):
     ap.add_argument("--pilot", default=None, help="a checkpoint, or a Rust agent (benchmark, greedy, ...)")
     ap.add_argument("--field", default="tournament", help="the decks it meets, as rift.meta matrix's --decks")
     ap.add_argument("--weights", default="observed", help="observed, uniform, or a JSON file of {deck id: share}")
+    ap.add_argument("--exclude", default="", help="cards never proposed, kept in run.json: card ids and/or a ban update's date (rift/bans.py), comma-separated")
     ap.add_argument("--seed", type=int, default=5_000_000)
     ap.add_argument("--rounds", default="32,64,128,256", help="the screen's units, cumulative, a round each")
     ap.add_argument("--keep", type=float, default=0.5, help="the share of candidates each round keeps")

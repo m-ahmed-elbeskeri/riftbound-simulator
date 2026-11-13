@@ -429,6 +429,32 @@ chooser first in 121, 126 and 45 games of games 1, 2 and 3, random agents).
   `by_kind` for the battlefield and sideboard rows. The log now has `order_first_share`, `order_adv_*`,
   `order_ret_*`, `order_value_*` and `match_adv_mean_<kind>` / `_std_<kind>` to watch it.
 
+**Turn order came back by itself (checked 2026-11-13).** The share going first, in 40-update means: 0.93 (updates
+0 to 39), 0.66, 0.54, 0.37 (160 to 199), 0.39, 0.84, then 0.99 to 1.00 from update 280 on. The gate rose with it
+(proper 0.555 to 0.629 at updates 280 to 360), then 0.52 to 0.56. The rule for the next run matters less, but would
+spare it the relearning. `logit_beyond_margin` crept from 0.046 to 0.094 over the run: at 1e-3 the penalty holds
+it, but not down.
+
+**Against `benchmark` at update 480:** exam 0.771, proper 0.934, held-out 0.971 (the third run's final 0.720, 0.917,
+0.963). The deck builder's mean score stayed 0.04 to 0.09 all run, no trend.
+
+**The instance stopped at update 491 and was resumed (2026-11-13).** It stopped about 11:00 UTC with nothing pushed
+after 09:16 (the job's own stop pushes first), most likely the account's credit running out. Started again at
+21:18 UTC, its onstart ran `pipeline.sh`, which counted 24 hours from 2026-11-12 and went straight to the final
+evaluation; stopped by hand, `ppo.started` moved to leave 4.5 hours. Resuming then failed: `slot 1811 episode 101:
+answer 78: 2 options, no option 2`. The trainer had loaded `librb_py.so` at 13:08 on 2026-11-12, before the move-list
+bound was built into that file (23:40), so the whole run played without the bound, and its games in flight replay
+differently with it. Resumed on the first library (`target/fast/deps`, kept as `target-run4/`) at update 486;
+`runs/cloud-env.sh` points to the bound again for what follows. A library swapped under a running trainer applies
+only at its next start, and a checkpoint's games in flight replay only on the library they were played with.
+
+**After training** (`runs/cloud-job/run4b-job.sh`, its inputs `runs/cloud-job-run4b/meta/`): the final evaluation;
+the metagame in best of three with run 4 piloting, 25 decks (each Legend with a list in the tournaments' field)
+before the 2026-11-23 bans and after them (repaired, Phase C below), 32 seeds a pairing, with `nash`, `respond` and
+`tournament` reports; deck searches after the bans for Jayce (repaired), Volibear, Master Yi (Wuju Bladesman,
+repaired) and Fiora against the 25 post-ban decks weighted evenly, `--exclude 2026-11-23`; all of it pushed to
+`deck-search-4`; then the instance stops, about 13:00 UTC 2026-11-14 at the latest.
+
 
 ### The third rented run: match head, deck builder in training (2026-11-10 to 2026-11-11, done)
 
@@ -1793,6 +1819,31 @@ with both on Grove of the God-Willow the first player won 20 of 20. This is gree
 the bot B8 will train, and it is a baseline, not a finding about the game.
 
 ## Phase C: Deck AI
+
+### The November bans and the field after them (2026-11-13)
+
+**The real metagame before the bans.** The European Regional Championship (Stuttgart, 2026-11-06 to 08, 315
+players): Kennen 1st, 7th and 8th, Riven 2nd, 3rd, 4th and 6th, Kai'Sa 5th (now in the pool, `decks/tournament`).
+Riven was 43% of that field by Riot's count, and won the Sacramento and Orlando Showdowns. Community tier lists put
+Riven, Kai'Sa and Kennen on top. Our own matrices disagree on two of them: with the third run piloting, Kennen 44.8%
+and Kai'Sa 47.2% against the field (`runs/metagame/run3-built`), Jayce first at 69.8%. Either those lists ask for
+play the network does not have (Kennen's trash engine, Kai'Sa's spells) or the engine reads a card of theirs
+wrongly; worth finding before trusting the matrix on them.
+
+**The bans** (Riot, "Radiance Ban List Updates (Effective November 23, 2026)", announced 2026-11-13): Riven, Broken
+Blade; Zhonya's Hourglass; Stellacorn Herder; Nocturne, Horrifying; Rhasa the Sunderer; Brynhir Thundersong;
+Dazzling Aurora; Baited Hook; the battlefields Emperor's Dais and Star Spring, in Standard and 2v2. Events before
+2026-11-23 play without them (CCS 50K Houston 2026-11-13 to 15, the GenG Showdown in Los Angeles 2026-11-20 to 22);
+the North America Regional (Las Vegas, 2026-12-11 to 13) plays with them. From 2027 bans come on the Friday two
+weeks before and after each Continental. Every list we hold for Riven, Kennen, Kai'Sa and Jayce plays a banned card;
+Volibear, Vex, Fiora, Viktor, Azir, Lillia, Ornn, Diana and Rek'Sai's lists play none.
+
+**What was built.** `rift/bans.py` holds the update (the engine's `BANNED_CARDS` does not: adding it is an oracle
+change, and every pool list would turn illegal), repairs a deck by rule, and writes the field after the bans:
+`decks/postban-2026-11-23/`, 58 decks, 32 repaired (Riven, The Exile to Riven, Deserter). `rift.deck_search
+--exclude` keeps a search inside it. Run 4's machine plays the matrices before and after and four searches after
+(above, Phase B). Next: read those, check the searches' winners against their starts in agent games, then decide
+whether the engine takes a dated ban list (the training pool after 2026-11-23 needs it).
 
 ### C7. Deck search beside the learning builder (built 2026-11-11; not yet run at scale)
 

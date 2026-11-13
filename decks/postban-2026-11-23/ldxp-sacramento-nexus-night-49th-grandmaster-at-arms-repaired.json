@@ -1,0 +1,45 @@
+{
+  "name": "Nexus Night Constructed, LDXP Sacramento 49th (riftdecks.com, Ranga) (repaired for the 2026-11-23 bans)",
+  "legend": "grandmaster-at-arms",
+  "champion": "jax-unmatched",
+  "main": {
+    "jax-unmatched": 1,
+    "scuttle-crab": 2,
+    "first-mate": 3,
+    "lucian-merciless": 3,
+    "nidalee": 2,
+    "rengar-trophy-hunter": 1,
+    "ruin-runner": 1,
+    "brutalizer": 3,
+    "guardian-angel": 3,
+    "defy": 3,
+    "hunker-down": 1,
+    "ki-burst": 1,
+    "punch-first": 2,
+    "battle-preparations": 2,
+    "counter-strike": 3,
+    "discipline": 3,
+    "hold-em": 1,
+    "rampage": 3,
+    "not-so-fast": 2
+  },
+  "battlefields": [
+    "ornns-forge",
+    "abandoned-hall",
+    "sunken-temple"
+  ],
+  "runes": {
+    "body": 7,
+    "calm": 5
+  },
+  "sideboard": {
+    "charm": 1,
+    "sabotage": 1,
+    "twilight-shroud": 1,
+    "disarming-rake": 1,
+    "akshan-mischievous": 1,
+    "onslaught": 1,
+    "avalanche": 1,
+    "gangplank-naval": 1
+  }
+}

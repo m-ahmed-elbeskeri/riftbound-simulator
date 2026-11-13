@@ -1,0 +1,55 @@
+{
+  "name": "Riftbound Regional Championship Europe, Stuttgart 1st (runesandrift.com, ASC Evansrhim)",
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "traveling-merchant": 3,
+    "rhasa-the-sunderer": 3,
+    "seal-of-discord": 3,
+    "lightning-rush": 3,
+    "trifarian-captain": 3,
+    "gust": 2,
+    "edge-of-night": 2,
+    "switcheroo": 2,
+    "last-rites": 2,
+    "star-crossed": 2,
+    "reckless-innovator": 2,
+    "bedeviling-stranger": 2,
+    "rebuke": 1,
+    "ride-the-wind": 1,
+    "tideturner": 1,
+    "hidden-blade": 1,
+    "hard-bargain": 1,
+    "an-offer-you-cant-refuse": 1,
+    "nocturne-horrifying": 3,
+    "fizz-trickster": 1
+  },
+  "battlefields": [
+    "zaun-warrens",
+    "minefield",
+    "veiled-temple"
+  ],
+  "runes": {
+    "chaos": 9,
+    "order": 3
+  },
+  "sideboard": {
+    "ravenbloom-prefect": 2,
+    "decree-of-unity": 2,
+    "ride-the-wind": 1,
+    "fizz-trickster": 1,
+    "abandon": 1,
+    "lacerate": 1,
+    "an-offer-you-cant-refuse": 1,
+    "the-good-stuff": 1
+  },
+  "source": "https://runesandrift.com/riftbound-regional-championship-europe-top-8-decklists/",
+  "event": "Riftbound Regional Championship Europe, Stuttgart",
+  "date": "2026-11-06",
+  "players": 315,
+  "placing": "1st",
+  "player": "ASC Evansrhim",
+  "tier": 1,
+  "field": true
+}

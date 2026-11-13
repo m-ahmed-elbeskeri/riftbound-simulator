@@ -1,0 +1,39 @@
+{
+  "name": "Fiora - BigBoys (riftdecks.com, oORolleOo)",
+  "legend": "grand-duelist",
+  "champion": "fiora-victorious",
+  "main": {
+    "fiora-victorious": 1,
+    "pit-rookie": 3,
+    "kayle-justified": 3,
+    "kinkou-initiate": 2,
+    "akshan-mischievous": 3,
+    "rengar-trophy-hunter": 3,
+    "rift-herald": 3,
+    "mordekaiser-dominating": 2,
+    "elder-dragon": 3,
+    "dorans-blade": 2,
+    "shepherds-heirloom": 3,
+    "punch-first": 3,
+    "sacrifice": 3,
+    "riposte": 3,
+    "rampage": 3
+  },
+  "battlefields": [
+    "black-market",
+    "risen-altar",
+    "sunken-temple"
+  ],
+  "runes": {
+    "body": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "flurry-of-blades": 2,
+    "repulse": 1,
+    "sabotage": 2,
+    "challenge": 1,
+    "salvage": 2
+  }
+}

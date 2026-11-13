@@ -1,0 +1,53 @@
+{
+  "name": "Riftbound Regional Championship Europe, Stuttgart 8th (runesandrift.com, On Curve Willy)",
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "traveling-merchant": 3,
+    "tideturner": 1,
+    "bedeviling-stranger": 2,
+    "trifarian-captain": 3,
+    "fizz-trickster": 2,
+    "tornado-warrior": 2,
+    "nocturne-horrifying": 3,
+    "tail-cloaked-matriarch": 3,
+    "rhasa-the-sunderer": 3,
+    "gust": 3,
+    "lightning-rush": 3,
+    "ride-the-wind": 2,
+    "switcheroo": 1,
+    "star-crossed": 2,
+    "seal-of-discord": 3,
+    "an-offer-you-cant-refuse": 1,
+    "last-rites": 2
+  },
+  "battlefields": [
+    "shadow-temple",
+    "zaun-warrens",
+    "minefield"
+  ],
+  "runes": {
+    "order": 3,
+    "chaos": 9
+  },
+  "sideboard": {
+    "ravenbloom-prefect": 1,
+    "baron-nashor": 1,
+    "hard-bargain": 1,
+    "switcheroo": 1,
+    "abandon": 1,
+    "lacerate": 1,
+    "decree-of-unity": 2,
+    "the-harrowing": 1,
+    "an-offer-you-cant-refuse": 1
+  },
+  "source": "https://runesandrift.com/riftbound-regional-championship-europe-top-8-decklists/",
+  "event": "Riftbound Regional Championship Europe, Stuttgart",
+  "date": "2026-11-06",
+  "players": 315,
+  "placing": "8th",
+  "player": "On Curve Willy",
+  "tier": 1,
+  "field": true
+}

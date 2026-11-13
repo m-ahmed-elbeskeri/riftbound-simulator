@@ -1,0 +1,38 @@
+{
+  "name": "Nexus Night Constructed, LDXP Sacramento 1st (riftdecks.com, Rajan Nandan)",
+  "legend": "void-burrower",
+  "champion": "rek-sai-breacher",
+  "main": {
+    "rek-sai-breacher": 1,
+    "carrion-dredger": 3,
+    "inferna": 3,
+    "lingering-animus": 2,
+    "noxian-emissary": 3,
+    "bilgewater-tracker": 2,
+    "faithful-manufactor": 3,
+    "hunting-dog": 3,
+    "noxus-hopeful": 3,
+    "undertitan": 3,
+    "blood-rush": 3,
+    "cleave": 2,
+    "cull-the-weak": 3,
+    "falling-star": 3,
+    "imperial-decree": 3
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "rockfall-path",
+    "the-candlelit-sanctum"
+  ],
+  "runes": {
+    "fury": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "brittle-steel": 2,
+    "decree-of-unity": 3,
+    "void-rush": 1,
+    "vi-peacekeeper": 1,
+    "ferrous-forerunner": 3
+  }
+}

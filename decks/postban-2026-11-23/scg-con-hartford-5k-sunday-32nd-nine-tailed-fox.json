@@ -1,0 +1,45 @@
+{
+  "name": "Riftbound $5K, SCG CON Hartford, Sunday 32nd 0-2-0 (riftdecks.com, Spiteful)",
+  "legend": "nine-tailed-fox",
+  "champion": "ahri-confident",
+  "main": {
+    "ahri-confident": 3,
+    "mournful-witness": 3,
+    "mutated-mouser": 3,
+    "ahri-inquisitive": 3,
+    "janna-savior": 1,
+    "mel-newly-awakened": 2,
+    "riptide-mage": 2,
+    "blitzcrank-impassive": 1,
+    "thousand-tailed-watcher": 1,
+    "vilemaw": 1,
+    "svellsongur": 3,
+    "charm": 2,
+    "defy": 2,
+    "stupefy": 3,
+    "frigid-touch": 3,
+    "not-so-fast": 1,
+    "back-off": 2,
+    "fox-fire": 2,
+    "tricksy-tentacles": 2
+  },
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "packed-amphitheater",
+    "startipped-peak"
+  ],
+  "runes": {
+    "calm": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "defy": 1,
+    "hush": 2,
+    "not-so-fast": 1,
+    "disarming-rake": 1,
+    "heart-of-dark-ice": 1,
+    "akali-silent": 1,
+    "mageseeker-warden": 2,
+    "singularity": 1
+  }
+}

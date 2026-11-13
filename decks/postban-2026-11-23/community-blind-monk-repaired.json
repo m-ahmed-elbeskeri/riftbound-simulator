@@ -1,0 +1,40 @@
+{
+  "name": "Lee Sin Ascetic (piltoverarchive.com, Vibe-Raider) (repaired for the 2026-11-23 bans)",
+  "legend": "blind-monk",
+  "champion": "lee-sin-ascetic",
+  "main": {
+    "lee-sin-ascetic": 1,
+    "hunker-down": 3,
+    "pillaged-armory": 2,
+    "charm": 3,
+    "defy": 3,
+    "hush": 1,
+    "punch-first": 3,
+    "clockwork-keeper": 2,
+    "discipline": 3,
+    "lonely-poro": 3,
+    "portable-portal": 1,
+    "scuttle-crab": 3,
+    "wallop": 3,
+    "not-so-fast": 1,
+    "rampage": 2,
+    "sett-brawler": 3,
+    "sabotage": 2,
+    "disarming-rake": 1
+  },
+  "battlefields": [
+    "amateur-recital",
+    "abandoned-hall",
+    "windswept-hillock"
+  ],
+  "runes": {
+    "calm": 6,
+    "body": 6
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "sabotage": 1,
+    "disarming-rake": 2,
+    "trinity-force": 2
+  }
+}
