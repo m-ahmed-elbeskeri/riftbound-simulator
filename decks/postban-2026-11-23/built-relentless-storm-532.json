@@ -1,0 +1,44 @@
+{
+  "name": "Run 4's deck builder, its relentless-storm-532 (legal after the 2026-11-23 bans)",
+  "legend": "relentless-storm",
+  "champion": "volibear-furious",
+  "main": {
+    "volibear-furious": 2,
+    "shadow-assassin": 2,
+    "dune-drake": 3,
+    "kadregrin-the-infernal": 2,
+    "herald-of-scales": 2,
+    "rengar-trophy-hunter": 3,
+    "blazing-scorcher": 2,
+    "bilgewater-tracker": 3,
+    "seraphic-wyvern": 3,
+    "kinkou-initiate": 3,
+    "eclipse-dragon": 1,
+    "gentle-gemdragon": 3,
+    "challenge": 2,
+    "sky-splitter": 2,
+    "falling-star": 1,
+    "elder-dragon": 3,
+    "inferna": 2,
+    "sudden-storm": 1
+  },
+  "battlefields": [
+    "sigil-of-the-storm",
+    "forgotten-monument",
+    "dragon-roost"
+  ],
+  "runes": {
+    "fury": 6,
+    "body": 6
+  },
+  "sideboard": {
+    "punch-first": 1,
+    "sabotage": 1,
+    "brittle-steel": 1,
+    "challenge": 1,
+    "repulse": 3,
+    "sudden-storm": 1,
+    "decree-of-rage": 1,
+    "k-sante-courageous": 1
+  }
+}
