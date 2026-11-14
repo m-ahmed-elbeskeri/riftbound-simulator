@@ -122,7 +122,44 @@ function runDetail(run: string) {
   };
 }
 
-function deckOptions(): { ref: string; name: string; legendName: string; championName: string; cards: { name: string; n: number; type: string; cost: number }[]; battlefieldNames: string[]; text: string; spec: DeckSpec; proper?: string }[] {
+/**
+ * The field after the 2026-11-23 bans (`python -m rift.bans`): each Legend's list from the tournaments' field,
+ * repaired where it held a banned card. In order of strength once `ranking.json` is there (written from the
+ * post-ban matrix: `rank`, `note`), else by the Legend's share of the field before the bans (`weights.json`).
+ */
+const POSTBAN = "decks/postban-2026-11-23";
+
+function postbanDecks(): { ref: string; spec: DeckSpec; group: string; order: number; note: string }[] {
+  const read = (f: string) => {
+    try {
+      return JSON.parse(readFileSync(join(POSTBAN, f), "utf8")) as Record<string, unknown>;
+    } catch {
+      return null;
+    }
+  };
+  const weights = (read("weights.json") ?? {}) as Record<string, number>;
+  const ranking = read("ranking.json") as Record<string, { rank: number; note: string }> | null;
+  const out: { ref: string; spec: DeckSpec; group: string; order: number; note: string }[] = [];
+  for (const [stem, weight] of Object.entries(weights)) {
+    if (!(weight > 0) || !existsSync(join(POSTBAN, `${stem}.json`))) continue;
+    try {
+      const spec = resolveDeck(`${POSTBAN}/${stem}.json`);
+      const ranked = ranking?.[stem];
+      out.push({
+        ref: `${POSTBAN}/${stem}.json`,
+        spec,
+        group: "postban",
+        order: ranked?.rank ?? 1000 - weight * 100,
+        note: ranked?.note ?? `${Math.round(weight * 100)}% of the field before the bans${stem.endsWith("-repaired") ? " · repaired" : ""}`,
+      });
+    } catch {
+      // A file that is not a deck is not offered.
+    }
+  }
+  return out.sort((a, b) => a.order - b.order);
+}
+
+function deckOptions(): { ref: string; name: string; legendName: string; championName: string; cards: { name: string; n: number; type: string; cost: number }[]; battlefieldNames: string[]; text: string; spec: DeckSpec; proper?: string; group?: string; order?: number; note?: string }[] {
   const stock: { ref: string; spec: DeckSpec; proper?: string }[] = stockDecks().map((spec, i) => ({ ref: String(i), spec }));
   // The proper decks (sim/playtest/PLAYTEST.md) are marked with their alias, so the play
   // menu can offer just those; one that isn't a stock list (Irelia) is added under its alias.
@@ -148,9 +185,10 @@ function deckOptions(): { ref: string; name: string; legendName: string; champio
             }
           })
       : [];
-  return [...stock, ...folder("decks/evolved"), ...folder("decks/coached"), ...folder("decks/custom"), ...folder("decks/built")].map(({ ref, spec, proper }: { ref: string; spec: DeckSpec; proper?: string }) => ({
+  return [...stock, ...folder("decks/evolved"), ...folder("decks/coached"), ...folder("decks/custom"), ...folder("decks/built"), ...postbanDecks()].map(({ ref, spec, proper, group, order, note }: { ref: string; spec: DeckSpec; proper?: string; group?: string; order?: number; note?: string }) => ({
     ref,
     ...(proper !== undefined ? { proper } : {}),
+    ...(group !== undefined ? { group, order, note } : {}),
     name: spec.name,
     legendName: card(spec.legend).name,
     championName: card(spec.champion).name,

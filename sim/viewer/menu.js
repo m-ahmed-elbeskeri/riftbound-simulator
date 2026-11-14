@@ -18,6 +18,9 @@ const TIERS = [
 
 // The trained play network (plan Phase B, `python -m rift.train`): one tier per checkpoint the
 // server finds (`/api/networks`), played as the bot spec `net:<checkpoint>`.
+/** A champion's splash by name, as Data Dragon keys them (the few that are not the name without spaces and marks). */
+const DDRAGON_KEYS = { "Kai'Sa": "Kaisa", "Kha'Zix": "Khazix", LeBlanc: "Leblanc", "Renata Glasc": "Renata", "Cho'Gath": "Chogath", "Vel'Koz": "Velkoz", "Bel'Veth": "Belveth", Wukong: "MonkeyKing", "Nunu & Willump": "Nunu" };
+const splashOf = (name) => `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${DDRAGON_KEYS[name] ?? name.replace(/[^A-Za-z0-9]/g, "")}_0.jpg`;
 const NET_TIER = { rank: "Network", level: 5, splash: "Viktor", desc: "The play network, trained by reinforcement learning on games against itself. No search: it answers in a moment." };
 
 const store = {
@@ -27,7 +30,7 @@ const store = {
 
 const MENU = {
   decks: null,
-  pick: { tier: store.get("tier", "veteran"), mine: store.get("mine", "0"), bot: "random", champ: store.get("champ", null), opp: store.get("opp", "mirror") },
+  pick: { tier: store.get("tier", "veteran"), mine: store.get("mine", "0"), bot: "random", champ: store.get("champ", null), opp: store.get("opp", "mirror"), set: store.get("set", "proper") },
   recorded: new Set(),
   logoClicks: 0,
   logoTimer: null,
@@ -231,16 +234,26 @@ const MENU = {
     this.emberRaf = requestAnimationFrame(tick);
   },
 
-  /** Deck select: your deck (one of the proper decks), the machine's deck, your seat and battlefield. */
+  /** Deck select: your deck (a proper deck, or one of the field after the bans), the machine's deck, your seat and battlefield. */
   async champions() {
     const decks = await this.ensureDecks();
+    const postban = decks.filter((d) => d.group === "postban").sort((a, b) => a.order - b.order);
+    const set = this.pick.set === "postban" && postban.length ? "postban" : "proper";
     // The proper decks (sim/playtest/PLAYTEST.md), each marked by the server with its alias.
-    const CHAMPS = [
+    const PROPER = [
       { alias: "yi", name: "Master Yi", title: "Wuju Bladesman", splash: "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/MasterYi_0.jpg", clip: "https://d28xe8vt774jo5.cloudfront.net/champion-abilities/0011/ability_0011_Q1.webm" },
       { alias: "vex", name: "Vex", title: "The Gloomist", splash: "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Vex_0.jpg", clip: "https://d28xe8vt774jo5.cloudfront.net/champion-abilities/0711/ability_0711_Q1.webm" },
       { alias: "kennen", name: "Kennen", title: "Heart of the Tempest", splash: "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Kennen_0.jpg", clip: "https://d28xe8vt774jo5.cloudfront.net/champion-abilities/0085/ability_0085_Q1.webm" },
       { alias: "irelia", name: "Irelia", title: "Blade Dancer", splash: "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Irelia_0.jpg", clip: "https://d28xe8vt774jo5.cloudfront.net/champion-abilities/0039/ability_0039_Q1.webm" },
-    ].map((c) => ({ ...c, ref: decks.find((d) => d.proper === c.alias)?.ref ?? null }));
+    ];
+    // The field after the 2026-11-23 bans: each Legend's tournament list, banned cards replaced (the server's order).
+    const CHAMPS = set === "proper"
+      ? PROPER.map((c) => ({ ...c, ref: decks.find((d) => d.proper === c.alias)?.ref ?? null }))
+      : postban.map((d, i) => {
+          // The Legend card's name is its title ("The Exile"); the champion card names the character.
+          const name = d.championName.split(", ")[0];
+          return { alias: null, name, title: d.legendName, splash: splashOf(name), clip: null, ref: d.ref, note: `${i + 1}. ${d.note || ""}` };
+        });
     const ready = CHAMPS.filter((c) => c.ref !== null);
     const sel = ready.find((c) => c.ref === this.pick.champ) || ready[0];
     this.pick.champ = sel.ref;
@@ -258,20 +271,28 @@ const MENU = {
       const a = art(c.name);
       return `<div class="dl-card" data-art="${esc(a)}"><span class="thumb">${a ? `<img src="${esc(a)}" alt="">` : ""}</span><span class="n">${c.n}×</span><span class="nm">${esc(c.name)}</span><span class="cost">${c.cost}</span></div>`;
     }).join("");
-    const oppOpts = [{ ref: "mirror", name: "Same deck" }, ...ready.map((c) => ({ ref: c.ref, name: c.name }))];
+    const oppOpts = [{ ref: "mirror", name: "Same deck" }, ...ready.map((c) => ({ ref: c.ref, name: set === "postban" ? `${c.name}, ${c.title}` : c.name }))];
+    const oppPicker = oppOpts.length > 6
+      ? `<select class="oppsel" data-opp-select="1">${oppOpts.map((o) => `<option value="${esc(o.ref)}" ${this.pick.opp === o.ref ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select>`
+      : `<div class="seg">${oppOpts.map((o) => `<button class="${this.pick.opp === o.ref ? "on" : ""}" data-opp="${esc(o.ref)}">${esc(o.name)}</button>`).join("")}</div>`;
+    const sub = set === "proper"
+      ? "The four proper decks. Pick yours, then the machine's."
+      : "The field after the 23 November bans: each Legend's tournament list, banned cards replaced. Strongest first once the post-ban results are in.";
     this.root().innerHTML = this.frame(`<div class="screen">
-      <div class="scr-head"><button class="back-btn" data-back="1">‹</button><div><div class="scr-title">Choose your deck</div><div class="scr-sub">The four proper decks. Pick yours, then the machine's.</div></div></div>
+      <div class="scr-head"><button class="back-btn" data-back="1">‹</button><div><div class="scr-title">Choose your deck</div><div class="scr-sub">${esc(sub)}</div></div>
+        ${postban.length ? `<div class="seg setseg">${[["proper", "Proper decks"], ["postban", "After the bans"]].map(([k, label]) => `<button class="${set === k ? "on" : ""}" data-set="${k}">${label}</button>`).join("")}</div>` : ""}</div>
       <div class="champsel">
         <div class="champs">
           ${CHAMPS.map((c) => `<div class="champ ${c.ref === null ? "locked" : ""} ${c.ref !== null && c.ref === sel.ref ? "sel" : ""}" ${c.ref !== null ? `data-champ="${esc(c.ref)}"` : ""}>
-            <img class="splash" src="${esc(c.splash)}" alt=""><video class="anim" src="${esc(c.clip)}" muted loop playsinline preload="none"></video>
-            <div class="grad"></div><div class="body"><div class="nm">${esc(c.name)}</div><div class="tt">${c.ref === null ? "Coming soon" : esc(c.title)}</div></div></div>`).join("")}
+            <img class="splash" src="${esc(c.splash)}" alt="" onerror="this.style.visibility='hidden'">${c.clip ? `<video class="anim" src="${esc(c.clip)}" muted loop playsinline preload="none"></video>` : ""}
+            <div class="grad"></div><div class="body"><div class="nm">${esc(c.name)}</div><div class="tt">${c.ref === null ? "Coming soon" : esc(c.title)}</div>${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}</div></div>`).join("")}
         </div>
         <div class="decklist">
           ${deck ? `<div class="dl-head"><div><div class="dl-title">${esc(sel.name)}: ${esc(sel.title)}</div>
             <div class="dl-meta">Legend <b>${esc(deck.legendName)}</b> · Champion <b>${esc(deck.championName)}</b> · ${count(deck.cards)} cards</div>
             <div class="dl-meta">Battlefields: ${esc(deck.battlefieldNames.join(" · "))}</div>
-            <div class="bfpick"><span>The machine plays</span><div class="seg">${oppOpts.map((o) => `<button class="${this.pick.opp === o.ref ? "on" : ""}" data-opp="${esc(o.ref)}">${esc(o.name)}</button>`).join("")}</div></div>
+            ${sel.note ? `<div class="dl-meta">${esc(sel.note)}</div>` : ""}
+            <div class="bfpick"><span>The machine plays</span>${oppPicker}</div>
             <div class="bfpick"><span>You go</span><div class="seg">${["first", "random", "second"].map((x) => `<button class="${s.seat === x ? "on" : ""}" data-seat="${x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join("")}</div></div>
             <div class="bfpick"><span>Your battlefield</span><div class="seg">${bfOpts.map((b) => `<button class="${this.pick.bf === b.id ? "on" : ""}" data-bf="${esc(b.id)}" ${b.id !== "random" && art(b.name) ? `data-art="${esc(art(b.name))}"` : ""}>${esc(b.name)}</button>`).join("")}</div>
             <small>${this.pick.bf === "random" ? "Both battlefields are picked at random, as the Duel rules say." : "The machine chooses its own at the same time, knowing only your legend."}</small></div></div></div>
@@ -286,10 +307,14 @@ const MENU = {
     this.root().querySelector("[data-back]").onclick = () => this.main();
     this.root().querySelectorAll("[data-bf]").forEach((el) => (el.onclick = () => { this.pick.bf = el.dataset.bf; this.champions(); }));
     this.root().querySelectorAll("[data-opp]").forEach((el) => (el.onclick = () => { this.pick.opp = el.dataset.opp; store.set("opp", this.pick.opp); this.champions(); }));
+    const oppSel = this.root().querySelector("[data-opp-select]");
+    if (oppSel) oppSel.onchange = () => { this.pick.opp = oppSel.value; store.set("opp", this.pick.opp); this.champions(); };
+    this.root().querySelectorAll("[data-set]").forEach((el) => (el.onclick = () => { this.pick.set = el.dataset.set; store.set("set", this.pick.set); this.champions(); }));
     this.root().querySelectorAll("[data-seat]").forEach((el) => (el.onclick = () => { store.set("settings", { ...this.settings(), seat: el.dataset.seat }); this.champions(); }));
     this.root().querySelectorAll("[data-champ]").forEach((el) => {
       el.onclick = () => { this.pick.champ = el.dataset.champ; store.set("champ", this.pick.champ); this.champions(); };
       const v = el.querySelector("video.anim");
+      if (!v) return;
       el.onmouseenter = () => { v.preload = "auto"; v.currentTime = 0; v.play().catch(() => {}); el.classList.add("playing"); };
       el.onmouseleave = () => { el.classList.remove("playing"); setTimeout(() => { if (!el.classList.contains("playing")) v.pause(); }, 400); };
     });
