@@ -1876,6 +1876,56 @@ play. `python -m rift.bans rank` writes `decks/postban-2026-11-23/ranking.json`,
 Next: the four searches (running), check their winners against their starts in agent games, then decide whether
 the engine takes a dated ban list (the training pool after 2026-11-23 needs it).
 
+### C11. The deck finder (built 2026-11-14; not yet run at scale)
+
+**Why.** The four searches after the bans on run 4's machine (`runs/deck-search-4/`, the 25-deck field after the bans,
+evenly weighted, run 4's network piloting) found little: Volibear one battlefield (Trifarian War Camp for Forgotten
+Monument, 67.5% against 64.4% on 2,000 fresh units); repaired Jayce from about 21% to about 40% in 8 changes, cut off by
+its 2.5 hours; Master Yi and Fiora nothing in four steps of 24 single changes each. One change at a time from one
+list stalls, and the Legends and fields were chosen by hand. The learning builder's best still trail the real lists
+(above). Plan C11 (v2.2) makes a population search the main engine of Phase C.
+
+**Built:** `python/rift/deck_finder.py` (`python/rift/README.md`, "Deck finder"; the plan's C11):
+- islands for each Legend (`--meta-islands` from its train-split tournament lists, repaired for `--exclude`;
+  `--scratch-islands` from random legal decks, half around two cards its lists seldom play), mutation by
+  `deck_search.Proposer` and crossover within a Legend, every deck checked by `validate_deck_json`;
+- a ridge-regression ensemble on card counts, battlefields and the Legend as the screen (four made for each played,
+  ranked by guess plus spread);
+- `deck_search`'s paired units, successive halving inside each island (16, 32, 64 units), the leaders to 128;
+- each island's archive of the best deck of each style: mean Energy cost, share of units, interaction copies (spells
+  and gear that react, remove, counter, stun or move), each cut at the train lists' tertiles, 27 cells;
+- migration every three generations, meta islands in a ring, scratch islands sending to their Legend's meta island
+  and never receiving; a nursery for the first four generations, scratch islands playing each other's seeds, then
+  their best six graduate to the field;
+- new decks: no list of the Legend shares half the deck; their own leaderboard and a place in training;
+- epochs: `decks` confirms each Legend's best against its field deck on 500 fresh units (two standard errors) and
+  writes `train-decks.txt`; a training run deals them (`builder.found` with `env.deck_sampling.builder`,
+  `FoundDecks` in the learning builder's place in `rift.train`); `next --pilot` rebuilds with the trained network,
+  confirmed decks replacing their Legend's field deck and the finder's own best taking a quarter of the field;
+- `check --pilots`: the best found and new decks, their starts and the field, best of three on fresh units under
+  each pilot, ranked by the worst rate, an improvement only if ahead of its start under every pilot;
+- `python/rift/cloud/finder-job.sh`: the epochs, the training turns, the check, the push and the stop on a rented
+  machine.
+
+**Checked** (`rift.test_deck_finder`, 9 tests, about two minutes with `RB_PY_DLL`): interaction and styles of real
+cards, cells at the lists' tertiles, overlap and newness, the surrogate ranking a winning card and unsure of unseen
+cards, crossover keeping size, copies and champion; on the engine (the greedy agent piloting, two Legends) two
+epochs through the nursery, graduation, migration, a resume that plays nothing again, the close, `next`, the check
+under two pilots and the report, with no tournament-based deck ever in a scratch island; and a training run of 8
+updates dealing found decks with nothing of a builder learned. `rift.test_deck_search` and `rift.test_bans` still pass.
+
+**Smoke run on this PC** (run 4's network, the field after the bans, Lillia and Volibear, a meta and a scratch island
+each, rounds of 4 and 8 units, two generations): 568 games in 4 minutes on the RTX 3050 Ti, no engine error.
+
+**Not built:** a penalty for dead cards (the engine does not report each card's plays); search pilots (`MatchEnv`
+does not play them); `finder-job.sh` has not run on a rented machine yet, and its training turns resume after a
+crash only by running it again.
+
+**Next:** a first run on a rented machine: every Legend of the field after the bans, a meta and a scratch island
+each, 8 generations, a 60-update training turn, a second epoch, the check under run 4's and run 3's networks. At about
+54 islands, six new decks each, 64 units: roughly 25,000 games a generation, under an hour on the 5090 at the
+deck searches' 10 to 25 a second.
+
 ### C7. Deck search beside the learning builder (built 2026-11-11; not yet run at scale)
 
 `rift/deck_search.py` (`python/rift/README.md`, "Deck search"): from a real list, races one-change neighbours on

@@ -192,7 +192,12 @@ class Trainer:
         # Plan C7b, the deck builder learning from its decks' games (`rift.builder_train`). None at a share of 0: then
         # nothing here touches it, and the run is the run as it was.
         self.builder = None
-        if sampling.builder > 0:
+        if sampling.builder > 0 and cfg.builder.found:
+            # The deck finder's decks (`rift.deck_finder`), dealt as the builder's would be, with nothing learned.
+            from .deck_finder import FoundDecks
+
+            self.builder = FoundDecks(cfg.builder.found, self.rb_py, self.say)
+        elif sampling.builder > 0:
             from .builder_train import DeckLearner
 
             self.builder = DeckLearner(cfg, run_dir, self.rb_py, self.device, self.say)
