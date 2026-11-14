@@ -1,0 +1,191 @@
+{
+ "radiance-set-release-case-1st-bashful-bloom": {
+  "rank": 1,
+  "rate": 0.7235576923076923,
+  "half": 0.019688354189532718,
+  "nash": 0.3913043478260872,
+  "note": "72% against the field after the bans (best of three, +-2) \u00b7 39% of the equilibrium"
+ },
+ "ldxp-sacramento-nexus-night-1st-void-burrower": {
+  "rank": 2,
+  "rate": 0.6947115384615384,
+  "half": 0.019749271451088075,
+  "nash": 0.04347826086956446,
+  "note": "69% against the field after the bans (best of three, +-2) \u00b7 4% of the equilibrium"
+ },
+ "zulus-nexus-night-3rd-relentless-storm": {
+  "rank": 3,
+  "rate": 0.65625,
+  "half": 0.020739986975913456,
+  "nash": 0.0,
+  "note": "66% against the field after the bans (best of three, +-2)"
+ },
+ "ldxp-sacramento-win-a-case-3rd-wuju-bladesman-repaired": {
+  "rank": 4,
+  "rate": 0.65625,
+  "half": 0.02098165853120193,
+  "nash": 0.0,
+  "note": "66% against the field after the bans (best of three, +-2)"
+ },
+ "radiance-set-release-case-2nd-daughter-of-the-void-repaired": {
+  "rank": 5,
+  "rate": 0.6484375,
+  "half": 0.020320222170640008,
+  "nash": 0.0,
+  "note": "65% against the field after the bans (best of three, +-2)"
+ },
+ "online-series-s5w1-2nd-grand-duelist": {
+  "rank": 6,
+  "rate": 0.6454326923076923,
+  "half": 0.020725941521812705,
+  "nash": 0.5652173913043482,
+  "note": "65% against the field after the bans (best of three, +-2) \u00b7 57% of the equilibrium"
+ },
+ "built-relentless-storm-532": {
+  "rank": 7,
+  "rate": 0.6268028846153846,
+  "half": 0.021159165740711423,
+  "nash": 0.0,
+  "note": "63% against the field after the bans (best of three, +-2)"
+ },
+ "built-grand-duelist-413": {
+  "rank": 8,
+  "rate": 0.6231971153846154,
+  "half": 0.02052607954800725,
+  "nash": 0.0,
+  "note": "62% against the field after the bans (best of three, +-2)"
+ },
+ "ldxp-sacramento-win-a-case-top8-iron-revenant-repaired": {
+  "rank": 9,
+  "rate": 0.6141826923076923,
+  "half": 0.020870331390667466,
+  "nash": 0.0,
+  "note": "61% against the field after the bans (best of three, +-2)"
+ },
+ "ldxp-sacramento-nexus-night-7th-mechanized-menace": {
+  "rank": 10,
+  "rate": 0.59375,
+  "half": 0.021146689759351474,
+  "nash": 0.0,
+  "note": "59% against the field after the bans (best of three, +-2)"
+ },
+ "401-games-vaughan-5k-6th-gloomist-repaired": {
+  "rank": 11,
+  "rate": 0.5847355769230769,
+  "half": 0.02126641379605236,
+  "nash": 0.0,
+  "note": "58% against the field after the bans (best of three, +-2)"
+ },
+ "radiance-set-release-case-6th-deceiver-repaired": {
+  "rank": 12,
+  "rate": 0.5835336538461539,
+  "half": 0.021098006072862503,
+  "nash": 0.0,
+  "note": "58% against the field after the bans (best of three, +-2)"
+ },
+ "vegas-singles-nexus-night-1st-agonys-embrace": {
+  "rank": 13,
+  "rate": 0.5793269230769231,
+  "half": 0.021879335220877375,
+  "nash": 0.0,
+  "note": "58% against the field after the bans (best of three, +-2)"
+ },
+ "orlando-showdown-3rd-voidreaver-repaired": {
+  "rank": 14,
+  "rate": 0.5348557692307693,
+  "half": 0.021184525229888333,
+  "nash": 0.0,
+  "note": "53% against the field after the bans (best of three, +-2)"
+ },
+ "ldxp-sacramento-showdown-2nd-herald-of-the-arcane": {
+  "rank": 15,
+  "rate": 0.5114182692307693,
+  "half": 0.020414051048772145,
+  "nash": 0.0,
+  "note": "51% against the field after the bans (best of three, +-2)"
+ },
+ "401-games-vaughan-5k-1st-pridestalker-repaired": {
+  "rank": 16,
+  "rate": 0.4987980769230769,
+  "half": 0.021624133765461497,
+  "nash": 0.0,
+  "note": "50% against the field after the bans (best of three, +-2)"
+ },
+ "melbourne-showdown-1st-scorn-of-the-moon": {
+  "rank": 17,
+  "rate": 0.4963942307692308,
+  "half": 0.02175001687790168,
+  "nash": 0.0,
+  "note": "50% against the field after the bans (best of three, +-2)"
+ },
+ "401-games-vaughan-5k-8th-emperor-of-the-sands": {
+  "rank": 18,
+  "rate": 0.46935096153846156,
+  "half": 0.021086788610803965,
+  "nash": 0.0,
+  "note": "47% against the field after the bans (best of three, +-2)"
+ },
+ "radiance-set-release-case-3rd-fire-below-the-mountain": {
+  "rank": 19,
+  "rate": 0.4609375,
+  "half": 0.021664075891884776,
+  "nash": 0.0,
+  "note": "46% against the field after the bans (best of three, +-2)"
+ },
+ "ldxp-sacramento-showdown-1st-the-exile-repaired": {
+  "rank": 20,
+  "rate": 0.43569711538461536,
+  "half": 0.021533464856609254,
+  "nash": 0.0,
+  "note": "44% against the field after the bans (best of three, +-2)"
+ },
+ "ldxp-sacramento-showdown-3rd-rogue-assassin-repaired": {
+  "rank": 21,
+  "rate": 0.4344951923076923,
+  "half": 0.02010139573936654,
+  "nash": 0.0,
+  "note": "43% against the field after the bans (best of three, +-2)"
+ },
+ "401-games-vaughan-5k-7th-blade-dancer-repaired": {
+  "rank": 22,
+  "rate": 0.38221153846153844,
+  "half": 0.02089647690336261,
+  "nash": 0.0,
+  "note": "38% against the field after the bans (best of three, +-2)"
+ },
+ "regional-europe-stuttgart-1st-heart-of-the-tempest-repaired": {
+  "rank": 23,
+  "rate": 0.35757211538461536,
+  "half": 0.020365850188789027,
+  "nash": 0.0,
+  "note": "36% against the field after the bans (best of three, +-2)"
+ },
+ "ka-zhi-yu-bo3-3rd-lady-of-clockwork-repaired": {
+  "rank": 24,
+  "rate": 0.24699519230769232,
+  "half": 0.019034567287794988,
+  "nash": 0.0,
+  "note": "25% against the field after the bans (best of three, +-2)"
+ },
+ "ldxp-sacramento-nexus-night-5th-boy-who-shattered-time-repaired": {
+  "rank": 25,
+  "rate": 0.19050480769230768,
+  "half": 0.01699048457799658,
+  "nash": 0.0,
+  "note": "19% against the field after the bans (best of three, +-2)"
+ },
+ "online-series-s5w1-top8-bloodharbor-ripper": {
+  "rank": 26,
+  "rate": 0.1466346153846154,
+  "half": 0.014404349324399015,
+  "nash": 0.0,
+  "note": "15% against the field after the bans (best of three, +-1)"
+ },
+ "shenyang-radiance-practice-top4-defender-of-tomorrow-repaired": {
+  "rank": 27,
+  "rate": 0.10396634615384616,
+  "half": 0.0145395437285721,
+  "nash": 0.0,
+  "note": "10% against the field after the bans (best of three, +-1)"
+ }
+}
