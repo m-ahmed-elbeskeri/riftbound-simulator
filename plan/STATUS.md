@@ -1836,14 +1836,45 @@ Dazzling Aurora; Baited Hook; the battlefields Emperor's Dais and Star Spring, i
 2026-11-23 play without them (CCS 50K Houston 2026-11-13 to 15, the GenG Showdown in Los Angeles 2026-11-20 to 22);
 the North America Regional (Las Vegas, 2026-12-11 to 13) plays with them. From 2027 bans come on the Friday two
 weeks before and after each Continental. Every list we hold for Riven, Kennen, Kai'Sa and Jayce plays a banned card;
-Volibear, Vex, Fiora, Viktor, Azir, Lillia, Ornn, Diana and Rek'Sai's lists play none.
+so does our one Vex list (three Zhonya's Hourglass, 2026-11-14: this line said none before); Volibear, Fiora,
+Viktor, Azir, Lillia, Ornn, Diana and Rek'Sai's lists play none.
 
 **What was built.** `rift/bans.py` holds the update (the engine's `BANNED_CARDS` does not: adding it is an oracle
 change, and every pool list would turn illegal), repairs a deck by rule, and writes the field after the bans:
 `decks/postban-2026-11-23/`, 58 decks, 32 repaired (Riven, The Exile to Riven, Deserter). `rift.deck_search
 --exclude` keeps a search inside it. Run 4's machine plays the matrices before and after and four searches after
-(above, Phase B). Next: read those, check the searches' winners against their starts in agent games, then decide
-whether the engine takes a dated ban list (the training pool after 2026-11-23 needs it).
+(above, Phase B).
+
+**The matrices, run 4's final network piloting (2026-11-14).** Best of three, 32 seeds a pairing from both seats,
+no engine error (`runs/metagame/run4-pre/`, 25 decks; `run4-post/`, the field after the bans plus the builder's two
+legal decks, Fiora #413 and Volibear #532, 27 decks, 22,464 matches). Each deck against the others, equally:
+
+| | Before the bans | | After the bans | |
+|---:|---|---:|---|---:|
+| 1 | Riven, The Exile | 77.6% | Lillia, Bashful Bloom | 72.4% |
+| 2 | Jayce, Defender of Tomorrow | 72.1% | Rek'Sai, Void Burrower | 69.5% |
+| 3 | Lillia, Bashful Bloom | 70.6% | Volibear, Relentless Storm | 65.6% |
+| 4 | Master Yi, Wuju Bladesman | 64.6% | Master Yi (repaired) | 65.6% |
+| 5 | Volibear, Relentless Storm | 63.1% | Kai'Sa (repaired) | 64.8% |
+| 6 | Rek'Sai, Void Burrower | 62.8% | Fiora, Grand Duelist | 64.5% |
+| 7 | Vex, Gloomist | 60.9% | Volibear, built #532 | 62.7% |
+| 8 | Fiora, Grand Duelist | 58.7% | Fiora, built #413 | 62.3% |
+
+About 2 points either way. The equilibrium before: Jayce 52%, Lillia 28%, Riven 20%; after: Fiora 57%, Lillia 39%,
+Rek'Sai 4% (the resamples keep Lillia every time, Fiora 68%). Lillia beats Rek'Sai 91 to 9 and Kai'Sa 81 to 19;
+her worst are Vex (repaired, 38) and Volibear (45). In a 128-player event drawn from the old field's shares, Lillia makes the
+cut 34% and wins 9%; Volibear and Fiora 26 and 24%, both 5%; a deck of no note 6.2% and 0.8%.
+
+What to trust. The builder's two decks are not better than the lists of their Legends (62.7 and 62.3 against
+65.6 and 64.5), as before. Repaired Jayce fell from 72% to 10% and repaired Riven from 78% to 44%: a repair by rule
+is no answer for a deck built around a banned card, and their places say nothing about those Legends after the
+bans. With this network piloting, Kennen rose from 44.8% (run 3) to 54.2% and Kai'Sa from 47.2% to 52.0% before
+the bans, which points to the pilot more than the engine for their low places. The field-weighted reports
+(`respond-field`, `tournament-field`) keep the old shares, Riven 35%, so they overweigh a repaired Riven no one may
+play. `python -m rift.bans rank` writes `decks/postban-2026-11-23/ranking.json`, the play page's order.
+
+Next: the four searches (running), check their winners against their starts in agent games, then decide whether
+the engine takes a dated ban list (the training pool after 2026-11-23 needs it).
 
 ### C7. Deck search beside the learning builder (built 2026-11-11; not yet run at scale)
 
