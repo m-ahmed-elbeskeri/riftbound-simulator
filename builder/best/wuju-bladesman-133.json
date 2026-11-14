@@ -1,0 +1,55 @@
+{
+  "name": "Built Wuju Bladesman 133",
+  "legend": "wuju-bladesman",
+  "champion": "master-yi-tempered",
+  "main": {
+    "master-yi-tempered": 1,
+    "rampage": 2,
+    "pit-rookie": 3,
+    "alpha-strike": 2,
+    "defy": 3,
+    "en-garde": 3,
+    "charm": 2,
+    "stalwart-goatherd": 1,
+    "irresistible-faefolk": 2,
+    "lonely-poro": 3,
+    "kinkou-initiate": 2,
+    "punch-first": 3,
+    "discipline": 3,
+    "nidalee": 1,
+    "rengar-trophy-hunter": 3,
+    "scuttle-crab": 3,
+    "back-off": 1,
+    "zhonyas-hourglass": 1,
+    "repulse": 1
+  },
+  "battlefields": [
+    "emperors-dais",
+    "star-spring",
+    "seat-of-power"
+  ],
+  "runes": {
+    "calm": 6,
+    "body": 6
+  },
+  "sideboard": {
+    "akshan-mischievous": 2,
+    "trinity-force": 2,
+    "hush": 3,
+    "graves-blasting-through": 3
+  },
+  "source": "rift.builder_train (plan C7b)",
+  "builder": {
+    "id": 133,
+    "legend": "wuju-bladesman",
+    "update": 90,
+    "games": 64,
+    "other_games": 0,
+    "win_rate": 0.859375,
+    "field": 0.49963904619603533,
+    "score": 0.35973595380396467,
+    "log_prob": -130.95428079739213,
+    "scored_at": 99,
+    "rank": 2
+  }
+}

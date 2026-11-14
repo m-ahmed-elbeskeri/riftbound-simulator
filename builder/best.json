@@ -1,0 +1,98 @@
+[
+  {
+    "id": 81,
+    "legend": "the-exile",
+    "update": 54,
+    "games": 71,
+    "other_games": 0,
+    "win_rate": 0.8732394366197183,
+    "field": 0.5015609950127633,
+    "score": 0.37167844160695507,
+    "log_prob": -138.8214031405514,
+    "scored_at": 66
+  },
+  {
+    "id": 133,
+    "legend": "wuju-bladesman",
+    "update": 90,
+    "games": 64,
+    "other_games": 0,
+    "win_rate": 0.859375,
+    "field": 0.49963904619603533,
+    "score": 0.35973595380396467,
+    "log_prob": -130.95428079739213,
+    "scored_at": 99
+  },
+  {
+    "id": 413,
+    "legend": "grand-duelist",
+    "update": 290,
+    "games": 72,
+    "other_games": 0,
+    "win_rate": 0.8472222222222222,
+    "field": 0.5005242134096156,
+    "score": 0.3466980088126066,
+    "log_prob": -140.8804381377995,
+    "scored_at": 301
+  },
+  {
+    "id": 313,
+    "legend": "the-exile",
+    "update": 218,
+    "games": 65,
+    "other_games": 0,
+    "win_rate": 0.8461538461538461,
+    "field": 0.49983422977767195,
+    "score": 0.3463196163761742,
+    "log_prob": -128.79651695885696,
+    "scored_at": 230
+  },
+  {
+    "id": 227,
+    "legend": "grand-duelist",
+    "update": 158,
+    "games": 73,
+    "other_games": 0,
+    "win_rate": 0.8356164383561644,
+    "field": 0.49902033318510036,
+    "score": 0.33659610517106403,
+    "log_prob": -136.81730576232076,
+    "scored_at": 170
+  },
+  {
+    "id": 164,
+    "legend": "the-exile",
+    "update": 112,
+    "games": 64,
+    "other_games": 0,
+    "win_rate": 0.828125,
+    "field": 0.4988343061451652,
+    "score": 0.3292906938548348,
+    "log_prob": -147.77256145817228,
+    "scored_at": 124
+  },
+  {
+    "id": 532,
+    "legend": "relentless-storm",
+    "update": 375,
+    "games": 69,
+    "other_games": 0,
+    "win_rate": 0.8260869565217391,
+    "field": 0.5012661989528973,
+    "score": 0.3248207575688418,
+    "log_prob": -158.0363230165094,
+    "scored_at": 387
+  },
+  {
+    "id": 445,
+    "legend": "the-exile",
+    "update": 313,
+    "games": 73,
+    "other_games": 0,
+    "win_rate": 0.821917808219178,
+    "field": 0.4996295368985942,
+    "score": 0.3222882713205839,
+    "log_prob": -150.02065325260628,
+    "scored_at": 325
+  }
+]

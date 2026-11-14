@@ -1,0 +1,61 @@
+{
+  "name": "Built The Exile 164",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "switcheroo": 2,
+    "reckless-innovator": 1,
+    "discipline": 3,
+    "edge-of-night": 1,
+    "tideturner": 3,
+    "blade-of-the-exile": 3,
+    "astral-heron": 3,
+    "stellacorn-herder": 3,
+    "meditation": 1,
+    "bedeviling-stranger": 2,
+    "zhonyas-hourglass": 3,
+    "star-crossed": 1,
+    "defy": 3,
+    "battle-preparations": 2,
+    "scuttle-crab": 3,
+    "ride-the-wind": 1,
+    "blitzcrank-impassive": 1,
+    "gust": 1,
+    "the-waters-wage": 1,
+    "rebuke": 1
+  },
+  "battlefields": [
+    "star-spring",
+    "emperors-dais",
+    "rakelstake"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "sideboard": {
+    "rebuke": 1,
+    "star-crossed": 1,
+    "vex-apathetic": 1,
+    "decree-of-focus": 1,
+    "not-so-fast": 2,
+    "illaoi-prophet-of-the-great-kraken": 1,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 2
+  },
+  "source": "rift.builder_train (plan C7b)",
+  "builder": {
+    "id": 164,
+    "legend": "the-exile",
+    "update": 112,
+    "games": 64,
+    "other_games": 0,
+    "win_rate": 0.828125,
+    "field": 0.4988343061451652,
+    "score": 0.3292906938548348,
+    "log_prob": -147.77256145817228,
+    "scored_at": 124,
+    "rank": 6
+  }
+}

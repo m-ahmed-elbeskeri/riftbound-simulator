@@ -1,0 +1,58 @@
+{
+  "name": "Built Relentless Storm 532",
+  "legend": "relentless-storm",
+  "champion": "volibear-furious",
+  "main": {
+    "volibear-furious": 2,
+    "shadow-assassin": 2,
+    "dune-drake": 3,
+    "kadregrin-the-infernal": 2,
+    "herald-of-scales": 2,
+    "rengar-trophy-hunter": 3,
+    "blazing-scorcher": 2,
+    "bilgewater-tracker": 3,
+    "seraphic-wyvern": 3,
+    "kinkou-initiate": 3,
+    "eclipse-dragon": 1,
+    "gentle-gemdragon": 3,
+    "challenge": 2,
+    "sky-splitter": 2,
+    "falling-star": 1,
+    "elder-dragon": 3,
+    "inferna": 2,
+    "sudden-storm": 1
+  },
+  "battlefields": [
+    "sigil-of-the-storm",
+    "forgotten-monument",
+    "dragon-roost"
+  ],
+  "runes": {
+    "fury": 6,
+    "body": 6
+  },
+  "sideboard": {
+    "punch-first": 1,
+    "sabotage": 1,
+    "brittle-steel": 1,
+    "challenge": 1,
+    "repulse": 3,
+    "sudden-storm": 1,
+    "decree-of-rage": 1,
+    "k-sante-courageous": 1
+  },
+  "source": "rift.builder_train (plan C7b)",
+  "builder": {
+    "id": 532,
+    "legend": "relentless-storm",
+    "update": 375,
+    "games": 69,
+    "other_games": 0,
+    "win_rate": 0.8260869565217391,
+    "field": 0.5012661989528973,
+    "score": 0.3248207575688418,
+    "log_prob": -158.0363230165094,
+    "scored_at": 387,
+    "rank": 7
+  }
+}
