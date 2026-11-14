@@ -1,0 +1,42 @@
+{
+  "name": "Run 4's deck builder, its grand-duelist-413 (legal after the 2026-11-23 bans)",
+  "legend": "grand-duelist",
+  "champion": "fiora-victorious",
+  "main": {
+    "fiora-victorious": 1,
+    "kinkou-initiate": 2,
+    "rampage": 3,
+    "rengar-trophy-hunter": 3,
+    "pit-rookie": 2,
+    "kayle-justified": 3,
+    "akshan-mischievous": 2,
+    "sacrifice": 3,
+    "shepherds-heirloom": 3,
+    "rift-herald": 3,
+    "hidden-blade": 2,
+    "elder-dragon": 3,
+    "punch-first": 3,
+    "repulse": 1,
+    "mordekaiser-dominating": 2,
+    "ruin-runner": 2,
+    "riposte": 1,
+    "carrion-dredger": 1
+  },
+  "battlefields": [
+    "risen-altar",
+    "black-market",
+    "sunken-temple"
+  ],
+  "runes": {
+    "body": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "sabotage": 2,
+    "salvage": 3,
+    "flurry-of-blades": 1,
+    "decree-of-strength": 2,
+    "riposte": 1,
+    "zaun-punk": 1
+  }
+}

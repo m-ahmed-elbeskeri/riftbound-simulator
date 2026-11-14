@@ -124,7 +124,7 @@ function runDetail(run: string) {
 
 /**
  * The field after the 2026-11-23 bans (`python -m rift.bans`): each Legend's list from the tournaments' field,
- * repaired where it held a banned card. In order of strength once `ranking.json` is there (written from the
+ * repaired where it held a banned card, and any other deck `ranking.json` places (the deck builder's). In order of strength once `ranking.json` is there (written from the
  * post-ban matrix: `rank`, `note`), else by the Legend's share of the field before the bans (`weights.json`).
  */
 const POSTBAN = "decks/postban-2026-11-23";
@@ -140,8 +140,11 @@ function postbanDecks(): { ref: string; spec: DeckSpec; group: string; order: nu
   const weights = (read("weights.json") ?? {}) as Record<string, number>;
   const ranking = read("ranking.json") as Record<string, { rank: number; note: string }> | null;
   const out: { ref: string; spec: DeckSpec; group: string; order: number; note: string }[] = [];
-  for (const [stem, weight] of Object.entries(weights)) {
-    if (!(weight > 0) || !existsSync(join(POSTBAN, `${stem}.json`))) continue;
+  // The field's decks, and any other the ranking placed (the deck builder's, say).
+  const stems = new Set([...Object.keys(weights).filter((k) => weights[k]! > 0), ...Object.keys(ranking ?? {})]);
+  for (const stem of stems) {
+    const weight = weights[stem] ?? 0;
+    if (!existsSync(join(POSTBAN, `${stem}.json`))) continue;
     try {
       const spec = resolveDeck(`${POSTBAN}/${stem}.json`);
       const ranked = ranking?.[stem];
@@ -150,7 +153,7 @@ function postbanDecks(): { ref: string; spec: DeckSpec; group: string; order: nu
         spec,
         group: "postban",
         order: ranked?.rank ?? 1000 - weight * 100,
-        note: ranked?.note ?? `${Math.round(weight * 100)}% of the field before the bans${stem.endsWith("-repaired") ? " · repaired" : ""}`,
+        note: (ranked?.note ?? `${Math.round(weight * 100)}% of the field before the bans`) + (stem.endsWith("-repaired") ? " · repaired" : stem.startsWith("built-") ? " · built by the deck builder" : ""),
       });
     } catch {
       // A file that is not a deck is not offered.
