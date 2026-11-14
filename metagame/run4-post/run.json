@@ -1,0 +1,170 @@
+{
+ "format": "match",
+ "pilot": "../runs/ppo/run4/latest.pt",
+ "greedy": true,
+ "seed": 424242,
+ "decks": [
+  {
+   "id": "ldxp-sacramento-showdown-1st-the-exile-repaired",
+   "legend": "the-exile",
+   "name": "Riven, The Exile",
+   "sha256": "5a3fb410711331eaffddacf57561e8209f588d2dc0558b1540bc3635250b81b7"
+  },
+  {
+   "id": "regional-europe-stuttgart-1st-heart-of-the-tempest-repaired",
+   "legend": "heart-of-the-tempest",
+   "name": "Kennen, Heart of the Tempest",
+   "sha256": "f6b09d0e5d6942c6a5953b73fb9c6f5060d6cf0997efd5ab04202ddfad6fef61"
+  },
+  {
+   "id": "radiance-set-release-case-2nd-daughter-of-the-void-repaired",
+   "legend": "daughter-of-the-void",
+   "name": "Kai'Sa, Daughter of the Void",
+   "sha256": "5d28910d153fde88512e4c13530820b6399a53ba578cf302a653a61bd6e6aef3"
+  },
+  {
+   "id": "ldxp-sacramento-showdown-3rd-rogue-assassin-repaired",
+   "legend": "rogue-assassin",
+   "name": "Akali, Rogue Assassin",
+   "sha256": "1e285d44763732c8c5cea8c30721eff90ffae20b1fb6eb7a927ab5572ff05043"
+  },
+  {
+   "id": "401-games-vaughan-5k-1st-pridestalker-repaired",
+   "legend": "pridestalker",
+   "name": "Rengar, Pridestalker",
+   "sha256": "a167fa546efb61a93f1a4b4c296672f982aa8af562ad4bd93977c906a34d02f1"
+  },
+  {
+   "id": "radiance-set-release-case-1st-bashful-bloom",
+   "legend": "bashful-bloom",
+   "name": "Lillia, Bashful Bloom",
+   "sha256": "12fdd03e420ec8ba8a949966cd07e409bcfa47ac24050dfd5174fccceeb81fb4"
+  },
+  {
+   "id": "shenyang-radiance-practice-top4-defender-of-tomorrow-repaired",
+   "legend": "defender-of-tomorrow",
+   "name": "Jayce, Defender of Tomorrow",
+   "sha256": "e94c9f322ccb5d6e4d06ee104d2f9147f06332c9e6fc7da2b30c693952bb45af"
+  },
+  {
+   "id": "radiance-set-release-case-3rd-fire-below-the-mountain",
+   "legend": "fire-below-the-mountain",
+   "name": "Ornn, Fire Below the Mountain",
+   "sha256": "e3c6a080efdd0eac01aace67a8393240ef7ad2955c4ba4c6f2488887b7ac04c4"
+  },
+  {
+   "id": "ldxp-sacramento-showdown-2nd-herald-of-the-arcane",
+   "legend": "herald-of-the-arcane",
+   "name": "Viktor, Herald of the Arcane",
+   "sha256": "24c11073cf93359c06213fee8c3fbce67dcf17e7e0f8efbcac62a760389d471d"
+  },
+  {
+   "id": "vegas-singles-nexus-night-1st-agonys-embrace",
+   "legend": "agonys-embrace",
+   "name": "Evelynn, Agony's Embrace",
+   "sha256": "0bdb9c238724da86c8b212135c0c2811e62b27cd5f3a95965ea8669efd8f0c88"
+  },
+  {
+   "id": "401-games-vaughan-5k-7th-blade-dancer-repaired",
+   "legend": "blade-dancer",
+   "name": "Irelia, Blade Dancer",
+   "sha256": "3ea72953a16108860afd20098962db29a180baa569e9cd728456730a6eeae1d0"
+  },
+  {
+   "id": "online-series-s5w1-top8-bloodharbor-ripper",
+   "legend": "bloodharbor-ripper",
+   "name": "Pyke, Bloodharbor Ripper",
+   "sha256": "83f0ddfe782ec20bf0c40466dce5532ae579f6dcd7a7a27123238ca97eeb8e55"
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-5th-boy-who-shattered-time-repaired",
+   "legend": "boy-who-shattered-time",
+   "name": "Ekko, Boy Who Shattered Time",
+   "sha256": "55249d17167b8ea39145eacac11f442aa533f57d986a2f112dc5dfc55ff567f1"
+  },
+  {
+   "id": "radiance-set-release-case-6th-deceiver-repaired",
+   "legend": "deceiver",
+   "name": "LeBlanc, Deceiver",
+   "sha256": "0851c47a577a19233ecce05dc204c893a1fd2b557dc8036fb511736cca463001"
+  },
+  {
+   "id": "401-games-vaughan-5k-8th-emperor-of-the-sands",
+   "legend": "emperor-of-the-sands",
+   "name": "Azir, Emperor of the Sands",
+   "sha256": "fee52828cc0d1441befd84e4a9b70d9dd3bf5ff92d335a88bdba336a183cf164"
+  },
+  {
+   "id": "401-games-vaughan-5k-6th-gloomist-repaired",
+   "legend": "gloomist",
+   "name": "Vex, Gloomist",
+   "sha256": "ab7cc1b63ad871e3cffd620f4fb4b67a2480439b588b8df42e216052a989a347"
+  },
+  {
+   "id": "online-series-s5w1-2nd-grand-duelist",
+   "legend": "grand-duelist",
+   "name": "Fiora, Grand Duelist",
+   "sha256": "93c0ac5c192d3de80aa7be1a651ac3138c980f4ec0cfb303aaf180173098ea49"
+  },
+  {
+   "id": "ldxp-sacramento-win-a-case-top8-iron-revenant-repaired",
+   "legend": "iron-revenant",
+   "name": "Mordekaiser, Iron Revenant",
+   "sha256": "909fb2c403b57d915f502d88b826c306a98933dfc3841a759284bea525a9c6fe"
+  },
+  {
+   "id": "ka-zhi-yu-bo3-3rd-lady-of-clockwork-repaired",
+   "legend": "lady-of-clockwork",
+   "name": "Orianna, Lady of Clockwork",
+   "sha256": "673a557cb4239dbcc98d1bc44749bd4dc5e56158738345635403f1ec614cc56c"
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-7th-mechanized-menace",
+   "legend": "mechanized-menace",
+   "name": "Rumble, Mechanized Menace",
+   "sha256": "fa993792c9775d6dca3ddd306b1a7d985c9c429a4e0a08ad1996b3ede21e4706"
+  },
+  {
+   "id": "zulus-nexus-night-3rd-relentless-storm",
+   "legend": "relentless-storm",
+   "name": "Volibear, Relentless Storm",
+   "sha256": "01d4524335167c2e92b69b96bd48a4ef626f58f3280affa097acca1014b121f4"
+  },
+  {
+   "id": "melbourne-showdown-1st-scorn-of-the-moon",
+   "legend": "scorn-of-the-moon",
+   "name": "Diana, Scorn of the Moon",
+   "sha256": "47b979389c33479f4c316706b0808ab30c46cf146ab8055f22409252a2b8c7db"
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-1st-void-burrower",
+   "legend": "void-burrower",
+   "name": "Rek'Sai, Void Burrower",
+   "sha256": "d6f30c4a9e45a2324dcfa26c47204ed768e2bc4879766c4ece768dd272678581"
+  },
+  {
+   "id": "orlando-showdown-3rd-voidreaver-repaired",
+   "legend": "voidreaver",
+   "name": "Kha'Zix, Voidreaver",
+   "sha256": "9a192b6b53e8d9a54bb042c6861a741b86813c98fcc5864d9c26efbe0eacc76c"
+  },
+  {
+   "id": "ldxp-sacramento-win-a-case-3rd-wuju-bladesman-repaired",
+   "legend": "wuju-bladesman",
+   "name": "Master Yi, Wuju Bladesman",
+   "sha256": "4094c08f0f4ad5fbf0924de87d2a39a6f56c09ef89a721910f63e536824be5fa"
+  },
+  {
+   "id": "built-grand-duelist-413",
+   "legend": "grand-duelist",
+   "name": "Fiora, Grand Duelist",
+   "sha256": "772ae54b877f3e89b3e8324368685a809e8e4c4f64bebc8e69ffbe9b89107faf"
+  },
+  {
+   "id": "built-relentless-storm-532",
+   "legend": "relentless-storm",
+   "name": "Volibear, Relentless Storm",
+   "sha256": "89cd933e4d3f84ac3d028d9485fb06bf152ec0f73f88815b0dab123d5011297e"
+  }
+ ]
+}

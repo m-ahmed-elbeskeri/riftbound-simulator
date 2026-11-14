@@ -1,0 +1,182 @@
+{
+ "matrix": "../runs/metagame/run4-pre/matrix.json",
+ "field": "../runs/cloud-job/meta/pre-weights.json",
+ "label": "../runs/cloud-job/meta/pre-weights.json",
+ "decks": [
+  {
+   "id": "shenyang-radiance-practice-top4-defender-of-tomorrow",
+   "name": "Jayce, Defender of Tomorrow",
+   "share": 0.028169014084507046,
+   "rate": 0.683098591549296,
+   "half": 0.04504205912443565
+  },
+  {
+   "id": "ldxp-sacramento-showdown-1st-the-exile",
+   "name": "Riven, The Exile",
+   "share": 0.35211267605633806,
+   "rate": 0.6725352112676056,
+   "half": 0.01907763147936337
+  },
+  {
+   "id": "radiance-set-release-case-1st-bashful-bloom",
+   "name": "Lillia, Bashful Bloom",
+   "share": 0.028169014084507046,
+   "rate": 0.5858274647887325,
+   "half": 0.042788086128723944
+  },
+  {
+   "id": "zulus-nexus-night-3rd-relentless-storm",
+   "name": "Volibear, Relentless Storm",
+   "share": 0.014084507042253523,
+   "rate": 0.5473151408450705,
+   "half": 0.045806556316551186
+  },
+  {
+   "id": "ldxp-sacramento-win-a-case-3rd-wuju-bladesman",
+   "name": "Master Yi, Wuju Bladesman",
+   "share": 0.014084507042253523,
+   "rate": 0.5473151408450705,
+   "half": 0.04515962155565184
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-1st-void-burrower",
+   "name": "Rek'Sai, Void Burrower",
+   "share": 0.014084507042253523,
+   "rate": 0.5345510563380282,
+   "half": 0.046709679295113375
+  },
+  {
+   "id": "401-games-vaughan-5k-6th-gloomist",
+   "name": "Vex, Gloomist",
+   "share": 0.014084507042253523,
+   "rate": 0.49515845070422543,
+   "half": 0.04555707719171931
+  },
+  {
+   "id": "online-series-s5w1-2nd-grand-duelist",
+   "name": "Fiora, Grand Duelist",
+   "share": 0.014084507042253523,
+   "rate": 0.49449823943661975,
+   "half": 0.04426567583218074
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-7th-mechanized-menace",
+   "name": "Rumble, Mechanized Menace",
+   "share": 0.014084507042253523,
+   "rate": 0.4810739436619719,
+   "half": 0.045723868125805
+  },
+  {
+   "id": "radiance-set-release-case-6th-deceiver",
+   "name": "LeBlanc, Deceiver",
+   "share": 0.014084507042253523,
+   "rate": 0.46390845070422543,
+   "half": 0.045407951909300706
+  },
+  {
+   "id": "regional-europe-stuttgart-1st-heart-of-the-tempest",
+   "name": "Kennen, Heart of the Tempest",
+   "share": 0.12676056338028172,
+   "rate": 0.4416813380281691,
+   "half": 0.04207075389674728
+  },
+  {
+   "id": "radiance-set-release-case-2nd-daughter-of-the-void",
+   "name": "Kai'Sa, Daughter of the Void",
+   "share": 0.08450704225352114,
+   "rate": 0.40713028169014087,
+   "half": 0.03785251036208884
+  },
+  {
+   "id": "ldxp-sacramento-showdown-3rd-rogue-assassin",
+   "name": "Akali, Rogue Assassin",
+   "share": 0.05633802816901409,
+   "rate": 0.39326584507042256,
+   "half": 0.039952332321576106
+  },
+  {
+   "id": "vegas-singles-nexus-night-1st-agonys-embrace",
+   "name": "Evelynn, Agony's Embrace",
+   "share": 0.014084507042253523,
+   "rate": 0.3871038732394367,
+   "half": 0.037592892589736276
+  },
+  {
+   "id": "ldxp-sacramento-win-a-case-top8-iron-revenant",
+   "name": "Mordekaiser, Iron Revenant",
+   "share": 0.014084507042253523,
+   "rate": 0.3723591549295776,
+   "half": 0.03756720659800307
+  },
+  {
+   "id": "orlando-showdown-3rd-voidreaver",
+   "name": "Kha'Zix, Voidreaver",
+   "share": 0.014084507042253523,
+   "rate": 0.3672975352112677,
+   "half": 0.04002658790588654
+  },
+  {
+   "id": "radiance-set-release-case-3rd-fire-below-the-mountain",
+   "name": "Ornn, Fire Below the Mountain",
+   "share": 0.028169014084507046,
+   "rate": 0.3362676056338028,
+   "half": 0.04023073729829382
+  },
+  {
+   "id": "401-games-vaughan-5k-1st-pridestalker",
+   "name": "Rengar, Pridestalker",
+   "share": 0.04225352112676057,
+   "rate": 0.31910211267605637,
+   "half": 0.03356987183708355
+  },
+  {
+   "id": "melbourne-showdown-1st-scorn-of-the-moon",
+   "name": "Diana, Scorn of the Moon",
+   "share": 0.014084507042253523,
+   "rate": 0.30501760563380287,
+   "half": 0.033963759492400394
+  },
+  {
+   "id": "401-games-vaughan-5k-8th-emperor-of-the-sands",
+   "name": "Azir, Emperor of the Sands",
+   "share": 0.014084507042253523,
+   "rate": 0.299955985915493,
+   "half": 0.03529867509900519
+  },
+  {
+   "id": "ldxp-sacramento-showdown-2nd-herald-of-the-arcane",
+   "name": "Viktor, Herald of the Arcane",
+   "share": 0.028169014084507046,
+   "rate": 0.2948943661971832,
+   "half": 0.03469842715085526
+  },
+  {
+   "id": "401-games-vaughan-5k-7th-blade-dancer",
+   "name": "Irelia, Blade Dancer",
+   "share": 0.014084507042253523,
+   "rate": 0.26320422535211274,
+   "half": 0.03340555757437612
+  },
+  {
+   "id": "ka-zhi-yu-bo3-3rd-lady-of-clockwork",
+   "name": "Orianna, Lady of Clockwork",
+   "share": 0.014084507042253523,
+   "rate": 0.19256161971830987,
+   "half": 0.025430629628774928
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-5th-boy-who-shattered-time",
+   "name": "Ekko, Boy Who Shattered Time",
+   "share": 0.014084507042253523,
+   "rate": 0.11531690140845073,
+   "half": 0.024327534424961494
+  },
+  {
+   "id": "online-series-s5w1-top8-bloodharbor-ripper",
+   "name": "Pyke, Bloodharbor Ripper",
+   "share": 0.014084507042253523,
+   "rate": 0.07152288732394367,
+   "half": 0.022683701826915554
+  }
+ ]
+}

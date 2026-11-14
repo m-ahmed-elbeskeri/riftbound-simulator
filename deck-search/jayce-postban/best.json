@@ -1,0 +1,43 @@
+{
+  "battlefields": [
+    "dragon-roost",
+    "forgotten-monument",
+    "sigil-of-the-storm"
+  ],
+  "champion": "jayce-brilliant-inventor",
+  "legend": "defender-of-tomorrow",
+  "main": {
+    "bellows-breath": 3,
+    "catalyst-of-aeons": 3,
+    "clairvoyance": 1,
+    "deadly-flourish": 2,
+    "disposal-order": 1,
+    "dredge-up": 1,
+    "elder-dragon": 3,
+    "flurry-of-blades": 3,
+    "garbage-grabber": 2,
+    "gentle-gemdragon": 2,
+    "gutter-palace": 2,
+    "jayce-brilliant-inventor": 1,
+    "mobilize": 3,
+    "platewyrm-egg": 3,
+    "progress-day": 2,
+    "promising-future": 2,
+    "sabotage": 1,
+    "shock-blast": 1,
+    "temporal-breach": 1,
+    "the-empyrean": 3
+  },
+  "name": "\u6770\u65af (riftdecks.com, \u963f\u8fbe) (repaired for the 2026-11-23 bans)",
+  "runes": {
+    "body": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "disposal-order": 1,
+    "rocket-barrage": 1,
+    "sprite-burst": 1,
+    "turn-to-dust": 2
+  }
+}

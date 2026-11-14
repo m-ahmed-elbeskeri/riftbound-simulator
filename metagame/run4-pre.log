@@ -1,0 +1,281 @@
+25 decks, 300 pairings, 32 seeds: 19200 matches, 19200 to play; pilot ../runs/ppo/run4/latest.pt, 2 workers
+w1: 200 of 9600, 2.53 a second, 62 minutes left
+w0: 200 of 9600, 2.40 a second, 65 minutes left
+w1: 400 of 9600, 2.95 a second, 52 minutes left
+w0: 400 of 9600, 2.84 a second, 54 minutes left
+w1: 600 of 9600, 3.22 a second, 47 minutes left
+w0: 600 of 9600, 3.16 a second, 47 minutes left
+w1: 800 of 9600, 3.45 a second, 42 minutes left
+w0: 800 of 9600, 3.29 a second, 45 minutes left
+w1: 1000 of 9600, 3.51 a second, 41 minutes left
+w0: 1000 of 9600, 3.36 a second, 43 minutes left
+w1: 1200 of 9600, 3.57 a second, 39 minutes left
+w0: 1200 of 9600, 3.42 a second, 41 minutes left
+w1: 1400 of 9600, 3.63 a second, 38 minutes left
+w0: 1400 of 9600, 3.50 a second, 39 minutes left
+w1: 1600 of 9600, 3.61 a second, 37 minutes left
+w0: 1600 of 9600, 3.50 a second, 38 minutes left
+w1: 1800 of 9600, 3.65 a second, 36 minutes left
+w0: 1800 of 9600, 3.55 a second, 37 minutes left
+w1: 2000 of 9600, 3.69 a second, 34 minutes left
+w0: 2000 of 9600, 3.60 a second, 35 minutes left
+w1: 2200 of 9600, 3.69 a second, 33 minutes left
+w0: 2200 of 9600, 3.59 a second, 34 minutes left
+w1: 2400 of 9600, 3.72 a second, 32 minutes left
+w0: 2400 of 9600, 3.61 a second, 33 minutes left
+w1: 2600 of 9600, 3.73 a second, 31 minutes left
+w0: 2600 of 9600, 3.63 a second, 32 minutes left
+w1: 2800 of 9600, 3.74 a second, 30 minutes left
+w0: 2800 of 9600, 3.62 a second, 31 minutes left
+w1: 3000 of 9600, 3.77 a second, 29 minutes left
+w0: 3000 of 9600, 3.64 a second, 30 minutes left
+w1: 3200 of 9600, 3.75 a second, 28 minutes left
+w0: 3200 of 9600, 3.64 a second, 29 minutes left
+w1: 3400 of 9600, 3.77 a second, 27 minutes left
+w0: 3400 of 9600, 3.64 a second, 28 minutes left
+w1: 3600 of 9600, 3.78 a second, 26 minutes left
+w0: 3600 of 9600, 3.65 a second, 27 minutes left
+w1: 3800 of 9600, 3.81 a second, 25 minutes left
+w0: 3800 of 9600, 3.67 a second, 26 minutes left
+w1: 4000 of 9600, 3.80 a second, 25 minutes left
+w0: 4000 of 9600, 3.65 a second, 26 minutes left
+w1: 4200 of 9600, 3.83 a second, 24 minutes left
+w0: 4200 of 9600, 3.66 a second, 25 minutes left
+w1: 4400 of 9600, 3.82 a second, 23 minutes left
+w0: 4400 of 9600, 3.67 a second, 24 minutes left
+w1: 4600 of 9600, 3.81 a second, 22 minutes left
+w1: 4800 of 9600, 3.82 a second, 21 minutes left
+w0: 4600 of 9600, 3.66 a second, 23 minutes left
+w0: 4800 of 9600, 3.67 a second, 22 minutes left
+w1: 5000 of 9600, 3.82 a second, 20 minutes left
+w1: 5200 of 9600, 3.83 a second, 19 minutes left
+w0: 5000 of 9600, 3.68 a second, 21 minutes left
+w1: 5400 of 9600, 3.84 a second, 18 minutes left
+w0: 5200 of 9600, 3.67 a second, 20 minutes left
+w1: 5600 of 9600, 3.85 a second, 17 minutes left
+w0: 5400 of 9600, 3.68 a second, 19 minutes left
+w1: 5800 of 9600, 3.85 a second, 16 minutes left
+w0: 5600 of 9600, 3.70 a second, 18 minutes left
+w1: 6000 of 9600, 3.87 a second, 16 minutes left
+w0: 5800 of 9600, 3.70 a second, 17 minutes left
+w1: 6200 of 9600, 3.87 a second, 15 minutes left
+w0: 6000 of 9600, 3.71 a second, 16 minutes left
+w1: 6400 of 9600, 3.88 a second, 14 minutes left
+w0: 6200 of 9600, 3.71 a second, 15 minutes left
+w1: 6600 of 9600, 3.89 a second, 13 minutes left
+w0: 6400 of 9600, 3.72 a second, 14 minutes left
+w1: 6800 of 9600, 3.90 a second, 12 minutes left
+w0: 6600 of 9600, 3.73 a second, 13 minutes left
+w1: 7000 of 9600, 3.89 a second, 11 minutes left
+w0: 6800 of 9600, 3.75 a second, 12 minutes left
+w1: 7200 of 9600, 3.89 a second, 10 minutes left
+w0: 7000 of 9600, 3.75 a second, 12 minutes left
+w1: 7400 of 9600, 3.90 a second, 9 minutes left
+w0: 7200 of 9600, 3.75 a second, 11 minutes left
+w1: 7600 of 9600, 3.89 a second, 9 minutes left
+w0: 7400 of 9600, 3.76 a second, 10 minutes left
+w1: 7800 of 9600, 3.90 a second, 8 minutes left
+w0: 7600 of 9600, 3.76 a second, 9 minutes left
+w1: 8000 of 9600, 3.91 a second, 7 minutes left
+w0: 7800 of 9600, 3.77 a second, 8 minutes left
+w1: 8200 of 9600, 3.90 a second, 6 minutes left
+w0: 8000 of 9600, 3.78 a second, 7 minutes left
+w1: 8400 of 9600, 3.91 a second, 5 minutes left
+w0: 8200 of 9600, 3.77 a second, 6 minutes left
+w1: 8600 of 9600, 3.91 a second, 4 minutes left
+w0: 8400 of 9600, 3.77 a second, 5 minutes left
+w1: 8800 of 9600, 3.91 a second, 3 minutes left
+w0: 8600 of 9600, 3.78 a second, 4 minutes left
+w1: 9000 of 9600, 3.91 a second, 3 minutes left
+w0: 8800 of 9600, 3.78 a second, 4 minutes left
+w1: 9200 of 9600, 3.91 a second, 2 minutes left
+w0: 9000 of 9600, 3.78 a second, 3 minutes left
+w1: 9400 of 9600, 3.90 a second, 1 minutes left
+w0: 9200 of 9600, 3.79 a second, 2 minutes left
+w1: 9600 of 9600, 3.91 a second, 0 minutes left
+w0: 9400 of 9600, 3.79 a second, 1 minutes left
+w0: 9600 of 9600, 3.80 a second, 0 minutes left
+19200 played; 0 pairings with no whole seed; written ../runs/metagame/run4-pre/matrix.md
+19200 played; 0 pairings with no whole seed; written ../runs/metagame/run4-pre/matrix.md
+# The deck-choice game's equilibrium: 25 decks, best of three
+
+Pilot `../runs/ppo/run4/latest.pt`. Each deck's weight in the equilibrium mix, by linear programming on the matrix as played. 3 decks have weight; the rest have none, and win under a half against the mix. Then 200 resamples of the games, a seed at a time (seed 1): the equilibrium of each, its weights' mean and middle 95%, and how often each deck has weight at all. The mixes of the resamples had 1 to 5 decks, 3 in the middle.
+
+| Deck | Weight | Resampled: mean | middle 95% | has weight | Against the mix |
+|---|---:|---:|---:|---:|---:|
+| Jayce, Defender of Tomorrow | 0.520 | 0.414 | 0.000 to 0.619 | 94% | 50.0% +- 4.0 |
+| Lillia, Bashful Bloom | 0.280 | 0.208 | 0.000 to 0.476 | 78% | 50.0% +- 6.5 |
+| Riven, The Exile | 0.200 | 0.307 | 0.000 to 1.000 | 92% | 50.0% +- 6.8 |
+| Rek'Sai, Void Burrower | 0.000 | 0.038 | 0.000 to 0.326 | 30% | 42.7% +- 6.9 |
+| Viktor, Herald of the Arcane | 0.000 | 0.018 | 0.000 to 0.121 | 27% | 45.8% +- 5.7 |
+
+20 more decks have no weight and had weight in under 10% of the resamples; the JSON has them.
+
+# Against a field: the equilibrium mix
+
+Pilot `../runs/ppo/run4/latest.pt`, best of three. Each deck's expected win rate against the field, the shares taken as known: the sum of its cells weighted by the shares, a mirror a half. The interval adds up the cells' own (Wilson's) noise.
+
+| Field share | Deck |
+|---:|---|
+| 52.0% | Jayce, Defender of Tomorrow |
+| 28.0% | Lillia, Bashful Bloom |
+| 20.0% | Riven, The Exile |
+
+| | Deck | Expected win rate | 95% interval |
+|---:|---|---:|---:|
+| 1 | Lillia, Bashful Bloom | 50.0% | 43.5 to 56.5 |
+| 2 | Riven, The Exile | 50.0% | 43.2 to 56.8 |
+| 3 | Jayce, Defender of Tomorrow | 50.0% | 46.0 to 54.0 |
+| 4 | Viktor, Herald of the Arcane | 45.8% | 40.1 to 51.6 |
+| 5 | Rek'Sai, Void Burrower | 42.7% | 35.8 to 49.6 |
+| 6 | Vex, Gloomist | 41.8% | 34.8 to 48.8 |
+| 7 | LeBlanc, Deceiver | 38.8% | 31.7 to 45.9 |
+| 8 | Diana, Scorn of the Moon | 34.6% | 27.5 to 41.7 |
+| 9 | Master Yi, Wuju Bladesman | 33.6% | 26.6 to 40.5 |
+| 10 | Kennen, Heart of the Tempest | 29.6% | 22.7 to 36.4 |
+| 11 | Azir, Emperor of the Sands | 28.9% | 22.1 to 35.7 |
+| 12 | Fiora, Grand Duelist | 28.4% | 22.4 to 34.5 |
+| 13 | Mordekaiser, Iron Revenant | 27.9% | 21.1 to 34.7 |
+| 14 | Kha'Zix, Voidreaver | 25.7% | 19.3 to 32.1 |
+| 15 | Volibear, Relentless Storm | 25.5% | 20.1 to 30.9 |
+| 16 | Ornn, Fire Below the Mountain | 24.1% | 17.7 to 30.6 |
+| 17 | Rumble, Mechanized Menace | 22.7% | 16.7 to 28.8 |
+| 18 | Evelynn, Agony's Embrace | 20.5% | 14.5 to 26.5 |
+| 19 | Kai'Sa, Daughter of the Void | 18.2% | 12.2 to 24.3 |
+| 20 | Orianna, Lady of Clockwork | 18.1% | 12.0 to 24.3 |
+| 21 | Rengar, Pridestalker | 12.1% | 7.3 to 16.9 |
+| 22 | Irelia, Blade Dancer | 11.3% | 6.7 to 15.9 |
+| 23 | Akali, Rogue Assassin | 10.9% | 6.3 to 15.4 |
+| 24 | Pyke, Bloodharbor Ripper | 10.1% | 4.9 to 15.3 |
+| 25 | Ekko, Boy Who Shattered Time | 2.4% | 0.0 to 5.7 |
+
+# Tournaments: 128 players, 7 Swiss rounds, top 8
+
+Pilot `../runs/ppo/run4/latest.pt`; match win rates best-of-three as played. The field: the equilibrium mix. For each deck, one player brings it and the other 127 draw theirs from the field; 2000 events a deck, seed 1. Ties for the cut go to opponents' match-win rate, then by lot.
+The intervals are the middle 95% over 40 resamples of the games, 250 events a deck on each, so they hold the matrix's noise and the events' own: 250 events alone put about 3.0 points either way on a 6.2% chance of the cut.
+
+| Deck | Field share | Makes the cut | 95% | Wins | 95% | Share of the field's titles |
+|---|---:|---:|---:|---:|---:|---:|
+| Lillia, Bashful Bloom | 28.0% | 6.8% | 2.4 to 10.4 | 1.2% | 0.0 to 2.4 | 28.1% |
+| Jayce, Defender of Tomorrow | 52.0% | 5.9% | 2.4 to 10.0 | 0.7% | 0.0 to 2.0 | 51.9% |
+| Riven, The Exile | 20.0% | 5.8% | 1.6 to 13.7 | 0.7% | 0.0 to 3.6 | 20.0% |
+| Viktor, Herald of the Arcane | 0.0% | 3.5% | 0.4 to 10.4 | 0.4% | 0.0 to 2.4 | 0.0% |
+| Vex, Gloomist | 0.0% | 1.8% | 0.0 to 5.6 | 0.4% | 0.0 to 0.8 | 0.0% |
+| Diana, Scorn of the Moon | 0.0% | 1.1% | 0.0 to 3.6 | 0.1% | 0.0 to 0.4 | 0.0% |
+| Mordekaiser, Iron Revenant | 0.0% | 0.2% | 0.0 to 1.2 | 0.1% | 0.0 to 0.4 | 0.0% |
+| Rek'Sai, Void Burrower | 0.0% | 2.2% | 1.2 to 6.0 | 0.0% | 0.0 to 1.6 | 0.0% |
+| LeBlanc, Deceiver | 0.0% | 1.4% | 0.0 to 4.4 | 0.0% | 0.0 to 0.8 | 0.0% |
+| Master Yi, Wuju Bladesman | 0.0% | 0.9% | 0.0 to 2.0 | 0.0% | 0.0 to 0.4 | 0.0% |
+| Kennen, Heart of the Tempest | 0.0% | 0.5% | 0.0 to 1.6 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Volibear, Relentless Storm | 0.0% | 0.4% | 0.0 to 2.0 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Azir, Emperor of the Sands | 0.0% | 0.2% | 0.0 to 1.2 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Kha'Zix, Voidreaver | 0.0% | 0.2% | 0.0 to 0.8 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Ornn, Fire Below the Mountain | 0.0% | 0.2% | 0.0 to 0.8 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Fiora, Grand Duelist | 0.0% | 0.1% | 0.0 to 1.2 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Rumble, Mechanized Menace | 0.0% | 0.1% | 0.0 to 0.8 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Kai'Sa, Daughter of the Void | 0.0% | 0.1% | 0.0 to 0.4 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Evelynn, Agony's Embrace | 0.0% | 0.1% | 0.0 to 0.4 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Orianna, Lady of Clockwork | 0.0% | 0.1% | 0.0 to 0.4 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Akali, Rogue Assassin | 0.0% | 0.0% | 0.0 to 0.0 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Rengar, Pridestalker | 0.0% | 0.0% | 0.0 to 0.0 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Irelia, Blade Dancer | 0.0% | 0.0% | 0.0 to 0.0 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Pyke, Bloodharbor Ripper | 0.0% | 0.0% | 0.0 to 0.0 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Ekko, Boy Who Shattered Time | 0.0% | 0.0% | 0.0 to 0.0 | 0.0% | 0.0 to 0.0 | 0.0% |
+
+A player of no particular deck makes the cut 6.2% of the time and wins 0.8%.
+
+# Against a field: ../runs/cloud-job/meta/pre-weights.json
+
+Pilot `../runs/ppo/run4/latest.pt`, best of three. Each deck's expected win rate against the field, the shares taken as known: the sum of its cells weighted by the shares, a mirror a half. The interval adds up the cells' own (Wilson's) noise.
+
+| Field share | Deck |
+|---:|---|
+| 35.2% | Riven, The Exile |
+| 12.7% | Kennen, Heart of the Tempest |
+| 8.5% | Kai'Sa, Daughter of the Void |
+| 5.6% | Akali, Rogue Assassin |
+| 4.2% | Rengar, Pridestalker |
+| 2.8% | Lillia, Bashful Bloom |
+| 2.8% | Jayce, Defender of Tomorrow |
+| 2.8% | Ornn, Fire Below the Mountain |
+| 2.8% | Viktor, Herald of the Arcane |
+| 1.4% | Evelynn, Agony's Embrace |
+| 1.4% | Irelia, Blade Dancer |
+| 1.4% | Pyke, Bloodharbor Ripper |
+| 1.4% | Ekko, Boy Who Shattered Time |
+| 1.4% | LeBlanc, Deceiver |
+| 1.4% | Azir, Emperor of the Sands |
+| 1.4% | Vex, Gloomist |
+| 1.4% | Fiora, Grand Duelist |
+| 1.4% | Mordekaiser, Iron Revenant |
+| 1.4% | Orianna, Lady of Clockwork |
+| 1.4% | Rumble, Mechanized Menace |
+| 1.4% | Volibear, Relentless Storm |
+| 1.4% | Diana, Scorn of the Moon |
+| 1.4% | Rek'Sai, Void Burrower |
+| 1.4% | Kha'Zix, Voidreaver |
+| 1.4% | Master Yi, Wuju Bladesman |
+
+| | Deck | Expected win rate | 95% interval |
+|---:|---|---:|---:|
+| 1 | Jayce, Defender of Tomorrow | 68.3% | 63.8 to 72.8 |
+| 2 | Riven, The Exile | 67.3% | 65.3 to 69.2 |
+| 3 | Lillia, Bashful Bloom | 58.6% | 54.3 to 62.9 |
+| 4 | Volibear, Relentless Storm | 54.7% | 50.2 to 59.3 |
+| 5 | Master Yi, Wuju Bladesman | 54.7% | 50.2 to 59.2 |
+| 6 | Rek'Sai, Void Burrower | 53.5% | 48.8 to 58.1 |
+| 7 | Vex, Gloomist | 49.5% | 45.0 to 54.1 |
+| 8 | Fiora, Grand Duelist | 49.4% | 45.0 to 53.9 |
+| 9 | Rumble, Mechanized Menace | 48.1% | 43.5 to 52.7 |
+| 10 | LeBlanc, Deceiver | 46.4% | 41.9 to 50.9 |
+| 11 | Kennen, Heart of the Tempest | 44.2% | 40.0 to 48.4 |
+| 12 | Kai'Sa, Daughter of the Void | 40.7% | 36.9 to 44.5 |
+| 13 | Akali, Rogue Assassin | 39.3% | 35.3 to 43.3 |
+| 14 | Evelynn, Agony's Embrace | 38.7% | 35.0 to 42.5 |
+| 15 | Mordekaiser, Iron Revenant | 37.2% | 33.5 to 41.0 |
+| 16 | Kha'Zix, Voidreaver | 36.7% | 32.7 to 40.7 |
+| 17 | Ornn, Fire Below the Mountain | 33.6% | 29.6 to 37.6 |
+| 18 | Rengar, Pridestalker | 31.9% | 28.6 to 35.3 |
+| 19 | Diana, Scorn of the Moon | 30.5% | 27.1 to 33.9 |
+| 20 | Azir, Emperor of the Sands | 30.0% | 26.5 to 33.5 |
+| 21 | Viktor, Herald of the Arcane | 29.5% | 26.0 to 33.0 |
+| 22 | Irelia, Blade Dancer | 26.3% | 23.0 to 29.7 |
+| 23 | Orianna, Lady of Clockwork | 19.3% | 16.7 to 21.8 |
+| 24 | Ekko, Boy Who Shattered Time | 11.5% | 9.1 to 14.0 |
+| 25 | Pyke, Bloodharbor Ripper | 7.2% | 4.9 to 9.4 |
+
+# Tournaments: 128 players, 7 Swiss rounds, top 8
+
+Pilot `../runs/ppo/run4/latest.pt`; match win rates best-of-three as played. The field: ../runs/cloud-job/meta/pre-weights.json. For each deck, one player brings it and the other 127 draw theirs from the field; 2000 events a deck, seed 1. Ties for the cut go to opponents' match-win rate, then by lot.
+The intervals are the middle 95% over 40 resamples of the games, 250 events a deck on each, so they hold the matrix's noise and the events' own: 250 events alone put about 3.0 points either way on a 6.2% chance of the cut.
+
+| Deck | Field share | Makes the cut | 95% | Wins | 95% | Share of the field's titles |
+|---|---:|---:|---:|---:|---:|---:|
+| Jayce, Defender of Tomorrow | 2.8% | 22.9% | 12.3 to 36.5 | 4.7% | 1.2 to 10.1 | 17.0% |
+| Riven, The Exile | 35.2% | 13.5% | 9.2 to 20.0 | 2.0% | 0.4 to 4.4 | 79.1% |
+| Rek'Sai, Void Burrower | 1.4% | 5.1% | 2.4 to 11.2 | 0.4% | 0.0 to 2.4 | 0.9% |
+| Master Yi, Wuju Bladesman | 1.4% | 4.1% | 1.2 to 9.2 | 0.2% | 0.0 to 0.8 | 0.4% |
+| Volibear, Relentless Storm | 1.4% | 3.6% | 1.6 to 7.3 | 0.2% | 0.0 to 1.2 | 0.4% |
+| Lillia, Bashful Bloom | 2.8% | 4.5% | 1.6 to 12.2 | 0.1% | 0.0 to 1.6 | 0.8% |
+| LeBlanc, Deceiver | 1.4% | 2.4% | 0.0 to 4.8 | 0.1% | 0.0 to 0.8 | 0.2% |
+| Kennen, Heart of the Tempest | 12.7% | 1.4% | 0.0 to 4.0 | 0.1% | 0.0 to 0.4 | 0.7% |
+| Fiora, Grand Duelist | 1.4% | 1.9% | 0.0 to 5.2 | 0.1% | 0.0 to 0.4 | 0.1% |
+| Akali, Rogue Assassin | 5.6% | 0.4% | 0.0 to 0.8 | 0.1% | 0.0 to 0.0 | 0.0% |
+| Vex, Gloomist | 1.4% | 2.8% | 0.4 to 8.0 | 0.0% | 0.0 to 1.2 | 0.2% |
+| Rumble, Mechanized Menace | 1.4% | 1.7% | 0.8 to 4.8 | 0.0% | 0.0 to 0.8 | 0.1% |
+| Kai'Sa, Daughter of the Void | 8.5% | 0.5% | 0.0 to 1.6 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Ornn, Fire Below the Mountain | 2.8% | 0.3% | 0.0 to 1.6 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Viktor, Herald of the Arcane | 2.8% | 0.2% | 0.0 to 0.4 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Evelynn, Agony's Embrace | 1.4% | 0.2% | 0.0 to 0.8 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Kha'Zix, Voidreaver | 1.4% | 0.2% | 0.0 to 1.2 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Mordekaiser, Iron Revenant | 1.4% | 0.1% | 0.0 to 1.2 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Rengar, Pridestalker | 4.2% | 0.1% | 0.0 to 0.8 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Irelia, Blade Dancer | 1.4% | 0.1% | 0.0 to 0.0 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Diana, Scorn of the Moon | 1.4% | 0.1% | 0.0 to 0.4 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Pyke, Bloodharbor Ripper | 1.4% | 0.0% | 0.0 to 0.0 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Ekko, Boy Who Shattered Time | 1.4% | 0.0% | 0.0 to 0.0 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Azir, Emperor of the Sands | 1.4% | 0.0% | 0.0 to 0.4 | 0.0% | 0.0 to 0.0 | 0.0% |
+| Orianna, Lady of Clockwork | 1.4% | 0.0% | 0.0 to 0.0 | 0.0% | 0.0 to 0.0 | 0.0% |
+
+A player of no particular deck makes the cut 6.2% of the time and wins 0.8%.
+

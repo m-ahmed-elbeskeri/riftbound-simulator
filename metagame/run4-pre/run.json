@@ -1,0 +1,158 @@
+{
+ "format": "match",
+ "pilot": "../runs/ppo/run4/latest.pt",
+ "greedy": true,
+ "seed": 424242,
+ "decks": [
+  {
+   "id": "ldxp-sacramento-showdown-1st-the-exile",
+   "legend": "the-exile",
+   "name": "Riven, The Exile",
+   "sha256": "c3793b5e795843b19331e80eebeb897b9af5cbae7feda14e46e0223360e88d16"
+  },
+  {
+   "id": "regional-europe-stuttgart-1st-heart-of-the-tempest",
+   "legend": "heart-of-the-tempest",
+   "name": "Kennen, Heart of the Tempest",
+   "sha256": "f111611cf680db77917fba0ed7fbd3ec97305cf6f4c7c37c7c8618c44711cab8"
+  },
+  {
+   "id": "radiance-set-release-case-2nd-daughter-of-the-void",
+   "legend": "daughter-of-the-void",
+   "name": "Kai'Sa, Daughter of the Void",
+   "sha256": "a4d06716c1c41811a56bbc395044e6817feb3270f7bca12b6ccd7aef907d8b35"
+  },
+  {
+   "id": "ldxp-sacramento-showdown-3rd-rogue-assassin",
+   "legend": "rogue-assassin",
+   "name": "Akali, Rogue Assassin",
+   "sha256": "144b93de139fca2abb8b944f50fb5961fe7e83227ffcee7ef110acc7086c6c9c"
+  },
+  {
+   "id": "401-games-vaughan-5k-1st-pridestalker",
+   "legend": "pridestalker",
+   "name": "Rengar, Pridestalker",
+   "sha256": "a555301f8d1347b79107448ada200faf2578d49cd0ab65d9600259d73b32cccc"
+  },
+  {
+   "id": "radiance-set-release-case-1st-bashful-bloom",
+   "legend": "bashful-bloom",
+   "name": "Lillia, Bashful Bloom",
+   "sha256": "edd6d28b05009bcc11cab0feb208cc68bff33d2f262a65fe071b8da9df4810ce"
+  },
+  {
+   "id": "shenyang-radiance-practice-top4-defender-of-tomorrow",
+   "legend": "defender-of-tomorrow",
+   "name": "Jayce, Defender of Tomorrow",
+   "sha256": "2a2998bc59fe3875f406c550d182dcb7380a6cd650d58dbe3940a631803d3fb9"
+  },
+  {
+   "id": "radiance-set-release-case-3rd-fire-below-the-mountain",
+   "legend": "fire-below-the-mountain",
+   "name": "Ornn, Fire Below the Mountain",
+   "sha256": "ffb48cf194db4df50b6547044d74bd4809086bfcb3432d4eff22ea0d096f7c3b"
+  },
+  {
+   "id": "ldxp-sacramento-showdown-2nd-herald-of-the-arcane",
+   "legend": "herald-of-the-arcane",
+   "name": "Viktor, Herald of the Arcane",
+   "sha256": "f5140c7cb96594613c817565ba391e4617ed4c46314e76f392c3e81f89483495"
+  },
+  {
+   "id": "vegas-singles-nexus-night-1st-agonys-embrace",
+   "legend": "agonys-embrace",
+   "name": "Evelynn, Agony's Embrace",
+   "sha256": "cce18bc99f5c75ee3931a6d9673fe3ed06085931ffc2078b838e8f83cd643590"
+  },
+  {
+   "id": "401-games-vaughan-5k-7th-blade-dancer",
+   "legend": "blade-dancer",
+   "name": "Irelia, Blade Dancer",
+   "sha256": "37cf1671b3093575304a58874cfaa5a92a8a829ddc4028edc19ac17185c305ea"
+  },
+  {
+   "id": "online-series-s5w1-top8-bloodharbor-ripper",
+   "legend": "bloodharbor-ripper",
+   "name": "Pyke, Bloodharbor Ripper",
+   "sha256": "760ca772552ab2f46ee4bd1a29e645716f66a9395b2baa0416820b5356e8a93d"
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-5th-boy-who-shattered-time",
+   "legend": "boy-who-shattered-time",
+   "name": "Ekko, Boy Who Shattered Time",
+   "sha256": "79c545a1a238b60ede2af6101b74f370be26fe3a4c8a05c4c57a42bef03e9d0e"
+  },
+  {
+   "id": "radiance-set-release-case-6th-deceiver",
+   "legend": "deceiver",
+   "name": "LeBlanc, Deceiver",
+   "sha256": "c6f709eed3bdb0a735a350a64cf3e469dc1a019ff5e680c6d9e8fd7da1ad74ca"
+  },
+  {
+   "id": "401-games-vaughan-5k-8th-emperor-of-the-sands",
+   "legend": "emperor-of-the-sands",
+   "name": "Azir, Emperor of the Sands",
+   "sha256": "43f79a012592631b7b70ef40e8d253cf9dfce45f115736d5dea4164e9aa360cf"
+  },
+  {
+   "id": "401-games-vaughan-5k-6th-gloomist",
+   "legend": "gloomist",
+   "name": "Vex, Gloomist",
+   "sha256": "ad21e2caf62a651f96f72a9844fec392d03c485c8ccf5afb9fdb644535daa6f8"
+  },
+  {
+   "id": "online-series-s5w1-2nd-grand-duelist",
+   "legend": "grand-duelist",
+   "name": "Fiora, Grand Duelist",
+   "sha256": "2eee8c00bb863ed4876151aeff592850f0f466f119ebcfba81c1fb0f3a71cc6b"
+  },
+  {
+   "id": "ldxp-sacramento-win-a-case-top8-iron-revenant",
+   "legend": "iron-revenant",
+   "name": "Mordekaiser, Iron Revenant",
+   "sha256": "f0c63642a59fae1064dc068de6fbb2c0a02ef34ec9cc87359db618bee64fcce5"
+  },
+  {
+   "id": "ka-zhi-yu-bo3-3rd-lady-of-clockwork",
+   "legend": "lady-of-clockwork",
+   "name": "Orianna, Lady of Clockwork",
+   "sha256": "9613eb4150bb0e59d8364313a4eb1b55c34817d6cd51228457431f040d6c16de"
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-7th-mechanized-menace",
+   "legend": "mechanized-menace",
+   "name": "Rumble, Mechanized Menace",
+   "sha256": "c6e1fc8f8ea8b73da5887aa15a8ad55eb160ff6bfee35c205771d9693b8b9f07"
+  },
+  {
+   "id": "zulus-nexus-night-3rd-relentless-storm",
+   "legend": "relentless-storm",
+   "name": "Volibear, Relentless Storm",
+   "sha256": "a477bc9458525b29b0d13b76024738b71b0b508bde0e8ae679d2cbaf483d3025"
+  },
+  {
+   "id": "melbourne-showdown-1st-scorn-of-the-moon",
+   "legend": "scorn-of-the-moon",
+   "name": "Diana, Scorn of the Moon",
+   "sha256": "ddd24d0da5f4166c1e008f65b9499bc9c17af6d5347f2fe6059796814ec0090c"
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-1st-void-burrower",
+   "legend": "void-burrower",
+   "name": "Rek'Sai, Void Burrower",
+   "sha256": "7579800bac8e1147868d43ae1d2163020566d909d864219667b00bbe60f43c01"
+  },
+  {
+   "id": "orlando-showdown-3rd-voidreaver",
+   "legend": "voidreaver",
+   "name": "Kha'Zix, Voidreaver",
+   "sha256": "0171bc1fd63cf7d7b9e3a3d18b82e5b51d9c6d49afeb81ddd98e05ec5a2f0a58"
+  },
+  {
+   "id": "ldxp-sacramento-win-a-case-3rd-wuju-bladesman",
+   "legend": "wuju-bladesman",
+   "name": "Master Yi, Wuju Bladesman",
+   "sha256": "686dc10205aed887b026a7c65f7cbfd27bbda11d8e4d5c426d0ac95712724c64"
+  }
+ ]
+}

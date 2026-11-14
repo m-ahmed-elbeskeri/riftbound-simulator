@@ -1,0 +1,45 @@
+step 0: 24 candidates against 6dc0946931d662cc
+  played 1600 games in 94 s, 17.0 a second
+  32 units: 24 candidates, best +0.234, incumbent 0.469 against the field
+  played 832 games in 49 s, 16.9 a second
+  64 units: 12 candidates, best +0.148, incumbent 0.484 against the field
+  played 896 games in 49 s, 18.3 a second
+  128 units: 6 candidates, best +0.105, incumbent 0.512 against the field
+  played 1024 games in 63 s, 16.2 a second
+  256 units: 3 candidates, best +0.078, incumbent 0.539 against the field
+  played 6000 games in 329 s, 18.2 a second
+  not taken: the best finalist +0.004 (0.012) on 1000 fresh units
+step 1: 24 candidates against 6dc0946931d662cc
+  played 1536 games in 89 s, 17.2 a second
+  32 units: 24 candidates, best +0.203, incumbent 0.469 against the field
+  played 768 games in 47 s, 16.5 a second
+  64 units: 12 candidates, best +0.211, incumbent 0.484 against the field
+  played 768 games in 43 s, 17.9 a second
+  128 units: 6 candidates, best +0.098, incumbent 0.512 against the field
+  played 768 games in 47 s, 16.2 a second
+  256 units: 3 candidates, best +0.088, incumbent 0.539 against the field
+  played 6000 games in 324 s, 18.5 a second
+  not taken: the best finalist +0.010 (0.014) on 1000 fresh units
+step 2: 24 candidates against 6dc0946931d662cc
+  played 1536 games in 89 s, 17.3 a second
+  32 units: 24 candidates, best +0.188, incumbent 0.469 against the field
+  played 768 games in 48 s, 16.0 a second
+  64 units: 12 candidates, best +0.180, incumbent 0.484 against the field
+  played 768 games in 41 s, 18.7 a second
+  128 units: 6 candidates, best +0.109, incumbent 0.512 against the field
+  played 768 games in 46 s, 16.7 a second
+  256 units: 3 candidates, best +0.078, incumbent 0.539 against the field
+  played 6000 games in 322 s, 18.6 a second
+  not taken: the best finalist +0.017 (0.013) on 1000 fresh units
+step 3: 24 candidates against 6dc0946931d662cc
+  played 1536 games in 89 s, 17.2 a second
+  32 units: 24 candidates, best +0.234, incumbent 0.469 against the field
+  played 768 games in 49 s, 15.6 a second
+  64 units: 12 candidates, best +0.203, incumbent 0.484 against the field
+  played 768 games in 43 s, 18.0 a second
+  128 units: 6 candidates, best +0.109, incumbent 0.512 against the field
+  played 768 games in 46 s, 16.7 a second
+  256 units: 3 candidates, best +0.082, incumbent 0.539 against the field
+  played 6000 games in 314 s, 19.1 a second
+  not taken: the best finalist +0.011 (0.014) on 1000 fresh units
+played 39872 games here, 0 engine errors; ../runs/deck-search/yi-postban/report.md

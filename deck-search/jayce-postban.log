@@ -1,0 +1,126 @@
+step 0: 24 candidates against f6612ccdaf6d34d6
+  played 1600 games in 154 s, 10.4 a second
+  32 units: 24 candidates, best +0.141, incumbent 0.125 against the field
+  played 832 games in 88 s, 9.5 a second
+  64 units: 12 candidates, best +0.070, incumbent 0.219 against the field
+  played 896 games in 82 s, 10.9 a second
+  128 units: 6 candidates, best +0.027, incumbent 0.215 against the field
+  played 1024 games in 104 s, 9.8 a second
+  256 units: 3 candidates, best +0.035, incumbent 0.184 against the field
+  played 6000 games in 508 s, 11.8 a second
+  not taken: the best finalist +0.004 (0.010) on 1000 fresh units
+step 1: 24 candidates against f6612ccdaf6d34d6
+  played 1536 games in 150 s, 10.3 a second
+  32 units: 24 candidates, best +0.141, incumbent 0.125 against the field
+  played 768 games in 81 s, 9.5 a second
+  64 units: 12 candidates, best +0.070, incumbent 0.219 against the field
+  played 768 games in 76 s, 10.0 a second
+  128 units: 6 candidates, best +0.059, incumbent 0.215 against the field
+  played 768 games in 82 s, 9.4 a second
+  256 units: 3 candidates, best +0.078, incumbent 0.184 against the field
+  played 6000 games in 515 s, 11.7 a second
+  taken: +0.043 (0.012) on 1000 fresh units
+step 2: 24 candidates against 7d015f289f2a911c
+  played 1536 games in 146 s, 10.5 a second
+  32 units: 24 candidates, best +0.141, incumbent 0.266 against the field
+  played 768 games in 80 s, 9.6 a second
+  64 units: 12 candidates, best +0.047, incumbent 0.289 against the field
+  played 768 games in 69 s, 11.1 a second
+  128 units: 6 candidates, best +0.039, incumbent 0.273 against the field
+  played 768 games in 84 s, 9.2 a second
+  256 units: 3 candidates, best +0.043, incumbent 0.262 against the field
+  played 6000 games in 505 s, 11.9 a second
+  taken: +0.030 (0.010) on 1000 fresh units
+step 3: 24 candidates against 7d223f46b80a9643
+  played 1536 games in 149 s, 10.3 a second
+  32 units: 24 candidates, best +0.000, incumbent 0.406 against the field
+  played 768 games in 76 s, 10.2 a second
+  64 units: 12 candidates, best +0.000, incumbent 0.336 against the field
+  played 768 games in 74 s, 10.4 a second
+  128 units: 6 candidates, best +0.020, incumbent 0.312 against the field
+  played 768 games in 87 s, 8.8 a second
+  256 units: 3 candidates, best +0.010, incumbent 0.305 against the field
+  played 6000 games in 518 s, 11.6 a second
+  not taken: the best finalist -0.001 (0.007) on 1000 fresh units
+step 4: 24 candidates against 7d223f46b80a9643
+  played 1536 games in 142 s, 10.8 a second
+  32 units: 24 candidates, best -0.047, incumbent 0.406 against the field
+  played 768 games in 81 s, 9.5 a second
+  64 units: 12 candidates, best +0.039, incumbent 0.336 against the field
+  played 768 games in 74 s, 10.4 a second
+  128 units: 6 candidates, best +0.051, incumbent 0.312 against the field
+  played 768 games in 84 s, 9.1 a second
+  256 units: 3 candidates, best +0.031, incumbent 0.305 against the field
+  played 4000 games in 349 s, 11.5 a second
+  taken: +0.031 (0.012) on 1000 fresh units
+step 5: 24 candidates against 6dda707067750ae5
+  played 1536 games in 149 s, 10.3 a second
+  32 units: 24 candidates, best +0.125, incumbent 0.359 against the field
+  played 768 games in 77 s, 10.0 a second
+  64 units: 12 candidates, best +0.078, incumbent 0.367 against the field
+  played 768 games in 75 s, 10.3 a second
+  128 units: 6 candidates, best +0.059, incumbent 0.363 against the field
+  played 768 games in 85 s, 9.1 a second
+  256 units: 3 candidates, best +0.021, incumbent 0.336 against the field
+  played 6000 games in 592 s, 10.1 a second
+  not taken: the best finalist +0.011 (0.011) on 1000 fresh units
+step 6: 24 candidates against 6dda707067750ae5
+  played 1536 games in 140 s, 11.0 a second
+  32 units: 24 candidates, best +0.078, incumbent 0.359 against the field
+  played 768 games in 79 s, 9.7 a second
+  64 units: 12 candidates, best +0.086, incumbent 0.367 against the field
+  played 768 games in 73 s, 10.6 a second
+  128 units: 6 candidates, best +0.051, incumbent 0.363 against the field
+  played 768 games in 88 s, 8.7 a second
+  256 units: 3 candidates, best +0.023, incumbent 0.336 against the field
+  played 6000 games in 521 s, 11.5 a second
+  not taken: the best finalist -0.004 (0.012) on 1000 fresh units
+step 7: 24 candidates against 6dda707067750ae5
+  played 1536 games in 146 s, 10.5 a second
+  32 units: 24 candidates, best +0.109, incumbent 0.359 against the field
+  played 768 games in 84 s, 9.1 a second
+  64 units: 12 candidates, best +0.039, incumbent 0.367 against the field
+  played 768 games in 73 s, 10.6 a second
+  128 units: 6 candidates, best +0.031, incumbent 0.363 against the field
+  played 768 games in 79 s, 9.7 a second
+  256 units: 3 candidates, best +0.027, incumbent 0.336 against the field
+  played 6000 games in 529 s, 11.3 a second
+  taken: +0.022 (0.008) on 1000 fresh units
+step 8: 24 candidates against 7b0298d3296d145d
+  played 1536 games in 147 s, 10.4 a second
+  32 units: 24 candidates, best +0.031, incumbent 0.406 against the field
+  played 768 games in 76 s, 10.2 a second
+  64 units: 12 candidates, best +0.000, incumbent 0.406 against the field
+  played 768 games in 75 s, 10.2 a second
+  128 units: 6 candidates, best +0.016, incumbent 0.391 against the field
+  played 768 games in 79 s, 9.7 a second
+  256 units: 3 candidates, best +0.033, incumbent 0.355 against the field
+  played 4000 games in 358 s, 11.2 a second
+  taken: +0.020 (0.010) on 1000 fresh units
+step 9: 24 candidates against 25af7d825a7fa3a2
+  played 1536 games in 148 s, 10.4 a second
+  32 units: 24 candidates, best +0.016, incumbent 0.391 against the field
+  played 768 games in 79 s, 9.7 a second
+  64 units: 12 candidates, best +0.008, incumbent 0.406 against the field
+  played 768 games in 76 s, 10.1 a second
+  128 units: 6 candidates, best +0.008, incumbent 0.406 against the field
+  played 768 games in 90 s, 8.5 a second
+  256 units: 3 candidates, best -0.010, incumbent 0.389 against the field
+  no candidate ahead after the screen
+step 10: 24 candidates against 25af7d825a7fa3a2
+  played 1536 games in 147 s, 10.5 a second
+  32 units: 24 candidates, best +0.031, incumbent 0.391 against the field
+  played 768 games in 75 s, 10.3 a second
+  64 units: 12 candidates, best +0.008, incumbent 0.406 against the field
+  played 768 games in 70 s, 11.0 a second
+  128 units: 6 candidates, best -0.008, incumbent 0.406 against the field
+  played 768 games in 80 s, 9.6 a second
+  256 units: 3 candidates, best -0.027, incumbent 0.389 against the field
+  no candidate ahead after the screen
+step 11: 24 candidates against 25af7d825a7fa3a2
+  played 1536 games in 149 s, 10.3 a second
+  32 units: 24 candidates, best +0.078, incumbent 0.391 against the field
+  played 768 games in 75 s, 10.3 a second
+  64 units: 12 candidates, best +0.016, incumbent 0.406 against the field
+  played 768 games in 72 s, 10.6 a second
+  128 units: 6 candidates, best +0.012, incumbent 0.406 against the field

@@ -1,0 +1,43 @@
+{
+  "battlefields": [
+    "dragon-roost",
+    "sigil-of-the-storm",
+    "trifarian-war-camp"
+  ],
+  "champion": "volibear-furious",
+  "legend": "relentless-storm",
+  "main": {
+    "bilgewater-tracker": 3,
+    "blazing-scorcher": 3,
+    "challenge": 2,
+    "direwing": 2,
+    "dune-drake": 3,
+    "elder-dragon": 3,
+    "falling-star": 1,
+    "gentle-gemdragon": 3,
+    "herald-of-scales": 2,
+    "kadregrin-the-infernal": 3,
+    "kinkou-initiate": 3,
+    "minotaur-reckoner": 1,
+    "portable-portal": 1,
+    "rengar-trophy-hunter": 3,
+    "seraphic-wyvern": 3,
+    "sky-splitter": 3,
+    "volibear-furious": 1
+  },
+  "name": "Voli Dragons (riftdecks.com, dan in progress)",
+  "runes": {
+    "body": 6,
+    "fury": 6
+  },
+  "sideboard": {
+    "avalanche": 1,
+    "challenge": 1,
+    "falling-star": 1,
+    "minotaur-reckoner": 1,
+    "punch-first": 1,
+    "repulse": 2,
+    "sabotage": 2,
+    "thermo-beam": 1
+  }
+}

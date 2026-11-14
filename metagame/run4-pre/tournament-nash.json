@@ -1,0 +1,615 @@
+{
+ "matrix": "../runs/metagame/run4-pre/matrix.json",
+ "matches": null,
+ "field": "nash",
+ "label": "the equilibrium mix",
+ "players": 128,
+ "rounds": 7,
+ "cut": 8,
+ "sims": 2000,
+ "resamples": 40,
+ "resample_sims": 250,
+ "seed": 1,
+ "decks": [
+  {
+   "id": "radiance-set-release-case-1st-bashful-bloom",
+   "name": "Lillia, Bashful Bloom",
+   "share": 0.27999999999999997,
+   "cut": 0.0675,
+   "win": 0.012,
+   "field_titles": 0.2807418088600497,
+   "cut_sims": [
+    0.05731288964599893,
+    0.07934541707844478
+   ],
+   "win_sims": [
+    0.00807709618377981,
+    0.017794010594320817
+   ],
+   "cut_resampled": [
+    0.0239,
+    0.10429999999999998
+   ],
+   "win_resampled": [
+    0.0,
+    0.024
+   ]
+  },
+  {
+   "id": "shenyang-radiance-practice-top4-defender-of-tomorrow",
+   "name": "Jayce, Defender of Tomorrow",
+   "share": 0.52,
+   "cut": 0.059,
+   "win": 0.0065,
+   "field_titles": 0.5189257390050469,
+   "cut_sims": [
+    0.04949406075003941,
+    0.070196836973613
+   ],
+   "win_sims": [
+    0.0038025598686868152,
+    0.01108963520301945
+   ],
+   "cut_resampled": [
+    0.0238,
+    0.1002
+   ],
+   "win_resampled": [
+    0.0,
+    0.020099999999999996
+   ]
+  },
+  {
+   "id": "ldxp-sacramento-showdown-1st-the-exile",
+   "name": "Riven, The Exile",
+   "share": 0.19999999999999993,
+   "cut": 0.0575,
+   "win": 0.0065,
+   "field_titles": 0.20033245213490347,
+   "cut_sims": [
+    0.048120155274621886,
+    0.06857649380183206
+   ],
+   "win_sims": [
+    0.0038025598686868152,
+    0.01108963520301945
+   ],
+   "cut_resampled": [
+    0.016,
+    0.13679999999999998
+   ],
+   "win_resampled": [
+    0.0,
+    0.03619999999999999
+   ]
+  },
+  {
+   "id": "ldxp-sacramento-showdown-2nd-herald-of-the-arcane",
+   "name": "Viktor, Herald of the Arcane",
+   "share": 0.0,
+   "cut": 0.035,
+   "win": 0.0035,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.027795451573697436,
+    0.043987467794779606
+   ],
+   "win_sims": [
+    0.0016964100455623193,
+    0.007207287731747025
+   ],
+   "cut_resampled": [
+    0.0039000000000000003,
+    0.10409999999999998
+   ],
+   "win_resampled": [
+    0.0,
+    0.024299999999999985
+   ]
+  },
+  {
+   "id": "401-games-vaughan-5k-6th-gloomist",
+   "name": "Vex, Gloomist",
+   "share": 0.0,
+   "cut": 0.0185,
+   "win": 0.0035,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.013451271532792346,
+    0.025394912716501614
+   ],
+   "win_sims": [
+    0.0016964100455623193,
+    0.007207287731747025
+   ],
+   "cut_resampled": [
+    0.0,
+    0.05619999999999999
+   ],
+   "win_resampled": [
+    0.0,
+    0.008199999999999989
+   ]
+  },
+  {
+   "id": "melbourne-showdown-1st-scorn-of-the-moon",
+   "name": "Diana, Scorn of the Moon",
+   "share": 0.0,
+   "cut": 0.0105,
+   "win": 0.0015,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.00687783461945913,
+    0.01599902351144304
+   ],
+   "win_sims": [
+    0.0005102543486519297,
+    0.004401111899059467
+   ],
+   "cut_resampled": [
+    0.0,
+    0.03609999999999999
+   ],
+   "win_resampled": [
+    0.0,
+    0.004099999999999994
+   ]
+  },
+  {
+   "id": "ldxp-sacramento-win-a-case-top8-iron-revenant",
+   "name": "Mordekaiser, Iron Revenant",
+   "share": 0.0,
+   "cut": 0.002,
+   "win": 0.0005,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.0007780147254709095,
+    0.005131434404639974
+   ],
+   "win_sims": [
+    8.826546015058292e-05,
+    0.0028269350227618393
+   ],
+   "cut_resampled": [
+    0.0,
+    0.012199999999999989
+   ],
+   "win_resampled": [
+    0.0,
+    0.004
+   ]
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-1st-void-burrower",
+   "name": "Rek'Sai, Void Burrower",
+   "share": 0.0,
+   "cut": 0.0225,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.016857786450721658,
+    0.029973060857768196
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.011800000000000001,
+    0.06049999999999997
+   ],
+   "win_resampled": [
+    0.0,
+    0.016
+   ]
+  },
+  {
+   "id": "radiance-set-release-case-6th-deceiver",
+   "name": "LeBlanc, Deceiver",
+   "share": 0.0,
+   "cut": 0.0135,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.00929443086767369,
+    0.019570924557625397
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.04429999999999998
+   ],
+   "win_resampled": [
+    0.0,
+    0.008
+   ]
+  },
+  {
+   "id": "ldxp-sacramento-win-a-case-3rd-wuju-bladesman",
+   "name": "Master Yi, Wuju Bladesman",
+   "share": 0.0,
+   "cut": 0.0095,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.006090191210478055,
+    0.014790501155625134
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.020099999999999996
+   ],
+   "win_resampled": [
+    0.0,
+    0.004
+   ]
+  },
+  {
+   "id": "regional-europe-stuttgart-1st-heart-of-the-tempest",
+   "name": "Kennen, Heart of the Tempest",
+   "share": 0.0,
+   "cut": 0.0055,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.003073865015608807,
+    0.009822164291298487
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.01619999999999999
+   ],
+   "win_resampled": [
+    0.0,
+    9.999999999999431e-05
+   ]
+  },
+  {
+   "id": "zulus-nexus-night-3rd-relentless-storm",
+   "name": "Volibear, Relentless Storm",
+   "share": 0.0,
+   "cut": 0.004,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.002028222209821939,
+    0.007873558449886893
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.02
+   ],
+   "win_resampled": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "401-games-vaughan-5k-8th-emperor-of-the-sands",
+   "name": "Azir, Emperor of the Sands",
+   "share": 0.0,
+   "cut": 0.0025,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.0010682929691057186,
+    0.005839239043404651
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.012399999999999977
+   ],
+   "win_resampled": [
+    0.0,
+    9.999999999999431e-05
+   ]
+  },
+  {
+   "id": "orlando-showdown-3rd-voidreaver",
+   "name": "Kha'Zix, Voidreaver",
+   "share": 0.0,
+   "cut": 0.0025,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.0010682929691057186,
+    0.005839239043404651
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.008
+   ],
+   "win_resampled": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "radiance-set-release-case-3rd-fire-below-the-mountain",
+   "name": "Ornn, Fire Below the Mountain",
+   "share": 0.0,
+   "cut": 0.002,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.0007780147254709095,
+    0.005131434404639974
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.008099999999999994
+   ],
+   "win_resampled": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "online-series-s5w1-2nd-grand-duelist",
+   "name": "Fiora, Grand Duelist",
+   "share": 0.0,
+   "cut": 0.0015,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.0005102543486519297,
+    0.004401111899059467
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.012099999999999994
+   ],
+   "win_resampled": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-7th-mechanized-menace",
+   "name": "Rumble, Mechanized Menace",
+   "share": 0.0,
+   "cut": 0.001,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.000274273176083379,
+    0.0036390101892285302
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.008
+   ],
+   "win_resampled": [
+    0.0,
+    9.999999999999431e-05
+   ]
+  },
+  {
+   "id": "radiance-set-release-case-2nd-daughter-of-the-void",
+   "name": "Kai'Sa, Daughter of the Void",
+   "share": 0.0,
+   "cut": 0.0005,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    8.826546015058292e-05,
+    0.0028269350227618393
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.004
+   ],
+   "win_resampled": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "vegas-singles-nexus-night-1st-agonys-embrace",
+   "name": "Evelynn, Agony's Embrace",
+   "share": 0.0,
+   "cut": 0.0005,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    8.826546015058292e-05,
+    0.0028269350227618393
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.004
+   ],
+   "win_resampled": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ka-zhi-yu-bo3-3rd-lady-of-clockwork",
+   "name": "Orianna, Lady of Clockwork",
+   "share": 0.0,
+   "cut": 0.0005,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    8.826546015058292e-05,
+    0.0028269350227618393
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.004
+   ],
+   "win_resampled": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ldxp-sacramento-showdown-3rd-rogue-assassin",
+   "name": "Akali, Rogue Assassin",
+   "share": 0.0,
+   "cut": 0.0,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    9.999999999999431e-05
+   ],
+   "win_resampled": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "401-games-vaughan-5k-1st-pridestalker",
+   "name": "Rengar, Pridestalker",
+   "share": 0.0,
+   "cut": 0.0,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.0
+   ],
+   "win_resampled": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "401-games-vaughan-5k-7th-blade-dancer",
+   "name": "Irelia, Blade Dancer",
+   "share": 0.0,
+   "cut": 0.0,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.0
+   ],
+   "win_resampled": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "online-series-s5w1-top8-bloodharbor-ripper",
+   "name": "Pyke, Bloodharbor Ripper",
+   "share": 0.0,
+   "cut": 0.0,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.0
+   ],
+   "win_resampled": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-5th-boy-who-shattered-time",
+   "name": "Ekko, Boy Who Shattered Time",
+   "share": 0.0,
+   "cut": 0.0,
+   "win": 0.0,
+   "field_titles": 0.0,
+   "cut_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "win_sims": [
+    0.0,
+    0.0019171176005129348
+   ],
+   "cut_resampled": [
+    0.0,
+    0.0
+   ],
+   "win_resampled": [
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

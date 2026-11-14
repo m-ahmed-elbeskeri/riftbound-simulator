@@ -1,0 +1,201 @@
+{
+ "format": "rift-deck-search/1",
+ "start": "{\"battlefields\": [\"abandoned-hall\", \"grove-of-the-god-willow\", \"seat-of-power\"], \"champion\": \"master-yi-tempered\", \"legend\": \"wuju-bladesman\", \"main\": {\"charm\": 3, \"defy\": 3, \"discipline\": 3, \"en-garde\": 2, \"first-mate\": 3, \"graves-blasting-through\": 1, \"legion-marauder\": 1, \"lonely-poro\": 2, \"master-yi-tempered\": 1, \"onslaught\": 1, \"pit-rookie\": 3, \"punch-first\": 3, \"rampage\": 3, \"rengar-trophy-hunter\": 3, \"ruin-runner\": 2, \"sabotage\": 3, \"scuttle-crab\": 3}, \"name\": \"LDXP Sacramento, Radiance Win-A-Case 3rd (riftdecks.com, Jim Wei) (repaired for the 2026-11-23 bans)\", \"runes\": {\"body\": 7, \"calm\": 5}, \"sideboard\": {\"alpha-strike\": 1, \"decree-of-focus\": 2, \"decree-of-strength\": 1, \"disarming-rake\": 2, \"graves-blasting-through\": 1, \"repulse\": 1, \"ruin-runner\": 1}}",
+ "legend": "wuju-bladesman",
+ "exclude": [
+  "baited-hook",
+  "brynhir-thundersong",
+  "dazzling-aurora",
+  "emperors-dais",
+  "nocturne-horrifying",
+  "rhasa-the-sunderer",
+  "riven-broken-blade",
+  "star-spring",
+  "stellacorn-herder",
+  "zhonyas-hourglass"
+ ],
+ "pilot": "../runs/ppo/run4/latest.pt",
+ "seed": 5000000,
+ "field": [
+  {
+   "id": "ldxp-sacramento-showdown-1st-the-exile-repaired",
+   "legend": "the-exile",
+   "name": "Riven, The Exile",
+   "text": "{\"name\": \"Riftbound Showdown 25k, LDXP Sacramento 1st (runesandrift.com, Nam Dang) (repaired for the 2026-11-23 bans)\", \"legend\": \"the-exile\", \"champion\": \"riven-deserter\", \"main\": {\"astral-heron\": 3, \"battle-preparations\": 2, \"bedeviling-stranger\": 2, \"blade-of-the-exile\": 3, \"blitzcrank-impassive\": 2, \"defy\": 3, \"discipline\": 3, \"gust\": 2, \"not-so-fast\": 2, \"rebuke\": 2, \"reckless-innovator\": 2, \"scuttle-crab\": 3, \"star-crossed\": 2, \"switcheroo\": 2, \"tideturner\": 3, \"riven-deserter\": 1, \"an-offer-you-cant-refuse\": 1, \"decree-of-focus\": 1, \"baron-nashor\": 1}, \"battlefields\": [\"hunters-circle\", \"rakelstake\", \"valley-of-idols\"], \"runes\": {\"calm\": 5, \"chaos\": 7}, \"sideboard\": {\"an-offer-you-cant-refuse\": 1, \"decree-of-focus\": 1, \"hush\": 1, \"tomb-raider-barbara\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "regional-europe-stuttgart-1st-heart-of-the-tempest-repaired",
+   "legend": "heart-of-the-tempest",
+   "name": "Kennen, Heart of the Tempest",
+   "text": "{\"name\": \"Riftbound Regional Championship Europe, Stuttgart 1st (runesandrift.com, ASC Evansrhim) (repaired for the 2026-11-23 bans)\", \"legend\": \"heart-of-the-tempest\", \"champion\": \"kennen-storm-of-shuriken\", \"main\": {\"kennen-storm-of-shuriken\": 1, \"traveling-merchant\": 3, \"seal-of-discord\": 3, \"lightning-rush\": 3, \"trifarian-captain\": 3, \"gust\": 2, \"edge-of-night\": 2, \"switcheroo\": 2, \"last-rites\": 2, \"star-crossed\": 2, \"reckless-innovator\": 2, \"bedeviling-stranger\": 2, \"rebuke\": 1, \"ride-the-wind\": 2, \"tideturner\": 1, \"hidden-blade\": 1, \"hard-bargain\": 1, \"an-offer-you-cant-refuse\": 2, \"fizz-trickster\": 2, \"decree-of-unity\": 1, \"ravenbloom-prefect\": 1, \"the-good-stuff\": 1}, \"battlefields\": [\"zaun-warrens\", \"minefield\", \"veiled-temple\"], \"runes\": {\"chaos\": 9, \"order\": 3}, \"sideboard\": {\"ravenbloom-prefect\": 1, \"decree-of-unity\": 1, \"abandon\": 1, \"lacerate\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "radiance-set-release-case-2nd-daughter-of-the-void-repaired",
+   "legend": "daughter-of-the-void",
+   "name": "Kai'Sa, Daughter of the Void",
+   "text": "{\"name\": \"Radiance Set Release Case Tournament, Runes & Rift 2nd (runesandrift.com, IcrazyFool) (repaired for the 2026-11-23 bans)\", \"legend\": \"daughter-of-the-void\", \"champion\": \"kaisa\", \"main\": {\"kaisa\": 1, \"noxus-hopeful\": 3, \"falling-star\": 3, \"stupefy\": 3, \"watchful-sentry\": 3, \"thousand-tailed-watcher\": 3, \"plundering-poro\": 3, \"temporal-breach\": 3, \"bilgewater-tracker\": 3, \"hextech-ray\": 2, \"lecturing-yordle\": 2, \"smoke-screen\": 2, \"the-empyrean\": 2, \"orb-of-regret\": 1, \"time-warp\": 1, \"bellows-breath\": 1, \"lost-to-the-sands\": 1, \"ferrous-forerunner\": 1, \"decree-of-rage\": 1, \"singularity\": 1}, \"battlefields\": [\"void-gate\", \"rockfall-path\", \"frozen-fortress\"], \"runes\": {\"fury\": 7, \"mind\": 5}, \"sideboard\": {\"ferrous-forerunner\": 1, \"decree-of-rage\": 1, \"retreat\": 1, \"icathian-rain\": 1, \"pickpocket\": 1, \"brittle-steel\": 1, \"decree-of-insight\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "ldxp-sacramento-showdown-3rd-rogue-assassin-repaired",
+   "legend": "rogue-assassin",
+   "name": "Akali, Rogue Assassin",
+   "text": "{\"name\": \"Riftbound Showdown 25k, LDXP Sacramento 3rd (runesandrift.com, Alex Gorica) (repaired for the 2026-11-23 bans)\", \"legend\": \"rogue-assassin\", \"champion\": \"akali-deadly-weapon\", \"main\": {\"akali-deadly-weapon\": 1, \"astral-heron\": 3, \"back-off\": 2, \"blitzcrank-impassive\": 2, \"block\": 1, \"defy\": 3, \"discipline\": 3, \"falling-star\": 3, \"kaisa\": 3, \"long-sword\": 3, \"mischievous-marai\": 1, \"mournful-witness\": 3, \"not-so-fast\": 2, \"noxus-hopeful\": 1, \"shuriken-flip\": 3, \"tomb-raider-barbara\": 2, \"irelia-fervent\": 2, \"decree-of-rage\": 1, \"ferrous-forerunner\": 1}, \"battlefields\": [\"forgotten-monument\", \"sigil-of-the-storm\", \"void-gate\"], \"runes\": {\"calm\": 5, \"fury\": 7}, \"sideboard\": {\"akali-silent\": 1, \"decree-of-focus\": 1, \"decree-of-rage\": 1, \"thermo-beam\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "401-games-vaughan-5k-1st-pridestalker-repaired",
+   "legend": "pridestalker",
+   "name": "Rengar, Pridestalker",
+   "text": "{\"name\": \"401 Games Vaughan, Riftbound Radiance 5k 1st 6-0-1 (riftdecks.com, SSantoli#6397) (repaired for the 2026-11-23 bans)\", \"legend\": \"pridestalker\", \"champion\": \"rengar-trophy-hunter\", \"main\": {\"rengar-trophy-hunter\": 1, \"inferna\": 3, \"irresistible-faefolk\": 3, \"pit-rookie\": 3, \"first-mate\": 3, \"grim-apothecary\": 3, \"kinkou-initiate\": 3, \"nidalee\": 1, \"kaisa\": 3, \"noxus-hopeful\": 3, \"darius-trifarian\": 1, \"elnuk-herd\": 3, \"ferrous-forerunner\": 1, \"punch-first\": 3, \"thrill-of-the-hunt\": 3, \"rampage\": 3}, \"battlefields\": [\"abandoned-hall\", \"sandswept-tomb\", \"seat-of-power\"], \"runes\": {\"body\": 8, \"fury\": 4}, \"sideboard\": {\"repulse\": 2, \"unyielding-spirit\": 1, \"falling-star\": 1, \"stalwart-goatherd\": 2, \"ferrous-forerunner\": 2}}",
+   "weight": 0.04
+  },
+  {
+   "id": "radiance-set-release-case-1st-bashful-bloom",
+   "legend": "bashful-bloom",
+   "name": "Lillia, Bashful Bloom",
+   "text": "{\"name\": \"Radiance Set Release Case Tournament, Runes & Rift 1st (runesandrift.com, Lks10)\", \"legend\": \"bashful-bloom\", \"champion\": \"lillia-fae-fawn\", \"main\": {\"lillia-fae-fawn\": 1, \"charm\": 3, \"defy\": 3, \"discipline\": 3, \"mask-of-foresight\": 3, \"stupefy\": 3, \"ravenbloom-student\": 3, \"sprite-burst\": 3, \"sprite-fountain\": 3, \"smoke-and-mirrors\": 3, \"en-garde\": 2, \"brutalizer\": 2, \"battle-preparations\": 2, \"riptide-rex\": 1, \"smoke-screen\": 1, \"blastcone-fae\": 1, \"unchecked-power\": 1, \"lonely-poro\": 1, \"janna-savior\": 1}, \"battlefields\": [\"seat-of-power\", \"abandoned-hall\", \"dusk-rose-lab\"], \"runes\": {\"calm\": 7, \"mind\": 5}, \"sideboard\": {\"riptide-rex\": 2, \"disarming-rake\": 2, \"decree-of-insight\": 2, \"pickpocket\": 1, \"back-off\": 1, \"akali-silent\": 1, \"hush\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "shenyang-radiance-practice-top4-defender-of-tomorrow-repaired",
+   "legend": "defender-of-tomorrow",
+   "name": "Jayce, Defender of Tomorrow",
+   "text": "{\"name\": \"\\u6770\\u65af (riftdecks.com, \\u963f\\u8fbe) (repaired for the 2026-11-23 bans)\", \"legend\": \"defender-of-tomorrow\", \"champion\": \"jayce-brilliant-inventor\", \"main\": {\"jayce-brilliant-inventor\": 1, \"elder-dragon\": 3, \"garbage-grabber\": 2, \"platewyrm-egg\": 3, \"gutter-palace\": 2, \"bellows-breath\": 3, \"flurry-of-blades\": 3, \"sabotage\": 2, \"dredge-up\": 3, \"mobilize\": 3, \"temporal-breach\": 1, \"catalyst-of-aeons\": 3, \"deadly-flourish\": 2, \"rocket-barrage\": 2, \"promising-future\": 2, \"clairvoyance\": 3, \"sprite-burst\": 1, \"disposal-order\": 1}, \"battlefields\": [\"dragon-roost\", \"forgotten-monument\", \"sigil-of-the-storm\"], \"runes\": {\"body\": 7, \"mind\": 5}, \"sideboard\": {\"decree-of-strength\": 2, \"disposal-order\": 1, \"turn-to-dust\": 2, \"rocket-barrage\": 1, \"sprite-burst\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "radiance-set-release-case-3rd-fire-below-the-mountain",
+   "legend": "fire-below-the-mountain",
+   "name": "Ornn, Fire Below the Mountain",
+   "text": "{\"name\": \"Radiance Set Release Case Tournament, Runes & Rift 3rd (runesandrift.com, MVG Kh\\u1ee7ngLongXinhX\\u1eafn)\", \"legend\": \"fire-below-the-mountain\", \"champion\": \"ornn-blacksmith\", \"main\": {\"ornn-blacksmith\": 1, \"pit-crew\": 3, \"lonely-poro\": 3, \"brutalizer\": 3, \"poro-snax\": 3, \"steraks-gage\": 3, \"seal-of-focus\": 3, \"scuttle-crab\": 3, \"sprite-fountain\": 3, \"patched-porobot\": 3, \"charm\": 2, \"defy\": 2, \"guardian-angel\": 2, \"aspiring-engineer\": 2, \"cloth-armor\": 1, \"battle-preparations\": 1, \"command-attack\": 1, \"hush\": 1}, \"battlefields\": [\"seat-of-power\", \"veiled-temple\", \"dusk-rose-lab\"], \"runes\": {\"calm\": 9, \"mind\": 3}, \"sideboard\": {\"disarming-rake\": 3, \"decree-of-focus\": 2, \"charm\": 1, \"defy\": 1, \"forgefire-cape\": 1, \"twilight-shroud\": 1, \"decree-of-insight\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "ldxp-sacramento-showdown-2nd-herald-of-the-arcane",
+   "legend": "herald-of-the-arcane",
+   "name": "Viktor, Herald of the Arcane",
+   "text": "{\"name\": \"Riftbound Showdown 25k, LDXP Sacramento 2nd (runesandrift.com, Calvin Jin)\", \"legend\": \"herald-of-the-arcane\", \"champion\": \"viktor-leader\", \"main\": {\"viktor-leader\": 1, \"b-f-sword\": 1, \"bellows-breath\": 3, \"blood-money\": 1, \"carrion-dredger\": 3, \"concert-poster\": 3, \"cull-the-weak\": 3, \"facebreaker\": 1, \"hidden-blade\": 3, \"imperial-decree\": 3, \"kennen-keeper-of-balance\": 1, \"salvage\": 1, \"shadows-call\": 3, \"sprite-burst\": 3, \"sprite-fountain\": 3, \"stupefy\": 3, \"thousand-tailed-watcher\": 1, \"wages-of-pain\": 3}, \"battlefields\": [\"forbidding-waste\", \"ravenbloom-conservatory\", \"rockfall-path\"], \"runes\": {\"mind\": 5, \"order\": 7}, \"sideboard\": {\"decree-of-insight\": 3, \"decree-of-unity\": 1, \"pickpocket\": 3, \"safety-inspector\": 1, \"salvage\": 2}}",
+   "weight": 0.04
+  },
+  {
+   "id": "vegas-singles-nexus-night-1st-agonys-embrace",
+   "legend": "agonys-embrace",
+   "name": "Evelynn, Agony's Embrace",
+   "text": "{\"name\": \"Vegas Singles Tuesday Nexus Night 1st 3-0-0 (riftdecks.com, DUNC)\", \"legend\": \"agonys-embrace\", \"champion\": \"evelynn\", \"main\": {\"evelynn\": 1, \"ezreal-prodigy\": 2, \"fizz-trickster\": 2, \"gutter-guardian\": 3, \"kinkou-initiate\": 3, \"pyke-returned\": 3, \"tornado-warrior\": 3, \"tail-cloaked-matriarch\": 3, \"vex-apathetic\": 2, \"k-sante-courageous\": 2, \"rengar-trophy-hunter\": 2, \"kharox\": 1, \"baron-nashor\": 1, \"boots\": 2, \"edge-of-night\": 2, \"punch-first\": 1, \"switcheroo\": 1, \"hold-em\": 2, \"rampage\": 2, \"star-crossed\": 2}, \"battlefields\": [\"bandle-scouts-academy\", \"rakelstake\", \"startipped-peak\"], \"runes\": {\"body\": 4, \"chaos\": 8}, \"sideboard\": {\"gust\": 2, \"bedeviling-stranger\": 2, \"switcheroo\": 1, \"ravenbloom-prefect\": 2, \"graves-blasting-through\": 2, \"elnuk-herd\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "401-games-vaughan-5k-7th-blade-dancer-repaired",
+   "legend": "blade-dancer",
+   "name": "Irelia, Blade Dancer",
+   "text": "{\"name\": \"401 Games Vaughan, Riftbound Radiance 5k 7th 5-0-2 (riftdecks.com, limlimlim#\\u67e0\\u6aac\\u6813\\u6813\\u7684) (repaired for the 2026-11-23 bans)\", \"legend\": \"blade-dancer\", \"champion\": \"irelia-fervent\", \"main\": {\"irelia-fervent\": 1, \"scuttle-crab\": 3, \"tideturner\": 2, \"draven-audacious\": 2, \"guardian-angel\": 3, \"boots\": 3, \"the-good-stuff\": 2, \"charm\": 2, \"defiant-dance\": 3, \"defy\": 3, \"hunker-down\": 2, \"life-from-stone\": 1, \"twilight-shroud\": 1, \"battle-preparations\": 2, \"discipline\": 3, \"not-so-fast\": 1, \"ride-the-wind\": 1, \"sirens-song\": 1, \"star-crossed\": 2, \"gust\": 1, \"decree-of-focus\": 1}, \"battlefields\": [\"abandoned-hall\", \"sunken-temple\", \"targons-peak\"], \"runes\": {\"calm\": 6, \"chaos\": 6}, \"sideboard\": {\"decree-of-focus\": 1, \"gust\": 1, \"hush\": 1, \"an-offer-you-cant-refuse\": 1, \"not-so-fast\": 1, \"rebuke\": 1, \"sirens-song\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "online-series-s5w1-top8-bloodharbor-ripper",
+   "legend": "bloodharbor-ripper",
+   "name": "Pyke, Bloodharbor Ripper",
+   "text": "{\"name\": \"Control Pyke (riftdecks.com, NoddL)\", \"legend\": \"bloodharbor-ripper\", \"champion\": \"pyke\", \"main\": {\"pyke\": 1, \"lingering-animus\": 1, \"treasure-hunter\": 3, \"bewitching-spirit\": 3, \"bilgewater-tracker\": 3, \"ezreal-prodigy\": 2, \"fizz-trickster\": 2, \"shimmering-swimmer\": 3, \"tail-cloaked-matriarch\": 2, \"runeblade-anvil\": 1, \"the-list\": 3, \"pack-of-wonders\": 3, \"treasure-trove\": 3, \"an-offer-you-cant-refuse\": 1, \"falling-star\": 3, \"hard-bargain\": 2, \"star-crossed\": 2, \"void-seeker\": 2}, \"battlefields\": [\"forbidding-waste\", \"frozen-fortress\", \"void-gate\"], \"runes\": {\"chaos\": 5, \"fury\": 7}, \"sideboard\": {\"an-offer-you-cant-refuse\": 1, \"star-crossed\": 1, \"khazix\": 1, \"vex-apathetic\": 2, \"angler-beast\": 1, \"mindsplitter\": 3, \"baron-nashor\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-5th-boy-who-shattered-time-repaired",
+   "legend": "boy-who-shattered-time",
+   "name": "Ekko, Boy Who Shattered Time",
+   "text": "{\"name\": \"Nexus Night Constructed, LDXP Sacramento 5th (riftdecks.com, Big Nonsense) (repaired for the 2026-11-23 bans)\", \"legend\": \"boy-who-shattered-time\", \"champion\": \"ekko-ingenious\", \"main\": {\"ekko-ingenious\": 2, \"blastcone-fae\": 3, \"bilgewater-tracker\": 3, \"card-sharp\": 1, \"lecturing-yordle\": 2, \"riptide-mage\": 1, \"thousand-tailed-watcher\": 3, \"the-empyrean\": 2, \"orb-of-regret\": 2, \"bellows-breath\": 2, \"retreat\": 1, \"stupefy\": 3, \"chronobreak\": 1, \"falling-star\": 2, \"temporal-breach\": 3, \"eclipse\": 1, \"shock-blast\": 2, \"rocket-barrage\": 2, \"singularity\": 1, \"time-warp\": 1, \"brittle-steel\": 1, \"unchecked-power\": 1}, \"battlefields\": [\"rippers-bay\", \"rockfall-path\", \"void-gate\"], \"runes\": {\"fury\": 6, \"mind\": 6}, \"sideboard\": {\"brittle-steel\": 1, \"pickpocket\": 1, \"annie-fiery\": 1, \"ekko-revolutionary\": 2, \"singularity\": 1, \"unchecked-power\": 1, \"time-warp\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "radiance-set-release-case-6th-deceiver-repaired",
+   "legend": "deceiver",
+   "name": "LeBlanc, Deceiver",
+   "text": "{\"name\": \"Radiance Set Release Case Tournament, Runes & Rift 6th (runesandrift.com, Sna1L) (repaired for the 2026-11-23 bans)\", \"legend\": \"deceiver\", \"champion\": \"leblanc-fragmented\", \"main\": {\"leblanc-fragmented\": 1, \"soaring-scout\": 3, \"harnessed-dragon\": 3, \"glasc-mixologist\": 3, \"ruined-rex\": 3, \"black-rose-dignitary\": 3, \"sacrifice\": 3, \"watchful-sentry\": 2, \"honest-broker\": 2, \"deathgrip\": 2, \"rift-herald\": 2, \"mirror-image\": 2, \"chakram-dancer\": 1, \"atakhan\": 1, \"karthus-eternal\": 3, \"vi-peacekeeper\": 3, \"decree-of-unity\": 1, \"thousand-tailed-watcher\": 1, \"salvage\": 1}, \"battlefields\": [\"windswept-hillock\", \"dusk-rose-lab\", \"abandoned-hall\"], \"runes\": {\"order\": 8, \"mind\": 4}, \"sideboard\": {\"decree-of-unity\": 2, \"thousand-tailed-watcher\": 1, \"salvage\": 1, \"leblanc-everywhere\": 1, \"atakhan\": 1, \"mirror-image\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "401-games-vaughan-5k-8th-emperor-of-the-sands",
+   "legend": "emperor-of-the-sands",
+   "name": "Azir, Emperor of the Sands",
+   "text": "{\"name\": \"401 Games Vaughan, Riftbound Radiance 5k 8th 5-1-1 (riftdecks.com, QiyanaMilkCarton#thigh)\", \"legend\": \"emperor-of-the-sands\", \"champion\": \"azir-sovereign\", \"main\": {\"azir-sovereign\": 1, \"kennen-keeper-of-balance\": 1, \"orianna-exquisite\": 2, \"vi-peacekeeper\": 2, \"dorans-shield\": 3, \"eye-of-the-herald\": 3, \"soul-sword\": 3, \"brutalizer\": 3, \"b-f-sword\": 3, \"defy\": 3, \"battle-preparations\": 2, \"deathgrip\": 3, \"discipline\": 3, \"hidden-blade\": 2, \"back-off\": 1, \"guards\": 2, \"arise\": 3}, \"battlefields\": [\"hall-of-legends\", \"seat-of-power\", \"trifarian-war-camp\"], \"runes\": {\"calm\": 7, \"order\": 5}, \"sideboard\": {\"charm\": 2, \"decree-of-focus\": 2, \"hush\": 1, \"decree-of-unity\": 3, \"salvage\": 2}}",
+   "weight": 0.04
+  },
+  {
+   "id": "401-games-vaughan-5k-6th-gloomist-repaired",
+   "legend": "gloomist",
+   "name": "Vex, Gloomist",
+   "text": "{\"name\": \"401 Games Vaughan, Riftbound Radiance 5k 6th 6-1-0 (riftdecks.com, Feynman F#NA1) (repaired for the 2026-11-23 bans)\", \"legend\": \"gloomist\", \"champion\": \"vex-apathetic\", \"main\": {\"vex-apathetic\": 3, \"steel-paws\": 3, \"bedeviling-stranger\": 2, \"evelynn\": 1, \"mutated-mouser\": 2, \"sneaky-deckhand\": 3, \"tornado-warrior\": 2, \"astral-heron\": 3, \"boots\": 3, \"the-good-stuff\": 2, \"defy\": 3, \"hush\": 1, \"ki-burst\": 2, \"an-offer-you-cant-refuse\": 1, \"rebuke\": 1, \"sirens-song\": 1, \"switcheroo\": 2, \"back-off\": 1, \"star-crossed\": 2, \"tomb-raider-barbara\": 1, \"ravenbloom-prefect\": 1}, \"battlefields\": [\"bandle-scouts-academy\", \"hunters-circle\", \"startipped-peak\"], \"runes\": {\"calm\": 5, \"chaos\": 7}, \"sideboard\": {\"hush\": 1, \"an-offer-you-cant-refuse\": 1, \"not-so-fast\": 1, \"rebuke\": 1, \"ravenbloom-prefect\": 1, \"star-crossed\": 1, \"tomb-raider-barbara\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "online-series-s5w1-2nd-grand-duelist",
+   "legend": "grand-duelist",
+   "name": "Fiora, Grand Duelist",
+   "text": "{\"name\": \"Fiora - BigBoys (riftdecks.com, oORolleOo)\", \"legend\": \"grand-duelist\", \"champion\": \"fiora-victorious\", \"main\": {\"fiora-victorious\": 1, \"pit-rookie\": 3, \"kayle-justified\": 3, \"kinkou-initiate\": 2, \"akshan-mischievous\": 3, \"rengar-trophy-hunter\": 3, \"rift-herald\": 3, \"mordekaiser-dominating\": 2, \"elder-dragon\": 3, \"dorans-blade\": 2, \"shepherds-heirloom\": 3, \"punch-first\": 3, \"sacrifice\": 3, \"riposte\": 3, \"rampage\": 3}, \"battlefields\": [\"black-market\", \"risen-altar\", \"sunken-temple\"], \"runes\": {\"body\": 7, \"order\": 5}, \"sideboard\": {\"decree-of-strength\": 2, \"flurry-of-blades\": 2, \"repulse\": 1, \"sabotage\": 2, \"challenge\": 1, \"salvage\": 2}}",
+   "weight": 0.04
+  },
+  {
+   "id": "ldxp-sacramento-win-a-case-top8-iron-revenant-repaired",
+   "legend": "iron-revenant",
+   "name": "Mordekaiser, Iron Revenant",
+   "text": "{\"name\": \"LDXP Sacramento, Radiance Win-A-Case Top8 (riftdecks.com, Calvin) (repaired for the 2026-11-23 bans)\", \"legend\": \"iron-revenant\", \"champion\": \"mordekaiser-dominating\", \"main\": {\"mordekaiser-dominating\": 1, \"blast-corps-cadet\": 2, \"carrion-dredger\": 3, \"honest-broker\": 1, \"trifarian-captain\": 3, \"bilgewater-tracker\": 1, \"escaped-grayback\": 2, \"leblanc-fragmented\": 2, \"vanguard-captain\": 2, \"xin-zhao-vigilant\": 2, \"kaisa\": 3, \"spectral-matron\": 2, \"darius-trifarian\": 1, \"vi-peacekeeper\": 3, \"ferrous-forerunner\": 2, \"seal-of-unity\": 2, \"long-sword\": 2, \"falling-star\": 1, \"hidden-blade\": 2, \"realm-of-death\": 3}, \"battlefields\": [\"minefield\", \"ruined-monastery\", \"zaun-warrens\"], \"runes\": {\"fury\": 6, \"order\": 6}, \"sideboard\": {\"decree-of-rage\": 1, \"cull-the-weak\": 1, \"falling-star\": 1, \"salvage\": 2, \"ashe-focused\": 2, \"ferrous-forerunner\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "ka-zhi-yu-bo3-3rd-lady-of-clockwork-repaired",
+   "legend": "lady-of-clockwork",
+   "name": "Orianna, Lady of Clockwork",
+   "text": "{\"name\": \"\\u5965\\u5229\\u5b89\\u5a1c (riftdecks.com, \\u4e1c\\u4e1c\\u5361\\u724c\\u5999\\u5999\\u5c4b) (repaired for the 2026-11-23 bans)\", \"legend\": \"lady-of-clockwork\", \"champion\": \"orianna-exquisite\", \"main\": {\"orianna-exquisite\": 1, \"patched-porobot\": 3, \"hwei-brooding-painter\": 3, \"forgotten-signpost\": 2, \"frigid-jewel\": 3, \"svellsongur\": 1, \"the-ball\": 3, \"defy\": 3, \"en-garde\": 1, \"stupefy\": 3, \"battle-preparations\": 3, \"discipline\": 3, \"emperors-divide\": 2, \"resonating-strike\": 2, \"back-off\": 1, \"tomb-raider-barbara\": 1, \"decree-of-focus\": 1, \"decree-of-insight\": 1, \"not-so-fast\": 1, \"charm\": 1, \"bellows-breath\": 1}, \"battlefields\": [\"ornns-forge\", \"targons-peak\", \"veiled-temple\"], \"runes\": {\"calm\": 6, \"mind\": 6}, \"sideboard\": {\"decree-of-focus\": 1, \"decree-of-insight\": 1, \"tomb-raider-barbara\": 1, \"unchecked-power\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-7th-mechanized-menace",
+   "legend": "mechanized-menace",
+   "name": "Rumble, Mechanized Menace",
+   "text": "{\"name\": \"Nexus Night Constructed, LDXP Sacramento 7th (riftdecks.com, Evan M Nouchi)\", \"legend\": \"mechanized-menace\", \"champion\": \"rumble-hotheaded\", \"main\": {\"rumble-hotheaded\": 3, \"forecaster\": 3, \"gem-jammer\": 3, \"bubble-bot\": 3, \"clanging-sentry\": 2, \"incorrigible-construct\": 3, \"noxus-hopeful\": 2, \"rumble-scrapper\": 1, \"ferrous-forerunner\": 3, \"thousand-tailed-watcher\": 3, \"stupefy\": 3, \"falling-star\": 1, \"get-excited\": 1, \"temporal-breach\": 2, \"eclipse\": 1, \"void-seeker\": 2, \"rocket-barrage\": 2, \"singularity\": 2}, \"battlefields\": [\"minefield\", \"rockfall-path\", \"ruined-monastery\"], \"runes\": {\"fury\": 5, \"mind\": 7}, \"sideboard\": {\"decree-of-rage\": 2, \"against-the-odds\": 2, \"turn-to-dust\": 2, \"thermo-beam\": 2, \"supernova\": 2}}",
+   "weight": 0.04
+  },
+  {
+   "id": "zulus-nexus-night-3rd-relentless-storm",
+   "legend": "relentless-storm",
+   "name": "Volibear, Relentless Storm",
+   "text": "{\"name\": \"Voli Dragons (riftdecks.com, dan in progress)\", \"legend\": \"relentless-storm\", \"champion\": \"volibear-furious\", \"main\": {\"volibear-furious\": 1, \"bilgewater-tracker\": 3, \"kinkou-initiate\": 3, \"herald-of-scales\": 2, \"blazing-scorcher\": 3, \"dune-drake\": 3, \"minotaur-reckoner\": 1, \"rengar-trophy-hunter\": 3, \"direwing\": 2, \"seraphic-wyvern\": 3, \"gentle-gemdragon\": 3, \"kadregrin-the-infernal\": 3, \"elder-dragon\": 3, \"portable-portal\": 1, \"challenge\": 2, \"falling-star\": 1, \"sky-splitter\": 3}, \"battlefields\": [\"dragon-roost\", \"forgotten-monument\", \"sigil-of-the-storm\"], \"runes\": {\"body\": 6, \"fury\": 6}, \"sideboard\": {\"punch-first\": 1, \"repulse\": 2, \"sabotage\": 2, \"challenge\": 1, \"falling-star\": 1, \"avalanche\": 1, \"minotaur-reckoner\": 1, \"thermo-beam\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "melbourne-showdown-1st-scorn-of-the-moon",
+   "legend": "scorn-of-the-moon",
+   "name": "Diana, Scorn of the Moon",
+   "text": "{\"name\": \"Riftbound Showdown Melbourne 2026 1st 10-1-1 (riftdecks.com, Soul)\", \"legend\": \"scorn-of-the-moon\", \"champion\": \"diana-lunari\", \"main\": {\"diana-lunari\": 1, \"ravenbloom-student\": 3, \"tideturner\": 3, \"traveling-merchant\": 2, \"fizz-trickster\": 1, \"vex-apathetic\": 3, \"hwei-brooding-painter\": 3, \"sprite-fountain\": 3, \"gust\": 3, \"stupefy\": 3, \"an-offer-you-cant-refuse\": 1, \"hard-bargain\": 2, \"rebuke\": 1, \"ride-the-wind\": 3, \"smoke-screen\": 1, \"eclipse\": 2, \"moonfall\": 3, \"star-crossed\": 2}, \"battlefields\": [\"abandoned-hall\", \"ravenbloom-conservatory\", \"targons-peak\"], \"runes\": {\"chaos\": 6, \"mind\": 6}, \"sideboard\": {\"decree-of-insight\": 3, \"an-offer-you-cant-refuse\": 2, \"fizz-trickster\": 1, \"star-crossed\": 1, \"up-from-the-deep\": 1, \"tail-cloaked-matriarch\": 1, \"singularity\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "ldxp-sacramento-nexus-night-1st-void-burrower",
+   "legend": "void-burrower",
+   "name": "Rek'Sai, Void Burrower",
+   "text": "{\"name\": \"Nexus Night Constructed, LDXP Sacramento 1st (riftdecks.com, Rajan Nandan)\", \"legend\": \"void-burrower\", \"champion\": \"rek-sai-breacher\", \"main\": {\"rek-sai-breacher\": 1, \"carrion-dredger\": 3, \"inferna\": 3, \"lingering-animus\": 2, \"noxian-emissary\": 3, \"bilgewater-tracker\": 2, \"faithful-manufactor\": 3, \"hunting-dog\": 3, \"noxus-hopeful\": 3, \"undertitan\": 3, \"blood-rush\": 3, \"cleave\": 2, \"cull-the-weak\": 3, \"falling-star\": 3, \"imperial-decree\": 3}, \"battlefields\": [\"forbidding-waste\", \"rockfall-path\", \"the-candlelit-sanctum\"], \"runes\": {\"fury\": 6, \"order\": 6}, \"sideboard\": {\"brittle-steel\": 2, \"decree-of-unity\": 3, \"void-rush\": 1, \"vi-peacekeeper\": 1, \"ferrous-forerunner\": 3}}",
+   "weight": 0.04
+  },
+  {
+   "id": "orlando-showdown-3rd-voidreaver-repaired",
+   "legend": "voidreaver",
+   "name": "Kha'Zix, Voidreaver",
+   "text": "{\"name\": \"Riftbound Showdown 25k, CoolStuffInc Orlando 3rd (runesandrift.com, LURK xSimo) (repaired for the 2026-11-23 bans)\", \"legend\": \"voidreaver\", \"champion\": \"khazix\", \"main\": {\"khazix\": 1, \"punch-first\": 3, \"irresistible-faefolk\": 3, \"void-assault\": 3, \"reckless-innovator\": 3, \"the-good-stuff\": 3, \"traveling-merchant\": 2, \"shadow-order-disciple\": 2, \"up-from-the-deep\": 2, \"sabotage\": 1, \"gust\": 1, \"ride-the-wind\": 1, \"tideturner\": 1, \"hard-bargain\": 1, \"switcheroo\": 1, \"star-crossed\": 1, \"onslaught\": 1, \"rampage\": 1, \"bloodscent-swarm\": 1, \"fizz-trickster\": 2, \"rengar-trophy-hunter\": 2, \"vex-apathetic\": 2, \"zed-without-a-sound\": 2}, \"battlefields\": [\"forbidding-waste\", \"abandoned-hall\", \"sandswept-tomb\"], \"runes\": {\"body\": 6, \"chaos\": 6}, \"sideboard\": {\"an-offer-you-cant-refuse\": 2, \"unyielding-spirit\": 1, \"sabotage\": 1, \"gust\": 1, \"hard-bargain\": 1, \"star-crossed\": 1, \"rampage\": 1, \"decree-of-strength\": 1, \"graves-blasting-through\": 1}}",
+   "weight": 0.04
+  },
+  {
+   "id": "ldxp-sacramento-win-a-case-3rd-wuju-bladesman-repaired",
+   "legend": "wuju-bladesman",
+   "name": "Master Yi, Wuju Bladesman",
+   "text": "{\"name\": \"LDXP Sacramento, Radiance Win-A-Case 3rd (riftdecks.com, Jim Wei) (repaired for the 2026-11-23 bans)\", \"legend\": \"wuju-bladesman\", \"champion\": \"master-yi-tempered\", \"main\": {\"master-yi-tempered\": 1, \"legion-marauder\": 1, \"lonely-poro\": 2, \"pit-rookie\": 3, \"scuttle-crab\": 3, \"first-mate\": 3, \"rengar-trophy-hunter\": 3, \"ruin-runner\": 2, \"charm\": 3, \"defy\": 3, \"en-garde\": 2, \"punch-first\": 3, \"sabotage\": 3, \"discipline\": 3, \"rampage\": 3, \"onslaught\": 1, \"graves-blasting-through\": 1}, \"battlefields\": [\"grove-of-the-god-willow\", \"seat-of-power\", \"abandoned-hall\"], \"runes\": {\"body\": 7, \"calm\": 5}, \"sideboard\": {\"decree-of-focus\": 2, \"decree-of-strength\": 1, \"repulse\": 1, \"alpha-strike\": 1, \"disarming-rake\": 2, \"graves-blasting-through\": 1, \"ruin-runner\": 1}}",
+   "weight": 0.04
+  }
+ ],
+ "rounds": "32,64,128,256",
+ "keep": 0.5,
+ "finalists": 2,
+ "confirm": 1000,
+ "z": 2.0
+}
