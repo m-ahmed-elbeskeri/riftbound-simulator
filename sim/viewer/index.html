@@ -928,10 +928,12 @@ function coachHtml(d) {
   const ranked = [...d.moves].filter((m) => m.hint != null).sort((a, b) => b.hint - a.hint);
   if (!ranked.length) return "";
   const [best, ...rest] = ranked;
-  return `<div class="coachbox"><div class="ttl">Coach</div>
+  // The network's coach gives each move the chance it would play it; the value model, the win chance after it.
+  const net = d.coach === "network";
+  return `<div class="coachbox"><div class="ttl">Coach${net ? ": what the network would play" : ""}</div>
     <div class="best" data-mi="${best.i}">★ ${esc(plainLabel(best.label))} <span style="color:#7dff9d">${pct(best.hint)}</span></div>
     ${rest.slice(0, 3).map((m) => `<div class="alt" data-mi="${m.i}">${esc(plainLabel(m.label))} · ${pct(m.hint)}</div>`).join("")}
-    <div class="wc">Your win chance now: ${pct(d.winChance)} (value model)</div></div>`;
+    <div class="wc">Your win chance now: ${pct(d.winChance)} (${net ? "the network's estimate" : "value model"})</div></div>`;
 }
 
 /** "You 3 : 2 Bot", first to the victory score: the race at a glance, in the top bar. */

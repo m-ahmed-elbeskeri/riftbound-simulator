@@ -583,18 +583,56 @@ function splitInProgress(state: GameState): { source: string; remaining: number;
   };
 }
 
+/** The network's advice for one move list (`NetBot.advise`): each move's probability, and its win estimate. */
+interface Coach {
+  moves: Move[];
+  p: (number | null)[];
+  win: number;
+}
+
+/** Advice asked once a decision, kept with the move list it is about (a new decision is a new list). */
+const coaching = new WeakMap<Move[], Coach | null>();
+
+/**
+ * `view`, its coach the network when the bot is one: what the network would play from this seat
+ * (the policy over the seat's moves, the same observation it plays from) and its estimate that the
+ * seat wins. Against a TypeScript bot, or when the network cannot answer, the coach is the value
+ * model as before.
+ */
+export async function viewWithCoach(id: string, withHints: boolean, as?: PlayerId, since?: number) {
+  const s = sessions.get(id);
+  if (s === undefined || !withHints || !(s.bot instanceof NetBot)) return view(id, withHints, as, since);
+  const me = as !== undefined && s.humans.includes(as) ? as : s.human;
+  const moves = s.waiting === me ? s.moves : [];
+  if (moves.length > 0 && s.failure === null && !coaching.has(moves)) {
+    try {
+      coaching.set(moves, { moves, ...(await s.bot.advise(me, moves)) });
+    } catch (e) {
+      console.error(`net coach: ${(e as Error).message}`);
+      coaching.set(moves, null);
+    }
+  }
+  return view(id, withHints, as, since, coaching.get(moves) ?? undefined);
+}
+
 /**
  * What the seat `as` sees. `since`: the last step number the browser has drawn; the steps
  * after it come back in `steps` (oldest first) so it can replay them. Without it, none do.
  */
-export function view(id: string, withHints: boolean, as?: PlayerId, since?: number) {
+export function view(id: string, withHints: boolean, as?: PlayerId, since?: number, coach?: Coach) {
   const s = sessions.get(id);
   if (s === undefined) throw new Error("no such game");
   const me = as !== undefined && s.humans.includes(as) ? as : s.human;
   // Only the seat being asked sees the moves; the other is waiting.
   const mine = s.waiting === me ? s.moves : [];
-  const hints = withHints ? mine.map((m) => value(model, settle(m.next), me)) : null;
-  const best = hints ? hints.indexOf(Math.max(...hints)) : -1;
+  // The network's advice when it was asked about this very list (`viewWithCoach`), else the value model's
+  // estimate after each move.
+  const net = withHints && coach !== undefined && coach.moves === mine ? coach : undefined;
+  const hints: (number | null)[] | null = !withHints ? null : net ? net.p : mine.map((m) => value(model, settle(m.next), me));
+  let best = -1;
+  hints?.forEach((h, i) => {
+    if (h !== null && (best < 0 || h > hints[best]!)) best = i;
+  });
   return {
     id: s.id,
     seed: s.seed,
@@ -609,7 +647,9 @@ export function view(id: string, withHints: boolean, as?: PlayerId, since?: numb
     stepSeq: s.stepSeq,
     steps: since === undefined ? [] : (s.steps[me] ?? []).filter((st) => st.seq > since),
     split: splitInProgress(s.state),
-    winChance: value(model, s.state, me),
+    winChance: net ? net.win : value(model, s.state, me),
+    /** Who the coach is: the network the bot plays with, or the TypeScript value model. */
+    coach: net ? "network" : "value model",
     moves: mine.map((m, i) => ({
       i,
       label: m.label,

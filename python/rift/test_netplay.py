@@ -118,6 +118,15 @@ class Protocol(unittest.TestCase):
             seat = twin.actor()
             answer = server.handle(dict(op="choose", game="g", seat=seat))
             self.assertEqual(answer["o"], twin.legal_summary()["o"])
+            # The coach's view of the same decision: every legal move's probability, the greedy pick the likeliest.
+            advice = server.handle(dict(op="advise", game="g", seat=seat))
+            self.assertEqual(advice["o"], answer["o"])
+            self.assertEqual([m["actions"] for m in advice["moves"]], [m["actions"] for m in twin.moves()])
+            probs = [m["p"] for m in advice["moves"]]
+            self.assertAlmostEqual(sum(probs), 1.0, places=4)
+            if len(probs) > 1:
+                self.assertEqual(int(np.argmax(probs)), answer["pick"])
+                self.assertAlmostEqual(advice["win"], answer["win"], places=5)
             self.assertEqual(answer["actions"], twin.moves()[answer["pick"]]["actions"])
             want = twin.apply(answer["actions"])
             self.assertEqual(server.handle(dict(op="apply", game="g", actions=answer["actions"], hash=want))["hash"], want)

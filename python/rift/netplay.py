@@ -30,6 +30,7 @@ each request `{"id": n, "op": ...}` gets `{"id": n, "ok": true, ...}` or `{"id":
 | `new` | `game`, `decks` (p1's and p2's as JSON text), `seed`, `picks` (two battlefield ids or nulls) | `hash` |
 | `apply` | `game`, `actions` (one move's, JSON text), `hash` (the viewer's after it) | `hash` |
 | `choose` | `game`, `seat` | `pick`, `count`, `o` (the legal-move list's hash), `actions` (canonical JSON), `win` |
+| `advise` | `game`, `seat` | `count`, `o`, `moves` (each legal move's `actions` and `p`, the policy's probability), `win` |
 | `battlefield` | `mine`, `theirs` (JSON text), `seed` | `battlefield`, `options` |
 | `close` | `game` | |
 | `quit` | | and the process exits; so does a closed stdin |
@@ -79,6 +80,15 @@ class Server:
             raise Refused(f"no game {name}")
         return self.games[name]
 
+    def advise(self, obs, count):
+        """The policy over every legal move, and the value: what the viewer's coach shows (the network's own
+        choice, as `pick` would make it greedily). A move past the policy's rows, or an illegal row, gets 0."""
+        with torch.inference_mode():
+            policy, value = self.net.act_arrays(obs, np.array([0]), chunk=self.ctx.chunk, device=self.ctx.device, amp=False)
+            p = torch.softmax(policy.float(), 1)[0].cpu().numpy()
+            value = float(value.float().cpu().numpy()[0])
+        return [float(p[i]) if i < len(p) and np.isfinite(p[i]) else 0.0 for i in range(count)], 1.0 / (1.0 + math.exp(-value))
+
     def pick(self, obs):
         picks, logp, value = play_network(self.net, obs, np.array([0]), self.ctx, greedy=True)
         return int(picks[0]), float(math.exp(logp[0])), 1.0 / (1.0 + math.exp(-float(value[0])))
@@ -115,6 +125,12 @@ class Server:
             else:
                 pick, p, win = self.pick(obs)
             return dict(pick=pick, count=len(moves), o=o, actions=moves[pick]["actions"], p=p, win=win)
+        if op == "advise":
+            game = self.game(req)
+            obs = game.observe(req.get("seat"))
+            moves = game.moves()
+            probs, win = self.advise(obs, len(moves))
+            return dict(count=len(moves), o=game.legal_summary()["o"], moves=[dict(actions=m["actions"], p=q) for m, q in zip(moves, probs)], win=win)
         if op == "battlefield":
             obs, options = self.rb.battlefield_question(req["mine"], req["theirs"], int(req["seed"]), after=self.after)
             pick = 0 if len(options) == 1 else self.pick(obs)[0]

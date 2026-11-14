@@ -22,7 +22,7 @@ import { GamePool } from "../pool.js";
 import { CARD_ART } from "../../engine/src/ui/card-art.js";
 import { builderApi } from "./builder-api.js";
 import { framesOf } from "./frames.js";
-import { sessionResult, act, debugSessions, endSession, groupMove, newSession, startSession, view } from "./human.js";
+import { sessionResult, act, debugSessions, endSession, groupMove, newSession, startSession, viewWithCoach } from "./human.js";
 import { knownNetworks } from "./netbot.js";
 import { matchAct, matchView, newMatch } from "./match.js";
 import type { GameHost, MatchAction, Side } from "./match.js";
@@ -318,7 +318,7 @@ export const server = createServer(async (req, res) => {
           autoEnd: data.autoEnd !== false,
           ...(typeof data.battlefield === "string" && data.battlefield !== "random" ? { battlefield: data.battlefield } : {}),
         });
-        return send(res, 200, view(id, hints));
+        return send(res, 200, await viewWithCoach(id, hints));
       }
       const m = p.match(/^\/api\/human\/([^/]+)(\/move|\/end|\/group)?$/);
       if (m) {
@@ -331,7 +331,7 @@ export const server = createServer(async (req, res) => {
           endSession(id);
           return send(res, 200, { ok: true });
         }
-        return send(res, 200, view(id, hints, as, since));
+        return send(res, 200, await viewWithCoach(id, hints, as, since));
       }
     }
     const runMatch = p.match(/^\/api\/run\/([^/]+)$/);
