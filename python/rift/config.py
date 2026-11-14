@@ -68,6 +68,14 @@ DEFAULTS = {
         "lr_final": 1.0e-4,
         "entropy": 0.01,
         "entropy_final": 0.001,
+        # A penalty on game moves' scores far from their decision's mean: `logit_spread` x the mean over its legal
+        # moves of max(0, |score - mean| - `logit_margin`)^2, on the game rows (`ppo.logit_spread_penalty`). The third
+        # run's network had moves 68 logits from the mean in 1% of decisions and 260 at most, so a small change of
+        # weights swung a rare position's choice by tens of logits, the KL spikes of its log (plan/STATUS.md). Past
+        # 15 logits a move is never played, so the penalty leaves play alone, and it keeps every move's gradient,
+        # which a cap would flatten. 0, the default, is the trainer as it was.
+        "logit_spread": 0.0,
+        "logit_margin": 15.0,
         "value_weight": 0.5,
         "grad_clip": 1.0,
         "adam_eps": 1.0e-5,
@@ -95,6 +103,12 @@ DEFAULTS = {
         "policy_weight": 1.0,
         # The same for one kind of match decision; null is `policy_weight`.
         "policy_weight_by_kind": {"battlefield": None, "order": None, "sideboard": None},
+        # How match rows' advantages are normalized in a minibatch: "together", all kinds as one (as it always was),
+        # or "by_kind", each kind (sideboard, battlefield, turn order) apart. Together, the sideboard steps' mean
+        # (about four rows in five) sets a constant on the other kinds' advantages, which cancels in a policy gradient
+        # only on-policy, and match rows train updates after they were played. Not what made the fourth run's turn
+        # order go second (plan/STATUS.md): a probe with "by_kind" moved the same way.
+        "normalize": "together",
         # An entropy bonus on the match decisions alone, going from `entropy` to `entropy_final` over the run as
         # `ppo.entropy` does (`match_entropy_at`): it keeps their probabilities off 0 and 1, where a small change of
         # weights is a huge ratio. A number, 0 included, takes the match rows out of `ppo.entropy`, which is then the
@@ -180,6 +194,16 @@ DEFAULTS = {
         "normalize": True,
         # The field's results by seat fade by this a game: the score's baseline.
         "field_decay": 0.999,
+        # What a deck's score is measured against for learning: "value", the builder's value head at each step, or
+        # "legend", the mean score of the decks of its Legend scored before, drawn toward all decks' mean by
+        # `legend_prior` decks. A score is always against the whole field; "legend" takes out of the advantage the
+        # Legend's own strength, which the builder does not choose (Legends are dealt evenly), and which made most of
+        # a score's spread in the third rented run (plan/STATUS.md).
+        "baseline": "value",
+        "legend_prior": 4,
+        # Every game a built deck is dealt to has the live network on both sides (`Trainer.live_for_built`), so all
+        # of a deck's games count, not the league's live share of them. False: the league decides, as before.
+        "live_only": False,
         # Best decks kept as DeckSpec JSON in the run's builder/best/.
         "best": 8,
     },
@@ -266,6 +290,11 @@ def _whole(value, least):
     return not isinstance(value, bool) and isinstance(value, int) and value >= least
 
 
+def _check_match_normalize(merged):
+    if merged["match"]["normalize"] not in ("together", "by_kind"):
+        raise ValueError("match.normalize is together or by_kind")
+
+
 def _check_builder(merged):
     """The deck builder's share and settings (plan C7b)."""
     share = merged["env"]["deck_sampling"]["builder"]
@@ -292,6 +321,12 @@ def _check_builder(merged):
         raise ValueError("builder.field_decay is above 0 and at most 1")
     if not isinstance(builder["normalize"], bool):
         raise ValueError("builder.normalize is true or false")
+    if builder["baseline"] not in ("value", "legend"):
+        raise ValueError(f"builder.baseline is value or legend, not {builder['baseline']!r}")
+    if not _weight(builder["legend_prior"]):
+        raise ValueError("builder.legend_prior is a number from 0 up")
+    if not isinstance(builder["live_only"], bool):
+        raise ValueError("builder.live_only is true or false")
 
 
 def _merge(base, extra, path=""):
@@ -321,6 +356,9 @@ def from_dict(raw):
         raise ValueError("ppo.no_winner is loss or draw")
     if merged["ppo"]["overlap_clip"] not in ("behaviour", "proximal"):
         raise ValueError("ppo.overlap_clip is behaviour or proximal")
+    for key in ("logit_spread", "logit_margin"):
+        if not _weight(merged["ppo"][key]):
+            raise ValueError(f"ppo.{key} is a number from 0 up")
     if merged["env"]["deck_sampling"]["mode"] not in ("lists", "legends", "mix"):
         raise ValueError("env.deck_sampling.mode is lists, legends or mix")
     share = merged["env"]["deck_sampling"]["random"]
@@ -328,6 +366,7 @@ def from_dict(raw):
         raise ValueError("env.deck_sampling.random is a share from 0 to 1")
     _check_league(merged)
     _check_match(merged)
+    _check_match_normalize(merged)
     _check_builder(merged)
     cfg = _namespace(merged)
     cfg.raw = merged

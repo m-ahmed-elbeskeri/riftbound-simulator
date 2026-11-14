@@ -1,0 +1,43 @@
+{
+  "name": "\u8428\u52d2\u82ac\u59ae\u4f20\u5947\u4eca\u751f (riftdecks.com, \u6ce2\u6bd4)",
+  "legend": "starry-eyed-songstress",
+  "champion": "seraphine-not-alone",
+  "main": {
+    "seraphine-not-alone": 1,
+    "strigian-oracle": 2,
+    "kennen-keeper-of-balance": 3,
+    "industrious-mechsmith": 2,
+    "seraphine-inspiring": 2,
+    "soul-shepherd": 2,
+    "party-crasher": 2,
+    "scrutinizing-scope": 2,
+    "sprite-fountain": 2,
+    "vanguard-armory": 2,
+    "stupefy": 2,
+    "cull-the-weak": 2,
+    "hidden-blade": 2,
+    "parallel-convergence": 2,
+    "dragon-form": 2,
+    "encore": 2,
+    "high-note": 2,
+    "wages-of-pain": 2,
+    "rousing-display": 2,
+    "raucous-anthem": 2
+  },
+  "battlefields": [
+    "altar-to-unity",
+    "black-rose-sanctum",
+    "trifarian-war-camp"
+  ],
+  "runes": {
+    "mind": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "decree-of-insight": 2,
+    "decree-of-unity": 3,
+    "salvage": 2,
+    "encore": 1,
+    "sprite-burst": 2
+  }
+}

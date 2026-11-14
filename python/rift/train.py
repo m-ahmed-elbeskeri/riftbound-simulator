@@ -154,6 +154,8 @@ class Trainer:
         self.league = League(cfg.league)
         self.check_opponents(self.league.fixed())
         self.assign = np.zeros((n, 2), dtype=np.int32)
+        # Slots dealt again in the step being answered, whose controllers were just drawn (`live_for_built`).
+        self.fresh = []
         self.episode = np.zeros(n, dtype=np.int64)
         # With `MatchEnv`, `episode` counts a slot's games, and this its episodes.
         self.match_number = np.zeros(n, dtype=np.int64)
@@ -381,8 +383,49 @@ class Trainer:
                     self.finish_match_game(game)
                 else:
                     self.finish_episode(game)
+            self.live_for_built(env)
             timers["finish"] += clock() - t5
             self.check_memory()
+
+    @staticmethod
+    def order_signal(rollout, window):
+        """What the update learns turn order from: of the window's turn-order rows (`kind` 3; row 0 goes first), how
+        many went first, and the mean advantage, return (the match's result through GAE) and value of those that went
+        first and of those that went second. Going first won 0.578 of best-of-threes against the network's own choice
+        at update 189 of the fourth run, which by then went second in about 60% of its choices (plan/STATUS.md): a
+        signal that favours going second is learnt from the wrong thing."""
+        f = rollout.fields
+        rows = window.index
+        kinds = f["kind"][rows]
+        per_kind = {}
+        for name, kind in (("sideboard", 1), ("battlefield", 2), ("order", 3)):
+            m = kinds == kind
+            if m.any():
+                per_kind[f"match_adv_mean_{name}"] = float(window.advantages[m].mean())
+                per_kind[f"match_adv_std_{name}"] = float(window.advantages[m].std())
+        order = kinds == 3
+        if not order.any():
+            return per_kind
+        first = order & (f["action"][rows] == 0)
+        second = order & (f["action"][rows] != 0)
+        out = dict(per_kind, order_rows=int(order.sum()), order_first_share=float(first.sum() / order.sum()))
+        for name, m in (("first", first), ("second", second)):
+            if m.any():
+                out[f"order_adv_{name}"] = float(window.advantages[m].mean())
+                out[f"order_ret_{name}"] = float(window.returns[m].mean())
+                out[f"order_value_{name}"] = float(f["value"][rows][m].mean())
+        return out
+
+    def live_for_built(self, env):
+        """With `builder.live_only`, a slot just dealt a built deck has the live network on both sides, whatever the
+        league drew, so every game of a built deck counts toward its score (`DeckLearner.record`). The draw is made
+        all the same, so the league's generator moves as it would have."""
+        if self.fresh and self.builder is not None and self.cfg.builder.live_only:
+            held = {slot for slot, _, _ in env.built_seats()}
+            for g in self.fresh:
+                if g in held:
+                    self.assign[g] = (LIVE, LIVE)
+        self.fresh.clear()
 
     def count_match_rows(self, kinds, chosen, obs, games):
         """What the live network chose around its games, for the log."""
@@ -440,6 +483,7 @@ class Trainer:
         self.episode[g] = episode + 1
         self.journal[g] = []
         self.assign[g] = self.league.draw(self.rngs["league"])
+        self.fresh.append(g)
 
     def finish_match_game(self, game):
         """A game of a `MatchEnv` episode ended. Its decisions are trained on this game's result;
@@ -514,6 +558,7 @@ class Trainer:
         self.match_number[g] = number + 1
         self.journal[g] = []
         self.assign[g] = self.league.draw(self.rngs["league"])
+        self.fresh.append(g)
 
     def one_update(self):
         if self.overlap:
@@ -542,7 +587,9 @@ class Trainer:
         entropy_weight = entropy_at(cfg.ppo, self.update, total_updates)
         match_entropy = match_entropy_at(cfg.match, self.update, total_updates)
         t2 = time.perf_counter()
+        signal = self.order_signal(self.rollout, window) if self.matches else {}
         metrics = ppo_module.update(self.net, self.optimizer, self.scaler, self.rollout, window, cfg, entropy_weight, self.rngs["batches"], self.device, self.amp, match_entropy=match_entropy)
+        metrics.update(signal)
         t3 = time.perf_counter()
         self.rollout.next_window()
         self.update += 1
@@ -631,7 +678,9 @@ class Trainer:
         t2 = clock()
         try:
             weighting = self.clip_at_proximal(learn, window) if cfg.ppo.overlap_clip == "proximal" and staleness > 0 else {}
+            signal = self.order_signal(learn, window) if self.matches else {}
             metrics = ppo_module.update(self.net, self.optimizer, self.scaler, learn, window, cfg, entropy_weight, self.rngs["batches"], self.device, self.amp, match_entropy=match_entropy)
+            metrics.update(signal)
         except BaseException:
             self.halt.set()
             actor.join()
@@ -685,7 +734,8 @@ class Trainer:
         self.net.eval()
         with torch.inference_mode():
             for part in ppo_module.chunks_of(rows, sizes, cfg.ppo.chunk, cfg.ppo.train_tokens):
-                t = ppo_module.to_tensors(rollout.obs.take(part), self.device)
+                # Its rows in use alone, padded on the GPU (`ppo.send`), as the learner's own passes.
+                t = ppo_module.send(self.device, rollout.obs.take_rows(part))[0]
                 with torch.autocast("cuda", dtype=torch.float16, enabled=self.amp):
                     out = self.net(t, heads="policy_value", cut=True)
                 actions = torch.from_numpy(f["action"][part].astype(np.int64)).to(self.device)

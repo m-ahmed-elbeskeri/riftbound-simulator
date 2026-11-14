@@ -442,6 +442,12 @@ impl VecEnv {
         self.built.share()
     }
 
+    /// Every slot holding a built deck: (slot, seat, id), as `built_slots` without the deck's text, cheap enough
+    /// to ask after every step (the trainer's `builder.live_only`).
+    fn built_seats(&self) -> Vec<(usize, usize, i64)> {
+        self.slots.iter().enumerate().filter_map(|(i, s)| s.built.as_ref().map(|b| (i, b.seat, b.id))).collect()
+    }
+
     /// Every slot holding a built deck: (slot, seat, id, deck JSON text), what `restore`'s `built` takes.
     fn built_slots(&self) -> Vec<(usize, usize, i64, String)> {
         self.slots

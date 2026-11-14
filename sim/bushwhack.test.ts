@@ -71,6 +71,19 @@ describe("a second facedown card at one battlefield", () => {
     expect(facedownText(theirs, "p2")).toBe(", facedown by BOT 2 cards: hidden, hidden");
   });
 
+  it("shows the other player's facedown cards while they may look at them (Scuttle Crab)", () => {
+    const looking: GameState = {
+      ...board(),
+      modifiers: [{ id: "look-0-p2", targetId: "p2", modification: { layer: "ability", op: "seeFacedown" }, duration: "thisTurn" }],
+    };
+    const theirs = boardView(looking, [], "p1").battlefields[0]!;
+    expect(theirs.facedownCard?.name).toBe("First Shade");
+    expect(theirs.facedownExtra.map((c) => c?.name)).toEqual(["Second Shade"]);
+    // The permission is the looker's own: the other player gains nothing from it.
+    const other: GameState = { ...looking, modifiers: [{ ...looking.modifiers[0]!, targetId: "p1" }] };
+    expect(boardView(other, [], "p1").battlefields[0]!.facedownCard).toBeNull();
+  });
+
   it("a battlefield with one facedown card reads as it always did", () => {
     const one: GameState = { ...board() };
     delete one.facedownExtra;

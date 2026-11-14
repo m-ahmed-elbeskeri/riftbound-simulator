@@ -6,6 +6,7 @@ import torch.nn.functional as F
 
 from .config import MATCH_KINDS, match_kind_weights
 from .net import COPY_CLASSES
+from .rollout import Rows
 
 
 def masked_policy(policy, actions=None):
@@ -64,6 +65,37 @@ def entropy_bonus(entropy, game_rows, match_rows, entropy_weight, match_entropy)
     return entropy_weight * entropy[game_rows].sum() + match_entropy * entropy[match_rows].sum()
 
 
+def logit_spread_penalty(policy, rows, margin):
+    """`ppo.logit_spread`'s penalty, summed over the decisions `rows` of `policy` (scores, -inf where a move is not
+    legal): the mean over each decision's legal moves of max(0, |score - mean| - `margin`)^2, `mean` its legal
+    moves' mean, in float32. A decision with one legal move adds nothing. Moving every score of a decision by the
+    same amount changes nothing, as for the softmax it feeds."""
+    if len(rows) == 0:
+        return policy.new_zeros((), dtype=torch.float32)
+    scores = policy[rows].float()
+    legal = torch.isfinite(scores)
+    n = legal.sum(-1)
+    mean = torch.where(legal, scores, 0.0).sum(-1, keepdim=True) / n.clamp(min=1).unsqueeze(-1)
+    excess = torch.relu(torch.where(legal, scores - mean, 0.0).abs() - margin)
+    per_row = (excess * excess).sum(-1) / n.clamp(min=1)
+    return torch.where(n > 1, per_row, 0.0).sum()
+
+
+def normalized_advantages(advantages, kinds, mode="together"):
+    """A minibatch's advantages, normalized: game rows (`kinds` 0) and match rows apart, since a match's result is a
+    bigger, noisier signal than a game decision's, and much rarer: scaled together, one set would set the scale for
+    the other. `mode` "together" normalizes the match rows as one; "by_kind" each kind of them apart
+    (`match.normalize`). A part of one row keeps the minibatch's scaling."""
+    out = (advantages - float(advantages.mean())) / (float(advantages.std()) + 1e-8)
+    is_match = kinds > 0
+    if is_match.any():
+        parts = (is_match, ~is_match) if mode == "together" else tuple(kinds == kind for kind in MATCH_KINDS.values()) + (~is_match,)
+        for part in parts:
+            if part.sum() > 1:
+                out[part] = (advantages[part] - float(advantages[part].mean())) / (float(advantages[part].std()) + 1e-8)
+    return out
+
+
 def floor_loss_scale(scaler):
     """Raise the loss scale back to `MIN_LOSS_SCALE` if overflowing steps took it lower.
     Returns whether it had to."""
@@ -85,18 +117,25 @@ def chunks_of(index, sizes, chunk, tokens):
     """Split `index` into forward passes of about the same size, smallest first, each at
     most `chunk` games and at most `tokens` games x longest game."""
     order = index[np.argsort(sizes[index], kind="stable")]
+    ordered = sizes[order].astype(np.int64)
     out = []
     start = 0
-    for i in range(len(order)):
-        if i - start >= chunk or (i - start + 1) * int(sizes[order[i]]) > tokens and i > start:
-            out.append(order[start:i])
-            start = i
-    if start < len(order):
-        out.append(order[start:])
+    # A chunk from `start` ends at the first row past it that would make it `chunk` long or take it past `tokens`.
+    while start < len(order):
+        end = min(len(order), start + max(1, chunk))
+        over = np.arange(2, end - start + 1) * ordered[start + 1:end] > tokens
+        if over.any():
+            end = start + 1 + int(over.argmax())
+        out.append(order[start:end])
+        start = end
     return out
 
 
 def to_tensors(arrays, device):
+    """NumPy arrays to tensors on `device`: to a GPU through `send`, a few copies from pinned memory that do not
+    hold the CPU up, rather than one copy each from pageable memory, which does."""
+    if torch.device(device).type == "cuda":
+        return send(device, arrays)[0]
     return {k: torch.from_numpy(np.ascontiguousarray(v)).to(device) for k, v in arrays.items()}
 
 
@@ -105,32 +144,71 @@ ALIGN = 64
 
 
 def send(device, *parts):
-    """Each of `parts` (name to NumPy array) as tensors on `device`, a dict each. For a GPU the
-    arrays are packed by type into one pinned buffer each and copied without waiting
+    """Each of `parts` (name to NumPy array, or `Rows`) as tensors on `device`, a dict each. For a
+    GPU the arrays are packed by type into one pinned buffer each and copied without waiting
     (`non_blocking`), so preparing a chunk never waits for the GPU to finish the one before:
     four copies, not fifty. PyTorch's pinned-memory cache keeps a buffer until its copy is done.
-    The tensors are views of those buffers."""
+    The tensors are views of those buffers. A table given as `Rows` (`CompactObs.take_rows`) goes
+    over as its rows in use alone, gathered straight into the pinned buffer, and is padded on the
+    GPU into zeros: the same tensor as its padded array, for a third of the CPU's time and half
+    the bytes."""
     if torch.device(device).type != "cuda":
-        return [{k: torch.from_numpy(np.ascontiguousarray(v)) for k, v in arrays.items()} for arrays in parts]
+        return [{k: torch.from_numpy(v.padded() if isinstance(v, Rows) else np.ascontiguousarray(v)) for k, v in arrays.items()} for arrays in parts]
     by_type = {}
     for i, arrays in enumerate(parts):
         for name, array in arrays.items():
-            by_type.setdefault(array.dtype, []).append((i, name, array))
+            if isinstance(array, Rows):
+                by_type.setdefault(array.dtype, []).append((i, (name, "rows"), array, len(array.source) * array.shape[2]))
+                by_type.setdefault(np.dtype(np.int64), []).append((i, (name, "to"), array.to, array.to.size))
+            else:
+                by_type.setdefault(array.dtype, []).append((i, name, array, array.size))
     out = [{} for _ in parts]
+    rows = []
     for dtype, items in by_type.items():
         step = max(1, ALIGN // dtype.itemsize)
         starts, total = [], 0
-        for _, _, array in items:
+        for *_, size in items:
             starts.append(total)
-            total += -(-array.size // step) * step
+            total += -(-size // step) * step
         host = torch.empty(max(total, 1), dtype=torch.from_numpy(np.empty(0, dtype)).dtype, pin_memory=True)
         flat = host.numpy()
-        for (_, _, array), at in zip(items, starts):
-            flat[at:at + array.size] = array.ravel()
+        for (_, _, array, size), at in zip(items, starts):
+            if isinstance(array, Rows):
+                # `clip`: in range, and so not buffered as `raise` would be.
+                np.take(array.data, array.source, axis=0, out=flat[at:at + size].reshape(-1, array.shape[2]), mode="clip")
+            else:
+                flat[at:at + size] = array.ravel()
         moved = host.to(device, non_blocking=True)
-        for (i, name, array), at in zip(items, starts):
-            out[i][name] = moved[at:at + array.size].view(array.shape)
+        for (i, name, array, size), at in zip(items, starts):
+            if isinstance(name, tuple):
+                rows.append((i, name, moved[at:at + size]))
+            else:
+                out[i][name] = moved[at:at + size].view(array.shape)
+    if rows:
+        _pad_rows(parts, rows, out, device)
     return out
+
+
+def _pad_rows(parts, rows, out, device):
+    """`send`'s tables given as `Rows`: zeros of each padded shape, one allocation a type, with each row copied in."""
+    sent = {(i, name, what): tensor for i, (name, what), tensor in rows}
+    by_type = {}
+    for i, (name, what), _ in rows:
+        if what == "rows":
+            by_type.setdefault(parts[i][name].dtype, []).append((i, name))
+    for dtype, items in by_type.items():
+        step = max(1, ALIGN // dtype.itemsize)
+        starts, total = [], 0
+        for i, name in items:
+            starts.append(total)
+            total += -(-int(np.prod(parts[i][name].shape)) // step) * step
+        zeros = torch.zeros(max(total, 1), dtype=torch.from_numpy(np.empty(0, dtype)).dtype, device=device)
+        for (i, name), at in zip(items, starts):
+            spec = parts[i][name]
+            padded = zeros[at:at + int(np.prod(spec.shape))].view(spec.shape)
+            if len(spec.source):
+                padded.view(-1, spec.shape[2]).index_copy_(0, sent[(i, name, "to")], sent[(i, name, "rows")].view(-1, spec.shape[2]))
+            out[i][name] = padded
 
 
 def deck_targets(deck_rows, deck_counts, n_cards, device):
@@ -210,7 +288,7 @@ def refresh_match_rows(net, rollout, rows, chunk, tokens, device, amp):
     sizes = sizes_of(store, net.BOARD_TABLES)
     with torch.inference_mode():
         for part in chunks_of(rows, sizes, chunk, tokens):
-            t = to_tensors(store.take(part), device)
+            t = send(device, store.take_rows(part))[0]
             with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
                 out = net(t, heads="match", cut=True)
             actions = torch.from_numpy(f["action"][part].astype(np.int64)).to(device)
@@ -224,7 +302,7 @@ def chunk_arrays(rollout, window, chunk, at, scaled):
     label: the CPU's work for a chunk, done before the GPU needs it. Returns (the network's
     arrays, the losses' arrays, counts)."""
     f = rollout.fields
-    obs = rollout.obs.take(chunk)
+    obs = rollout.obs.take_rows(chunk)
     match_row = f["kind"][chunk] > 0
     verb = f["opp_verb"][chunk].astype(np.int64)
     card = f["opp_card"][chunk].astype(np.int64)
@@ -267,6 +345,10 @@ def chunk_arrays(rollout, window, chunk, at, scaled):
     return obs, labels, counts
 
 
+#: Encode the cards once a minibatch (`CardEncoder.hold`, `update`): None on a GPU only, True or False everywhere.
+HOLD_CARDS = None
+
+
 def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, device, amp, check_ratio=None, match_entropy=None):
     """Epochs of minibatches over a window, updating `net`. Returns the means. If
     `check_ratio` is a list, it gets the (ratios, carried) of the first minibatch before
@@ -283,8 +365,24 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
     finite. Which rows have a label comes from the NumPy arrays, the arrays go over from pinned
     memory without waiting, and every metric stays a tensor until the minibatch ends, when one
     copy brings them all back to be added up in the order they came, as numbers, as before. So
-    the CPU prepares the next chunk while the GPU runs this one's backward pass."""
+    the CPU prepares the next chunk while the GPU runs this one's backward pass.
+
+    **Cards encoded once a minibatch** on a GPU (`CardEncoder.hold`): a chunk of a few hundred decisions
+    names nearly every card of the table, and every chunk of a minibatch encoded them again with the same
+    weights. Their gradients are summed on the held vectors and sent through the encoder once, before the
+    step: the same gradient up to float rounding. On the CPU each chunk encodes its own, so a CPU update
+    stays the reference's bit for bit (`rift.test_update`)."""
+    try:
+        return _update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, device, amp, check_ratio, match_entropy)
+    finally:
+        # Card vectors held for a minibatch end with it, whatever stopped it.
+        net.cards.release(backward=False)
+
+
+def _update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, device, amp, check_ratio, match_entropy):
+    """`update`'s work."""
     ppo, aux, match = cfg.ppo, cfg.aux, cfg.match
+    hold_cards = torch.device(device).type == "cuda" if HOLD_CARDS is None else HOLD_CARDS
     net.train()
     store = rollout.obs
     f = rollout.fields
@@ -314,6 +412,8 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
         """A total over the update rather than a mean."""
         totals.setdefault(name, [0.0, 1.0])[0] += 1
 
+    # `ppo.logit_spread`'s penalty and the game rows past its margin, summed, and the game rows seen.
+    spread_sums = (0.0, 0, 0)
     for epoch in range(ppo.epochs):
         if stop:
             break
@@ -326,12 +426,7 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
             advantages = window.advantages[picked]
             # A match's result is a bigger, noisier signal than a game decision's, and much rarer:
             # scaled together, one set of rows would set the scale for the other.
-            is_match = f["kind"][rows] > 0
-            scaled[picked] = (advantages - float(advantages.mean())) / (float(advantages.std()) + 1e-8)
-            if is_match.any():
-                for part in (is_match, ~is_match):
-                    if part.sum() > 1:
-                        scaled[picked[part]] = (advantages[part] - float(advantages[part].mean())) / (float(advantages[part].std()) + 1e-8)
+            scaled[picked] = normalized_advantages(advantages, f["kind"][rows], match.normalize)
             optimizer.zero_grad(set_to_none=True)
             total_hidden = max(1, int(store.counts("hidden", rows).sum()))
             has_verb = max(1, int((f["opp_verb"][rows] >= 0).sum()))
@@ -340,6 +435,9 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
             # A chunk's metrics, in order: None for one kept out of the backward pass.
             records = []
             battlefield_tried = False
+            if hold_cards:
+                with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
+                    net.cards.hold()
             for chunk in chunks_of(rows, sizes, ppo.chunk, ppo.train_tokens):
                 arrays, labels, n = chunk_arrays(rollout, window, chunk, position_of[chunk], scaled)
                 t, y = send(device, arrays, labels)
@@ -375,6 +473,9 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                     deck_loss, right_deck, n_deck = Aux.deck(out, targets)
                     weight = len(picked)
                     bonus = entropy_bonus(entropy, game_rows, match_rows, entropy_weight, match_entropy)
+                    spread = logit_spread_penalty(out["policy"], game_rows, ppo.logit_margin) if ppo.logit_spread > 0 else None
+                    if spread is not None:
+                        bonus = bonus - ppo.logit_spread * spread
                     loss = (policy_loss + match_policy_term + ppo.value_weight * value_loss + match.value_weight * match_value_loss - bonus + aux.opp_verb * verb_loss * weight / has_verb + aux.opp_card * card_loss * weight / has_card + aux.hidden * hidden_loss * weight / total_hidden + aux.opp_deck * deck_loss + match.opp_battlefield * bf_loss * weight / has_bf) / weight
                 if check_ratio is not None and steps == 0:
                     check_ratio.append((ratio.detach().cpu().numpy(), f["carried"][chunk].copy()))
@@ -386,6 +487,14 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                     continue
                 scaler.scale(loss).backward()
                 with torch.no_grad():
+                    if spread is not None:
+                        # Read once, as the update ends: the penalty a game row, and the share of game rows with a
+                        # move past the margin.
+                        scores = out["policy"][game_rows].float()
+                        legal = torch.isfinite(scores)
+                        mean = torch.where(legal, scores, 0.0).sum(-1, keepdim=True) / legal.sum(-1, keepdim=True).clamp(min=1)
+                        beyond = (torch.where(legal, scores - mean, 0.0).abs() > ppo.logit_margin).any(-1).sum()
+                        spread_sums = (spread_sums[0] + spread.detach(), spread_sums[1] + beyond, spread_sums[2] + len(game_rows))
                     old_logp = y["old_logp"]
                     kl = kl_rows(logp, old_logp)
                     metrics = [
@@ -426,6 +535,8 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
                             metrics += [by_kind[kind] for kind in MATCH_KINDS.values()]
                     # Each as float64, which holds a float32 loss and a count alike exactly.
                     records.append((len(chunk), n, n_verb, n_card, n_hidden, torch.stack([m.double() if torch.is_tensor(m) else logp.new_full((), m, dtype=torch.float64) for m in metrics])))
+            # The chunks' gradients on the held card vectors, through the encoder once.
+            net.cards.release()
             side = None
             if aux.side_task:
                 with torch.autocast("cuda", dtype=torch.float16, enabled=amp):
@@ -512,6 +623,9 @@ def update(net, optimizer, scaler, rollout, window, cfg, entropy_weight, rng, de
         net.clear_cache()
     net.eval()
     out = {name: value / max(weight, 1e-9) for name, (value, weight) in totals.items()}
+    if spread_sums[2]:
+        out["logit_spread_penalty"] = float(spread_sums[0]) / spread_sums[2]
+        out["logit_beyond_margin"] = float(spread_sums[1]) / spread_sums[2]
     out["optimizer_steps"] = steps
     if scaler.is_enabled():
         out["loss_scale"] = scaler.get_scale()

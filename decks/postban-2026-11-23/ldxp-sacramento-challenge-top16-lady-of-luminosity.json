@@ -1,0 +1,44 @@
+{
+  "name": "LDXP Sacramento, Riftbound Challenge Top16 (riftdecks.com, Tingfeng Wan)",
+  "legend": "lady-of-luminosity",
+  "champion": "lux-crownguard",
+  "main": {
+    "lux-crownguard": 1,
+    "honest-broker": 3,
+    "plundering-poro": 2,
+    "trifarian-captain": 3,
+    "pickpocket": 1,
+    "zaun-punk": 1,
+    "the-empyrean": 3,
+    "seal-of-insight": 3,
+    "sprite-fountain": 2,
+    "stupefy": 3,
+    "hidden-blade": 3,
+    "temporal-breach": 1,
+    "wages-of-pain": 3,
+    "sprite-burst": 3,
+    "progress-day": 1,
+    "singularity": 2,
+    "the-ruination": 2,
+    "time-warp": 3
+  },
+  "battlefields": [
+    "rockfall-path",
+    "sigil-of-the-storm",
+    "vilemaws-lair"
+  ],
+  "runes": {
+    "mind": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "cull-the-weak": 2,
+    "salvage": 1,
+    "temporal-breach": 1,
+    "pickpocket": 2,
+    "zaun-punk": 1,
+    "deadly-flourish": 1,
+    "drag-under": 1,
+    "unchecked-power": 1
+  }
+}

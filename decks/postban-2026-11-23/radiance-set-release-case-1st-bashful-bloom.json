@@ -1,0 +1,44 @@
+{
+  "name": "Radiance Set Release Case Tournament, Runes & Rift 1st (runesandrift.com, Lks10)",
+  "legend": "bashful-bloom",
+  "champion": "lillia-fae-fawn",
+  "main": {
+    "lillia-fae-fawn": 1,
+    "charm": 3,
+    "defy": 3,
+    "discipline": 3,
+    "mask-of-foresight": 3,
+    "stupefy": 3,
+    "ravenbloom-student": 3,
+    "sprite-burst": 3,
+    "sprite-fountain": 3,
+    "smoke-and-mirrors": 3,
+    "en-garde": 2,
+    "brutalizer": 2,
+    "battle-preparations": 2,
+    "riptide-rex": 1,
+    "smoke-screen": 1,
+    "blastcone-fae": 1,
+    "unchecked-power": 1,
+    "lonely-poro": 1,
+    "janna-savior": 1
+  },
+  "battlefields": [
+    "seat-of-power",
+    "abandoned-hall",
+    "dusk-rose-lab"
+  ],
+  "runes": {
+    "calm": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "riptide-rex": 2,
+    "disarming-rake": 2,
+    "decree-of-insight": 2,
+    "pickpocket": 1,
+    "back-off": 1,
+    "akali-silent": 1,
+    "hush": 1
+  }
+}

@@ -513,6 +513,8 @@ Under `ppo.overlap` all of it is kept as the window not yet trained on began, li
 | `builder.value_weight` | 0.5 | The value head's squared error |
 | `builder.normalize` | true | Advantages normalized over each update |
 | `builder.field_decay` | 0.999 | How fast the field's results fade, a game |
+| `builder.baseline`, `builder.legend_prior` | value, 4 | What a score is learnt against: `value`, the value head at each step; or `legend`, the mean score of the decks of its Legend learnt from before, drawn toward all decks' mean by `legend_prior` decks. A score is always against the whole field; `legend` takes the Legend's own strength, which the builder does not choose, out of the advantage |
+| `builder.live_only` | false | Every game a built deck is dealt to has the live network on both sides (`Trainer.live_for_built`, by `VecEnv.built_seats`), so all its games count, not the league's live share of them |
 | `builder.best` | 8 | Best decks kept as files |
 
 **Files**, in the run's `builder/`: `scored.jsonl`, a line per scored deck (its id, Legend, games, win rate, the
@@ -535,6 +537,48 @@ over the hall of fame and the builder's best, `metagame.py` has the solver) and 
 targets with rewards per style; the surrogate; the Legend chosen by the builder rather than evenly; games against
 snapshots counted with a baseline per pilot; refreshing the card vectors as the play network's encoder moves; a
 deck entering the hall of fame only after several pilot snapshots agree.
+
+## Deck search (plan C7, beside the learning builder)
+
+`rift/deck_search.py` improves one deck against the field it will meet, and keeps only changes it can show are
+better. The learning builder learns from one noisy score a deck; its best decks of the third rented run tied the
+tournament lists at best (plan/STATUS.md, C7b). The search starts from a real list instead.
+
+```bash
+python -m rift.deck_search --run ../runs/deck-search/riven --start the-exile --pilot ../runs/cloud3/final/network.pt --device cuda --slots 512 --threads 56
+python -m rift.deck_search --run ../runs/deck-search/riven --report     # report.md from what the run has
+```
+
+- **A unit** is one opponent, drawn from the field's weights (`--field` tournament, `--weights` observed), and one
+  seed, played twice with the seats swapped. Every deck tested on unit `u` meets the same opponent on the same deal,
+  so two decks are compared unit by unit: most of the opponent's and the deal's noise cancels.
+- **A step** races `--candidates` (24) one-change neighbours of the incumbent (a card swapped, two copies swapped, a
+  battlefield, a rune moved; every one legal, `validate_deck_json`), the card added drawn by how often the tournament
+  lists play it. Successive halving over `--rounds` (32, 64, 128, 256 units, cumulative), then the best two
+  confirmed on `--confirm` (1,000) units no screen used, new for each step. Taken if ahead by `--z` (2) standard
+  errors there.
+- **It stops** after `--steps` (20) or `--patience` (4) steps in a row with nothing taken, then plays the deck it has
+  against the start on `--final` (2,000) fresh units.
+- **Files** in `--run`: `run.json`, `games.jsonl` (each deck's result on each unit: nothing is played twice, and a
+  stopped run goes on where it was), `steps.jsonl`, `best.json`, `final.json`, `report.md`.
+- **The pilot plays every seat**, so a deck is judged by how that network plays it. Check what it finds in agent games
+  before trusting it.
+
+### Bans the engine does not hold yet
+
+`rift/bans.py` has ban list updates announced but not in the engine's `BANNED_CARDS` (the 2026-11-23 Standard
+update: Riven, Broken Blade; Zhonya's Hourglass; Stellacorn Herder; Nocturne, Horrifying; Rhasa the Sunderer;
+Brynhir Thundersong; Dazzling Aurora; Baited Hook; Emperor's Dais; Star Spring).
+
+    python -m rift.bans --bans 2026-11-23 --out ../decks/postban-2026-11-23
+
+writes the field after them: one tournament list per Legend, a list holding a banned card repaired by rule (a banned
+champion becomes the Legend's most played legal one; banned copies are replaced from the deck's own sideboard first,
+then by the cards the tournament lists play most; banned battlefields by the Legend's most played), with `decks.txt`
+for `rift.meta matrix --decks` and `--field`, and `weights.json` (each Legend's share of the field before the bans).
+`rift.deck_search --exclude 2026-11-23` never proposes those cards, refuses a start deck that holds one, warns when
+the field holds one, and keeps the exclusion in `run.json`. A repair is a rule, not a search: it is where the
+deck search starts.
 
 ## Reading the log
 

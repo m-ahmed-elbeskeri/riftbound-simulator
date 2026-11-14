@@ -1,0 +1,44 @@
+{
+  "name": "S5: Miracle Baron (piltoverarchive.com, Tropickyle) (repaired for the 2026-11-23 bans)",
+  "legend": "dark-child",
+  "champion": "annie-stubborn",
+  "main": {
+    "annie-stubborn": 1,
+    "acceptable-losses": 2,
+    "gust": 2,
+    "runeblade-anvil": 3,
+    "detonate": 3,
+    "hard-bargain": 2,
+    "sirens-song": 1,
+    "treasure-trove": 3,
+    "ride-the-wind": 1,
+    "rebuke": 1,
+    "reckless-innovator": 3,
+    "sneaky-deckhand": 3,
+    "the-good-stuff": 1,
+    "kaisa": 3,
+    "noxus-hopeful": 3,
+    "scorched-earth": 1,
+    "battering-ram": 3,
+    "baron-nashor": 1,
+    "decree-of-rage": 1,
+    "switcheroo": 1,
+    "noxus-saboteur": 1
+  },
+  "battlefields": [
+    "zaun-warrens",
+    "vilemaws-lair",
+    "hunters-circle"
+  ],
+  "runes": {
+    "chaos": 7,
+    "fury": 5
+  },
+  "sideboard": {
+    "decree-of-rage": 2,
+    "rebuke": 1,
+    "switcheroo": 1,
+    "noxus-saboteur": 1,
+    "minotaur-reckoner": 2
+  }
+}

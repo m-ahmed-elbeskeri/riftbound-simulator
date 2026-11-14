@@ -1,0 +1,51 @@
+{
+  "name": "Riftbound Regional Championship Europe, Stuttgart 3rd (runesandrift.com, DiamondHat)",
+  "legend": "the-exile",
+  "champion": "riven-broken-blade",
+  "main": {
+    "riven-broken-blade": 1,
+    "teemo-scout": 1,
+    "tideturner": 2,
+    "bedeviling-stranger": 3,
+    "scuttle-crab": 2,
+    "reckless-innovator": 3,
+    "blitzcrank-impassive": 2,
+    "astral-heron": 3,
+    "baron-nashor": 1,
+    "defy": 2,
+    "en-garde": 1,
+    "gust": 2,
+    "discipline": 3,
+    "rebuke": 2,
+    "not-so-fast": 1,
+    "switcheroo": 2,
+    "zhonyas-hourglass": 3,
+    "the-good-stuff": 3,
+    "blade-of-the-exile": 3
+  },
+  "battlefields": [
+    "hunters-circle",
+    "star-spring",
+    "emperors-dais"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 2,
+    "star-crossed": 2,
+    "decree-of-focus": 2,
+    "defy": 1,
+    "vex-apathetic": 2,
+    "hush": 1
+  },
+  "source": "https://runesandrift.com/riftbound-regional-championship-europe-top-8-decklists/",
+  "event": "Riftbound Regional Championship Europe, Stuttgart",
+  "date": "2026-11-06",
+  "players": 315,
+  "placing": "3rd",
+  "player": "DiamondHat",
+  "tier": 1,
+  "field": true
+}

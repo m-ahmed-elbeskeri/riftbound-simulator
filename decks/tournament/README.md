@@ -5,7 +5,8 @@
 was read from a public page; nothing was completed or corrected by hand. All of it is
 self-reported by players and organizers, third-party and unofficial.
 
-Read on 2026-10-31, and on 2026-11-08 for the Orlando Showdown and the tier 2 lists of that date.
+Read on 2026-10-31, on 2026-11-08 for the Orlando Showdown and the tier 2 lists of that date, and on 2026-11-13
+for the European Regional Championship.
 
 ## What counts
 
@@ -75,6 +76,7 @@ them. A network's "never trained on" holds only against the manifest it trained 
 | Event | Date | Players | Field lists | Coverage lists |
 |---|---|---|---|---|
 | Riftbound Showdown 25k, LDXP Sacramento | 2026-10-24 | 755 | 8 | 3 |
+| Riftbound Regional Championship Europe, Stuttgart | 2026-11-06 | 315 | 7 | 0 |
 | Riftbound Showdown 25k, CoolStuffInc Orlando | 2026-11-01 | 556 | 8 | 0 |
 | Riftbound Showdown Melbourne 2026 | 2026-10-23 | 251 | 4 | 1 |
 | 401 Games Vaughan, Riftbound Radiance 5k | 2026-10-25 | 126 | 8 | 1 |
@@ -109,7 +111,8 @@ and the second Sacramento Win-A-Case and Hartford's Sunday top 8 were not read.
 
 Since 2026-11-08 lists are read only from sites whose robots.txt allows it: Runes & Rift and
 Piltover Archive (only its allowed pages). riftdecks.com, riftbound.gg and riftmana.com disallow
-Anthropic's agents and are not read. On 2026-11-08 Runes & Rift had no Radiance event after
+Anthropic's agents and are not read. The European Regional's top 8 (Runes & Rift, read 2026-11-13) has 7 lists:
+the 6th, a Riven list, prints no champion and 39 cards. On 2026-11-08 Runes & Rift had no Radiance event after
 2026-10-28 other than Orlando.
 
 ## Coverage, one row per Legend
@@ -210,3 +213,10 @@ list" are empty.
 - **CTCG Relivia played one main deck at both Orlando events:** 1st at CoolStuffCon's $5k on 2026-10-30
   and 6th at the Showdown. The sideboards differ by one card. Both stay, one per event.
 - **Orlando's Showdown ran October 31 to November 1;** the file dates it by its last day.
+
+## The 2026-11-23 bans
+
+Riot bans eight cards and two battlefields in Standard from 2026-11-23 (`python/rift/bans.py` lists them). Every
+list here stays as it was played; the engine's ban list does not hold them yet. `decks/postban-2026-11-23/` is the
+field after them: one list per Legend, repaired by rule where it held a banned card (`python -m rift.bans`, its
+README says what each repair changed).

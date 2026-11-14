@@ -378,7 +378,112 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
-### The third rented run: match head, deck builder in training (started 2026-11-10, running)
+### The fourth rented run: turn order, the builder's signal, the score penalty, a faster learner (started 2026-11-12, running)
+
+Started 2026-11-12 about 11:05 UTC on vast.ai instance 60343824 (RTX 5090, machine 116630, $0.657/hr, about 37
+CPUs of quota, 64 GB of RAM in its offer, 100 GB disk), `RUN=run4`, `HOURS=24`, results to `cloud-results-4`, from
+the third run's final network (`init_from`, no warm start). The machine's clock runs about 18 minutes behind.
+- **Config:** `cloud-run4.yaml` (its header lists the changes, from "What the third run showed" below) with
+  `env.threads` 34 for this machine's threads, as `runs/cloud-job/run4-38cpu.yaml` on the machine; `nproc` 34.
+- **The job:** `runs/cloud-job/run4-job.sh` runs the pipeline (no `STOP_COMMAND`), then `rift.deck_search` for
+  Jayce, Volibear and Riven with run 4's `latest.pt` as the pilot (at most 2.5 hours each), pushes their small files
+  to the `deck-search-4` branch with the job's deploy key, and stops the instance on exit whatever happened (a
+  `trap`, unless `runs/cloud-job/no-stop` exists).
+- **Update 0:** against `benchmark` exam 0.738, proper 0.916, held-out 0.953; the gate 0.543, 0.543, 0.527.
+- **The learner, measured on the 5090:** 124 to 133 s an update (the third run 175 to 185), the actors waiting
+  51 to 55 s for it (94): about 1.4 times, as estimated. Collecting about 72 to 84 s on 34 threads. 560 updates at
+  this pace and the evaluations every 40 are about 21.5 hours, inside the 24.
+- **Updates 1 to 4:** turn order chose first 0.93 to 0.99, its entropy 0.016 to 0.104, and its KL 0.27, 1.9, 47,
+  81 (battlefield 1.6 to 77): the third run's match head is nearly sure, so the rare rows going the other way move by
+  the cap's whole range, the largest log-ratio 10.4 (the cap's bound for two options is 10). Watch the share going
+  first and the gate. `logit_beyond_margin` 0.212, 0.098, 0.082, 0.092 and the penalty a game row 32.1 to 2.5: the
+  third run's steep scores pulled in. Every built game counted (69 counted, none lost, `builder.live_only`).
+
+**A stall at update 29, found and fixed (2026-11-12).** The trainer wrote nothing for 60 minutes, its memory rising
+from 10 GB to 67 GB, stood inside one `env.step`; the watchdog killed it and the job resumed (an hour lost).
+`python -m rift.stall_hunt` (new: fast games on the Rust engine with Rust agents, the pool with half the seats random
+legal decks, each step journaled, any step past 60 s replayed alone) caught one within minutes: two random legal
+decks, turn 17, and the move list after an end of turn. Bellows Breath ("deal 1 to up to three units at the same
+location", Repeat) in hand, paid with Seraphine's Legend whose cost exhausts three units, on a board of about 85
+units: 202,681 candidates (1,534 target choices x 132 cost choices x with and without Repeat), each applied and
+101,277 sent to payment planning, each plan keeping its states. The TypeScript move list hangs the same way; the
+engine's actions are each a few milliseconds. Fix: `PLAY_VARIANT_CAP` (256) variants a play in both move lists
+(`port/SIM.md`), the fewest targets first: the same position's next move list is 2,241 candidates and 1,088 moves in
+11.7 s (TypeScript). One of the 120 `bots-cases` games changed and was re-recorded; Rust and TypeScript agree on it.
+
+**Turn order: going second is learnt, and why is not settled (2026-11-12).** Run 4 went first in 0.93 to 0.99 of
+its turn-order choices for 76 updates, then 0.42, then 0.37 to 0.44 from update 137 on, its entropy about 0.01.
+Going first is better: at update 189, a copy that always goes first won 0.578 (+-0.062) of best-of-three matches
+against the network's own choices (proper decks, 128 deals both ways). The environment is right (pick 0 put the
+chooser first in 121, 126 and 45 games of games 1, 2 and 3, random agents).
+- **A bias in the update, measured but not the cause.** Match rows' advantages were normalized together; in a
+  local probe from update 189 (best-of-three only, 256 games, 8 updates) the raw means by kind were sideboard +0.022
+  to +0.110, battlefield -0.028 to +0.076, turn order -0.059 to +0.099: the sideboard steps, about four rows in
+  five, set the mean, often leaving every turn-order row below zero whichever way it went. `match.normalize: by_kind`
+  (`ppo.normalized_advantages`, off by default) normalizes each kind apart. But the same probe with it moved the same
+  way: going first 0.94, 0.89, 0.73, 0.52, 0.48, 0.52, 0.58 (together: 0.94, 0.85, 0.79, 0.42, 0.42, 0.51, 0.57).
+- **What the rows show:** the network chooses by situation: it went first almost only as the side a game down with
+  its match value at 0.01 to 0.1 (and those all lost), and second in the first game. A row's advantage there compares
+  different situations, not the two choices in one, and a choice it makes 1% of the time is seldom tried again.
+- **Next run:** turn order as a rule (go first), not learnt, until a measured way to learn it beats the rule; keep
+  `by_kind` for the battlefield and sideboard rows. The log now has `order_first_share`, `order_adv_*`,
+  `order_ret_*`, `order_value_*` and `match_adv_mean_<kind>` / `_std_<kind>` to watch it.
+
+**Turn order came back by itself (checked 2026-11-13).** The share going first, in 40-update means: 0.93 (updates
+0 to 39), 0.66, 0.54, 0.37 (160 to 199), 0.39, 0.84, then 0.99 to 1.00 from update 280 on. The gate rose with it
+(proper 0.555 to 0.629 at updates 280 to 360), then 0.52 to 0.56. The rule for the next run matters less, but would
+spare it the relearning. `logit_beyond_margin` crept from 0.046 to 0.094 over the run: at 1e-3 the penalty holds
+it, but not down.
+
+**Against `benchmark` at update 480:** exam 0.771, proper 0.934, held-out 0.971 (the third run's final 0.720, 0.917,
+0.963). The deck builder's mean score stayed 0.04 to 0.09 all run, no trend.
+
+**The instance stopped at update 491 and was resumed (2026-11-13).** It stopped about 11:00 UTC with nothing pushed
+after 09:16 (the job's own stop pushes first), most likely the account's credit running out. Started again at
+21:18 UTC, its onstart ran `pipeline.sh`, which counted 24 hours from 2026-11-12 and went straight to the final
+evaluation; stopped by hand, `ppo.started` moved to leave 4.5 hours. Resuming then failed: `slot 1811 episode 101:
+answer 78: 2 options, no option 2`. The trainer had loaded `librb_py.so` at 13:08 on 2026-11-12, before the move-list
+bound was built into that file (23:40), so the whole run played without the bound, and its games in flight replay
+differently with it. Resumed on the first library (`target/fast/deps`, kept as `target-run4/`) at update 486;
+`runs/cloud-env.sh` points to the bound again for what follows. A library swapped under a running trainer applies
+only at its next start, and a checkpoint's games in flight replay only on the library they were played with.
+
+**After training** (`runs/cloud-job/run4b-job.sh`, its inputs `runs/cloud-job-run4b/meta/`): the final evaluation;
+the metagame in best of three with run 4 piloting, 25 decks (each Legend with a list in the tournaments' field)
+before the 2026-11-23 bans and after them (repaired, Phase C below), 32 seeds a pairing, with `nash`, `respond` and
+`tournament` reports; deck searches after the bans for Jayce (repaired), Volibear, Master Yi (Wuju Bladesman,
+repaired) and Fiora against the 25 post-ban decks weighted evenly, `--exclude 2026-11-23`; all of it pushed to
+`deck-search-4`; then the instance stops, about 13:00 UTC 2026-11-14 at the latest.
+
+
+### The third rented run: match head, deck builder in training (2026-11-10 to 2026-11-11, done)
+
+**Result: a little stronger than the second run, so the new best network.** It reached update 388 of its 460 at
+the 24-hour budget (about 213 s an update with the evaluations; 4.3 minutes an update near the end) and pushed its
+final evaluation to `cloud-results-3` at 10:59 UTC on 2026-11-11, then stopped its own instance (`STOP_COMMAND`);
+the results are on this PC in `runs/cloud3/final/`.
+
+| Update 388, greedy, 200 deals a set | Proper | Exam | Held-out |
+|---|---:|---:|---:|
+| Against the second run's final network (update 304) | 0.540 (0.499, 0.581) | 0.507 (0.476, 0.539) | 0.570 (0.533, 0.607) |
+| Against `benchmark` | 0.917 (0.891, 0.944) | 0.720 (0.686, 0.754) | 0.963 (0.944, 0.981) |
+| The second run's final against `benchmark`, for comparison | 0.902 | 0.705 | 0.953 |
+
+**Against two agent players** (four games on the proper decks, `runs/playtest/run3-yi.md` and
+`run3-irelia-kennen.md`): 2-2. In all four it gave up battlefields it held, pulling its units home after scoring and
+leaving the hold free (three of the four games); it spent its Legend and spells for nothing (an Assault on an exhausted
+Kennen, Discipline on a dying Crab, a turn of Tideturner swaps); it played its champion with no runes up to guard it;
+and it attacked into a trick it had seen in the agent's hand. Strong: reaction timing (Star-Crossed held until the
+agent was spent, Defy saved for what mattered, an ambush with six runes kept up), chaining several attacks in one
+turn, and finding the exact double conquest to win. Mostly looking one turn ahead, which search does.
+
+About 0.54 against the second run over the 1,200 games, some +27 Elo (update 180 had 0.52). The match gate stayed
+at 0.50 to 0.60 from update 20 to the end (0.453 to 0.539 at 380). Turn order ended nearly fixed, its entropy 0.04,
+and its KL 146 at the last update (226 the mean of the last 10): the rare rows going second swing by their own
+size, as in the cycle below. The deck builder scored 360 decks in 22 updates, means by block of 64 decks +0.015,
++0.015, -0.004, +0.061, +0.015, +0.006: no trend. Its best eight, five of them The Exile (Riven), at +0.30 to +0.39
+(win rates 0.80 to 0.89 over 65 to 72 games), all of them within its first and last updates alike.
+
 
 Started 2026-11-10 10:51 UTC on vast.ai instance 60056625 (RTX 5090, machine 51313 in Michigan, the second run's
 machine, $0.684/hr, 64 CPUs, 100 GB disk), `RUN=cloud3`, `HOURS=24`, results to the `cloud-results-3` branch.
@@ -397,6 +502,75 @@ machine, $0.684/hr, 64 CPUs, 100 GB disk), `RUN=cloud3`, `HOURS=24`, results to 
   scored decks still average the field's result.
 - **A first machine was dropped:** an India host (96 CPUs) whose internet took over 20 minutes on `apt-get update`
   and never opened SSH; destroyed after 25 minutes, about $0.35.
+
+**What the third run showed, measured at update 200 to 218, and what the fourth changes** (`cloud-run4.yaml`):
+- **Turn order cycles.** The share of turn-order decisions going first, by 10 updates: 0.61, 0.88, 0.93, 0.92,
+  0.86, **0.37, 0.40**, 0.86, 0.94, 0.95, 0.94, 0.89, **0.42, 0.40**, 0.86, 0.97, 0.97, 0.90, **0.52**, 0.67, 0.93,
+  0.97: about every 65 updates, its entropy 0.10 at the tops and 0.55 at the bottoms (0.69 is a coin). Going
+  first wins (0.53 in training; 0.60 in update 180's head-to-head against the second run), and in the dips the
+  first player's rate rose to 0.56, the chooser handing the edge away. The network itself moves, not just its
+  sampling: greedy best-of-three on the proper decks went first in 1.00 of its choices at updates 100 and 150, 0.79
+  at 180 and 0.90 at 200 (sampled 0.92, 0.99, 0.64, 0.83; 32 deals each). The match rows' entropy bonus (0.02) is not scaled by
+  `match.policy_weight` (0.25) as their policy loss is, so against the signal it weighs 8 times what `ppo.entropy`
+  does on game rows; near 0.97 it outpulls a 2-option decision's small edge, and the lag of match rows (trained
+  when their match ends) with Adam's momentum makes the pull and the signal take turns. Fourth run: turn order's
+  policy loss at full weight (`match.policy_weight_by_kind.order: 1.0`), the match entropy decaying to 0.005.
+- **Greedy sideboarding swings too:** 0.00 swaps a plan at updates 100 and 150, 0.45 at 200 (sampled 0.15, 0.28,
+  0.54). Not changed yet.
+- **Game moves' scores are steep.** Update 180 in 128 self-play games on the pool (13,795 decisions with two or
+  more moves): a decision's farthest move from its mean, percentiles 50/90/99/99.9, 6.0, 16.7, 68.5, 180.1 logits,
+  260 at most. A small change of weights moves such a score by tens of logits, the `approx_kl` spikes (56 of 200
+  updates above 1, up to 810: a single row at the log-ratio cap of 20 reads about 7,000 in its minibatch). A centred
+  tanh cap was measured and rejected: at 10 it changes the policy by 0.039 nats a decision, mostly by squeezing
+  the gap between the best two moves when many bad ones pull the mean down, and it would flatten the gradient of
+  any move past it. Instead `ppo.logit_spread`: a penalty on scores more than `ppo.logit_margin` (15) from the
+  mean, which leaves play alone (a move 15 logits down is never played) and every gradient intact.
+- **The deck builder did not learn** in 164 decks and 10 updates: the score's mean stayed at the field's (-0.02
+  to +0.03 a block of 32 decks) and its value head's explained variance swung from -1.06 to 0.70. A deck's
+  Legend, dealt evenly and not chosen, set most of a score (Battle Mistress -0.49 over 8 decks, The Exile +0.35
+  over 2), and only a third of a built deck's games counted (`league.live_share`). Fourth run:
+  `builder.baseline: legend` (a deck learnt from against the mean score of its Legend's earlier decks; the score
+  itself still against the whole field), `builder.live_only` (a slot dealt a built deck has the live network on
+  both sides, `VecEnv.built_seats`), and a batch of 32.
+- **Evaluations took 16% of the run**: each about 573 s more than an update (eleven in the first 11 hours, 1.75
+  hours). Fourth run: every 40 updates, greedy against benchmark alone, the gate at 128 deals.
+- **The learner sets the pace**: an update's actors played for about 90 s and waited 94 s for the learner's 183 s.
+
+**The learner, faster (2026-11-11).** Profiled on this PC (RTX 3050 Ti, 4 GB, other work on the GPU, so chunks of
+128) on a 20,078-decision window from update 180: a minibatch of 800 rows took 424 ms forward and 980 ms backward,
+the body transformer half the forward and the card encoder more than a third (every chunk encoded nearly all 1,106
+cards again with the same weights). Three changes, none changing what is computed:
+- **The body reads each decision's own tokens end to end** (`RiftNet._packed_board`, a GPU only): table by table,
+  about 40% of a chunk's tokens were padding at the rented run's chunk sizes. Nothing reads a token's place and
+  padding is masked either way: outputs the same to about 1e-6 (fp32), gradients to 3.5e-5. The CPU keeps the old
+  layout, so a deterministic CPU run repeats bit for bit (`test_builder_train`'s reference digests).
+- **The cards are encoded once a minibatch** (`CardEncoder.hold` / `release`, a GPU only, the hidden names fixed for
+  the window as in training): the chunks' gradients on the held vectors go back through the encoder once, the same
+  gradient to 3.9e-7.
+- **Only rows in use go to the GPU** (`CompactObs.take_rows`, `ppo.send`), padded there: a third of the CPU's packing
+  time, half the bytes; the tensors identical. Also in `refresh_match_rows` and the proximal pass.
+
+Forward 424 to 223 ms, backward 980 to 560 ms; a 4,000-row update 8.4 to 9.0 s before, 5.5 to 6.1 s after (old and
+new alternated). On the 5090, an estimate, not a measurement: 1.35 to 1.45 times, the learner's 183 s to about 125
+to 135 s. Its tests, the update against the reference on the CPU exactly and in float16 on the GPU, and the overlap
+and match tests pass. `chunk: 1792, train_tokens: 320000` may now fit (packing frees 16 to 28% a chunk): not set,
+until the 5090's peak memory is seen.
+
+**A GPU crash, not reproduced (2026-11-11).** One of two `rift.meta matrix` workers sharing this PC's 4 GB GPU stopped
+with "CUDA error: an illegal memory access" inside `RiftNet.score_actions`, after about 200 games with the packed
+board. Not seen again: 300,067 decisions of self-play on the pool with half the seats random legal decks, every batch
+through the packed and the unpacked board (`CUDA_LAUNCH_BLOCKING=1`), no error, the scores at most 0.625 logits
+apart (float16 on scores in the hundreds) and the favourite move different in 0.10% of decisions, near ties; and the
+matrix's other 3,212 games on one worker, synchronous, no error. A rented run's crash resumes from its checkpoint
+(`CRASH_LIMIT`), so one would cost minutes; watch the fourth run's log for it.
+
+**The fourth run's config, smoke-run on this PC** (`cloud-run4.yaml` at 128 games, 6 updates, a resume at 4, from
+update 180): built decks dealt and scored, the builder learning at update 5 against its Legends' means, no built
+game uncounted, the gate and the evaluations run. `ppo.logit_spread` 1e-3: the share of game rows with a move past
+15 logits fell from 13.4% to 4.6% by update 4 and held (2.6% at 6), the penalty a game row from 18.8 to 3.6. Against
+update 180 on the proper decks (200 deals, greedy) the smoke's update 6 won 0.460 (0.421, 0.499), and the same smoke
+without the penalty 0.472 (0.434, 0.511): six updates on 128 games cost a little either way, and the penalty's part
+is within the noise.
 
 ### The second rented run: from the first run's network, random decks, overlap (2026-11-09 to 2026-11-10, done)
 
@@ -1260,6 +1434,13 @@ what the worlds would play and plays the best. Trees run on worker threads until
 network, then one pass answers every world of every game. No thread waits, so a fixed `sims`
 repeats whatever the threads do. A position two worlds ask about is asked once, keyed by its observation.
 
+**Around the third rented run's final network (2026-11-11): nothing at 256.** `net+search:sims=256,worlds=16` against
+the same network alone, the proper decks, 32 pairs: 0.469 (0.408, 0.530); 28 of the 32 deals split, each side winning
+its first-player seat. 1.21 searched decisions a second on this PC (RTX 3050 Ti), the network 68% of the time.
+Against `runs/bc/final.pt` below the same setting gained about +50 Elo: the trained network's own choice is now as
+good as what 16 simulations a world find with its value at the leaves. Untried: more simulations a world (fewer
+worlds, or 1,024), which only a rented GPU makes affordable.
+
 **What search gained over the network alone.** `runs/bc/final.pt` (2M, about 45% against
 benchmark-v9's `policy@`), the proper decks (`yi`, `vex`, `kennen`, `irelia`, mirrors included),
 paired deals in both seats, argmax for the network, uniform sampling, no payoff tables. 95% intervals:
@@ -1639,7 +1820,72 @@ the bot B8 will train, and it is a baseline, not a finding about the game.
 
 ## Phase C: Deck AI
 
+### The November bans and the field after them (2026-11-13)
+
+**The real metagame before the bans.** The European Regional Championship (Stuttgart, 2026-11-06 to 08, 315
+players): Kennen 1st, 7th and 8th, Riven 2nd, 3rd, 4th and 6th, Kai'Sa 5th (now in the pool, `decks/tournament`).
+Riven was 43% of that field by Riot's count, and won the Sacramento and Orlando Showdowns. Community tier lists put
+Riven, Kai'Sa and Kennen on top. Our own matrices disagree on two of them: with the third run piloting, Kennen 44.8%
+and Kai'Sa 47.2% against the field (`runs/metagame/run3-built`), Jayce first at 69.8%. Either those lists ask for
+play the network does not have (Kennen's trash engine, Kai'Sa's spells) or the engine reads a card of theirs
+wrongly; worth finding before trusting the matrix on them.
+
+**The bans** (Riot, "Radiance Ban List Updates (Effective November 23, 2026)", announced 2026-11-13): Riven, Broken
+Blade; Zhonya's Hourglass; Stellacorn Herder; Nocturne, Horrifying; Rhasa the Sunderer; Brynhir Thundersong;
+Dazzling Aurora; Baited Hook; the battlefields Emperor's Dais and Star Spring, in Standard and 2v2. Events before
+2026-11-23 play without them (CCS 50K Houston 2026-11-13 to 15, the GenG Showdown in Los Angeles 2026-11-20 to 22);
+the North America Regional (Las Vegas, 2026-12-11 to 13) plays with them. From 2027 bans come on the Friday two
+weeks before and after each Continental. Every list we hold for Riven, Kennen, Kai'Sa and Jayce plays a banned card;
+Volibear, Vex, Fiora, Viktor, Azir, Lillia, Ornn, Diana and Rek'Sai's lists play none.
+
+**What was built.** `rift/bans.py` holds the update (the engine's `BANNED_CARDS` does not: adding it is an oracle
+change, and every pool list would turn illegal), repairs a deck by rule, and writes the field after the bans:
+`decks/postban-2026-11-23/`, 58 decks, 32 repaired (Riven, The Exile to Riven, Deserter). `rift.deck_search
+--exclude` keeps a search inside it. Run 4's machine plays the matrices before and after and four searches after
+(above, Phase B). Next: read those, check the searches' winners against their starts in agent games, then decide
+whether the engine takes a dated ban list (the training pool after 2026-11-23 needs it).
+
+### C7. Deck search beside the learning builder (built 2026-11-11; not yet run at scale)
+
+`rift/deck_search.py` (`python/rift/README.md`, "Deck search"): from a real list, races one-change neighbours on
+paired units against the weighted tournament field, a network piloting every seat, and keeps a change only when
+it is ahead by two standard errors on fresh units its screen never used. Why: the learning builder's best decks
+tied the tournament lists at best (below), its 64-game scores about 12 points either way against changes worth a
+few. A unit (one opponent from the field's weights, one seed, both seat orders) is the same for every deck, so
+two decks' difference is measured unit by unit, and each deck's result on each unit is kept, so nothing is played
+twice and a stopped search goes on.
+
+**Smoke run on this PC** (Riven from its tournament list, the third run's final network, 6 candidates a step,
+screens of 16 and 32 units, 64 to confirm, 2 steps; 1,152 games at 3.3 a second, no engine error): the screens'
+best at +0.125 (16 units) and +0.078 (32) were -0.016 (0.046) and -0.023 (0.032) on fresh units, nothing taken:
+the winner's curse the confirmation is there for. At the defaults (24 candidates; 32, 64, 128 and 256 units;
+1,000 to confirm) a step is about 10,400 games, some 7 minutes at an estimated 25 a second on the 5090 (not yet
+measured there), 20 steps about 2.5 hours a Legend. At 1,000 units a confirmation's standard error is about 1.2
+points, so a change of about 2.5 points or more is taken.
+
+**Next:** run it on the rented machine for the Legends that matter to the next event (Jayce, Volibear, Riven, Yi,
+Fiora), then check each result against its start in agent games, and use what it finds as the learning builder's
+targets.
+
 ### C7b. Builder in training (built 2026-11-09, first stage; not yet run at scale)
+
+**The third rented run's best built decks against real lists (2026-11-11).** `rift.meta matrix` with the third run's
+final network piloting every deck: the 22 tournament lists of the next-event analysis (C5, one a Legend) and the
+builder's best 8 (`runs/cloud3/built-decks/`), 8 seeds a pairing, 6,960 games (`runs/metagame/run3-built/`). Each
+deck against the 22 lists alone, about 340 games, about 5 points either way:
+
+| Legend | Tournament list | Built |
+|---|---:|---:|
+| Riven, The Exile | 64.3% | 64.8%, 63.6%, 63.6%, 60.8%, 58.0% |
+| Fiora, Grand Duelist | 59.2% | 54.0% |
+| Master Yi, Wuju Bladesman | 60.1% | 52.0% |
+| Rumble, Mechanized Menace | 53.3% | 51.4% |
+
+The builder's best match the human lists at best, most of them below: their +0.30 to +0.39 in the run were against
+the training field (the pool mix and random legal decks, weaker than tournament lists) and the luckiest 8 of 360
+noisy scores. The same matrix with this pilot: Jayce first (70.8%), Volibear second (67.0%, 58% with the second
+run's pilot), then Riven (64.3%); Diana last (33.9%).
+
 
 **Built:** plan C7's deck builder learning inside the PPO loop, from how its decks do (`python/rift/builder_train.py`;
 `python/rift/README.md`, "Deck builder in training", has how it works, the settings and the log). Off by default:

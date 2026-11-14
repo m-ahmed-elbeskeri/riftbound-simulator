@@ -180,6 +180,9 @@ class DeckLearner:
         self.window = dict(counted=0, other=0)
         self.metrics = {}
         self._targets = None
+        # Scores learnt from so far, for `builder.baseline: legend`: by Legend, and over all decks; [sum, decks].
+        self.legend_scores = {}
+        self.all_scores = [0.0, 0.0]
         log(f"deck builder: {self.cfg.init}, {self.builder.encoder_note}; {self.cfg.decks} decks at a time, scored after {self.cfg.min_games} games")
 
     # -- dealing -----------------------------------------------------------------------------------------------
@@ -321,6 +324,14 @@ class DeckLearner:
             deck.steps = rebuild_steps(self.cards, deck.legend, deck.choices, deck.logps, self.sideboard)
         return deck.steps
 
+    def legend_baseline(self, legend):
+        """The mean score of this Legend's decks learnt from so far, drawn toward all decks' mean by
+        `builder.legend_prior` decks; 0 before any."""
+        overall = self.all_scores[0] / self.all_scores[1] if self.all_scores[1] else 0.0
+        total, decks = self.legend_scores.get(legend, (0.0, 0.0))
+        prior = self.cfg.legend_prior
+        return (total + prior * overall) / (decks + prior) if decks + prior > 0 else overall
+
     def forward(self, net, states):
         return net(B.collate(states, self.device, self.builder.field_width))
 
@@ -379,7 +390,23 @@ class DeckLearner:
         chunk = 512
         with torch.no_grad():
             values = torch.cat([self.forward(net, states[i:i + chunk])[1] for i in range(0, n, chunk)]).float()
-        adv = ret - values
+        if cfg.baseline == "legend":
+            # Against the decks of the same Legend learnt from before this batch (the field still scored each), so
+            # a deck is credited for what its cards add, not for the Legend it was dealt.
+            base = {d.id: self.legend_baseline(d.legend) for d in decks}
+            per_step = torch.tensor([base[d.id] for d in decks for s in self.steps_of(d) if s.cand_mask.sum() > 1], dtype=torch.float32, device=device)
+            adv = ret - per_step
+            scores = np.array([d.score for d in decks])
+            against = scores - np.array([base[d.id] for d in decks])
+            out["builder_legend_explained"] = 1.0 - float(np.var(against)) / max(float(np.var(scores)), 1e-12) if len(decks) > 1 else float("nan")
+        else:
+            adv = ret - values
+        for deck in decks:
+            mine = self.legend_scores.setdefault(deck.legend, [0.0, 0.0])
+            mine[0] += deck.score
+            mine[1] += 1.0
+            self.all_scores[0] += deck.score
+            self.all_scores[1] += 1.0
         if cfg.normalize and n > 1:
             adv = (adv - adv.mean()) / (adv.std() + 1e-8)
         explained = 1.0 - float(torch.var(ret - values)) / max(float(torch.var(ret)), 1e-9) if n > 1 else float("nan")
@@ -462,6 +489,8 @@ class DeckLearner:
             best=copy.deepcopy(self.best),
             totals=dict(self.totals),
             window=dict(self.window),
+            legend_scores=copy.deepcopy(self.legend_scores),
+            all_scores=list(self.all_scores),
         )
 
     def load_state_dict(self, state):
@@ -477,4 +506,7 @@ class DeckLearner:
         self.best = copy.deepcopy(state["best"])
         self.totals = dict(state["totals"])
         self.window = dict(state["window"])
+        # A checkpoint from before `builder.baseline: legend` starts the Legends' means empty.
+        self.legend_scores = copy.deepcopy(state.get("legend_scores", {}))
+        self.all_scores = list(state.get("all_scores", [0.0, 0.0]))
         self.write_best()

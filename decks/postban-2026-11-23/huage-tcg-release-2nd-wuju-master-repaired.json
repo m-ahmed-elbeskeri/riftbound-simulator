@@ -1,0 +1,43 @@
+{
+  "name": "js (riftdecks.com, DOOM) (repaired for the 2026-11-23 bans)",
+  "legend": "wuju-master",
+  "champion": "master-yi-tempered",
+  "main": {
+    "master-yi-tempered": 1,
+    "gemhand-hunter": 3,
+    "scuttle-crab": 3,
+    "wuju-apprentice": 2,
+    "herald-of-spring": 3,
+    "arachnoid-horror": 2,
+    "vilemaw": 1,
+    "whiteflame-protector": 1,
+    "master-yi-unstoppable": 2,
+    "combat-experience": 2,
+    "defy": 3,
+    "repulse": 1,
+    "discipline": 3,
+    "grim-resolve": 2,
+    "skyward-strike": 2,
+    "alpha-strike": 2,
+    "back-off": 3,
+    "concentrate": 2,
+    "disarming-rake": 1,
+    "akshan-mischievous": 1
+  },
+  "battlefields": [
+    "amateur-recital",
+    "reckoners-arena",
+    "rockfall-path"
+  ],
+  "runes": {
+    "body": 5,
+    "calm": 7
+  },
+  "sideboard": {
+    "unyielding-spirit": 1,
+    "disposal-order": 1,
+    "stare-down": 1,
+    "disarming-rake": 1,
+    "flurry-of-feathers": 1
+  }
+}

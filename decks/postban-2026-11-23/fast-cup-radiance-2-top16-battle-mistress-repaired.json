@@ -1,0 +1,34 @@
+{
+  "name": "Fast Cup Radiance #2, Circle TCG Top16 (riftdecks.com, Nera) (repaired for the 2026-11-23 bans)",
+  "legend": "battle-mistress",
+  "champion": "sivir-mercenary",
+  "main": {
+    "sivir-mercenary": 1,
+    "mindsplitter": 2,
+    "seraphic-wyvern": 3,
+    "stormclaw-ursine": 2,
+    "ocean-drake": 3,
+    "baron-nashor": 1,
+    "corrupted-dragon": 2,
+    "elder-dragon": 3,
+    "volibear-imposing": 2,
+    "the-good-stuff": 3,
+    "flurry-of-blades": 3,
+    "mobilize": 3,
+    "ride-the-wind": 3,
+    "satchel-charge": 3,
+    "catalyst-of-aeons": 3,
+    "anivia-primal": 1,
+    "star-crossed": 2
+  },
+  "battlefields": [
+    "forgotten-monument",
+    "sigil-of-the-storm",
+    "sunken-temple"
+  ],
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  },
+  "sideboard": {}
+}

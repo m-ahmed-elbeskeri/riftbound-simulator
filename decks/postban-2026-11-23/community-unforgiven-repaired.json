@@ -1,0 +1,40 @@
+{
+  "name": "Yasuo Windrider Movement - Control - Guide (WIP) (piltoverarchive.com, fplapointe01) (repaired for the 2026-11-23 bans)",
+  "legend": "unforgiven",
+  "champion": "yasuo-windrider",
+  "main": {
+    "yasuo-windrider": 1,
+    "seal-of-discord": 3,
+    "steel-paws": 3,
+    "charm": 2,
+    "defy": 3,
+    "flash": 2,
+    "scuttle-crab": 3,
+    "tideturner": 3,
+    "ride-the-wind": 3,
+    "rebuke": 2,
+    "switcheroo": 3,
+    "tornado-warrior": 3,
+    "fizz-trickster": 2,
+    "star-crossed": 3,
+    "baron-nashor": 1,
+    "back-off": 2,
+    "vex-apathetic": 1
+  },
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "bandle-tree",
+    "bandle-scouts-academy"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "charm": 1,
+    "rebuke": 1,
+    "back-off": 1,
+    "wind-wall": 2,
+    "vex-apathetic": 2
+  }
+}

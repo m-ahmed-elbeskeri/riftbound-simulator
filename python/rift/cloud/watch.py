@@ -182,6 +182,7 @@ BUILDER_HEALTH = (
     ("KL from the warm start (nats a deck)", "builder_kl_warm_deck", ".3f"),
     ("KL from the sampled builder (k3, a step)", "builder_approx_kl", ".4f"),
     ("Builder clip fraction", "builder_clip_fraction", ".3f"),
+    ("Share of scores' spread the Legend explains", "builder_legend_explained", ".2f"),
 )
 
 

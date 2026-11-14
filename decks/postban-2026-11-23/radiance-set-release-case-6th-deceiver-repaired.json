@@ -1,0 +1,43 @@
+{
+  "name": "Radiance Set Release Case Tournament, Runes & Rift 6th (runesandrift.com, Sna1L) (repaired for the 2026-11-23 bans)",
+  "legend": "deceiver",
+  "champion": "leblanc-fragmented",
+  "main": {
+    "leblanc-fragmented": 1,
+    "soaring-scout": 3,
+    "harnessed-dragon": 3,
+    "glasc-mixologist": 3,
+    "ruined-rex": 3,
+    "black-rose-dignitary": 3,
+    "sacrifice": 3,
+    "watchful-sentry": 2,
+    "honest-broker": 2,
+    "deathgrip": 2,
+    "rift-herald": 2,
+    "mirror-image": 2,
+    "chakram-dancer": 1,
+    "atakhan": 1,
+    "karthus-eternal": 3,
+    "vi-peacekeeper": 3,
+    "decree-of-unity": 1,
+    "thousand-tailed-watcher": 1,
+    "salvage": 1
+  },
+  "battlefields": [
+    "windswept-hillock",
+    "dusk-rose-lab",
+    "abandoned-hall"
+  ],
+  "runes": {
+    "order": 8,
+    "mind": 4
+  },
+  "sideboard": {
+    "decree-of-unity": 2,
+    "thousand-tailed-watcher": 1,
+    "salvage": 1,
+    "leblanc-everywhere": 1,
+    "atakhan": 1,
+    "mirror-image": 1
+  }
+}

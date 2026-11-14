@@ -1,0 +1,43 @@
+{
+  "name": "\u5965\u5229\u5b89\u5a1c (riftdecks.com, \u4e1c\u4e1c\u5361\u724c\u5999\u5999\u5c4b) (repaired for the 2026-11-23 bans)",
+  "legend": "lady-of-clockwork",
+  "champion": "orianna-exquisite",
+  "main": {
+    "orianna-exquisite": 1,
+    "patched-porobot": 3,
+    "hwei-brooding-painter": 3,
+    "forgotten-signpost": 2,
+    "frigid-jewel": 3,
+    "svellsongur": 1,
+    "the-ball": 3,
+    "defy": 3,
+    "en-garde": 1,
+    "stupefy": 3,
+    "battle-preparations": 3,
+    "discipline": 3,
+    "emperors-divide": 2,
+    "resonating-strike": 2,
+    "back-off": 1,
+    "tomb-raider-barbara": 1,
+    "decree-of-focus": 1,
+    "decree-of-insight": 1,
+    "not-so-fast": 1,
+    "charm": 1,
+    "bellows-breath": 1
+  },
+  "battlefields": [
+    "ornns-forge",
+    "targons-peak",
+    "veiled-temple"
+  ],
+  "runes": {
+    "calm": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "decree-of-insight": 1,
+    "tomb-raider-barbara": 1,
+    "unchecked-power": 1
+  }
+}

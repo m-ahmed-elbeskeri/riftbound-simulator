@@ -1,0 +1,44 @@
+{
+  "name": "\u5956\u676f\u642c\u56de\u6c89\u6dc0 (riftdecks.com, \u6b8b\u66b4\u9999\u8549\u5927\u738b)",
+  "legend": "prodigal-explorer",
+  "champion": "ezreal-prodigy",
+  "main": {
+    "ezreal-prodigy": 1,
+    "shadow-order-disciple": 3,
+    "tideturner": 2,
+    "traveling-merchant": 3,
+    "fizz-trickster": 3,
+    "thousand-tailed-watcher": 1,
+    "dr-mundo-expert": 1,
+    "ocean-drake": 2,
+    "soulgorger": 2,
+    "baron-nashor": 1,
+    "bellows-breath": 2,
+    "gust": 3,
+    "stupefy": 3,
+    "heedless-resurrection": 2,
+    "ride-the-wind": 2,
+    "temporal-breach": 3,
+    "arcane-shift": 1,
+    "star-crossed": 2,
+    "wages-of-pain": 3
+  },
+  "battlefields": [
+    "targons-peak",
+    "treasure-hoard",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "chaos": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "acceptable-losses": 2,
+    "decree-of-insight": 2,
+    "hard-bargain": 1,
+    "turn-to-dust": 2,
+    "arcane-shift": 1,
+    "thousand-tailed-watcher": 1,
+    "baron-nashor": 1
+  }
+}
