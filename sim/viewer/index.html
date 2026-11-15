@@ -799,11 +799,26 @@ function mulliganHtml(d, decisions) {
   const match = decisions.find((m) => inner(m).length === picked.join(", ").length && picked.every((n) => inner(m).includes(n)));
   const best = H.hints ? decisions.find((m) => m.best) : null;
   const title = picked.length ? `Confirm: redraw ${picked.length}` : "Confirm: keep hand";
+  // The coach's top choices, each with its chance (the network) or win estimate (the value model), and the cards its
+  // first choice sends back marked on the hand.
+  const sayOf = (m) => (inner(m) === "" ? "keep your hand" : "redraw " + inner(m));
+  const ranked = H.hints ? decisions.filter((m) => m.hint != null).sort((a, b) => b.hint - a.hint).slice(0, 3) : [];
+  const coachNames = best ? inner(best).split(", ").filter(Boolean) : [];
+  const coachMarks = new Set();
+  for (const n of coachNames) {
+    const i = me.hand.findIndex((c, k) => c.name === n && !coachMarks.has(k));
+    if (i >= 0) coachMarks.add(i);
+  }
+  const coachLine = ranked.length
+    ? `<div class="mcoach"><b>Coach${d.coach === "network" ? ", what the network would do" : ""}:</b> ${ranked.map((m, k) => `${k === 0 ? "★ " : ""}${esc(sayOf(m))} <span class="pct">${pct(m.hint)}</span>`).join(" · ")}
+       <span class="muted">· your win chance ${pct(d.winChance)}</span></div>`
+    : "";
   return `<div class="dialogback mullscreen"><div class="mull">
     <div class="mh"><i></i><h2>Mulligan</h2><i></i></div>
-    <div class="ms">Choose up to two cards to send back: you'll draw that many new ones. Click again to keep.${best ? ` <span class="coachsay">Coach: ${esc(best.label.replace(/^mulligan /, "") === "[]" ? "keep your hand" : "redraw " + best.label.replace(/^mulligan \[|\]$/g, ""))}</span>` : ""}</div>
-    <div class="mcards">${me.hand.map((c, i) => `<div class="mcard ${H.mull.has(i) ? "out" : ""}" data-mull="${i}">
-      ${cardFace(c, { w: 250 })}<div class="stamp">Redraw</div></div>`).join("")}</div>
+    <div class="ms">Choose up to two cards to send back: you'll draw that many new ones. Click again to keep.</div>
+    ${coachLine}
+    <div class="mcards">${me.hand.map((c, i) => `<div class="mcard ${H.mull.has(i) ? "out" : ""} ${coachMarks.has(i) ? "coachpick" : ""}" data-mull="${i}">
+      ${cardFace(c, { w: 250 })}<div class="stamp">Redraw</div>${coachMarks.has(i) ? '<div class="coachtag">Coach: redraw</div>' : ""}</div>`).join("")}</div>
     <button class="mconfirm" id="mullgo" ${match ? `data-mi="${match.i}"` : "disabled"}><span>${title}</span><span class="arr">›</span></button>
   </div></div>`;
 }
