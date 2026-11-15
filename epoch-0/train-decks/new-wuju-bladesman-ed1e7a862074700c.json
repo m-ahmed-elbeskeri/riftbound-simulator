@@ -1,0 +1,42 @@
+{
+  "battlefields": [
+    "rockfall-path",
+    "ruined-monastery",
+    "shadow-temple"
+  ],
+  "champion": "yi-meditative",
+  "legend": "wuju-bladesman",
+  "main": {
+    "back-off": 2,
+    "brutalizer": 2,
+    "call-to-battle": 3,
+    "combat-chef": 1,
+    "crowd-favorite": 1,
+    "discipline": 2,
+    "emperors-divide": 1,
+    "en-garde": 3,
+    "entrenched-boar": 2,
+    "fae-dragon": 2,
+    "find-your-center": 1,
+    "flurry-of-blades": 1,
+    "frostcoat-mother": 1,
+    "gentle-gemdragon": 1,
+    "guardian-of-the-passage": 2,
+    "hunting-blind": 2,
+    "onslaught": 1,
+    "playful-phantom": 1,
+    "raving-witness": 2,
+    "resplendent-rostrum": 1,
+    "scuttle-crab": 1,
+    "simian-ancestor": 1,
+    "stalwart-poro": 3,
+    "steel-paws": 1,
+    "udyr-wildman": 1,
+    "yi-meditative": 1
+  },
+  "name": "wuju-bladesman (new, deck finder ed1e7a862074700c)",
+  "runes": {
+    "body": 7,
+    "calm": 5
+  }
+}

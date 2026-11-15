@@ -1,0 +1,42 @@
+{
+  "battlefields": [
+    "bandle-scouts-academy",
+    "rockfall-path",
+    "void-gate"
+  ],
+  "champion": "yi-meditative",
+  "legend": "wuju-bladesman",
+  "main": {
+    "back-off": 2,
+    "bilgewater-bully": 2,
+    "carnivorous-snapvine": 1,
+    "crowd-favorite": 1,
+    "discipline": 2,
+    "en-garde": 2,
+    "entrenched-boar": 2,
+    "fae-dragon": 1,
+    "find-your-center": 2,
+    "flurry-of-blades": 1,
+    "frostcoat-mother": 1,
+    "guardian-of-the-passage": 2,
+    "hunting-blind": 2,
+    "ki-burst": 1,
+    "playful-phantom": 1,
+    "raving-witness": 1,
+    "resonating-strike": 1,
+    "sabotage": 1,
+    "scuttle-crab": 1,
+    "simian-ancestor": 1,
+    "stalwart-poro": 3,
+    "steel-paws": 1,
+    "trevor-snoozebottom": 2,
+    "udyr-wildman": 1,
+    "wind-wall": 3,
+    "yi-meditative": 2
+  },
+  "name": "wuju-bladesman (new, deck finder 71a9c01d329149b5)",
+  "runes": {
+    "body": 7,
+    "calm": 5
+  }
+}

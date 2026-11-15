@@ -1,0 +1,46 @@
+{
+  "battlefields": [
+    "abandoned-hall",
+    "ravenbloom-conservatory",
+    "targons-peak"
+  ],
+  "champion": "diana-lunari",
+  "legend": "scorn-of-the-moon",
+  "main": {
+    "an-offer-you-cant-refuse": 1,
+    "diana-lunari": 1,
+    "eclipse": 2,
+    "fizz-trickster": 1,
+    "gust": 1,
+    "hard-bargain": 1,
+    "hwei-brooding-painter": 3,
+    "moonfall": 3,
+    "ravenbloom-student": 3,
+    "rebuke": 1,
+    "ride-the-wind": 1,
+    "smoke-screen": 1,
+    "sprite-fountain": 3,
+    "star-crossed": 2,
+    "stupefy": 3,
+    "switcheroo": 2,
+    "the-empyrean": 1,
+    "tideturner": 3,
+    "traveling-merchant": 2,
+    "up-from-the-deep": 2,
+    "vex-apathetic": 3
+  },
+  "name": "scorn-of-the-moon (found, deck finder 26c60cc2e180c217)",
+  "runes": {
+    "chaos": 5,
+    "mind": 7
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 2,
+    "decree-of-insight": 3,
+    "fizz-trickster": 1,
+    "singularity": 1,
+    "star-crossed": 1,
+    "tail-cloaked-matriarch": 1,
+    "up-from-the-deep": 1
+  }
+}

@@ -1,0 +1,298 @@
+2026-11-14 22:41:55 finder: == starts: 2 epochs of 8 generations, pilot runs/finder/run4-560.pt
+epoch 0: 116 islands, 559 seed decks, pilot ../runs/finder/run4-560.pt
+2026-11-14 22:43:19 finder: == starts: 2 epochs of 8 generations, pilot runs/finder/run4-560.pt
+epoch 0: 50 islands, 262 seed decks, pilot ../runs/finder/run4-560.pt
+  played 7936 games in 321 s, 24.7 a second
+  played 25600 games in 886 s, 28.9 a second
+  played 4800 games in 237 s, 20.2 a second
+  played 2400 games in 116 s, 20.7 a second
+  played 3200 games in 144 s, 22.3 a second
+  played 4800 games in 165 s, 29.1 a second
+  played 2400 games in 98 s, 24.6 a second
+  played 3200 games in 104 s, 30.7 a second
+  played 4224 games in 188 s, 22.5 a second
+  played 6272 games in 202 s, 31.1 a second
+epoch 0 generation 0: 300 new decks played, 1254 s; best wuju-bladesman/scratch/0 0.777, the-exile/scratch/0 0.766, mechanized-menace/scratch/0 0.758
+  played 4800 games in 223 s, 21.6 a second
+  played 2400 games in 110 s, 21.7 a second
+  played 3200 games in 155 s, 20.7 a second
+  played 4800 games in 183 s, 26.2 a second
+  played 2400 games in 95 s, 25.2 a second
+  played 3200 games in 121 s, 26.5 a second
+  played 2432 games in 112 s, 21.7 a second
+  played 3072 games in 101 s, 30.5 a second
+epoch 0 generation 1: 300 new decks played, 1102 s; best wuju-bladesman/scratch/0 0.855, relentless-storm/scratch/0 0.809, mechanized-menace/scratch/0 0.777
+  played 4800 games in 216 s, 22.3 a second
+  played 2400 games in 109 s, 22.0 a second
+  played 3200 games in 146 s, 21.9 a second
+  played 4800 games in 159 s, 30.1 a second
+  played 2400 games in 89 s, 26.9 a second
+  played 3200 games in 114 s, 28.0 a second
+  played 2176 games in 100 s, 21.8 a second
+  played 1920 games in 67 s, 28.8 a second
+epoch 0 generation 2: 300 new decks played, 1002 s; best iron-revenant/scratch/0 0.859, wuju-bladesman/scratch/0 0.855, void-burrower/scratch/0 0.824
+  played 4800 games in 213 s, 22.6 a second
+  played 2400 games in 102 s, 23.6 a second
+  played 3200 games in 132 s, 24.3 a second
+  played 4800 games in 154 s, 31.2 a second
+  played 2400 games in 100 s, 24.1 a second
+  played 3200 games in 106 s, 30.2 a second
+  played 1408 games in 63 s, 22.2 a second
+  played 2176 games in 72 s, 30.4 a second
+epoch 0 generation 3: 300 new decks played, 942 s; best iron-revenant/scratch/0 0.859, wuju-bladesman/scratch/0 0.855, bashful-bloom/scratch/0 0.855
+  played 10240 games in 358 s, 28.6 a second
+graduated 25 scratch islands to the field
+  played 9600 games in 378 s, 25.4 a second
+  played 4800 games in 174 s, 27.6 a second
+  played 6400 games in 234 s, 27.3 a second
+  played 7808 games in 265 s, 29.5 a second
+epoch 0 generation 4: 300 new decks played, 1411 s; best bashful-bloom/meta/0 0.715, grand-duelist/meta/0 0.695, gloomist/meta/0 0.691
+  played 9600 games in 345 s, 27.8 a second
+  played 4800 games in 166 s, 28.9 a second
+  played 6400 games in 226 s, 28.3 a second
+  played 3840 games in 134 s, 28.6 a second
+epoch 0 generation 5: 300 new decks played, 874 s; best gloomist/meta/0 0.750, bashful-bloom/meta/0 0.715, grand-duelist/meta/0 0.695
+  played 9600 games in 339 s, 28.3 a second
+  played 4800 games in 165 s, 29.1 a second
+  played 6400 games in 225 s, 28.4 a second
+  played 3072 games in 109 s, 28.1 a second
+epoch 0 generation 6: 300 new decks played, 841 s; best gloomist/meta/0 0.750, bashful-bloom/meta/0 0.734, wuju-bladesman/meta/0 0.695
+  played 9600 games in 348 s, 27.6 a second
+  played 4800 games in 170 s, 28.2 a second
+  played 6400 games in 236 s, 27.1 a second
+  played 1920 games in 69 s, 27.9 a second
+epoch 0 generation 7: 300 new decks played, 825 s; best bashful-bloom/meta/0 0.762, gloomist/meta/0 0.750, wuju-bladesman/meta/0 0.695
+epoch 0: 8 generations; played 250496 games in this process, 0 engine errors
+  played 2000 games in 77 s, 26.0 a second
+  agonys-embrace: 764aa8e1b0acbbcd -0.010 (0.020) against vegas-singles-nexus-night-1st-agonys-embrace
+  played 2000 games in 82 s, 24.3 a second
+  bashful-bloom: a19a03fcb7d95561 +0.023 (0.017) against radiance-set-release-case-1st-bashful-bloom
+  played 2000 games in 89 s, 22.5 a second
+  blade-dancer: 0a51a9c8e5cb046c +0.016 (0.021) against 401-games-vaughan-5k-7th-blade-dancer-repaired
+  played 2000 games in 69 s, 28.9 a second
+  bloodharbor-ripper: 01efd5e5f88e5825 -0.002 (0.021) against online-series-s5w1-top8-bloodharbor-ripper
+  played 2000 games in 86 s, 23.3 a second
+  boy-who-shattered-time: 1d5cb2c69936c587 +0.143 (0.020) against ldxp-sacramento-nexus-night-5th-boy-who-shattered-time-repaired confirmed
+  played 2000 games in 78 s, 25.5 a second
+  daughter-of-the-void: cca4ef32ab9500f6 +0.030 (0.024) against radiance-set-release-case-2nd-daughter-of-the-void-repaired
+  played 2000 games in 83 s, 24.2 a second
+  deceiver: ffef3cde8dca02c2 +0.030 (0.021) against radiance-set-release-case-6th-deceiver-repaired
+  played 2000 games in 98 s, 20.4 a second
+  defender-of-tomorrow: 1ac4a7df4cc4dd85 +0.010 (0.015) against shenyang-radiance-practice-top4-defender-of-tomorrow-repaired
+  played 2000 games in 119 s, 16.8 a second
+  emperor-of-the-sands: 39613bb75a6e5746 -0.028 (0.019) against 401-games-vaughan-5k-8th-emperor-of-the-sands
+  played 2000 games in 88 s, 22.6 a second
+  fire-below-the-mountain: 4ffd068e118e1cac -0.009 (0.023) against radiance-set-release-case-3rd-fire-below-the-mountain
+  played 2000 games in 77 s, 25.8 a second
+  gloomist: 067afcb69c79f3e4 +0.060 (0.019) against 401-games-vaughan-5k-6th-gloomist-repaired confirmed
+  played 2000 games in 66 s, 30.3 a second
+  grand-duelist: 43484ce8698b790b +0.000 (0.019) against online-series-s5w1-2nd-grand-duelist
+  played 2000 games in 87 s, 23.1 a second
+  heart-of-the-tempest: 295a51c6f94f8a78 +0.078 (0.021) against regional-europe-stuttgart-1st-heart-of-the-tempest-repaired confirmed
+  played 2000 games in 113 s, 17.8 a second
+  herald-of-the-arcane: 41978f43ff887c4c +0.020 (0.019) against ldxp-sacramento-showdown-2nd-herald-of-the-arcane
+  played 2000 games in 69 s, 28.9 a second
+  iron-revenant: fa473b802663df9e -0.034 (0.020) against ldxp-sacramento-win-a-case-top8-iron-revenant-repaired
+  played 2000 games in 81 s, 24.6 a second
+  lady-of-clockwork: 25463a94d9bacfcb +0.068 (0.020) against ka-zhi-yu-bo3-3rd-lady-of-clockwork-repaired confirmed
+  played 2000 games in 71 s, 28.3 a second
+  mechanized-menace: adaae44ddcc488cc +0.031 (0.021) against ldxp-sacramento-nexus-night-7th-mechanized-menace
+  played 2000 games in 66 s, 30.2 a second
+  pridestalker: 7361e2b1b86907c0 -0.039 (0.020) against 401-games-vaughan-5k-1st-pridestalker-repaired
+  played 2000 games in 71 s, 28.2 a second
+  relentless-storm: c85e1c9fda77ec88 -0.018 (0.020) against zulus-nexus-night-3rd-relentless-storm
+  played 2000 games in 77 s, 26.1 a second
+  rogue-assassin: 68cfbe0ec1d74b58 +0.060 (0.020) against ldxp-sacramento-showdown-3rd-rogue-assassin-repaired confirmed
+  played 2000 games in 76 s, 26.2 a second
+  scorn-of-the-moon: 26c60cc2e180c217 +0.078 (0.021) against melbourne-showdown-1st-scorn-of-the-moon confirmed
+  played 2000 games in 62 s, 32.1 a second
+  the-exile: 6f66ac8741e300dd +0.114 (0.023) against ldxp-sacramento-showdown-1st-the-exile-repaired confirmed
+  played 2000 games in 90 s, 22.1 a second
+  void-burrower: 71ca640bcb4b62c3 +0.025 (0.019) against ldxp-sacramento-nexus-night-1st-void-burrower
+  played 2000 games in 71 s, 28.0 a second
+  voidreaver: 0946855a0a50baa6 +0.035 (0.020) against orlando-showdown-3rd-voidreaver-repaired
+  played 2000 games in 64 s, 31.2 a second
+  wuju-bladesman: c97318381ee6eeb5 +0.053 (0.019) against ldxp-sacramento-win-a-case-3rd-wuju-bladesman-repaired confirmed
+epoch 0 closed: 8 confirmed of 25, 8 new decks; 16 decks for training
+remote: 
+remote: Create a pull request for 'finder-results' on GitHub by visiting:        
+remote:      https://github.com/m-ahmed-elbeskeri/riftbound-simulator/pull/new/finder-results        
+remote: 
+2026-11-15 01:54:37 finder: pushed: epoch 0 found
+2026-11-15 01:54:37 finder: == training turn 0: 60 updates from runs/finder/run4-560.pt, 0.25 of games with a found deck
+dealing 16 found decks from runs/finder/postban-1/epoch-0/train-decks.txt
+run: /workspace/riftbound-simulator/runs/ppo/finder-0
+network from runs/finder/run4-560.pt
+network: 10.96M parameters, on cuda; 8192 games, 64 steps per update, decks pool
+  eval u0 benchmark_exam_greedy: 0.764 (0.733, 0.795), p1 0.801, p2 0.727, 113 decisions
+  eval u0 gate_exam: 0.523 (0.478, 0.569) against random match decisions
+  eval u0 benchmark_proper_greedy: 0.951 (0.933, 0.969), p1 0.977, p2 0.926, 163 decisions
+  eval u0 gate_proper: 0.516 (0.455, 0.576) against random match decisions
+  eval u0 benchmark_heldout_greedy: 0.975 (0.961, 0.988), p1 0.984, p2 0.965, 162 decisions
+  eval u0 gate_heldout: 0.512 (0.460, 0.563) against random match decisions
+u    1 191.9s| 88.1s 222.3s wait 103.9/0.0s games   11 (0.0/s) ent 0.29 kl 0.0030 clip 0.02 value 0.428 acc 0.97 ev 0.89 hidden 0.10 match kl 0.979 ent 0.29 built 0.00 league: random 0.98 greedy 0.94 benchmark 0.91 ram 8889MB free 274163MB gpu 13755MB scale 32768 skipped_steps 1
+u    2  54.3s|135.3s 135.6s wait 0.0/81.0s games 1376 (10.1/s) ent 0.45 kl 0.0049 clip 0.03 value 0.320 acc 0.98 ev 0.91 hidden 0.12 match kl 30.5 ent 0.44 built 0.00 league: random 0.99 greedy 0.95 benchmark 0.93 ram 9789MB free 272533MB gpu 15961MB scale 32768
+u    3  53.8s|129.0s 129.5s wait 0.0/75.3s games 4148 (32.0/s) ent 0.47 kl 0.0083 clip 0.05 value 0.315 acc 0.95 ev 0.89 hidden 0.12 match kl 27.8 ent 0.47 built 0.00 league: random 0.99 greedy 0.93 benchmark 0.87 ram 9954MB free 274087MB gpu 17018MB scale 32768
+u    4  54.0s|138.7s 139.2s wait 0.0/84.7s games 2758 (19.8/s) ent 0.42 kl 0.0110 clip 0.06 value 0.358 acc 0.94 ev 0.89 hidden 0.11 match kl 55 ent 0.80 built 0.02 league: random 0.99 greedy 0.92 benchmark 0.85 ram 10507MB free 269539MB gpu 17306MB scale 32768
+u    5  53.2s|146.5s 147.1s wait 0.0/93.2s games 2662 (18.1/s) ent 0.47 kl 0.0145 clip 0.07 value 0.345 acc 0.95 ev 0.89 hidden 0.12 match kl 47.8 ent 1.11 built 0.10 league: random 0.99 greedy 0.89 benchmark 0.84 ram 10405MB free 272255MB gpu 17170MB scale 32768
+u    6  53.7s|148.5s 149.2s wait 0.0/94.9s games 3072 (20.6/s) ent 0.48 kl 0.0169 clip 0.08 value 0.357 acc 0.95 ev 0.88 hidden 0.12 match kl 64.1 ent 1.15 built 0.14 league: random 0.99 greedy 0.89 benchmark 0.86 ram 10522MB free 273024MB gpu 18368MB scale 32768
+u    7  54.9s|152.6s 153.3s wait 0.0/97.7s games 2800 (18.3/s) ent 0.48 kl 0.0192 clip 0.09 value 0.363 acc 0.94 ev 0.88 hidden 0.12 match kl 45.4 ent 1.16 built 0.15 league: random 0.99 greedy 0.88 benchmark 0.86 ram 10764MB free 272904MB gpu 19724MB scale 32768
+u    8  54.2s|157.6s 158.4s wait 0.0/103.4s games 2850 (18.0/s) ent 0.50 kl 0.0217 clip 0.10 value 0.364 acc 0.95 ev 0.88 hidden 0.12 match kl 51.7 ent 1.23 built 0.18 league: random 0.99 greedy 0.90 benchmark 0.86 ram 10633MB free 274314MB gpu 19145MB scale 32768
+u    9  58.7s|157.4s 158.3s wait 0.0/98.8s games 2921 (18.5/s) ent 0.53 kl 0.0251 clip 0.11 value 0.365 acc 0.95 ev 0.88 hidden 0.12 match kl 64.2 ent 1.28 built 0.20 league: random 0.99 greedy 0.90 benchmark 0.84 ram 10633MB free 272531MB gpu 19315MB scale 32768
+u   10  55.8s|157.2s 158.2s wait 0.0/101.3s games 2814 (17.8/s) ent 0.53 kl 0.0302 clip 0.11 value 0.363 acc 0.94 ev 0.88 hidden 0.12 match kl 111 ent 1.30 built 0.22 league: random 0.99 greedy 0.89 benchmark 0.85 ram 10580MB free 270479MB gpu 20556MB scale 32768
+u   11  58.1s|159.5s 160.4s wait 0.0/101.4s games 2849 (17.8/s) ent 0.54 kl 0.0737 clip 0.12 value 0.362 acc 0.95 ev 0.88 hidden 0.12 match kl 73.7 ent 1.28 built 0.23 league: random 0.99 greedy 0.90 benchmark 0.83 ram 10702MB free 272696MB gpu 19798MB scale 32768
+u   12  56.1s|159.5s 160.3s wait 0.0/103.3s games 2906 (18.1/s) ent 0.54 kl 0.0278 clip 0.11 value 0.364 acc 0.94 ev 0.88 hidden 0.12 match kl 45.2 ent 1.24 built 0.23 league: random 0.99 greedy 0.91 benchmark 0.85 ram 10601MB free 274541MB gpu 19944MB scale 32768
+u   13  56.3s|158.7s 159.5s wait 0.0/102.3s games 2817 (17.7/s) ent 0.54 kl 0.0323 clip 0.12 value 0.368 acc 0.94 ev 0.88 hidden 0.12 match kl 87.6 ent 1.26 built 0.24 league: random 0.98 greedy 0.92 benchmark 0.85 ram 10576MB free 272099MB gpu 18959MB scale 32768
+u   14  57.5s|160.1s 160.9s wait 0.0/102.6s games 2890 (18.0/s) ent 0.54 kl 0.0370 clip 0.12 value 0.367 acc 0.94 ev 0.88 hidden 0.13 match kl 67.2 ent 1.23 built 0.26 league: random 0.98 greedy 0.91 benchmark 0.86 ram 10666MB free 260871MB gpu 19832MB scale 32768
+u   15  65.8s|162.4s 163.3s wait 0.0/96.6s games 2863 (17.5/s) ent 0.54 kl 0.0305 clip 0.12 value 0.370 acc 0.94 ev 0.88 hidden 0.13 match kl 56.4 ent 1.24 built 0.23 league: random 0.98 greedy 0.92 benchmark 0.87 ram 10753MB free 219628MB gpu 20399MB scale 32768
+u   16  58.0s|161.7s 196.0s wait 0.0/103.7s games 2849 (14.5/s) ent 0.55 kl 0.0284 clip 0.11 value 0.368 acc 0.94 ev 0.88 hidden 0.13 match kl 36.1 ent 1.23 built 0.25 league: random 0.98 greedy 0.92 benchmark 0.84 ram 10625MB free 188756MB gpu 19738MB scale 32768
+u   17 235.8s|155.3s 242.1s wait 80.5/0.0s games 2882 (11.9/s) ent 0.54 kl 0.0358 clip 0.11 value 0.373 acc 0.95 ev 0.88 hidden 0.13 match kl 39.7 ent 1.22 built 0.26 league: random 0.98 greedy 0.92 benchmark 0.85 ram 10269MB free 234235MB gpu 20030MB scale 32768
+u   18  81.6s|162.2s 169.9s wait 0.0/80.5s games 2864 (16.9/s) ent 0.55 kl 0.0951 clip 0.11 value 0.378 acc 0.94 ev 0.87 hidden 0.12 match kl 62.8 ent 1.23 built 0.25 league: random 0.98 greedy 0.92 benchmark 0.85 ram 10378MB free 258401MB gpu 20238MB scale 32768
+u   19  65.1s|161.4s 162.3s wait 0.0/96.3s games 2826 (17.4/s) ent 0.55 kl 0.0268 clip 0.11 value 0.372 acc 0.94 ev 0.87 hidden 0.12 match kl 64.3 ent 1.22 built 0.26 league: random 0.98 greedy 0.92 benchmark 0.87 ram 10247MB free 257468MB gpu 19646MB scale 32768
+u   20  61.6s|160.8s 161.7s wait 0.0/99.3s games 2907 (18.0/s) ent 0.56 kl 0.0302 clip 0.11 value 0.369 acc 0.94 ev 0.88 hidden 0.12 match kl 70.5 ent 1.24 built 0.25 league: random 0.98 greedy 0.92 benchmark 0.87 ram 10273MB free 257226MB gpu 19534MB scale 32768
+u   21  73.4s|157.1s 158.3s wait 0.0/83.8s games 2905 (18.4/s) ent 0.56 kl 0.0246 clip 0.11 value 0.375 acc 0.94 ev 0.87 hidden 0.12 match kl 51.4 ent 1.20 built 0.27 league: random 0.98 greedy 0.92 benchmark 0.85 ram 10234MB free 259606MB gpu 18817MB scale 32768
+u   22  62.3s|156.6s 157.5s wait 0.0/94.4s games 2835 (18.0/s) ent 0.56 kl 0.0261 clip 0.11 value 0.374 acc 0.94 ev 0.87 hidden 0.12 match kl 56.4 ent 1.19 built 0.25 league: random 0.99 greedy 0.92 benchmark 0.86 ram 10347MB free 258108MB gpu 19901MB scale 32768
+u   23  62.7s|156.6s 157.8s wait 0.0/93.9s games 2904 (18.4/s) ent 0.55 kl 0.0231 clip 0.10 value 0.374 acc 0.94 ev 0.88 hidden 0.12 match kl 28.2 ent 1.21 built 0.25 league: random 0.99 greedy 0.93 benchmark 0.87 ram 10305MB free 256848MB gpu 20342MB scale 32768
+u   24  88.5s|158.3s 159.6s wait 0.0/69.8s games 2888 (18.1/s) ent 0.55 kl 0.0259 clip 0.11 value 0.379 acc 0.94 ev 0.87 hidden 0.13 match kl 31 ent 1.20 built 0.26 league: random 0.98 greedy 0.92 benchmark 0.85 ram 10276MB free 258238MB gpu 20735MB scale 32768
+u   25  57.1s|157.0s 157.8s wait 0.0/99.9s games 2864 (18.1/s) ent 0.55 kl 0.0238 clip 0.10 value 0.377 acc 0.94 ev 0.87 hidden 0.12 match kl 33.4 ent 1.19 built 0.24 league: random 0.98 greedy 0.92 benchmark 0.85 ram 10424MB free 258404MB gpu 19681MB scale 32768
+u   26  67.8s|157.6s 158.4s wait 0.0/89.8s games 2801 (17.7/s) ent 0.55 kl 0.0233 clip 0.10 value 0.376 acc 0.94 ev 0.87 hidden 0.13 match kl 53.6 ent 1.20 built 0.25 league: random 0.98 greedy 0.92 benchmark 0.85 ram 10363MB free 257381MB gpu 20421MB scale 32768
+u   27  58.4s|158.5s 161.9s wait 0.0/100.1s games 2907 (18.0/s) ent 0.56 kl 0.0243 clip 0.11 value 0.378 acc 0.94 ev 0.87 hidden 0.12 match kl 62.3 ent 1.23 built 0.26 league: random 0.98 greedy 0.92 benchmark 0.86 ram 10302MB free 257373MB gpu 20378MB scale 32768
+u   28  58.0s|158.2s 159.0s wait 0.0/100.2s games 2849 (17.9/s) ent 0.56 kl 0.0223 clip 0.10 value 0.379 acc 0.93 ev 0.87 hidden 0.12 match kl 31.4 ent 1.20 built 0.24 league: random 0.98 greedy 0.91 benchmark 0.85 ram 10259MB free 257208MB gpu 19806MB scale 32768
+u   29  58.3s|156.6s 160.3s wait 0.0/98.3s games 2915 (18.2/s) ent 0.55 kl 0.0225 clip 0.10 value 0.378 acc 0.94 ev 0.88 hidden 0.12 match kl 51.3 ent 1.16 built 0.24 league: random 0.98 greedy 0.92 benchmark 0.86 ram 10305MB free 258635MB gpu 18682MB scale 32768
+u   30  57.9s|158.7s 159.8s wait 0.0/100.8s games 2856 (17.9/s) ent 0.56 kl 0.0192 clip 0.09 value 0.378 acc 0.94 ev 0.88 hidden 0.12 match kl 51.9 ent 1.17 built 0.25 league: random 0.98 greedy 0.92 benchmark 0.86 ram 10287MB free 256949MB gpu 18764MB scale 32768
+u   31  88.7s|158.5s 161.8s wait 0.0/69.8s games 2850 (17.6/s) ent 0.55 kl 0.0196 clip 0.10 value 0.376 acc 0.94 ev 0.88 hidden 0.12 match kl 75.6 ent 1.10 built 0.23 league: random 0.98 greedy 0.91 benchmark 0.86 ram 10313MB free 256197MB gpu 20050MB scale 32768
+u   32  58.4s|156.4s 158.6s wait 0.0/98.0s games 2914 (18.4/s) ent 0.56 kl 0.0191 clip 0.09 value 0.376 acc 0.94 ev 0.88 hidden 0.12 match kl 64.5 ent 1.13 built 0.24 league: random 0.98 greedy 0.90 benchmark 0.84 ram 10317MB free 255294MB gpu 20058MB scale 32768
+u   33  57.4s|157.3s 158.1s wait 0.0/99.9s games 2869 (18.1/s) ent 0.55 kl 0.0194 clip 0.10 value 0.376 acc 0.95 ev 0.88 hidden 0.12 match kl 73.8 ent 1.11 built 0.26 league: random 0.98 greedy 0.89 benchmark 0.84 ram 10307MB free 255727MB gpu 21206MB scale 32768
+u   34  61.7s|156.7s 157.6s wait 0.0/95.0s games 2860 (18.2/s) ent 0.55 kl 0.0193 clip 0.09 value 0.375 acc 0.95 ev 0.88 hidden 0.12 match kl 94.7 ent 1.08 built 0.25 league: random 0.98 greedy 0.90 benchmark 0.86 ram 10316MB free 254011MB gpu 19929MB scale 32768
+u   35  62.3s|155.8s 156.7s wait 0.0/93.6s games 2913 (18.6/s) ent 0.55 kl 0.0186 clip 0.09 value 0.373 acc 0.94 ev 0.87 hidden 0.13 match kl 72.8 ent 1.11 built 0.26 league: random 0.98 greedy 0.89 benchmark 0.85 ram 10314MB free 252272MB gpu 19272MB scale 32768
+u   36  55.5s|155.5s 156.2s wait 0.0/100.0s games 2938 (18.8/s) ent 0.54 kl 0.0193 clip 0.09 value 0.378 acc 0.94 ev 0.87 hidden 0.13 match kl 74.7 ent 1.10 built 0.25 league: random 0.99 greedy 0.90 benchmark 0.87 ram 10248MB free 233034MB gpu 18463MB scale 32768
+u   37 104.5s|156.9s 157.7s wait 0.0/52.4s games 2872 (18.2/s) ent 0.53 kl 0.0176 clip 0.09 value 0.375 acc 0.94 ev 0.88 hidden 0.13 match kl 95.2 ent 1.05 built 0.25 league: random 0.99 greedy 0.88 benchmark 0.87 ram 10247MB free 219182MB gpu 19416MB scale 32768
+u   38  83.4s|152.5s 154.0s wait 0.0/69.1s games 2901 (18.8/s) ent 0.52 kl 0.0191 clip 0.09 value 0.376 acc 0.94 ev 0.87 hidden 0.13 match kl 53.2 ent 1.01 built 0.25 league: random 0.98 greedy 0.88 benchmark 0.88 ram 10464MB free 220708MB gpu 18580MB scale 32768
+u   39  78.3s|154.2s 156.9s wait 0.0/75.9s games 2864 (18.3/s) ent 0.51 kl 0.0183 clip 0.09 value 0.376 acc 0.94 ev 0.88 hidden 0.12 match kl 47.8 ent 1.05 built 0.25 league: random 0.98 greedy 0.90 benchmark 0.88 ram 10367MB free 155880MB gpu 20236MB scale 32768
+u   40 141.8s|154.6s 155.4s wait 0.0/12.8s games 2957 (19.0/s) ent 0.52 kl 0.0179 clip 0.08 value 0.375 acc 0.95 ev 0.87 hidden 0.12 match kl 45.5 ent 1.07 built 0.25 league: random 0.98 greedy 0.90 benchmark 0.89 ram 10417MB free 202140MB gpu 18386MB scale 32768
+  eval u40 benchmark_exam_greedy: 0.746 (0.715, 0.777), p1 0.793, p2 0.699, 112 decisions
+  eval u40 gate_exam: 0.543 (0.502, 0.584) against random match decisions
+  eval u40 benchmark_proper_greedy: 0.934 (0.912, 0.955), p1 0.957, p2 0.910, 164 decisions
+  eval u40 gate_proper: 0.512 (0.457, 0.567) against random match decisions
+  eval u40 benchmark_heldout_greedy: 0.967 (0.952, 0.982), p1 0.992, p2 0.941, 165 decisions
+  eval u40 gate_heldout: 0.445 (0.394, 0.497) against random match decisions
+u   41  61.2s|154.6s 155.5s wait 0.0/93.4s games 2930 (18.8/s) ent 0.52 kl 0.0177 clip 0.09 value 0.377 acc 0.94 ev 0.87 hidden 0.12 match kl 104 ent 1.04 built 0.26 league: random 0.98 greedy 0.89 benchmark 0.89 ram 10528MB free 202468MB gpu 19931MB scale 32768
+u   42  72.4s|152.7s 153.5s wait 0.0/80.3s games 2943 (19.2/s) ent 0.51 kl 0.0167 clip 0.08 value 0.372 acc 0.94 ev 0.88 hidden 0.13 match kl 61 ent 1.01 built 0.24 league: random 0.98 greedy 0.90 benchmark 0.89 ram 10541MB free 200343MB gpu 20376MB scale 32768
+u   43  62.0s|154.3s 155.1s wait 0.0/92.3s games 2884 (18.6/s) ent 0.51 kl 0.0180 clip 0.09 value 0.376 acc 0.94 ev 0.87 hidden 0.13 match kl 58.3 ent 1.03 built 0.26 league: random 0.98 greedy 0.90 benchmark 0.89 ram 10457MB free 194819MB gpu 19136MB scale 32768
+u   44  60.7s|153.1s 154.1s wait 0.0/92.5s games 2982 (19.3/s) ent 0.51 kl 0.0186 clip 0.08 value 0.372 acc 0.95 ev 0.87 hidden 0.12 match kl 99.2 ent 1.03 built 0.26 league: random 0.98 greedy 0.91 benchmark 0.90 ram 10403MB free 194841MB gpu 20089MB scale 32768
+u   45  79.8s|152.4s 154.6s wait 0.0/72.6s games 2863 (18.5/s) ent 0.50 kl 0.0165 clip 0.08 value 0.376 acc 0.94 ev 0.88 hidden 0.12 match kl 52.2 ent 1.00 built 0.25 league: random 0.98 greedy 0.91 benchmark 0.91 ram 10386MB free 240740MB gpu 19494MB scale 32768
+u   46  69.0s|152.5s 153.5s wait 0.0/83.5s games 2969 (19.3/s) ent 0.50 kl 0.0158 clip 0.08 value 0.367 acc 0.94 ev 0.88 hidden 0.12 match kl 38.5 ent 1.04 built 0.26 league: random 0.98 greedy 0.92 benchmark 0.91 ram 10384MB free 240711MB gpu 18841MB scale 32768
+u   47  53.5s|151.8s 152.7s wait 0.0/98.3s games 2880 (18.9/s) ent 0.50 kl 0.0157 clip 0.08 value 0.370 acc 0.95 ev 0.88 hidden 0.13 match kl 26.1 ent 1.09 built 0.25 league: random 0.98 greedy 0.93 benchmark 0.90 ram 10381MB free 240624MB gpu 18428MB scale 32768
+u   48  54.0s|153.5s 154.3s wait 0.0/99.5s games 2896 (18.8/s) ent 0.50 kl 0.0150 clip 0.08 value 0.370 acc 0.94 ev 0.87 hidden 0.13 match kl 76.1 ent 1.08 built 0.26 league: random 0.99 greedy 0.93 benchmark 0.89 ram 10405MB free 239577MB gpu 18433MB scale 32768
+u   49  57.6s|152.9s 153.7s wait 0.0/95.4s games 2919 (19.0/s) ent 0.51 kl 0.0145 clip 0.07 value 0.365 acc 0.94 ev 0.88 hidden 0.12 match kl 60.3 ent 1.12 built 0.26 league: random 0.99 greedy 0.92 benchmark 0.90 ram 10388MB free 240182MB gpu 19997MB scale 32768
+u   50  56.6s|153.6s 154.6s wait 0.0/97.0s games 2914 (18.8/s) ent 0.49 kl 0.0140 clip 0.07 value 0.369 acc 0.95 ev 0.88 hidden 0.13 match kl 93.6 ent 1.06 built 0.24 league: random 0.99 greedy 0.91 benchmark 0.91 ram 10439MB free 240864MB gpu 20340MB scale 32768
+u   51  55.4s|156.9s 157.7s wait 0.0/101.5s games 2908 (18.4/s) ent 0.49 kl 0.0133 clip 0.07 value 0.375 acc 0.95 ev 0.88 hidden 0.12 match kl 84.5 ent 1.12 built 0.25 league: random 0.99 greedy 0.91 benchmark 0.90 ram 10431MB free 240395MB gpu 19320MB scale 32768
+u   52  54.9s|158.3s 159.1s wait 0.0/103.4s games 2862 (18.0/s) ent 0.49 kl 0.0133 clip 0.07 value 0.373 acc 0.95 ev 0.88 hidden 0.13 match kl 46.2 ent 1.09 built 0.26 league: random 0.99 greedy 0.90 benchmark 0.90 ram 10388MB free 239968MB gpu 20085MB scale 32768
+u   53  54.0s|157.8s 158.7s wait 0.0/103.7s games 2877 (18.1/s) ent 0.50 kl 0.0130 clip 0.07 value 0.369 acc 0.94 ev 0.88 hidden 0.12 match kl 41.8 ent 1.13 built 0.25 league: random 0.99 greedy 0.91 benchmark 0.91 ram 10466MB free 240061MB gpu 18594MB scale 32768
+u   54  55.6s|157.7s 158.5s wait 0.0/102.1s games 2972 (18.7/s) ent 0.50 kl 0.0121 clip 0.06 value 0.372 acc 0.95 ev 0.88 hidden 0.12 match kl 48.3 ent 1.13 built 0.24 league: random 0.98 greedy 0.90 benchmark 0.90 ram 10440MB free 318653MB gpu 20018MB scale 32768
+u   55  57.1s|157.0s 157.7s wait 0.0/99.9s games 2923 (18.5/s) ent 0.49 kl 0.0128 clip 0.06 value 0.367 acc 0.95 ev 0.88 hidden 0.13 match kl 31 ent 1.10 built 0.25 league: random 0.98 greedy 0.91 benchmark 0.90 ram 10450MB free 315283MB gpu 19249MB scale 32768
+u   56  57.4s|157.2s 158.2s wait 0.0/99.8s games 2840 (18.0/s) ent 0.49 kl 0.0106 clip 0.06 value 0.373 acc 0.94 ev 0.88 hidden 0.13 match kl 37 ent 1.09 built 0.25 league: random 0.97 greedy 0.92 benchmark 0.90 ram 10360MB free 314039MB gpu 19056MB scale 32768
+u   57  58.1s|159.0s 159.8s wait 0.0/101.0s games 2952 (18.5/s) ent 0.49 kl 0.0107 clip 0.06 value 0.366 acc 0.95 ev 0.88 hidden 0.13 match kl 75.7 ent 1.09 built 0.25 league: random 0.98 greedy 0.91 benchmark 0.90 ram 10333MB free 313269MB gpu 20711MB scale 32768
+u   58  57.7s|158.0s 158.8s wait 0.0/100.3s games 2932 (18.5/s) ent 0.49 kl 0.0098 clip 0.06 value 0.371 acc 0.94 ev 0.88 hidden 0.12 match kl 44.6 ent 1.13 built 0.25 league: random 0.98 greedy 0.91 benchmark 0.90 ram 10311MB free 313435MB gpu 21025MB scale 32768
+u   59  65.6s|158.6s 159.5s wait 0.0/93.0s games 2945 (18.5/s) ent 0.48 kl 0.0092 clip 0.05 value 0.367 acc 0.95 ev 0.88 hidden 0.13 match kl 76.7 ent 1.07 built 0.24 league: random 0.98 greedy 0.92 benchmark 0.89 ram 10317MB free 313564MB gpu 19291MB scale 32768
+u   60  58.1s|159.8s 160.5s wait 0.0/101.6s games 2935 (18.3/s) ent 0.47 kl 0.0085 clip 0.05 value 0.371 acc 0.94 ev 0.88 hidden 0.13 match kl 42.8 ent 1.07 built 0.25 league: random 0.98 greedy 0.91 benchmark 0.87 ram 10332MB free 313370MB gpu 19965MB scale 32768
+epoch 1: 50 islands, 331 seed decks, pilot ../runs/finder/postban-1/pilot-1.pt
+  played 40576 games in 1288 s, 31.5 a second
+  played 9600 games in 301 s, 31.9 a second
+  played 4800 games in 151 s, 31.8 a second
+  played 6400 games in 216 s, 29.6 a second
+  played 12160 games in 431 s, 28.2 a second
+epoch 1 generation 0: 300 new decks played, 1102 s; best gloomist/meta/0 0.750, bashful-bloom/meta/0 0.715, wuju-bladesman/meta/0 0.703
+  played 9600 games in 308 s, 31.2 a second
+  played 4800 games in 150 s, 31.9 a second
+  played 6400 games in 218 s, 29.4 a second
+  played 5632 games in 213 s, 26.5 a second
+epoch 1 generation 1: 300 new decks played, 890 s; best gloomist/meta/0 0.754, bashful-bloom/meta/0 0.746, wuju-bladesman/meta/0 0.703
+  played 9600 games in 316 s, 30.4 a second
+  played 4800 games in 159 s, 30.2 a second
+  played 6400 games in 226 s, 28.3 a second
+  played 4608 games in 169 s, 27.2 a second
+epoch 1 generation 2: 300 new decks played, 872 s; best gloomist/meta/0 0.758, bashful-bloom/meta/0 0.746, wuju-bladesman/meta/0 0.703
+  played 9600 games in 305 s, 31.5 a second
+  played 4800 games in 153 s, 31.5 a second
+  played 6400 games in 221 s, 28.9 a second
+  played 3200 games in 124 s, 25.7 a second
+epoch 1 generation 3: 300 new decks played, 805 s; best gloomist/meta/0 0.754, bashful-bloom/meta/0 0.746, wuju-bladesman/meta/0 0.703
+  played 9600 games in 323 s, 29.7 a second
+  played 4800 games in 153 s, 31.3 a second
+  played 6400 games in 220 s, 29.1 a second
+  played 3712 games in 135 s, 27.5 a second
+epoch 1 generation 4: 300 new decks played, 833 s; best gloomist/meta/0 0.805, bashful-bloom/meta/0 0.746, wuju-bladesman/meta/0 0.703
+  played 9600 games in 314 s, 30.6 a second
+  played 4800 games in 156 s, 30.8 a second
+  played 6400 games in 242 s, 26.4 a second
+  played 3328 games in 121 s, 27.6 a second
+epoch 1 generation 5: 300 new decks played, 834 s; best gloomist/meta/0 0.805, bashful-bloom/meta/0 0.746, wuju-bladesman/meta/0 0.730
+  played 9600 games in 318 s, 30.2 a second
+  played 4800 games in 195 s, 24.6 a second
+  played 6400 games in 337 s, 19.0 a second
+  played 3200 games in 139 s, 23.0 a second
+epoch 1 generation 6: 300 new decks played, 990 s; best gloomist/meta/0 0.805, bashful-bloom/meta/0 0.746, grand-duelist/meta/0 0.711
+  played 9600 games in 343 s, 28.0 a second
+  played 4800 games in 157 s, 30.5 a second
+  played 6400 games in 244 s, 26.2 a second
+  played 2176 games in 87 s, 25.0 a second
+epoch 1 generation 7: 300 new decks played, 834 s; best gloomist/meta/0 0.805, bashful-bloom/meta/0 0.746, grand-duelist/meta/0 0.711
+epoch 1: 8 generations; played 204416 games in this process, 0 engine errors
+  played 2000 games in 72 s, 27.8 a second
+  agonys-embrace: cc9bf9bd0ca89f35 -0.002 (0.019) against vegas-singles-nexus-night-1st-agonys-embrace
+  played 2000 games in 83 s, 24.0 a second
+  bashful-bloom: 6d558a8e57e797e0 -0.026 (0.017) against radiance-set-release-case-1st-bashful-bloom
+  played 2000 games in 87 s, 23.1 a second
+  blade-dancer: d188ab2f498b3b01 -0.017 (0.020) against 401-games-vaughan-5k-7th-blade-dancer-repaired
+  played 2000 games in 62 s, 32.1 a second
+  bloodharbor-ripper: a4f910f15201c902 +0.059 (0.024) against online-series-s5w1-top8-bloodharbor-ripper confirmed
+  played 2000 games in 76 s, 26.3 a second
+  boy-who-shattered-time: c1c74488f4616a0b +0.144 (0.019) against ldxp-sacramento-nexus-night-5th-boy-who-shattered-time-repaired+1d5cb2c69936c587 confirmed
+  played 2000 games in 70 s, 28.5 a second
+  daughter-of-the-void: 6be2993ecf029596 -0.001 (0.019) against radiance-set-release-case-2nd-daughter-of-the-void-repaired
+  played 2000 games in 73 s, 27.5 a second
+  deceiver: 7a90a7232d69bab5 -0.160 (0.019) against radiance-set-release-case-6th-deceiver-repaired
+  played 2000 games in 72 s, 27.7 a second
+  defender-of-tomorrow: 4fa82d37b7435121 +0.005 (0.016) against shenyang-radiance-practice-top4-defender-of-tomorrow-repaired
+  played 2000 games in 106 s, 18.9 a second
+  emperor-of-the-sands: 4d4ce2b8015c91dc +0.004 (0.020) against 401-games-vaughan-5k-8th-emperor-of-the-sands
+  played 2000 games in 87 s, 23.1 a second
+  fire-below-the-mountain: 4ffd068e118e1cac +0.002 (0.020) against radiance-set-release-case-3rd-fire-below-the-mountain
+  played 2000 games in 86 s, 23.2 a second
+  gloomist: adbd57f1b98c077e -0.011 (0.017) against 401-games-vaughan-5k-6th-gloomist-repaired+067afcb69c79f3e4
+  played 2000 games in 63 s, 32.0 a second
+  grand-duelist: 6e468e302e75a5ec +0.005 (0.018) against online-series-s5w1-2nd-grand-duelist
+  played 2000 games in 86 s, 23.2 a second
+  heart-of-the-tempest: f5ed55ccc8533d83 +0.000 (0.020) against regional-europe-stuttgart-1st-heart-of-the-tempest-repaired+295a51c6f94f8a78
+  played 2000 games in 109 s, 18.4 a second
+  herald-of-the-arcane: a8d967b9d066b0f6 +0.017 (0.018) against ldxp-sacramento-showdown-2nd-herald-of-the-arcane
+  played 2000 games in 66 s, 30.4 a second
+  iron-revenant: cc914b9415084552 -0.029 (0.017) against ldxp-sacramento-win-a-case-top8-iron-revenant-repaired
+  played 2000 games in 74 s, 27.0 a second
+  lady-of-clockwork: 40838b21408fb741 +0.015 (0.020) against ka-zhi-yu-bo3-3rd-lady-of-clockwork-repaired+25463a94d9bacfcb
+  played 2000 games in 74 s, 26.9 a second
+  mechanized-menace: ccacf30ada933e67 +0.030 (0.020) against ldxp-sacramento-nexus-night-7th-mechanized-menace
+  played 2000 games in 75 s, 26.6 a second
+  pridestalker: a6eac5378a773ec3 -0.009 (0.020) against 401-games-vaughan-5k-1st-pridestalker-repaired
+  played 2000 games in 64 s, 31.2 a second
+  relentless-storm: 243ddf0a0ff1bf0e -0.066 (0.019) against zulus-nexus-night-3rd-relentless-storm
+  played 2000 games in 71 s, 28.3 a second
+  rogue-assassin: b6d3f6e58d47feda +0.033 (0.018) against ldxp-sacramento-showdown-3rd-rogue-assassin-repaired+68cfbe0ec1d74b58
+  played 2000 games in 75 s, 26.8 a second
+  scorn-of-the-moon: ab8902d218ef4a2d +0.012 (0.019) against melbourne-showdown-1st-scorn-of-the-moon+26c60cc2e180c217
+  played 2000 games in 62 s, 32.2 a second
+  the-exile: 38ce95ecd08377ab +0.089 (0.020) against ldxp-sacramento-showdown-1st-the-exile-repaired+6f66ac8741e300dd confirmed
+  played 2000 games in 84 s, 23.9 a second
+  void-burrower: 70d0ba6afe112832 +0.046 (0.018) against ldxp-sacramento-nexus-night-1st-void-burrower confirmed
+  played 2000 games in 73 s, 27.5 a second
+  voidreaver: 1144778642ac8ed5 -0.020 (0.020) against orlando-showdown-3rd-voidreaver-repaired
+  played 2000 games in 62 s, 32.4 a second
+  wuju-bladesman: 5eb8c515bb46dba6 +0.035 (0.018) against ldxp-sacramento-win-a-case-3rd-wuju-bladesman-repaired+c97318381ee6eeb5
+epoch 1 closed: 4 confirmed of 25, 8 new decks; 12 decks for training
+2026-11-15 07:36:37 finder: pushed: epoch 1 found
+2026-11-15 07:36:37 finder: == the check: ../runs/finder/postban-1/pilot-1.pt,../runs/home/best.pt
+check: 45 decks, 200 units, pilot ../runs/finder/postban-1/pilot-1.pt
+  played 18000 matches in 1538 s, 11.7 a second
+check: 45 decks, 200 units, pilot ../runs/home/best.pt
+  played 18000 matches in 1471 s, 12.2 a second

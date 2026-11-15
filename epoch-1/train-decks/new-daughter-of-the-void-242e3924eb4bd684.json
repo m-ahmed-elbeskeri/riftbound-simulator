@@ -1,0 +1,48 @@
+{
+  "battlefields": [
+    "risen-altar",
+    "rockfall-path",
+    "valley-of-idols"
+  ],
+  "champion": "kaisa",
+  "extraLegends": [
+    "voidreaver",
+    "swift-scout",
+    "relentless-storm"
+  ],
+  "legend": "daughter-of-the-void",
+  "main": {
+    "bilgewater-tracker": 2,
+    "blazing-scorcher": 1,
+    "falling-star": 3,
+    "frigid-touch": 1,
+    "gem-jammer": 2,
+    "gemcraft-seer": 2,
+    "grumpy-rockbear": 1,
+    "icathian-rain": 1,
+    "inferna": 1,
+    "jinx-demolitionist": 2,
+    "kaisa": 1,
+    "lecturing-yordle": 1,
+    "lingering-animus": 1,
+    "mega-mech": 2,
+    "neeko-blending-in": 1,
+    "orianna-mechanical-marvel": 3,
+    "pickpocket": 1,
+    "pyke": 1,
+    "rage-amplifier": 1,
+    "singularity": 2,
+    "sky-splitter": 2,
+    "sprite-queen": 1,
+    "the-empyrean": 2,
+    "thousand-tailed-watcher": 2,
+    "time-warp": 1,
+    "trinket-peddler": 1,
+    "watchful-sentry": 1
+  },
+  "name": "daughter-of-the-void (new, deck finder 242e3924eb4bd684)",
+  "runes": {
+    "fury": 4,
+    "mind": 8
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "sunken-temple",
+    "the-papertree"
+  ],
+  "champion": "khazix",
+  "legend": "voidreaver",
+  "main": {
+    "an-offer-you-cant-refuse": 1,
+    "anivia-primal": 1,
+    "arachnoid-horror": 1,
+    "bedeviling-stranger": 3,
+    "bewitching-spirit": 3,
+    "blood-rose": 1,
+    "brutal-hunter": 1,
+    "evelynn": 1,
+    "gentle-gemdragon": 1,
+    "imposing-challenger": 3,
+    "kha-zix-evolving-hunter": 1,
+    "khazix": 1,
+    "kog-maw-caustic": 1,
+    "maduli-the-gatekeeper": 1,
+    "mystic-poro": 2,
+    "ocean-drake": 3,
+    "overloaded-traveler": 1,
+    "profiteer": 1,
+    "punch-first": 2,
+    "rampage": 1,
+    "rebuke": 1,
+    "ride-the-wind": 1,
+    "sai-scout": 1,
+    "sinister-poro": 1,
+    "up-from-the-deep": 1,
+    "vex-apathetic": 1,
+    "warwick-hunter": 1,
+    "yi-honed": 2,
+    "zaunite-bouncer": 1
+  },
+  "name": "voidreaver (new, deck finder 558e63716590e0ed)",
+  "runes": {
+    "body": 4,
+    "chaos": 8
+  }
+}

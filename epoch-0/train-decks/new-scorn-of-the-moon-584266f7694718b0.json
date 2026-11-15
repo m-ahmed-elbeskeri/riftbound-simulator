@@ -1,0 +1,44 @@
+{
+  "battlefields": [
+    "marai-spire",
+    "ravenbloom-conservatory",
+    "veiled-temple"
+  ],
+  "champion": "diana-lunari",
+  "legend": "scorn-of-the-moon",
+  "main": {
+    "covert-informant": 1,
+    "diana-lunari": 2,
+    "dropboarder": 1,
+    "frigid-touch": 1,
+    "gearhead": 1,
+    "gust": 2,
+    "insightful-investigator": 1,
+    "loyal-pup": 1,
+    "lunar-boon": 1,
+    "master-bingwen": 1,
+    "mega-mech": 1,
+    "morbid-return": 3,
+    "ornn-forge-god": 1,
+    "ravenbloom-student": 3,
+    "rebuke": 1,
+    "scryers-bloom": 1,
+    "seal-of-discord": 1,
+    "singularity": 2,
+    "spectral-centaur": 1,
+    "spirit-of-the-forge": 1,
+    "star-crossed": 1,
+    "stupefy": 3,
+    "switcheroo": 3,
+    "the-good-stuff": 1,
+    "tornado-warrior": 1,
+    "traveling-merchant": 1,
+    "undercover-agent": 1,
+    "vex-apathetic": 2
+  },
+  "name": "scorn-of-the-moon (new, deck finder 584266f7694718b0)",
+  "runes": {
+    "chaos": 8,
+    "mind": 4
+  }
+}

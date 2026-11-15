@@ -1,0 +1,47 @@
+{
+  "battlefields": [
+    "hallowed-tomb",
+    "minefield",
+    "navori-fighting-pit"
+  ],
+  "champion": "pyke-returned",
+  "legend": "bloodharbor-ripper",
+  "main": {
+    "arena-kingpin": 1,
+    "bedeviling-stranger": 2,
+    "bilgewater-tracker": 1,
+    "black-market-broker": 1,
+    "falling-star": 1,
+    "ferrous-forerunner": 1,
+    "firebrand-raider": 1,
+    "firestorm": 1,
+    "flame-chompers": 1,
+    "gutter-guardian": 1,
+    "inferna": 1,
+    "megatusk": 1,
+    "noxus-hopeful": 1,
+    "ocean-drake": 3,
+    "pyke-returned": 1,
+    "rebuke": 1,
+    "reckless-innovator": 1,
+    "rek-sai-breacher": 1,
+    "right-of-conquest": 3,
+    "runeblade-anvil": 1,
+    "ruthless-strike": 1,
+    "scorched-earth": 1,
+    "shadow-assassin": 1,
+    "shipyard-skulker": 1,
+    "sky-splitter": 1,
+    "star-crossed": 1,
+    "teemo-scout": 2,
+    "tryndamere-barbarian": 1,
+    "vault-breaker": 2,
+    "vex-apathetic": 3,
+    "whirling-twirligig": 1
+  },
+  "name": "bloodharbor-ripper (found, deck finder a4f910f15201c902)",
+  "runes": {
+    "chaos": 8,
+    "fury": 4
+  }
+}

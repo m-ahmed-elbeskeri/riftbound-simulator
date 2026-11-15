@@ -1,0 +1,40 @@
+{
+  "battlefields": [
+    "cosmic-vista",
+    "kinkou-temple",
+    "ruined-monastery"
+  ],
+  "champion": "lillia-fae-fawn",
+  "legend": "bashful-bloom",
+  "main": {
+    "blue-sentinel": 1,
+    "cloud-drake": 1,
+    "deadly-flourish": 1,
+    "defy": 3,
+    "flurry-of-feathers": 1,
+    "frigid-jewel": 1,
+    "guardian-of-the-passage": 2,
+    "high-note": 2,
+    "improvised-projectile": 1,
+    "jax-unmatched": 1,
+    "lecturing-yordle": 2,
+    "legion-quartermaster": 1,
+    "lillia-fae-fawn": 1,
+    "lillia-protector-of-dreams": 3,
+    "mask-of-foresight": 2,
+    "nami-headstrong": 3,
+    "patched-porobot": 1,
+    "pit-crew": 1,
+    "sprite-mother": 2,
+    "steel-paws": 1,
+    "steraks-gage": 2,
+    "thousand-tailed-watcher": 2,
+    "tomb-raider-barbara": 3,
+    "wages-of-pain": 2
+  },
+  "name": "bashful-bloom (new, deck finder ddd93fb7eee5857b)",
+  "runes": {
+    "calm": 6,
+    "mind": 6
+  }
+}

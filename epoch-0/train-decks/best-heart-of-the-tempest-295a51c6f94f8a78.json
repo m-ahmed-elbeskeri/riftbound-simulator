@@ -1,0 +1,44 @@
+{
+  "battlefields": [
+    "minefield",
+    "veiled-temple",
+    "zaun-warrens"
+  ],
+  "champion": "kennen-storm-of-shuriken",
+  "legend": "heart-of-the-tempest",
+  "main": {
+    "an-offer-you-cant-refuse": 3,
+    "bedeviling-stranger": 2,
+    "decree-of-unity": 1,
+    "edge-of-night": 2,
+    "ezreal-prodigy": 1,
+    "fizz-trickster": 2,
+    "gust": 2,
+    "gutter-guardian": 1,
+    "kennen-storm-of-shuriken": 1,
+    "last-rites": 2,
+    "lightning-rush": 3,
+    "rebuke": 1,
+    "reckless-innovator": 2,
+    "ride-the-wind": 1,
+    "seal-of-discord": 2,
+    "star-crossed": 2,
+    "switcheroo": 2,
+    "tail-cloaked-matriarch": 3,
+    "tornado-warrior": 2,
+    "traveling-merchant": 2,
+    "trifarian-captain": 2,
+    "vex-apathetic": 1
+  },
+  "name": "heart-of-the-tempest (found, deck finder 295a51c6f94f8a78)",
+  "runes": {
+    "chaos": 10,
+    "order": 2
+  },
+  "sideboard": {
+    "abandon": 1,
+    "decree-of-unity": 1,
+    "lacerate": 1,
+    "ravenbloom-prefect": 1
+  }
+}

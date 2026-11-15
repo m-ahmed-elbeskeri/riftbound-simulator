@@ -1,0 +1,41 @@
+{
+  "battlefields": [
+    "abandoned-hall",
+    "cosmic-vista",
+    "ruined-monastery"
+  ],
+  "champion": "lillia-protector-of-dreams",
+  "legend": "bashful-bloom",
+  "main": {
+    "cloth-armor": 1,
+    "deadly-flourish": 1,
+    "dorans-shield": 2,
+    "eclipse": 3,
+    "flurry-of-feathers": 1,
+    "frigid-jewel": 1,
+    "guardian-of-the-passage": 1,
+    "hextech-anomaly": 2,
+    "high-note": 2,
+    "improvised-projectile": 1,
+    "jhin-meticulous-killer": 3,
+    "lecturing-yordle": 2,
+    "lillia-fae-fawn": 1,
+    "lillia-protector-of-dreams": 3,
+    "mask-of-foresight": 2,
+    "nami-headstrong": 2,
+    "ornn-forge-god": 1,
+    "patched-porobot": 1,
+    "pit-crew": 1,
+    "sprite-burst": 2,
+    "steraks-gage": 1,
+    "thousand-tailed-watcher": 2,
+    "tomb-raider-barbara": 2,
+    "vilemaw": 1,
+    "yi-meditative": 1
+  },
+  "name": "bashful-bloom (new, deck finder b75bec576aa20d72)",
+  "runes": {
+    "calm": 6,
+    "mind": 6
+  }
+}
