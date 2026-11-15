@@ -277,7 +277,7 @@ const MENU = {
       : `<div class="seg">${oppOpts.map((o) => `<button class="${this.pick.opp === o.ref ? "on" : ""}" data-opp="${esc(o.ref)}">${esc(o.name)}</button>`).join("")}</div>`;
     const sub = set === "proper"
       ? "The four proper decks. Pick yours, then the machine's."
-      : "The field after the 23 November bans: each Legend's tournament list, banned cards replaced, and the deck builder's two legal decks. Strongest first, by a round robin the machine played against itself.";
+      : "The field after the 23 November bans: each Legend's tournament list, banned cards replaced, and the deck builder's two legal decks. The deck finder's builds come first; the rest in order of a round robin the machine played against itself.";
     this.root().innerHTML = this.frame(`<div class="screen">
       <div class="scr-head"><button class="back-btn" data-back="1">‹</button><div><div class="scr-title">Choose your deck</div><div class="scr-sub">${esc(sub)}</div></div>
         ${postban.length ? `<div class="seg setseg">${[["proper", "Proper decks"], ["postban", "After the bans"]].map(([k, label]) => `<button class="${set === k ? "on" : ""}" data-set="${k}">${label}</button>`).join("")}</div>` : ""}</div>

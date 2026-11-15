@@ -128,6 +128,8 @@ function runDetail(run: string) {
  * post-ban matrix: `rank`, `note`), else by the Legend's share of the field before the bans (`weights.json`).
  */
 const POSTBAN = "decks/postban-2026-11-23";
+/** The deck finder's best builds (`python -m rift.deck_finder`, plan C11), its README's table giving each one's rate. */
+const FOUND = "decks/found-2026-11-15";
 
 function postbanDecks(): { ref: string; spec: DeckSpec; group: string; order: number; note: string }[] {
   const read = (f: string) => {
@@ -162,6 +164,36 @@ function postbanDecks(): { ref: string; spec: DeckSpec; group: string; order: nu
   return out.sort((a, b) => a.order - b.order);
 }
 
+/**
+ * The deck finder's decks, first in the post-ban list: each Legend's best found build (`found-*`), then the new ones
+ * built from nothing (`new-*`), in the order of their rate in its check (README.md's table).
+ */
+function foundDecks(): { ref: string; spec: DeckSpec; group: string; order: number; note: string }[] {
+  let readme = "";
+  try {
+    readme = readFileSync(join(FOUND, "README.md"), "utf8");
+  } catch {
+    return [];
+  }
+  const out: { ref: string; spec: DeckSpec; group: string; order: number; note: string }[] = [];
+  for (const m of readme.matchAll(/^\| `([^`]+\.json)` \| [^|]+ \| (found|new) \| ([\d.]+)% \|\r?$/gm)) {
+    const [, file, kind, rate] = m;
+    try {
+      const spec = resolveDeck(`${FOUND}/${file}`);
+      out.push({
+        ref: `${FOUND}/${file}`,
+        spec,
+        group: "postban",
+        order: (kind === "found" ? -200 : -100) - Number(rate) / 100,
+        note: `${kind === "found" ? "Found by the deck finder" : "New, built from nothing by the deck finder"} · ${Math.round(Number(rate))}% in its check (best of three, a few points high)`,
+      });
+    } catch {
+      // A file that is not a deck is not offered.
+    }
+  }
+  return out;
+}
+
 function deckOptions(): { ref: string; name: string; legendName: string; championName: string; cards: { name: string; n: number; type: string; cost: number }[]; battlefieldNames: string[]; text: string; spec: DeckSpec; proper?: string; group?: string; order?: number; note?: string }[] {
   const stock: { ref: string; spec: DeckSpec; proper?: string }[] = stockDecks().map((spec, i) => ({ ref: String(i), spec }));
   // The proper decks (sim/playtest/PLAYTEST.md) are marked with their alias, so the play
@@ -188,7 +220,7 @@ function deckOptions(): { ref: string; name: string; legendName: string; champio
             }
           })
       : [];
-  return [...stock, ...folder("decks/evolved"), ...folder("decks/coached"), ...folder("decks/custom"), ...folder("decks/built"), ...postbanDecks()].map(({ ref, spec, proper, group, order, note }: { ref: string; spec: DeckSpec; proper?: string; group?: string; order?: number; note?: string }) => ({
+  return [...stock, ...folder("decks/evolved"), ...folder("decks/coached"), ...folder("decks/custom"), ...folder("decks/built"), ...foundDecks(), ...postbanDecks()].map(({ ref, spec, proper, group, order, note }: { ref: string; spec: DeckSpec; proper?: string; group?: string; order?: number; note?: string }) => ({
     ref,
     ...(proper !== undefined ? { proper } : {}),
     ...(group !== undefined ? { group, order, note } : {}),
