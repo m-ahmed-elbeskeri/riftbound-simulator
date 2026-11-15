@@ -18,6 +18,8 @@
 #   TRAIN_SETS=""                   more of rift.train's --set key=value, space-separated
 #   CHECK_PILOTS=""                 networks the check plays besides the last pilot, comma-separated, from python/
 #   CHECK_UNITS=200                 the check's units a deck and pilot (best of three, both seats)
+#   CHECK_HELDOUT=""                a file (from the repository root) listing decks the search never plays, as
+#                                   --field's, paths from python/: the check plays the found decks against them too
 #   SLOTS=512 THREADS=$(nproc)      games at once, and the engine's threads
 #   PUSH_REMOTE= PUSH_BRANCH=finder-results PUSH_EMAIL=   as pipeline.sh, with its deploy key
 #   STOP_COMMAND=''                 run once everything is done and pushed, or the job has failed
@@ -32,7 +34,7 @@ flock -n 9 || { echo "another copy of the finder job is running"; exit 0; }
 
 FINDER=runs/finder/main PILOT=runs/home/network.pt EPOCHS=2 GENERATIONS=8 FINDER_ARGS=""
 TRAIN_CONFIG=python/rift/configs/cloud-run4.yaml TRAIN_UPDATES=60 TRAIN_SHARE=0.25 TRAIN_SETS=""
-CHECK_PILOTS="" CHECK_UNITS=200 SLOTS=512 THREADS=$(nproc)
+CHECK_PILOTS="" CHECK_UNITS=200 CHECK_HELDOUT="" SLOTS=512 THREADS=$(nproc)
 PUSH_REMOTE="" PUSH_BRANCH=finder-results PUSH_EMAIL=cloud-job@localhost STOP_COMMAND=""
 [ -f "$JOB/finder-settings.sh" ] && . "$JOB/finder-settings.sh"
 . runs/cloud-env.sh
@@ -124,7 +126,9 @@ done
 if [ ! -f "$FINDER/check.done" ]; then
     pilots="$(from_python "$pilot")${CHECK_PILOTS:+,$CHECK_PILOTS}"
     say "== the check: $pilots"
-    finder check --pilots "$pilots" --units "$CHECK_UNITS" || fail "the check"
+    held=()
+    [ -n "$CHECK_HELDOUT" ] && held=(--heldout "$(cat "$CHECK_HELDOUT")")
+    finder check --pilots "$pilots" --units "$CHECK_UNITS" "${held[@]}" || fail "the check"
     touch "$FINDER/check.done"
 fi
 (cd python && python -m rift.deck_finder report --run "../$FINDER")

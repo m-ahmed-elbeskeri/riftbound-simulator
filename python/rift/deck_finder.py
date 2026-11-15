@@ -63,7 +63,8 @@ winning as the bot learns to play it, and to play against it.
 **The check** (`check --pilots`): the best found decks, the decks they started from, the field's decks and the best new
 decks, on fresh units, best of three (`--format match`) by default, under every pilot. A deck's place is its worst rate
 over the pilots; a found deck counts as an improvement only if it beats its start under every pilot by `--z`
-standard errors. `report.md` has it all.
+standard errors. With `--heldout`, the found and new decks and their lists also play decks the search never met:
+a deck tuned to its field does worse there. `report.md` has it all.
 
 Files in `--run`: `run.json` (settings), `state.json` (decks, islands, epochs), `generations.jsonl` (each generation's
 numbers), `epoch-<k>/<meta|nursery>/games.jsonl` (each unit of each deck, so a stopped run goes on and nothing is
@@ -806,8 +807,9 @@ class Finder:
 
     # The check.
 
-    def check(self, pilots, units, bo3, top):
-        """The best found and new decks, their starts and the field's decks, on fresh units under every pilot."""
+    def check(self, pilots, units, bo3, top, heldout=None):
+        """The best found and new decks, their starts and the field's decks, on fresh units under every pilot; with
+        `heldout` (decks, as the field's), the found and new decks and their lists against those too."""
         s, ep = self.settings, self.epoch()
         field_decks = [d for d in ep["field"] if d["weight"] > 0]
         # A found deck is measured against its Legend's tournament list, the first epoch's field deck: a later field
@@ -832,29 +834,42 @@ class Finder:
             for h in hs:
                 d = self.state["decks"][h]
                 rows.append(dict(key=h, kind=kind, legend=d["legend"], name=f"{d['legend']} {h}", text=d["text"], start=start_key.get(d["legend"]), nearest=d["nearest"], origin=d["origin"]))
+        data = dict(epoch=len(self.state["epochs"]) - 1, units=units, format="match" if bo3 else "game", z=s["z"], rows=rows,
+                    pilots=self.measure(rows, field_decks, pilots, units, bo3, "check"))
+        if heldout:
+            # The found and new decks and their tournament lists against decks the search never met: a deck tuned to the
+            # field it was searched against does not beat these lists as well (plan C9, "Overfitting to the field").
+            keys = {r["start"] for r in rows if r["kind"] in ("found", "new") and r.get("start")}
+            held_rows = [r for r in rows if r["kind"] in ("found", "new") or r["key"] in keys]
+            data["heldout"] = dict(decks=[d["id"] for d in heldout], rows=[r["key"] for r in held_rows],
+                                   pilots=self.measure(held_rows, heldout, pilots, units, bo3, "heldout"))
+        with open(os.path.join(self.epoch_dir(), "check.json"), "w", encoding="utf8") as f:
+            json.dump(data, f, indent=1)
+        return data
+
+    def measure(self, rows, field_decks, pilots, units, bo3, name):
+        """Each row's rate against `field_decks` on the check's units under each pilot, and a found deck's paired
+        difference with its start where the start is among the rows."""
+        ep = self.epoch()
         texts = [r["text"] for r in rows]
         where = range(CHECK_FROM, CHECK_FROM + units)
+        index = {r["key"]: j for j, r in enumerate(rows)}
         results = []
         for p, path in enumerate(pilots):
-            self.say(f"check: {len(rows)} decks, {units} units, pilot {path}")
-            folder = os.path.join(self.epoch_dir(), f"check-{p}")
+            self.say(f"{name}: {len(rows)} decks against {len(field_decks)}, {units} units, pilot {path}")
+            folder = os.path.join(self.epoch_dir(), f"{name}-{p}")
             os.makedirs(folder, exist_ok=True)
             pilot = meta.make_pilot(path, self.rb, True, self.device, self.threads)
-            games = Games(folder, self.rb, pilot, Field(field_decks, [d["weight"] for d in field_decks], ep["seed"]), ep["seed"], self.slots, self.threads, say=self.say, ram_pause_mb=self.ram_pause_mb, bo3=bo3)
+            field = Field(field_decks, [d.get("weight", 1.0) for d in field_decks], ep["seed"])
+            games = Games(folder, self.rb, pilot, field, ep["seed"], self.slots, self.threads, say=self.say, ram_pause_mb=self.ram_pause_mb, bo3=bo3)
             sc = games.scores(texts, where)
-            index = {r["key"]: j for j, r in enumerate(rows)}
-            rates = sc.mean(1)
-            ses = sc.std(1, ddof=1) / math.sqrt(units)
             versus = {}
             for j, r in enumerate(rows):
                 if r.get("start") in index:
                     mean, se = paired(sc[j : j + 1] - sc[index[r["start"]]])
                     versus[r["key"]] = dict(diff=float(mean[0]), se=float(se[0]))
-            results.append(dict(pilot=path, rates=[float(x) for x in rates], se=[float(x) for x in ses], versus=versus))
-        data = dict(epoch=len(self.state["epochs"]) - 1, units=units, format="match" if bo3 else "game", z=s["z"], rows=rows, pilots=results)
-        with open(os.path.join(self.epoch_dir(), "check.json"), "w", encoding="utf8") as f:
-            json.dump(data, f, indent=1)
-        return data
+            results.append(dict(pilot=path, rates=[float(x) for x in sc.mean(1)], se=[float(x) for x in sc.std(1, ddof=1) / math.sqrt(units)], versus=versus))
+        return results
 
 
 # --- Runs, reports and the command line ------------------------------------------------------
@@ -969,7 +984,13 @@ def command_check(args, rb):
     pilots = [p for p in args.pilots.split(",") if p]
     if not pilots:
         raise SystemExit("check: say --pilots")
-    finder_of(args, rb, settings, state).check(pilots, args.units, args.format == "match", args.top)
+    heldout = None
+    if args.heldout:
+        played = {d["text"] for ep in state["epochs"] for d in ep["field"]}
+        heldout = [dict(id=d["id"], legend=d["legend"], name=d["name"], text=d["text"], weight=1.0) for d in meta.field_decks(args.heldout, rb) if d["text"] not in played]
+        if not heldout:
+            raise SystemExit("check: every --heldout deck is in the search's field")
+    finder_of(args, rb, settings, state).check(pilots, args.units, args.format == "match", args.top, heldout)
     write_report(args.run)
 
 
@@ -1000,6 +1021,23 @@ def check_lines(data):
         vs = [p["versus"][r["key"]] for p in pilots]
         better = all(v["diff"] - data["z"] * v["se"] > 0 for v in vs)
         lines.append(f"| {r['name']} ({r['kind']}) | " + " | ".join(f"{100 * v['diff']:+.1f} ({100 * v['se']:.1f})" for v in vs) + f" | {'yes' if better else 'no'} |")
+    held = data.get("heldout")
+    if held:
+        by_key = {r["key"]: r for r in rows}
+        hrows = [by_key[k] for k in held["rows"]]
+        hp = held["pilots"]
+        hworst = [min(p["rates"][j] for p in hp) for j in range(len(hrows))]
+        lines += ["", f"## Against a held-out field: {len(held['decks'])} decks the search never played", "",
+                  "The same decks and their tournament lists, the same units and pilots, against lists of Legends outside "
+                  "the search's field, evenly: a deck tuned to the field it was searched against does worse here.", ""]
+        lines.append("| | Deck | Kind | " + " | ".join(names) + " | Worst | Against its list |")
+        lines.append("|---:|---|---|" + "---:|" * (len(hp) + 1) + "---|")
+        for place, j in enumerate(sorted(range(len(hrows)), key=lambda j: -hworst[j]), start=1):
+            r = hrows[j]
+            cells = " | ".join(f"{100 * p['rates'][j]:.1f} +-{200 * p['se'][j]:.1f}" for p in hp)
+            vs = [p["versus"].get(r["key"]) for p in hp]
+            against = ", ".join(f"{100 * v['diff']:+.1f} ({100 * v['se']:.1f})" for v in vs) if all(vs) else ""
+            lines.append(f"| {place} | {r['name']} | {r['kind']} | {cells} | {100 * hworst[j]:.1f} | {against} |")
     return lines
 
 
@@ -1111,6 +1149,7 @@ def main(argv=None):
     c.add_argument("--units", type=int, default=200)
     c.add_argument("--format", choices=("match", "game"), default="match")
     c.add_argument("--top", type=int, default=8)
+    c.add_argument("--heldout", default="", help="decks the search never played (as rift.meta matrix's --decks): the found decks and their lists against them too")
     r = sub.add_parser("report", help="write report.md from what the run has")
     r.add_argument("--run", required=True)
     args = ap.parse_args(argv)

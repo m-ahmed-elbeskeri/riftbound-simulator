@@ -156,7 +156,7 @@ class OnTheEngine(unittest.TestCase):
             # A Legend's best each, not its new decks: no Legend twice.
             self.assertEqual(len({d["legend"] for d in own}), len(own))
             # The check under two pilots, and the report.
-            self.run_main("check", "--run", run, "--pilots", "greedy,uniform", "--units", "4", "--format", "game", "--top", "2")
+            self.run_main("check", "--run", run, "--pilots", "greedy,uniform", "--units", "4", "--format", "game", "--top", "2", "--heldout", "gloomist,bashful-bloom")
             with open(os.path.join(run, "epoch-1", "check.json"), encoding="utf8") as f:
                 check = json.load(f)
             self.assertEqual(len(check["pilots"]), 2)
@@ -167,6 +167,12 @@ class OnTheEngine(unittest.TestCase):
             for r in check["rows"]:
                 if r["kind"] in ("found", "new"):
                     self.assertEqual(by_key[r["start"]]["text"], first[r["legend"]])
+            # The held-out field: only the deck the search never played (Lillia's list is in its field).
+            held = check["heldout"]
+            self.assertEqual(len(held["decks"]), 1)
+            self.assertEqual(len(held["pilots"]), 2)
+            self.assertTrue(all(by_key[k]["kind"] in ("found", "new", "field", "list") for k in held["rows"]))
+            self.assertTrue(any(by_key[k]["kind"] == "found" for k in held["rows"]))
             with open(os.path.join(run, "report.md"), encoding="utf8") as f:
                 report = f.read()
             self.assertIn("The check", report)
