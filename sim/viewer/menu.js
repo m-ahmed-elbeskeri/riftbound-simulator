@@ -271,7 +271,12 @@ const MENU = {
       const a = art(c.name);
       return `<div class="dl-card" data-art="${esc(a)}"><span class="thumb">${a ? `<img src="${esc(a)}" alt="">` : ""}</span><span class="n">${c.n}×</span><span class="nm">${esc(c.name)}</span><span class="cost">${c.cost}</span></div>`;
     }).join("");
-    const oppOpts = [{ ref: "mirror", name: "Same deck" }, ...ready.map((c) => ({ ref: c.ref, name: set === "postban" ? `${c.name}, ${c.title}` : c.name }))];
+    // In the post-ban list a Legend can have several decks: say which each is.
+    const kindOf = (ref) => {
+      const file = String(ref).split("/").pop();
+      return /^found-/.test(file) ? "found build" : /^new-/.test(file) ? "new build" : /^built-/.test(file) ? "deck builder" : /-repaired\.json$/.test(file) ? "repaired list" : "tournament list";
+    };
+    const oppOpts = [{ ref: "mirror", name: "Same deck" }, ...ready.map((c) => ({ ref: c.ref, name: set === "postban" ? `${c.name}, ${c.title} (${kindOf(c.ref)})` : c.name }))];
     const oppPicker = oppOpts.length > 6
       ? `<select class="oppsel" data-opp-select="1">${oppOpts.map((o) => `<option value="${esc(o.ref)}" ${this.pick.opp === o.ref ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select>`
       : `<div class="seg">${oppOpts.map((o) => `<button class="${this.pick.opp === o.ref ? "on" : ""}" data-opp="${esc(o.ref)}">${esc(o.name)}</button>`).join("")}</div>`;
