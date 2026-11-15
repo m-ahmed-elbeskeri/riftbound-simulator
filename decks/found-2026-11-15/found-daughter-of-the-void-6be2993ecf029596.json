@@ -1,0 +1,43 @@
+{
+  "battlefields": [
+    "kinkou-temple",
+    "threshold-of-the-gray",
+    "void-gate"
+  ],
+  "champion": "kaisa",
+  "legend": "daughter-of-the-void",
+  "main": {
+    "bilgewater-tracker": 3,
+    "brittle-steel": 1,
+    "falling-star": 3,
+    "ferrous-forerunner": 1,
+    "hextech-ray": 2,
+    "kaisa": 1,
+    "lecturing-yordle": 2,
+    "noxus-hopeful": 3,
+    "pit-crew": 2,
+    "plundering-poro": 3,
+    "singularity": 3,
+    "smoke-screen": 2,
+    "stupefy": 3,
+    "temporal-breach": 3,
+    "the-empyrean": 2,
+    "thousand-tailed-watcher": 3,
+    "time-warp": 2,
+    "wages-of-pain": 1
+  },
+  "name": "Kai'Sa, Daughter of the Void (found, deck finder 6be2993ecf029596)",
+  "runes": {
+    "fury": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "bellows-breath": 1,
+    "brittle-steel": 1,
+    "decree-of-insight": 1,
+    "decree-of-rage": 1,
+    "ferrous-forerunner": 1,
+    "sprite-fountain": 1,
+    "the-empyrean": 1
+  }
+}

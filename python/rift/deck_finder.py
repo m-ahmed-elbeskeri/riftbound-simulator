@@ -784,7 +784,10 @@ class Finder:
                     if d["id"] == c["start"]:
                         d.update(id=f"{d['id']}+{c['deck']}", text=self.text(c["deck"]), name=d["name"] + " (found)")
                         replaced.add(c["deck"])
-        own = [h for h in closed["new"] if h not in replaced][: s["own_k"]]
+        # The epoch's strongest decks, a Legend's best each, not its new ones: a new deck is a weak one so far, and a
+        # quarter of the field of weak decks raised every deck's rate in the first run (2026-11-15).
+        bests = [h for h in (self.legend_best(x) for x in s["legends"]) if h and h not in replaced]
+        own = sorted(bests, key=lambda h: -self.fitness("meta", h))[: s["own_k"]]
         total = sum(d["weight"] for d in field)
         for d in field:
             d["weight"] = d["weight"] / total * (1 - s["own_share"] if own else 1)
@@ -807,18 +810,28 @@ class Finder:
         """The best found and new decks, their starts and the field's decks, on fresh units under every pilot."""
         s, ep = self.settings, self.epoch()
         field_decks = [d for d in ep["field"] if d["weight"] > 0]
-        start_of = {}
-        for d in field_decks:
-            start_of.setdefault(d["legend"], d)
+        # A found deck is measured against its Legend's tournament list, the first epoch's field deck: a later field
+        # holds the decks earlier epochs found, which would hide what those epochs gained.
+        original = {}
+        for d in self.state["epochs"][0]["field"]:
+            if d["weight"] > 0:
+                original.setdefault(d["legend"], d)
         found = sorted((h for h in (self.legend_best(x) for x in s["legends"]) if h), key=lambda h: -self.fitness("meta", h))[:top]
         new = [h for h in self.state["decks"] if self.state["decks"][h]["legend"] in s["legends"] and self.units_of("meta", h) >= self.rounds[-1] and self.is_new(h)]
         new = [h for h in sorted(new, key=lambda h: -self.fitness("meta", h)) if h not in found][:top]
         rows = [dict(key=f"field:{d['id']}", kind="field", legend=d["legend"], name=d["name"], text=d["text"]) for d in field_decks]
+        start_key = {}
+        for legend, d in original.items():
+            same = [r for r in rows if r["text"] == d["text"]]
+            if same:
+                start_key[legend] = same[0]["key"]
+            else:
+                rows.append(dict(key=f"list:{d['id']}", kind="list", legend=legend, name=f"{d['name']} (tournament list)", text=d["text"]))
+                start_key[legend] = rows[-1]["key"]
         for kind, hs in (("found", found), ("new", new)):
             for h in hs:
                 d = self.state["decks"][h]
-                st = start_of.get(d["legend"])
-                rows.append(dict(key=h, kind=kind, legend=d["legend"], name=f"{d['legend']} {h}", text=d["text"], start=f"field:{st['id']}" if st else None, nearest=d["nearest"], origin=d["origin"]))
+                rows.append(dict(key=h, kind=kind, legend=d["legend"], name=f"{d['legend']} {h}", text=d["text"], start=start_key.get(d["legend"]), nearest=d["nearest"], origin=d["origin"]))
         texts = [r["text"] for r in rows]
         where = range(CHECK_FROM, CHECK_FROM + units)
         results = []
@@ -968,7 +981,8 @@ def check_lines(data):
     unit = "matches" if data["format"] == "match" else "games"
     lines = [f"## The check: {data['units']} units ({2 * data['units']} {unit}) a deck under each pilot", ""]
     lines.append("Each deck's rate against the field under each pilot, ranked by the worst of them. "
-                 "Kind: `field` a deck of the field, `found` a Legend's best found deck, `new` a new deck.")
+                 "Kind: `field` a deck of the field, `list` a Legend's tournament list no longer in it, `found` a Legend's best "
+                 "found deck, `new` a new deck.")
     lines.append("")
     lines.append("| | Deck | Kind | " + " | ".join(names) + " | Worst |")
     lines.append("|---:|---|---|" + "---:|" * (len(pilots) + 1))
@@ -976,12 +990,12 @@ def check_lines(data):
         r = rows[j]
         cells = " | ".join(f"{100 * p['rates'][j]:.1f} +-{200 * p['se'][j]:.1f}" for p in pilots)
         lines.append(f"| {place} | {r['name']} | {r['kind']} | {cells} | {100 * worst[j]:.1f} |")
-    lines += ["", "**Found decks against the deck they started from** (paired, every pilot; an improvement only if ahead under every pilot by "
+    lines += ["", "**Found decks against their Legend's tournament list** (paired, every pilot; an improvement only if ahead under every pilot by "
               f"{data['z']} standard errors):", ""]
     lines.append("| Deck | " + " | ".join(names) + " | Improvement |")
     lines.append("|---|" + "---:|" * len(pilots) + "---|")
     for j, r in enumerate(rows):
-        if r["kind"] == "field" or r["key"] not in pilots[0]["versus"]:
+        if r["kind"] in ("field", "list") or r["key"] not in pilots[0]["versus"]:
             continue
         vs = [p["versus"][r["key"]] for p in pilots]
         better = all(v["diff"] - data["z"] * v["se"] > 0 for v in vs)

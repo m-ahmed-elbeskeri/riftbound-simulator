@@ -153,12 +153,20 @@ class OnTheEngine(unittest.TestCase):
             own = [d for d in st["epochs"][1]["field"] if d["id"].startswith("found-")]
             self.assertTrue(own, "the finder's own decks join the field")
             self.assertAlmostEqual(sum(d["weight"] for d in own), 0.25)
+            # A Legend's best each, not its new decks: no Legend twice.
+            self.assertEqual(len({d["legend"] for d in own}), len(own))
             # The check under two pilots, and the report.
             self.run_main("check", "--run", run, "--pilots", "greedy,uniform", "--units", "4", "--format", "game", "--top", "2")
             with open(os.path.join(run, "epoch-1", "check.json"), encoding="utf8") as f:
                 check = json.load(f)
             self.assertEqual(len(check["pilots"]), 2)
             self.assertTrue(any(r["kind"] == "found" for r in check["rows"]))
+            # Found and new decks are measured against their Legend's tournament list, the first field's deck.
+            first = {d["legend"]: d["text"] for d in st["epochs"][0]["field"]}
+            by_key = {r["key"]: r for r in check["rows"]}
+            for r in check["rows"]:
+                if r["kind"] in ("found", "new"):
+                    self.assertEqual(by_key[r["start"]]["text"], first[r["legend"]])
             with open(os.path.join(run, "report.md"), encoding="utf8") as f:
                 report = f.read()
             self.assertIn("The check", report)

@@ -1,0 +1,41 @@
+{
+  "battlefields": [
+    "minefield",
+    "rockfall-path",
+    "ruined-monastery"
+  ],
+  "champion": "rumble-hotheaded",
+  "legend": "mechanized-menace",
+  "main": {
+    "bubble-bot": 3,
+    "clanging-sentry": 1,
+    "eclipse": 1,
+    "falling-star": 1,
+    "ferrous-forerunner": 3,
+    "forecaster": 3,
+    "gem-jammer": 3,
+    "get-excited": 1,
+    "incorrigible-construct": 3,
+    "noxus-hopeful": 3,
+    "rocket-barrage": 1,
+    "rumble-hotheaded": 3,
+    "singularity": 2,
+    "stupefy": 3,
+    "temporal-breach": 3,
+    "the-empyrean": 1,
+    "thousand-tailed-watcher": 3,
+    "void-seeker": 2
+  },
+  "name": "Rumble, Mechanized Menace (found, deck finder ccacf30ada933e67)",
+  "runes": {
+    "fury": 5,
+    "mind": 7
+  },
+  "sideboard": {
+    "against-the-odds": 2,
+    "decree-of-rage": 2,
+    "supernova": 2,
+    "thermo-beam": 2,
+    "turn-to-dust": 2
+  }
+}

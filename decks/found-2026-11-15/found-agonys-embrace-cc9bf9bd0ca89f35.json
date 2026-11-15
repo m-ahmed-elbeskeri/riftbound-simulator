@@ -1,0 +1,44 @@
+{
+  "battlefields": [
+    "bandle-scouts-academy",
+    "rakelstake",
+    "startipped-peak"
+  ],
+  "champion": "evelynn",
+  "legend": "agonys-embrace",
+  "main": {
+    "bedeviling-stranger": 1,
+    "boots": 2,
+    "edge-of-night": 2,
+    "evelynn": 1,
+    "ezreal-prodigy": 2,
+    "fizz-trickster": 2,
+    "flash": 1,
+    "gutter-guardian": 3,
+    "hold-em": 2,
+    "k-sante-courageous": 1,
+    "kinkou-initiate": 3,
+    "punch-first": 2,
+    "pyke-returned": 3,
+    "rampage": 2,
+    "rengar-trophy-hunter": 2,
+    "star-crossed": 3,
+    "switcheroo": 1,
+    "tail-cloaked-matriarch": 3,
+    "tornado-warrior": 2,
+    "vex-apathetic": 2
+  },
+  "name": "Evelynn, Agony's Embrace (found, deck finder cc9bf9bd0ca89f35)",
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "bedeviling-stranger": 2,
+    "elnuk-herd": 1,
+    "graves-blasting-through": 2,
+    "gust": 2,
+    "ravenbloom-prefect": 2,
+    "switcheroo": 1
+  }
+}

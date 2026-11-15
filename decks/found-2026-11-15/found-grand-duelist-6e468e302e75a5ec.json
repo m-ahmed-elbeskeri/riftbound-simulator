@@ -1,0 +1,42 @@
+{
+  "battlefields": [
+    "risen-altar",
+    "startipped-peak",
+    "sunken-temple"
+  ],
+  "champion": "fiora-victorious",
+  "legend": "grand-duelist",
+  "main": {
+    "akshan-mischievous": 3,
+    "ambessa-the-wolf": 1,
+    "dorans-blade": 1,
+    "elder-dragon": 3,
+    "fiora-victorious": 1,
+    "first-mate": 1,
+    "hunting-dog": 1,
+    "kayle-justified": 3,
+    "kinkou-initiate": 3,
+    "mordekaiser-dominating": 1,
+    "punch-first": 3,
+    "rampage": 3,
+    "rengar-trophy-hunter": 3,
+    "rift-herald": 3,
+    "riposte": 3,
+    "sacrifice": 2,
+    "shepherds-heirloom": 3,
+    "vi-peacekeeper": 2
+  },
+  "name": "Fiora, Grand Duelist (found, deck finder 6e468e302e75a5ec)",
+  "runes": {
+    "body": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "challenge": 1,
+    "decree-of-strength": 2,
+    "flurry-of-blades": 2,
+    "repulse": 1,
+    "sabotage": 2,
+    "salvage": 2
+  }
+}

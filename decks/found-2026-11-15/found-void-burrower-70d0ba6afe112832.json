@@ -1,0 +1,40 @@
+{
+  "battlefields": [
+    "forbidding-waste",
+    "rockfall-path",
+    "sandswept-tomb"
+  ],
+  "champion": "rek-sai-breacher",
+  "legend": "void-burrower",
+  "main": {
+    "bilgewater-tracker": 3,
+    "blood-rush": 3,
+    "carrion-dredger": 3,
+    "cull-the-weak": 3,
+    "faithful-manufactor": 3,
+    "falling-star": 3,
+    "hextech-ray": 1,
+    "hunting-dog": 2,
+    "imperial-decree": 3,
+    "inferna": 1,
+    "lingering-animus": 3,
+    "noxian-emissary": 2,
+    "noxus-hopeful": 3,
+    "rek-sai-breacher": 1,
+    "trifarian-captain": 1,
+    "undertitan": 3,
+    "vi-peacekeeper": 2
+  },
+  "name": "Rek'Sai, Void Burrower (found, deck finder 70d0ba6afe112832)",
+  "runes": {
+    "fury": 8,
+    "order": 4
+  },
+  "sideboard": {
+    "brittle-steel": 2,
+    "decree-of-unity": 3,
+    "ferrous-forerunner": 3,
+    "vi-peacekeeper": 1,
+    "void-rush": 1
+  }
+}

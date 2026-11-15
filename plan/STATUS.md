@@ -1921,10 +1921,30 @@ each, rounds of 4 and 8 units, two generations): 568 games in 4 minutes on the R
 does not play them); `finder-job.sh` has not run on a rented machine yet, and its training turns resume after a
 crash only by running it again.
 
-**Next:** a first run on a rented machine: every Legend of the field after the bans, a meta and a scratch island
-each, 8 generations, a 60-update training turn, a second epoch, the check under run 4's and run 3's networks. At about
-54 islands, six new decks each, 64 units: roughly 25,000 games a generation, under an hour on the 5090 at the
-deck searches' 10 to 25 a second.
+**The first run (2026-11-14 22:43 to 2026-11-15 08:26 UTC, a rented RTX 5090 in Oregon, about $7).** The 25 Legends
+of the field after the bans (`decks/postban-2026-11-23`, the decks `weights.json` gives weight, evenly), a meta and a
+scratch island each, two epochs of 8 generations (16 minutes a generation, 22 to 31 games a second, 5,162 decks), a
+60-update training turn between them dealing the found decks in a quarter of its games, then the check (best of three,
+200 units a deck under the trained network and run 3's). Results in `runs/finder-results` (the `finder-results` branch);
+the decks in `decks/found-2026-11-15/`.
+
+- **Confirmed against the Legend's field deck** (single games, 500 fresh units, two standard errors). First epoch:
+  Ekko +14.3, Riven +11.4, Kennen +7.8, Diana +7.8, Orianna +6.8, Vex +6.0, Akali +6.0, Yi +5.3. Second, against
+  those: Ekko +14.4, Riven +8.9, Pyke +5.9, Rek'Sai +4.6. The repaired decks gained most, as a repair by rule leaves
+  them weak; among the strong Legends Vex, Yi and Rek'Sai.
+- **The check, by the worse of the two networks:** Vex found 81.0%, Lillia found 76.5%, Fiora found 76.0%, Vex of
+  the first epoch 75.5%, Volibear's list 74.2%, Fiora's list 71.8%, Rek'Sai found 70.2%, Lillia's list 68.8%. Lillia
+  and Fiora's found decks are their lists with three to five cards changed; Vex's moved its runes to ten Chaos.
+- **New decks** (from scratch, under half their Legend's lists' cards): the best, Kai'Sa and Yi builds, 41 to 49%,
+  20 to 33 points below their Legend's best, as expected: a tuned list is hard to beat from nothing.
+- **Two faults, fixed after it:** the second epoch's field gave its quarter of own decks to the best *new* decks,
+  four weak ones (two Lillia), so every rate of the second epoch and the check is several points high (the order
+  holds); and the check compared a found deck with its Legend's deck in the current field, for eight Legends already
+  the first epoch's find, so its improvement column hid the first epoch's gains. Now the own decks are a Legend's
+  best each, and the check measures against the tournament list (`rift.test_deck_finder` covers both).
+
+**Next:** the play page's post-ban list to take the found decks; a held-out field in the check (the 33 other Legends'
+lists); a second run with the fixes, from the trained network.
 
 ### C7. Deck search beside the learning builder (built 2026-11-11; not yet run at scale)
 
