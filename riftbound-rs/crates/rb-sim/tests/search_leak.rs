@@ -594,16 +594,25 @@ fn another_seed_is_another_search() {
         let pool = Pool::standard();
         let mut game = Game::deal(pool, pool.proper_deck("yi").unwrap(), pool.proper_deck("vex").unwrap(), 5, [None, None]).unwrap();
         let mut rng = Game::agent_rng(5);
+        // The memory follows the game from the deal, as in play: since the November 2026 bans
+        // gave Yi's list a second Sabotage, this decision is its choice from Vex's revealed
+        // hand, which a memory made only now has not seen revealed (no world would match it).
+        let cards = ObsCards::standard();
+        let mut memory = ObsMemory::new(cards, &game.state);
+        let mut step = |game: &mut Game, pick: usize| {
+            let prev = game.state.clone();
+            game.apply(pick);
+            memory.record(cards, &prev, &game.last_events, &game.state);
+        };
         for _ in 0..12 {
             let decision = game.decision.as_ref().unwrap();
             let pick = RandomAgent.choose(&game.state, decision.actor, &decision.moves, &mut rng);
-            game.apply(pick);
+            step(&mut game, pick);
         }
         while game.decision.as_ref().unwrap().moves.len() < 2 {
-            game.apply(0);
+            step(&mut game, 0);
         }
         let decision = game.decision.clone().unwrap();
-        let memory = ObsMemory::new(ObsCards::standard(), &game.state);
         let run = |seed: i64| {
             let input = SearchInput { state: game.state.clone(), me: decision.actor, moves: decision.moves.clone(), memory: memory.clone(), seed };
             let mut job = SearchJob::new(SearchSettings { sims: 100, worlds: 2, threads: 2, ..SearchSettings::default() }, vec![input]);

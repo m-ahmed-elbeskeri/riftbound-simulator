@@ -4,6 +4,7 @@ import type { Action } from "../src/actions.js";
 import type { GameEvent } from "../src/events.js";
 import type { CardInstance, GameState, Location } from "../src/state.js";
 import {
+  akaliDeadlyWeapon,
   akaliSilent,
   brittleSteel,
   fallingStar,
@@ -41,6 +42,7 @@ import {
 import {
   alphaStrike,
   charm,
+  disarmingRake,
   groveOfTheGodWillow,
   lonelyPoro,
   notSoFast,
@@ -195,6 +197,19 @@ describe("triggers on movement", () => {
       fired(moved(stellacornHerder, { kind: "base", player: "p1" })),
     ).toContain("subject");
   });
+
+  /**
+   * Akali, Deadly Weapon — "When I move, you may deal 1 to a unit at a
+   * battlefield I moved to or from." Random play reached it while her list
+   * played Zhonya's Hourglass and Stellacorn Herder; with those banned (23 Nov
+   * 2026) and the list repaired, the soak's games go another way and miss it.
+   * She is a unit at the battlefield she moved to, so a target is there.
+   */
+  it("fires Akali, Deadly Weapon on a move", () => {
+    expect(
+      fired(moved(akaliDeadlyWeapon, { kind: "base", player: "p1" })),
+    ).toContain("subject");
+  });
 });
 
 describe("triggers on being played", () => {
@@ -226,6 +241,28 @@ describe("triggers on being played", () => {
       destination: at,
     }).events;
   }
+
+  /**
+   * Disarming Rake — "When you play me, you may kill a gear." In the Master Yi
+   * list since the November 2026 bans (two Zhonya's Hourglass out, a Rake in
+   * from the list's sideboard); random play seldom has a gear on the board to
+   * point it at, so the board here has one.
+   */
+  it("fires Disarming Rake with a gear to kill", () => {
+    const state = makeState({
+      p1: { hand: ["subject"], runePool: RICH },
+      cards: [as(disarmingRake, "subject"), { ...unit("trinket"), type: "gear" as const }],
+      permanents: [{ cardId: "trinket", controller: "p2", location: { kind: "base", player: "p2" } }],
+      battlefields: [["bf-north", "p1"], "bf-south"],
+    });
+    const { events } = take(state, {
+      type: "playUnitFromHand",
+      playerId: "p1",
+      cardId: "subject",
+      destination: { kind: "base", player: "p1" },
+    });
+    expect(fired(events)).toContain("subject");
+  });
 
   /** First Mate — "When you play me, ready another unit." */
   it("fires First Mate", () => {

@@ -13,6 +13,8 @@ import type { DeckSpec } from "./deck.js";
 
 const index = cardIndex();
 
+// A legal Kennen list. Its Nocturne, Horrifying and Rhasa the Sunderer, banned
+// on 23 Nov 2026, became Salvage and Shadow Order Disciple.
 const KENNEN = `
 # a comment
 event: Test Open
@@ -27,7 +29,7 @@ L: 1 Kennen, Heart of the Tempest
 C: 1 Kennen, Storm of Shuriken
 R: 9 Chaos Rune; 3 Order Rune
 B: 1 Minefield; 1 Ruined Monastery; 1 Zaun Warrens
-M: 2 Bedeviling Stranger; 3 Traveling Merchant; 3 Trifarian Captain; 1 Ezreal, Prodigy; 2 Fizz, Trickster; 2 Tornado Warrior; 2 Nocturne, Horrifying; 3 Tail-Cloaked Matriarch; 3 Rhasa the Sunderer; 3 Seal of Discord; 2 Last Rites; 2 Gust; 3 Lightning Rush; 1 Flash; 2 Ride the Wind; 2 Switcheroo; 1 Shadows of the Past; 2 Star-Crossed
+M: 2 Bedeviling Stranger; 3 Traveling Merchant; 3 Trifarian Captain; 1 Ezreal, Prodigy; 2 Fizz, Trickster; 2 Tornado Warrior; 2 Salvage; 3 Tail-Cloaked Matriarch; 3 Shadow Order Disciple; 3 Seal of Discord; 2 Last Rites; 2 Gust; 3 Lightning Rush; 1 Flash; 2 Ride the Wind; 2 Switcheroo; 1 Shadows of the Past; 2 Star-Crossed
 S: 1 Abandon; 2 An Offer You Can't Refuse
 `;
 

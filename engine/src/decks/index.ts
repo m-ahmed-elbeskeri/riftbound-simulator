@@ -12,6 +12,8 @@ import * as diana from "./diana.js";
 import * as teemo from "./teemo.js";
 import * as masteryi from "./masteryi.js";
 import * as kennen from "./kennen.js";
+import * as calmOgn from "./calm-ogn.js";
+import * as neutral from "./neutral.js";
 
 /**
  * The two real constructed lists from `reference/decks.md`, assembled into
@@ -119,14 +121,20 @@ const LEBLANC_MAIN: Entry[] = [
 
 /**
  * Deck 4 — the Akali list. Seven of its cards are the first two decks' and are
- * referenced from there rather than authored twice.
+ * referenced from there rather than authored twice (eight, with Kai'Sa,
+ * Survivor, since the November 2026 bans).
  */
 const AKALI_MAIN: Entry[] = [
   [akali.akaliDeadlyWeapon, 1],
   [akali.scuttleCrab, 3],
-  [akali.zhonyasHourglass, 3],
+  // Zhonya's Hourglass and Stellacorn Herder were banned on 23 Nov 2026
+  // (Radiance Ban List Updates). The list has no sideboard, so by
+  // rift/bans.py's repair rule their six slots went to the cards the
+  // tournament lists play most for Rogue Assassin: three Blitzcrank,
+  // Impassive, two Kai'Sa, Survivor and a third Falling Star.
+  [calmOgn.blitzcrankImpassive, 3],
   [akali.shurikenFlip, 3],
-  [akali.stellacornHerder, 3],
+  [rengar.kaisa, 2],
   [akali.jhinMurderousArtist, 3],
   [vex.discipline, 3],
   [vex.defy, 3],
@@ -134,7 +142,7 @@ const AKALI_MAIN: Entry[] = [
   [akali.block, 2],
   [vex.astralHeron, 3],
   [akali.longSword, 3],
-  [akali.fallingStar, 2],
+  [akali.fallingStar, 3],
   [akali.thwonk, 1],
   [akali.akaliSilent, 1],
   [akali.nasusAscended, 2],
@@ -198,7 +206,7 @@ const TEEMO_MAIN: Entry[] = [
 ];
 
 /**
- * Deck 7 — the Wuju Bladesman (Master Yi) list: Calm / Body. Eleven of its
+ * Deck 7 — the Wuju Bladesman (Master Yi) list: Calm / Body. Ten of its
  * cards are the Vex, Rengar and Akali lists' and are referenced from there.
  * Rengar, Trophy Hunter is a Body champion unit played as an ordinary card —
  * R103.2.a.2 only ties the *Chosen* Champion to the Legend's tag.
@@ -216,10 +224,15 @@ const MASTER_YI_MAIN: Entry[] = [
   [akali.scuttleCrab, 3],
   [rengar.rengarTrophyHunter, 3],
   [vex.enGarde, 2],
-  [akali.zhonyasHourglass, 2],
+  // Zhonya's Hourglass was banned on 23 Nov 2026 (Radiance Ban List
+  // Updates). By rift/bans.py's repair rule its two slots came from the
+  // list's own sideboard (decks/proper/yi-bo3.json, this list with its
+  // sideboard): a Disarming Rake and a second Sabotage. The two files stay
+  // one list.
+  [masteryi.disarmingRake, 1],
   [masteryi.ruinRunner, 2],
   [rengar.rampage, 2],
-  [rengar.sabotage, 1],
+  [rengar.sabotage, 2],
   [masteryi.notSoFast, 1],
   // R103.2.d — one of the three Signature slots.
   [masteryi.alphaStrike, 1],
@@ -237,17 +250,20 @@ const KENNEN_MAIN: Entry[] = [
   // R103.2.a.1 — the chosen champion, one copy lifted into its zone.
   [kennen.kennenStormOfShuriken, 1],
   [diana.travelingMerchant, 3],
-  [kennen.rhasaTheSunderer, 3],
+  // Rhasa the Sunderer was banned on 23 Nov 2026 (Radiance Ban List
+  // Updates). The list has no sideboard, so by rift/bans.py's repair rule
+  // its three slots went to the cards the tournament lists play most for
+  // Heart of the Tempest: a second and third Gust and a third Star-Crossed.
   [kennen.sealOfDiscord, 3],
   [kennen.shadowOrderDisciple, 3],
   // R103.2.d — all three of the Signature slots.
   [kennen.lightningRush, 3],
   [vex.switcheroo, 2],
   [diana.lastRites, 2],
-  [vex.starCrossed, 2],
+  [vex.starCrossed, 3],
   [kennen.tornadoWarrior, 2],
   [kennen.tailCloakedMatriarch, 2],
-  [vex.gust, 1],
+  [vex.gust, 3],
   [diana.rideTheWind, 1],
   [kennen.theHarrowing, 1],
   [vex.tideturner, 1],
@@ -266,10 +282,13 @@ const VEX_BATTLEFIELDS = [
   vex.abandonedHall,
   vex.thresholdOfTheGray,
 ];
+// Emperor's Dais and Star Spring were banned on 23 Nov 2026 (Radiance Ban
+// List Updates); by rift/bans.py's repair rule each became the legal
+// battlefield Pridestalker's tournament lists play most.
 const RENGAR_BATTLEFIELDS = [
-  rengar.emperorsDais,
+  neutral.sandsweptTomb,
   rengar.seatOfPower,
-  rengar.starSpring,
+  vex.abandonedHall,
 ];
 
 // R103.4.b — battlefields carry no Domain, so any three are legal under any
@@ -282,14 +301,17 @@ const LEBLANC_BATTLEFIELDS = [
 
 // R485.5 — three each. Both lists borrow from the pool already authored;
 // Rockfall Path is the one new one.
+// Star Spring (banned 23 Nov 2026) became the legal battlefield each
+// Legend's tournament lists play most, by rift/bans.py's repair rule: Sigil
+// of the Storm for Akali, Targon's Peak for Diana.
 const AKALI_BATTLEFIELDS = [
   vex.thresholdOfTheGray,
-  rengar.starSpring,
+  neutral.sigilOfTheStorm,
   vex.targonsPeak,
 ];
 const DIANA_BATTLEFIELDS = [
   vex.abandonedHall,
-  rengar.starSpring,
+  vex.targonsPeak,
   diana.rockfallPath,
 ];
 // Hiding needs a battlefield you control (R107.3.c), so these reward holding
@@ -300,10 +322,13 @@ const TEEMO_BATTLEFIELDS = [
   vex.abandonedHall,
   leblanc.backAlleyBar,
 ];
+// Emperor's Dais and Star Spring (banned 23 Nov 2026) became the legal
+// battlefields Wuju Bladesman's tournament lists play most, by rift/bans.py's
+// repair rule: Seat of Power and Abandoned Hall.
 const MASTER_YI_BATTLEFIELDS = [
   masteryi.groveOfTheGodWillow,
-  rengar.emperorsDais,
-  rengar.starSpring,
+  rengar.seatOfPower,
+  vex.abandonedHall,
 ];
 // Two of the three feed the trash the deck plays out of.
 const KENNEN_BATTLEFIELDS = [

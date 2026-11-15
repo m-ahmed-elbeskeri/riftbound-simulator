@@ -181,16 +181,17 @@ describe("the Kennen list", () => {
     expect(counts).toEqual({
       "Kennen, Storm of Shuriken": 1,
       "Traveling Merchant": 3,
-      "Rhasa the Sunderer": 3,
+      // Rhasa the Sunderer, banned on 23 Nov 2026, became two Gust and a
+      // Star-Crossed (rift/bans.py's repair rule).
       "Seal of Discord": 3,
       "Shadow Order Disciple": 3,
       "Lightning Rush": 3,
       Switcheroo: 2,
       "Last Rites": 2,
-      "Star-Crossed": 2,
+      "Star-Crossed": 3,
       "Tornado Warrior": 2,
       "Tail-Cloaked Matriarch": 2,
-      Gust: 1,
+      Gust: 3,
       "Ride the Wind": 1,
       "The Harrowing": 1,
       Tideturner: 1,

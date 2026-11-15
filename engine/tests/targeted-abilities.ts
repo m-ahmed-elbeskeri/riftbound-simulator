@@ -58,4 +58,8 @@ export const TARGETED: readonly string[] = [
   "Star-Crossed#0",
   "Grim Apothecary#0",
   "Evelynn, Entrancing#0",
+  // Reached by the soak until the November 2026 bans changed the Akali and
+  // Master Yi lists (Disarming Rake joined Yi's from its sideboard).
+  "Akali, Deadly Weapon#1",
+  "Disarming Rake#0",
 ];

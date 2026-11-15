@@ -177,5 +177,7 @@ fn every_pool_list_builds_under_the_masks() {
             built += 1;
         }
     }
-    assert!(built >= 105, "{built} lists");
+    // 105 and more until the 2026-11-23 bans (in the engine from 2026-11-15) moved 81
+    // tournament lists and 26 archived ones to `illegal`: 65 since.
+    assert!(built >= 60, "{built} lists");
 }

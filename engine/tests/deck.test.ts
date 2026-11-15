@@ -103,8 +103,8 @@ function registry(cards: CardInstance[]): Record<CardId, CardInstance> {
   return out;
 }
 
-describe("the Standard ban list (Rules Hub, last updated 2026-09-18)", () => {
-  it("is the official twelve names, seven cards and five battlefields", () => {
+describe("the Standard ban list (Rules Hub, 2026-09-18, and the Radiance update effective 2026-11-23)", () => {
+  it("is the official twenty-two names, fifteen cards and seven battlefields", () => {
     expect([...BANNED_CARDS].sort()).toEqual(
       [
         "Called Shot",
@@ -119,6 +119,17 @@ describe("the Standard ban list (Rules Hub, last updated 2026-09-18)", () => {
         "Reaver's Row",
         "The Arena's Greatest",
         "The Dreaming Tree",
+        // Radiance Ban List Updates (Effective November 23, 2026), playriftbound.com.
+        "Riven, Broken Blade",
+        "Zhonya's Hourglass",
+        "Stellacorn Herder",
+        "Nocturne, Horrifying",
+        "Rhasa the Sunderer",
+        "Brynhir Thundersong",
+        "Dazzling Aurora",
+        "Baited Hook",
+        "Emperor's Dais",
+        "Star Spring",
       ].sort(),
     );
   });

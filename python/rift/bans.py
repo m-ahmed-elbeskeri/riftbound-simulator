@@ -1,12 +1,20 @@
-"""Ban list updates the engine does not hold yet, and a deck repaired to meet them.
+"""Ban list updates by date, and a deck repaired to meet them.
 
     python -m rift.bans --bans 2026-11-23 --out ../decks/postban-2026-11-23
 
-The engine's ban list (`BANNED_CARDS`, engine/src/deck.ts and rb-engine's deck.rs) is the one in force
-today, and every list in the training pool was legal under it. Riot's Radiance update bans eight cards and two
-battlefields in Standard from 2026-11-23 ("Radiance Ban List Updates (Effective November 23, 2026)",
-playriftbound.com, 2026-11-13). Until the engine holds it, a deck search names it with `--exclude` (never proposing
-those cards) and the field it plays against is repaired here.
+The engine's ban list (`BANNED_CARDS`, engine/src/deck.ts and rb-engine's deck.rs) is the one in force. Riot's
+Radiance update bans eight cards and two battlefields in Standard from 2026-11-23 ("Radiance Ban List Updates
+(Effective November 23, 2026)", playriftbound.com, 2026-11-13), and **the engine holds it since 2026-11-15**:
+`BuildSpace` never offers those cards and `validate_deck_json` reports `bannedCard` for them. `UPDATES` keeps the
+update by date all the same: `--exclude 2026-11-23` still names it (valid and harmless, the engine excludes them
+already), and the repair below is the rule every built-in deck was mended by when the engine took the update
+(`engine/src/decks/index.ts`, `decks/proper`, `decks/evolved`, `decks/exam`). An update announced but not in the
+engine yet goes in `UPDATES` the same way, and a search names it with `--exclude` until the engine holds it.
+
+Since the engine holds the update, the pool's `train` and `heldout` (`decks/pool/manifest.json`) keep only the lists
+still legal; the rest are under `illegal`. Run again now, this writes the field from those lists, with nothing left to
+repair, and weighs repairs by them alone. `decks/postban-2026-11-23/` was written before, from every tournament list
+as it was played, and stays the field after the bans.
 
 **A repair** is what a player who must take the banned cards out might do, by rule and not by search: a banned
 champion becomes the Legend's legal champion played most in the tournament lists; each banned main deck copy is

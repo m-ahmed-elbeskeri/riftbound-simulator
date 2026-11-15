@@ -564,21 +564,27 @@ python -m rift.deck_search --run ../runs/deck-search/riven --report     # report
 - **The pilot plays every seat**, so a deck is judged by how that network plays it. Check what it finds in agent games
   before trusting it.
 
-### Bans the engine does not hold yet
+### Ban list updates (`rift/bans.py`)
 
-`rift/bans.py` has ban list updates announced but not in the engine's `BANNED_CARDS` (the 2026-11-23 Standard
-update: Riven, Broken Blade; Zhonya's Hourglass; Stellacorn Herder; Nocturne, Horrifying; Rhasa the Sunderer;
-Brynhir Thundersong; Dazzling Aurora; Baited Hook; Emperor's Dais; Star Spring).
+The engine now holds the 2026-11-23 Standard update (since 2026-11-15, in `BANNED_CARDS`, engine/src/deck.ts and
+rb-engine's deck.rs): Riven, Broken Blade; Zhonya's Hourglass; Stellacorn Herder; Nocturne, Horrifying; Rhasa the
+Sunderer; Brynhir Thundersong; Dazzling Aurora; Baited Hook; Emperor's Dais; Star Spring. `rb_py` never offers
+them and `validate_deck_json` refuses them, so the pool's `train` and `heldout` keep only the lists still legal
+(the others are under `illegal` in `decks/pool/manifest.json`). `rift/bans.py` keeps the update by date (`UPDATES`),
+for the next one announced before the engine takes it.
 
     python -m rift.bans --bans 2026-11-23 --out ../decks/postban-2026-11-23
 
-writes the field after them: one tournament list per Legend, a list holding a banned card repaired by rule (a banned
-champion becomes the Legend's most played legal one; banned copies are replaced from the deck's own sideboard first,
-then by the cards the tournament lists play most; banned battlefields by the Legend's most played), with `decks.txt`
-for `rift.meta matrix --decks` and `--field`, and `weights.json` (each Legend's share of the field before the bans).
-`rift.deck_search --exclude 2026-11-23` never proposes those cards, refuses a start deck that holds one, warns when
-the field holds one, and keeps the exclusion in `run.json`. A repair is a rule, not a search: it is where the
-deck search starts.
+wrote the field after them, before the engine held the update: one tournament list per Legend, a list holding a
+banned card repaired by rule (a banned champion becomes the Legend's most played legal one; banned copies are
+replaced from the deck's own sideboard first, then by the cards the tournament lists play most; banned battlefields
+by the Legend's most played), with `decks.txt` for `rift.meta matrix --decks` and `--field`, and `weights.json`
+(each Legend's share of the field before the bans). The built-in decks were mended by the same rule when the engine
+took the update. Run again now, it reads only the lists still legal, so it repairs nothing; `decks/postban-2026-11-23/`
+stays the field after the bans. `rift.deck_search --exclude 2026-11-23` stays valid and is harmless now (the engine
+excludes those cards already); `--exclude` with another update or card ids never proposes those cards, refuses a
+start deck that holds one, warns when the field holds one, and keeps the exclusion in `run.json`. A repair is a
+rule, not a search: it is where the deck search starts.
 
 ## Deck finder (plan C11)
 

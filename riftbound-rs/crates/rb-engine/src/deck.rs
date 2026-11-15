@@ -18,10 +18,14 @@ pub const MAX_COPIES: i64 = 3;
 /// R103.2.d.1 — "a sum total of 3 Signature cards", regardless of name.
 pub const MAX_SIGNATURE_CARDS: i64 = 3;
 /// The Standard Constructed ban list, by name, so every printing and every
-/// copy is caught: the 31 Mar 2026 list, plus 24 Jul 2026 and 18 Sep 2026.
+/// copy is caught: the 31 Mar 2026 list, plus 24 Jul 2026 and 18 Sep 2026,
+/// plus Radiance's update effective 23 Nov 2026 (Riot, "Radiance Ban List
+/// Updates (Effective November 23, 2026)", playriftbound.com, announced
+/// 2026-11-13): eight cards and two battlefields, held from 2026-11-15, before
+/// the date, so the simulator plays the format about to be in force.
 /// Battlefields are on it too. Master Yi, Wuju Bladesman is banned in 2v2
 /// only, a format this engine does not play, so he is not listed.
-pub const BANNED_CARDS: [&str; 12] = [
+pub const BANNED_CARDS: [&str; 22] = [
     // 31 March 2026.
     "Scrapheap",
     "Draven, Vanquisher",
@@ -37,6 +41,17 @@ pub const BANNED_CARDS: [&str; 12] = [
     // 18 September 2026.
     "Ekko, Recurrent",
     "Stacked Deck",
+    // 23 November 2026 (Radiance Ban List Updates, announced 2026-11-13).
+    "Riven, Broken Blade",
+    "Zhonya's Hourglass",
+    "Stellacorn Herder",
+    "Nocturne, Horrifying",
+    "Rhasa the Sunderer",
+    "Brynhir Thundersong",
+    "Dazzling Aurora",
+    "Baited Hook",
+    "Emperor's Dais",
+    "Star Spring",
 ];
 
 /// R116 — "Players each draw 4."

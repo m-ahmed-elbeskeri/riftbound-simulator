@@ -216,7 +216,11 @@ list" are empty.
 
 ## The 2026-11-23 bans
 
-Riot bans eight cards and two battlefields in Standard from 2026-11-23 (`python/rift/bans.py` lists them). Every
-list here stays as it was played; the engine's ban list does not hold them yet. `decks/postban-2026-11-23/` is the
-field after them: one list per Legend, repaired by rule where it held a banned card (`python -m rift.bans`, its
-README says what each repair changed).
+Riot bans eight cards and two battlefields in Standard from 2026-11-23 (`python/rift/bans.py` lists them). The
+engine's ban list holds them since 2026-11-15. Every list here stays as it was played, so the 81 that hold a banned
+card (72 of the 98 `train` lists, 9 of the 14 `heldout`) are now under `illegal` in the manifest: `train` is 27
+lists, one per Legend, 11 of them in the field; `heldout` 4; 31 Legends have no list in `train`
+(`legendsMissing`). Nothing repaired or made up enters the pool on its own: which lists stand in for the banned ones
+(the rule-repaired field below, or the first post-ban events) is still to decide. `decks/postban-2026-11-23/` is the
+field after the bans: one list per Legend, repaired by rule where it held a banned card (`python -m rift.bans`, its
+README says what each repair changed), written before the engine took the update.

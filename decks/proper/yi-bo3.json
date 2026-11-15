@@ -14,26 +14,26 @@
     "scuttle-crab": 3,
     "rengar-trophy-hunter": 3,
     "en-garde": 2,
-    "zhonyas-hourglass": 2,
+    "disarming-rake": 1,
     "ruin-runner": 2,
     "rampage": 2,
-    "sabotage": 1,
+    "sabotage": 2,
     "not-so-fast": 1,
     "alpha-strike": 1,
     "onslaught": 1
   },
   "battlefields": [
     "grove-of-the-god-willow",
-    "emperors-dais",
-    "star-spring"
+    "seat-of-power",
+    "abandoned-hall"
   ],
   "runes": {
     "body": 7,
     "calm": 5
   },
   "sideboard": {
-    "sabotage": 2,
-    "disarming-rake": 3,
+    "sabotage": 1,
+    "disarming-rake": 2,
     "disposal-order": 1,
     "unyielding-spirit": 1,
     "alpha-strike": 1

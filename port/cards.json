@@ -1,6 +1,6 @@
 {
  "format": "riftbound-cards/1",
- "oracle": "engine-tree:002508567c1f349d8b2f0c5676dd8ccb02dc65c4+dirty",
+ "oracle": "engine-tree:4761112a3a55fdf1a2f583eadd63679b3794acb6+dirty",
  "counts": {
   "cards": 1085,
   "runes": 6,
@@ -18,7 +18,17 @@
   "The Arena's Greatest",
   "Aspirant's Climb",
   "Ekko, Recurrent",
-  "Stacked Deck"
+  "Stacked Deck",
+  "Riven, Broken Blade",
+  "Zhonya's Hourglass",
+  "Stellacorn Herder",
+  "Nocturne, Horrifying",
+  "Rhasa the Sunderer",
+  "Brynhir Thundersong",
+  "Dazzling Aurora",
+  "Baited Hook",
+  "Emperor's Dais",
+  "Star Spring"
  ],
  "cards": [
   {

@@ -2,382 +2,6 @@
   "format": "rb-deck-pool/1",
   "train": [
     {
-      "id": "401-games-vaughan-5k-19th-curator-of-the-sands",
-      "source": "decks/tournament/401-games-vaughan-5k-19th-curator-of-the-sands.json",
-      "legend": "curator-of-the-sands",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "401 Games Vaughan, Riftbound Radiance 5k 19th 5-2-0 (riftdecks.com, Foxlooo#NA1)",
-        "legend": "curator-of-the-sands",
-        "champion": "nasus-ascended",
-        "main": {
-          "nasus-ascended": 1,
-          "steel-paws": 3,
-          "ravenbloom-student": 3,
-          "scuttle-crab": 2,
-          "tomb-raider-barbara": 1,
-          "astral-heron": 2,
-          "thousand-tailed-watcher": 3,
-          "the-empyrean": 1,
-          "zhonyas-hourglass": 1,
-          "bellows-breath": 3,
-          "defy": 3,
-          "retreat": 1,
-          "stupefy": 3,
-          "discipline": 3,
-          "emperors-divide": 1,
-          "premonition": 1,
-          "temporal-breach": 2,
-          "back-off": 2,
-          "find-your-center": 3,
-          "singularity": 1
-        },
-        "battlefields": [
-          "rockfall-path",
-          "ruined-monastery",
-          "sigil-of-the-storm"
-        ],
-        "runes": {
-          "calm": 6,
-          "mind": 6
-        },
-        "sideboard": {
-          "crumbling-sands": 1,
-          "decree-of-focus": 1,
-          "decree-of-insight": 1,
-          "hush": 1,
-          "not-so-fast": 1,
-          "temporal-breach": 1,
-          "pickpocket": 1,
-          "steraks-gage": 1,
-          "tomb-raider-barbara": 1,
-          "sprite-queen": 1
-        }
-      }
-    },
-    {
-      "id": "401-games-vaughan-5k-2nd-pridestalker",
-      "source": "decks/tournament/401-games-vaughan-5k-2nd-pridestalker.json",
-      "legend": "pridestalker",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 2,
-      "deck": {
-        "name": "401 Games Vaughan, Riftbound Radiance 5k 2nd 6-1-0 (riftdecks.com, KZG Rowan#2300)",
-        "legend": "pridestalker",
-        "champion": "rengar-trophy-hunter",
-        "main": {
-          "rengar-trophy-hunter": 1,
-          "inferna": 3,
-          "irresistible-faefolk": 3,
-          "pit-rookie": 3,
-          "first-mate": 2,
-          "grim-apothecary": 3,
-          "kinkou-initiate": 3,
-          "nidalee": 2,
-          "pakaa-cub": 1,
-          "pyke": 1,
-          "kaisa": 3,
-          "noxus-hopeful": 3,
-          "darius-trifarian": 1,
-          "ferrous-forerunner": 1,
-          "punch-first": 3,
-          "sabotage": 3,
-          "thrill-of-the-hunt": 2,
-          "rampage": 2
-        },
-        "battlefields": [
-          "emperors-dais",
-          "seat-of-power",
-          "star-spring"
-        ],
-        "runes": {
-          "body": 8,
-          "fury": 4
-        },
-        "sideboard": {
-          "decree-of-strength": 2,
-          "brittle-steel": 2,
-          "noxian-demolitionist": 1,
-          "rampage": 1,
-          "brynhir-thundersong": 2,
-          "ferrous-forerunner": 2
-        }
-      }
-    },
-    {
-      "id": "401-games-vaughan-5k-3rd-daughter-of-the-void",
-      "source": "decks/tournament/401-games-vaughan-5k-3rd-daughter-of-the-void.json",
-      "legend": "daughter-of-the-void",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 6,
-      "deck": {
-        "name": "401 Games Vaughan, Riftbound Radiance 5k 3rd 6-1-0 (riftdecks.com, Priscient#NA1)",
-        "legend": "daughter-of-the-void",
-        "champion": "kaisa",
-        "main": {
-          "kaisa": 1,
-          "plundering-poro": 3,
-          "watchful-sentry": 3,
-          "bilgewater-tracker": 3,
-          "lecturing-yordle": 2,
-          "noxus-hopeful": 3,
-          "brynhir-thundersong": 3,
-          "thousand-tailed-watcher": 3,
-          "the-empyrean": 2,
-          "bellows-breath": 2,
-          "hextech-ray": 2,
-          "stupefy": 3,
-          "falling-star": 3,
-          "smoke-screen": 2,
-          "temporal-breach": 3,
-          "time-warp": 2
-        },
-        "battlefields": [
-          "frozen-fortress",
-          "rockfall-path",
-          "vilemaws-lair"
-        ],
-        "runes": {
-          "fury": 6,
-          "mind": 6
-        },
-        "sideboard": {
-          "decree-of-insight": 2,
-          "decree-of-rage": 3,
-          "brittle-steel": 1,
-          "pickpocket": 2,
-          "thermo-beam": 1,
-          "the-empyrean": 1
-        }
-      }
-    },
-    {
-      "id": "401-games-vaughan-5k-4th-the-exile",
-      "source": "decks/tournament/401-games-vaughan-5k-4th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 9,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "401 Games Vaughan, Riftbound Radiance 5k 4th 6-1-0 (riftdecks.com, buttöns#YGO)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "scuttle-crab": 3,
-          "tideturner": 2,
-          "treasure-hunter": 3,
-          "reckless-innovator": 3,
-          "stellacorn-herder": 3,
-          "astral-heron": 3,
-          "zhonyas-hourglass": 3,
-          "blade-of-the-exile": 3,
-          "charm": 2,
-          "defy": 3,
-          "ki-burst": 1,
-          "discipline": 3,
-          "rebuke": 2,
-          "ride-the-wind": 2,
-          "switcheroo": 2,
-          "star-crossed": 1
-        },
-        "battlefields": [
-          "emperors-dais",
-          "rakelstake",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "gust": 3,
-          "not-so-fast": 2,
-          "disarming-rake": 2,
-          "star-crossed": 1,
-          "vex-apathetic": 1
-        }
-      }
-    },
-    {
-      "id": "401-games-vaughan-5k-5th-the-exile",
-      "source": "decks/tournament/401-games-vaughan-5k-5th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "401 Games Vaughan, Riftbound Radiance 5k 5th 6-1-0 (riftdecks.com, jyk#tcg)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "bedeviling-stranger": 1,
-          "evelynn": 1,
-          "tideturner": 3,
-          "treasure-hunter": 3,
-          "reckless-innovator": 3,
-          "stellacorn-herder": 3,
-          "vex-apathetic": 1,
-          "baron-nashor": 1,
-          "zhonyas-hourglass": 2,
-          "blade-of-the-exile": 3,
-          "charm": 3,
-          "defy": 3,
-          "en-garde": 2,
-          "ki-burst": 1,
-          "discipline": 3,
-          "rebuke": 1,
-          "ride-the-wind": 2,
-          "switcheroo": 2,
-          "star-crossed": 1
-        },
-        "battlefields": [
-          "emperors-dais",
-          "hunters-circle",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        },
-        "sideboard": {
-          "gust": 3,
-          "hush": 1,
-          "an-offer-you-cant-refuse": 1,
-          "rebuke": 1,
-          "disarming-rake": 1,
-          "star-crossed": 1,
-          "adaptatron": 1,
-          "vex-apathetic": 1
-        }
-      }
-    },
-    {
-      "id": "401-games-vaughan-5k-6th-gloomist",
-      "source": "decks/tournament/401-games-vaughan-5k-6th-gloomist.json",
-      "legend": "gloomist",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 1,
-      "deck": {
-        "name": "401 Games Vaughan, Riftbound Radiance 5k 6th 6-1-0 (riftdecks.com, Feynman F#NA1)",
-        "legend": "gloomist",
-        "champion": "vex-apathetic",
-        "main": {
-          "vex-apathetic": 3,
-          "steel-paws": 3,
-          "bedeviling-stranger": 2,
-          "evelynn": 1,
-          "mutated-mouser": 2,
-          "sneaky-deckhand": 3,
-          "tornado-warrior": 2,
-          "astral-heron": 3,
-          "zhonyas-hourglass": 3,
-          "boots": 3,
-          "the-good-stuff": 2,
-          "defy": 3,
-          "hush": 1,
-          "ki-burst": 2,
-          "an-offer-you-cant-refuse": 1,
-          "rebuke": 1,
-          "sirens-song": 1,
-          "switcheroo": 2,
-          "back-off": 1,
-          "star-crossed": 1
-        },
-        "battlefields": [
-          "bandle-scouts-academy",
-          "hunters-circle",
-          "startipped-peak"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        },
-        "sideboard": {
-          "hush": 1,
-          "an-offer-you-cant-refuse": 1,
-          "not-so-fast": 1,
-          "rebuke": 1,
-          "ravenbloom-prefect": 2,
-          "star-crossed": 2,
-          "tomb-raider-barbara": 2
-        }
-      }
-    },
-    {
-      "id": "401-games-vaughan-5k-7th-blade-dancer",
-      "source": "decks/tournament/401-games-vaughan-5k-7th-blade-dancer.json",
-      "legend": "blade-dancer",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 1,
-      "deck": {
-        "name": "401 Games Vaughan, Riftbound Radiance 5k 7th 5-0-2 (riftdecks.com, limlimlim#柠檬栓栓的)",
-        "legend": "blade-dancer",
-        "champion": "irelia-fervent",
-        "main": {
-          "irelia-fervent": 1,
-          "scuttle-crab": 3,
-          "tideturner": 2,
-          "stellacorn-herder": 3,
-          "draven-audacious": 2,
-          "guardian-angel": 3,
-          "boots": 3,
-          "the-good-stuff": 2,
-          "charm": 2,
-          "defiant-dance": 3,
-          "defy": 3,
-          "hunker-down": 2,
-          "life-from-stone": 1,
-          "twilight-shroud": 1,
-          "battle-preparations": 2,
-          "discipline": 3,
-          "not-so-fast": 1,
-          "ride-the-wind": 1,
-          "sirens-song": 1,
-          "star-crossed": 1
-        },
-        "battlefields": [
-          "abandoned-hall",
-          "sunken-temple",
-          "targons-peak"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "decree-of-focus": 2,
-          "gust": 2,
-          "hush": 1,
-          "an-offer-you-cant-refuse": 1,
-          "not-so-fast": 1,
-          "rebuke": 1,
-          "sirens-song": 1,
-          "star-crossed": 1
-        }
-      }
-    },
-    {
       "id": "401-games-vaughan-5k-8th-emperor-of-the-sands",
       "source": "decks/tournament/401-games-vaughan-5k-8th-emperor-of-the-sands.json",
       "legend": "emperor-of-the-sands",
@@ -480,59 +104,6 @@
       }
     },
     {
-      "id": "chen-dian-bo3-1020-top8-glorious-executioner",
-      "source": "decks/tournament/chen-dian-bo3-1020-top8-glorious-executioner.json",
-      "legend": "glorious-executioner",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "得子 (riftdecks.com, 贝蒂小熊猫)",
-        "legend": "glorious-executioner",
-        "champion": "draven-showboat",
-        "main": {
-          "draven-showboat": 1,
-          "evelynn": 3,
-          "gust-monk": 2,
-          "overzealous-fan": 2,
-          "tideturner": 2,
-          "pyke": 1,
-          "pyke-returned": 2,
-          "kaisa": 2,
-          "khazix": 1,
-          "noxus-hopeful": 2,
-          "vex-apathetic": 3,
-          "brynhir-thundersong": 1,
-          "ferrous-forerunner": 2,
-          "spinning-axe": 3,
-          "edge-of-night": 2,
-          "cleave": 1,
-          "falling-star": 2,
-          "rebuke": 2,
-          "ride-the-wind": 3,
-          "switcheroo": 2,
-          "perfect-execution": 1
-        },
-        "battlefields": [
-          "amateur-recital",
-          "treasure-hoard",
-          "zaun-warrens"
-        ],
-        "runes": {
-          "chaos": 6,
-          "fury": 6
-        },
-        "sideboard": {
-          "decree-of-rage": 3,
-          "hard-bargain": 2,
-          "ravenbloom-prefect": 3,
-          "brynhir-thundersong": 1,
-          "ferrous-forerunner": 1
-        }
-      }
-    },
-    {
       "id": "chen-dian-bo3-2nd-prodigal-explorer",
       "source": "decks/tournament/chen-dian-bo3-2nd-prodigal-explorer.json",
       "legend": "prodigal-explorer",
@@ -586,213 +157,6 @@
       }
     },
     {
-      "id": "coolstuffcon-orlando-5k-1st-the-exile",
-      "source": "decks/tournament/coolstuffcon-orlando-5k-1st-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound $5k, CoolStuffCon Orlando 2026 1st (riftdecks.com, CTCG Relivia)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "bedeviling-stranger": 2,
-          "tideturner": 3,
-          "traveling-merchant": 3,
-          "reckless-innovator": 2,
-          "stellacorn-herder": 3,
-          "blitzcrank-impassive": 2,
-          "astral-heron": 3,
-          "baron-nashor": 1,
-          "zhonyas-hourglass": 3,
-          "blade-of-the-exile": 3,
-          "defy": 2,
-          "gust": 2,
-          "battle-preparations": 2,
-          "discipline": 3,
-          "not-so-fast": 1,
-          "rebuke": 1,
-          "switcheroo": 2,
-          "star-crossed": 1
-        },
-        "battlefields": [
-          "hunters-circle",
-          "rakelstake",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        },
-        "sideboard": {
-          "decree-of-focus": 2,
-          "hush": 1,
-          "an-offer-you-cant-refuse": 2,
-          "not-so-fast": 1,
-          "rebuke": 1,
-          "reckless-innovator": 1,
-          "star-crossed": 1,
-          "vex-apathetic": 1
-        }
-      }
-    },
-    {
-      "id": "fast-cup-radiance-2-top16-battle-mistress",
-      "source": "decks/tournament/fast-cup-radiance-2-top16-battle-mistress.json",
-      "legend": "battle-mistress",
-      "hasSideboard": true,
-      "sideboardCards": 1,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "Fast Cup Radiance #2, Circle TCG Top16 (riftdecks.com, Nera)",
-        "legend": "battle-mistress",
-        "champion": "sivir-mercenary",
-        "main": {
-          "sivir-mercenary": 1,
-          "mindsplitter": 2,
-          "seraphic-wyvern": 3,
-          "stormclaw-ursine": 2,
-          "ocean-drake": 3,
-          "baron-nashor": 1,
-          "corrupted-dragon": 2,
-          "elder-dragon": 3,
-          "volibear-imposing": 2,
-          "the-good-stuff": 3,
-          "dazzling-aurora": 3,
-          "flurry-of-blades": 3,
-          "mobilize": 3,
-          "ride-the-wind": 3,
-          "satchel-charge": 3,
-          "catalyst-of-aeons": 3
-        },
-        "battlefields": [
-          "forgotten-monument",
-          "sigil-of-the-storm",
-          "sunken-temple"
-        ],
-        "runes": {
-          "body": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "anivia-primal": 1
-        }
-      }
-    },
-    {
-      "id": "fast-cup-radiance-2-top8-swift-scout",
-      "source": "decks/tournament/fast-cup-radiance-2-top8-swift-scout.json",
-      "legend": "swift-scout",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "Fast Cup Radiance #2, Circle TCG Top8 (riftdecks.com, FlashShad0w)",
-        "legend": "swift-scout",
-        "champion": "teemo-strategist",
-        "main": {
-          "teemo-strategist": 3,
-          "bedeviling-stranger": 3,
-          "evelynn": 1,
-          "teemo-scout": 1,
-          "tideturner": 3,
-          "windsinger": 1,
-          "sneaky-deckhand": 2,
-          "momentary-companion": 2,
-          "nocturne-horrifying": 3,
-          "vex-apathetic": 1,
-          "thousand-tailed-watcher": 1,
-          "baron-nashor": 1,
-          "sprite-fountain": 3,
-          "existential-dread": 1,
-          "guerilla-warfare": 2,
-          "switcheroo": 3,
-          "temporal-breach": 1,
-          "sprite-call": 3,
-          "star-crossed": 1,
-          "consult-the-past": 3,
-          "downwell": 1
-        },
-        "battlefields": [
-          "bandle-scouts-academy",
-          "grove-of-the-god-willow",
-          "startipped-peak"
-        ],
-        "runes": {
-          "chaos": 6,
-          "mind": 6
-        },
-        "sideboard": {
-          "acceptable-losses": 3,
-          "decree-of-insight": 1,
-          "existential-dread": 1,
-          "temporal-breach": 1,
-          "ravenbloom-prefect": 2,
-          "vex-apathetic": 1,
-          "singularity": 1
-        }
-      }
-    },
-    {
-      "id": "huage-tcg-release-2nd-wuju-master",
-      "source": "decks/tournament/huage-tcg-release-2nd-wuju-master.json",
-      "legend": "wuju-master",
-      "hasSideboard": true,
-      "sideboardCards": 8,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "js (riftdecks.com, DOOM)",
-        "legend": "wuju-master",
-        "champion": "master-yi-tempered",
-        "main": {
-          "master-yi-tempered": 1,
-          "gemhand-hunter": 3,
-          "scuttle-crab": 3,
-          "wuju-apprentice": 2,
-          "herald-of-spring": 3,
-          "arachnoid-horror": 2,
-          "vilemaw": 1,
-          "whiteflame-protector": 1,
-          "master-yi-unstoppable": 2,
-          "zhonyas-hourglass": 3,
-          "combat-experience": 2,
-          "defy": 3,
-          "repulse": 1,
-          "discipline": 3,
-          "grim-resolve": 2,
-          "skyward-strike": 2,
-          "alpha-strike": 1,
-          "back-off": 3,
-          "concentrate": 2
-        },
-        "battlefields": [
-          "amateur-recital",
-          "reckoners-arena",
-          "rockfall-path"
-        ],
-        "runes": {
-          "body": 5,
-          "calm": 7
-        },
-        "sideboard": {
-          "unyielding-spirit": 1,
-          "disposal-order": 1,
-          "stare-down": 1,
-          "alpha-strike": 1,
-          "disarming-rake": 2,
-          "akshan-mischievous": 1,
-          "flurry-of-feathers": 1
-        }
-      }
-    },
-    {
       "id": "huage-tcg-release-3rd-matriarch-of-war",
       "source": "decks/tournament/huage-tcg-release-3rd-matriarch-of-war.json",
       "legend": "matriarch-of-war",
@@ -839,58 +203,6 @@
           "disposal-order": 2,
           "akshan-mischievous": 2,
           "ashe-focused": 2
-        }
-      }
-    },
-    {
-      "id": "ka-zhi-yu-bo3-3rd-lady-of-clockwork",
-      "source": "decks/tournament/ka-zhi-yu-bo3-3rd-lady-of-clockwork.json",
-      "legend": "lady-of-clockwork",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 1,
-      "deck": {
-        "name": "奥利安娜 (riftdecks.com, 东东卡牌妙妙屋)",
-        "legend": "lady-of-clockwork",
-        "champion": "orianna-exquisite",
-        "main": {
-          "orianna-exquisite": 1,
-          "patched-porobot": 3,
-          "stellacorn-herder": 3,
-          "hwei-brooding-painter": 3,
-          "forgotten-signpost": 2,
-          "frigid-jewel": 3,
-          "zhonyas-hourglass": 3,
-          "svellsongur": 1,
-          "the-ball": 3,
-          "defy": 3,
-          "en-garde": 1,
-          "stupefy": 3,
-          "battle-preparations": 3,
-          "discipline": 3,
-          "emperors-divide": 2,
-          "resonating-strike": 2,
-          "back-off": 1
-        },
-        "battlefields": [
-          "ornns-forge",
-          "targons-peak",
-          "veiled-temple"
-        ],
-        "runes": {
-          "calm": 6,
-          "mind": 6
-        },
-        "sideboard": {
-          "bellows-breath": 1,
-          "charm": 1,
-          "decree-of-focus": 2,
-          "decree-of-insight": 2,
-          "not-so-fast": 1,
-          "tomb-raider-barbara": 2,
-          "unchecked-power": 1
         }
       }
     },
@@ -998,62 +310,6 @@
       }
     },
     {
-      "id": "ldxp-sacramento-nexus-night-13th-piltover-enforcer",
-      "source": "decks/tournament/ldxp-sacramento-nexus-night-13th-piltover-enforcer.json",
-      "legend": "piltover-enforcer",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "Nexus Night Constructed, LDXP Sacramento 13th (riftdecks.com, Jordan Neumayer)",
-        "legend": "piltover-enforcer",
-        "champion": "vi-peacekeeper",
-        "main": {
-          "vi-peacekeeper": 1,
-          "gem-jammer": 3,
-          "inferna": 3,
-          "trifarian-captain": 3,
-          "bilgewater-tracker": 3,
-          "grim-apothecary": 1,
-          "kennen-keeper-of-balance": 1,
-          "noxus-saboteur": 1,
-          "pyke": 1,
-          "rek-sai-breacher": 2,
-          "rengar-pouncing": 1,
-          "kaisa": 3,
-          "ferrous-forerunner": 2,
-          "seal-of-rage": 1,
-          "long-sword": 1,
-          "hextech-gauntlets": 3,
-          "vault-breaker": 2,
-          "deathgrip": 2,
-          "falling-star": 2,
-          "hidden-blade": 2,
-          "tactical-retreat": 1,
-          "perfect-execution": 1
-        },
-        "battlefields": [
-          "forge-of-the-fluft",
-          "star-spring",
-          "vilemaws-lair"
-        ],
-        "runes": {
-          "fury": 7,
-          "order": 5
-        },
-        "sideboard": {
-          "decree-of-unity": 2,
-          "forge-of-the-future": 1,
-          "salvage": 2,
-          "vi-destructive": 1,
-          "grim-apothecary": 1,
-          "solari-sunhawk": 1,
-          "ashe-focused": 2
-        }
-      }
-    },
-    {
       "id": "ldxp-sacramento-nexus-night-1st-void-burrower",
       "source": "decks/tournament/ldxp-sacramento-nexus-night-1st-void-burrower.json",
       "legend": "void-burrower",
@@ -1098,67 +354,6 @@
           "void-rush": 1,
           "vi-peacekeeper": 1,
           "ferrous-forerunner": 3
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-nexus-night-27th-master-of-shadows",
-      "source": "decks/tournament/ldxp-sacramento-nexus-night-27th-master-of-shadows.json",
-      "legend": "master-of-shadows",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "Nexus Night Constructed, LDXP Sacramento 27th (riftdecks.com, ryan ochart)",
-        "legend": "master-of-shadows",
-        "champion": "zed-from-the-shadows",
-        "main": {
-          "zed-from-the-shadows": 1,
-          "evelynn": 1,
-          "shadow-order-disciple": 3,
-          "tideturner": 1,
-          "traveling-merchant": 3,
-          "fizz-trickster": 1,
-          "pyke-returned": 1,
-          "khazix": 1,
-          "noxus-hopeful": 3,
-          "vex-apathetic": 2,
-          "brynhir-thundersong": 1,
-          "ferrous-forerunner": 2,
-          "rhasa-the-sunderer": 3,
-          "blighted-battleaxe": 1,
-          "blood-rush": 1,
-          "cleave": 2,
-          "gust": 1,
-          "brittle-steel": 1,
-          "death-mark": 3,
-          "falling-star": 1,
-          "flash": 1,
-          "switcheroo": 2,
-          "perfect-execution": 1,
-          "star-crossed": 1,
-          "up-from-the-deep": 2
-        },
-        "battlefields": [
-          "forbidding-waste",
-          "minefield",
-          "zaun-warrens"
-        ],
-        "runes": {
-          "chaos": 7,
-          "fury": 5
-        },
-        "sideboard": {
-          "gust": 1,
-          "against-the-odds": 1,
-          "hard-bargain": 1,
-          "rebuke": 1,
-          "perfect-execution": 1,
-          "kaisa": 2,
-          "khazix": 1,
-          "thermo-beam": 1,
-          "illaoi-prophet-of-the-great-kraken": 1
         }
       }
     },
@@ -1218,176 +413,6 @@
           "mageseeker-investigator": 1,
           "mageseeker-warden": 1,
           "vilemaw": 1
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-nexus-night-49th-grandmaster-at-arms",
-      "source": "decks/tournament/ldxp-sacramento-nexus-night-49th-grandmaster-at-arms.json",
-      "legend": "grandmaster-at-arms",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "Nexus Night Constructed, LDXP Sacramento 49th (riftdecks.com, Ranga)",
-        "legend": "grandmaster-at-arms",
-        "champion": "jax-unmatched",
-        "main": {
-          "jax-unmatched": 1,
-          "scuttle-crab": 2,
-          "first-mate": 3,
-          "lucian-merciless": 3,
-          "nidalee": 2,
-          "stellacorn-herder": 2,
-          "rengar-trophy-hunter": 1,
-          "ruin-runner": 1,
-          "brutalizer": 3,
-          "guardian-angel": 3,
-          "defy": 3,
-          "hunker-down": 1,
-          "ki-burst": 1,
-          "punch-first": 2,
-          "battle-preparations": 2,
-          "counter-strike": 3,
-          "discipline": 3,
-          "hold-em": 1,
-          "rampage": 3
-        },
-        "battlefields": [
-          "ornns-forge",
-          "star-spring",
-          "sunken-temple"
-        ],
-        "runes": {
-          "body": 7,
-          "calm": 5
-        },
-        "sideboard": {
-          "charm": 1,
-          "sabotage": 1,
-          "twilight-shroud": 1,
-          "not-so-fast": 2,
-          "disarming-rake": 1,
-          "akshan-mischievous": 1,
-          "onslaught": 1,
-          "avalanche": 1,
-          "gangplank-naval": 1
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-nexus-night-4th-the-exile",
-      "source": "decks/tournament/ldxp-sacramento-nexus-night-4th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Nexus Night Constructed, LDXP Sacramento 4th (riftdecks.com, Taro)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "bedeviling-stranger": 1,
-          "evelynn": 1,
-          "tideturner": 3,
-          "traveling-merchant": 3,
-          "reckless-innovator": 3,
-          "stellacorn-herder": 3,
-          "vex-apathetic": 1,
-          "irelia-fervent": 2,
-          "blade-of-the-exile": 3,
-          "defy": 3,
-          "en-garde": 1,
-          "gust": 1,
-          "ki-burst": 2,
-          "battle-preparations": 1,
-          "discipline": 3,
-          "flash": 1,
-          "not-so-fast": 1,
-          "ride-the-wind": 2,
-          "sirens-song": 1,
-          "switcheroo": 1,
-          "back-off": 1,
-          "star-crossed": 1
-        },
-        "battlefields": [
-          "star-spring",
-          "valley-of-idols",
-          "windswept-hillock"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "decree-of-focus": 1,
-          "hush": 1,
-          "an-offer-you-cant-refuse": 2,
-          "not-so-fast": 1,
-          "rebuke": 1,
-          "star-crossed": 1,
-          "akali-silent": 2,
-          "vex-apathetic": 1
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-nexus-night-5th-boy-who-shattered-time",
-      "source": "decks/tournament/ldxp-sacramento-nexus-night-5th-boy-who-shattered-time.json",
-      "legend": "boy-who-shattered-time",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 1,
-      "deck": {
-        "name": "Nexus Night Constructed, LDXP Sacramento 5th (riftdecks.com, Big Nonsense)",
-        "legend": "boy-who-shattered-time",
-        "champion": "ekko-ingenious",
-        "main": {
-          "ekko-ingenious": 2,
-          "blastcone-fae": 3,
-          "bilgewater-tracker": 3,
-          "card-sharp": 1,
-          "lecturing-yordle": 2,
-          "riptide-mage": 1,
-          "brynhir-thundersong": 2,
-          "thousand-tailed-watcher": 3,
-          "the-empyrean": 2,
-          "orb-of-regret": 2,
-          "bellows-breath": 2,
-          "retreat": 1,
-          "stupefy": 3,
-          "chronobreak": 1,
-          "falling-star": 2,
-          "temporal-breach": 3,
-          "eclipse": 1,
-          "shock-blast": 2,
-          "rocket-barrage": 2,
-          "singularity": 1,
-          "time-warp": 1
-        },
-        "battlefields": [
-          "rippers-bay",
-          "rockfall-path",
-          "void-gate"
-        ],
-        "runes": {
-          "fury": 6,
-          "mind": 6
-        },
-        "sideboard": {
-          "brittle-steel": 2,
-          "pickpocket": 1,
-          "annie-fiery": 1,
-          "ekko-revolutionary": 2,
-          "singularity": 1,
-          "unchecked-power": 2,
-          "time-warp": 1
         }
       }
     },
@@ -1498,163 +523,6 @@
       }
     },
     {
-      "id": "ldxp-sacramento-showdown-1st-the-exile",
-      "source": "decks/tournament/ldxp-sacramento-showdown-1st-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound Showdown 25k, LDXP Sacramento 1st (runesandrift.com, Nam Dang)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "astral-heron": 3,
-          "battle-preparations": 2,
-          "bedeviling-stranger": 2,
-          "blade-of-the-exile": 3,
-          "blitzcrank-impassive": 2,
-          "defy": 3,
-          "discipline": 3,
-          "gust": 2,
-          "not-so-fast": 1,
-          "rebuke": 1,
-          "reckless-innovator": 2,
-          "scuttle-crab": 3,
-          "star-crossed": 1,
-          "stellacorn-herder": 3,
-          "switcheroo": 2,
-          "tideturner": 3,
-          "zhonyas-hourglass": 3
-        },
-        "battlefields": [
-          "emperors-dais",
-          "rakelstake",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        },
-        "sideboard": {
-          "an-offer-you-cant-refuse": 2,
-          "baron-nashor": 1,
-          "decree-of-focus": 2,
-          "hush": 1,
-          "not-so-fast": 1,
-          "rebuke": 1,
-          "star-crossed": 1,
-          "tomb-raider-barbara": 1
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-showdown-27th-virtuoso",
-      "source": "decks/tournament/ldxp-sacramento-showdown-27th-virtuoso.json",
-      "legend": "virtuoso",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "Riftbound Showdown 25k, LDXP Sacramento 27th 8-3-0 (riftdecks.com, Benji302080)",
-        "legend": "virtuoso",
-        "champion": "jhin-meticulous-killer",
-        "main": {
-          "jhin-meticulous-killer": 1,
-          "forecaster": 3,
-          "plundering-poro": 3,
-          "noxus-hopeful": 3,
-          "ferrous-forerunner": 2,
-          "thousand-tailed-watcher": 2,
-          "orb-of-regret": 1,
-          "stupefy": 3,
-          "downstage-dramatics": 1,
-          "falling-star": 1,
-          "frigid-touch": 1,
-          "consult-the-past": 3,
-          "curtain-call": 3,
-          "deadly-flourish": 3,
-          "rocket-barrage": 2,
-          "sprite-burst": 2,
-          "progress-day": 1,
-          "singularity": 2,
-          "unchecked-power": 1,
-          "time-warp": 2
-        },
-        "battlefields": [
-          "frozen-fortress",
-          "rockfall-path",
-          "sigil-of-the-storm"
-        ],
-        "runes": {
-          "fury": 5,
-          "mind": 7
-        },
-        "sideboard": {
-          "decree-of-insight": 1,
-          "decree-of-rage": 1,
-          "temporal-breach": 2,
-          "bilgewater-tracker": 2,
-          "lost-to-the-sands": 1,
-          "thermo-beam": 1,
-          "brynhir-thundersong": 2
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-showdown-284th-keeper-of-the-hammer",
-      "source": "decks/tournament/ldxp-sacramento-showdown-284th-keeper-of-the-hammer.json",
-      "legend": "keeper-of-the-hammer",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "Riftbound Showdown 25k, LDXP Sacramento 284th 4-3-0 (riftdecks.com, Herman Cosie)",
-        "legend": "keeper-of-the-hammer",
-        "champion": "poppy-paragon",
-        "main": {
-          "poppy-paragon": 1,
-          "mordekaiser-dominating": 1,
-          "elder-dragon": 3,
-          "forge-of-the-future": 3,
-          "platewyrm-egg": 3,
-          "dazzling-aurora": 3,
-          "flurry-of-blades": 3,
-          "blood-money": 3,
-          "confront": 3,
-          "mobilize": 3,
-          "salvage": 1,
-          "rampage": 2,
-          "catalyst-of-aeons": 3,
-          "avalanche": 3,
-          "wild-claw": 3,
-          "the-ruination": 2
-        },
-        "battlefields": [
-          "forgotten-monument",
-          "frozen-fortress",
-          "the-papertree"
-        ],
-        "runes": {
-          "body": 8,
-          "order": 4
-        },
-        "sideboard": {
-          "decree-of-strength": 1,
-          "repulse": 2,
-          "sabotage": 2,
-          "decree-of-unity": 2,
-          "salvage": 2,
-          "mordekaiser-dominating": 1
-        }
-      }
-    },
-    {
       "id": "ldxp-sacramento-showdown-2nd-herald-of-the-arcane",
       "source": "decks/tournament/ldxp-sacramento-showdown-2nd-herald-of-the-arcane.json",
       "legend": "herald-of-the-arcane",
@@ -1702,395 +570,6 @@
           "pickpocket": 3,
           "safety-inspector": 1,
           "salvage": 2
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-showdown-3rd-rogue-assassin",
-      "source": "decks/tournament/ldxp-sacramento-showdown-3rd-rogue-assassin.json",
-      "legend": "rogue-assassin",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 2,
-      "deck": {
-        "name": "Riftbound Showdown 25k, LDXP Sacramento 3rd (runesandrift.com, Alex Gorica)",
-        "legend": "rogue-assassin",
-        "champion": "akali-deadly-weapon",
-        "main": {
-          "akali-deadly-weapon": 1,
-          "astral-heron": 3,
-          "back-off": 2,
-          "blitzcrank-impassive": 2,
-          "block": 1,
-          "defy": 3,
-          "discipline": 3,
-          "falling-star": 3,
-          "kaisa": 3,
-          "long-sword": 3,
-          "mischievous-marai": 1,
-          "mournful-witness": 3,
-          "not-so-fast": 1,
-          "noxus-hopeful": 1,
-          "shuriken-flip": 3,
-          "stellacorn-herder": 3,
-          "tomb-raider-barbara": 1,
-          "zhonyas-hourglass": 3
-        },
-        "battlefields": [
-          "forgotten-monument",
-          "sigil-of-the-storm",
-          "void-gate"
-        ],
-        "runes": {
-          "calm": 5,
-          "fury": 7
-        },
-        "sideboard": {
-          "akali-silent": 1,
-          "decree-of-focus": 1,
-          "decree-of-rage": 2,
-          "ferrous-forerunner": 1,
-          "irelia-fervent": 2,
-          "not-so-fast": 1,
-          "thermo-beam": 1,
-          "tomb-raider-barbara": 1
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-showdown-4th-the-exile",
-      "source": "decks/tournament/ldxp-sacramento-showdown-4th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound Showdown 25k, LDXP Sacramento 4th (runesandrift.com, Bo Su)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "astral-heron": 3,
-          "baron-nashor": 1,
-          "bedeviling-stranger": 3,
-          "blade-of-the-exile": 3,
-          "blitzcrank-impassive": 2,
-          "defy": 3,
-          "discipline": 3,
-          "evelynn": 2,
-          "gust": 2,
-          "ki-burst": 1,
-          "rebuke": 2,
-          "reckless-innovator": 3,
-          "star-crossed": 2,
-          "stellacorn-herder": 3,
-          "tideturner": 3,
-          "zhonyas-hourglass": 3
-        },
-        "battlefields": [
-          "emperors-dais",
-          "hunters-circle",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        },
-        "sideboard": {
-          "akali-silent": 1,
-          "an-offer-you-cant-refuse": 2,
-          "baron-nashor": 1,
-          "decree-of-focus": 2,
-          "hush": 1,
-          "tomb-raider-barbara": 1,
-          "up-from-the-deep": 1,
-          "vex-apathetic": 1
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-showdown-5th-the-exile",
-      "source": "decks/tournament/ldxp-sacramento-showdown-5th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound Showdown 25k, LDXP Sacramento 5th (runesandrift.com, Capt.Dewgong)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "astral-heron": 3,
-          "baron-nashor": 1,
-          "bedeviling-stranger": 3,
-          "blade-of-the-exile": 3,
-          "charm": 1,
-          "defy": 3,
-          "discipline": 3,
-          "gust": 1,
-          "not-so-fast": 1,
-          "rebuke": 1,
-          "reckless-innovator": 2,
-          "ride-the-wind": 1,
-          "scuttle-crab": 2,
-          "star-crossed": 1,
-          "stellacorn-herder": 3,
-          "switcheroo": 2,
-          "tideturner": 2,
-          "twilight-shroud": 1,
-          "vex-apathetic": 1,
-          "vilemaw": 1,
-          "zhonyas-hourglass": 3
-        },
-        "battlefields": [
-          "emperors-dais",
-          "hunters-circle",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        },
-        "sideboard": {
-          "akali-silent": 1,
-          "an-offer-you-cant-refuse": 2,
-          "decree-of-focus": 1,
-          "gust": 1,
-          "hush": 1,
-          "not-so-fast": 1,
-          "star-crossed": 1,
-          "tomb-raider-barbara": 1,
-          "vex-apathetic": 1
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-showdown-6th-heart-of-the-tempest",
-      "source": "decks/tournament/ldxp-sacramento-showdown-6th-heart-of-the-tempest.json",
-      "legend": "heart-of-the-tempest",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 9,
-      "deck": {
-        "name": "Riftbound Showdown 25k, LDXP Sacramento 6th (runesandrift.com, Dylan Sumner)",
-        "legend": "heart-of-the-tempest",
-        "champion": "kennen-storm-of-shuriken",
-        "main": {
-          "kennen-storm-of-shuriken": 1,
-          "an-offer-you-cant-refuse": 1,
-          "carrion-dredger": 1,
-          "edge-of-night": 1,
-          "fizz-trickster": 1,
-          "flash": 1,
-          "gust": 2,
-          "hard-bargain": 1,
-          "last-rites": 2,
-          "lightning-rush": 3,
-          "nocturne-horrifying": 3,
-          "reckless-innovator": 3,
-          "rhasa-the-sunderer": 3,
-          "ride-the-wind": 3,
-          "seal-of-discord": 3,
-          "shadow-order-disciple": 1,
-          "star-crossed": 1,
-          "switcheroo": 2,
-          "tideturner": 1,
-          "traveling-merchant": 3,
-          "trifarian-captain": 3
-        },
-        "battlefields": [
-          "minefield",
-          "ruined-monastery",
-          "zaun-warrens"
-        ],
-        "runes": {
-          "chaos": 9,
-          "order": 3
-        },
-        "sideboard": {
-          "abandon": 1,
-          "an-offer-you-cant-refuse": 1,
-          "decree-of-unity": 2,
-          "fizz-trickster": 1,
-          "imperial-decree": 1,
-          "ravenbloom-prefect": 1,
-          "rebuke": 1,
-          "star-crossed": 1,
-          "tail-cloaked-matriarch": 1
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-showdown-7th-the-exile",
-      "source": "decks/tournament/ldxp-sacramento-showdown-7th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound Showdown 25k, LDXP Sacramento 7th (runesandrift.com, Arnon)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "astral-heron": 3,
-          "battle-preparations": 2,
-          "bedeviling-stranger": 2,
-          "blade-of-the-exile": 3,
-          "blitzcrank-impassive": 2,
-          "defy": 3,
-          "discipline": 3,
-          "gust": 2,
-          "not-so-fast": 1,
-          "rebuke": 1,
-          "reckless-innovator": 2,
-          "scuttle-crab": 3,
-          "star-crossed": 1,
-          "stellacorn-herder": 3,
-          "switcheroo": 2,
-          "tideturner": 3,
-          "zhonyas-hourglass": 3
-        },
-        "battlefields": [
-          "emperors-dais",
-          "rakelstake",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        },
-        "sideboard": {
-          "an-offer-you-cant-refuse": 2,
-          "baron-nashor": 1,
-          "decree-of-focus": 2,
-          "hush": 1,
-          "not-so-fast": 1,
-          "rebuke": 1,
-          "star-crossed": 1,
-          "tomb-raider-barbara": 1
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-showdown-8th-pridestalker",
-      "source": "decks/tournament/ldxp-sacramento-showdown-8th-pridestalker.json",
-      "legend": "pridestalker",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 2,
-      "deck": {
-        "name": "Riftbound Showdown 25k, LDXP Sacramento 8th (runesandrift.com, Daniel Vu)",
-        "legend": "pridestalker",
-        "champion": "rengar-trophy-hunter",
-        "main": {
-          "rengar-trophy-hunter": 1,
-          "elnuk-herd": 2,
-          "ferrous-forerunner": 1,
-          "first-mate": 2,
-          "grim-apothecary": 2,
-          "inferna": 3,
-          "irresistible-faefolk": 3,
-          "kaisa": 3,
-          "kinkou-initiate": 3,
-          "nidalee": 2,
-          "noxus-hopeful": 3,
-          "pit-rookie": 3,
-          "punch-first": 3,
-          "pyke": 2,
-          "rampage": 2,
-          "sabotage": 2,
-          "thrill-of-the-hunt": 3
-        },
-        "battlefields": [
-          "emperors-dais",
-          "seat-of-power",
-          "star-spring"
-        ],
-        "runes": {
-          "body": 8,
-          "fury": 4
-        },
-        "sideboard": {
-          "bilgewater-tracker": 1,
-          "brittle-steel": 1,
-          "brynhir-thundersong": 1,
-          "decree-of-strength": 1,
-          "ferrous-forerunner": 1,
-          "graves-blasting-through": 1,
-          "lost-to-the-sands": 1,
-          "noxian-demolitionist": 1,
-          "rampage": 1,
-          "sabotage": 1
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-win-a-case-top8-iron-revenant",
-      "source": "decks/tournament/ldxp-sacramento-win-a-case-top8-iron-revenant.json",
-      "legend": "iron-revenant",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 1,
-      "deck": {
-        "name": "LDXP Sacramento, Radiance Win-A-Case Top8 (riftdecks.com, Calvin)",
-        "legend": "iron-revenant",
-        "champion": "mordekaiser-dominating",
-        "main": {
-          "mordekaiser-dominating": 1,
-          "blast-corps-cadet": 2,
-          "carrion-dredger": 3,
-          "honest-broker": 1,
-          "trifarian-captain": 3,
-          "bilgewater-tracker": 1,
-          "escaped-grayback": 2,
-          "leblanc-fragmented": 2,
-          "vanguard-captain": 2,
-          "xin-zhao-vigilant": 2,
-          "kaisa": 3,
-          "spectral-matron": 2,
-          "darius-trifarian": 1,
-          "vi-peacekeeper": 3,
-          "brynhir-thundersong": 1,
-          "ferrous-forerunner": 1,
-          "seal-of-unity": 2,
-          "long-sword": 2,
-          "falling-star": 1,
-          "hidden-blade": 2,
-          "realm-of-death": 3
-        },
-        "battlefields": [
-          "minefield",
-          "ruined-monastery",
-          "zaun-warrens"
-        ],
-        "runes": {
-          "fury": 6,
-          "order": 6
-        },
-        "sideboard": {
-          "decree-of-rage": 1,
-          "cull-the-weak": 1,
-          "falling-star": 1,
-          "salvage": 2,
-          "ashe-focused": 2,
-          "brynhir-thundersong": 1,
-          "ferrous-forerunner": 2
         }
       }
     },
@@ -2148,231 +627,6 @@
       }
     },
     {
-      "id": "melbourne-showdown-2nd-the-exile",
-      "source": "decks/tournament/melbourne-showdown-2nd-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound Showdown Melbourne 2026 2nd 10-1-1 (riftdecks.com, his sion)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "bedeviling-stranger": 3,
-          "scuttle-crab": 2,
-          "tideturner": 2,
-          "reckless-innovator": 2,
-          "stellacorn-herder": 3,
-          "blitzcrank-impassive": 1,
-          "astral-heron": 3,
-          "baron-nashor": 1,
-          "zhonyas-hourglass": 3,
-          "blade-of-the-exile": 3,
-          "defy": 3,
-          "gust": 1,
-          "twilight-shroud": 1,
-          "abandon": 1,
-          "discipline": 3,
-          "flash": 1,
-          "not-so-fast": 1,
-          "rebuke": 2,
-          "ride-the-wind": 1,
-          "switcheroo": 2
-        },
-        "battlefields": [
-          "emperors-dais",
-          "hunters-circle",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        },
-        "sideboard": {
-          "decree-of-focus": 1,
-          "twilight-shroud": 1,
-          "an-offer-you-cant-refuse": 2,
-          "not-so-fast": 1,
-          "ravenbloom-prefect": 2,
-          "star-crossed": 1,
-          "vex-apathetic": 2
-        }
-      }
-    },
-    {
-      "id": "melbourne-showdown-49th-butcher-of-the-sands",
-      "source": "decks/tournament/melbourne-showdown-49th-butcher-of-the-sands.json",
-      "legend": "butcher-of-the-sands",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "Riftbound Showdown Melbourne 2026 49th 6-3-0 (riftdecks.com, LRDN)",
-        "legend": "butcher-of-the-sands",
-        "champion": "renekton-rage-fueled",
-        "main": {
-          "renekton-rage-fueled": 1,
-          "gem-jammer": 2,
-          "irresistible-faefolk": 3,
-          "pit-rookie": 3,
-          "bilgewater-tracker": 1,
-          "first-mate": 2,
-          "kinkou-initiate": 2,
-          "akshan-mischievous": 1,
-          "coalesced-energy": 3,
-          "kaisa": 3,
-          "noxus-hopeful": 3,
-          "rengar-trophy-hunter": 2,
-          "ferrous-forerunner": 2,
-          "skyfall-of-areion": 2,
-          "trinity-force": 3,
-          "punch-first": 2,
-          "sabotage": 1,
-          "falling-star": 2,
-          "dominus": 2
-        },
-        "battlefields": [
-          "black-market",
-          "protective-sands",
-          "seat-of-power"
-        ],
-        "runes": {
-          "body": 6,
-          "fury": 6
-        },
-        "sideboard": {
-          "decree-of-rage": 1,
-          "decree-of-strength": 2,
-          "sabotage": 2,
-          "brittle-steel": 1,
-          "falling-star": 1,
-          "brynhir-thundersong": 2,
-          "ferrous-forerunner": 1
-        }
-      }
-    },
-    {
-      "id": "melbourne-showdown-4th-the-exile",
-      "source": "decks/tournament/melbourne-showdown-4th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riven Top 4 (riftdecks.com, dunkMATTic)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "bedeviling-stranger": 3,
-          "evelynn": 1,
-          "tideturner": 3,
-          "reckless-innovator": 3,
-          "stellacorn-herder": 3,
-          "blitzcrank-impassive": 1,
-          "astral-heron": 3,
-          "baron-nashor": 1,
-          "zhonyas-hourglass": 3,
-          "blade-of-the-exile": 3,
-          "edge-of-night": 1,
-          "the-good-stuff": 1,
-          "defy": 2,
-          "gust": 1,
-          "ki-burst": 1,
-          "battle-preparations": 1,
-          "discipline": 3,
-          "flash": 1,
-          "not-so-fast": 1,
-          "rebuke": 1,
-          "ride-the-wind": 1,
-          "star-crossed": 1
-        },
-        "battlefields": [
-          "emperors-dais",
-          "hunters-circle",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "decree-of-focus": 2,
-          "hush": 1,
-          "an-offer-you-cant-refuse": 1,
-          "block": 1,
-          "ravenbloom-prefect": 2,
-          "steraks-gage": 1,
-          "akali-silent": 1,
-          "vex-apathetic": 1
-        }
-      }
-    },
-    {
-      "id": "melbourne-showdown-8th-the-exile",
-      "source": "decks/tournament/melbourne-showdown-8th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riven! (riftdecks.com, Yecob)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "bedeviling-stranger": 3,
-          "evelynn": 1,
-          "scuttle-crab": 2,
-          "tideturner": 2,
-          "reckless-innovator": 3,
-          "stellacorn-herder": 3,
-          "blitzcrank-impassive": 1,
-          "astral-heron": 3,
-          "zhonyas-hourglass": 3,
-          "blade-of-the-exile": 3,
-          "the-good-stuff": 1,
-          "defy": 3,
-          "gust": 1,
-          "ki-burst": 1,
-          "twilight-shroud": 1,
-          "discipline": 3,
-          "rebuke": 2,
-          "ride-the-wind": 1,
-          "switcheroo": 1,
-          "star-crossed": 1
-        },
-        "battlefields": [
-          "emperors-dais",
-          "hunters-circle",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "gust": 1,
-          "abandon": 1,
-          "an-offer-you-cant-refuse": 2,
-          "ravenbloom-prefect": 2,
-          "star-crossed": 1,
-          "akali-silent": 1,
-          "angler-beast": 1,
-          "baron-nashor": 1
-        }
-      }
-    },
-    {
       "id": "mint-meow-ranked-5th-green-father",
       "source": "decks/tournament/mint-meow-ranked-5th-green-father.json",
       "legend": "green-father",
@@ -2422,272 +676,6 @@
           "ashe-focused": 2,
           "vi-peacekeeper": 1,
           "mordekaiser-dominating": 2
-        }
-      }
-    },
-    {
-      "id": "mint-meow-ranked-6th-pride-of-nazumah",
-      "source": "decks/tournament/mint-meow-ranked-6th-pride-of-nazumah.json",
-      "legend": "pride-of-nazumah",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "奎 (riftdecks.com, 壹色)",
-        "legend": "pride-of-nazumah",
-        "champion": "k-sante-dauntless",
-        "main": {
-          "k-sante-dauntless": 1,
-          "lonely-poro": 3,
-          "mutated-mouser": 3,
-          "scuttle-crab": 2,
-          "stalwart-goatherd": 2,
-          "stellacorn-herder": 3,
-          "graves-blasting-through": 3,
-          "rengar-trophy-hunter": 2,
-          "nazuman-ntofo": 2,
-          "zhonyas-hourglass": 2,
-          "defy": 3,
-          "en-garde": 2,
-          "punch-first": 2,
-          "discipline": 3,
-          "ntofo-strikes": 3,
-          "resonating-strike": 2,
-          "back-off": 2
-        },
-        "battlefields": [
-          "grove-of-the-god-willow",
-          "packed-amphitheater",
-          "sandswept-tomb"
-        ],
-        "runes": {
-          "body": 6,
-          "calm": 6
-        },
-        "sideboard": {
-          "sabotage": 2,
-          "unyielding-spirit": 2,
-          "stoic-ferryman": 2,
-          "k-sante-courageous": 1,
-          "ruin-runner": 3
-        }
-      }
-    },
-    {
-      "id": "novariftbound-online-showdown-5-1st-the-exile",
-      "source": "decks/tournament/novariftbound-online-showdown-5-1st-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "NovaRiftbound's $2,000 Online Showdown 5 1st (riftdecks.com, Sithis)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "bedeviling-stranger": 3,
-          "scuttle-crab": 2,
-          "tideturner": 2,
-          "reckless-innovator": 3,
-          "stellacorn-herder": 3,
-          "blitzcrank-impassive": 1,
-          "astral-heron": 3,
-          "zhonyas-hourglass": 3,
-          "blade-of-the-exile": 3,
-          "the-good-stuff": 1,
-          "defy": 3,
-          "gust": 1,
-          "ki-burst": 1,
-          "twilight-shroud": 1,
-          "discipline": 3,
-          "rebuke": 2,
-          "ride-the-wind": 1,
-          "switcheroo": 2,
-          "star-crossed": 1
-        },
-        "battlefields": [
-          "emperors-dais",
-          "hunters-circle",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "gust": 1,
-          "abandon": 1,
-          "an-offer-you-cant-refuse": 2,
-          "ravenbloom-prefect": 2,
-          "star-crossed": 1,
-          "akali-silent": 1,
-          "angler-beast": 1,
-          "baron-nashor": 1
-        }
-      }
-    },
-    {
-      "id": "novariftbound-online-showdown-5-2nd-daughter-of-the-void",
-      "source": "decks/tournament/novariftbound-online-showdown-5-2nd-daughter-of-the-void.json",
-      "legend": "daughter-of-the-void",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 6,
-      "deck": {
-        "name": "NovaRiftbound's $2,000 Online Showdown 5 2nd (riftdecks.com, YBE piorro)",
-        "legend": "daughter-of-the-void",
-        "champion": "kaisa",
-        "main": {
-          "kaisa": 1,
-          "plundering-poro": 3,
-          "watchful-sentry": 3,
-          "bilgewater-tracker": 3,
-          "lecturing-yordle": 2,
-          "noxus-hopeful": 3,
-          "brynhir-thundersong": 3,
-          "ferrous-forerunner": 1,
-          "thousand-tailed-watcher": 3,
-          "the-empyrean": 1,
-          "bellows-breath": 2,
-          "hextech-ray": 2,
-          "stupefy": 3,
-          "falling-star": 3,
-          "smoke-screen": 2,
-          "temporal-breach": 3,
-          "time-warp": 2
-        },
-        "battlefields": [
-          "frozen-fortress",
-          "rockfall-path",
-          "void-gate"
-        ],
-        "runes": {
-          "fury": 7,
-          "mind": 5
-        },
-        "sideboard": {
-          "decree-of-insight": 2,
-          "decree-of-rage": 2,
-          "hextech-ray": 1,
-          "brittle-steel": 2,
-          "lost-to-the-sands": 1,
-          "ferrous-forerunner": 1,
-          "icathian-rain": 1
-        }
-      }
-    },
-    {
-      "id": "novariftbound-online-showdown-5-4th-rogue-assassin",
-      "source": "decks/tournament/novariftbound-online-showdown-5-4th-rogue-assassin.json",
-      "legend": "rogue-assassin",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 2,
-      "deck": {
-        "name": "NovaRiftbound's $2,000 Online Showdown 5 4th (riftdecks.com, Connor Morganfield)",
-        "legend": "rogue-assassin",
-        "champion": "akali-deadly-weapon",
-        "main": {
-          "akali-deadly-weapon": 1,
-          "mischievous-marai": 2,
-          "scuttle-crab": 3,
-          "kaisa": 2,
-          "stellacorn-herder": 3,
-          "tomb-raider-barbara": 1,
-          "blitzcrank-impassive": 2,
-          "irelia-fervent": 2,
-          "astral-heron": 3,
-          "long-sword": 2,
-          "zhonyas-hourglass": 3,
-          "steraks-gage": 1,
-          "defy": 3,
-          "shuriken-flip": 3,
-          "discipline": 3,
-          "falling-star": 3,
-          "not-so-fast": 1,
-          "back-off": 2
-        },
-        "battlefields": [
-          "forgotten-monument",
-          "sigil-of-the-storm",
-          "void-gate"
-        ],
-        "runes": {
-          "calm": 6,
-          "fury": 6
-        },
-        "sideboard": {
-          "hush": 1,
-          "against-the-odds": 2,
-          "brittle-steel": 1,
-          "not-so-fast": 1,
-          "janna-savior": 1,
-          "akali-silent": 1,
-          "thermo-beam": 1,
-          "ferrous-forerunner": 2
-        }
-      }
-    },
-    {
-      "id": "novariftbound-online-showdown-5-8th-the-exile",
-      "source": "decks/tournament/novariftbound-online-showdown-5-8th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "NovaRiftbound's $2,000 Online Showdown 5 8th (riftdecks.com, 쓰레기캔)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "bedeviling-stranger": 3,
-          "scuttle-crab": 3,
-          "tideturner": 2,
-          "reckless-innovator": 3,
-          "stellacorn-herder": 3,
-          "blitzcrank-impassive": 1,
-          "astral-heron": 3,
-          "baron-nashor": 1,
-          "zhonyas-hourglass": 3,
-          "blade-of-the-exile": 3,
-          "the-good-stuff": 1,
-          "charm": 2,
-          "defy": 2,
-          "abandon": 1,
-          "battle-preparations": 2,
-          "discipline": 3,
-          "rebuke": 2,
-          "star-crossed": 1
-        },
-        "battlefields": [
-          "emperors-dais",
-          "forbidding-waste",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        },
-        "sideboard": {
-          "defy": 1,
-          "hush": 1,
-          "not-so-fast": 1,
-          "ravenbloom-prefect": 2,
-          "tomb-raider-barbara": 2,
-          "vex-apathetic": 1,
-          "whiteflame-protector": 1,
-          "baron-nashor": 1
         }
       }
     },
@@ -2899,440 +887,6 @@
       }
     },
     {
-      "id": "orlando-showdown-1st-the-exile",
-      "source": "decks/tournament/orlando-showdown-1st-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 1st (runesandrift.com, MERC Koopastar)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "discipline": 3,
-          "zhonyas-hourglass": 3,
-          "tideturner": 3,
-          "stellacorn-herder": 3,
-          "astral-heron": 3,
-          "reckless-innovator": 3,
-          "bedeviling-stranger": 3,
-          "blade-of-the-exile": 3,
-          "defy": 2,
-          "gust": 2,
-          "rebuke": 2,
-          "scuttle-crab": 2,
-          "not-so-fast": 1,
-          "switcheroo": 1,
-          "star-crossed": 1,
-          "baron-nashor": 1,
-          "battle-preparations": 1,
-          "blitzcrank-impassive": 2
-        },
-        "battlefields": [
-          "emperors-dais",
-          "star-spring",
-          "rakelstake"
-        ],
-        "runes": {
-          "chaos": 7,
-          "calm": 5
-        },
-        "sideboard": {
-          "decree-of-focus": 2,
-          "an-offer-you-cant-refuse": 2,
-          "defy": 1,
-          "not-so-fast": 1,
-          "star-crossed": 1,
-          "vex-apathetic": 1,
-          "akali-silent": 1,
-          "hush": 1
-        }
-      }
-    },
-    {
-      "id": "orlando-showdown-2nd-the-exile",
-      "source": "decks/tournament/orlando-showdown-2nd-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 2nd (runesandrift.com, Felipe)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "defy": 3,
-          "discipline": 3,
-          "zhonyas-hourglass": 3,
-          "tideturner": 3,
-          "stellacorn-herder": 3,
-          "scuttle-crab": 3,
-          "astral-heron": 3,
-          "blade-of-the-exile": 3,
-          "gust": 2,
-          "switcheroo": 2,
-          "battle-preparations": 2,
-          "reckless-innovator": 2,
-          "bedeviling-stranger": 2,
-          "rebuke": 1,
-          "not-so-fast": 1,
-          "star-crossed": 1,
-          "blitzcrank-impassive": 2
-        },
-        "battlefields": [
-          "emperors-dais",
-          "star-spring",
-          "rakelstake"
-        ],
-        "runes": {
-          "chaos": 7,
-          "calm": 5
-        },
-        "sideboard": {
-          "decree-of-focus": 2,
-          "an-offer-you-cant-refuse": 2,
-          "rebuke": 1,
-          "not-so-fast": 1,
-          "star-crossed": 1,
-          "abandon": 1,
-          "baron-nashor": 1,
-          "vex-apathetic": 1
-        }
-      }
-    },
-    {
-      "id": "orlando-showdown-3rd-voidreaver",
-      "source": "decks/tournament/orlando-showdown-3rd-voidreaver.json",
-      "legend": "voidreaver",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 1,
-      "deck": {
-        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 3rd (runesandrift.com, LURK xSimo)",
-        "legend": "voidreaver",
-        "champion": "khazix",
-        "main": {
-          "khazix": 1,
-          "punch-first": 3,
-          "irresistible-faefolk": 3,
-          "void-assault": 3,
-          "reckless-innovator": 3,
-          "the-good-stuff": 3,
-          "traveling-merchant": 2,
-          "shadow-order-disciple": 2,
-          "up-from-the-deep": 2,
-          "sabotage": 1,
-          "gust": 1,
-          "ride-the-wind": 1,
-          "tideturner": 1,
-          "hard-bargain": 1,
-          "switcheroo": 1,
-          "star-crossed": 1,
-          "onslaught": 1,
-          "rampage": 1,
-          "bloodscent-swarm": 1,
-          "fizz-trickster": 2,
-          "rengar-trophy-hunter": 2,
-          "vex-apathetic": 2,
-          "zed-without-a-sound": 2
-        },
-        "battlefields": [
-          "forbidding-waste",
-          "star-spring",
-          "sandswept-tomb"
-        ],
-        "runes": {
-          "body": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "an-offer-you-cant-refuse": 2,
-          "unyielding-spirit": 1,
-          "sabotage": 1,
-          "gust": 1,
-          "hard-bargain": 1,
-          "star-crossed": 1,
-          "rampage": 1,
-          "decree-of-strength": 1,
-          "graves-blasting-through": 1
-        }
-      }
-    },
-    {
-      "id": "orlando-showdown-4th-daughter-of-the-void",
-      "source": "decks/tournament/orlando-showdown-4th-daughter-of-the-void.json",
-      "legend": "daughter-of-the-void",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 6,
-      "deck": {
-        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 4th (runesandrift.com, Frosty)",
-        "legend": "daughter-of-the-void",
-        "champion": "kaisa",
-        "main": {
-          "kaisa": 1,
-          "hextech-ray": 3,
-          "noxus-hopeful": 3,
-          "brynhir-thundersong": 3,
-          "falling-star": 3,
-          "lecturing-yordle": 3,
-          "stupefy": 3,
-          "thousand-tailed-watcher": 3,
-          "temporal-breach": 3,
-          "bilgewater-tracker": 3,
-          "smoke-screen": 2,
-          "singularity": 2,
-          "time-warp": 2,
-          "bellows-breath": 2,
-          "the-empyrean": 2,
-          "consult-the-past": 1,
-          "brittle-steel": 1
-        },
-        "battlefields": [
-          "void-gate",
-          "rockfall-path",
-          "frozen-fortress"
-        ],
-        "runes": {
-          "fury": 7,
-          "mind": 5
-        },
-        "sideboard": {
-          "decree-of-rage": 3,
-          "thermo-beam": 2,
-          "ferrous-forerunner": 2,
-          "retreat": 1,
-          "bellows-breath": 1,
-          "brittle-steel": 1
-        }
-      }
-    },
-    {
-      "id": "orlando-showdown-5th-the-exile",
-      "source": "decks/tournament/orlando-showdown-5th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 5th (runesandrift.com, TM2)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "defy": 3,
-          "discipline": 3,
-          "zhonyas-hourglass": 3,
-          "gust": 3,
-          "tideturner": 3,
-          "stellacorn-herder": 3,
-          "astral-heron": 3,
-          "blade-of-the-exile": 3,
-          "switcheroo": 2,
-          "scuttle-crab": 2,
-          "reckless-innovator": 2,
-          "bedeviling-stranger": 2,
-          "rebuke": 1,
-          "traveling-merchant": 1,
-          "not-so-fast": 1,
-          "star-crossed": 1,
-          "battle-preparations": 1,
-          "blitzcrank-impassive": 2
-        },
-        "battlefields": [
-          "emperors-dais",
-          "star-spring",
-          "rakelstake"
-        ],
-        "runes": {
-          "chaos": 7,
-          "calm": 5
-        },
-        "sideboard": {
-          "tomb-raider-barbara": 2,
-          "decree-of-focus": 2,
-          "an-offer-you-cant-refuse": 2,
-          "rebuke": 1,
-          "not-so-fast": 1,
-          "star-crossed": 1,
-          "baron-nashor": 1
-        }
-      }
-    },
-    {
-      "id": "orlando-showdown-6th-the-exile",
-      "source": "decks/tournament/orlando-showdown-6th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 6th (runesandrift.com, CTCG Relivia)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "discipline": 3,
-          "zhonyas-hourglass": 3,
-          "traveling-merchant": 3,
-          "tideturner": 3,
-          "stellacorn-herder": 3,
-          "astral-heron": 3,
-          "blade-of-the-exile": 3,
-          "defy": 2,
-          "gust": 2,
-          "switcheroo": 2,
-          "battle-preparations": 2,
-          "reckless-innovator": 2,
-          "bedeviling-stranger": 2,
-          "rebuke": 1,
-          "not-so-fast": 1,
-          "star-crossed": 1,
-          "baron-nashor": 1,
-          "blitzcrank-impassive": 2
-        },
-        "battlefields": [
-          "star-spring",
-          "hunters-circle",
-          "rakelstake"
-        ],
-        "runes": {
-          "chaos": 7,
-          "calm": 5
-        },
-        "sideboard": {
-          "vex-apathetic": 2,
-          "decree-of-focus": 2,
-          "an-offer-you-cant-refuse": 2,
-          "rebuke": 1,
-          "not-so-fast": 1,
-          "hush": 1,
-          "reckless-innovator": 1
-        }
-      }
-    },
-    {
-      "id": "orlando-showdown-7th-defender-of-tomorrow",
-      "source": "decks/tournament/orlando-showdown-7th-defender-of-tomorrow.json",
-      "legend": "defender-of-tomorrow",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 2,
-      "deck": {
-        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 7th (runesandrift.com, Swagyolo420yea)",
-        "legend": "defender-of-tomorrow",
-        "champion": "jayce-brilliant-inventor",
-        "main": {
-          "jayce-brilliant-inventor": 1,
-          "garbage-grabber": 3,
-          "flurry-of-blades": 3,
-          "mobilize": 3,
-          "catalyst-of-aeons": 3,
-          "dazzling-aurora": 3,
-          "bellows-breath": 3,
-          "gutter-palace": 3,
-          "elder-dragon": 3,
-          "dredge-up": 3,
-          "clairvoyance": 3,
-          "platewyrm-egg": 3,
-          "repulse": 2,
-          "progress-day": 1,
-          "sabotage": 1,
-          "temporal-breach": 1,
-          "avalanche": 1
-        },
-        "battlefields": [
-          "sigil-of-the-storm",
-          "forgotten-monument",
-          "dragon-roost"
-        ],
-        "runes": {
-          "body": 7,
-          "mind": 5
-        },
-        "sideboard": {
-          "disposal-order": 3,
-          "rocket-barrage": 2,
-          "deadly-flourish": 2,
-          "progress-day": 1,
-          "sprite-burst": 1,
-          "temporal-breach": 1
-        }
-      }
-    },
-    {
-      "id": "popbees-release-top4-radiant-dawn",
-      "source": "decks/tournament/popbees-release-top4-radiant-dawn.json",
-      "legend": "radiant-dawn",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "曙光测试 (riftdecks.com, 小星星)",
-        "legend": "radiant-dawn",
-        "champion": "leona-zealot",
-        "main": {
-          "leona-zealot": 1,
-          "entrenched-boar": 2,
-          "mutated-mouser": 3,
-          "scuttle-crab": 3,
-          "kennen-keeper-of-balance": 1,
-          "solari-shieldbearer": 2,
-          "riven-broken-blade": 1,
-          "solari-chief": 1,
-          "vi-peacekeeper": 2,
-          "monch": 1,
-          "storm-raptor": 3,
-          "eclipse-herald": 2,
-          "blossoming-dreamroot": 2,
-          "spirits-refuge": 2,
-          "ki-burst": 2,
-          "life-from-stone": 2,
-          "thwonk": 1,
-          "back-off": 2,
-          "call-to-glory": 3,
-          "one-two-punch": 2,
-          "zenith-blade": 2
-        },
-        "battlefields": [
-          "bandle-tree",
-          "monastery-of-hirana",
-          "targons-peak"
-        ],
-        "runes": {
-          "calm": 6,
-          "order": 6
-        },
-        "sideboard": {
-          "charm": 1,
-          "decree-of-focus": 1,
-          "defy": 1,
-          "decree-of-unity": 2,
-          "ki-barrier": 2,
-          "not-so-fast": 1,
-          "salvage": 2
-        }
-      }
-    },
-    {
       "id": "radiance-set-release-case-1st-bashful-bloom",
       "source": "decks/tournament/radiance-set-release-case-1st-bashful-bloom.json",
       "legend": "bashful-bloom",
@@ -3383,169 +937,6 @@
           "back-off": 1,
           "akali-silent": 1,
           "hush": 1
-        }
-      }
-    },
-    {
-      "id": "radiance-set-release-case-2nd-daughter-of-the-void",
-      "source": "decks/tournament/radiance-set-release-case-2nd-daughter-of-the-void.json",
-      "legend": "daughter-of-the-void",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 6,
-      "deck": {
-        "name": "Radiance Set Release Case Tournament, Runes & Rift 2nd (runesandrift.com, IcrazyFool)",
-        "legend": "daughter-of-the-void",
-        "champion": "kaisa",
-        "main": {
-          "kaisa": 1,
-          "noxus-hopeful": 3,
-          "brynhir-thundersong": 3,
-          "falling-star": 3,
-          "stupefy": 3,
-          "watchful-sentry": 3,
-          "thousand-tailed-watcher": 3,
-          "plundering-poro": 3,
-          "temporal-breach": 3,
-          "bilgewater-tracker": 3,
-          "hextech-ray": 2,
-          "lecturing-yordle": 2,
-          "smoke-screen": 2,
-          "the-empyrean": 2,
-          "orb-of-regret": 1,
-          "time-warp": 1,
-          "bellows-breath": 1,
-          "lost-to-the-sands": 1
-        },
-        "battlefields": [
-          "void-gate",
-          "rockfall-path",
-          "frozen-fortress"
-        ],
-        "runes": {
-          "fury": 7,
-          "mind": 5
-        },
-        "sideboard": {
-          "ferrous-forerunner": 2,
-          "decree-of-rage": 2,
-          "retreat": 1,
-          "singularity": 1,
-          "icathian-rain": 1,
-          "pickpocket": 1,
-          "brittle-steel": 1,
-          "decree-of-insight": 1
-        }
-      }
-    },
-    {
-      "id": "radiance-set-release-case-4th-heart-of-the-tempest",
-      "source": "decks/tournament/radiance-set-release-case-4th-heart-of-the-tempest.json",
-      "legend": "heart-of-the-tempest",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 9,
-      "deck": {
-        "name": "Radiance Set Release Case Tournament, Runes & Rift 4th (runesandrift.com, Redik)",
-        "legend": "heart-of-the-tempest",
-        "champion": "kennen-storm-of-shuriken",
-        "main": {
-          "kennen-storm-of-shuriken": 1,
-          "ride-the-wind": 3,
-          "traveling-merchant": 3,
-          "rhasa-the-sunderer": 3,
-          "seal-of-discord": 3,
-          "lightning-rush": 3,
-          "trifarian-captain": 3,
-          "gust": 2,
-          "tideturner": 2,
-          "last-rites": 2,
-          "reckless-innovator": 2,
-          "rebuke": 1,
-          "flash": 1,
-          "switcheroo": 1,
-          "star-crossed": 1,
-          "abandon": 1,
-          "decree-of-unity": 1,
-          "bedeviling-stranger": 1,
-          "nocturne-horrifying": 3,
-          "fizz-trickster": 2,
-          "ezreal-prodigy": 1
-        },
-        "battlefields": [
-          "zaun-warrens",
-          "minefield",
-          "sandswept-tomb"
-        ],
-        "runes": {
-          "chaos": 9,
-          "order": 3
-        },
-        "sideboard": {
-          "an-offer-you-cant-refuse": 2,
-          "hard-bargain": 1,
-          "switcheroo": 1,
-          "star-crossed": 1,
-          "heedless-resurrection": 1,
-          "vex-apathetic": 1,
-          "vi-peacekeeper": 1,
-          "ravenbloom-prefect": 1,
-          "decree-of-unity": 1
-        }
-      }
-    },
-    {
-      "id": "radiance-set-release-case-6th-deceiver",
-      "source": "decks/tournament/radiance-set-release-case-6th-deceiver.json",
-      "legend": "deceiver",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 1,
-      "deck": {
-        "name": "Radiance Set Release Case Tournament, Runes & Rift 6th (runesandrift.com, Sna1L)",
-        "legend": "deceiver",
-        "champion": "leblanc-fragmented",
-        "main": {
-          "leblanc-fragmented": 1,
-          "soaring-scout": 3,
-          "harnessed-dragon": 3,
-          "baited-hook": 3,
-          "glasc-mixologist": 3,
-          "ruined-rex": 3,
-          "black-rose-dignitary": 3,
-          "sacrifice": 3,
-          "watchful-sentry": 2,
-          "honest-broker": 2,
-          "deathgrip": 2,
-          "rift-herald": 2,
-          "mirror-image": 2,
-          "chakram-dancer": 1,
-          "atakhan": 1,
-          "karthus-eternal": 3,
-          "vi-peacekeeper": 3
-        },
-        "battlefields": [
-          "windswept-hillock",
-          "dusk-rose-lab",
-          "star-spring"
-        ],
-        "runes": {
-          "order": 8,
-          "mind": 4
-        },
-        "sideboard": {
-          "decree-of-unity": 3,
-          "thousand-tailed-watcher": 2,
-          "salvage": 2,
-          "leblanc-everywhere": 1,
-          "atakhan": 1,
-          "mirror-image": 1
         }
       }
     },
@@ -3602,392 +993,6 @@
       }
     },
     {
-      "id": "regional-europe-stuttgart-1st-heart-of-the-tempest",
-      "source": "decks/tournament/regional-europe-stuttgart-1st-heart-of-the-tempest.json",
-      "legend": "heart-of-the-tempest",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 9,
-      "deck": {
-        "name": "Riftbound Regional Championship Europe, Stuttgart 1st (runesandrift.com, ASC Evansrhim)",
-        "legend": "heart-of-the-tempest",
-        "champion": "kennen-storm-of-shuriken",
-        "main": {
-          "kennen-storm-of-shuriken": 1,
-          "traveling-merchant": 3,
-          "rhasa-the-sunderer": 3,
-          "seal-of-discord": 3,
-          "lightning-rush": 3,
-          "trifarian-captain": 3,
-          "gust": 2,
-          "edge-of-night": 2,
-          "switcheroo": 2,
-          "last-rites": 2,
-          "star-crossed": 2,
-          "reckless-innovator": 2,
-          "bedeviling-stranger": 2,
-          "rebuke": 1,
-          "ride-the-wind": 1,
-          "tideturner": 1,
-          "hidden-blade": 1,
-          "hard-bargain": 1,
-          "an-offer-you-cant-refuse": 1,
-          "nocturne-horrifying": 3,
-          "fizz-trickster": 1
-        },
-        "battlefields": [
-          "zaun-warrens",
-          "minefield",
-          "veiled-temple"
-        ],
-        "runes": {
-          "chaos": 9,
-          "order": 3
-        },
-        "sideboard": {
-          "ravenbloom-prefect": 2,
-          "decree-of-unity": 2,
-          "ride-the-wind": 1,
-          "fizz-trickster": 1,
-          "abandon": 1,
-          "lacerate": 1,
-          "an-offer-you-cant-refuse": 1,
-          "the-good-stuff": 1
-        }
-      }
-    },
-    {
-      "id": "regional-europe-stuttgart-2nd-the-exile",
-      "source": "decks/tournament/regional-europe-stuttgart-2nd-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound Regional Championship Europe, Stuttgart 2nd (runesandrift.com, Sonecon)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "discipline": 3,
-          "zhonyas-hourglass": 3,
-          "stellacorn-herder": 3,
-          "astral-heron": 3,
-          "blade-of-the-exile": 3,
-          "defy": 2,
-          "gust": 2,
-          "traveling-merchant": 2,
-          "tideturner": 2,
-          "switcheroo": 2,
-          "scuttle-crab": 2,
-          "reckless-innovator": 2,
-          "bedeviling-stranger": 2,
-          "en-garde": 1,
-          "rebuke": 1,
-          "not-so-fast": 1,
-          "star-crossed": 1,
-          "baron-nashor": 1,
-          "battle-preparations": 1,
-          "blitzcrank-impassive": 2
-        },
-        "battlefields": [
-          "emperors-dais",
-          "star-spring",
-          "hunters-circle"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "decree-of-focus": 2,
-          "an-offer-you-cant-refuse": 2,
-          "rebuke": 1,
-          "abandon": 1,
-          "vex-apathetic": 1,
-          "ravenbloom-prefect": 1,
-          "hush": 1,
-          "reckless-innovator": 1
-        }
-      }
-    },
-    {
-      "id": "regional-europe-stuttgart-3rd-the-exile",
-      "source": "decks/tournament/regional-europe-stuttgart-3rd-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound Regional Championship Europe, Stuttgart 3rd (runesandrift.com, DiamondHat)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "teemo-scout": 1,
-          "tideturner": 2,
-          "bedeviling-stranger": 3,
-          "scuttle-crab": 2,
-          "reckless-innovator": 3,
-          "blitzcrank-impassive": 2,
-          "astral-heron": 3,
-          "baron-nashor": 1,
-          "defy": 2,
-          "en-garde": 1,
-          "gust": 2,
-          "discipline": 3,
-          "rebuke": 2,
-          "not-so-fast": 1,
-          "switcheroo": 2,
-          "zhonyas-hourglass": 3,
-          "the-good-stuff": 3,
-          "blade-of-the-exile": 3
-        },
-        "battlefields": [
-          "hunters-circle",
-          "star-spring",
-          "emperors-dais"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        },
-        "sideboard": {
-          "an-offer-you-cant-refuse": 2,
-          "star-crossed": 2,
-          "decree-of-focus": 2,
-          "defy": 1,
-          "vex-apathetic": 2,
-          "hush": 1
-        }
-      }
-    },
-    {
-      "id": "regional-europe-stuttgart-4th-the-exile",
-      "source": "decks/tournament/regional-europe-stuttgart-4th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound Regional Championship Europe, Stuttgart 4th (runesandrift.com, BQO Caravaggio)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "discipline": 3,
-          "tideturner": 3,
-          "stellacorn-herder": 3,
-          "astral-heron": 3,
-          "bedeviling-stranger": 3,
-          "blade-of-the-exile": 3,
-          "defy": 2,
-          "zhonyas-hourglass": 2,
-          "gust": 2,
-          "switcheroo": 2,
-          "battle-preparations": 2,
-          "reckless-innovator": 2,
-          "charm": 1,
-          "rebuke": 1,
-          "traveling-merchant": 1,
-          "not-so-fast": 1,
-          "scuttle-crab": 1,
-          "star-crossed": 1,
-          "baron-nashor": 1,
-          "blitzcrank-impassive": 2
-        },
-        "battlefields": [
-          "star-spring",
-          "hunters-circle",
-          "rakelstake"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "vex-apathetic": 2,
-          "an-offer-you-cant-refuse": 2,
-          "zhonyas-hourglass": 1,
-          "rebuke": 1,
-          "decree-of-focus": 2,
-          "hush": 1,
-          "reckless-innovator": 1
-        }
-      }
-    },
-    {
-      "id": "regional-europe-stuttgart-5th-daughter-of-the-void",
-      "source": "decks/tournament/regional-europe-stuttgart-5th-daughter-of-the-void.json",
-      "legend": "daughter-of-the-void",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 6,
-      "deck": {
-        "name": "Riftbound Regional Championship Europe, Stuttgart 5th (runesandrift.com, CTCG DZiden)",
-        "legend": "daughter-of-the-void",
-        "champion": "kaisa",
-        "main": {
-          "kaisa": 1,
-          "plundering-poro": 3,
-          "lecturing-yordle": 2,
-          "bilgewater-tracker": 3,
-          "noxus-hopeful": 3,
-          "brynhir-thundersong": 3,
-          "thousand-tailed-watcher": 3,
-          "the-empyrean": 2,
-          "hextech-ray": 3,
-          "stupefy": 3,
-          "bellows-breath": 1,
-          "falling-star": 3,
-          "smoke-screen": 2,
-          "brittle-steel": 1,
-          "temporal-breach": 3,
-          "singularity": 2,
-          "time-warp": 2
-        },
-        "battlefields": [
-          "frozen-fortress",
-          "void-gate",
-          "rockfall-path"
-        ],
-        "runes": {
-          "mind": 6,
-          "fury": 6
-        },
-        "sideboard": {
-          "sprite-fountain": 1,
-          "brittle-steel": 1,
-          "decree-of-insight": 1,
-          "decree-of-rage": 3,
-          "bellows-breath": 1,
-          "the-empyrean": 1,
-          "ferrous-forerunner": 2
-        }
-      }
-    },
-    {
-      "id": "regional-europe-stuttgart-7th-heart-of-the-tempest",
-      "source": "decks/tournament/regional-europe-stuttgart-7th-heart-of-the-tempest.json",
-      "legend": "heart-of-the-tempest",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 9,
-      "deck": {
-        "name": "Riftbound Regional Championship Europe, Stuttgart 7th (runesandrift.com, HXN Gonkra)",
-        "legend": "heart-of-the-tempest",
-        "champion": "kennen-storm-of-shuriken",
-        "main": {
-          "kennen-storm-of-shuriken": 1,
-          "traveling-merchant": 3,
-          "tideturner": 1,
-          "bedeviling-stranger": 2,
-          "trifarian-captain": 3,
-          "reckless-innovator": 2,
-          "fizz-trickster": 2,
-          "nocturne-horrifying": 3,
-          "rhasa-the-sunderer": 3,
-          "gust": 2,
-          "lightning-rush": 3,
-          "ride-the-wind": 2,
-          "hard-bargain": 1,
-          "switcheroo": 2,
-          "star-crossed": 2,
-          "seal-of-discord": 3,
-          "burn-away": 1,
-          "edge-of-night": 2,
-          "last-rites": 2
-        },
-        "battlefields": [
-          "zaun-warrens",
-          "shadow-temple",
-          "minefield"
-        ],
-        "runes": {
-          "chaos": 9,
-          "order": 3
-        },
-        "sideboard": {
-          "an-offer-you-cant-refuse": 1,
-          "invert-timelines": 1,
-          "decree-of-unity": 2,
-          "abandon": 1,
-          "rebuke": 1,
-          "angler-beast": 1,
-          "glasc-mixologist": 1,
-          "vex-apathetic": 1,
-          "ravenbloom-prefect": 1
-        }
-      }
-    },
-    {
-      "id": "regional-europe-stuttgart-8th-heart-of-the-tempest",
-      "source": "decks/tournament/regional-europe-stuttgart-8th-heart-of-the-tempest.json",
-      "legend": "heart-of-the-tempest",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 9,
-      "deck": {
-        "name": "Riftbound Regional Championship Europe, Stuttgart 8th (runesandrift.com, On Curve Willy)",
-        "legend": "heart-of-the-tempest",
-        "champion": "kennen-storm-of-shuriken",
-        "main": {
-          "kennen-storm-of-shuriken": 1,
-          "traveling-merchant": 3,
-          "tideturner": 1,
-          "bedeviling-stranger": 2,
-          "trifarian-captain": 3,
-          "fizz-trickster": 2,
-          "tornado-warrior": 2,
-          "nocturne-horrifying": 3,
-          "tail-cloaked-matriarch": 3,
-          "rhasa-the-sunderer": 3,
-          "gust": 3,
-          "lightning-rush": 3,
-          "ride-the-wind": 2,
-          "switcheroo": 1,
-          "star-crossed": 2,
-          "seal-of-discord": 3,
-          "an-offer-you-cant-refuse": 1,
-          "last-rites": 2
-        },
-        "battlefields": [
-          "shadow-temple",
-          "zaun-warrens",
-          "minefield"
-        ],
-        "runes": {
-          "order": 3,
-          "chaos": 9
-        },
-        "sideboard": {
-          "ravenbloom-prefect": 1,
-          "baron-nashor": 1,
-          "hard-bargain": 1,
-          "switcheroo": 1,
-          "abandon": 1,
-          "lacerate": 1,
-          "decree-of-unity": 2,
-          "the-harrowing": 1,
-          "an-offer-you-cant-refuse": 1
-        }
-      }
-    },
-    {
       "id": "robo-hunters-nexus-night-2nd-chem-baroness",
       "source": "decks/tournament/robo-hunters-nexus-night-2nd-chem-baroness.json",
       "legend": "chem-baroness",
@@ -4036,488 +1041,6 @@
           "ashe-focused": 1,
           "unchecked-power": 1,
           "the-ruination": 1
-        }
-      }
-    },
-    {
-      "id": "runes-rift-open-25-1st-heart-of-the-tempest",
-      "source": "decks/tournament/runes-rift-open-25-1st-heart-of-the-tempest.json",
-      "legend": "heart-of-the-tempest",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 9,
-      "deck": {
-        "name": "Runes & Rift Open 25 1st (runesandrift.com, Simple)",
-        "legend": "heart-of-the-tempest",
-        "champion": "kennen-storm-of-shuriken",
-        "main": {
-          "kennen-storm-of-shuriken": 1,
-          "traveling-merchant": 3,
-          "rhasa-the-sunderer": 3,
-          "seal-of-discord": 3,
-          "tail-cloaked-matriarch": 3,
-          "lightning-rush": 3,
-          "trifarian-captain": 3,
-          "gust": 2,
-          "ride-the-wind": 2,
-          "last-rites": 2,
-          "tornado-warrior": 2,
-          "bedeviling-stranger": 2,
-          "flash": 1,
-          "switcheroo": 1,
-          "star-crossed": 1,
-          "shadows-of-the-past": 1,
-          "an-offer-you-cant-refuse": 1,
-          "nocturne-horrifying": 3,
-          "fizz-trickster": 2,
-          "ezreal-prodigy": 1
-        },
-        "battlefields": [
-          "zaun-warrens",
-          "minefield",
-          "ruined-monastery"
-        ],
-        "runes": {
-          "chaos": 9,
-          "order": 3
-        },
-        "sideboard": {
-          "vex-apathetic": 2,
-          "decree-of-unity": 2,
-          "rebuke": 1,
-          "switcheroo": 1,
-          "star-crossed": 1,
-          "abandon": 1,
-          "ravenbloom-prefect": 1,
-          "an-offer-you-cant-refuse": 1
-        }
-      }
-    },
-    {
-      "id": "runes-rift-open-25-3rd-the-exile",
-      "source": "decks/tournament/runes-rift-open-25-3rd-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Runes & Rift Open 25 3rd (runesandrift.com, AA Romomo)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "defy": 3,
-          "discipline": 3,
-          "zhonyas-hourglass": 3,
-          "stellacorn-herder": 3,
-          "astral-heron": 3,
-          "reckless-innovator": 3,
-          "bedeviling-stranger": 3,
-          "blade-of-the-exile": 3,
-          "meditation": 2,
-          "tideturner": 2,
-          "scuttle-crab": 2,
-          "battle-preparations": 2,
-          "gust": 1,
-          "rebuke": 1,
-          "star-crossed": 1,
-          "abandon": 1,
-          "baron-nashor": 1,
-          "ki-burst": 1,
-          "sirens-song": 1
-        },
-        "battlefields": [
-          "star-spring",
-          "valley-of-idols",
-          "hunters-circle"
-        ],
-        "runes": {
-          "chaos": 7,
-          "calm": 5
-        },
-        "sideboard": {
-          "hunker-down": 2,
-          "an-offer-you-cant-refuse": 2,
-          "gust": 1,
-          "rebuke": 1,
-          "not-so-fast": 1,
-          "star-crossed": 1,
-          "decree-of-focus": 1,
-          "hush": 1
-        }
-      }
-    },
-    {
-      "id": "scg-con-hartford-10k-1st-the-exile",
-      "source": "decks/tournament/scg-con-hartford-10k-1st-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound $10K, SCG CON Hartford 1st 8-0-0 (riftdecks.com, NicT17)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "bedeviling-stranger": 2,
-          "scuttle-crab": 3,
-          "tideturner": 3,
-          "reckless-innovator": 2,
-          "stellacorn-herder": 3,
-          "blitzcrank-impassive": 1,
-          "astral-heron": 3,
-          "zhonyas-hourglass": 3,
-          "blade-of-the-exile": 3,
-          "defy": 3,
-          "gust": 2,
-          "battle-preparations": 2,
-          "discipline": 3,
-          "rebuke": 2,
-          "switcheroo": 2,
-          "star-crossed": 2
-        },
-        "battlefields": [
-          "emperors-dais",
-          "hallowed-tomb",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        },
-        "sideboard": {
-          "decree-of-focus": 2,
-          "hush": 1,
-          "an-offer-you-cant-refuse": 1,
-          "not-so-fast": 2,
-          "tomb-raider-barbara": 2,
-          "blitzcrank-impassive": 1,
-          "baron-nashor": 1
-        }
-      }
-    },
-    {
-      "id": "scg-con-hartford-10k-2nd-heart-of-the-tempest",
-      "source": "decks/tournament/scg-con-hartford-10k-2nd-heart-of-the-tempest.json",
-      "legend": "heart-of-the-tempest",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 9,
-      "deck": {
-        "name": "Riftbound $10K, SCG CON Hartford 2nd 8-2-0 (riftdecks.com, theslipster)",
-        "legend": "heart-of-the-tempest",
-        "champion": "kennen-storm-of-shuriken",
-        "main": {
-          "kennen-storm-of-shuriken": 1,
-          "bedeviling-stranger": 2,
-          "traveling-merchant": 3,
-          "trifarian-captain": 3,
-          "ezreal-prodigy": 1,
-          "fizz-trickster": 2,
-          "tornado-warrior": 2,
-          "nocturne-horrifying": 2,
-          "tail-cloaked-matriarch": 3,
-          "rhasa-the-sunderer": 3,
-          "seal-of-discord": 3,
-          "last-rites": 2,
-          "gust": 2,
-          "lightning-rush": 3,
-          "flash": 1,
-          "ride-the-wind": 2,
-          "switcheroo": 2,
-          "shadows-of-the-past": 1,
-          "star-crossed": 2
-        },
-        "battlefields": [
-          "minefield",
-          "ruined-monastery",
-          "zaun-warrens"
-        ],
-        "runes": {
-          "chaos": 9,
-          "order": 3
-        },
-        "sideboard": {
-          "abandon": 1,
-          "an-offer-you-cant-refuse": 2,
-          "decree-of-unity": 2,
-          "rebuke": 1,
-          "ravenbloom-prefect": 1,
-          "nocturne-horrifying": 1,
-          "vex-apathetic": 2
-        }
-      }
-    },
-    {
-      "id": "scg-con-hartford-10k-4th-the-exile",
-      "source": "decks/tournament/scg-con-hartford-10k-4th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound $10K, SCG CON Hartford 4th 6-1-0 (riftdecks.com, PowersFire)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "bedeviling-stranger": 3,
-          "scuttle-crab": 2,
-          "tideturner": 3,
-          "reckless-innovator": 2,
-          "stellacorn-herder": 3,
-          "blitzcrank-impassive": 1,
-          "astral-heron": 3,
-          "zhonyas-hourglass": 3,
-          "blade-of-the-exile": 3,
-          "charm": 1,
-          "defy": 3,
-          "gust": 2,
-          "discipline": 3,
-          "rebuke": 2,
-          "ride-the-wind": 1,
-          "switcheroo": 2,
-          "star-crossed": 2
-        },
-        "battlefields": [
-          "emperors-dais",
-          "hunters-circle",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "decree-of-focus": 1,
-          "hush": 1,
-          "twilight-shroud": 1,
-          "an-offer-you-cant-refuse": 2,
-          "not-so-fast": 1,
-          "back-off": 1,
-          "ravenbloom-prefect": 1,
-          "vex-apathetic": 1,
-          "baron-nashor": 1
-        }
-      }
-    },
-    {
-      "id": "scg-con-hartford-10k-61st-hand-of-noxus",
-      "source": "decks/tournament/scg-con-hartford-10k-61st-hand-of-noxus.json",
-      "legend": "hand-of-noxus",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "Riftbound $10K, SCG CON Hartford 61st 2-3-0 (riftdecks.com, Andrew_Letourneau)",
-        "legend": "hand-of-noxus",
-        "champion": "darius-trifarian",
-        "main": {
-          "darius-trifarian": 1,
-          "honest-broker": 3,
-          "trifarian-captain": 3,
-          "trifarian-gloryseeker": 3,
-          "kennen-keeper-of-balance": 1,
-          "vanguard-captain": 3,
-          "xin-zhao-vigilant": 3,
-          "noxus-hopeful": 3,
-          "spectral-matron": 3,
-          "safety-inspector": 3,
-          "seal-of-unity": 3,
-          "baited-hook": 3,
-          "falling-star": 2,
-          "rally-the-troops": 3,
-          "imperial-decree": 3
-        },
-        "battlefields": [
-          "seat-of-power",
-          "trifarian-war-camp",
-          "zaun-warrens"
-        ],
-        "runes": {
-          "fury": 4,
-          "order": 8
-        },
-        "sideboard": {
-          "cleave": 2,
-          "decree-of-unity": 2,
-          "salvage": 2,
-          "bilgewater-tracker": 2,
-          "antagonistic-apparatus": 2
-        }
-      }
-    },
-    {
-      "id": "scg-con-hartford-10k-6th-heart-of-the-tempest",
-      "source": "decks/tournament/scg-con-hartford-10k-6th-heart-of-the-tempest.json",
-      "legend": "heart-of-the-tempest",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 9,
-      "deck": {
-        "name": "Riftbound $10K, SCG CON Hartford 6th 5-1-0 (riftdecks.com, Klymb)",
-        "legend": "heart-of-the-tempest",
-        "champion": "kennen-storm-of-shuriken",
-        "main": {
-          "kennen-storm-of-shuriken": 1,
-          "bedeviling-stranger": 2,
-          "tideturner": 1,
-          "traveling-merchant": 3,
-          "trifarian-captain": 3,
-          "fizz-trickster": 1,
-          "nocturne-horrifying": 3,
-          "baron-nashor": 2,
-          "rhasa-the-sunderer": 3,
-          "seal-of-discord": 3,
-          "last-rites": 2,
-          "gust": 2,
-          "lightning-rush": 3,
-          "an-offer-you-cant-refuse": 1,
-          "hard-bargain": 1,
-          "ride-the-wind": 3,
-          "switcheroo": 2,
-          "star-crossed": 2,
-          "the-harrowing": 2
-        },
-        "battlefields": [
-          "minefield",
-          "shadow-temple",
-          "zaun-warrens"
-        ],
-        "runes": {
-          "chaos": 12
-        },
-        "sideboard": {
-          "an-offer-you-cant-refuse": 1,
-          "hard-bargain": 1,
-          "rebuke": 1,
-          "fizz-trickster": 1,
-          "ravenbloom-prefect": 2,
-          "star-crossed": 1,
-          "up-from-the-deep": 1,
-          "vex-apathetic": 2
-        }
-      }
-    },
-    {
-      "id": "scg-con-hartford-10k-72nd-purifier",
-      "source": "decks/tournament/scg-con-hartford-10k-72nd-purifier.json",
-      "legend": "purifier",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 1,
-      "deck": {
-        "name": "Riftbound $10K, SCG CON Hartford 72nd 2-3-0 (riftdecks.com, Shrek2onVHS)",
-        "legend": "purifier",
-        "champion": "lucian-merciless",
-        "main": {
-          "lucian-merciless": 1,
-          "gem-jammer": 1,
-          "irresistible-faefolk": 3,
-          "pit-rookie": 2,
-          "first-mate": 3,
-          "kinkou-initiate": 3,
-          "akshan-mischievous": 1,
-          "kaisa": 3,
-          "graves-blasting-through": 3,
-          "dorans-blade": 3,
-          "long-sword": 3,
-          "portable-portal": 1,
-          "blighted-battleaxe": 2,
-          "punch-first": 3,
-          "repulse": 2,
-          "sabotage": 2,
-          "relentless-pursuit": 2,
-          "rampage": 2
-        },
-        "battlefields": [
-          "forbidding-waste",
-          "forge-of-the-fluft",
-          "zaun-warrens"
-        ],
-        "runes": {
-          "body": 7,
-          "fury": 5
-        },
-        "sideboard": {
-          "decree-of-strength": 1,
-          "repulse": 1,
-          "brittle-steel": 1,
-          "relentless-pursuit": 1,
-          "akshan-mischievous": 1,
-          "trinity-force": 1,
-          "brynhir-thundersong": 1,
-          "ferrous-forerunner": 1,
-          "ruin-runner": 2
-        }
-      }
-    },
-    {
-      "id": "scg-con-hartford-10k-8th-the-exile",
-      "source": "decks/tournament/scg-con-hartford-10k-8th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 25,
-      "deck": {
-        "name": "Riftbound $10K, SCG CON Hartford 8th 5-2-0 (riftdecks.com, DThai94)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "bedeviling-stranger": 3,
-          "evelynn": 2,
-          "tideturner": 3,
-          "reckless-innovator": 3,
-          "stellacorn-herder": 3,
-          "blitzcrank-impassive": 1,
-          "riven-deserter": 1,
-          "astral-heron": 3,
-          "zhonyas-hourglass": 3,
-          "blade-of-the-exile": 3,
-          "defy": 3,
-          "gust": 2,
-          "battle-preparations": 2,
-          "discipline": 3,
-          "rebuke": 2,
-          "ride-the-wind": 1,
-          "switcheroo": 1
-        },
-        "battlefields": [
-          "hunters-circle",
-          "star-spring",
-          "targons-peak"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "decree-of-focus": 2,
-          "abandon": 1,
-          "an-offer-you-cant-refuse": 1,
-          "not-so-fast": 1,
-          "ravenbloom-prefect": 2,
-          "star-crossed": 1,
-          "vex-apathetic": 1,
-          "baron-nashor": 1
         }
       }
     },
@@ -4572,55 +1095,6 @@
           "akali-silent": 1,
           "mageseeker-warden": 2,
           "singularity": 1
-        }
-      }
-    },
-    {
-      "id": "shenyang-radiance-practice-top4-defender-of-tomorrow",
-      "source": "decks/tournament/shenyang-radiance-practice-top4-defender-of-tomorrow.json",
-      "legend": "defender-of-tomorrow",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "legendLists": 2,
-      "deck": {
-        "name": "杰斯 (riftdecks.com, 阿达)",
-        "legend": "defender-of-tomorrow",
-        "champion": "jayce-brilliant-inventor",
-        "main": {
-          "jayce-brilliant-inventor": 1,
-          "elder-dragon": 3,
-          "garbage-grabber": 2,
-          "platewyrm-egg": 3,
-          "gutter-palace": 2,
-          "dazzling-aurora": 3,
-          "bellows-breath": 3,
-          "flurry-of-blades": 3,
-          "sabotage": 2,
-          "dredge-up": 3,
-          "mobilize": 3,
-          "temporal-breach": 1,
-          "catalyst-of-aeons": 3,
-          "deadly-flourish": 2,
-          "rocket-barrage": 1,
-          "promising-future": 2,
-          "clairvoyance": 3
-        },
-        "battlefields": [
-          "dragon-roost",
-          "forgotten-monument",
-          "sigil-of-the-storm"
-        ],
-        "runes": {
-          "body": 7,
-          "mind": 5
-        },
-        "sideboard": {
-          "decree-of-strength": 2,
-          "disposal-order": 2,
-          "turn-to-dust": 2,
-          "rocket-barrage": 2,
-          "sprite-burst": 2
         }
       }
     },
@@ -4732,54 +1206,6 @@
       }
     },
     {
-      "id": "community-blind-monk",
-      "source": "decks/tournament/community/blind-monk.json",
-      "legend": "blind-monk",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 2,
-      "legendLists": 1,
-      "deck": {
-        "name": "Lee Sin Ascetic (piltoverarchive.com, Vibe-Raider)",
-        "legend": "blind-monk",
-        "champion": "lee-sin-ascetic",
-        "main": {
-          "lee-sin-ascetic": 1,
-          "hunker-down": 3,
-          "pillaged-armory": 2,
-          "charm": 3,
-          "defy": 3,
-          "hush": 1,
-          "punch-first": 3,
-          "clockwork-keeper": 2,
-          "discipline": 3,
-          "lonely-poro": 3,
-          "portable-portal": 1,
-          "scuttle-crab": 3,
-          "wallop": 3,
-          "zhonyas-hourglass": 3,
-          "not-so-fast": 1,
-          "rampage": 2,
-          "sett-brawler": 3
-        },
-        "battlefields": [
-          "amateur-recital",
-          "star-spring",
-          "windswept-hillock"
-        ],
-        "runes": {
-          "calm": 6,
-          "body": 6
-        },
-        "sideboard": {
-          "decree-of-strength": 2,
-          "sabotage": 3,
-          "disarming-rake": 3,
-          "trinity-force": 2
-        }
-      }
-    },
-    {
       "id": "community-bounty-hunter",
       "source": "decks/tournament/community/bounty-hunter.json",
       "legend": "bounty-hunter",
@@ -4836,157 +1262,57 @@
       }
     },
     {
-      "id": "community-dark-child",
-      "source": "decks/tournament/community/dark-child.json",
-      "legend": "dark-child",
+      "id": "community-gloomist",
+      "source": "decks/tournament/community/gloomist.json",
+      "legend": "gloomist",
       "hasSideboard": true,
       "sideboardCards": 10,
       "tier": 2,
       "legendLists": 1,
       "deck": {
-        "name": "S5: Miracle Baron (piltoverarchive.com, Tropickyle)",
-        "legend": "dark-child",
-        "champion": "annie-stubborn",
+        "name": "Vex holding (radiance update) (piltoverarchive.com, tonythesaltytiger)",
+        "legend": "gloomist",
+        "champion": "vex-apathetic",
         "main": {
-          "annie-stubborn": 1,
-          "acceptable-losses": 2,
-          "gust": 2,
-          "runeblade-anvil": 3,
-          "detonate": 3,
-          "hard-bargain": 2,
-          "sirens-song": 1,
-          "treasure-trove": 3,
-          "ride-the-wind": 1,
-          "rebuke": 1,
-          "reckless-innovator": 3,
-          "sneaky-deckhand": 3,
-          "the-good-stuff": 1,
-          "kaisa": 3,
-          "noxus-hopeful": 3,
-          "scorched-earth": 1,
-          "battering-ram": 3,
-          "rhasa-the-sunderer": 3,
-          "baron-nashor": 1
+          "vex-apathetic": 1,
+          "ki-burst": 3,
+          "defy": 2,
+          "existential-dread": 2,
+          "gust-monk": 2,
+          "rune-prison": 2,
+          "back-off": 3,
+          "pyke-returned": 1,
+          "shadow": 2,
+          "up-from-the-deep": 2,
+          "ezreal-prodigy": 2,
+          "star-crossed": 2,
+          "the-good-stuff": 3,
+          "helm-of-suppression": 3,
+          "sona-harmonious": 1,
+          "ahri-alluring": 2,
+          "pitiless-stalker": 2,
+          "vex-mocking": 1,
+          "illaoi-prophet-of-the-great-kraken": 1,
+          "leona-zealot": 2,
+          "vilemaw": 1
         },
         "battlefields": [
-          "zaun-warrens",
-          "vilemaws-lair",
-          "hunters-circle"
+          "grove-of-the-god-willow",
+          "startipped-peak",
+          "durand-memorial"
         ],
         "runes": {
-          "chaos": 7,
-          "fury": 5
+          "calm": 6,
+          "chaos": 6
         },
         "sideboard": {
-          "decree-of-rage": 3,
-          "rebuke": 1,
-          "switcheroo": 2,
-          "noxus-saboteur": 2,
-          "minotaur-reckoner": 2
-        }
-      }
-    },
-    {
-      "id": "community-daughter-of-the-void",
-      "source": "decks/tournament/community/daughter-of-the-void.json",
-      "legend": "daughter-of-the-void",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 2,
-      "legendLists": 6,
-      "deck": {
-        "name": "Kai'Sa - Stuttgart (piltoverarchive.com, Takolandia)",
-        "legend": "daughter-of-the-void",
-        "champion": "kaisa",
-        "main": {
-          "kaisa": 1,
-          "stupefy": 3,
-          "bellows-breath": 2,
-          "hextech-ray": 3,
-          "plundering-poro": 3,
-          "watchful-sentry": 3,
-          "smoke-screen": 2,
-          "temporal-breach": 3,
-          "falling-star": 3,
-          "bilgewater-tracker": 2,
-          "lecturing-yordle": 3,
-          "noxus-hopeful": 2,
-          "brynhir-thundersong": 3,
-          "thousand-tailed-watcher": 3,
-          "the-empyrean": 2,
-          "time-warp": 2
-        },
-        "battlefields": [
-          "void-gate",
-          "rockfall-path",
-          "frozen-fortress"
-        ],
-        "runes": {
-          "fury": 6,
-          "mind": 6
-        },
-        "sideboard": {
-          "decree-of-insight": 1,
-          "decree-of-rage": 2,
-          "brittle-steel": 2,
-          "pickpocket": 2,
-          "ferrous-forerunner": 2,
-          "icathian-rain": 1
-        }
-      }
-    },
-    {
-      "id": "community-heart-of-the-tempest",
-      "source": "decks/tournament/community/heart-of-the-tempest.json",
-      "legend": "heart-of-the-tempest",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 2,
-      "legendLists": 9,
-      "deck": {
-        "name": "Kennen Test Set5 (piltoverarchive.com, Koko_Lopez)",
-        "legend": "heart-of-the-tempest",
-        "champion": "kennen-storm-of-shuriken",
-        "main": {
-          "kennen-storm-of-shuriken": 1,
-          "seal-of-discord": 3,
-          "gust": 2,
-          "lightning-rush": 3,
-          "bedeviling-stranger": 1,
-          "flash": 1,
-          "shadow-order-disciple": 2,
+          "hush": 2,
+          "flash": 2,
           "tideturner": 1,
-          "traveling-merchant": 3,
-          "trifarian-captain": 3,
-          "ride-the-wind": 2,
-          "switcheroo": 2,
-          "last-rites": 2,
-          "reckless-innovator": 1,
-          "tornado-warrior": 2,
-          "ezreal-prodigy": 1,
-          "fizz-trickster": 1,
-          "star-crossed": 1,
-          "tail-cloaked-matriarch": 2,
-          "nocturne-horrifying": 3,
-          "rhasa-the-sunderer": 3
-        },
-        "battlefields": [
-          "minefield",
-          "zaun-warrens",
-          "the-candlelit-sanctum"
-        ],
-        "runes": {
-          "chaos": 9,
-          "order": 3
-        },
-        "sideboard": {
-          "gust": 1,
-          "an-offer-you-cant-refuse": 1,
-          "hard-bargain": 1,
-          "decree-of-unity": 2,
-          "rebuke": 1,
-          "ravenbloom-prefect": 2,
-          "burn-away": 2
+          "disarming-rake": 1,
+          "kennen-storm-of-shuriken": 2,
+          "alpha-wildclaw": 1,
+          "baron-nashor": 1
         }
       }
     },
@@ -5092,156 +1418,6 @@
           "salvage": 3
         }
       }
-    },
-    {
-      "id": "community-the-exile",
-      "source": "decks/tournament/community/the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 2,
-      "legendLists": 25,
-      "deck": {
-        "name": "Best of riven guaranteed Priven Oriented (piltoverarchive.com, Cesar)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "gust": 3,
-          "hunker-down": 2,
-          "ki-burst": 2,
-          "defy": 3,
-          "hush": 1,
-          "an-offer-you-cant-refuse": 1,
-          "battle-preparations": 2,
-          "bedeviling-stranger": 2,
-          "discipline": 3,
-          "scuttle-crab": 3,
-          "treasure-hunter": 3,
-          "reckless-innovator": 3,
-          "blade-of-the-exile": 3,
-          "stellacorn-herder": 2,
-          "blitzcrank-impassive": 2,
-          "riven-deserter": 3,
-          "baron-nashor": 1
-        },
-        "battlefields": [
-          "emperors-dais",
-          "star-spring",
-          "hunters-circle"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "decree-of-focus": 2,
-          "hush": 1,
-          "an-offer-you-cant-refuse": 2,
-          "not-so-fast": 1,
-          "star-crossed": 2,
-          "vex-apathetic": 2
-        }
-      }
-    },
-    {
-      "id": "community-unforgiven",
-      "source": "decks/tournament/community/unforgiven.json",
-      "legend": "unforgiven",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 2,
-      "legendLists": 1,
-      "deck": {
-        "name": "Yasuo Windrider Movement - Control - Guide (WIP) (piltoverarchive.com, fplapointe01)",
-        "legend": "unforgiven",
-        "champion": "yasuo-windrider",
-        "main": {
-          "yasuo-windrider": 1,
-          "seal-of-discord": 3,
-          "steel-paws": 3,
-          "charm": 2,
-          "defy": 3,
-          "flash": 2,
-          "scuttle-crab": 3,
-          "tideturner": 3,
-          "ride-the-wind": 3,
-          "rebuke": 2,
-          "switcheroo": 3,
-          "tornado-warrior": 3,
-          "fizz-trickster": 2,
-          "star-crossed": 3,
-          "stellacorn-herder": 3,
-          "baron-nashor": 1
-        },
-        "battlefields": [
-          "grove-of-the-god-willow",
-          "bandle-tree",
-          "bandle-scouts-academy"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "charm": 1,
-          "rebuke": 1,
-          "back-off": 3,
-          "wind-wall": 2,
-          "vex-apathetic": 3
-        }
-      }
-    },
-    {
-      "id": "community-wuju-bladesman",
-      "source": "decks/tournament/community/wuju-bladesman.json",
-      "legend": "wuju-bladesman",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 2,
-      "legendLists": 1,
-      "deck": {
-        "name": "yi radiance orlando testing (piltoverarchive.com, Ian Rossmeissl)",
-        "legend": "wuju-bladesman",
-        "champion": "master-yi-tempered",
-        "main": {
-          "master-yi-tempered": 1,
-          "en-garde": 3,
-          "charm": 3,
-          "defy": 3,
-          "repulse": 2,
-          "punch-first": 3,
-          "discipline": 3,
-          "lonely-poro": 3,
-          "mask-of-foresight": 2,
-          "pit-rookie": 3,
-          "scuttle-crab": 3,
-          "zhonyas-hourglass": 1,
-          "rampage": 2,
-          "alpha-strike": 2,
-          "onslaught": 1,
-          "rengar-trophy-hunter": 3,
-          "ruin-runner": 2
-        },
-        "battlefields": [
-          "grove-of-the-god-willow",
-          "emperors-dais",
-          "seat-of-power"
-        ],
-        "runes": {
-          "body": 7,
-          "calm": 5
-        },
-        "sideboard": {
-          "decree-of-focus": 1,
-          "decree-of-strength": 1,
-          "hush": 1,
-          "disarming-rake": 1,
-          "akshan-mischievous": 2,
-          "trinity-force": 2,
-          "graves-blasting-through": 2
-        }
-      }
     }
   ],
   "exam": [
@@ -5270,7 +1446,6 @@
           "twisted-fate-gambler": 1,
           "warmogs-armor": 2,
           "illaoi-prophet-of-the-great-kraken": 2,
-          "dazzling-aurora": 1,
           "cursed-sarcophagus": 3,
           "bedeviling-stranger": 2,
           "stormclaw-ursine": 2,
@@ -5281,7 +1456,8 @@
           "tools-of-empire": 2,
           "gemhand-hunter": 1,
           "maduli-the-gatekeeper": 1,
-          "armored-tusker": 1
+          "armored-tusker": 1,
+          "star-crossed": 1
         },
         "battlefields": [
           "durand-memorial",
@@ -5336,7 +1512,7 @@
           "catalyst-of-aeons": 1
         },
         "battlefields": [
-          "star-spring",
+          "seat-of-power",
           "altar-to-unity",
           "risen-altar"
         ],
@@ -5386,7 +1562,7 @@
         "battlefields": [
           "forge-of-the-fluft",
           "heisho-shell-of-the-world",
-          "emperors-dais"
+          "grove-of-the-god-willow"
         ],
         "runes": {
           "calm": 8,
@@ -5396,55 +1572,6 @@
     }
   ],
   "heldout": [
-    {
-      "id": "401-games-vaughan-5k-1st-pridestalker",
-      "source": "decks/tournament/401-games-vaughan-5k-1st-pridestalker.json",
-      "legend": "pridestalker",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "deck": {
-        "name": "401 Games Vaughan, Riftbound Radiance 5k 1st 6-0-1 (riftdecks.com, SSantoli#6397)",
-        "legend": "pridestalker",
-        "champion": "rengar-trophy-hunter",
-        "main": {
-          "rengar-trophy-hunter": 1,
-          "inferna": 3,
-          "irresistible-faefolk": 3,
-          "pit-rookie": 3,
-          "first-mate": 3,
-          "grim-apothecary": 3,
-          "kinkou-initiate": 3,
-          "nidalee": 1,
-          "kaisa": 3,
-          "noxus-hopeful": 3,
-          "darius-trifarian": 1,
-          "elnuk-herd": 3,
-          "ferrous-forerunner": 1,
-          "punch-first": 3,
-          "thrill-of-the-hunt": 3,
-          "rampage": 3
-        },
-        "battlefields": [
-          "emperors-dais",
-          "sandswept-tomb",
-          "seat-of-power"
-        ],
-        "runes": {
-          "body": 8,
-          "fury": 4
-        },
-        "sideboard": {
-          "repulse": 2,
-          "unyielding-spirit": 1,
-          "falling-star": 1,
-          "stalwart-goatherd": 2,
-          "brynhir-thundersong": 2,
-          "ferrous-forerunner": 2
-        }
-      }
-    },
     {
       "id": "ldxp-sacramento-nexus-night-2nd-herald-of-the-arcane",
       "source": "decks/tournament/ldxp-sacramento-nexus-night-2nd-herald-of-the-arcane.json",
@@ -5494,218 +1621,6 @@
           "kennen-keeper-of-balance": 1,
           "sprite-burst": 2,
           "thousand-tailed-watcher": 1
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-nexus-night-3rd-rogue-assassin",
-      "source": "decks/tournament/ldxp-sacramento-nexus-night-3rd-rogue-assassin.json",
-      "legend": "rogue-assassin",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "deck": {
-        "name": "Nexus Night Constructed, LDXP Sacramento 3rd (riftdecks.com, Aiden Jung)",
-        "legend": "rogue-assassin",
-        "champion": "akali-deadly-weapon",
-        "main": {
-          "akali-deadly-weapon": 1,
-          "lonely-poro": 2,
-          "mischievous-marai": 2,
-          "mournful-witness": 1,
-          "bilgewater-tracker": 2,
-          "kaisa": 3,
-          "stellacorn-herder": 3,
-          "blitzcrank-impassive": 2,
-          "astral-heron": 3,
-          "long-sword": 2,
-          "zhonyas-hourglass": 3,
-          "steraks-gage": 1,
-          "defy": 3,
-          "shuriken-flip": 3,
-          "block": 1,
-          "discipline": 3,
-          "double-trouble": 1,
-          "falling-star": 2,
-          "back-off": 2
-        },
-        "battlefields": [
-          "ruined-monastery",
-          "sigil-of-the-storm",
-          "void-gate"
-        ],
-        "runes": {
-          "calm": 5,
-          "fury": 7
-        },
-        "sideboard": {
-          "decree-of-focus": 1,
-          "decree-of-rage": 1,
-          "hush": 1,
-          "not-so-fast": 1,
-          "disarming-rake": 1,
-          "akali-silent": 1,
-          "tomb-raider-barbara": 1,
-          "irelia-fervent": 1,
-          "ferrous-forerunner": 2
-        }
-      }
-    },
-    {
-      "id": "ldxp-sacramento-win-a-case-3rd-wuju-bladesman",
-      "source": "decks/tournament/ldxp-sacramento-win-a-case-3rd-wuju-bladesman.json",
-      "legend": "wuju-bladesman",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "deck": {
-        "name": "LDXP Sacramento, Radiance Win-A-Case 3rd (riftdecks.com, Jim Wei)",
-        "legend": "wuju-bladesman",
-        "champion": "master-yi-tempered",
-        "main": {
-          "master-yi-tempered": 1,
-          "legion-marauder": 1,
-          "lonely-poro": 2,
-          "pit-rookie": 3,
-          "scuttle-crab": 3,
-          "first-mate": 3,
-          "rengar-trophy-hunter": 3,
-          "ruin-runner": 2,
-          "zhonyas-hourglass": 1,
-          "charm": 3,
-          "defy": 3,
-          "en-garde": 2,
-          "punch-first": 3,
-          "sabotage": 3,
-          "discipline": 3,
-          "rampage": 3,
-          "onslaught": 1
-        },
-        "battlefields": [
-          "emperors-dais",
-          "seat-of-power",
-          "star-spring"
-        ],
-        "runes": {
-          "body": 7,
-          "calm": 5
-        },
-        "sideboard": {
-          "decree-of-focus": 2,
-          "decree-of-strength": 1,
-          "repulse": 1,
-          "alpha-strike": 1,
-          "disarming-rake": 2,
-          "graves-blasting-through": 2,
-          "ruin-runner": 1
-        }
-      }
-    },
-    {
-      "id": "novariftbound-online-showdown-5-7th-rogue-assassin",
-      "source": "decks/tournament/novariftbound-online-showdown-5-7th-rogue-assassin.json",
-      "legend": "rogue-assassin",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "deck": {
-        "name": "NovaRiftbound's $2,000 Online Showdown 5 7th (riftdecks.com, SwiftDuelist)",
-        "legend": "rogue-assassin",
-        "champion": "akali-deadly-weapon",
-        "main": {
-          "akali-deadly-weapon": 1,
-          "mischievous-marai": 3,
-          "mournful-witness": 2,
-          "bilgewater-tracker": 2,
-          "kaisa": 2,
-          "riven-broken-blade": 2,
-          "stellacorn-herder": 3,
-          "astral-heron": 3,
-          "long-sword": 2,
-          "zhonyas-hourglass": 3,
-          "steraks-gage": 1,
-          "defy": 3,
-          "shuriken-flip": 3,
-          "battle-preparations": 2,
-          "discipline": 3,
-          "falling-star": 3,
-          "not-so-fast": 1,
-          "back-off": 1
-        },
-        "battlefields": [
-          "forgotten-monument",
-          "sigil-of-the-storm",
-          "void-gate"
-        ],
-        "runes": {
-          "calm": 6,
-          "fury": 6
-        },
-        "sideboard": {
-          "decree-of-focus": 1,
-          "hush": 1,
-          "against-the-odds": 1,
-          "not-so-fast": 1,
-          "smite": 1,
-          "lost-to-the-sands": 1,
-          "akali-silent": 1,
-          "tomb-raider-barbara": 1,
-          "thermo-beam": 1,
-          "brynhir-thundersong": 1
-        }
-      }
-    },
-    {
-      "id": "orlando-showdown-8th-defender-of-tomorrow",
-      "source": "decks/tournament/orlando-showdown-8th-defender-of-tomorrow.json",
-      "legend": "defender-of-tomorrow",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "deck": {
-        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 8th (runesandrift.com, Zapdos)",
-        "legend": "defender-of-tomorrow",
-        "champion": "jayce-brilliant-inventor",
-        "main": {
-          "jayce-brilliant-inventor": 1,
-          "mobilize": 3,
-          "catalyst-of-aeons": 3,
-          "dazzling-aurora": 3,
-          "bellows-breath": 3,
-          "elder-dragon": 3,
-          "dredge-up": 3,
-          "clairvoyance": 3,
-          "platewyrm-egg": 3,
-          "garbage-grabber": 2,
-          "flurry-of-blades": 2,
-          "sabotage": 2,
-          "sprite-burst": 2,
-          "gutter-palace": 2,
-          "temporal-breach": 2,
-          "progress-day": 1,
-          "rocket-barrage": 1,
-          "repulse": 1
-        },
-        "battlefields": [
-          "sigil-of-the-storm",
-          "forgotten-monument",
-          "the-papertree"
-        ],
-        "runes": {
-          "body": 7,
-          "mind": 5
-        },
-        "sideboard": {
-          "deadly-flourish": 3,
-          "unyielding-spirit": 2,
-          "rocket-barrage": 2,
-          "flurry-of-blades": 1,
-          "sabotage": 1,
-          "repulse": 1
         }
       }
     },
@@ -5762,218 +1677,6 @@
       }
     },
     {
-      "id": "radiance-set-release-case-5th-the-exile",
-      "source": "decks/tournament/radiance-set-release-case-5th-the-exile.json",
-      "legend": "the-exile",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "deck": {
-        "name": "Radiance Set Release Case Tournament, Runes & Rift 5th (runesandrift.com, Alex Shans)",
-        "legend": "the-exile",
-        "champion": "riven-broken-blade",
-        "main": {
-          "riven-broken-blade": 1,
-          "defy": 3,
-          "discipline": 3,
-          "traveling-merchant": 3,
-          "stellacorn-herder": 3,
-          "astral-heron": 3,
-          "blade-of-the-exile": 3,
-          "zhonyas-hourglass": 2,
-          "gust": 2,
-          "switcheroo": 2,
-          "star-crossed": 2,
-          "reckless-innovator": 2,
-          "bedeviling-stranger": 2,
-          "en-garde": 1,
-          "rebuke": 1,
-          "tideturner": 1,
-          "not-so-fast": 1,
-          "scuttle-crab": 1,
-          "ki-burst": 1,
-          "evelynn": 2,
-          "blitzcrank-impassive": 1
-        },
-        "battlefields": [
-          "windswept-hillock",
-          "emperors-dais",
-          "star-spring"
-        ],
-        "runes": {
-          "chaos": 7,
-          "calm": 5
-        },
-        "sideboard": {
-          "disarming-rake": 3,
-          "blitzcrank-impassive": 1,
-          "fizz-trickster": 1,
-          "vex-apathetic": 1,
-          "akali-silent": 1,
-          "decree-of-focus": 1,
-          "hush": 1,
-          "reckless-innovator": 1
-        }
-      }
-    },
-    {
-      "id": "radiance-set-release-case-7th-heart-of-the-tempest",
-      "source": "decks/tournament/radiance-set-release-case-7th-heart-of-the-tempest.json",
-      "legend": "heart-of-the-tempest",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "deck": {
-        "name": "Radiance Set Release Case Tournament, Runes & Rift 7th (runesandrift.com, Zombro)",
-        "legend": "heart-of-the-tempest",
-        "champion": "kennen-storm-of-shuriken",
-        "main": {
-          "kennen-storm-of-shuriken": 1,
-          "ride-the-wind": 3,
-          "traveling-merchant": 3,
-          "rhasa-the-sunderer": 3,
-          "seal-of-discord": 3,
-          "lightning-rush": 3,
-          "trifarian-captain": 3,
-          "gust": 2,
-          "switcheroo": 2,
-          "last-rites": 2,
-          "star-crossed": 2,
-          "tail-cloaked-matriarch": 2,
-          "rebuke": 1,
-          "tideturner": 1,
-          "flash": 1,
-          "hard-bargain": 1,
-          "tornado-warrior": 1,
-          "an-offer-you-cant-refuse": 1,
-          "bedeviling-stranger": 1,
-          "nocturne-horrifying": 3,
-          "fizz-trickster": 1
-        },
-        "battlefields": [
-          "the-candlelit-sanctum",
-          "zaun-warrens",
-          "minefield"
-        ],
-        "runes": {
-          "chaos": 9,
-          "order": 3
-        },
-        "sideboard": {
-          "up-from-the-deep": 2,
-          "ravenbloom-prefect": 2,
-          "decree-of-unity": 2,
-          "rebuke": 1,
-          "hard-bargain": 1,
-          "fizz-trickster": 1,
-          "an-offer-you-cant-refuse": 1
-        }
-      }
-    },
-    {
-      "id": "runes-rift-open-25-2nd-daughter-of-the-void",
-      "source": "decks/tournament/runes-rift-open-25-2nd-daughter-of-the-void.json",
-      "legend": "daughter-of-the-void",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "deck": {
-        "name": "Runes & Rift Open 25 2nd (runesandrift.com, Art3mis)",
-        "legend": "daughter-of-the-void",
-        "champion": "kaisa",
-        "main": {
-          "kaisa": 1,
-          "hextech-ray": 3,
-          "noxus-hopeful": 3,
-          "brynhir-thundersong": 3,
-          "falling-star": 3,
-          "stupefy": 3,
-          "watchful-sentry": 3,
-          "thousand-tailed-watcher": 3,
-          "plundering-poro": 3,
-          "temporal-breach": 3,
-          "lecturing-yordle": 2,
-          "smoke-screen": 2,
-          "bilgewater-tracker": 2,
-          "the-empyrean": 2,
-          "orb-of-regret": 1,
-          "time-warp": 1,
-          "bellows-breath": 1,
-          "lost-to-the-sands": 1
-        },
-        "battlefields": [
-          "void-gate",
-          "rockfall-path",
-          "frozen-fortress"
-        ],
-        "runes": {
-          "fury": 7,
-          "mind": 5
-        },
-        "sideboard": {
-          "decree-of-rage": 3,
-          "pickpocket": 2,
-          "thermo-beam": 1,
-          "dr-mundo-expert": 1,
-          "ferrous-forerunner": 1,
-          "brittle-steel": 1,
-          "decree-of-insight": 1
-        }
-      }
-    },
-    {
-      "id": "scg-con-hartford-10k-11th-voidreaver",
-      "source": "decks/tournament/scg-con-hartford-10k-11th-voidreaver.json",
-      "legend": "voidreaver",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "deck": {
-        "name": "Riftbound $10K, SCG CON Hartford 11th 5-2-0 (riftdecks.com, hermesloki)",
-        "legend": "voidreaver",
-        "champion": "khazix",
-        "main": {
-          "khazix": 1,
-          "gust-monk": 2,
-          "irresistible-faefolk": 3,
-          "traveling-merchant": 3,
-          "fizz-trickster": 2,
-          "nidalee": 2,
-          "reckless-innovator": 3,
-          "tail-cloaked-matriarch": 2,
-          "vex-apathetic": 3,
-          "ruin-runner": 2,
-          "punch-first": 3,
-          "sabotage": 3,
-          "grim-resolve": 3,
-          "void-assault": 3,
-          "rampage": 2,
-          "star-crossed": 3
-        },
-        "battlefields": [
-          "forbidding-waste",
-          "sandswept-tomb",
-          "star-spring"
-        ],
-        "runes": {
-          "body": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "an-offer-you-cant-refuse": 1,
-          "noxian-demolitionist": 2,
-          "fizz-trickster": 1,
-          "ravenbloom-prefect": 2,
-          "up-from-the-deep": 2,
-          "angler-beast": 1,
-          "graves-blasting-through": 1
-        }
-      }
-    },
-    {
       "id": "scg-con-hartford-10k-3rd-bashful-bloom",
       "source": "decks/tournament/scg-con-hartford-10k-3rd-bashful-bloom.json",
       "legend": "bashful-bloom",
@@ -6019,60 +1722,6 @@
           "smoke-and-mirrors": 1,
           "tomb-raider-barbara": 2,
           "unchecked-power": 2
-        }
-      }
-    },
-    {
-      "id": "community-gloomist",
-      "source": "decks/tournament/community/gloomist.json",
-      "legend": "gloomist",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 2,
-      "deck": {
-        "name": "Vex holding (radiance update) (piltoverarchive.com, tonythesaltytiger)",
-        "legend": "gloomist",
-        "champion": "vex-apathetic",
-        "main": {
-          "vex-apathetic": 1,
-          "ki-burst": 3,
-          "defy": 2,
-          "existential-dread": 2,
-          "gust-monk": 2,
-          "rune-prison": 2,
-          "back-off": 3,
-          "pyke-returned": 1,
-          "shadow": 2,
-          "up-from-the-deep": 2,
-          "ezreal-prodigy": 2,
-          "star-crossed": 2,
-          "the-good-stuff": 3,
-          "helm-of-suppression": 3,
-          "sona-harmonious": 1,
-          "ahri-alluring": 2,
-          "pitiless-stalker": 2,
-          "vex-mocking": 1,
-          "illaoi-prophet-of-the-great-kraken": 1,
-          "leona-zealot": 2,
-          "vilemaw": 1
-        },
-        "battlefields": [
-          "grove-of-the-god-willow",
-          "startipped-peak",
-          "durand-memorial"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "hush": 2,
-          "flash": 2,
-          "tideturner": 1,
-          "disarming-rake": 1,
-          "kennen-storm-of-shuriken": 2,
-          "alpha-wildclaw": 1,
-          "baron-nashor": 1
         }
       }
     },
@@ -6132,7 +1781,7 @@
       "source": "decks/proper/yi-bo3.json",
       "legend": "wuju-bladesman",
       "hasSideboard": true,
-      "sideboardCards": 8,
+      "sideboardCards": 6,
       "deck": {
         "name": "Wuju Bladesman (Master Yi), with sideboard",
         "legend": "wuju-bladesman",
@@ -6149,26 +1798,26 @@
           "scuttle-crab": 3,
           "rengar-trophy-hunter": 3,
           "en-garde": 2,
-          "zhonyas-hourglass": 2,
+          "disarming-rake": 1,
           "ruin-runner": 2,
           "rampage": 2,
-          "sabotage": 1,
+          "sabotage": 2,
           "not-so-fast": 1,
           "alpha-strike": 1,
           "onslaught": 1
         },
         "battlefields": [
           "grove-of-the-god-willow",
-          "emperors-dais",
-          "star-spring"
+          "seat-of-power",
+          "abandoned-hall"
         ],
         "runes": {
           "body": 7,
           "calm": 5
         },
         "sideboard": {
-          "sabotage": 2,
-          "disarming-rake": 3,
+          "sabotage": 1,
+          "disarming-rake": 2,
           "disposal-order": 1,
           "unyielding-spirit": 1,
           "alpha-strike": 1
@@ -6227,16 +1876,15 @@
         "main": {
           "kennen-storm-of-shuriken": 1,
           "traveling-merchant": 3,
-          "rhasa-the-sunderer": 3,
           "seal-of-discord": 3,
           "shadow-order-disciple": 3,
           "lightning-rush": 3,
           "switcheroo": 2,
           "last-rites": 2,
-          "star-crossed": 2,
+          "star-crossed": 3,
           "tornado-warrior": 2,
           "tail-cloaked-matriarch": 2,
-          "gust": 1,
+          "gust": 3,
           "ride-the-wind": 1,
           "the-harrowing": 1,
           "tideturner": 1,
@@ -6265,7 +1913,7 @@
       "source": "proper:irelia",
       "legend": "blade-dancer",
       "hasSideboard": true,
-      "sideboardCards": 10,
+      "sideboardCards": 5,
       "deck": {
         "name": "Irelia, Blade Dancer",
         "legend": "blade-dancer",
@@ -6275,24 +1923,25 @@
           "defy": 3,
           "discipline": 3,
           "tideturner": 3,
-          "stellacorn-herder": 3,
           "defiant-dance": 3,
           "scuttle-crab": 3,
           "charm": 2,
           "en-garde": 2,
-          "zhonyas-hourglass": 2,
           "ride-the-wind": 2,
           "boots": 2,
           "star-crossed": 2,
           "gust": 1,
           "flash": 1,
-          "not-so-fast": 1,
+          "not-so-fast": 2,
           "guardian-angel": 1,
           "abandon": 1,
           "twilight-shroud": 1,
           "pyke-returned": 1,
-          "vex-apathetic": 1,
-          "akali-silent": 1
+          "vex-apathetic": 2,
+          "akali-silent": 1,
+          "ravenbloom-prefect": 1,
+          "adaptatron": 1,
+          "switcheroo": 1
         },
         "battlefields": [
           "targons-peak",
@@ -6304,12 +1953,9 @@
           "chaos": 6
         },
         "sideboard": {
-          "adaptatron": 2,
-          "ravenbloom-prefect": 2,
-          "not-so-fast": 1,
-          "switcheroo": 1,
+          "adaptatron": 1,
+          "ravenbloom-prefect": 1,
           "pyke-returned": 1,
-          "vex-apathetic": 1,
           "akali-silent": 1,
           "decree-of-focus": 1
         }
@@ -6454,155 +2100,6 @@
           "gust": 2,
           "punch-first": 2,
           "akshan-mischievous": 2
-        }
-      }
-    },
-    {
-      "id": "meta-blade-dancer",
-      "source": "decks/meta/blade-dancer.json",
-      "legend": "blade-dancer",
-      "hasSideboard": true,
-      "sideboardCards": 8,
-      "deck": {
-        "name": "#1 WIN IRELIA UTRECHT / SKIRMISH (piltoverarchive, 1amshony)",
-        "legend": "blade-dancer",
-        "champion": "irelia-fervent",
-        "main": {
-          "irelia-fervent": 1,
-          "defy": 3,
-          "discipline": 3,
-          "tideturner": 3,
-          "defiant-dance": 3,
-          "scuttle-crab": 3,
-          "charm": 2,
-          "en-garde": 2,
-          "gust": 2,
-          "ride-the-wind": 2,
-          "not-so-fast": 2,
-          "stellacorn-herder": 2,
-          "guardian-angel": 2,
-          "boots": 2,
-          "adaptatron": 1,
-          "zhonyas-hourglass": 1,
-          "rebuke": 1,
-          "flash": 1,
-          "hard-bargain": 1,
-          "vex-apathetic": 2,
-          "fizz-trickster": 1
-        },
-        "battlefields": [
-          "targons-peak",
-          "sunken-temple",
-          "abandoned-hall"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "find-your-center": 2,
-          "adaptatron": 2,
-          "star-crossed": 2,
-          "gust": 1,
-          "heart-of-dark-ice": 1
-        }
-      }
-    },
-    {
-      "id": "meta-blind-monk",
-      "source": "decks/meta/blind-monk.json",
-      "legend": "blind-monk",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "Lee Sin Sona 🧡💚 (piltoverarchive, Nagy)",
-        "legend": "blind-monk",
-        "champion": "lee-sin-centered",
-        "main": {
-          "lee-sin-centered": 1,
-          "back-off": 2,
-          "defy": 3,
-          "stand-united": 2,
-          "discipline": 3,
-          "pit-rookie": 3,
-          "punch-first": 2,
-          "charm": 1,
-          "janna-savior": 1,
-          "nami-headstrong": 2,
-          "scuttle-crab": 3,
-          "sona-harmonious": 2,
-          "astral-heron": 3,
-          "zhonyas-hourglass": 2,
-          "rampage": 2,
-          "dragonsoul-sage": 2,
-          "here-to-help": 1,
-          "kraken-hunter": 1,
-          "rengar-trophy-hunter": 3,
-          "block": 1
-        },
-        "battlefields": [
-          "emperors-dais",
-          "monastery-of-hirana",
-          "grove-of-the-god-willow"
-        ],
-        "runes": {
-          "calm": 6,
-          "body": 6
-        },
-        "sideboard": {
-          "unyielding-spirit": 1,
-          "disarming-rake": 2,
-          "decree-of-focus": 1,
-          "spirits-refuge": 1,
-          "decree-of-strength": 2,
-          "not-so-fast": 1,
-          "helm-of-suppression": 2
-        }
-      }
-    },
-    {
-      "id": "meta-bloodharbor-ripper",
-      "source": "decks/meta/bloodharbor-ripper.json",
-      "legend": "bloodharbor-ripper",
-      "hasSideboard": true,
-      "sideboardCards": 8,
-      "deck": {
-        "name": "Competitive Pyke (piltoverarchive, total)",
-        "legend": "bloodharbor-ripper",
-        "champion": "pyke-returned",
-        "main": {
-          "pyke-returned": 1,
-          "rebuke": 2,
-          "treasure-hunter": 3,
-          "sneaky-deckhand": 2,
-          "star-crossed": 2,
-          "fizz-trickster": 2,
-          "traveling-merchant": 3,
-          "rengar-pouncing": 3,
-          "pyke": 3,
-          "hard-bargain": 1,
-          "falling-star": 2,
-          "sharkling": 3,
-          "noxus-hopeful": 3,
-          "cleave": 2,
-          "gust": 2,
-          "khazix": 3,
-          "rengar-unseen": 3
-        },
-        "battlefields": [
-          "zaun-warrens",
-          "seat-of-power",
-          "the-candlelit-sanctum"
-        ],
-        "runes": {
-          "fury": 7,
-          "chaos": 5
-        },
-        "sideboard": {
-          "factory-recall": 2,
-          "bewitching-spirit": 3,
-          "vex-apathetic": 2,
-          "brynhir-thundersong": 1
         }
       }
     },
@@ -6756,156 +2253,6 @@
       }
     },
     {
-      "id": "meta-curator-of-the-sands",
-      "source": "decks/meta/curator-of-the-sands.json",
-      "legend": "curator-of-the-sands",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "We will live, they will die. (piltoverarchive, Cameron Hill)",
-        "legend": "curator-of-the-sands",
-        "champion": "nasus-ascended",
-        "main": {
-          "nasus-ascended": 1,
-          "defy": 3,
-          "stupefy": 3,
-          "bellows-breath": 2,
-          "discipline": 3,
-          "thousand-tailed-watcher": 3,
-          "ravenbloom-student": 3,
-          "not-so-fast": 1,
-          "astral-heron": 3,
-          "zhonyas-hourglass": 3,
-          "steraks-gage": 1,
-          "back-off": 2,
-          "singularity": 1,
-          "smoke-screen": 2,
-          "find-your-center": 2,
-          "retreat": 2,
-          "scuttle-crab": 3,
-          "premonition": 1,
-          "block": 1
-        },
-        "battlefields": [
-          "forgotten-monument",
-          "vilemaws-lair",
-          "sigil-of-the-storm"
-        ],
-        "runes": {
-          "calm": 6,
-          "mind": 6
-        },
-        "sideboard": {
-          "decree-of-insight": 2,
-          "decree-of-focus": 2,
-          "disarming-rake": 3,
-          "singularity": 1,
-          "lecturing-yordle": 1,
-          "charm": 1
-        }
-      }
-    },
-    {
-      "id": "meta-dark-child",
-      "source": "decks/meta/dark-child.json",
-      "legend": "dark-child",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "S4: *POST BAN* Annie tempo (piltoverarchive, Tropickyle)",
-        "legend": "dark-child",
-        "champion": "annie-stubborn",
-        "main": {
-          "annie-stubborn": 1,
-          "flash": 3,
-          "kaisa": 3,
-          "star-crossed": 3,
-          "gust": 1,
-          "traveling-merchant": 3,
-          "grim-apothecary": 3,
-          "falling-star": 1,
-          "bewitching-spirit": 2,
-          "hard-bargain": 1,
-          "ezreal-prodigy": 3,
-          "piercing-light": 2,
-          "tideturner": 2,
-          "switcheroo": 2,
-          "ride-the-wind": 2,
-          "rengar-pouncing": 3,
-          "overzealous-fan": 3,
-          "mindsplitter": 1,
-          "perfect-execution": 1
-        },
-        "battlefields": [
-          "zaun-warrens",
-          "forbidding-waste",
-          "sandswept-tomb"
-        ],
-        "runes": {
-          "chaos": 6,
-          "fury": 6
-        },
-        "sideboard": {
-          "decree-of-rage": 3,
-          "falling-star": 1,
-          "ravenbloom-prefect": 1,
-          "rebuke": 1,
-          "hard-bargain": 1,
-          "brynhir-thundersong": 1,
-          "thermo-beam": 1,
-          "downwell": 1
-        }
-      }
-    },
-    {
-      "id": "meta-daughter-of-the-void",
-      "source": "decks/meta/daughter-of-the-void.json",
-      "legend": "daughter-of-the-void",
-      "hasSideboard": true,
-      "sideboardCards": 8,
-      "deck": {
-        "name": "Best Of Kai'sa Las Vegas 11th Place Aggresia (piltoverarchive, Aiser Sheikh)",
-        "legend": "daughter-of-the-void",
-        "champion": "kaisa",
-        "main": {
-          "kaisa": 1,
-          "plundering-poro": 3,
-          "thousand-tailed-watcher": 3,
-          "falling-star": 3,
-          "piercing-light": 3,
-          "progress-day": 2,
-          "hextech-ray": 3,
-          "bellows-breath": 2,
-          "rocket-barrage": 1,
-          "time-warp": 2,
-          "ferrous-forerunner": 2,
-          "noxus-hopeful": 2,
-          "stupefy": 3,
-          "singularity": 2,
-          "watchful-sentry": 3,
-          "lecturing-yordle": 3,
-          "pouty-poro": 2
-        },
-        "battlefields": [
-          "void-gate",
-          "the-candlelit-sanctum",
-          "zaun-warrens"
-        ],
-        "runes": {
-          "fury": 7,
-          "mind": 5
-        },
-        "sideboard": {
-          "thermo-beam": 2,
-          "brynhir-thundersong": 2,
-          "ferrous-forerunner": 1,
-          "icathian-rain": 1,
-          "rocket-barrage": 1,
-          "singularity": 1
-        }
-      }
-    },
-    {
       "id": "meta-deceiver",
       "source": "decks/meta/deceiver.json",
       "legend": "deceiver",
@@ -6999,100 +2346,6 @@
           "ruin-runner": 2,
           "decree-of-strength": 2,
           "unchecked-power": 1
-        }
-      }
-    },
-    {
-      "id": "meta-emperor-of-the-sands",
-      "source": "decks/meta/emperor-of-the-sands.json",
-      "legend": "emperor-of-the-sands",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "Green Azir, Protect the Emperor SET 4.0 (piltoverarchive, Kylen)",
-        "legend": "emperor-of-the-sands",
-        "champion": "azir-ascendant",
-        "main": {
-          "azir-ascendant": 1,
-          "charm": 3,
-          "defy": 3,
-          "en-garde": 3,
-          "discipline": 3,
-          "b-f-sword": 3,
-          "guardian-angel": 3,
-          "stellacorn-herder": 2,
-          "not-so-fast": 2,
-          "brutalizer": 3,
-          "meditation": 2,
-          "salvage": 1,
-          "scuttle-crab": 3,
-          "shepherds-heirloom": 2,
-          "back-off": 1,
-          "dorans-shield": 3,
-          "fallen-feline": 1,
-          "twilight-shroud": 1
-        },
-        "battlefields": [
-          "rockfall-path",
-          "ornns-forge",
-          "hall-of-legends"
-        ],
-        "runes": {
-          "calm": 9,
-          "order": 3
-        },
-        "sideboard": {
-          "arise": 3,
-          "not-so-fast": 1,
-          "disarming-rake": 2,
-          "back-off": 1,
-          "akali-silent": 2,
-          "wind-wall": 1
-        }
-      }
-    },
-    {
-      "id": "meta-eye-of-twilight",
-      "source": "decks/meta/eye-of-twilight.json",
-      "legend": "eye-of-twilight",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "You're Wrong About Shen (piltoverarchive, Poro Party TCG)",
-        "legend": "eye-of-twilight",
-        "champion": "shen-kinkou",
-        "main": {
-          "shen-kinkou": 1,
-          "affectionate-poro": 3,
-          "defy": 3,
-          "discipline": 2,
-          "emperors-divide": 2,
-          "glasc-mixologist": 3,
-          "loyal-poro": 3,
-          "mournful-witness": 3,
-          "nami-headstrong": 2,
-          "shadow-dash": 2,
-          "stalwart-poro": 2,
-          "stellacorn-herder": 3,
-          "tasty-faefolk": 3,
-          "trusty-ramhound": 2,
-          "vi-peacekeeper": 3,
-          "vilemaw": 3
-        },
-        "battlefields": [
-          "amateur-recital",
-          "kinkou-temple",
-          "grove-of-the-god-willow"
-        ],
-        "runes": {
-          "calm": 7,
-          "order": 5
-        },
-        "sideboard": {
-          "disarming-rake": 3,
-          "janna-savior": 2,
-          "ashe-focused": 3,
-          "decree-of-unity": 2
         }
       }
     },
@@ -7194,61 +2447,6 @@
       }
     },
     {
-      "id": "meta-glorious-executioner",
-      "source": "decks/meta/glorious-executioner.json",
-      "legend": "glorious-executioner",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "RIP STACKED DECK (piltoverarchive, Daremx)",
-        "legend": "glorious-executioner",
-        "champion": "draven-showboat",
-        "main": {
-          "draven-showboat": 1,
-          "noxus-hopeful": 3,
-          "spinning-axe": 3,
-          "falling-star": 2,
-          "rebuke": 1,
-          "tideturner": 3,
-          "up-from-the-deep": 2,
-          "ferrous-forerunner": 1,
-          "switcheroo": 2,
-          "existential-dread": 1,
-          "evelynn": 3,
-          "vex-apathetic": 3,
-          "jhin-murderous-artist": 3,
-          "teemo-scout": 1,
-          "rek-sai-breacher": 1,
-          "ravenbloom-prefect": 1,
-          "star-crossed": 2,
-          "ride-the-wind": 1,
-          "pyke": 1,
-          "brynhir-thundersong": 1,
-          "blood-rush": 1,
-          "traveling-merchant": 2,
-          "gust": 1
-        },
-        "battlefields": [
-          "grove-of-the-god-willow",
-          "startipped-peak",
-          "star-spring"
-        ],
-        "runes": {
-          "fury": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "ferrous-forerunner": 2,
-          "draven-audacious": 1,
-          "brittle-steel": 2,
-          "ravenbloom-prefect": 2,
-          "boots": 1,
-          "star-crossed": 1,
-          "rebuke": 1
-        }
-      }
-    },
-    {
       "id": "meta-grand-duelist",
       "source": "decks/meta/grand-duelist.json",
       "legend": "grand-duelist",
@@ -7294,53 +2492,6 @@
           "divine-judgment": 1,
           "akshan-mischievous": 2,
           "vi-peacekeeper": 1
-        }
-      }
-    },
-    {
-      "id": "meta-grandmaster-at-arms",
-      "source": "decks/meta/grandmaster-at-arms.json",
-      "legend": "grandmaster-at-arms",
-      "hasSideboard": true,
-      "sideboardCards": 8,
-      "deck": {
-        "name": "(Best of Jax Hartford) Protect the Stellacorn (piltoverarchive, Edward Jones)",
-        "legend": "grandmaster-at-arms",
-        "champion": "jax-unmatched",
-        "main": {
-          "jax-unmatched": 1,
-          "defy": 3,
-          "discipline": 3,
-          "challenge": 3,
-          "first-mate": 3,
-          "brutalizer": 3,
-          "stellacorn-herder": 3,
-          "guardian-angel": 3,
-          "punch-first": 1,
-          "counter-strike": 3,
-          "ruin-runner": 1,
-          "dorans-blade": 2,
-          "rengar-trophy-hunter": 2,
-          "scuttle-crab": 2,
-          "en-garde": 2,
-          "lonely-poro": 3,
-          "lucian-merciless": 2
-        },
-        "battlefields": [
-          "sunken-temple",
-          "ornns-forge",
-          "targons-peak"
-        ],
-        "runes": {
-          "calm": 6,
-          "body": 6
-        },
-        "sideboard": {
-          "ruin-runner": 1,
-          "akshan-mischievous": 2,
-          "not-so-fast": 2,
-          "sabotage": 2,
-          "irelia-fervent": 1
         }
       }
     },
@@ -7438,60 +2589,6 @@
           "cull-the-weak": 1,
           "noxus-hopeful": 1,
           "noxian-guillotine": 1
-        }
-      }
-    },
-    {
-      "id": "meta-heart-of-the-tempest",
-      "source": "decks/meta/heart-of-the-tempest.json",
-      "legend": "heart-of-the-tempest",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "Koko pre q LA Kennen (piltoverarchive, Koko_Lopez)",
-        "legend": "heart-of-the-tempest",
-        "champion": "kennen-storm-of-shuriken",
-        "main": {
-          "kennen-storm-of-shuriken": 1,
-          "traveling-merchant": 3,
-          "rhasa-the-sunderer": 3,
-          "seal-of-discord": 3,
-          "treasure-hunter": 1,
-          "lightning-rush": 3,
-          "switcheroo": 2,
-          "last-rites": 2,
-          "the-harrowing": 1,
-          "tideturner": 1,
-          "flash": 1,
-          "baron-nashor": 1,
-          "shadow-order-disciple": 3,
-          "fizz-trickster": 2,
-          "gust": 1,
-          "tornado-warrior": 2,
-          "tail-cloaked-matriarch": 3,
-          "ezreal-prodigy": 2,
-          "star-crossed": 2,
-          "shadows-of-the-past": 1,
-          "ride-the-wind": 1,
-          "salvage": 1
-        },
-        "battlefields": [
-          "minefield",
-          "shadow-temple",
-          "zaun-warrens"
-        ],
-        "runes": {
-          "chaos": 9,
-          "order": 3
-        },
-        "sideboard": {
-          "ravenbloom-prefect": 3,
-          "decree-of-unity": 2,
-          "salvage": 1,
-          "hard-bargain": 1,
-          "gust": 1,
-          "rebuke": 1,
-          "existential-dread": 1
         }
       }
     },
@@ -7695,58 +2792,6 @@
       }
     },
     {
-      "id": "meta-master-of-shadows",
-      "source": "decks/meta/master-of-shadows.json",
-      "legend": "master-of-shadows",
-      "hasSideboard": true,
-      "sideboardCards": 9,
-      "deck": {
-        "name": "Look at the MOVES (piltoverarchive, wags)",
-        "legend": "master-of-shadows",
-        "champion": "zed-without-a-sound",
-        "main": {
-          "zed-without-a-sound": 1,
-          "rhasa-the-sunderer": 3,
-          "cleave": 2,
-          "blighted-battleaxe": 2,
-          "death-mark": 1,
-          "shadow-order-disciple": 3,
-          "traveling-merchant": 3,
-          "kaisa": 2,
-          "noxus-hopeful": 3,
-          "last-rites": 2,
-          "flash": 3,
-          "ride-the-wind": 3,
-          "fizz-trickster": 2,
-          "gust-monk": 2,
-          "falling-star": 1,
-          "star-crossed": 2,
-          "up-from-the-deep": 2,
-          "long-sword": 1,
-          "switcheroo": 2
-        },
-        "battlefields": [
-          "minefield",
-          "zaun-warrens",
-          "forge-of-the-fluft"
-        ],
-        "runes": {
-          "fury": 5,
-          "chaos": 7
-        },
-        "sideboard": {
-          "brittle-steel": 2,
-          "star-crossed": 1,
-          "vi-destructive": 1,
-          "brynhir-thundersong": 1,
-          "hard-bargain": 1,
-          "bushwhack": 1,
-          "up-from-the-deep": 1,
-          "falling-star": 1
-        }
-      }
-    },
-    {
       "id": "meta-matriarch-of-war",
       "source": "decks/meta/matriarch-of-war.json",
       "legend": "matriarch-of-war",
@@ -7885,154 +2930,6 @@
       }
     },
     {
-      "id": "meta-nine-tailed-fox",
-      "source": "decks/meta/nine-tailed-fox.json",
-      "legend": "nine-tailed-fox",
-      "hasSideboard": true,
-      "sideboardCards": 8,
-      "deck": {
-        "name": "Ahri Alluring - Follow the Fox (piltoverarchive, M B)",
-        "legend": "nine-tailed-fox",
-        "champion": "ahri-alluring",
-        "main": {
-          "ahri-alluring": 1,
-          "discipline": 3,
-          "not-so-fast": 3,
-          "charm": 2,
-          "defy": 3,
-          "unchecked-power": 1,
-          "vilemaw": 2,
-          "sona-harmonious": 2,
-          "blue-sentinel": 3,
-          "back-off": 3,
-          "mutated-mouser": 3,
-          "last-stand": 1,
-          "time-warp": 1,
-          "thousand-tailed-watcher": 1,
-          "stalwart-poro": 2,
-          "deserts-call": 3,
-          "emperors-divide": 2,
-          "chakram-dancer": 1,
-          "alpha-wildclaw": 1,
-          "sunlit-guardian": 2
-        },
-        "battlefields": [
-          "grove-of-the-god-willow",
-          "power-nexus",
-          "trifarian-war-camp"
-        ],
-        "runes": {
-          "mind": 5,
-          "calm": 7
-        },
-        "sideboard": {
-          "disarming-rake": 3,
-          "zhonyas-hourglass": 2,
-          "mageseeker-warden": 1,
-          "allay-eager-admirer": 2
-        }
-      }
-    },
-    {
-      "id": "meta-piltover-enforcer",
-      "source": "decks/meta/piltover-enforcer.json",
-      "legend": "piltover-enforcer",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "Violence is the Answer (piltoverarchive, sirfenixthecrazy)",
-        "legend": "piltover-enforcer",
-        "champion": "vi-destructive",
-        "main": {
-          "vi-destructive": 1,
-          "rengar-unseen": 3,
-          "kayle-justified": 2,
-          "kennen-keeper-of-balance": 2,
-          "hextech-gauntlets": 3,
-          "noxus-hopeful": 3,
-          "hidden-blade": 2,
-          "deathgrip": 2,
-          "unsung-hero": 3,
-          "blighted-battleaxe": 2,
-          "pendulum-blade": 1,
-          "solari-sunhawk": 3,
-          "ki-barrier": 2,
-          "fiora-victorious": 2,
-          "brynhir-thundersong": 1,
-          "shen-kinkou": 2,
-          "sacrifice": 1,
-          "b-f-sword": 2,
-          "angle-shot": 1,
-          "seal-of-rage": 1,
-          "seal-of-unity": 1
-        },
-        "battlefields": [
-          "the-candlelit-sanctum",
-          "vilemaws-lair",
-          "sunken-temple"
-        ],
-        "runes": {
-          "fury": 7,
-          "order": 5
-        },
-        "sideboard": {
-          "forge-of-the-future": 2,
-          "salvage": 1,
-          "brittle-steel": 2,
-          "tactical-retreat": 2,
-          "vi-hotheaded": 1,
-          "brynhir-thundersong": 1,
-          "angle-shot": 1
-        }
-      }
-    },
-    {
-      "id": "meta-pridestalker",
-      "source": "decks/meta/pridestalker.json",
-      "legend": "pridestalker",
-      "hasSideboard": true,
-      "sideboardCards": 8,
-      "deck": {
-        "name": "1st Place - Rengar - Guangzhou City Challenge (piltoverarchive, Runes & Rift)",
-        "legend": "pridestalker",
-        "champion": "rengar-trophy-hunter",
-        "main": {
-          "rengar-trophy-hunter": 3,
-          "rengar-pouncing": 2,
-          "noxus-hopeful": 3,
-          "inferna": 3,
-          "grim-apothecary": 3,
-          "irresistible-faefolk": 3,
-          "ferrous-forerunner": 2,
-          "challenge": 2,
-          "fresh-beans": 2,
-          "seal-of-strength": 2,
-          "thrill-of-the-hunt": 3,
-          "nidalee": 3,
-          "kaisa": 3,
-          "brynhir-thundersong": 1,
-          "punch-first": 1,
-          "repulse": 2,
-          "pit-rookie": 2
-        },
-        "battlefields": [
-          "star-spring",
-          "emperors-dais",
-          "treasure-hoard"
-        ],
-        "runes": {
-          "fury": 6,
-          "body": 6
-        },
-        "sideboard": {
-          "unyielding-spirit": 3,
-          "punch-first": 1,
-          "brynhir-thundersong": 1,
-          "akshan-mischievous": 3
-        }
-      }
-    },
-    {
       "id": "meta-prodigal-explorer",
       "source": "decks/meta/prodigal-explorer.json",
       "legend": "prodigal-explorer",
@@ -8084,54 +2981,6 @@
       }
     },
     {
-      "id": "meta-purifier",
-      "source": "decks/meta/purifier.json",
-      "legend": "purifier",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "Red Buff Combo Lucian (piltoverarchive, MikX)",
-        "legend": "purifier",
-        "champion": "lucian-merciless",
-        "main": {
-          "lucian-merciless": 1,
-          "punch-first": 2,
-          "long-sword": 3,
-          "relentless-pursuit": 3,
-          "first-mate": 2,
-          "skyfall-of-areion": 3,
-          "trinity-force": 3,
-          "dorans-blade": 3,
-          "sabotage": 2,
-          "red-brambleback": 2,
-          "irresistible-faefolk": 3,
-          "repulse": 1,
-          "perfect-execution": 1,
-          "kinkou-initiate": 3,
-          "poppy-paragon": 2,
-          "kaisa": 3,
-          "legion-rearguard": 3
-        },
-        "battlefields": [
-          "windswept-hillock",
-          "forge-of-the-fluft",
-          "sunken-temple"
-        ],
-        "runes": {
-          "fury": 6,
-          "body": 6
-        },
-        "sideboard": {
-          "akshan-mischievous": 2,
-          "brynhir-thundersong": 2,
-          "ruin-runner": 1,
-          "sabotage": 1,
-          "disposal-order": 2,
-          "hexdrinker": 2
-        }
-      }
-    },
-    {
       "id": "meta-radiant-dawn",
       "source": "decks/meta/radiant-dawn.json",
       "legend": "radiant-dawn",
@@ -8176,100 +3025,6 @@
           "cull-the-weak": 2,
           "forge-of-the-future": 2,
           "wind-wall": 1
-        }
-      }
-    },
-    {
-      "id": "meta-relentless-storm",
-      "source": "decks/meta/relentless-storm.json",
-      "legend": "relentless-storm",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "Volibear Dragon Tribal (piltoverarchive, Egosomniac)",
-        "legend": "relentless-storm",
-        "champion": "volibear-furious",
-        "main": {
-          "volibear-furious": 1,
-          "sky-splitter": 3,
-          "blazing-scorcher": 3,
-          "kadregrin-the-infernal": 3,
-          "confront": 3,
-          "herald-of-scales": 3,
-          "direwing": 3,
-          "mobilize": 3,
-          "minotaur-reckoner": 1,
-          "brynhir-thundersong": 1,
-          "punch-first": 2,
-          "elder-dragon": 1,
-          "dragonsoul-sage": 3,
-          "gentle-gemdragon": 3,
-          "stormbringer": 1,
-          "catalyst-of-aeons": 3,
-          "dune-drake": 3
-        },
-        "battlefields": [
-          "sunken-temple",
-          "dragon-roost",
-          "windswept-hillock"
-        ],
-        "runes": {
-          "fury": 7,
-          "body": 5
-        },
-        "sideboard": {
-          "repulse": 2,
-          "thermo-beam": 2,
-          "against-the-odds": 2,
-          "unyielding-spirit": 2,
-          "sabotage": 2
-        }
-      }
-    },
-    {
-      "id": "meta-rogue-assassin",
-      "source": "decks/meta/rogue-assassin.json",
-      "legend": "rogue-assassin",
-      "hasSideboard": true,
-      "sideboardCards": 8,
-      "deck": {
-        "name": "G R E E D - Full Guide (piltoverarchive, Rifeli)",
-        "legend": "rogue-assassin",
-        "champion": "akali-deadly-weapon",
-        "main": {
-          "akali-deadly-weapon": 1,
-          "defy": 3,
-          "en-garde": 3,
-          "mask-of-foresight": 3,
-          "jhin-murderous-artist": 2,
-          "falling-star": 2,
-          "charm": 3,
-          "stellacorn-herder": 3,
-          "shuriken-flip": 2,
-          "svellsongur": 2,
-          "zhonyas-hourglass": 3,
-          "angle-shot": 1,
-          "scuttle-crab": 3,
-          "forgotten-signpost": 2,
-          "apprentice-smith": 3,
-          "long-sword": 3,
-          "meditation": 1
-        },
-        "battlefields": [
-          "hall-of-legends",
-          "forgotten-monument",
-          "the-candlelit-sanctum"
-        ],
-        "runes": {
-          "fury": 6,
-          "calm": 6
-        },
-        "sideboard": {
-          "wind-wall": 2,
-          "falling-star": 1,
-          "brynhir-thundersong": 1,
-          "brittle-steel": 3,
-          "blighted-battleaxe": 1
         }
       }
     },
@@ -8466,108 +3221,6 @@
       }
     },
     {
-      "id": "meta-unforgiven",
-      "source": "decks/meta/unforgiven.json",
-      "legend": "unforgiven",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "Lowkey better than Irelia (piltoverarchive, kaystno)",
-        "legend": "unforgiven",
-        "champion": "yasuo-windrider",
-        "main": {
-          "yasuo-windrider": 1,
-          "defy": 3,
-          "discipline": 3,
-          "stellacorn-herder": 2,
-          "lonely-poro": 3,
-          "en-garde": 3,
-          "ride-the-wind": 2,
-          "tideturner": 3,
-          "irelia-fervent": 2,
-          "fizz-trickster": 1,
-          "flash": 3,
-          "zhonyas-hourglass": 1,
-          "rebuke": 2,
-          "up-from-the-deep": 2,
-          "switcheroo": 1,
-          "akali-silent": 3,
-          "gust": 2,
-          "hard-bargain": 1,
-          "shadow-order-disciple": 2
-        },
-        "battlefields": [
-          "forbidding-waste",
-          "sunken-temple",
-          "seat-of-power"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "wind-wall": 2,
-          "gust": 1,
-          "star-crossed": 1,
-          "yasuo-remorseful": 1,
-          "acceptable-losses": 2,
-          "charm": 1,
-          "shadow-order-disciple": 1,
-          "up-from-the-deep": 1
-        }
-      }
-    },
-    {
-      "id": "meta-virtuoso",
-      "source": "decks/meta/virtuoso.json",
-      "legend": "virtuoso",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "Jhin Infinite Cycle Mind Control (piltoverarchive, Poulet)",
-        "legend": "virtuoso",
-        "champion": "jhin-meticulous-killer",
-        "main": {
-          "jhin-meticulous-killer": 1,
-          "hextech-anomaly": 2,
-          "downstage-dramatics": 3,
-          "consult-the-past": 3,
-          "frigid-touch": 2,
-          "piercing-light": 3,
-          "rocket-barrage": 1,
-          "curtain-call": 3,
-          "deadly-flourish": 2,
-          "thousand-tailed-watcher": 2,
-          "plundering-poro": 3,
-          "sprite-burst": 3,
-          "time-warp": 2,
-          "ferrous-forerunner": 2,
-          "orb-of-regret": 2,
-          "noxus-hopeful": 3,
-          "unchecked-power": 1,
-          "watchful-sentry": 2
-        },
-        "battlefields": [
-          "rockfall-path",
-          "vilemaws-lair",
-          "frozen-fortress"
-        ],
-        "runes": {
-          "fury": 6,
-          "mind": 6
-        },
-        "sideboard": {
-          "brynhir-thundersong": 2,
-          "singularity": 1,
-          "thermo-beam": 1,
-          "brittle-steel": 2,
-          "ferrous-forerunner": 1,
-          "decree-of-insight": 2,
-          "mel-newly-awakened": 1
-        }
-      }
-    },
-    {
       "id": "meta-void-burrower",
       "source": "decks/meta/void-burrower.json",
       "legend": "void-burrower",
@@ -8609,283 +3262,664 @@
           "vault-breaker": 2
         }
       }
-    },
-    {
-      "id": "meta-voidreaver",
-      "source": "decks/meta/voidreaver.json",
-      "legend": "voidreaver",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "deck": {
-        "name": "Kha'zix Vendetta post ban (piltoverarchive, sharlie)",
-        "legend": "voidreaver",
-        "champion": "khazix",
-        "main": {
-          "khazix": 1,
-          "irresistible-faefolk": 3,
-          "star-crossed": 2,
-          "void-assault": 3,
-          "shadow-order-disciple": 3,
-          "sabotage": 2,
-          "traveling-merchant": 1,
-          "punch-first": 3,
-          "rampage": 2,
-          "fizz-trickster": 3,
-          "zed-without-a-sound": 1,
-          "up-from-the-deep": 2,
-          "vex-apathetic": 2,
-          "tail-cloaked-matriarch": 2,
-          "rengar-trophy-hunter": 2,
-          "kinkou-initiate": 3,
-          "ride-the-wind": 1,
-          "tideturner": 1,
-          "switcheroo": 1,
-          "evelynn": 1,
-          "tornado-warrior": 1
-        },
-        "battlefields": [
-          "sandswept-tomb",
-          "zaun-warrens",
-          "star-spring"
-        ],
-        "runes": {
-          "body": 6,
-          "chaos": 6
-        },
-        "sideboard": {
-          "hard-bargain": 1,
-          "acceptable-losses": 2,
-          "sabotage": 1,
-          "rebuke": 1,
-          "gust": 2,
-          "rampage": 1,
-          "ravenbloom-prefect": 2
-        }
-      }
-    },
-    {
-      "id": "meta-wuju-bladesman",
-      "source": "decks/meta/wuju-bladesman.json",
-      "legend": "wuju-bladesman",
-      "hasSideboard": true,
-      "sideboardCards": 8,
-      "deck": {
-        "name": "TSS Housesarebig - RQ Vancouver TOP 3 - Best of Master Yi (piltoverarchive, vincentarseneault)",
-        "legend": "wuju-bladesman",
-        "champion": "master-yi-tempered",
-        "main": {
-          "master-yi-tempered": 1,
-          "lonely-poro": 3,
-          "scuttle-crab": 3,
-          "pit-rookie": 3,
-          "first-mate": 3,
-          "akshan-mischievous": 2,
-          "rengar-trophy-hunter": 3,
-          "ruin-runner": 2,
-          "zhonyas-hourglass": 2,
-          "charm": 3,
-          "defy": 3,
-          "en-garde": 2,
-          "punch-first": 3,
-          "sabotage": 1,
-          "challenge": 1,
-          "discipline": 3,
-          "grim-resolve": 1,
-          "primal-strength": 1
-        },
-        "battlefields": [
-          "emperors-dais",
-          "seat-of-power",
-          "star-spring"
-        ],
-        "runes": {
-          "calm": 5,
-          "body": 7
-        },
-        "sideboard": {
-          "sabotage": 2,
-          "disarming-rake": 3,
-          "disposal-order": 1,
-          "unyielding-spirit": 1,
-          "alpha-strike": 1
-        }
-      }
-    },
-    {
-      "id": "meta-wuju-master",
-      "source": "decks/meta/wuju-master.json",
-      "legend": "wuju-master",
-      "hasSideboard": true,
-      "sideboardCards": 8,
-      "deck": {
-        "name": "How to play XP Master Yi - Riftlab Unleashed Guide (piltoverarchive, Riftlab - News & Guides)",
-        "legend": "wuju-master",
-        "champion": "master-yi-tempered",
-        "main": {
-          "master-yi-tempered": 1,
-          "defy": 3,
-          "herald-of-spring": 3,
-          "wuju-apprentice": 3,
-          "concentrate": 3,
-          "gemhand-hunter": 3,
-          "grim-resolve": 3,
-          "voracious-gromp": 3,
-          "discipline": 2,
-          "zhonyas-hourglass": 2,
-          "combat-experience": 2,
-          "back-off": 2,
-          "scuttle-crab": 2,
-          "master-yi-unstoppable": 2,
-          "arachnoid-horror": 2,
-          "alpha-strike": 2,
-          "whiteflame-protector": 1,
-          "emperors-divide": 1
-        },
-        "battlefields": [
-          "reckoners-arena",
-          "rockfall-path",
-          "gardens-of-becoming"
-        ],
-        "runes": {
-          "calm": 7,
-          "body": 5
-        },
-        "sideboard": {
-          "challenge": 2,
-          "unyielding-spirit": 2,
-          "sabotage": 2,
-          "disarming-rake": 2
-        }
-      }
-    },
-    {
-      "id": "yasuo-pa-sirswanny-v4",
-      "source": "decks/yasuo/pa-sirswanny-v4.json",
-      "legend": "unforgiven",
-      "hasSideboard": false,
-      "sideboardCards": 0,
-      "deck": {
-        "name": "Yasuo v4 sirswanny (piltoverarchive)",
-        "legend": "unforgiven",
-        "champion": "yasuo-windrider",
-        "main": {
-          "yasuo-windrider": 1,
-          "en-garde": 2,
-          "charm": 1,
-          "defy": 3,
-          "discipline": 3,
-          "scuttle-crab": 3,
-          "tideturner": 2,
-          "traveling-merchant": 2,
-          "zhonyas-hourglass": 3,
-          "not-so-fast": 1,
-          "ride-the-wind": 2,
-          "rebuke": 1,
-          "back-off": 1,
-          "boots": 1,
-          "edge-of-night": 1,
-          "ravenbloom-prefect": 2,
-          "star-crossed": 1,
-          "last-breath": 1,
-          "stellacorn-herder": 3,
-          "vex-apathetic": 2,
-          "irelia-fervent": 1,
-          "astral-heron": 3
-        },
-        "battlefields": [
-          "amateur-recital",
-          "star-spring",
-          "hall-of-legends"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        }
-      }
-    },
-    {
-      "id": "yasuo-pa-windrider-movement",
-      "source": "decks/yasuo/pa-windrider-movement.json",
-      "legend": "unforgiven",
-      "hasSideboard": false,
-      "sideboardCards": 0,
-      "deck": {
-        "name": "Yasuo Windrider Movement (piltoverarchive)",
-        "legend": "unforgiven",
-        "champion": "yasuo-windrider",
-        "main": {
-          "yasuo-windrider": 1,
-          "seal-of-discord": 3,
-          "steel-paws": 3,
-          "charm": 2,
-          "defy": 3,
-          "flash": 2,
-          "scuttle-crab": 3,
-          "tideturner": 3,
-          "ride-the-wind": 3,
-          "rebuke": 2,
-          "switcheroo": 3,
-          "tornado-warrior": 3,
-          "fizz-trickster": 2,
-          "star-crossed": 3,
-          "stellacorn-herder": 3,
-          "baron-nashor": 1
-        },
-        "battlefields": [
-          "grove-of-the-god-willow",
-          "bandle-tree",
-          "startipped-peak"
-        ],
-        "runes": {
-          "calm": 6,
-          "chaos": 6
-        }
-      }
-    },
-    {
-      "id": "yasuo-pa-wtf-powerspike",
-      "source": "decks/yasuo/pa-wtf-powerspike.json",
-      "legend": "unforgiven",
-      "hasSideboard": false,
-      "sideboardCards": 0,
-      "deck": {
-        "name": "WTF Powerspike (piltoverarchive)",
-        "legend": "unforgiven",
-        "champion": "yasuo-windrider",
-        "main": {
-          "yasuo-windrider": 1,
-          "en-garde": 3,
-          "gust": 2,
-          "twilight-shroud": 2,
-          "defy": 3,
-          "discipline": 3,
-          "flash": 2,
-          "lonely-poro": 2,
-          "mask-of-foresight": 2,
-          "scuttle-crab": 3,
-          "the-syren": 1,
-          "tideturner": 3,
-          "zhonyas-hourglass": 1,
-          "not-so-fast": 2,
-          "ride-the-wind": 2,
-          "star-crossed": 1,
-          "stellacorn-herder": 3,
-          "akali-silent": 3,
-          "baron-nashor": 1
-        },
-        "battlefields": [
-          "forbidding-waste",
-          "star-spring",
-          "rockfall-path"
-        ],
-        "runes": {
-          "calm": 5,
-          "chaos": 7
-        }
-      }
     }
   ],
-  "illegal": [],
+  "illegal": [
+    {
+      "source": "decks/tournament/401-games-vaughan-5k-19th-curator-of-the-sands.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/401-games-vaughan-5k-1st-pridestalker.json",
+      "errors": [
+        "bannedCard",
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/tournament/401-games-vaughan-5k-2nd-pridestalker.json",
+      "errors": [
+        "bannedCard",
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/tournament/401-games-vaughan-5k-3rd-daughter-of-the-void.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/401-games-vaughan-5k-4th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/401-games-vaughan-5k-5th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/401-games-vaughan-5k-6th-gloomist.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/401-games-vaughan-5k-7th-blade-dancer.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/chen-dian-bo3-1020-top8-glorious-executioner.json",
+      "errors": [
+        "bannedCard",
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/tournament/coolstuffcon-orlando-5k-1st-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/fast-cup-radiance-2-top16-battle-mistress.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/fast-cup-radiance-2-top8-swift-scout.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/huage-tcg-release-2nd-wuju-master.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ka-zhi-yu-bo3-3rd-lady-of-clockwork.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-nexus-night-13th-piltover-enforcer.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-nexus-night-27th-master-of-shadows.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-nexus-night-3rd-rogue-assassin.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-nexus-night-49th-grandmaster-at-arms.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-nexus-night-4th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-nexus-night-5th-boy-who-shattered-time.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-showdown-1st-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-showdown-27th-virtuoso.json",
+      "errors": [
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-showdown-284th-keeper-of-the-hammer.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-showdown-3rd-rogue-assassin.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-showdown-4th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-showdown-5th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-showdown-6th-heart-of-the-tempest.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-showdown-7th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-showdown-8th-pridestalker.json",
+      "errors": [
+        "bannedCard",
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-win-a-case-3rd-wuju-bladesman.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/ldxp-sacramento-win-a-case-top8-iron-revenant.json",
+      "errors": [
+        "bannedCard",
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/tournament/melbourne-showdown-2nd-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/melbourne-showdown-49th-butcher-of-the-sands.json",
+      "errors": [
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/tournament/melbourne-showdown-4th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/melbourne-showdown-8th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/mint-meow-ranked-6th-pride-of-nazumah.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/novariftbound-online-showdown-5-1st-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/novariftbound-online-showdown-5-2nd-daughter-of-the-void.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/novariftbound-online-showdown-5-4th-rogue-assassin.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/novariftbound-online-showdown-5-7th-rogue-assassin.json",
+      "errors": [
+        "bannedCard",
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/tournament/novariftbound-online-showdown-5-8th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/orlando-showdown-1st-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/orlando-showdown-2nd-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/orlando-showdown-3rd-voidreaver.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/orlando-showdown-4th-daughter-of-the-void.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/orlando-showdown-5th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/orlando-showdown-6th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/orlando-showdown-7th-defender-of-tomorrow.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/orlando-showdown-8th-defender-of-tomorrow.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/popbees-release-top4-radiant-dawn.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/radiance-set-release-case-2nd-daughter-of-the-void.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/radiance-set-release-case-4th-heart-of-the-tempest.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/radiance-set-release-case-5th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/radiance-set-release-case-6th-deceiver.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/radiance-set-release-case-7th-heart-of-the-tempest.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/regional-europe-stuttgart-1st-heart-of-the-tempest.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/regional-europe-stuttgart-2nd-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/regional-europe-stuttgart-3rd-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/regional-europe-stuttgart-4th-the-exile.json",
+      "errors": [
+        "bannedCard",
+        "bannedCard:zhonyas-hourglass"
+      ]
+    },
+    {
+      "source": "decks/tournament/regional-europe-stuttgart-5th-daughter-of-the-void.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/regional-europe-stuttgart-7th-heart-of-the-tempest.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/regional-europe-stuttgart-8th-heart-of-the-tempest.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/runes-rift-open-25-1st-heart-of-the-tempest.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/runes-rift-open-25-2nd-daughter-of-the-void.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/runes-rift-open-25-3rd-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/scg-con-hartford-10k-11th-voidreaver.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/scg-con-hartford-10k-1st-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/scg-con-hartford-10k-2nd-heart-of-the-tempest.json",
+      "errors": [
+        "bannedCard",
+        "bannedCard:nocturne-horrifying"
+      ]
+    },
+    {
+      "source": "decks/tournament/scg-con-hartford-10k-4th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/scg-con-hartford-10k-61st-hand-of-noxus.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/scg-con-hartford-10k-6th-heart-of-the-tempest.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/scg-con-hartford-10k-72nd-purifier.json",
+      "errors": [
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/tournament/scg-con-hartford-10k-8th-the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/shenyang-radiance-practice-top4-defender-of-tomorrow.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/community/blind-monk.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/community/dark-child.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/community/daughter-of-the-void.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/community/heart-of-the-tempest.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/community/the-exile.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/community/unforgiven.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/tournament/community/wuju-bladesman.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/blade-dancer.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/blind-monk.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/bloodharbor-ripper.json",
+      "errors": [
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/meta/curator-of-the-sands.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/dark-child.json",
+      "errors": [
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/meta/daughter-of-the-void.json",
+      "errors": [
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/meta/emperor-of-the-sands.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/eye-of-twilight.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/glorious-executioner.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/grandmaster-at-arms.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/heart-of-the-tempest.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/master-of-shadows.json",
+      "errors": [
+        "bannedCard",
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/meta/nine-tailed-fox.json",
+      "errors": [
+        "bannedCard:zhonyas-hourglass"
+      ]
+    },
+    {
+      "source": "decks/meta/piltover-enforcer.json",
+      "errors": [
+        "bannedCard",
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/meta/pridestalker.json",
+      "errors": [
+        "bannedCard",
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/meta/purifier.json",
+      "errors": [
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/meta/relentless-storm.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/rogue-assassin.json",
+      "errors": [
+        "bannedCard",
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/meta/unforgiven.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/virtuoso.json",
+      "errors": [
+        "bannedCard:brynhir-thundersong"
+      ]
+    },
+    {
+      "source": "decks/meta/voidreaver.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/wuju-bladesman.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/meta/wuju-master.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/yasuo/pa-sirswanny-v4.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/yasuo/pa-windrider-movement.json",
+      "errors": [
+        "bannedCard"
+      ]
+    },
+    {
+      "source": "decks/yasuo/pa-wtf-powerspike.json",
+      "errors": [
+        "bannedCard"
+      ]
+    }
+  ],
   "skipped": [
     {
       "source": "decks/proper/irelia.json",
@@ -8992,5 +4026,37 @@
       "reason": "tuned by LLM players, not a tournament list"
     }
   ],
-  "legendsMissing": []
+  "legendsMissing": [
+    "battle-mistress",
+    "blade-dancer",
+    "blind-monk",
+    "boy-who-shattered-time",
+    "butcher-of-the-sands",
+    "curator-of-the-sands",
+    "dark-child",
+    "daughter-of-the-void",
+    "deceiver",
+    "defender-of-tomorrow",
+    "glorious-executioner",
+    "grandmaster-at-arms",
+    "hand-of-noxus",
+    "heart-of-the-tempest",
+    "iron-revenant",
+    "keeper-of-the-hammer",
+    "lady-of-clockwork",
+    "master-of-shadows",
+    "piltover-enforcer",
+    "pride-of-nazumah",
+    "pridestalker",
+    "purifier",
+    "radiant-dawn",
+    "rogue-assassin",
+    "swift-scout",
+    "the-exile",
+    "unforgiven",
+    "virtuoso",
+    "voidreaver",
+    "wuju-bladesman",
+    "wuju-master"
+  ]
 }

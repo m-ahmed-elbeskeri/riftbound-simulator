@@ -4,6 +4,12 @@
  * collection these live in `collection.ts`; `tests/irelia.test.ts` fires
  * every ability here and records it in the ledger
  * (`tests/collection-abilities.ts`).
+ *
+ * The list's three Stellacorn Herder and two Zhonya's Hourglass were banned
+ * on 23 Nov 2026 (Radiance Ban List Updates). By `python/rift/bans.py`'s
+ * repair rule their five slots came from the list's own sideboard: an
+ * Adaptatron, a Ravenbloom Prefect, a Switcheroo, a second Not So Fast and
+ * a second Vex, Apathetic.
  */
 import { FREE } from "../cost.js";
 import { createToken, draw } from "../builders.js";
