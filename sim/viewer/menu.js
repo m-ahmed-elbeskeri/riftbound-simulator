@@ -300,7 +300,7 @@ const MENU = {
             <div class="bfpick"><span>The machine plays</span>${oppPicker}</div>
             <div class="bfpick"><span>You go</span><div class="seg">${["first", "random", "second"].map((x) => `<button class="${s.seat === x ? "on" : ""}" data-seat="${x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join("")}</div></div>
             <div class="bfpick"><span>Your battlefield</span><div class="seg">${bfOpts.map((b) => `<button class="${this.pick.bf === b.id ? "on" : ""}" data-bf="${esc(b.id)}" ${b.id !== "random" && art(b.name) ? `data-art="${esc(art(b.name))}"` : ""}>${esc(b.name)}</button>`).join("")}</div>
-            <small>${this.pick.bf === "random" ? "Both battlefields are picked at random, as the Duel rules say." : "The machine chooses its own at the same time, knowing only your legend."}</small></div></div></div>
+            <small>${this.pick.bf === "random" ? "Both picked at random, as a single game (Duel) has it. In a best-of-three match each player chooses: pick yours to play it that way." : "The machine chooses its own at the same time, knowing only your legend, as in a best-of-three match."}</small></div></div></div>
           <div class="dl-body">
             <div class="dl-sec"><h6>Units · ${count(groups.unit)}</h6>${cardList(groups.unit)}</div>
             <div class="dl-sec"><h6>Spells · ${count(groups.spell)}</h6>${cardList(groups.spell)}${groups.gear.length ? `<h6>Gear · ${count(groups.gear)}</h6>${cardList(groups.gear)}` : ""}</div>
