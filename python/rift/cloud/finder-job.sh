@@ -57,6 +57,9 @@ push() {
     for t in runs/ppo/finder-*; do
         [ -d "$t" ] && mkdir -p "$out/train/$(basename "$t")" && cp "$t/log.jsonl" "$out/train/$(basename "$t")/" 2>/dev/null
     done
+    # The networks each training turn made (the network alone, about 44 MB): the first run pushed none, and the
+    # trained network went with the machine (2026-11-15).
+    cp "$FINDER"/pilot-*.pt "$out/" 2>/dev/null
     tail -n 400 "$JOB/finder-log.txt" > "$out/job-log.txt"
     echo "$1" > "$out/status.txt"
     (
