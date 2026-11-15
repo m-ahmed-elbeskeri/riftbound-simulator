@@ -743,6 +743,33 @@ The deck AI and the play AI meet here: the deck AI chooses which three battlefie
 - **After B5 and B8:** the network pilot and match decisions, so best-of-three verdicts and sideboard guides mean something.
 - **After C4:** the archive, the surrogate and the learned proposer: the full builder.
 
+### C11. The deck finder *(v2.2, 2026-11-14)*
+
+v2.1 made the learning builder (C7) the main engine of Phase C. In the third and fourth rented runs its decks did not
+beat the tournament lists: one score a deck from 64 games is about 12 points either way, a card change worth 2 or 3.
+`rift.deck_search` (beside it) is sound but improves one list by one change, stalls where no single change helps (Yi
+and Fiora after the 2026-11-23 bans), and its Legends and fields were chosen by hand. The deck finder
+(`python/rift/deck_finder.py`) takes over as the main engine, built from this plan's own parts:
+
+- **Islands of evolving decks for every Legend** (C4 methods 2 and 3): populations from the tournament lists and
+  from scratch, mutation and crossover within a Legend, migration between islands, the best deck of each style kept
+  (Energy curve, unit share, interaction).
+- **A surrogate screen** (C4 method 4, small): a ridge-regression ensemble guesses each new deck's score; only the
+  promising ones, with a bonus for what it is unsure of, are played.
+- **Real games with paired units and successive halving** (C2), inside each island, so weak islands are not culled
+  by strong ones.
+- **A fair start for new ideas:** scratch islands play each other first and never receive tournament-based decks; a
+  deck counts as new only if no list of its Legend shares half its cards, and new decks have their own leaderboard.
+- **Training on what it finds** (C3's fine-tune check, C7's league idea): epochs of finding, each followed by a turn of
+  training with the found decks dealt (`builder.found`); the next epoch rebuilds with the trained network, so a deck
+  survives only if it keeps winning as the bot learns to play it and against it.
+- **The verdict under several pilots** (C3): the best decks, their starts and the field replayed on fresh units under
+  two networks, best of three; ranked by the worst rate over the pilots; an improvement only if it beats its start
+  under every pilot.
+
+The learning builder stays as a possible proposer of starting decks. Not built yet: a dead-card penalty (the engine
+does not report each card's plays) and search pilots (`MatchEnv` does not play them).
+
 ---
 
 ## 9. Reusing what you already have
@@ -813,6 +840,7 @@ The deck AI and the play AI meet here: the deck AI chooses which three battlefie
 | C-human | Validation | A bot-found deck or tech choice holds up in human play | ongoing |
 | C10a | Deck builder page | Viewer page: legal pool with filters, live legality, curve and rune split, import/export, "Test it" jobs (TypeScript engine, today's pilots) | 1–2 weeks, can start now |
 | C10b | First builder | "Build", "complete" and "doctor" jobs on today's `evolve`/`coach`; results saved to `decks/` with reports | ~1 week, can start now |
+| C11 | Deck finder | Every Legend searched in one job, between training turns; found decks beat their starts under two pilots, and the report ranks new decks | built 2026-11-14; first run next |
 | C10c | Full builder | Proposer + surrogate search + best-of-three verification + explanations, on Rust and the network pilot; a built deck holds up in human play | after C4, B8 |
 
 **If Phase A slips:** move `coach`/`evolve`/arena onto whatever is ported (via `rb-node`) as soon as golden scenarios for the needed cards pass. Speed-ups arrive early even if full parity takes longer.

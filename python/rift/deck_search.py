@@ -209,9 +209,11 @@ class Proposer:
 class Games:
     """Each deck's result on each unit, played when first asked for and kept in `games.jsonl`."""
 
-    def __init__(self, folder, rb, pilot, field, seed, slots, threads, say=print, ram_pause_mb=0):
+    def __init__(self, folder, rb, pilot, field, seed, slots, threads, say=print, ram_pause_mb=0, bo3=False):
         self.path = os.path.join(folder, "games.jsonl")
         self.rb, self.pilot, self.field, self.seed = rb, pilot, field, seed
+        # Best-of-three matches instead of single games (`rift.deck_finder`'s check); a folder holds one or the other.
+        self.bo3 = bool(bo3)
         self.slots, self.threads, self.say, self.ram_pause_mb = slots, threads, say, ram_pause_mb
         self.results = {}
         self.played = 0
@@ -231,8 +233,8 @@ class Games:
                     continue
                 opponent = self.field.decks[self.field.opponent(u)]["text"]
                 want[(h, u)] = [None, None]
-                jobs.append(((h, u, 0), (self.seed + u, text, opponent, False)))
-                jobs.append(((h, u, 1), (self.seed + u, opponent, text, False)))
+                jobs.append(((h, u, 0), (self.seed + u, text, opponent, self.bo3)))
+                jobs.append(((h, u, 1), (self.seed + u, opponent, text, self.bo3)))
         if jobs:
             started = time.time()
             with open(self.path, "a", encoding="utf8") as out:
@@ -254,7 +256,7 @@ class Games:
                 meta.play(self.rb, self.pilot, [job for _, job in jobs], self.slots, self.threads, np.random.default_rng([self.seed, len(self.results)]), done, ram_pause_mb=self.ram_pause_mb, say=self.say)
             self.played += len(jobs)
             seconds = time.time() - started
-            self.say(f"  played {len(jobs)} games in {seconds:.0f} s, {len(jobs) / max(seconds, 1e-9):.1f} a second")
+            self.say(f"  played {len(jobs)} {'matches' if self.bo3 else 'games'} in {seconds:.0f} s, {len(jobs) / max(seconds, 1e-9):.1f} a second")
         return np.array([[self.results[(h, u)] for u in units] for h in hashes], dtype=np.float64)
 
 

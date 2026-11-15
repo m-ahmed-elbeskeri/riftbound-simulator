@@ -163,7 +163,46 @@ def repair(spec, rb, lists, exclude):
     return deck, changes
 
 
+def rank(matrix_path, nash_path=None):
+    """{deck id: {rank, rate, half, nash, note}} from a matrix of the field after the bans, best first."""
+    from . import meta
+
+    matrix, data = meta.load_matrix(matrix_path)
+    rates, half = meta.versus_others(matrix)
+    nash = {}
+    if nash_path and os.path.exists(nash_path):
+        with open(nash_path, encoding="utf8") as f:
+            nash = {row["id"]: row["weight"] for row in json.load(f)["decks"]}
+    kind = "best of three" if data.get("kind") == "match" else "single games"
+    out = {}
+    for place, k in enumerate(sorted(range(len(matrix.ids)), key=lambda k: -rates[k]), start=1):
+        deck = matrix.ids[k]
+        note = f"{100 * rates[k]:.0f}% against the field after the bans ({kind}, +-{100 * half[k]:.0f})"
+        if nash.get(deck, 0) > 0.005:
+            note += f" · {100 * nash[deck]:.0f}% of the equilibrium"
+        out[deck] = dict(rank=place, rate=float(rates[k]), half=float(half[k]), nash=float(nash.get(deck, 0.0)), note=note)
+    return out
+
+
+def rank_main(argv):
+    ap = argparse.ArgumentParser(description="rank the field after the bans by a matrix played on it")
+    ap.add_argument("--matrix", required=True)
+    ap.add_argument("--nash", default=None, help="the matrix's nash.json, for each deck's weight in the equilibrium")
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args(argv)
+    ranking = rank(args.matrix, args.nash)
+    with open(args.out, "w", encoding="utf8") as f:
+        json.dump(ranking, f, indent=1)
+    for deck, row in sorted(ranking.items(), key=lambda kv: kv[1]["rank"])[:10]:
+        print(f"{row['rank']:>2}. {deck}: {row['note']}")
+
+
 def main(argv=None):
+    import sys
+
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "rank":
+        return rank_main(argv[1:])
     from . import meta
     from .env import load_rb_py
 

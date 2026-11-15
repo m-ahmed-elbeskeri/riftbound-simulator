@@ -1,0 +1,44 @@
+{
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "minefield",
+    "seat-of-power"
+  ],
+  "champion": "master-yi-tempered",
+  "legend": "wuju-bladesman",
+  "main": {
+    "akshan-mischievous": 1,
+    "alpha-strike": 2,
+    "apprentice-smith": 1,
+    "astral-heron": 2,
+    "charm": 2,
+    "defy": 2,
+    "discipline": 3,
+    "en-garde": 2,
+    "kha-zix-evolving-hunter": 1,
+    "lonely-poro": 2,
+    "mask-of-foresight": 3,
+    "master-yi-tempered": 1,
+    "onslaught": 2,
+    "pit-rookie": 3,
+    "punch-first": 3,
+    "rampage": 2,
+    "rengar-trophy-hunter": 3,
+    "repulse": 2,
+    "scuttle-crab": 3
+  },
+  "name": "Master Yi, Wuju Bladesman (found, deck finder 5eb8c515bb46dba6)",
+  "runes": {
+    "body": 8,
+    "calm": 4
+  },
+  "sideboard": {
+    "akshan-mischievous": 1,
+    "decree-of-focus": 1,
+    "decree-of-strength": 1,
+    "disarming-rake": 1,
+    "graves-blasting-through": 2,
+    "hush": 1,
+    "trinity-force": 2
+  }
+}

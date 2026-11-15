@@ -32,6 +32,10 @@ that trains and runs a game-playing bot on it (`sim/`).
   page. Its jobs (`sim/viewer/jobs.ts`) write to `runs/builder-*/` and
   `decks/built/`. `sim/builder/` holds the searches `npm run evolve` and
   `npm run coach` run too.
+- **Find the best decks for every Legend, and new ones:** `python -m rift.deck_finder` (in `python/`, its
+  section in `python/rift/README.md`): islands of decks evolving with the bot piloting, epochs between turns of
+  training the bot on what they find (`python/rift/cloud/finder-job.sh` on a rented machine), and a check under
+  several pilots.
 - **Improve a deck against the field:** `python -m rift.deck_search` (in `python/`; its section in
   `python/rift/README.md`): starts from a real list, races one-card changes on paired games against the
   tournament field with a network piloting, keeps only what it confirms on fresh games.

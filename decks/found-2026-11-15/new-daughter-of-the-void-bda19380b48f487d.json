@@ -1,0 +1,49 @@
+{
+  "battlefields": [
+    "risen-altar",
+    "rockfall-path",
+    "valley-of-idols"
+  ],
+  "champion": "kaisa",
+  "extraLegends": [
+    "voidreaver",
+    "swift-scout",
+    "relentless-storm"
+  ],
+  "legend": "daughter-of-the-void",
+  "main": {
+    "bilgewater-tracker": 3,
+    "blazing-scorcher": 1,
+    "falling-star": 3,
+    "frigid-touch": 1,
+    "gem-jammer": 1,
+    "gemcraft-seer": 2,
+    "grumpy-rockbear": 1,
+    "icathian-rain": 1,
+    "inferna": 1,
+    "jinx-demolitionist": 2,
+    "kaisa": 2,
+    "lingering-animus": 1,
+    "mega-mech": 2,
+    "neeko-blending-in": 1,
+    "noxus-hopeful": 1,
+    "orianna-mechanical-marvel": 3,
+    "pickpocket": 1,
+    "pyke": 1,
+    "rage-amplifier": 1,
+    "singularity": 2,
+    "sky-splitter": 2,
+    "smoke-screen": 1,
+    "sprite-queen": 1,
+    "the-empyrean": 1,
+    "thousand-tailed-watcher": 1,
+    "time-warp": 1,
+    "trinket-peddler": 1,
+    "watchful-sentry": 1
+  },
+  "name": "Kai'Sa, Daughter of the Void (new, deck finder bda19380b48f487d)",
+  "runes": {
+    "fury": 3,
+    "mind": 9
+  }
+}

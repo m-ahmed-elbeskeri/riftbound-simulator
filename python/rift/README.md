@@ -580,6 +580,46 @@ for `rift.meta matrix --decks` and `--field`, and `weights.json` (each Legend's 
 the field holds one, and keeps the exclusion in `run.json`. A repair is a rule, not a search: it is where the
 deck search starts.
 
+## Deck finder (plan C11)
+
+`rift/deck_finder.py` finds each Legend's best decks, and new ones, for every Legend at once: islands of decks that
+evolve with the bot piloting them, between turns of training the bot on what they find. Its docstring has every
+detail; `rift.test_deck_finder` checks it (a tiny run through two epochs on the engine, and training dealing found
+decks).
+
+```bash
+python -m rift.deck_finder build --run ../runs/finder/f1 --pilot ../runs/cloud-results-4/network.pt --generations 8 \
+    --field "$(cat ../decks/postban-2026-11-23/decks.txt)" --weights uniform --exclude 2026-11-23 --device cuda
+python -m rift.deck_finder decks --run ../runs/finder/f1      # close the epoch: confirm, write train-decks.txt
+python -m rift.deck_finder next --run ../runs/finder/f1 --pilot <a network trained with them>
+python -m rift.deck_finder check --run ../runs/finder/f1 --pilots <network>,<an older one>
+python -m rift.deck_finder report --run ../runs/finder/f1
+```
+
+- **Islands**: a meta island a Legend starts from its tournament lists (train split, repaired for `--exclude`), a
+  scratch island from random legal decks, half of them around two cards its lists seldom play.
+- **A generation**: new decks from each island's archive (one to three `Proposer` changes, or two parents crossed),
+  screened by a ridge-regression ensemble on card counts (`--oversample` made for each played, the best by guess
+  plus `--explore` times the ensemble's spread), played on `deck_search` units with successive halving inside the
+  island (`--rounds` 16, 32, 64), kept as the best of their style (Energy curve, unit share, interaction, cut at the
+  tournament lists' tertiles: 27 cells), the leaders measured deeper, and every `--migrate-every` generations each
+  island's best sent on (meta islands in a ring; scratch islands send to their Legend's meta island and never receive).
+- **New decks get a fair start**: for the first `--nursery` generations scratch islands play each other's seeds, not
+  the tuned lists; then their best `--graduate` decks play the real field. A deck is new if no list of its Legend
+  shares `--new-overlap` (half) of it; new decks have their own leaderboard.
+- **Epochs**: `decks` confirms each Legend's best against its field deck on `--confirm` fresh units and writes the
+  confirmed and the best new decks to `epoch-<k>/train-decks.txt`. Training deals them with
+  `--set builder.found=<that file> --set env.deck_sampling.builder=0.25` (`FoundDecks` in place of the learning
+  builder). `next --pilot` starts the next epoch with the trained network: islands begin again from their best decks,
+  confirmed improvements replace their Legend's field deck, and the finder's own best take `--own-share` of the field.
+- **The check** plays the best found and new decks, their starts and the field under every `--pilots`, best of three;
+  a deck's place is its worst rate over the pilots, and a found deck is an improvement only if it beats its start
+  under every pilot by `--z` standard errors.
+- **On a rented machine**: `python/rift/cloud/finder-job.sh` runs the epochs, the training turns between them and the
+  check, pushes the results and stops the machine (its header lists the settings).
+- **Not built**: a penalty for dead cards (often drawn, seldom played), which needs the engine to report each card's
+  plays; search pilots, which `MatchEnv` does not play.
+
 ## Reading the log
 
 `log.jsonl` has a line per update, `eval` pass, `engine_error`, `resume`, `end`, and `exploiter`,

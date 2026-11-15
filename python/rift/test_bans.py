@@ -35,6 +35,33 @@ class Resolve(unittest.TestCase):
         self.assertEqual(bans.banned_in(spec, set()), [])
 
 
+class Rank(unittest.TestCase):
+    def test_the_field_is_ranked_by_its_rate_against_every_other_deck(self):
+        import tempfile
+
+        # Three decks, eight seeds a pairing, hist[i, j] the seeds by i's score (0, 0.25, 0.5, 0.75, 1) against j.
+        hist = np.zeros((3, 3, 5), dtype=int)
+        def pair(i, j, counts):
+            hist[i, j] = counts
+            hist[j, i] = counts[::-1]
+        pair(0, 1, [0, 0, 2, 0, 6])  # a beats b
+        pair(0, 2, [0, 0, 4, 0, 4])  # a beats c
+        pair(1, 2, [4, 0, 4, 0, 0])  # c beats b
+        data = dict(format="rift-meta/1", kind="match", pilot="x", decks=[dict(id=i, legend=i, name=i) for i in "abc"], hist=hist.tolist())
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "matrix.json")
+            with open(path, "w", encoding="utf8") as f:
+                json.dump(data, f)
+            with open(os.path.join(folder, "nash.json"), "w", encoding="utf8") as f:
+                json.dump(dict(decks=[dict(id="a", weight=1.0), dict(id="b", weight=0.0), dict(id="c", weight=0.0)]), f)
+            ranking = bans.rank(path, os.path.join(folder, "nash.json"))
+        self.assertEqual([d for d, _ in sorted(ranking.items(), key=lambda kv: kv[1]["rank"])], ["a", "c", "b"])
+        self.assertAlmostEqual(ranking["a"]["rate"], (0.875 + 0.75) / 2)
+        self.assertIn("best of three", ranking["a"]["note"])
+        self.assertIn("100% of the equilibrium", ranking["a"]["note"])
+        self.assertNotIn("equilibrium", ranking["b"]["note"])
+
+
 @unittest.skipUnless(DLL, "needs RB_PY_DLL")
 class OnTheEngine(unittest.TestCase):
     @classmethod

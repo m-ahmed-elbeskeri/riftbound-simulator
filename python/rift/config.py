@@ -165,8 +165,11 @@ DEFAULTS = {
     # against the field, and the builder learns from the scores by a PPO-style update of its own.
     "builder": {
         # The warm-started builder to begin from: `python -m rift.builder warmstart`'s builder.pt. Copied into
-        # the run's folder, so a resume needs nothing outside it. Needed once the share is above 0.
+        # the run's folder, so a resume needs nothing outside it. Needed once the share is above 0, unless `found`.
         "init": None,
+        # Instead of a learning builder, deal these decks (`rift.deck_finder`'s train-decks.txt, a list of deck files
+        # relative to python/, or a folder of them): nothing is scored or learned, the network learns to play them.
+        "found": None,
         # Decks dealt at a time; each is dealt to a game with chance share / decks.
         "decks": 16,
         # Counted games (the live network on both sides) before a deck is scored and replaced.
@@ -301,8 +304,10 @@ def _check_builder(merged):
     if not _share(share):
         raise ValueError("env.deck_sampling.builder is a share from 0 to 1")
     builder = merged["builder"]
-    if share > 0 and not isinstance(builder["init"], str):
-        raise ValueError("env.deck_sampling.builder needs builder.init, a warm-started builder (python -m rift.builder warmstart)")
+    if builder["found"] is not None and not isinstance(builder["found"], str):
+        raise ValueError("builder.found is null or a deck list (rift.deck_finder's train-decks.txt)")
+    if share > 0 and not isinstance(builder["init"], str) and builder["found"] is None:
+        raise ValueError("env.deck_sampling.builder needs builder.init, a warm-started builder (python -m rift.builder warmstart), or builder.found")
     for key in ("decks", "min_games", "batch", "epochs", "minibatches"):
         if not _whole(builder[key], 1):
             raise ValueError(f"builder.{key} is a whole number, at least 1")
