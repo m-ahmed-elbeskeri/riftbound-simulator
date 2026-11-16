@@ -1,0 +1,46 @@
+{
+  "battlefields": [
+    "packed-amphitheater",
+    "rockfall-path",
+    "void-gate"
+  ],
+  "champion": "ekko-ingenious",
+  "legend": "boy-who-shattered-time",
+  "main": {
+    "bellows-breath": 1,
+    "bilgewater-tracker": 3,
+    "blastcone-fae": 3,
+    "brittle-steel": 1,
+    "card-sharp": 2,
+    "eclipse": 1,
+    "ekko-ingenious": 2,
+    "falling-star": 3,
+    "ferrous-forerunner": 1,
+    "lecturing-yordle": 2,
+    "orb-of-regret": 1,
+    "plundering-poro": 2,
+    "riptide-mage": 1,
+    "rocket-barrage": 2,
+    "shock-blast": 1,
+    "singularity": 2,
+    "sprite-fountain": 2,
+    "stupefy": 2,
+    "temporal-breach": 3,
+    "the-empyrean": 2,
+    "thousand-tailed-watcher": 3
+  },
+  "name": "Ekko, Boy Who Shattered Time (found, deck finder f4165a594b196432)",
+  "runes": {
+    "fury": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "annie-fiery": 1,
+    "brittle-steel": 1,
+    "ekko-revolutionary": 2,
+    "pickpocket": 1,
+    "singularity": 1,
+    "time-warp": 1,
+    "unchecked-power": 1
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "battlefields": [
+    "abandoned-hall",
+    "dusk-rose-lab",
+    "seat-of-power"
+  ],
+  "champion": "lillia-fae-fawn",
+  "legend": "bashful-bloom",
+  "main": {
+    "battle-preparations": 2,
+    "blastcone-fae": 1,
+    "blitzcrank-impassive": 1,
+    "brutalizer": 2,
+    "charm": 1,
+    "defy": 3,
+    "discipline": 3,
+    "en-garde": 2,
+    "industrious-mechsmith": 1,
+    "janna-savior": 1,
+    "lillia-fae-fawn": 1,
+    "lonely-poro": 1,
+    "mask-of-foresight": 3,
+    "ravenbloom-student": 3,
+    "riptide-rex": 1,
+    "smoke-and-mirrors": 3,
+    "smoke-screen": 1,
+    "sprite-burst": 3,
+    "sprite-fountain": 3,
+    "stupefy": 3,
+    "unchecked-power": 1
+  },
+  "name": "Lillia, Bashful Bloom (found, deck finder 4a1b919002725c85)",
+  "runes": {
+    "calm": 8,
+    "mind": 4
+  },
+  "sideboard": {
+    "akali-silent": 1,
+    "back-off": 1,
+    "decree-of-insight": 2,
+    "disarming-rake": 2,
+    "hush": 1,
+    "pickpocket": 1,
+    "riptide-rex": 2
+  }
+}

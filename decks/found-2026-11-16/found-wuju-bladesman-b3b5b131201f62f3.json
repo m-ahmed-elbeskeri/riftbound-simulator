@@ -1,0 +1,43 @@
+{
+  "battlefields": [
+    "abandoned-hall",
+    "grove-of-the-god-willow",
+    "seat-of-power"
+  ],
+  "champion": "master-yi-tempered",
+  "legend": "wuju-bladesman",
+  "main": {
+    "akshan-mischievous": 1,
+    "alpha-strike": 2,
+    "ancient-henge": 1,
+    "charm": 3,
+    "defy": 3,
+    "discipline": 3,
+    "en-garde": 3,
+    "lonely-poro": 3,
+    "mask-of-foresight": 2,
+    "master-yi-tempered": 1,
+    "onslaught": 1,
+    "pit-rookie": 3,
+    "punch-first": 3,
+    "rampage": 1,
+    "rengar-trophy-hunter": 3,
+    "repulse": 2,
+    "ruin-runner": 2,
+    "scuttle-crab": 3
+  },
+  "name": "Master Yi, Wuju Bladesman (found, deck finder b3b5b131201f62f3)",
+  "runes": {
+    "body": 8,
+    "calm": 4
+  },
+  "sideboard": {
+    "akshan-mischievous": 1,
+    "decree-of-focus": 1,
+    "decree-of-strength": 1,
+    "disarming-rake": 1,
+    "graves-blasting-through": 2,
+    "hush": 1,
+    "trinity-force": 2
+  }
+}

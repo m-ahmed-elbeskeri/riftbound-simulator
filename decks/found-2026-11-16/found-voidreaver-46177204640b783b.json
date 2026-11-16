@@ -1,0 +1,49 @@
+{
+  "battlefields": [
+    "abandoned-hall",
+    "forbidding-waste",
+    "sandswept-tomb"
+  ],
+  "champion": "khazix",
+  "legend": "voidreaver",
+  "main": {
+    "fizz-trickster": 2,
+    "gust": 1,
+    "hard-bargain": 1,
+    "irresistible-faefolk": 3,
+    "khazix": 1,
+    "onslaught": 1,
+    "punch-first": 3,
+    "rampage": 1,
+    "reckless-innovator": 3,
+    "rengar-trophy-hunter": 2,
+    "ride-the-wind": 1,
+    "sabotage": 1,
+    "shadow-order-disciple": 2,
+    "star-crossed": 1,
+    "switcheroo": 1,
+    "the-good-stuff": 3,
+    "tideturner": 1,
+    "traveling-merchant": 2,
+    "up-from-the-deep": 2,
+    "vex-apathetic": 3,
+    "void-assault": 3,
+    "zed-without-a-sound": 2
+  },
+  "name": "Kha'Zix, Voidreaver (found, deck finder 46177204640b783b)",
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 2,
+    "decree-of-strength": 1,
+    "graves-blasting-through": 1,
+    "gust": 1,
+    "hard-bargain": 1,
+    "rampage": 1,
+    "sabotage": 1,
+    "star-crossed": 1,
+    "unyielding-spirit": 1
+  }
+}

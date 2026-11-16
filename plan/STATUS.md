@@ -1876,7 +1876,7 @@ play. `python -m rift.bans rank` writes `decks/postban-2026-11-23/ranking.json`,
 Next: the four searches (running), check their winners against their starts in agent games, then decide whether
 the engine takes a dated ban list (the training pool after 2026-11-23 needs it).
 
-### C11. The deck finder (built 2026-11-14; not yet run at scale)
+### C11. The deck finder (built 2026-11-14; run twice on a rented machine)
 
 **Why.** The four searches after the bans on run 4's machine (`runs/deck-search-4/`, the 25-deck field after the bans,
 evenly weighted, run 4's network piloting) found little: Volibear one battlefield (Trifarian War Camp for Forgotten
@@ -1918,8 +1918,7 @@ updates dealing found decks with nothing of a builder learned. `rift.test_deck_s
 each, rounds of 4 and 8 units, two generations): 568 games in 4 minutes on the RTX 3050 Ti, no engine error.
 
 **Not built:** a penalty for dead cards (the engine does not report each card's plays); search pilots (`MatchEnv`
-does not play them); `finder-job.sh` has not run on a rented machine yet, and its training turns resume after a
-crash only by running it again.
+does not play them); `finder-job.sh`'s training turns resume after a crash only by running it again.
 
 **The first run (2026-11-14 22:43 to 2026-11-15 08:26 UTC, a rented RTX 5090 in Oregon, about $7).** The 25 Legends
 of the field after the bans (`decks/postban-2026-11-23`, the decks `weights.json` gives weight, evenly), a meta and a
@@ -1943,8 +1942,35 @@ the decks in `decks/found-2026-11-15/`.
   the first epoch's find, so its improvement column hid the first epoch's gains. Now the own decks are a Legend's
   best each, and the check measures against the tournament list (`rift.test_deck_finder` covers both).
 
-**Next:** the play page's post-ban list to take the found decks; a held-out field in the check (the 33 other Legends'
-lists); a second run with the fixes, from the trained network.
+**The second run (2026-11-15 11:39 to 2026-11-16 00:24 UTC, a rented RTX 5090 in Hungary, about $12).** With the
+fixes and a held-out field in the check (`--heldout`): the same field and islands, run 4's network for the first
+epoch, a 60-update training turn dealing the found decks (`pilot-1.pt`, on the branch; its greedy rate against the
+held-out decks 0.975 before and 0.955 after, no gain), the second epoch with it, then the check under `pilot-1.pt`
+and `runs/home/best.pt` (best of three, 200 units a deck, against the field and against 33 lists of Legends outside
+it). Results in `runs/finder-results-2` (the `finder-results-2` branch); one deck a Legend in `decks/found-2026-11-16/`.
+
+- **Confirmed** (single games, 500 fresh units, two standard errors). First epoch: Ekko +10.8, Riven +10.2, Diana
+  +9.2, Orianna +8.3, Akali +7.0, Kennen +5.8, Rek'Sai +5.5, Volibear +4.8. Second: Viktor +8.1, Jayce +7.4, LeBlanc
+  +6.5, Kai'Sa +6.3, Pyke +6.2, Mordekaiser +5.6, Ekko again +4.5.
+- **The check, by the worse network:** Vex found 68.0%, Lillia found 66.2%, Vex's list 65.0%, Kai'Sa found 64.2%,
+  Kai'Sa's list 63.7%, Volibear found 63.0%. Against its own tournament list only Akali's found deck is ahead under
+  both networks (+10.0, +15.8); Vex's (+5.2, +2.8) and Lillia's (+4.5, +7.2) lead short of two standard errors;
+  Fiora's is behind (-6.5, -7.8); Kai'Sa's, confirmed in single games, ties her list in best of three.
+- **Held-out:** the order holds against decks the search never played (Kai'Sa's list 86.0%, Kai'Sa found 85.8%,
+  Lillia's list 84.5%, Volibear's list 84.2%, Lillia found 84.0%), and so does Akali's gain (+7.2, +8.5): the search
+  does not overfit its field.
+- **New decks:** all 16 behind their Legend's list, by 4 to 43 points. From random decks the scratch islands do not
+  reach a tuned list in 16 generations, in either run.
+
+**Against Kai'Sa (2026-11-16, this PC).** Run 4's network piloting both seats, best of three with sideboards, 200
+matches a pairing (about 7 points either way), against Kai'Sa's list and the second run's found Kai'Sa: found Lillia
+(`decks/found-2026-11-15/found-bashful-bloom-6d558a8e57e797e0.json`) 81.5% and 85.5%, about 70% of its games even
+going second; Lillia's list 74.0% and 75.0%; Fiora's found deck and list 59 to 65%, 44% of games going second;
+Volibear's list about 60% from either seat; Vex found 50.0% and 62.0%; Rek'Sai's list 52.5% and 48.5%; Rumble 36 to
+48%. Run 4's matrix had Rumble at 61% against Kai'Sa on 64 matches; on 200 it does not hold.
+
+**Next:** the play page's post-ban list to take the found decks; scratch islands that start from better than random
+decks before a third run.
 
 ### C7. Deck search beside the learning builder (built 2026-11-11; not yet run at scale)
 

@@ -1,0 +1,48 @@
+{
+  "battlefields": [
+    "bandle-scouts-academy",
+    "hunters-circle",
+    "startipped-peak"
+  ],
+  "champion": "vex-apathetic",
+  "legend": "gloomist",
+  "main": {
+    "astral-heron": 3,
+    "back-off": 1,
+    "bedeviling-stranger": 3,
+    "boots": 3,
+    "defy": 3,
+    "evelynn": 1,
+    "hush": 1,
+    "ki-burst": 1,
+    "lonely-poro": 1,
+    "mutated-mouser": 1,
+    "ravenbloom-prefect": 1,
+    "rebuke": 1,
+    "riven-deserter": 1,
+    "scuttle-crab": 1,
+    "sirens-song": 1,
+    "sneaky-deckhand": 3,
+    "star-crossed": 1,
+    "steel-paws": 3,
+    "switcheroo": 2,
+    "the-good-stuff": 2,
+    "tornado-warrior": 2,
+    "traveling-merchant": 1,
+    "vex-apathetic": 3
+  },
+  "name": "Vex, Gloomist (found, deck finder 4fd9cd6e197dd503)",
+  "runes": {
+    "calm": 4,
+    "chaos": 8
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 1,
+    "hush": 1,
+    "not-so-fast": 1,
+    "ravenbloom-prefect": 1,
+    "rebuke": 1,
+    "star-crossed": 1,
+    "tomb-raider-barbara": 1
+  }
+}

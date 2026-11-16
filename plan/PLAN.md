@@ -840,7 +840,7 @@ does not report each card's plays) and search pilots (`MatchEnv` does not play t
 | C-human | Validation | A bot-found deck or tech choice holds up in human play | ongoing |
 | C10a | Deck builder page | Viewer page: legal pool with filters, live legality, curve and rune split, import/export, "Test it" jobs (TypeScript engine, today's pilots) | 1–2 weeks, can start now |
 | C10b | First builder | "Build", "complete" and "doctor" jobs on today's `evolve`/`coach`; results saved to `decks/` with reports | ~1 week, can start now |
-| C11 | Deck finder | Every Legend searched in one job, between training turns; found decks beat their starts under two pilots, and the report ranks new decks | built 2026-11-14; first run next |
+| C11 | Deck finder | Every Legend searched in one job, between training turns; found decks beat their starts under two pilots, and the report ranks new decks | built 2026-11-14; two runs (2026-11-15, 2026-11-16): Akali beats its list under both pilots; new decks trail the lists |
 | C10c | Full builder | Proposer + surrogate search + best-of-three verification + explanations, on Rust and the network pilot; a built deck holds up in human play | after C4, B8 |
 
 **If Phase A slips:** move `coach`/`evolve`/arena onto whatever is ported (via `rb-node`) as soon as golden scenarios for the needed cards pass. Speed-ups arrive early even if full parity takes longer.

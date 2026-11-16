@@ -1,0 +1,44 @@
+{
+  "battlefields": [
+    "marai-spire",
+    "ravenbloom-conservatory",
+    "rockfall-path"
+  ],
+  "champion": "viktor-leader",
+  "legend": "herald-of-the-arcane",
+  "main": {
+    "b-f-sword": 1,
+    "bellows-breath": 3,
+    "blood-money": 1,
+    "carrion-dredger": 3,
+    "concert-poster": 1,
+    "cull-the-weak": 3,
+    "facebreaker": 1,
+    "hidden-blade": 3,
+    "hunting-dog": 1,
+    "imperial-decree": 2,
+    "plundering-poro": 1,
+    "salvage": 1,
+    "shadows-call": 3,
+    "smoke-screen": 1,
+    "sprite-burst": 3,
+    "sprite-fountain": 3,
+    "stupefy": 1,
+    "the-empyrean": 2,
+    "thousand-tailed-watcher": 2,
+    "viktor-leader": 1,
+    "wages-of-pain": 3
+  },
+  "name": "Viktor, Herald of the Arcane (found, deck finder 3c1e2bc11e4d8c2b)",
+  "runes": {
+    "mind": 5,
+    "order": 7
+  },
+  "sideboard": {
+    "decree-of-insight": 3,
+    "decree-of-unity": 1,
+    "pickpocket": 3,
+    "safety-inspector": 1,
+    "salvage": 2
+  }
+}

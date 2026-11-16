@@ -1,0 +1,42 @@
+{
+  "battlefields": [
+    "forgotten-library",
+    "sigil-of-the-storm",
+    "void-gate"
+  ],
+  "champion": "akali-deadly-weapon",
+  "legend": "rogue-assassin",
+  "main": {
+    "against-the-odds": 1,
+    "akali-deadly-weapon": 1,
+    "astral-heron": 2,
+    "back-off": 2,
+    "blitzcrank-impassive": 2,
+    "defy": 2,
+    "discipline": 3,
+    "falling-star": 3,
+    "ferrous-forerunner": 3,
+    "irelia-fervent": 2,
+    "kaisa": 2,
+    "long-sword": 2,
+    "mischievous-marai": 2,
+    "mutated-mouser": 1,
+    "not-so-fast": 1,
+    "scuttle-crab": 3,
+    "shuriken-flip": 3,
+    "storm-raptor": 1,
+    "tomb-raider-barbara": 2,
+    "vilemaw": 2
+  },
+  "name": "Akali, Rogue Assassin (found, deck finder b0744f215e40aa4f)",
+  "runes": {
+    "calm": 5,
+    "fury": 7
+  },
+  "sideboard": {
+    "against-the-odds": 1,
+    "akali-silent": 1,
+    "janna-savior": 1,
+    "thermo-beam": 1
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "battlefields": [
+    "abandoned-hall",
+    "dusk-rose-lab",
+    "windswept-hillock"
+  ],
+  "champion": "leblanc-fragmented",
+  "legend": "deceiver",
+  "main": {
+    "atakhan": 1,
+    "black-rose-dignitary": 3,
+    "chakram-dancer": 1,
+    "deathgrip": 1,
+    "glasc-mixologist": 3,
+    "harnessed-dragon": 3,
+    "honest-broker": 2,
+    "karthus-eternal": 3,
+    "leblanc-fragmented": 1,
+    "mirror-image": 2,
+    "rift-herald": 3,
+    "ruined-rex": 3,
+    "sacrifice": 3,
+    "salvage": 1,
+    "soaring-scout": 2,
+    "stupefy": 1,
+    "thousand-tailed-watcher": 2,
+    "vi-peacekeeper": 3,
+    "watchful-sentry": 2
+  },
+  "name": "LeBlanc, Deceiver (found, deck finder 9770348234ea8335)",
+  "runes": {
+    "mind": 4,
+    "order": 8
+  },
+  "sideboard": {
+    "atakhan": 1,
+    "decree-of-unity": 2,
+    "leblanc-everywhere": 1,
+    "mirror-image": 1,
+    "salvage": 1,
+    "thousand-tailed-watcher": 1
+  }
+}

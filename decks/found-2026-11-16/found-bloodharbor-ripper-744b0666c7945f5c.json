@@ -1,0 +1,46 @@
+{
+  "battlefields": [
+    "black-flame-altar",
+    "forbidding-waste",
+    "void-gate"
+  ],
+  "champion": "pyke",
+  "legend": "bloodharbor-ripper",
+  "main": {
+    "an-offer-you-cant-refuse": 1,
+    "bewitching-spirit": 3,
+    "bilgewater-tracker": 3,
+    "boots": 1,
+    "ezreal-prodigy": 2,
+    "falling-star": 3,
+    "fizz-trickster": 2,
+    "hard-bargain": 2,
+    "kaisa": 2,
+    "lingering-animus": 1,
+    "noxus-hopeful": 1,
+    "pack-of-wonders": 3,
+    "pyke": 1,
+    "runeblade-anvil": 1,
+    "shimmering-swimmer": 3,
+    "star-crossed": 2,
+    "switcheroo": 1,
+    "tail-cloaked-matriarch": 2,
+    "the-list": 2,
+    "treasure-hunter": 2,
+    "void-seeker": 2
+  },
+  "name": "Pyke, Bloodharbor Ripper (found, deck finder 744b0666c7945f5c)",
+  "runes": {
+    "chaos": 5,
+    "fury": 7
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 1,
+    "angler-beast": 1,
+    "baron-nashor": 1,
+    "khazix": 1,
+    "mindsplitter": 3,
+    "star-crossed": 1,
+    "vex-apathetic": 2
+  }
+}
