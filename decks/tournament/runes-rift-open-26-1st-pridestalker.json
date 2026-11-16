@@ -1,0 +1,49 @@
+{
+  "name": "Runes & Rift Open 26 1st (runesandrift.com, Maxiking1510)",
+  "legend": "pridestalker",
+  "champion": "rengar-trophy-hunter",
+  "main": {
+    "rengar-trophy-hunter": 1,
+    "noxus-hopeful": 3,
+    "first-mate": 3,
+    "pit-rookie": 3,
+    "punch-first": 3,
+    "inferna": 3,
+    "grim-apothecary": 3,
+    "kinkou-initiate": 3,
+    "irresistible-faefolk": 3,
+    "sabotage": 2,
+    "thrill-of-the-hunt": 2,
+    "rampage": 2,
+    "elnuk-herd": 2,
+    "ferrous-forerunner": 1,
+    "kaisa": 3,
+    "nidalee": 2,
+    "pyke": 1
+  },
+  "battlefields": [
+    "seat-of-power",
+    "sunken-temple",
+    "hunters-circle"
+  ],
+  "runes": {
+    "body": 8,
+    "fury": 4
+  },
+  "sideboard": {
+    "ferrous-forerunner": 2,
+    "brittle-steel": 2,
+    "decree-of-strength": 2,
+    "bilgewater-tracker": 2,
+    "sabotage": 1,
+    "rampage": 1
+  },
+  "source": "https://runesandrift.com/runes-rift-open-26-top-8-decklists/",
+  "event": "Runes & Rift Open 26",
+  "date": "2026-11-14",
+  "players": 51,
+  "placing": "1st",
+  "player": "Maxiking1510",
+  "tier": 1,
+  "field": true
+}

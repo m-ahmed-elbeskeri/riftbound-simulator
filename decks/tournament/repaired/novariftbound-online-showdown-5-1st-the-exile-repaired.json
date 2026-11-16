@@ -1,0 +1,65 @@
+{
+  "name": "NovaRiftbound's $2,000 Online Showdown 5 1st (riftdecks.com, Sithis) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-336284",
+  "event": "NovaRiftbound's $2,000 Online Showdown 5",
+  "date": "2026-10-18",
+  "players": 74,
+  "placing": "1st",
+  "player": "Sithis",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "rakelstake",
+    "hunters-circle",
+    "valley-of-idols"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "main": {
+    "bedeviling-stranger": 3,
+    "scuttle-crab": 2,
+    "tideturner": 2,
+    "reckless-innovator": 3,
+    "blitzcrank-impassive": 1,
+    "astral-heron": 3,
+    "blade-of-the-exile": 3,
+    "the-good-stuff": 1,
+    "defy": 3,
+    "gust": 2,
+    "ki-burst": 1,
+    "twilight-shroud": 1,
+    "discipline": 3,
+    "rebuke": 2,
+    "ride-the-wind": 1,
+    "switcheroo": 2,
+    "star-crossed": 2,
+    "riven-deserter": 1,
+    "an-offer-you-cant-refuse": 2,
+    "ravenbloom-prefect": 1,
+    "baron-nashor": 1
+  },
+  "sideboard": {
+    "abandon": 1,
+    "ravenbloom-prefect": 1,
+    "akali-silent": 1,
+    "angler-beast": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+2 an-offer-you-cant-refuse",
+    "+1 baron-nashor",
+    "+1 gust",
+    "+1 ravenbloom-prefect",
+    "+1 star-crossed",
+    "battlefield emperors-dais to rakelstake",
+    "battlefield star-spring to valley-of-idols"
+  ],
+  "played": "decks/tournament/novariftbound-online-showdown-5-1st-the-exile.json"
+}

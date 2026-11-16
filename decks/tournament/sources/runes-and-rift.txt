@@ -310,3 +310,68 @@ R: 3 Order Rune; 9 Chaos Rune
 B: 1 Shadow Temple; 1 Zaun Warrens; 1 Minefield
 M: 3 Traveling Merchant; 1 Tideturner; 2 Bedeviling Stranger; 3 Trifarian Captain; 2 Fizz, Trickster; 2 Tornado Warrior; 3 Nocturne, Horrifying; 3 Tail-Cloaked Matriarch; 3 Rhasa the Sunderer; 3 Gust; 3 Lightning Rush; 2 Ride the Wind; 1 Switcheroo; 2 Star-Crossed; 3 Seal of Discord; 1 An Offer You Can't Refuse; 2 Last Rites
 S: 1 Ravenbloom Prefect; 1 Baron Nashor; 1 Hard Bargain; 1 Switcheroo; 1 Abandon; 1 Lacerate; 2 Decree of Unity; 1 The Harrowing; 1 An Offer You Can't Refuse
+
+# Read 2026-11-16 from the page's deck data (card codes). Played online on Rift Atlas under the 2026-11-23 bans
+# ("our first Post-Bans Riftbound Radiance tournament"), 51 players; the page's post is dated 2026-11-14.
+event: Runes & Rift Open 26
+slug: runes-rift-open-26
+date: 2026-11-14
+players: 51
+source: https://runesandrift.com/runes-rift-open-26-top-8-decklists/
+# The 5th list (make Teemo great, Vex) prints 39 main deck cards, so it is not read.
+
+list: 1st | Maxiking1510
+L: 1 UNL-183
+C: Rengar, Trophy Hunter
+R: 8 Body Rune, 4 Fury Rune
+B: 1 SFD-217, 1 SFD-218, 1 RAD-163
+M: 1 UNL-120, 3 OGN-012, 3 OGN-132, 3 OGN-136, 3 SFD-097, 3 UNL-002, 3 UNL-021, 3 UNL-097, 3 UNL-112, 2 OGN-156, 2 UNL-184, 2 VEN-083, 2 RAD-081, 1 SFD-021, 3 OGN-039, 2 UNL-114, 1 UNL-028
+S: 2 SFD-021, 2 VEN-003, 2 VEN-085, 2 RAD-003, 1 OGN-156, 1 VEN-083
+
+list: 2nd | GK
+L: 1 SFD-199
+C: Ezreal, Prodigy
+R: 6 Mind Rune, 6 Chaos Rune
+B: 1 OGN-287, 1 OGN-296, 1 UNL-212
+M: 1 SFD-149, 3 OGN-095, 3 OGN-116, 3 OGN-169, 3 OGN-181, 3 SFD-070, 3 SFD-080, 3 UNL-073, 3 UNL-121, 2 OGN-186, 2 UNL-128, 2 UNL-138, 1 OGN-105, 1 SFD-136, 1 RAD-101, 3 SFD-140, 3 UNL-150
+S: 2 UNL-132, 2 VEN-061, 2 RAD-101, 1 OGN-123, 1 OGN-192, 1 SFD-061, 1 UNL-143
+
+list: 3rd | E-Gauge
+L: 1 UNL-201
+C: Kha'Zix, Mutating Horror
+R: 6 Body Rune, 6 Chaos Rune
+B: 1 OGN-298, 1 UNL-210, 1 VEN-164
+M: 1 UNL-143, 3 OGN-185, 3 SFD-097, 3 UNL-112, 3 UNL-202, 3 RAD-105, 2 OGN-156, 2 OGN-173, 2 UNL-128, 2 VEN-081, 2 VEN-095, 2 VEN-100, 2 VEN-104, 1 OGN-172, 1 SFD-136, 1 RAD-070, 2 SFD-140, 2 UNL-120, 2 VEN-112, 1 UNL-150
+S: 2 OGN-145, 2 OGN-169, 2 RAD-101, 1 OGN-156, 1 SFD-136, 1 UNL-150, 1 RAD-106
+
+list: 4th | CasualSam
+L: 1 VEN-145
+C: Nasus, Ascended
+R: 6 Calm Rune, 6 Mind Rune
+B: 1 SFD-209, 1 SFD-216, 1 RAD-166
+M: 1 VEN-046, 3 OGN-045, 3 OGN-058, 3 OGN-116, 3 VEN-066, 2 OGN-043, 2 OGN-047, 2 OGN-095, 2 OGN-103, 2 SFD-080, 2 UNL-053, 2 UNL-084, 2 VEN-043, 2 RAD-029, 2 RAD-053, 2 RAD-057, 2 RAD-060, 1 OGN-082, 1 SFD-045, 1 UNL-063
+S: 2 VEN-037, 2 VEN-040, 1 OGN-123, 1 SFD-080, 1 UNL-060, 1 VEN-061, 1 VEN-069, 1 RAD-041
+
+list: 6th | Matmatu
+L: 1 UNL-201
+C: Kha'Zix, Mutating Horror
+R: 6 Body Rune, 6 Chaos Rune
+B: 1 OGN-298, 1 VEN-164, 1 RAD-164
+M: 1 UNL-143, 3 OGN-185, 3 SFD-097, 3 UNL-112, 3 UNL-202, 3 RAD-105, 3 RAD-106, 2 OGN-156, 2 UNL-128, 2 VEN-083, 2 VEN-100, 1 SFD-145, 1 VEN-081, 3 UNL-141, 2 SFD-140, 2 UNL-120, 2 UNL-150, 2 VEN-112
+S: 2 SFD-105, 2 VEN-085, 1 OGN-145, 1 OGN-156, 1 SFD-136, 1 VEN-083, 1 RAD-085, 1 RAD-101
+
+list: 7th | RelliK
+L: 1 SFD-205
+C: Fiora, Worthy
+R: 8 Body Rune, 4 Order Rune
+B: 1 SFD-218, 1 UNL-207, 1 VEN-163
+M: 1 SFD-180, 3 OGN-134, 3 SFD-097, 3 UNL-118, 3 UNL-158, 3 UNL-173, 3 UNL-179, 3 VEN-083, 2 OGN-234, 2 SFD-206, 2 UNL-106, 2 UNL-161, 1 OGN-128, 3 UNL-120, 3 VEN-134, 2 UNL-116, 1 OGN-164
+S: 2 VEN-131, 2 RAD-085, 2 RAD-137, 1 OGN-156, 1 OGN-224, 1 OGN-232, 1 SFD-109
+
+list: 8th | MVG KhủngLongXinhXắn
+L: 1 UNL-189
+C: Lillia, Fae Fawn
+R: 7 Calm Rune, 5 Mind Rune
+B: 1 SFD-217, 1 UNL-205, 1 UNL-209
+M: 1 UNL-082, 3 OGN-043, 3 OGN-045, 3 OGN-058, 3 OGN-060, 3 OGN-095, 3 OGN-103, 3 UNL-069, 3 UNL-078, 3 RAD-029, 2 OGN-046, 2 OGN-123, 2 SFD-036, 2 SFD-042, 2 UNL-083, 2 RAD-032
+S: 3 SFD-032, 3 VEN-040, 2 VEN-031, 2 VEN-061

@@ -110,7 +110,7 @@
       "hasSideboard": true,
       "sideboardCards": 10,
       "tier": 1,
-      "legendLists": 1,
+      "legendLists": 2,
       "deck": {
         "name": "奖杯搬回沉淀 (riftdecks.com, 残暴香蕉大王)",
         "legend": "prodigal-explorer",
@@ -732,55 +732,6 @@
       }
     },
     {
-      "id": "online-series-s5w1-2nd-grand-duelist",
-      "source": "decks/tournament/online-series-s5w1-2nd-grand-duelist.json",
-      "legend": "grand-duelist",
-      "hasSideboard": true,
-      "sideboardCards": 10,
-      "tier": 1,
-      "field": true,
-      "legendLists": 1,
-      "deck": {
-        "name": "Fiora - BigBoys (riftdecks.com, oORolleOo)",
-        "legend": "grand-duelist",
-        "champion": "fiora-victorious",
-        "main": {
-          "fiora-victorious": 1,
-          "pit-rookie": 3,
-          "kayle-justified": 3,
-          "kinkou-initiate": 2,
-          "akshan-mischievous": 3,
-          "rengar-trophy-hunter": 3,
-          "rift-herald": 3,
-          "mordekaiser-dominating": 2,
-          "elder-dragon": 3,
-          "dorans-blade": 2,
-          "shepherds-heirloom": 3,
-          "punch-first": 3,
-          "sacrifice": 3,
-          "riposte": 3,
-          "rampage": 3
-        },
-        "battlefields": [
-          "black-market",
-          "risen-altar",
-          "sunken-temple"
-        ],
-        "runes": {
-          "body": 7,
-          "order": 5
-        },
-        "sideboard": {
-          "decree-of-strength": 2,
-          "flurry-of-blades": 2,
-          "repulse": 1,
-          "sabotage": 2,
-          "challenge": 1,
-          "salvage": 2
-        }
-      }
-    },
-    {
       "id": "online-series-s5w1-top16-the-boss",
       "source": "decks/tournament/online-series-s5w1-top16-the-boss.json",
       "legend": "the-boss",
@@ -894,7 +845,7 @@
       "sideboardCards": 10,
       "tier": 1,
       "field": true,
-      "legendLists": 1,
+      "legendLists": 2,
       "deck": {
         "name": "Radiance Set Release Case Tournament, Runes & Rift 1st (runesandrift.com, Lks10)",
         "legend": "bashful-bloom",
@@ -1041,6 +992,374 @@
           "ashe-focused": 1,
           "unchecked-power": 1,
           "the-ruination": 1
+        }
+      }
+    },
+    {
+      "id": "runes-rift-open-26-1st-pridestalker",
+      "source": "decks/tournament/runes-rift-open-26-1st-pridestalker.json",
+      "legend": "pridestalker",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 3,
+      "deck": {
+        "name": "Runes & Rift Open 26 1st (runesandrift.com, Maxiking1510)",
+        "legend": "pridestalker",
+        "champion": "rengar-trophy-hunter",
+        "main": {
+          "rengar-trophy-hunter": 1,
+          "noxus-hopeful": 3,
+          "first-mate": 3,
+          "pit-rookie": 3,
+          "punch-first": 3,
+          "inferna": 3,
+          "grim-apothecary": 3,
+          "kinkou-initiate": 3,
+          "irresistible-faefolk": 3,
+          "sabotage": 2,
+          "thrill-of-the-hunt": 2,
+          "rampage": 2,
+          "elnuk-herd": 2,
+          "ferrous-forerunner": 1,
+          "kaisa": 3,
+          "nidalee": 2,
+          "pyke": 1
+        },
+        "battlefields": [
+          "seat-of-power",
+          "sunken-temple",
+          "hunters-circle"
+        ],
+        "runes": {
+          "body": 8,
+          "fury": 4
+        },
+        "sideboard": {
+          "ferrous-forerunner": 2,
+          "brittle-steel": 2,
+          "decree-of-strength": 2,
+          "bilgewater-tracker": 2,
+          "sabotage": 1,
+          "rampage": 1
+        }
+      }
+    },
+    {
+      "id": "runes-rift-open-26-2nd-prodigal-explorer",
+      "source": "decks/tournament/runes-rift-open-26-2nd-prodigal-explorer.json",
+      "legend": "prodigal-explorer",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 2,
+      "deck": {
+        "name": "Runes & Rift Open 26 2nd (runesandrift.com, GK)",
+        "legend": "prodigal-explorer",
+        "champion": "ezreal-prodigy",
+        "main": {
+          "ezreal-prodigy": 1,
+          "stupefy": 3,
+          "thousand-tailed-watcher": 3,
+          "gust": 3,
+          "pack-of-wonders": 3,
+          "wages-of-pain": 3,
+          "bellows-breath": 3,
+          "deadly-flourish": 3,
+          "bewitching-spirit": 3,
+          "treasure-trove": 2,
+          "star-crossed": 2,
+          "the-list": 2,
+          "singularity": 1,
+          "hard-bargain": 1,
+          "an-offer-you-cant-refuse": 1,
+          "fizz-trickster": 3,
+          "vex-apathetic": 3
+        },
+        "battlefields": [
+          "sigil-of-the-storm",
+          "void-gate",
+          "frozen-fortress"
+        ],
+        "runes": {
+          "mind": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "angler-beast": 2,
+          "decree-of-insight": 2,
+          "an-offer-you-cant-refuse": 2,
+          "unchecked-power": 1,
+          "mindsplitter": 1,
+          "aspiring-engineer": 1,
+          "khazix": 1
+        }
+      }
+    },
+    {
+      "id": "runes-rift-open-26-3rd-voidreaver",
+      "source": "decks/tournament/runes-rift-open-26-3rd-voidreaver.json",
+      "legend": "voidreaver",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 3,
+      "deck": {
+        "name": "Runes & Rift Open 26 3rd (runesandrift.com, E-Gauge)",
+        "legend": "voidreaver",
+        "champion": "khazix",
+        "main": {
+          "khazix": 1,
+          "traveling-merchant": 3,
+          "punch-first": 3,
+          "irresistible-faefolk": 3,
+          "void-assault": 3,
+          "reckless-innovator": 3,
+          "sabotage": 2,
+          "ride-the-wind": 2,
+          "star-crossed": 2,
+          "onslaught": 2,
+          "shadow-order-disciple": 2,
+          "up-from-the-deep": 2,
+          "tail-cloaked-matriarch": 2,
+          "rebuke": 1,
+          "hard-bargain": 1,
+          "hold-em": 1,
+          "fizz-trickster": 2,
+          "rengar-trophy-hunter": 2,
+          "zed-without-a-sound": 2,
+          "vex-apathetic": 1
+        },
+        "battlefields": [
+          "zaun-warrens",
+          "forbidding-waste",
+          "sandswept-tomb"
+        ],
+        "runes": {
+          "body": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "unyielding-spirit": 2,
+          "gust": 2,
+          "an-offer-you-cant-refuse": 2,
+          "sabotage": 1,
+          "hard-bargain": 1,
+          "vex-apathetic": 1,
+          "the-good-stuff": 1
+        }
+      }
+    },
+    {
+      "id": "runes-rift-open-26-4th-curator-of-the-sands",
+      "source": "decks/tournament/runes-rift-open-26-4th-curator-of-the-sands.json",
+      "legend": "curator-of-the-sands",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 1,
+      "deck": {
+        "name": "Runes & Rift Open 26 4th (runesandrift.com, CasualSam)",
+        "legend": "curator-of-the-sands",
+        "champion": "nasus-ascended",
+        "main": {
+          "nasus-ascended": 1,
+          "defy": 3,
+          "discipline": 3,
+          "thousand-tailed-watcher": 3,
+          "temporal-breach": 3,
+          "charm": 2,
+          "find-your-center": 2,
+          "stupefy": 2,
+          "ravenbloom-student": 2,
+          "bellows-breath": 2,
+          "scuttle-crab": 2,
+          "sprite-queen": 2,
+          "steel-paws": 2,
+          "life-from-stone": 2,
+          "strigian-oracle": 2,
+          "piltovan-guidebot": 2,
+          "the-empyrean": 2,
+          "whiteflame-protector": 1,
+          "not-so-fast": 1,
+          "eclipse": 1
+        },
+        "battlefields": [
+          "forgotten-monument",
+          "rockfall-path",
+          "ruined-monastery"
+        ],
+        "runes": {
+          "calm": 6,
+          "mind": 6
+        },
+        "sideboard": {
+          "tomb-raider-barbara": 2,
+          "decree-of-focus": 2,
+          "unchecked-power": 1,
+          "bellows-breath": 1,
+          "vilemaw": 1,
+          "decree-of-insight": 1,
+          "mel-newly-awakened": 1,
+          "hush": 1
+        }
+      }
+    },
+    {
+      "id": "runes-rift-open-26-6th-voidreaver",
+      "source": "decks/tournament/runes-rift-open-26-6th-voidreaver.json",
+      "legend": "voidreaver",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 3,
+      "deck": {
+        "name": "Runes & Rift Open 26 6th (runesandrift.com, Matmatu)",
+        "legend": "voidreaver",
+        "champion": "khazix",
+        "main": {
+          "khazix": 1,
+          "traveling-merchant": 3,
+          "punch-first": 3,
+          "irresistible-faefolk": 3,
+          "void-assault": 3,
+          "reckless-innovator": 3,
+          "the-good-stuff": 3,
+          "sabotage": 2,
+          "star-crossed": 2,
+          "rampage": 2,
+          "up-from-the-deep": 2,
+          "switcheroo": 1,
+          "onslaught": 1,
+          "evelynn": 3,
+          "fizz-trickster": 2,
+          "rengar-trophy-hunter": 2,
+          "vex-apathetic": 2,
+          "zed-without-a-sound": 2
+        },
+        "battlefields": [
+          "zaun-warrens",
+          "sandswept-tomb",
+          "packed-amphitheater"
+        ],
+        "runes": {
+          "body": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "ruin-runner": 2,
+          "decree-of-strength": 2,
+          "unyielding-spirit": 1,
+          "sabotage": 1,
+          "hard-bargain": 1,
+          "rampage": 1,
+          "graves-blasting-through": 1,
+          "an-offer-you-cant-refuse": 1
+        }
+      }
+    },
+    {
+      "id": "runes-rift-open-26-7th-grand-duelist",
+      "source": "decks/tournament/runes-rift-open-26-7th-grand-duelist.json",
+      "legend": "grand-duelist",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 1,
+      "deck": {
+        "name": "Runes & Rift Open 26 7th (runesandrift.com, RelliK)",
+        "legend": "grand-duelist",
+        "champion": "fiora-worthy",
+        "main": {
+          "fiora-worthy": 1,
+          "mobilize": 3,
+          "punch-first": 3,
+          "elder-dragon": 3,
+          "shepherds-heirloom": 3,
+          "sacrifice": 3,
+          "rift-herald": 3,
+          "rampage": 3,
+          "harnessed-dragon": 2,
+          "riposte": 2,
+          "repulse": 2,
+          "divining-shells": 2,
+          "challenge": 1,
+          "rengar-trophy-hunter": 3,
+          "kayle-justified": 3,
+          "poppy-paragon": 2,
+          "sett-brawler": 1
+        },
+        "battlefields": [
+          "sunken-temple",
+          "amateur-recital",
+          "risen-altar"
+        ],
+        "runes": {
+          "body": 8,
+          "order": 4
+        },
+        "sideboard": {
+          "decree-of-unity": 2,
+          "graves-blasting-through": 2,
+          "mordekaiser-dominating": 2,
+          "sabotage": 1,
+          "salvage": 1,
+          "fiora-victorious": 1,
+          "akshan-mischievous": 1
+        }
+      }
+    },
+    {
+      "id": "runes-rift-open-26-8th-bashful-bloom",
+      "source": "decks/tournament/runes-rift-open-26-8th-bashful-bloom.json",
+      "legend": "bashful-bloom",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 2,
+      "deck": {
+        "name": "Runes & Rift Open 26 8th (runesandrift.com, MVG KhủngLongXinhXắn)",
+        "legend": "bashful-bloom",
+        "champion": "lillia-fae-fawn",
+        "main": {
+          "lillia-fae-fawn": 1,
+          "charm": 3,
+          "defy": 3,
+          "discipline": 3,
+          "mask-of-foresight": 3,
+          "stupefy": 3,
+          "ravenbloom-student": 3,
+          "sprite-burst": 3,
+          "sprite-fountain": 3,
+          "life-from-stone": 3,
+          "en-garde": 2,
+          "unchecked-power": 2,
+          "lonely-poro": 2,
+          "brutalizer": 2,
+          "smoke-and-mirrors": 2,
+          "battle-preparations": 2
+        },
+        "battlefields": [
+          "seat-of-power",
+          "abandoned-hall",
+          "dusk-rose-lab"
+        ],
+        "runes": {
+          "calm": 7,
+          "mind": 5
+        },
+        "sideboard": {
+          "disarming-rake": 3,
+          "decree-of-focus": 3,
+          "twilight-shroud": 2,
+          "decree-of-insight": 2
         }
       }
     },
@@ -1418,6 +1737,3758 @@
           "salvage": 3
         }
       }
+    },
+    {
+      "id": "401-games-vaughan-5k-1st-pridestalker-repaired",
+      "source": "decks/tournament/repaired/401-games-vaughan-5k-1st-pridestalker-repaired.json",
+      "legend": "pridestalker",
+      "hasSideboard": true,
+      "sideboardCards": 8,
+      "tier": 1,
+      "field": true,
+      "legendLists": 3,
+      "deck": {
+        "name": "401 Games Vaughan, Riftbound Radiance 5k 1st 6-0-1 (riftdecks.com, SSantoli#6397) (repaired for the 2026-11-23 bans)",
+        "legend": "pridestalker",
+        "champion": "rengar-trophy-hunter",
+        "main": {
+          "rengar-trophy-hunter": 1,
+          "inferna": 3,
+          "irresistible-faefolk": 3,
+          "pit-rookie": 3,
+          "first-mate": 3,
+          "grim-apothecary": 3,
+          "kinkou-initiate": 3,
+          "nidalee": 1,
+          "kaisa": 3,
+          "noxus-hopeful": 3,
+          "darius-trifarian": 1,
+          "elnuk-herd": 3,
+          "ferrous-forerunner": 1,
+          "punch-first": 3,
+          "thrill-of-the-hunt": 3,
+          "rampage": 3
+        },
+        "battlefields": [
+          "abandoned-hall",
+          "sandswept-tomb",
+          "seat-of-power"
+        ],
+        "runes": {
+          "body": 8,
+          "fury": 4
+        },
+        "sideboard": {
+          "repulse": 2,
+          "unyielding-spirit": 1,
+          "falling-star": 1,
+          "stalwart-goatherd": 2,
+          "ferrous-forerunner": 2
+        }
+      }
+    },
+    {
+      "id": "401-games-vaughan-5k-3rd-daughter-of-the-void-repaired",
+      "source": "decks/tournament/repaired/401-games-vaughan-5k-3rd-daughter-of-the-void-repaired.json",
+      "legend": "daughter-of-the-void",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "legendLists": 6,
+      "deck": {
+        "name": "401 Games Vaughan, Riftbound Radiance 5k 3rd 6-1-0 (riftdecks.com, Priscient#NA1) (repaired for the 2026-11-23 bans)",
+        "legend": "daughter-of-the-void",
+        "champion": "kaisa",
+        "main": {
+          "kaisa": 1,
+          "plundering-poro": 3,
+          "watchful-sentry": 3,
+          "bilgewater-tracker": 3,
+          "lecturing-yordle": 2,
+          "noxus-hopeful": 3,
+          "thousand-tailed-watcher": 3,
+          "the-empyrean": 2,
+          "bellows-breath": 2,
+          "hextech-ray": 2,
+          "stupefy": 3,
+          "falling-star": 3,
+          "smoke-screen": 2,
+          "temporal-breach": 3,
+          "time-warp": 2,
+          "decree-of-rage": 2,
+          "pickpocket": 1
+        },
+        "battlefields": [
+          "frozen-fortress",
+          "rockfall-path",
+          "vilemaws-lair"
+        ],
+        "runes": {
+          "fury": 6,
+          "mind": 6
+        },
+        "sideboard": {
+          "decree-of-insight": 2,
+          "decree-of-rage": 1,
+          "brittle-steel": 1,
+          "pickpocket": 1,
+          "thermo-beam": 1,
+          "the-empyrean": 1
+        }
+      }
+    },
+    {
+      "id": "401-games-vaughan-5k-4th-the-exile-repaired",
+      "source": "decks/tournament/repaired/401-games-vaughan-5k-4th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 3,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "401 Games Vaughan, Riftbound Radiance 5k 4th 6-1-0 (riftdecks.com, buttöns#YGO) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "scuttle-crab": 3,
+          "tideturner": 2,
+          "treasure-hunter": 3,
+          "reckless-innovator": 3,
+          "astral-heron": 3,
+          "blade-of-the-exile": 3,
+          "charm": 2,
+          "defy": 3,
+          "ki-burst": 1,
+          "discipline": 3,
+          "rebuke": 2,
+          "ride-the-wind": 2,
+          "switcheroo": 2,
+          "star-crossed": 2,
+          "riven-deserter": 1,
+          "gust": 3,
+          "not-so-fast": 1,
+          "disarming-rake": 1
+        },
+        "battlefields": [
+          "hunters-circle",
+          "rakelstake",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "not-so-fast": 1,
+          "disarming-rake": 1,
+          "vex-apathetic": 1
+        }
+      }
+    },
+    {
+      "id": "401-games-vaughan-5k-5th-the-exile-repaired",
+      "source": "decks/tournament/repaired/401-games-vaughan-5k-5th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 5,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "401 Games Vaughan, Riftbound Radiance 5k 5th 6-1-0 (riftdecks.com, jyk#tcg) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "bedeviling-stranger": 1,
+          "evelynn": 1,
+          "tideturner": 3,
+          "treasure-hunter": 3,
+          "reckless-innovator": 3,
+          "vex-apathetic": 1,
+          "baron-nashor": 1,
+          "blade-of-the-exile": 3,
+          "charm": 3,
+          "defy": 3,
+          "en-garde": 2,
+          "ki-burst": 1,
+          "discipline": 3,
+          "rebuke": 2,
+          "ride-the-wind": 2,
+          "switcheroo": 2,
+          "star-crossed": 2,
+          "riven-deserter": 1,
+          "gust": 3
+        },
+        "battlefields": [
+          "rakelstake",
+          "hunters-circle",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 5,
+          "chaos": 7
+        },
+        "sideboard": {
+          "hush": 1,
+          "an-offer-you-cant-refuse": 1,
+          "disarming-rake": 1,
+          "adaptatron": 1,
+          "vex-apathetic": 1
+        }
+      }
+    },
+    {
+      "id": "401-games-vaughan-5k-7th-blade-dancer-repaired",
+      "source": "decks/tournament/repaired/401-games-vaughan-5k-7th-blade-dancer-repaired.json",
+      "legend": "blade-dancer",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "legendLists": 1,
+      "deck": {
+        "name": "401 Games Vaughan, Riftbound Radiance 5k 7th 5-0-2 (riftdecks.com, limlimlim#柠檬栓栓的) (repaired for the 2026-11-23 bans)",
+        "legend": "blade-dancer",
+        "champion": "irelia-fervent",
+        "main": {
+          "irelia-fervent": 1,
+          "scuttle-crab": 3,
+          "tideturner": 2,
+          "draven-audacious": 2,
+          "guardian-angel": 3,
+          "boots": 3,
+          "the-good-stuff": 2,
+          "charm": 2,
+          "defiant-dance": 3,
+          "defy": 3,
+          "hunker-down": 2,
+          "life-from-stone": 1,
+          "twilight-shroud": 1,
+          "battle-preparations": 2,
+          "discipline": 3,
+          "not-so-fast": 1,
+          "ride-the-wind": 1,
+          "sirens-song": 1,
+          "star-crossed": 2,
+          "gust": 1,
+          "decree-of-focus": 1
+        },
+        "battlefields": [
+          "abandoned-hall",
+          "sunken-temple",
+          "targons-peak"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "gust": 1,
+          "hush": 1,
+          "an-offer-you-cant-refuse": 1,
+          "not-so-fast": 1,
+          "rebuke": 1,
+          "sirens-song": 1
+        }
+      }
+    },
+    {
+      "id": "chen-dian-bo3-1020-top8-glorious-executioner-repaired",
+      "source": "decks/tournament/repaired/chen-dian-bo3-1020-top8-glorious-executioner-repaired.json",
+      "legend": "glorious-executioner",
+      "hasSideboard": true,
+      "sideboardCards": 8,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "得子 (riftdecks.com, 贝蒂小熊猫) (repaired for the 2026-11-23 bans)",
+        "legend": "glorious-executioner",
+        "champion": "draven-showboat",
+        "main": {
+          "draven-showboat": 1,
+          "evelynn": 3,
+          "gust-monk": 2,
+          "overzealous-fan": 2,
+          "tideturner": 2,
+          "pyke": 1,
+          "pyke-returned": 2,
+          "kaisa": 2,
+          "khazix": 1,
+          "noxus-hopeful": 2,
+          "vex-apathetic": 3,
+          "ferrous-forerunner": 2,
+          "spinning-axe": 3,
+          "edge-of-night": 2,
+          "cleave": 1,
+          "falling-star": 2,
+          "rebuke": 2,
+          "ride-the-wind": 3,
+          "switcheroo": 2,
+          "perfect-execution": 1,
+          "ravenbloom-prefect": 1
+        },
+        "battlefields": [
+          "amateur-recital",
+          "treasure-hoard",
+          "zaun-warrens"
+        ],
+        "runes": {
+          "chaos": 6,
+          "fury": 6
+        },
+        "sideboard": {
+          "decree-of-rage": 3,
+          "hard-bargain": 2,
+          "ravenbloom-prefect": 2,
+          "ferrous-forerunner": 1
+        }
+      }
+    },
+    {
+      "id": "community-blind-monk-repaired",
+      "source": "decks/tournament/repaired/community-blind-monk-repaired.json",
+      "legend": "blind-monk",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 2,
+      "legendLists": 1,
+      "deck": {
+        "name": "Lee Sin Ascetic (piltoverarchive.com, Vibe-Raider) (repaired for the 2026-11-23 bans)",
+        "legend": "blind-monk",
+        "champion": "lee-sin-ascetic",
+        "main": {
+          "lee-sin-ascetic": 1,
+          "hunker-down": 3,
+          "pillaged-armory": 2,
+          "charm": 3,
+          "defy": 3,
+          "hush": 1,
+          "punch-first": 3,
+          "clockwork-keeper": 2,
+          "discipline": 3,
+          "lonely-poro": 3,
+          "portable-portal": 1,
+          "scuttle-crab": 3,
+          "wallop": 3,
+          "not-so-fast": 1,
+          "rampage": 2,
+          "sett-brawler": 3,
+          "sabotage": 2,
+          "disarming-rake": 1
+        },
+        "battlefields": [
+          "amateur-recital",
+          "abandoned-hall",
+          "windswept-hillock"
+        ],
+        "runes": {
+          "calm": 6,
+          "body": 6
+        },
+        "sideboard": {
+          "decree-of-strength": 2,
+          "sabotage": 1,
+          "disarming-rake": 2,
+          "trinity-force": 2
+        }
+      }
+    },
+    {
+      "id": "community-dark-child-repaired",
+      "source": "decks/tournament/repaired/community-dark-child-repaired.json",
+      "legend": "dark-child",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 2,
+      "legendLists": 1,
+      "deck": {
+        "name": "S5: Miracle Baron (piltoverarchive.com, Tropickyle) (repaired for the 2026-11-23 bans)",
+        "legend": "dark-child",
+        "champion": "annie-stubborn",
+        "main": {
+          "annie-stubborn": 1,
+          "acceptable-losses": 2,
+          "gust": 2,
+          "runeblade-anvil": 3,
+          "detonate": 3,
+          "hard-bargain": 2,
+          "sirens-song": 1,
+          "treasure-trove": 3,
+          "ride-the-wind": 1,
+          "rebuke": 1,
+          "reckless-innovator": 3,
+          "sneaky-deckhand": 3,
+          "the-good-stuff": 1,
+          "kaisa": 3,
+          "noxus-hopeful": 3,
+          "scorched-earth": 1,
+          "battering-ram": 3,
+          "baron-nashor": 1,
+          "decree-of-rage": 1,
+          "switcheroo": 1,
+          "noxus-saboteur": 1
+        },
+        "battlefields": [
+          "zaun-warrens",
+          "vilemaws-lair",
+          "hunters-circle"
+        ],
+        "runes": {
+          "chaos": 7,
+          "fury": 5
+        },
+        "sideboard": {
+          "decree-of-rage": 2,
+          "rebuke": 1,
+          "switcheroo": 1,
+          "noxus-saboteur": 1,
+          "minotaur-reckoner": 2
+        }
+      }
+    },
+    {
+      "id": "community-daughter-of-the-void-repaired",
+      "source": "decks/tournament/repaired/community-daughter-of-the-void-repaired.json",
+      "legend": "daughter-of-the-void",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 2,
+      "legendLists": 6,
+      "deck": {
+        "name": "Kai'Sa - Stuttgart (piltoverarchive.com, Takolandia) (repaired for the 2026-11-23 bans)",
+        "legend": "daughter-of-the-void",
+        "champion": "kaisa",
+        "main": {
+          "kaisa": 1,
+          "stupefy": 3,
+          "bellows-breath": 2,
+          "hextech-ray": 3,
+          "plundering-poro": 3,
+          "watchful-sentry": 3,
+          "smoke-screen": 2,
+          "temporal-breach": 3,
+          "falling-star": 3,
+          "bilgewater-tracker": 2,
+          "lecturing-yordle": 3,
+          "noxus-hopeful": 2,
+          "thousand-tailed-watcher": 3,
+          "the-empyrean": 2,
+          "time-warp": 2,
+          "ferrous-forerunner": 1,
+          "brittle-steel": 1,
+          "pickpocket": 1
+        },
+        "battlefields": [
+          "void-gate",
+          "rockfall-path",
+          "frozen-fortress"
+        ],
+        "runes": {
+          "fury": 6,
+          "mind": 6
+        },
+        "sideboard": {
+          "decree-of-insight": 1,
+          "decree-of-rage": 2,
+          "brittle-steel": 1,
+          "pickpocket": 1,
+          "ferrous-forerunner": 1,
+          "icathian-rain": 1
+        }
+      }
+    },
+    {
+      "id": "community-heart-of-the-tempest-repaired",
+      "source": "decks/tournament/repaired/community-heart-of-the-tempest-repaired.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 2,
+      "legendLists": 9,
+      "deck": {
+        "name": "Kennen Test Set5 (piltoverarchive.com, Koko_Lopez) (repaired for the 2026-11-23 bans)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "seal-of-discord": 3,
+          "gust": 3,
+          "lightning-rush": 3,
+          "bedeviling-stranger": 1,
+          "flash": 1,
+          "shadow-order-disciple": 2,
+          "tideturner": 1,
+          "traveling-merchant": 3,
+          "trifarian-captain": 3,
+          "ride-the-wind": 2,
+          "switcheroo": 2,
+          "last-rites": 2,
+          "reckless-innovator": 1,
+          "tornado-warrior": 2,
+          "ezreal-prodigy": 1,
+          "fizz-trickster": 1,
+          "star-crossed": 1,
+          "tail-cloaked-matriarch": 2,
+          "decree-of-unity": 1,
+          "burn-away": 1,
+          "ravenbloom-prefect": 1,
+          "rebuke": 1,
+          "an-offer-you-cant-refuse": 1
+        },
+        "battlefields": [
+          "minefield",
+          "zaun-warrens",
+          "the-candlelit-sanctum"
+        ],
+        "runes": {
+          "chaos": 9,
+          "order": 3
+        },
+        "sideboard": {
+          "hard-bargain": 1,
+          "decree-of-unity": 1,
+          "ravenbloom-prefect": 1,
+          "burn-away": 1
+        }
+      }
+    },
+    {
+      "id": "community-the-exile-repaired",
+      "source": "decks/tournament/repaired/community-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 2,
+      "legendLists": 25,
+      "deck": {
+        "name": "Best of riven guaranteed Priven Oriented (piltoverarchive.com, Cesar) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "gust": 3,
+          "hunker-down": 2,
+          "ki-burst": 2,
+          "defy": 3,
+          "hush": 1,
+          "an-offer-you-cant-refuse": 2,
+          "battle-preparations": 2,
+          "bedeviling-stranger": 2,
+          "discipline": 3,
+          "scuttle-crab": 3,
+          "treasure-hunter": 3,
+          "reckless-innovator": 3,
+          "blade-of-the-exile": 3,
+          "blitzcrank-impassive": 2,
+          "riven-deserter": 3,
+          "baron-nashor": 1,
+          "star-crossed": 1,
+          "vex-apathetic": 1
+        },
+        "battlefields": [
+          "rakelstake",
+          "valley-of-idols",
+          "hunters-circle"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "decree-of-focus": 2,
+          "hush": 1,
+          "an-offer-you-cant-refuse": 1,
+          "not-so-fast": 1,
+          "star-crossed": 1,
+          "vex-apathetic": 1
+        }
+      }
+    },
+    {
+      "id": "community-unforgiven-repaired",
+      "source": "decks/tournament/repaired/community-unforgiven-repaired.json",
+      "legend": "unforgiven",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 2,
+      "legendLists": 1,
+      "deck": {
+        "name": "Yasuo Windrider Movement - Control - Guide (WIP) (piltoverarchive.com, fplapointe01) (repaired for the 2026-11-23 bans)",
+        "legend": "unforgiven",
+        "champion": "yasuo-windrider",
+        "main": {
+          "yasuo-windrider": 1,
+          "seal-of-discord": 3,
+          "steel-paws": 3,
+          "charm": 2,
+          "defy": 3,
+          "flash": 2,
+          "scuttle-crab": 3,
+          "tideturner": 3,
+          "ride-the-wind": 3,
+          "rebuke": 2,
+          "switcheroo": 3,
+          "tornado-warrior": 3,
+          "fizz-trickster": 2,
+          "star-crossed": 3,
+          "baron-nashor": 1,
+          "back-off": 2,
+          "vex-apathetic": 1
+        },
+        "battlefields": [
+          "grove-of-the-god-willow",
+          "bandle-tree",
+          "bandle-scouts-academy"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "charm": 1,
+          "rebuke": 1,
+          "back-off": 1,
+          "wind-wall": 2,
+          "vex-apathetic": 2
+        }
+      }
+    },
+    {
+      "id": "community-wuju-bladesman-repaired",
+      "source": "decks/tournament/repaired/community-wuju-bladesman-repaired.json",
+      "legend": "wuju-bladesman",
+      "hasSideboard": true,
+      "sideboardCards": 9,
+      "tier": 2,
+      "legendLists": 1,
+      "deck": {
+        "name": "yi radiance orlando testing (piltoverarchive.com, Ian Rossmeissl) (repaired for the 2026-11-23 bans)",
+        "legend": "wuju-bladesman",
+        "champion": "master-yi-tempered",
+        "main": {
+          "master-yi-tempered": 1,
+          "en-garde": 3,
+          "charm": 3,
+          "defy": 3,
+          "repulse": 2,
+          "punch-first": 3,
+          "discipline": 3,
+          "lonely-poro": 3,
+          "mask-of-foresight": 2,
+          "pit-rookie": 3,
+          "scuttle-crab": 3,
+          "rampage": 2,
+          "alpha-strike": 2,
+          "onslaught": 1,
+          "rengar-trophy-hunter": 3,
+          "ruin-runner": 2,
+          "akshan-mischievous": 1
+        },
+        "battlefields": [
+          "grove-of-the-god-willow",
+          "abandoned-hall",
+          "seat-of-power"
+        ],
+        "runes": {
+          "body": 7,
+          "calm": 5
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "decree-of-strength": 1,
+          "hush": 1,
+          "disarming-rake": 1,
+          "akshan-mischievous": 1,
+          "trinity-force": 2,
+          "graves-blasting-through": 2
+        }
+      }
+    },
+    {
+      "id": "coolstuffcon-orlando-5k-1st-the-exile-repaired",
+      "source": "decks/tournament/repaired/coolstuffcon-orlando-5k-1st-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound $5k, CoolStuffCon Orlando 2026 1st (riftdecks.com, CTCG Relivia) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "bedeviling-stranger": 2,
+          "tideturner": 3,
+          "traveling-merchant": 3,
+          "reckless-innovator": 3,
+          "blitzcrank-impassive": 2,
+          "astral-heron": 3,
+          "baron-nashor": 1,
+          "blade-of-the-exile": 3,
+          "defy": 2,
+          "gust": 2,
+          "battle-preparations": 2,
+          "discipline": 3,
+          "not-so-fast": 2,
+          "rebuke": 2,
+          "switcheroo": 2,
+          "star-crossed": 2,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 1,
+          "decree-of-focus": 1
+        },
+        "battlefields": [
+          "hunters-circle",
+          "rakelstake",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 5,
+          "chaos": 7
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "hush": 1,
+          "an-offer-you-cant-refuse": 1,
+          "vex-apathetic": 1
+        }
+      }
+    },
+    {
+      "id": "fast-cup-radiance-2-top16-battle-mistress-repaired",
+      "source": "decks/tournament/repaired/fast-cup-radiance-2-top16-battle-mistress-repaired.json",
+      "legend": "battle-mistress",
+      "hasSideboard": false,
+      "sideboardCards": 0,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "Fast Cup Radiance #2, Circle TCG Top16 (riftdecks.com, Nera) (repaired for the 2026-11-23 bans)",
+        "legend": "battle-mistress",
+        "champion": "sivir-mercenary",
+        "main": {
+          "sivir-mercenary": 1,
+          "mindsplitter": 2,
+          "seraphic-wyvern": 3,
+          "stormclaw-ursine": 2,
+          "ocean-drake": 3,
+          "baron-nashor": 1,
+          "corrupted-dragon": 2,
+          "elder-dragon": 3,
+          "volibear-imposing": 2,
+          "the-good-stuff": 3,
+          "flurry-of-blades": 3,
+          "mobilize": 3,
+          "ride-the-wind": 3,
+          "satchel-charge": 3,
+          "catalyst-of-aeons": 3,
+          "anivia-primal": 1,
+          "star-crossed": 2
+        },
+        "battlefields": [
+          "forgotten-monument",
+          "sigil-of-the-storm",
+          "sunken-temple"
+        ],
+        "runes": {
+          "body": 6,
+          "chaos": 6
+        },
+        "sideboard": {}
+      }
+    },
+    {
+      "id": "fast-cup-radiance-2-top8-swift-scout-repaired",
+      "source": "decks/tournament/repaired/fast-cup-radiance-2-top8-swift-scout-repaired.json",
+      "legend": "swift-scout",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "Fast Cup Radiance #2, Circle TCG Top8 (riftdecks.com, FlashShad0w) (repaired for the 2026-11-23 bans)",
+        "legend": "swift-scout",
+        "champion": "teemo-strategist",
+        "main": {
+          "teemo-strategist": 3,
+          "bedeviling-stranger": 3,
+          "evelynn": 1,
+          "teemo-scout": 1,
+          "tideturner": 3,
+          "windsinger": 1,
+          "sneaky-deckhand": 2,
+          "momentary-companion": 2,
+          "vex-apathetic": 1,
+          "thousand-tailed-watcher": 1,
+          "baron-nashor": 1,
+          "sprite-fountain": 3,
+          "existential-dread": 1,
+          "guerilla-warfare": 2,
+          "switcheroo": 3,
+          "temporal-breach": 1,
+          "sprite-call": 3,
+          "star-crossed": 1,
+          "consult-the-past": 3,
+          "downwell": 1,
+          "acceptable-losses": 2,
+          "ravenbloom-prefect": 1
+        },
+        "battlefields": [
+          "bandle-scouts-academy",
+          "grove-of-the-god-willow",
+          "startipped-peak"
+        ],
+        "runes": {
+          "chaos": 6,
+          "mind": 6
+        },
+        "sideboard": {
+          "acceptable-losses": 1,
+          "decree-of-insight": 1,
+          "existential-dread": 1,
+          "temporal-breach": 1,
+          "ravenbloom-prefect": 1,
+          "vex-apathetic": 1,
+          "singularity": 1
+        }
+      }
+    },
+    {
+      "id": "huage-tcg-release-2nd-wuju-master-repaired",
+      "source": "decks/tournament/repaired/huage-tcg-release-2nd-wuju-master-repaired.json",
+      "legend": "wuju-master",
+      "hasSideboard": true,
+      "sideboardCards": 5,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "js (riftdecks.com, DOOM) (repaired for the 2026-11-23 bans)",
+        "legend": "wuju-master",
+        "champion": "master-yi-tempered",
+        "main": {
+          "master-yi-tempered": 1,
+          "gemhand-hunter": 3,
+          "scuttle-crab": 3,
+          "wuju-apprentice": 2,
+          "herald-of-spring": 3,
+          "arachnoid-horror": 2,
+          "vilemaw": 1,
+          "whiteflame-protector": 1,
+          "master-yi-unstoppable": 2,
+          "combat-experience": 2,
+          "defy": 3,
+          "repulse": 1,
+          "discipline": 3,
+          "grim-resolve": 2,
+          "skyward-strike": 2,
+          "alpha-strike": 2,
+          "back-off": 3,
+          "concentrate": 2,
+          "disarming-rake": 1,
+          "akshan-mischievous": 1
+        },
+        "battlefields": [
+          "amateur-recital",
+          "reckoners-arena",
+          "rockfall-path"
+        ],
+        "runes": {
+          "body": 5,
+          "calm": 7
+        },
+        "sideboard": {
+          "unyielding-spirit": 1,
+          "disposal-order": 1,
+          "stare-down": 1,
+          "disarming-rake": 1,
+          "flurry-of-feathers": 1
+        }
+      }
+    },
+    {
+      "id": "ka-zhi-yu-bo3-3rd-lady-of-clockwork-repaired",
+      "source": "decks/tournament/repaired/ka-zhi-yu-bo3-3rd-lady-of-clockwork-repaired.json",
+      "legend": "lady-of-clockwork",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 1,
+      "deck": {
+        "name": "奥利安娜 (riftdecks.com, 东东卡牌妙妙屋) (repaired for the 2026-11-23 bans)",
+        "legend": "lady-of-clockwork",
+        "champion": "orianna-exquisite",
+        "main": {
+          "orianna-exquisite": 1,
+          "patched-porobot": 3,
+          "hwei-brooding-painter": 3,
+          "forgotten-signpost": 2,
+          "frigid-jewel": 3,
+          "svellsongur": 1,
+          "the-ball": 3,
+          "defy": 3,
+          "en-garde": 1,
+          "stupefy": 3,
+          "battle-preparations": 3,
+          "discipline": 3,
+          "emperors-divide": 2,
+          "resonating-strike": 2,
+          "back-off": 1,
+          "tomb-raider-barbara": 1,
+          "decree-of-focus": 1,
+          "decree-of-insight": 1,
+          "not-so-fast": 1,
+          "charm": 1,
+          "bellows-breath": 1
+        },
+        "battlefields": [
+          "ornns-forge",
+          "targons-peak",
+          "veiled-temple"
+        ],
+        "runes": {
+          "calm": 6,
+          "mind": 6
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "decree-of-insight": 1,
+          "tomb-raider-barbara": 1,
+          "unchecked-power": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-nexus-night-13th-piltover-enforcer-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-nexus-night-13th-piltover-enforcer-repaired.json",
+      "legend": "piltover-enforcer",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "Nexus Night Constructed, LDXP Sacramento 13th (riftdecks.com, Jordan Neumayer) (repaired for the 2026-11-23 bans)",
+        "legend": "piltover-enforcer",
+        "champion": "vi-peacekeeper",
+        "main": {
+          "vi-peacekeeper": 1,
+          "gem-jammer": 3,
+          "inferna": 3,
+          "trifarian-captain": 3,
+          "bilgewater-tracker": 3,
+          "grim-apothecary": 1,
+          "kennen-keeper-of-balance": 1,
+          "noxus-saboteur": 1,
+          "pyke": 1,
+          "rek-sai-breacher": 2,
+          "rengar-pouncing": 1,
+          "kaisa": 3,
+          "ferrous-forerunner": 2,
+          "seal-of-rage": 1,
+          "long-sword": 1,
+          "hextech-gauntlets": 3,
+          "vault-breaker": 2,
+          "deathgrip": 2,
+          "falling-star": 2,
+          "hidden-blade": 2,
+          "tactical-retreat": 1,
+          "perfect-execution": 1
+        },
+        "battlefields": [
+          "forge-of-the-fluft",
+          "abandoned-hall",
+          "vilemaws-lair"
+        ],
+        "runes": {
+          "fury": 7,
+          "order": 5
+        },
+        "sideboard": {
+          "decree-of-unity": 2,
+          "forge-of-the-future": 1,
+          "salvage": 2,
+          "vi-destructive": 1,
+          "grim-apothecary": 1,
+          "solari-sunhawk": 1,
+          "ashe-focused": 2
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-nexus-night-27th-master-of-shadows-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-nexus-night-27th-master-of-shadows-repaired.json",
+      "legend": "master-of-shadows",
+      "hasSideboard": true,
+      "sideboardCards": 6,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "Nexus Night Constructed, LDXP Sacramento 27th (riftdecks.com, ryan ochart) (repaired for the 2026-11-23 bans)",
+        "legend": "master-of-shadows",
+        "champion": "zed-from-the-shadows",
+        "main": {
+          "zed-from-the-shadows": 1,
+          "evelynn": 1,
+          "shadow-order-disciple": 3,
+          "tideturner": 1,
+          "traveling-merchant": 3,
+          "fizz-trickster": 1,
+          "pyke-returned": 1,
+          "khazix": 1,
+          "noxus-hopeful": 3,
+          "vex-apathetic": 2,
+          "ferrous-forerunner": 2,
+          "blighted-battleaxe": 1,
+          "blood-rush": 1,
+          "cleave": 2,
+          "gust": 2,
+          "brittle-steel": 1,
+          "death-mark": 3,
+          "falling-star": 1,
+          "flash": 1,
+          "switcheroo": 2,
+          "perfect-execution": 1,
+          "star-crossed": 1,
+          "up-from-the-deep": 2,
+          "kaisa": 2,
+          "rebuke": 1
+        },
+        "battlefields": [
+          "forbidding-waste",
+          "minefield",
+          "zaun-warrens"
+        ],
+        "runes": {
+          "chaos": 7,
+          "fury": 5
+        },
+        "sideboard": {
+          "against-the-odds": 1,
+          "hard-bargain": 1,
+          "perfect-execution": 1,
+          "khazix": 1,
+          "thermo-beam": 1,
+          "illaoi-prophet-of-the-great-kraken": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-nexus-night-3rd-rogue-assassin-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-nexus-night-3rd-rogue-assassin-repaired.json",
+      "legend": "rogue-assassin",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 3,
+      "deck": {
+        "name": "Nexus Night Constructed, LDXP Sacramento 3rd (riftdecks.com, Aiden Jung) (repaired for the 2026-11-23 bans)",
+        "legend": "rogue-assassin",
+        "champion": "akali-deadly-weapon",
+        "main": {
+          "akali-deadly-weapon": 1,
+          "lonely-poro": 2,
+          "mischievous-marai": 2,
+          "mournful-witness": 1,
+          "bilgewater-tracker": 2,
+          "kaisa": 3,
+          "blitzcrank-impassive": 2,
+          "astral-heron": 3,
+          "long-sword": 2,
+          "steraks-gage": 1,
+          "defy": 3,
+          "shuriken-flip": 3,
+          "block": 1,
+          "discipline": 3,
+          "double-trouble": 1,
+          "falling-star": 2,
+          "back-off": 2,
+          "ferrous-forerunner": 2,
+          "not-so-fast": 1,
+          "tomb-raider-barbara": 1,
+          "irelia-fervent": 1,
+          "hush": 1
+        },
+        "battlefields": [
+          "ruined-monastery",
+          "sigil-of-the-storm",
+          "void-gate"
+        ],
+        "runes": {
+          "calm": 5,
+          "fury": 7
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "decree-of-rage": 1,
+          "disarming-rake": 1,
+          "akali-silent": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-nexus-night-49th-grandmaster-at-arms-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-nexus-night-49th-grandmaster-at-arms-repaired.json",
+      "legend": "grandmaster-at-arms",
+      "hasSideboard": true,
+      "sideboardCards": 8,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "Nexus Night Constructed, LDXP Sacramento 49th (riftdecks.com, Ranga) (repaired for the 2026-11-23 bans)",
+        "legend": "grandmaster-at-arms",
+        "champion": "jax-unmatched",
+        "main": {
+          "jax-unmatched": 1,
+          "scuttle-crab": 2,
+          "first-mate": 3,
+          "lucian-merciless": 3,
+          "nidalee": 2,
+          "rengar-trophy-hunter": 1,
+          "ruin-runner": 1,
+          "brutalizer": 3,
+          "guardian-angel": 3,
+          "defy": 3,
+          "hunker-down": 1,
+          "ki-burst": 1,
+          "punch-first": 2,
+          "battle-preparations": 2,
+          "counter-strike": 3,
+          "discipline": 3,
+          "hold-em": 1,
+          "rampage": 3,
+          "not-so-fast": 2
+        },
+        "battlefields": [
+          "ornns-forge",
+          "abandoned-hall",
+          "sunken-temple"
+        ],
+        "runes": {
+          "body": 7,
+          "calm": 5
+        },
+        "sideboard": {
+          "charm": 1,
+          "sabotage": 1,
+          "twilight-shroud": 1,
+          "disarming-rake": 1,
+          "akshan-mischievous": 1,
+          "onslaught": 1,
+          "avalanche": 1,
+          "gangplank-naval": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-nexus-night-4th-the-exile-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-nexus-night-4th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Nexus Night Constructed, LDXP Sacramento 4th (riftdecks.com, Taro) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "bedeviling-stranger": 1,
+          "evelynn": 1,
+          "tideturner": 3,
+          "traveling-merchant": 3,
+          "reckless-innovator": 3,
+          "vex-apathetic": 1,
+          "irelia-fervent": 2,
+          "blade-of-the-exile": 3,
+          "defy": 3,
+          "en-garde": 1,
+          "gust": 1,
+          "ki-burst": 2,
+          "battle-preparations": 1,
+          "discipline": 3,
+          "flash": 1,
+          "not-so-fast": 1,
+          "ride-the-wind": 2,
+          "sirens-song": 1,
+          "switcheroo": 1,
+          "back-off": 1,
+          "star-crossed": 2,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 1,
+          "akali-silent": 1
+        },
+        "battlefields": [
+          "hunters-circle",
+          "valley-of-idols",
+          "windswept-hillock"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "hush": 1,
+          "an-offer-you-cant-refuse": 1,
+          "not-so-fast": 1,
+          "rebuke": 1,
+          "akali-silent": 1,
+          "vex-apathetic": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-nexus-night-5th-boy-who-shattered-time-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-nexus-night-5th-boy-who-shattered-time-repaired.json",
+      "legend": "boy-who-shattered-time",
+      "hasSideboard": true,
+      "sideboardCards": 8,
+      "tier": 1,
+      "field": true,
+      "legendLists": 1,
+      "deck": {
+        "name": "Nexus Night Constructed, LDXP Sacramento 5th (riftdecks.com, Big Nonsense) (repaired for the 2026-11-23 bans)",
+        "legend": "boy-who-shattered-time",
+        "champion": "ekko-ingenious",
+        "main": {
+          "ekko-ingenious": 2,
+          "blastcone-fae": 3,
+          "bilgewater-tracker": 3,
+          "card-sharp": 1,
+          "lecturing-yordle": 2,
+          "riptide-mage": 1,
+          "thousand-tailed-watcher": 3,
+          "the-empyrean": 2,
+          "orb-of-regret": 2,
+          "bellows-breath": 2,
+          "retreat": 1,
+          "stupefy": 3,
+          "chronobreak": 1,
+          "falling-star": 2,
+          "temporal-breach": 3,
+          "eclipse": 1,
+          "shock-blast": 2,
+          "rocket-barrage": 2,
+          "singularity": 1,
+          "time-warp": 1,
+          "brittle-steel": 1,
+          "unchecked-power": 1
+        },
+        "battlefields": [
+          "rippers-bay",
+          "rockfall-path",
+          "void-gate"
+        ],
+        "runes": {
+          "fury": 6,
+          "mind": 6
+        },
+        "sideboard": {
+          "brittle-steel": 1,
+          "pickpocket": 1,
+          "annie-fiery": 1,
+          "ekko-revolutionary": 2,
+          "singularity": 1,
+          "unchecked-power": 1,
+          "time-warp": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-showdown-1st-the-exile-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-showdown-1st-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Showdown 25k, LDXP Sacramento 1st (runesandrift.com, Nam Dang) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "astral-heron": 3,
+          "battle-preparations": 2,
+          "bedeviling-stranger": 2,
+          "blade-of-the-exile": 3,
+          "blitzcrank-impassive": 2,
+          "defy": 3,
+          "discipline": 3,
+          "gust": 2,
+          "not-so-fast": 2,
+          "rebuke": 2,
+          "reckless-innovator": 2,
+          "scuttle-crab": 3,
+          "star-crossed": 2,
+          "switcheroo": 2,
+          "tideturner": 3,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 1,
+          "decree-of-focus": 1,
+          "baron-nashor": 1
+        },
+        "battlefields": [
+          "hunters-circle",
+          "rakelstake",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 5,
+          "chaos": 7
+        },
+        "sideboard": {
+          "an-offer-you-cant-refuse": 1,
+          "decree-of-focus": 1,
+          "hush": 1,
+          "tomb-raider-barbara": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-showdown-27th-virtuoso-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-showdown-27th-virtuoso-repaired.json",
+      "legend": "virtuoso",
+      "hasSideboard": true,
+      "sideboardCards": 8,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "Riftbound Showdown 25k, LDXP Sacramento 27th 8-3-0 (riftdecks.com, Benji302080) (repaired for the 2026-11-23 bans)",
+        "legend": "virtuoso",
+        "champion": "jhin-meticulous-killer",
+        "main": {
+          "jhin-meticulous-killer": 1,
+          "forecaster": 3,
+          "plundering-poro": 3,
+          "noxus-hopeful": 3,
+          "ferrous-forerunner": 2,
+          "thousand-tailed-watcher": 2,
+          "orb-of-regret": 1,
+          "stupefy": 3,
+          "downstage-dramatics": 1,
+          "falling-star": 1,
+          "frigid-touch": 1,
+          "consult-the-past": 3,
+          "curtain-call": 3,
+          "deadly-flourish": 3,
+          "rocket-barrage": 2,
+          "sprite-burst": 2,
+          "progress-day": 1,
+          "singularity": 2,
+          "unchecked-power": 1,
+          "time-warp": 2
+        },
+        "battlefields": [
+          "frozen-fortress",
+          "rockfall-path",
+          "sigil-of-the-storm"
+        ],
+        "runes": {
+          "fury": 5,
+          "mind": 7
+        },
+        "sideboard": {
+          "decree-of-insight": 1,
+          "decree-of-rage": 1,
+          "temporal-breach": 2,
+          "bilgewater-tracker": 2,
+          "lost-to-the-sands": 1,
+          "thermo-beam": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-showdown-284th-keeper-of-the-hammer-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-showdown-284th-keeper-of-the-hammer-repaired.json",
+      "legend": "keeper-of-the-hammer",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "Riftbound Showdown 25k, LDXP Sacramento 284th 4-3-0 (riftdecks.com, Herman Cosie) (repaired for the 2026-11-23 bans)",
+        "legend": "keeper-of-the-hammer",
+        "champion": "poppy-paragon",
+        "main": {
+          "poppy-paragon": 1,
+          "mordekaiser-dominating": 1,
+          "elder-dragon": 3,
+          "forge-of-the-future": 3,
+          "platewyrm-egg": 3,
+          "flurry-of-blades": 3,
+          "blood-money": 3,
+          "confront": 3,
+          "mobilize": 3,
+          "salvage": 2,
+          "rampage": 2,
+          "catalyst-of-aeons": 3,
+          "avalanche": 3,
+          "wild-claw": 3,
+          "the-ruination": 2,
+          "sabotage": 1,
+          "repulse": 1
+        },
+        "battlefields": [
+          "forgotten-monument",
+          "frozen-fortress",
+          "the-papertree"
+        ],
+        "runes": {
+          "body": 8,
+          "order": 4
+        },
+        "sideboard": {
+          "decree-of-strength": 1,
+          "repulse": 1,
+          "sabotage": 1,
+          "decree-of-unity": 2,
+          "salvage": 1,
+          "mordekaiser-dominating": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-showdown-3rd-rogue-assassin-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-showdown-3rd-rogue-assassin-repaired.json",
+      "legend": "rogue-assassin",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 3,
+      "deck": {
+        "name": "Riftbound Showdown 25k, LDXP Sacramento 3rd (runesandrift.com, Alex Gorica) (repaired for the 2026-11-23 bans)",
+        "legend": "rogue-assassin",
+        "champion": "akali-deadly-weapon",
+        "main": {
+          "akali-deadly-weapon": 1,
+          "astral-heron": 3,
+          "back-off": 2,
+          "blitzcrank-impassive": 2,
+          "block": 1,
+          "defy": 3,
+          "discipline": 3,
+          "falling-star": 3,
+          "kaisa": 3,
+          "long-sword": 3,
+          "mischievous-marai": 1,
+          "mournful-witness": 3,
+          "not-so-fast": 2,
+          "noxus-hopeful": 1,
+          "shuriken-flip": 3,
+          "tomb-raider-barbara": 2,
+          "irelia-fervent": 2,
+          "decree-of-rage": 1,
+          "ferrous-forerunner": 1
+        },
+        "battlefields": [
+          "forgotten-monument",
+          "sigil-of-the-storm",
+          "void-gate"
+        ],
+        "runes": {
+          "calm": 5,
+          "fury": 7
+        },
+        "sideboard": {
+          "akali-silent": 1,
+          "decree-of-focus": 1,
+          "decree-of-rage": 1,
+          "thermo-beam": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-showdown-4th-the-exile-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-showdown-4th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Showdown 25k, LDXP Sacramento 4th (runesandrift.com, Bo Su) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "astral-heron": 3,
+          "baron-nashor": 2,
+          "bedeviling-stranger": 3,
+          "blade-of-the-exile": 3,
+          "blitzcrank-impassive": 2,
+          "defy": 3,
+          "discipline": 3,
+          "evelynn": 2,
+          "gust": 2,
+          "ki-burst": 1,
+          "rebuke": 2,
+          "reckless-innovator": 3,
+          "star-crossed": 2,
+          "tideturner": 3,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 2,
+          "decree-of-focus": 1,
+          "vex-apathetic": 1,
+          "hush": 1
+        },
+        "battlefields": [
+          "rakelstake",
+          "hunters-circle",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 5,
+          "chaos": 7
+        },
+        "sideboard": {
+          "akali-silent": 1,
+          "decree-of-focus": 1,
+          "tomb-raider-barbara": 1,
+          "up-from-the-deep": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-showdown-5th-the-exile-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-showdown-5th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Showdown 25k, LDXP Sacramento 5th (runesandrift.com, Capt.Dewgong) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "astral-heron": 3,
+          "baron-nashor": 1,
+          "bedeviling-stranger": 3,
+          "blade-of-the-exile": 3,
+          "charm": 1,
+          "defy": 3,
+          "discipline": 3,
+          "gust": 2,
+          "not-so-fast": 2,
+          "rebuke": 1,
+          "reckless-innovator": 2,
+          "ride-the-wind": 1,
+          "scuttle-crab": 2,
+          "star-crossed": 2,
+          "switcheroo": 2,
+          "tideturner": 2,
+          "twilight-shroud": 1,
+          "vex-apathetic": 2,
+          "vilemaw": 1,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 2
+        },
+        "battlefields": [
+          "rakelstake",
+          "hunters-circle",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 5,
+          "chaos": 7
+        },
+        "sideboard": {
+          "akali-silent": 1,
+          "decree-of-focus": 1,
+          "hush": 1,
+          "tomb-raider-barbara": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-showdown-7th-the-exile-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-showdown-7th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Showdown 25k, LDXP Sacramento 7th (runesandrift.com, Arnon) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "astral-heron": 3,
+          "battle-preparations": 2,
+          "bedeviling-stranger": 2,
+          "blade-of-the-exile": 3,
+          "blitzcrank-impassive": 2,
+          "defy": 3,
+          "discipline": 3,
+          "gust": 2,
+          "not-so-fast": 2,
+          "rebuke": 2,
+          "reckless-innovator": 2,
+          "scuttle-crab": 3,
+          "star-crossed": 2,
+          "switcheroo": 2,
+          "tideturner": 3,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 1,
+          "decree-of-focus": 1,
+          "baron-nashor": 1
+        },
+        "battlefields": [
+          "hunters-circle",
+          "rakelstake",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 5,
+          "chaos": 7
+        },
+        "sideboard": {
+          "an-offer-you-cant-refuse": 1,
+          "decree-of-focus": 1,
+          "hush": 1,
+          "tomb-raider-barbara": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-showdown-8th-pridestalker-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-showdown-8th-pridestalker-repaired.json",
+      "legend": "pridestalker",
+      "hasSideboard": true,
+      "sideboardCards": 9,
+      "tier": 1,
+      "field": true,
+      "legendLists": 3,
+      "deck": {
+        "name": "Riftbound Showdown 25k, LDXP Sacramento 8th (runesandrift.com, Daniel Vu) (repaired for the 2026-11-23 bans)",
+        "legend": "pridestalker",
+        "champion": "rengar-trophy-hunter",
+        "main": {
+          "rengar-trophy-hunter": 1,
+          "elnuk-herd": 2,
+          "ferrous-forerunner": 1,
+          "first-mate": 2,
+          "grim-apothecary": 2,
+          "inferna": 3,
+          "irresistible-faefolk": 3,
+          "kaisa": 3,
+          "kinkou-initiate": 3,
+          "nidalee": 2,
+          "noxus-hopeful": 3,
+          "pit-rookie": 3,
+          "punch-first": 3,
+          "pyke": 2,
+          "rampage": 2,
+          "sabotage": 2,
+          "thrill-of-the-hunt": 3
+        },
+        "battlefields": [
+          "sandswept-tomb",
+          "seat-of-power",
+          "abandoned-hall"
+        ],
+        "runes": {
+          "body": 8,
+          "fury": 4
+        },
+        "sideboard": {
+          "bilgewater-tracker": 1,
+          "brittle-steel": 1,
+          "decree-of-strength": 1,
+          "ferrous-forerunner": 1,
+          "graves-blasting-through": 1,
+          "lost-to-the-sands": 1,
+          "noxian-demolitionist": 1,
+          "rampage": 1,
+          "sabotage": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-win-a-case-top8-iron-revenant-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-win-a-case-top8-iron-revenant-repaired.json",
+      "legend": "iron-revenant",
+      "hasSideboard": true,
+      "sideboardCards": 8,
+      "tier": 1,
+      "field": true,
+      "legendLists": 1,
+      "deck": {
+        "name": "LDXP Sacramento, Radiance Win-A-Case Top8 (riftdecks.com, Calvin) (repaired for the 2026-11-23 bans)",
+        "legend": "iron-revenant",
+        "champion": "mordekaiser-dominating",
+        "main": {
+          "mordekaiser-dominating": 1,
+          "blast-corps-cadet": 2,
+          "carrion-dredger": 3,
+          "honest-broker": 1,
+          "trifarian-captain": 3,
+          "bilgewater-tracker": 1,
+          "escaped-grayback": 2,
+          "leblanc-fragmented": 2,
+          "vanguard-captain": 2,
+          "xin-zhao-vigilant": 2,
+          "kaisa": 3,
+          "spectral-matron": 2,
+          "darius-trifarian": 1,
+          "vi-peacekeeper": 3,
+          "ferrous-forerunner": 2,
+          "seal-of-unity": 2,
+          "long-sword": 2,
+          "falling-star": 1,
+          "hidden-blade": 2,
+          "realm-of-death": 3
+        },
+        "battlefields": [
+          "minefield",
+          "ruined-monastery",
+          "zaun-warrens"
+        ],
+        "runes": {
+          "fury": 6,
+          "order": 6
+        },
+        "sideboard": {
+          "decree-of-rage": 1,
+          "cull-the-weak": 1,
+          "falling-star": 1,
+          "salvage": 2,
+          "ashe-focused": 2,
+          "ferrous-forerunner": 1
+        }
+      }
+    },
+    {
+      "id": "melbourne-showdown-2nd-the-exile-repaired",
+      "source": "decks/tournament/repaired/melbourne-showdown-2nd-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Showdown Melbourne 2026 2nd 10-1-1 (riftdecks.com, his sion) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "bedeviling-stranger": 3,
+          "scuttle-crab": 2,
+          "tideturner": 2,
+          "reckless-innovator": 2,
+          "blitzcrank-impassive": 1,
+          "astral-heron": 3,
+          "baron-nashor": 1,
+          "blade-of-the-exile": 3,
+          "defy": 3,
+          "gust": 1,
+          "twilight-shroud": 1,
+          "abandon": 1,
+          "discipline": 3,
+          "flash": 1,
+          "not-so-fast": 2,
+          "rebuke": 2,
+          "ride-the-wind": 1,
+          "switcheroo": 2,
+          "riven-deserter": 1,
+          "vex-apathetic": 2,
+          "an-offer-you-cant-refuse": 1,
+          "ravenbloom-prefect": 1,
+          "star-crossed": 1
+        },
+        "battlefields": [
+          "rakelstake",
+          "hunters-circle",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 5,
+          "chaos": 7
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "twilight-shroud": 1,
+          "an-offer-you-cant-refuse": 1,
+          "ravenbloom-prefect": 1
+        }
+      }
+    },
+    {
+      "id": "melbourne-showdown-49th-butcher-of-the-sands-repaired",
+      "source": "decks/tournament/repaired/melbourne-showdown-49th-butcher-of-the-sands-repaired.json",
+      "legend": "butcher-of-the-sands",
+      "hasSideboard": true,
+      "sideboardCards": 8,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "Riftbound Showdown Melbourne 2026 49th 6-3-0 (riftdecks.com, LRDN) (repaired for the 2026-11-23 bans)",
+        "legend": "butcher-of-the-sands",
+        "champion": "renekton-rage-fueled",
+        "main": {
+          "renekton-rage-fueled": 1,
+          "gem-jammer": 2,
+          "irresistible-faefolk": 3,
+          "pit-rookie": 3,
+          "bilgewater-tracker": 1,
+          "first-mate": 2,
+          "kinkou-initiate": 2,
+          "akshan-mischievous": 1,
+          "coalesced-energy": 3,
+          "kaisa": 3,
+          "noxus-hopeful": 3,
+          "rengar-trophy-hunter": 2,
+          "ferrous-forerunner": 2,
+          "skyfall-of-areion": 2,
+          "trinity-force": 3,
+          "punch-first": 2,
+          "sabotage": 1,
+          "falling-star": 2,
+          "dominus": 2
+        },
+        "battlefields": [
+          "black-market",
+          "protective-sands",
+          "seat-of-power"
+        ],
+        "runes": {
+          "body": 6,
+          "fury": 6
+        },
+        "sideboard": {
+          "decree-of-rage": 1,
+          "decree-of-strength": 2,
+          "sabotage": 2,
+          "brittle-steel": 1,
+          "falling-star": 1,
+          "ferrous-forerunner": 1
+        }
+      }
+    },
+    {
+      "id": "melbourne-showdown-4th-the-exile-repaired",
+      "source": "decks/tournament/repaired/melbourne-showdown-4th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riven Top 4 (riftdecks.com, dunkMATTic) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "bedeviling-stranger": 3,
+          "evelynn": 1,
+          "tideturner": 3,
+          "reckless-innovator": 3,
+          "blitzcrank-impassive": 1,
+          "astral-heron": 3,
+          "baron-nashor": 1,
+          "blade-of-the-exile": 3,
+          "edge-of-night": 1,
+          "the-good-stuff": 1,
+          "defy": 2,
+          "gust": 1,
+          "ki-burst": 1,
+          "battle-preparations": 1,
+          "discipline": 3,
+          "flash": 1,
+          "not-so-fast": 1,
+          "rebuke": 1,
+          "ride-the-wind": 1,
+          "star-crossed": 1,
+          "riven-deserter": 1,
+          "decree-of-focus": 1,
+          "ravenbloom-prefect": 1,
+          "vex-apathetic": 1,
+          "an-offer-you-cant-refuse": 1,
+          "hush": 1,
+          "steraks-gage": 1
+        },
+        "battlefields": [
+          "rakelstake",
+          "hunters-circle",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "block": 1,
+          "ravenbloom-prefect": 1,
+          "akali-silent": 1
+        }
+      }
+    },
+    {
+      "id": "melbourne-showdown-8th-the-exile-repaired",
+      "source": "decks/tournament/repaired/melbourne-showdown-8th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riven! (riftdecks.com, Yecob) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "bedeviling-stranger": 3,
+          "evelynn": 1,
+          "scuttle-crab": 2,
+          "tideturner": 2,
+          "reckless-innovator": 3,
+          "blitzcrank-impassive": 1,
+          "astral-heron": 3,
+          "blade-of-the-exile": 3,
+          "the-good-stuff": 1,
+          "defy": 3,
+          "gust": 2,
+          "ki-burst": 1,
+          "twilight-shroud": 1,
+          "discipline": 3,
+          "rebuke": 2,
+          "ride-the-wind": 1,
+          "switcheroo": 1,
+          "star-crossed": 2,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 2,
+          "ravenbloom-prefect": 1,
+          "baron-nashor": 1
+        },
+        "battlefields": [
+          "rakelstake",
+          "hunters-circle",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "abandon": 1,
+          "ravenbloom-prefect": 1,
+          "akali-silent": 1,
+          "angler-beast": 1
+        }
+      }
+    },
+    {
+      "id": "mint-meow-ranked-6th-pride-of-nazumah-repaired",
+      "source": "decks/tournament/repaired/mint-meow-ranked-6th-pride-of-nazumah-repaired.json",
+      "legend": "pride-of-nazumah",
+      "hasSideboard": true,
+      "sideboardCards": 5,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "奎 (riftdecks.com, 壹色) (repaired for the 2026-11-23 bans)",
+        "legend": "pride-of-nazumah",
+        "champion": "k-sante-dauntless",
+        "main": {
+          "k-sante-dauntless": 1,
+          "lonely-poro": 3,
+          "mutated-mouser": 3,
+          "scuttle-crab": 2,
+          "stalwart-goatherd": 2,
+          "graves-blasting-through": 3,
+          "rengar-trophy-hunter": 2,
+          "nazuman-ntofo": 2,
+          "defy": 3,
+          "en-garde": 2,
+          "punch-first": 2,
+          "discipline": 3,
+          "ntofo-strikes": 3,
+          "resonating-strike": 2,
+          "back-off": 2,
+          "ruin-runner": 2,
+          "sabotage": 1,
+          "unyielding-spirit": 1,
+          "stoic-ferryman": 1
+        },
+        "battlefields": [
+          "grove-of-the-god-willow",
+          "packed-amphitheater",
+          "sandswept-tomb"
+        ],
+        "runes": {
+          "body": 6,
+          "calm": 6
+        },
+        "sideboard": {
+          "sabotage": 1,
+          "unyielding-spirit": 1,
+          "stoic-ferryman": 1,
+          "k-sante-courageous": 1,
+          "ruin-runner": 1
+        }
+      }
+    },
+    {
+      "id": "novariftbound-online-showdown-5-1st-the-exile-repaired",
+      "source": "decks/tournament/repaired/novariftbound-online-showdown-5-1st-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "NovaRiftbound's $2,000 Online Showdown 5 1st (riftdecks.com, Sithis) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "bedeviling-stranger": 3,
+          "scuttle-crab": 2,
+          "tideturner": 2,
+          "reckless-innovator": 3,
+          "blitzcrank-impassive": 1,
+          "astral-heron": 3,
+          "blade-of-the-exile": 3,
+          "the-good-stuff": 1,
+          "defy": 3,
+          "gust": 2,
+          "ki-burst": 1,
+          "twilight-shroud": 1,
+          "discipline": 3,
+          "rebuke": 2,
+          "ride-the-wind": 1,
+          "switcheroo": 2,
+          "star-crossed": 2,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 2,
+          "ravenbloom-prefect": 1,
+          "baron-nashor": 1
+        },
+        "battlefields": [
+          "rakelstake",
+          "hunters-circle",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "abandon": 1,
+          "ravenbloom-prefect": 1,
+          "akali-silent": 1,
+          "angler-beast": 1
+        }
+      }
+    },
+    {
+      "id": "novariftbound-online-showdown-5-2nd-daughter-of-the-void-repaired",
+      "source": "decks/tournament/repaired/novariftbound-online-showdown-5-2nd-daughter-of-the-void-repaired.json",
+      "legend": "daughter-of-the-void",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "legendLists": 6,
+      "deck": {
+        "name": "NovaRiftbound's $2,000 Online Showdown 5 2nd (riftdecks.com, YBE piorro) (repaired for the 2026-11-23 bans)",
+        "legend": "daughter-of-the-void",
+        "champion": "kaisa",
+        "main": {
+          "kaisa": 1,
+          "plundering-poro": 3,
+          "watchful-sentry": 3,
+          "bilgewater-tracker": 3,
+          "lecturing-yordle": 2,
+          "noxus-hopeful": 3,
+          "ferrous-forerunner": 1,
+          "thousand-tailed-watcher": 3,
+          "the-empyrean": 1,
+          "bellows-breath": 2,
+          "hextech-ray": 2,
+          "stupefy": 3,
+          "falling-star": 3,
+          "smoke-screen": 2,
+          "temporal-breach": 3,
+          "time-warp": 2,
+          "brittle-steel": 1,
+          "decree-of-rage": 1,
+          "decree-of-insight": 1
+        },
+        "battlefields": [
+          "frozen-fortress",
+          "rockfall-path",
+          "void-gate"
+        ],
+        "runes": {
+          "fury": 7,
+          "mind": 5
+        },
+        "sideboard": {
+          "decree-of-insight": 1,
+          "decree-of-rage": 1,
+          "hextech-ray": 1,
+          "brittle-steel": 1,
+          "lost-to-the-sands": 1,
+          "ferrous-forerunner": 1,
+          "icathian-rain": 1
+        }
+      }
+    },
+    {
+      "id": "novariftbound-online-showdown-5-7th-rogue-assassin-repaired",
+      "source": "decks/tournament/repaired/novariftbound-online-showdown-5-7th-rogue-assassin-repaired.json",
+      "legend": "rogue-assassin",
+      "hasSideboard": true,
+      "sideboardCards": 1,
+      "tier": 1,
+      "field": true,
+      "legendLists": 3,
+      "deck": {
+        "name": "NovaRiftbound's $2,000 Online Showdown 5 7th (riftdecks.com, SwiftDuelist) (repaired for the 2026-11-23 bans)",
+        "legend": "rogue-assassin",
+        "champion": "akali-deadly-weapon",
+        "main": {
+          "akali-deadly-weapon": 1,
+          "mischievous-marai": 3,
+          "mournful-witness": 2,
+          "bilgewater-tracker": 2,
+          "kaisa": 2,
+          "astral-heron": 3,
+          "long-sword": 2,
+          "steraks-gage": 1,
+          "defy": 3,
+          "shuriken-flip": 3,
+          "battle-preparations": 2,
+          "discipline": 3,
+          "falling-star": 3,
+          "not-so-fast": 2,
+          "back-off": 1,
+          "tomb-raider-barbara": 1,
+          "lost-to-the-sands": 1,
+          "hush": 1,
+          "akali-silent": 1,
+          "decree-of-focus": 1,
+          "thermo-beam": 1,
+          "against-the-odds": 1
+        },
+        "battlefields": [
+          "forgotten-monument",
+          "sigil-of-the-storm",
+          "void-gate"
+        ],
+        "runes": {
+          "calm": 6,
+          "fury": 6
+        },
+        "sideboard": {
+          "smite": 1
+        }
+      }
+    },
+    {
+      "id": "novariftbound-online-showdown-5-8th-the-exile-repaired",
+      "source": "decks/tournament/repaired/novariftbound-online-showdown-5-8th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "NovaRiftbound's $2,000 Online Showdown 5 8th (riftdecks.com, 쓰레기캔) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "bedeviling-stranger": 3,
+          "scuttle-crab": 3,
+          "tideturner": 2,
+          "reckless-innovator": 3,
+          "blitzcrank-impassive": 1,
+          "astral-heron": 3,
+          "baron-nashor": 2,
+          "blade-of-the-exile": 3,
+          "the-good-stuff": 1,
+          "charm": 2,
+          "defy": 3,
+          "abandon": 1,
+          "battle-preparations": 2,
+          "discipline": 3,
+          "rebuke": 2,
+          "star-crossed": 1,
+          "riven-deserter": 1,
+          "tomb-raider-barbara": 1,
+          "ravenbloom-prefect": 1,
+          "not-so-fast": 1,
+          "vex-apathetic": 1
+        },
+        "battlefields": [
+          "hunters-circle",
+          "forbidding-waste",
+          "rakelstake"
+        ],
+        "runes": {
+          "calm": 5,
+          "chaos": 7
+        },
+        "sideboard": {
+          "hush": 1,
+          "ravenbloom-prefect": 1,
+          "tomb-raider-barbara": 1,
+          "whiteflame-protector": 1
+        }
+      }
+    },
+    {
+      "id": "orlando-showdown-1st-the-exile-repaired",
+      "source": "decks/tournament/repaired/orlando-showdown-1st-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 1st (runesandrift.com, MERC Koopastar) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "discipline": 3,
+          "tideturner": 3,
+          "astral-heron": 3,
+          "reckless-innovator": 3,
+          "bedeviling-stranger": 3,
+          "blade-of-the-exile": 3,
+          "defy": 3,
+          "gust": 2,
+          "rebuke": 2,
+          "scuttle-crab": 2,
+          "not-so-fast": 2,
+          "switcheroo": 1,
+          "star-crossed": 2,
+          "baron-nashor": 1,
+          "battle-preparations": 1,
+          "blitzcrank-impassive": 2,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 1,
+          "decree-of-focus": 1,
+          "vex-apathetic": 1
+        },
+        "battlefields": [
+          "hunters-circle",
+          "valley-of-idols",
+          "rakelstake"
+        ],
+        "runes": {
+          "chaos": 7,
+          "calm": 5
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "an-offer-you-cant-refuse": 1,
+          "akali-silent": 1,
+          "hush": 1
+        }
+      }
+    },
+    {
+      "id": "orlando-showdown-2nd-the-exile-repaired",
+      "source": "decks/tournament/repaired/orlando-showdown-2nd-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 2nd (runesandrift.com, Felipe) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "defy": 3,
+          "discipline": 3,
+          "tideturner": 3,
+          "scuttle-crab": 3,
+          "astral-heron": 3,
+          "blade-of-the-exile": 3,
+          "gust": 2,
+          "switcheroo": 2,
+          "battle-preparations": 2,
+          "reckless-innovator": 2,
+          "bedeviling-stranger": 2,
+          "rebuke": 2,
+          "not-so-fast": 2,
+          "star-crossed": 2,
+          "blitzcrank-impassive": 2,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 1,
+          "decree-of-focus": 1,
+          "baron-nashor": 1
+        },
+        "battlefields": [
+          "hunters-circle",
+          "valley-of-idols",
+          "rakelstake"
+        ],
+        "runes": {
+          "chaos": 7,
+          "calm": 5
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "an-offer-you-cant-refuse": 1,
+          "abandon": 1,
+          "vex-apathetic": 1
+        }
+      }
+    },
+    {
+      "id": "orlando-showdown-3rd-voidreaver-repaired",
+      "source": "decks/tournament/repaired/orlando-showdown-3rd-voidreaver-repaired.json",
+      "legend": "voidreaver",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "legendLists": 3,
+      "deck": {
+        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 3rd (runesandrift.com, LURK xSimo) (repaired for the 2026-11-23 bans)",
+        "legend": "voidreaver",
+        "champion": "khazix",
+        "main": {
+          "khazix": 1,
+          "punch-first": 3,
+          "irresistible-faefolk": 3,
+          "void-assault": 3,
+          "reckless-innovator": 3,
+          "the-good-stuff": 3,
+          "traveling-merchant": 2,
+          "shadow-order-disciple": 2,
+          "up-from-the-deep": 2,
+          "sabotage": 1,
+          "gust": 1,
+          "ride-the-wind": 1,
+          "tideturner": 1,
+          "hard-bargain": 1,
+          "switcheroo": 1,
+          "star-crossed": 1,
+          "onslaught": 1,
+          "rampage": 1,
+          "bloodscent-swarm": 1,
+          "fizz-trickster": 2,
+          "rengar-trophy-hunter": 2,
+          "vex-apathetic": 2,
+          "zed-without-a-sound": 2
+        },
+        "battlefields": [
+          "forbidding-waste",
+          "abandoned-hall",
+          "sandswept-tomb"
+        ],
+        "runes": {
+          "body": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "an-offer-you-cant-refuse": 2,
+          "unyielding-spirit": 1,
+          "sabotage": 1,
+          "gust": 1,
+          "hard-bargain": 1,
+          "star-crossed": 1,
+          "rampage": 1,
+          "decree-of-strength": 1,
+          "graves-blasting-through": 1
+        }
+      }
+    },
+    {
+      "id": "orlando-showdown-4th-daughter-of-the-void-repaired",
+      "source": "decks/tournament/repaired/orlando-showdown-4th-daughter-of-the-void-repaired.json",
+      "legend": "daughter-of-the-void",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "legendLists": 6,
+      "deck": {
+        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 4th (runesandrift.com, Frosty) (repaired for the 2026-11-23 bans)",
+        "legend": "daughter-of-the-void",
+        "champion": "kaisa",
+        "main": {
+          "kaisa": 1,
+          "hextech-ray": 3,
+          "noxus-hopeful": 3,
+          "falling-star": 3,
+          "lecturing-yordle": 3,
+          "stupefy": 3,
+          "thousand-tailed-watcher": 3,
+          "temporal-breach": 3,
+          "bilgewater-tracker": 3,
+          "smoke-screen": 2,
+          "singularity": 2,
+          "time-warp": 2,
+          "bellows-breath": 2,
+          "the-empyrean": 2,
+          "consult-the-past": 1,
+          "brittle-steel": 1,
+          "decree-of-rage": 1,
+          "ferrous-forerunner": 1,
+          "thermo-beam": 1
+        },
+        "battlefields": [
+          "void-gate",
+          "rockfall-path",
+          "frozen-fortress"
+        ],
+        "runes": {
+          "fury": 7,
+          "mind": 5
+        },
+        "sideboard": {
+          "decree-of-rage": 2,
+          "thermo-beam": 1,
+          "ferrous-forerunner": 1,
+          "retreat": 1,
+          "bellows-breath": 1,
+          "brittle-steel": 1
+        }
+      }
+    },
+    {
+      "id": "orlando-showdown-5th-the-exile-repaired",
+      "source": "decks/tournament/repaired/orlando-showdown-5th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 5th (runesandrift.com, TM2) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "defy": 3,
+          "discipline": 3,
+          "gust": 3,
+          "tideturner": 3,
+          "astral-heron": 3,
+          "blade-of-the-exile": 3,
+          "switcheroo": 2,
+          "scuttle-crab": 2,
+          "reckless-innovator": 2,
+          "bedeviling-stranger": 2,
+          "rebuke": 2,
+          "traveling-merchant": 1,
+          "not-so-fast": 2,
+          "star-crossed": 2,
+          "battle-preparations": 1,
+          "blitzcrank-impassive": 2,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 1,
+          "tomb-raider-barbara": 1,
+          "decree-of-focus": 1
+        },
+        "battlefields": [
+          "hunters-circle",
+          "valley-of-idols",
+          "rakelstake"
+        ],
+        "runes": {
+          "chaos": 7,
+          "calm": 5
+        },
+        "sideboard": {
+          "tomb-raider-barbara": 1,
+          "decree-of-focus": 1,
+          "an-offer-you-cant-refuse": 1,
+          "baron-nashor": 1
+        }
+      }
+    },
+    {
+      "id": "orlando-showdown-6th-the-exile-repaired",
+      "source": "decks/tournament/repaired/orlando-showdown-6th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 6th (runesandrift.com, CTCG Relivia) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "discipline": 3,
+          "traveling-merchant": 3,
+          "tideturner": 3,
+          "astral-heron": 3,
+          "blade-of-the-exile": 3,
+          "defy": 2,
+          "gust": 2,
+          "switcheroo": 2,
+          "battle-preparations": 2,
+          "reckless-innovator": 3,
+          "bedeviling-stranger": 2,
+          "rebuke": 2,
+          "not-so-fast": 2,
+          "star-crossed": 1,
+          "baron-nashor": 1,
+          "blitzcrank-impassive": 2,
+          "riven-deserter": 1,
+          "vex-apathetic": 1,
+          "an-offer-you-cant-refuse": 1,
+          "decree-of-focus": 1
+        },
+        "battlefields": [
+          "valley-of-idols",
+          "hunters-circle",
+          "rakelstake"
+        ],
+        "runes": {
+          "chaos": 7,
+          "calm": 5
+        },
+        "sideboard": {
+          "vex-apathetic": 1,
+          "decree-of-focus": 1,
+          "an-offer-you-cant-refuse": 1,
+          "hush": 1
+        }
+      }
+    },
+    {
+      "id": "orlando-showdown-7th-defender-of-tomorrow-repaired",
+      "source": "decks/tournament/repaired/orlando-showdown-7th-defender-of-tomorrow-repaired.json",
+      "legend": "defender-of-tomorrow",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "legendLists": 2,
+      "deck": {
+        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 7th (runesandrift.com, Swagyolo420yea) (repaired for the 2026-11-23 bans)",
+        "legend": "defender-of-tomorrow",
+        "champion": "jayce-brilliant-inventor",
+        "main": {
+          "jayce-brilliant-inventor": 1,
+          "garbage-grabber": 3,
+          "flurry-of-blades": 3,
+          "mobilize": 3,
+          "catalyst-of-aeons": 3,
+          "bellows-breath": 3,
+          "gutter-palace": 3,
+          "elder-dragon": 3,
+          "dredge-up": 3,
+          "clairvoyance": 3,
+          "platewyrm-egg": 3,
+          "repulse": 2,
+          "progress-day": 1,
+          "sabotage": 1,
+          "temporal-breach": 1,
+          "avalanche": 1,
+          "disposal-order": 1,
+          "rocket-barrage": 1,
+          "deadly-flourish": 1
+        },
+        "battlefields": [
+          "sigil-of-the-storm",
+          "forgotten-monument",
+          "dragon-roost"
+        ],
+        "runes": {
+          "body": 7,
+          "mind": 5
+        },
+        "sideboard": {
+          "disposal-order": 2,
+          "rocket-barrage": 1,
+          "deadly-flourish": 1,
+          "progress-day": 1,
+          "sprite-burst": 1,
+          "temporal-breach": 1
+        }
+      }
+    },
+    {
+      "id": "popbees-release-top4-radiant-dawn-repaired",
+      "source": "decks/tournament/repaired/popbees-release-top4-radiant-dawn-repaired.json",
+      "legend": "radiant-dawn",
+      "hasSideboard": true,
+      "sideboardCards": 9,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "曙光测试 (riftdecks.com, 小星星) (repaired for the 2026-11-23 bans)",
+        "legend": "radiant-dawn",
+        "champion": "leona-zealot",
+        "main": {
+          "leona-zealot": 1,
+          "entrenched-boar": 2,
+          "mutated-mouser": 3,
+          "scuttle-crab": 3,
+          "kennen-keeper-of-balance": 1,
+          "solari-shieldbearer": 2,
+          "solari-chief": 1,
+          "vi-peacekeeper": 2,
+          "monch": 1,
+          "storm-raptor": 3,
+          "eclipse-herald": 2,
+          "blossoming-dreamroot": 2,
+          "spirits-refuge": 2,
+          "ki-burst": 2,
+          "life-from-stone": 2,
+          "thwonk": 1,
+          "back-off": 2,
+          "call-to-glory": 3,
+          "one-two-punch": 2,
+          "zenith-blade": 2,
+          "salvage": 1
+        },
+        "battlefields": [
+          "bandle-tree",
+          "monastery-of-hirana",
+          "targons-peak"
+        ],
+        "runes": {
+          "calm": 6,
+          "order": 6
+        },
+        "sideboard": {
+          "charm": 1,
+          "decree-of-focus": 1,
+          "defy": 1,
+          "decree-of-unity": 2,
+          "ki-barrier": 2,
+          "not-so-fast": 1,
+          "salvage": 1
+        }
+      }
+    },
+    {
+      "id": "radiance-set-release-case-2nd-daughter-of-the-void-repaired",
+      "source": "decks/tournament/repaired/radiance-set-release-case-2nd-daughter-of-the-void-repaired.json",
+      "legend": "daughter-of-the-void",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "legendLists": 6,
+      "deck": {
+        "name": "Radiance Set Release Case Tournament, Runes & Rift 2nd (runesandrift.com, IcrazyFool) (repaired for the 2026-11-23 bans)",
+        "legend": "daughter-of-the-void",
+        "champion": "kaisa",
+        "main": {
+          "kaisa": 1,
+          "noxus-hopeful": 3,
+          "falling-star": 3,
+          "stupefy": 3,
+          "watchful-sentry": 3,
+          "thousand-tailed-watcher": 3,
+          "plundering-poro": 3,
+          "temporal-breach": 3,
+          "bilgewater-tracker": 3,
+          "hextech-ray": 2,
+          "lecturing-yordle": 2,
+          "smoke-screen": 2,
+          "the-empyrean": 2,
+          "orb-of-regret": 1,
+          "time-warp": 1,
+          "bellows-breath": 1,
+          "lost-to-the-sands": 1,
+          "ferrous-forerunner": 1,
+          "decree-of-rage": 1,
+          "singularity": 1
+        },
+        "battlefields": [
+          "void-gate",
+          "rockfall-path",
+          "frozen-fortress"
+        ],
+        "runes": {
+          "fury": 7,
+          "mind": 5
+        },
+        "sideboard": {
+          "ferrous-forerunner": 1,
+          "decree-of-rage": 1,
+          "retreat": 1,
+          "icathian-rain": 1,
+          "pickpocket": 1,
+          "brittle-steel": 1,
+          "decree-of-insight": 1
+        }
+      }
+    },
+    {
+      "id": "radiance-set-release-case-4th-heart-of-the-tempest-repaired",
+      "source": "decks/tournament/repaired/radiance-set-release-case-4th-heart-of-the-tempest-repaired.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 9,
+      "deck": {
+        "name": "Radiance Set Release Case Tournament, Runes & Rift 4th (runesandrift.com, Redik) (repaired for the 2026-11-23 bans)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "ride-the-wind": 3,
+          "traveling-merchant": 3,
+          "seal-of-discord": 3,
+          "lightning-rush": 3,
+          "trifarian-captain": 3,
+          "gust": 2,
+          "tideturner": 2,
+          "last-rites": 2,
+          "reckless-innovator": 2,
+          "rebuke": 1,
+          "flash": 1,
+          "switcheroo": 2,
+          "star-crossed": 2,
+          "abandon": 1,
+          "decree-of-unity": 1,
+          "bedeviling-stranger": 1,
+          "fizz-trickster": 2,
+          "ezreal-prodigy": 1,
+          "an-offer-you-cant-refuse": 2,
+          "hard-bargain": 1,
+          "vex-apathetic": 1
+        },
+        "battlefields": [
+          "zaun-warrens",
+          "minefield",
+          "sandswept-tomb"
+        ],
+        "runes": {
+          "chaos": 9,
+          "order": 3
+        },
+        "sideboard": {
+          "heedless-resurrection": 1,
+          "vi-peacekeeper": 1,
+          "ravenbloom-prefect": 1,
+          "decree-of-unity": 1
+        }
+      }
+    },
+    {
+      "id": "radiance-set-release-case-6th-deceiver-repaired",
+      "source": "decks/tournament/repaired/radiance-set-release-case-6th-deceiver-repaired.json",
+      "legend": "deceiver",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "legendLists": 1,
+      "deck": {
+        "name": "Radiance Set Release Case Tournament, Runes & Rift 6th (runesandrift.com, Sna1L) (repaired for the 2026-11-23 bans)",
+        "legend": "deceiver",
+        "champion": "leblanc-fragmented",
+        "main": {
+          "leblanc-fragmented": 1,
+          "soaring-scout": 3,
+          "harnessed-dragon": 3,
+          "glasc-mixologist": 3,
+          "ruined-rex": 3,
+          "black-rose-dignitary": 3,
+          "sacrifice": 3,
+          "watchful-sentry": 2,
+          "honest-broker": 2,
+          "deathgrip": 2,
+          "rift-herald": 2,
+          "mirror-image": 2,
+          "chakram-dancer": 1,
+          "atakhan": 1,
+          "karthus-eternal": 3,
+          "vi-peacekeeper": 3,
+          "decree-of-unity": 1,
+          "thousand-tailed-watcher": 1,
+          "salvage": 1
+        },
+        "battlefields": [
+          "windswept-hillock",
+          "dusk-rose-lab",
+          "abandoned-hall"
+        ],
+        "runes": {
+          "order": 8,
+          "mind": 4
+        },
+        "sideboard": {
+          "decree-of-unity": 2,
+          "thousand-tailed-watcher": 1,
+          "salvage": 1,
+          "leblanc-everywhere": 1,
+          "atakhan": 1,
+          "mirror-image": 1
+        }
+      }
+    },
+    {
+      "id": "radiance-set-release-case-7th-heart-of-the-tempest-repaired",
+      "source": "decks/tournament/repaired/radiance-set-release-case-7th-heart-of-the-tempest-repaired.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 9,
+      "deck": {
+        "name": "Radiance Set Release Case Tournament, Runes & Rift 7th (runesandrift.com, Zombro) (repaired for the 2026-11-23 bans)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "ride-the-wind": 3,
+          "traveling-merchant": 3,
+          "seal-of-discord": 3,
+          "lightning-rush": 3,
+          "trifarian-captain": 3,
+          "gust": 2,
+          "switcheroo": 2,
+          "last-rites": 2,
+          "star-crossed": 2,
+          "tail-cloaked-matriarch": 2,
+          "rebuke": 2,
+          "tideturner": 1,
+          "flash": 1,
+          "hard-bargain": 1,
+          "tornado-warrior": 1,
+          "an-offer-you-cant-refuse": 2,
+          "bedeviling-stranger": 1,
+          "fizz-trickster": 2,
+          "up-from-the-deep": 1,
+          "decree-of-unity": 1,
+          "ravenbloom-prefect": 1
+        },
+        "battlefields": [
+          "the-candlelit-sanctum",
+          "zaun-warrens",
+          "minefield"
+        ],
+        "runes": {
+          "chaos": 9,
+          "order": 3
+        },
+        "sideboard": {
+          "up-from-the-deep": 1,
+          "ravenbloom-prefect": 1,
+          "decree-of-unity": 1,
+          "hard-bargain": 1
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-1st-heart-of-the-tempest-repaired",
+      "source": "decks/tournament/repaired/regional-europe-stuttgart-1st-heart-of-the-tempest-repaired.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 9,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 1st (runesandrift.com, ASC Evansrhim) (repaired for the 2026-11-23 bans)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "traveling-merchant": 3,
+          "seal-of-discord": 3,
+          "lightning-rush": 3,
+          "trifarian-captain": 3,
+          "gust": 2,
+          "edge-of-night": 2,
+          "switcheroo": 2,
+          "last-rites": 2,
+          "star-crossed": 2,
+          "reckless-innovator": 2,
+          "bedeviling-stranger": 2,
+          "rebuke": 1,
+          "ride-the-wind": 2,
+          "tideturner": 1,
+          "hidden-blade": 1,
+          "hard-bargain": 1,
+          "an-offer-you-cant-refuse": 2,
+          "fizz-trickster": 2,
+          "decree-of-unity": 1,
+          "ravenbloom-prefect": 1,
+          "the-good-stuff": 1
+        },
+        "battlefields": [
+          "zaun-warrens",
+          "minefield",
+          "veiled-temple"
+        ],
+        "runes": {
+          "chaos": 9,
+          "order": 3
+        },
+        "sideboard": {
+          "ravenbloom-prefect": 1,
+          "decree-of-unity": 1,
+          "abandon": 1,
+          "lacerate": 1
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-2nd-the-exile-repaired",
+      "source": "decks/tournament/repaired/regional-europe-stuttgart-2nd-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 2nd (runesandrift.com, Sonecon) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "discipline": 3,
+          "astral-heron": 3,
+          "blade-of-the-exile": 3,
+          "defy": 2,
+          "gust": 2,
+          "traveling-merchant": 2,
+          "tideturner": 2,
+          "switcheroo": 2,
+          "scuttle-crab": 2,
+          "reckless-innovator": 3,
+          "bedeviling-stranger": 2,
+          "en-garde": 1,
+          "rebuke": 2,
+          "not-so-fast": 1,
+          "star-crossed": 1,
+          "baron-nashor": 1,
+          "battle-preparations": 1,
+          "blitzcrank-impassive": 2,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 2,
+          "decree-of-focus": 1,
+          "vex-apathetic": 1
+        },
+        "battlefields": [
+          "rakelstake",
+          "valley-of-idols",
+          "hunters-circle"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "abandon": 1,
+          "ravenbloom-prefect": 1,
+          "hush": 1
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-3rd-the-exile-repaired",
+      "source": "decks/tournament/repaired/regional-europe-stuttgart-3rd-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 3rd (runesandrift.com, DiamondHat) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "teemo-scout": 1,
+          "tideturner": 2,
+          "bedeviling-stranger": 3,
+          "scuttle-crab": 2,
+          "reckless-innovator": 3,
+          "blitzcrank-impassive": 2,
+          "astral-heron": 3,
+          "baron-nashor": 1,
+          "defy": 2,
+          "en-garde": 1,
+          "gust": 2,
+          "discipline": 3,
+          "rebuke": 2,
+          "not-so-fast": 1,
+          "switcheroo": 2,
+          "the-good-stuff": 3,
+          "blade-of-the-exile": 3,
+          "riven-deserter": 1,
+          "star-crossed": 1,
+          "vex-apathetic": 1,
+          "an-offer-you-cant-refuse": 1
+        },
+        "battlefields": [
+          "hunters-circle",
+          "rakelstake",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 5,
+          "chaos": 7
+        },
+        "sideboard": {
+          "an-offer-you-cant-refuse": 1,
+          "star-crossed": 1,
+          "decree-of-focus": 2,
+          "defy": 1,
+          "vex-apathetic": 1,
+          "hush": 1
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-4th-the-exile-repaired",
+      "source": "decks/tournament/repaired/regional-europe-stuttgart-4th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 4th (runesandrift.com, BQO Caravaggio) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "discipline": 3,
+          "tideturner": 3,
+          "astral-heron": 3,
+          "bedeviling-stranger": 3,
+          "blade-of-the-exile": 3,
+          "defy": 2,
+          "gust": 2,
+          "switcheroo": 2,
+          "battle-preparations": 2,
+          "reckless-innovator": 3,
+          "charm": 1,
+          "rebuke": 2,
+          "traveling-merchant": 1,
+          "not-so-fast": 1,
+          "scuttle-crab": 1,
+          "star-crossed": 1,
+          "baron-nashor": 1,
+          "blitzcrank-impassive": 2,
+          "riven-deserter": 1,
+          "vex-apathetic": 1,
+          "an-offer-you-cant-refuse": 1,
+          "decree-of-focus": 1
+        },
+        "battlefields": [
+          "valley-of-idols",
+          "hunters-circle",
+          "rakelstake"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "vex-apathetic": 1,
+          "an-offer-you-cant-refuse": 1,
+          "decree-of-focus": 1,
+          "hush": 1
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-7th-heart-of-the-tempest-repaired",
+      "source": "decks/tournament/repaired/regional-europe-stuttgart-7th-heart-of-the-tempest-repaired.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 9,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 7th (runesandrift.com, HXN Gonkra) (repaired for the 2026-11-23 bans)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "traveling-merchant": 3,
+          "tideturner": 1,
+          "bedeviling-stranger": 2,
+          "trifarian-captain": 3,
+          "reckless-innovator": 2,
+          "fizz-trickster": 2,
+          "gust": 2,
+          "lightning-rush": 3,
+          "ride-the-wind": 2,
+          "hard-bargain": 1,
+          "switcheroo": 2,
+          "star-crossed": 2,
+          "seal-of-discord": 3,
+          "burn-away": 1,
+          "edge-of-night": 2,
+          "last-rites": 2,
+          "decree-of-unity": 2,
+          "rebuke": 1,
+          "an-offer-you-cant-refuse": 1,
+          "vex-apathetic": 1,
+          "abandon": 1
+        },
+        "battlefields": [
+          "zaun-warrens",
+          "shadow-temple",
+          "minefield"
+        ],
+        "runes": {
+          "chaos": 9,
+          "order": 3
+        },
+        "sideboard": {
+          "invert-timelines": 1,
+          "angler-beast": 1,
+          "glasc-mixologist": 1,
+          "ravenbloom-prefect": 1
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-8th-heart-of-the-tempest-repaired",
+      "source": "decks/tournament/repaired/regional-europe-stuttgart-8th-heart-of-the-tempest-repaired.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 9,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 8th (runesandrift.com, On Curve Willy) (repaired for the 2026-11-23 bans)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "traveling-merchant": 3,
+          "tideturner": 1,
+          "bedeviling-stranger": 2,
+          "trifarian-captain": 3,
+          "fizz-trickster": 2,
+          "tornado-warrior": 2,
+          "tail-cloaked-matriarch": 3,
+          "gust": 3,
+          "lightning-rush": 3,
+          "ride-the-wind": 2,
+          "switcheroo": 2,
+          "star-crossed": 2,
+          "seal-of-discord": 3,
+          "an-offer-you-cant-refuse": 2,
+          "last-rites": 2,
+          "decree-of-unity": 1,
+          "baron-nashor": 1,
+          "hard-bargain": 1,
+          "abandon": 1
+        },
+        "battlefields": [
+          "shadow-temple",
+          "zaun-warrens",
+          "minefield"
+        ],
+        "runes": {
+          "order": 3,
+          "chaos": 9
+        },
+        "sideboard": {
+          "ravenbloom-prefect": 1,
+          "lacerate": 1,
+          "decree-of-unity": 1,
+          "the-harrowing": 1
+        }
+      }
+    },
+    {
+      "id": "runes-rift-open-25-1st-heart-of-the-tempest-repaired",
+      "source": "decks/tournament/repaired/runes-rift-open-25-1st-heart-of-the-tempest-repaired.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 9,
+      "deck": {
+        "name": "Runes & Rift Open 25 1st (runesandrift.com, Simple) (repaired for the 2026-11-23 bans)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "traveling-merchant": 3,
+          "seal-of-discord": 3,
+          "tail-cloaked-matriarch": 3,
+          "lightning-rush": 3,
+          "trifarian-captain": 3,
+          "gust": 2,
+          "ride-the-wind": 2,
+          "last-rites": 2,
+          "tornado-warrior": 2,
+          "bedeviling-stranger": 2,
+          "flash": 1,
+          "switcheroo": 2,
+          "star-crossed": 2,
+          "shadows-of-the-past": 1,
+          "an-offer-you-cant-refuse": 2,
+          "fizz-trickster": 2,
+          "ezreal-prodigy": 1,
+          "vex-apathetic": 1,
+          "decree-of-unity": 1,
+          "rebuke": 1
+        },
+        "battlefields": [
+          "zaun-warrens",
+          "minefield",
+          "ruined-monastery"
+        ],
+        "runes": {
+          "chaos": 9,
+          "order": 3
+        },
+        "sideboard": {
+          "vex-apathetic": 1,
+          "decree-of-unity": 1,
+          "abandon": 1,
+          "ravenbloom-prefect": 1
+        }
+      }
+    },
+    {
+      "id": "runes-rift-open-25-2nd-daughter-of-the-void-repaired",
+      "source": "decks/tournament/repaired/runes-rift-open-25-2nd-daughter-of-the-void-repaired.json",
+      "legend": "daughter-of-the-void",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "legendLists": 6,
+      "deck": {
+        "name": "Runes & Rift Open 25 2nd (runesandrift.com, Art3mis) (repaired for the 2026-11-23 bans)",
+        "legend": "daughter-of-the-void",
+        "champion": "kaisa",
+        "main": {
+          "kaisa": 1,
+          "hextech-ray": 3,
+          "noxus-hopeful": 3,
+          "falling-star": 3,
+          "stupefy": 3,
+          "watchful-sentry": 3,
+          "thousand-tailed-watcher": 3,
+          "plundering-poro": 3,
+          "temporal-breach": 3,
+          "lecturing-yordle": 2,
+          "smoke-screen": 2,
+          "bilgewater-tracker": 2,
+          "the-empyrean": 2,
+          "orb-of-regret": 1,
+          "time-warp": 1,
+          "bellows-breath": 1,
+          "lost-to-the-sands": 1,
+          "decree-of-rage": 2,
+          "pickpocket": 1
+        },
+        "battlefields": [
+          "void-gate",
+          "rockfall-path",
+          "frozen-fortress"
+        ],
+        "runes": {
+          "fury": 7,
+          "mind": 5
+        },
+        "sideboard": {
+          "decree-of-rage": 1,
+          "pickpocket": 1,
+          "thermo-beam": 1,
+          "dr-mundo-expert": 1,
+          "ferrous-forerunner": 1,
+          "brittle-steel": 1,
+          "decree-of-insight": 1
+        }
+      }
+    },
+    {
+      "id": "runes-rift-open-25-3rd-the-exile-repaired",
+      "source": "decks/tournament/repaired/runes-rift-open-25-3rd-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Runes & Rift Open 25 3rd (runesandrift.com, AA Romomo) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "defy": 3,
+          "discipline": 3,
+          "astral-heron": 3,
+          "reckless-innovator": 3,
+          "bedeviling-stranger": 3,
+          "blade-of-the-exile": 3,
+          "meditation": 2,
+          "tideturner": 2,
+          "scuttle-crab": 2,
+          "battle-preparations": 2,
+          "gust": 2,
+          "rebuke": 2,
+          "star-crossed": 2,
+          "abandon": 1,
+          "baron-nashor": 1,
+          "ki-burst": 1,
+          "sirens-song": 1,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 1,
+          "hunker-down": 1,
+          "not-so-fast": 1
+        },
+        "battlefields": [
+          "rakelstake",
+          "valley-of-idols",
+          "hunters-circle"
+        ],
+        "runes": {
+          "chaos": 7,
+          "calm": 5
+        },
+        "sideboard": {
+          "hunker-down": 1,
+          "an-offer-you-cant-refuse": 1,
+          "decree-of-focus": 1,
+          "hush": 1
+        }
+      }
+    },
+    {
+      "id": "scg-con-hartford-10k-1st-the-exile-repaired",
+      "source": "decks/tournament/repaired/scg-con-hartford-10k-1st-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound $10K, SCG CON Hartford 1st 8-0-0 (riftdecks.com, NicT17) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "bedeviling-stranger": 2,
+          "scuttle-crab": 3,
+          "tideturner": 3,
+          "reckless-innovator": 2,
+          "blitzcrank-impassive": 2,
+          "astral-heron": 3,
+          "blade-of-the-exile": 3,
+          "defy": 3,
+          "gust": 2,
+          "battle-preparations": 2,
+          "discipline": 3,
+          "rebuke": 2,
+          "switcheroo": 2,
+          "star-crossed": 2,
+          "riven-deserter": 1,
+          "not-so-fast": 2,
+          "tomb-raider-barbara": 1,
+          "decree-of-focus": 1,
+          "baron-nashor": 1
+        },
+        "battlefields": [
+          "hunters-circle",
+          "hallowed-tomb",
+          "rakelstake"
+        ],
+        "runes": {
+          "calm": 5,
+          "chaos": 7
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "hush": 1,
+          "an-offer-you-cant-refuse": 1,
+          "tomb-raider-barbara": 1
+        }
+      }
+    },
+    {
+      "id": "scg-con-hartford-10k-2nd-heart-of-the-tempest-repaired",
+      "source": "decks/tournament/repaired/scg-con-hartford-10k-2nd-heart-of-the-tempest-repaired.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 9,
+      "deck": {
+        "name": "Riftbound $10K, SCG CON Hartford 2nd 8-2-0 (riftdecks.com, theslipster) (repaired for the 2026-11-23 bans)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "bedeviling-stranger": 2,
+          "traveling-merchant": 3,
+          "trifarian-captain": 3,
+          "ezreal-prodigy": 1,
+          "fizz-trickster": 2,
+          "tornado-warrior": 2,
+          "tail-cloaked-matriarch": 3,
+          "seal-of-discord": 3,
+          "last-rites": 2,
+          "gust": 2,
+          "lightning-rush": 3,
+          "flash": 1,
+          "ride-the-wind": 2,
+          "switcheroo": 2,
+          "shadows-of-the-past": 1,
+          "star-crossed": 2,
+          "an-offer-you-cant-refuse": 2,
+          "vex-apathetic": 1,
+          "decree-of-unity": 1,
+          "rebuke": 1
+        },
+        "battlefields": [
+          "minefield",
+          "ruined-monastery",
+          "zaun-warrens"
+        ],
+        "runes": {
+          "chaos": 9,
+          "order": 3
+        },
+        "sideboard": {
+          "abandon": 1,
+          "decree-of-unity": 1,
+          "ravenbloom-prefect": 1,
+          "vex-apathetic": 1
+        }
+      }
+    },
+    {
+      "id": "scg-con-hartford-10k-4th-the-exile-repaired",
+      "source": "decks/tournament/repaired/scg-con-hartford-10k-4th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound $10K, SCG CON Hartford 4th 6-1-0 (riftdecks.com, PowersFire) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "bedeviling-stranger": 3,
+          "scuttle-crab": 2,
+          "tideturner": 3,
+          "reckless-innovator": 2,
+          "blitzcrank-impassive": 1,
+          "astral-heron": 3,
+          "blade-of-the-exile": 3,
+          "charm": 1,
+          "defy": 3,
+          "gust": 2,
+          "discipline": 3,
+          "rebuke": 2,
+          "ride-the-wind": 1,
+          "switcheroo": 2,
+          "star-crossed": 2,
+          "riven-deserter": 1,
+          "an-offer-you-cant-refuse": 1,
+          "not-so-fast": 1,
+          "baron-nashor": 1,
+          "vex-apathetic": 1,
+          "back-off": 1,
+          "twilight-shroud": 1
+        },
+        "battlefields": [
+          "rakelstake",
+          "hunters-circle",
+          "valley-of-idols"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "hush": 1,
+          "an-offer-you-cant-refuse": 1,
+          "ravenbloom-prefect": 1
+        }
+      }
+    },
+    {
+      "id": "scg-con-hartford-10k-61st-hand-of-noxus-repaired",
+      "source": "decks/tournament/repaired/scg-con-hartford-10k-61st-hand-of-noxus-repaired.json",
+      "legend": "hand-of-noxus",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "Riftbound $10K, SCG CON Hartford 61st 2-3-0 (riftdecks.com, Andrew_Letourneau) (repaired for the 2026-11-23 bans)",
+        "legend": "hand-of-noxus",
+        "champion": "darius-trifarian",
+        "main": {
+          "darius-trifarian": 1,
+          "honest-broker": 3,
+          "trifarian-captain": 3,
+          "trifarian-gloryseeker": 3,
+          "kennen-keeper-of-balance": 1,
+          "vanguard-captain": 3,
+          "xin-zhao-vigilant": 3,
+          "noxus-hopeful": 3,
+          "spectral-matron": 3,
+          "safety-inspector": 3,
+          "seal-of-unity": 3,
+          "falling-star": 2,
+          "rally-the-troops": 3,
+          "imperial-decree": 3,
+          "bilgewater-tracker": 1,
+          "salvage": 1,
+          "cleave": 1
+        },
+        "battlefields": [
+          "seat-of-power",
+          "trifarian-war-camp",
+          "zaun-warrens"
+        ],
+        "runes": {
+          "fury": 4,
+          "order": 8
+        },
+        "sideboard": {
+          "cleave": 1,
+          "decree-of-unity": 2,
+          "salvage": 1,
+          "bilgewater-tracker": 1,
+          "antagonistic-apparatus": 2
+        }
+      }
+    },
+    {
+      "id": "scg-con-hartford-10k-6th-heart-of-the-tempest-repaired",
+      "source": "decks/tournament/repaired/scg-con-hartford-10k-6th-heart-of-the-tempest-repaired.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 9,
+      "deck": {
+        "name": "Riftbound $10K, SCG CON Hartford 6th 5-1-0 (riftdecks.com, Klymb) (repaired for the 2026-11-23 bans)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "bedeviling-stranger": 2,
+          "tideturner": 1,
+          "traveling-merchant": 3,
+          "trifarian-captain": 3,
+          "fizz-trickster": 2,
+          "baron-nashor": 2,
+          "seal-of-discord": 3,
+          "last-rites": 2,
+          "gust": 2,
+          "lightning-rush": 3,
+          "an-offer-you-cant-refuse": 2,
+          "hard-bargain": 1,
+          "ride-the-wind": 3,
+          "switcheroo": 2,
+          "star-crossed": 3,
+          "the-harrowing": 2,
+          "vex-apathetic": 1,
+          "ravenbloom-prefect": 1,
+          "rebuke": 1
+        },
+        "battlefields": [
+          "minefield",
+          "shadow-temple",
+          "zaun-warrens"
+        ],
+        "runes": {
+          "chaos": 12
+        },
+        "sideboard": {
+          "hard-bargain": 1,
+          "ravenbloom-prefect": 1,
+          "up-from-the-deep": 1,
+          "vex-apathetic": 1
+        }
+      }
+    },
+    {
+      "id": "scg-con-hartford-10k-72nd-purifier-repaired",
+      "source": "decks/tournament/repaired/scg-con-hartford-10k-72nd-purifier-repaired.json",
+      "legend": "purifier",
+      "hasSideboard": true,
+      "sideboardCards": 9,
+      "tier": 1,
+      "legendLists": 1,
+      "deck": {
+        "name": "Riftbound $10K, SCG CON Hartford 72nd 2-3-0 (riftdecks.com, Shrek2onVHS) (repaired for the 2026-11-23 bans)",
+        "legend": "purifier",
+        "champion": "lucian-merciless",
+        "main": {
+          "lucian-merciless": 1,
+          "gem-jammer": 1,
+          "irresistible-faefolk": 3,
+          "pit-rookie": 2,
+          "first-mate": 3,
+          "kinkou-initiate": 3,
+          "akshan-mischievous": 1,
+          "kaisa": 3,
+          "graves-blasting-through": 3,
+          "dorans-blade": 3,
+          "long-sword": 3,
+          "portable-portal": 1,
+          "blighted-battleaxe": 2,
+          "punch-first": 3,
+          "repulse": 2,
+          "sabotage": 2,
+          "relentless-pursuit": 2,
+          "rampage": 2
+        },
+        "battlefields": [
+          "forbidding-waste",
+          "forge-of-the-fluft",
+          "zaun-warrens"
+        ],
+        "runes": {
+          "body": 7,
+          "fury": 5
+        },
+        "sideboard": {
+          "decree-of-strength": 1,
+          "repulse": 1,
+          "brittle-steel": 1,
+          "relentless-pursuit": 1,
+          "akshan-mischievous": 1,
+          "trinity-force": 1,
+          "ferrous-forerunner": 1,
+          "ruin-runner": 2
+        }
+      }
+    },
+    {
+      "id": "scg-con-hartford-10k-8th-the-exile-repaired",
+      "source": "decks/tournament/repaired/scg-con-hartford-10k-8th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "legendLists": 25,
+      "deck": {
+        "name": "Riftbound $10K, SCG CON Hartford 8th 5-2-0 (riftdecks.com, DThai94) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "bedeviling-stranger": 3,
+          "evelynn": 2,
+          "tideturner": 3,
+          "reckless-innovator": 3,
+          "blitzcrank-impassive": 1,
+          "riven-deserter": 2,
+          "astral-heron": 3,
+          "blade-of-the-exile": 3,
+          "defy": 3,
+          "gust": 2,
+          "battle-preparations": 2,
+          "discipline": 3,
+          "rebuke": 2,
+          "ride-the-wind": 1,
+          "switcheroo": 1,
+          "decree-of-focus": 1,
+          "ravenbloom-prefect": 1,
+          "star-crossed": 1,
+          "not-so-fast": 1,
+          "baron-nashor": 1,
+          "vex-apathetic": 1
+        },
+        "battlefields": [
+          "hunters-circle",
+          "rakelstake",
+          "targons-peak"
+        ],
+        "runes": {
+          "calm": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "decree-of-focus": 1,
+          "abandon": 1,
+          "an-offer-you-cant-refuse": 1,
+          "ravenbloom-prefect": 1
+        }
+      }
+    },
+    {
+      "id": "shenyang-radiance-practice-top4-defender-of-tomorrow-repaired",
+      "source": "decks/tournament/repaired/shenyang-radiance-practice-top4-defender-of-tomorrow-repaired.json",
+      "legend": "defender-of-tomorrow",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "legendLists": 2,
+      "deck": {
+        "name": "杰斯 (riftdecks.com, 阿达) (repaired for the 2026-11-23 bans)",
+        "legend": "defender-of-tomorrow",
+        "champion": "jayce-brilliant-inventor",
+        "main": {
+          "jayce-brilliant-inventor": 1,
+          "elder-dragon": 3,
+          "garbage-grabber": 2,
+          "platewyrm-egg": 3,
+          "gutter-palace": 2,
+          "bellows-breath": 3,
+          "flurry-of-blades": 3,
+          "sabotage": 2,
+          "dredge-up": 3,
+          "mobilize": 3,
+          "temporal-breach": 1,
+          "catalyst-of-aeons": 3,
+          "deadly-flourish": 2,
+          "rocket-barrage": 2,
+          "promising-future": 2,
+          "clairvoyance": 3,
+          "sprite-burst": 1,
+          "disposal-order": 1
+        },
+        "battlefields": [
+          "dragon-roost",
+          "forgotten-monument",
+          "sigil-of-the-storm"
+        ],
+        "runes": {
+          "body": 7,
+          "mind": 5
+        },
+        "sideboard": {
+          "decree-of-strength": 2,
+          "disposal-order": 1,
+          "turn-to-dust": 2,
+          "rocket-barrage": 1,
+          "sprite-burst": 1
+        }
+      }
     }
   ],
   "exam": [
@@ -1625,6 +5696,54 @@
       }
     },
     {
+      "id": "online-series-s5w1-2nd-grand-duelist",
+      "source": "decks/tournament/online-series-s5w1-2nd-grand-duelist.json",
+      "legend": "grand-duelist",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "field": true,
+      "deck": {
+        "name": "Fiora - BigBoys (riftdecks.com, oORolleOo)",
+        "legend": "grand-duelist",
+        "champion": "fiora-victorious",
+        "main": {
+          "fiora-victorious": 1,
+          "pit-rookie": 3,
+          "kayle-justified": 3,
+          "kinkou-initiate": 2,
+          "akshan-mischievous": 3,
+          "rengar-trophy-hunter": 3,
+          "rift-herald": 3,
+          "mordekaiser-dominating": 2,
+          "elder-dragon": 3,
+          "dorans-blade": 2,
+          "shepherds-heirloom": 3,
+          "punch-first": 3,
+          "sacrifice": 3,
+          "riposte": 3,
+          "rampage": 3
+        },
+        "battlefields": [
+          "black-market",
+          "risen-altar",
+          "sunken-temple"
+        ],
+        "runes": {
+          "body": 7,
+          "order": 5
+        },
+        "sideboard": {
+          "decree-of-strength": 2,
+          "flurry-of-blades": 2,
+          "repulse": 1,
+          "sabotage": 2,
+          "challenge": 1,
+          "salvage": 2
+        }
+      }
+    },
+    {
       "id": "radiance-set-release-case-3rd-fire-below-the-mountain",
       "source": "decks/tournament/radiance-set-release-case-3rd-fire-below-the-mountain.json",
       "legend": "fire-below-the-mountain",
@@ -1771,6 +5890,526 @@
           "decree-of-unity": 2,
           "thermo-beam": 2,
           "ferrous-forerunner": 2
+        }
+      }
+    },
+    {
+      "id": "401-games-vaughan-5k-19th-curator-of-the-sands-repaired",
+      "source": "decks/tournament/repaired/401-games-vaughan-5k-19th-curator-of-the-sands-repaired.json",
+      "legend": "curator-of-the-sands",
+      "hasSideboard": true,
+      "sideboardCards": 9,
+      "tier": 1,
+      "deck": {
+        "name": "401 Games Vaughan, Riftbound Radiance 5k 19th 5-2-0 (riftdecks.com, Foxlooo#NA1) (repaired for the 2026-11-23 bans)",
+        "legend": "curator-of-the-sands",
+        "champion": "nasus-ascended",
+        "main": {
+          "nasus-ascended": 1,
+          "steel-paws": 3,
+          "ravenbloom-student": 3,
+          "scuttle-crab": 2,
+          "tomb-raider-barbara": 1,
+          "astral-heron": 2,
+          "thousand-tailed-watcher": 3,
+          "the-empyrean": 1,
+          "bellows-breath": 3,
+          "defy": 3,
+          "retreat": 1,
+          "stupefy": 3,
+          "discipline": 3,
+          "emperors-divide": 1,
+          "premonition": 1,
+          "temporal-breach": 2,
+          "back-off": 2,
+          "find-your-center": 3,
+          "singularity": 1,
+          "not-so-fast": 1
+        },
+        "battlefields": [
+          "rockfall-path",
+          "ruined-monastery",
+          "sigil-of-the-storm"
+        ],
+        "runes": {
+          "calm": 6,
+          "mind": 6
+        },
+        "sideboard": {
+          "crumbling-sands": 1,
+          "decree-of-focus": 1,
+          "decree-of-insight": 1,
+          "hush": 1,
+          "temporal-breach": 1,
+          "pickpocket": 1,
+          "steraks-gage": 1,
+          "tomb-raider-barbara": 1,
+          "sprite-queen": 1
+        }
+      }
+    },
+    {
+      "id": "401-games-vaughan-5k-2nd-pridestalker-repaired",
+      "source": "decks/tournament/repaired/401-games-vaughan-5k-2nd-pridestalker-repaired.json",
+      "legend": "pridestalker",
+      "hasSideboard": true,
+      "sideboardCards": 8,
+      "tier": 1,
+      "field": true,
+      "deck": {
+        "name": "401 Games Vaughan, Riftbound Radiance 5k 2nd 6-1-0 (riftdecks.com, KZG Rowan#2300) (repaired for the 2026-11-23 bans)",
+        "legend": "pridestalker",
+        "champion": "rengar-trophy-hunter",
+        "main": {
+          "rengar-trophy-hunter": 1,
+          "inferna": 3,
+          "irresistible-faefolk": 3,
+          "pit-rookie": 3,
+          "first-mate": 2,
+          "grim-apothecary": 3,
+          "kinkou-initiate": 3,
+          "nidalee": 2,
+          "pakaa-cub": 1,
+          "pyke": 1,
+          "kaisa": 3,
+          "noxus-hopeful": 3,
+          "darius-trifarian": 1,
+          "ferrous-forerunner": 1,
+          "punch-first": 3,
+          "sabotage": 3,
+          "thrill-of-the-hunt": 2,
+          "rampage": 2
+        },
+        "battlefields": [
+          "sandswept-tomb",
+          "seat-of-power",
+          "abandoned-hall"
+        ],
+        "runes": {
+          "body": 8,
+          "fury": 4
+        },
+        "sideboard": {
+          "decree-of-strength": 2,
+          "brittle-steel": 2,
+          "noxian-demolitionist": 1,
+          "rampage": 1,
+          "ferrous-forerunner": 2
+        }
+      }
+    },
+    {
+      "id": "401-games-vaughan-5k-6th-gloomist-repaired",
+      "source": "decks/tournament/repaired/401-games-vaughan-5k-6th-gloomist-repaired.json",
+      "legend": "gloomist",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "deck": {
+        "name": "401 Games Vaughan, Riftbound Radiance 5k 6th 6-1-0 (riftdecks.com, Feynman F#NA1) (repaired for the 2026-11-23 bans)",
+        "legend": "gloomist",
+        "champion": "vex-apathetic",
+        "main": {
+          "vex-apathetic": 3,
+          "steel-paws": 3,
+          "bedeviling-stranger": 2,
+          "evelynn": 1,
+          "mutated-mouser": 2,
+          "sneaky-deckhand": 3,
+          "tornado-warrior": 2,
+          "astral-heron": 3,
+          "boots": 3,
+          "the-good-stuff": 2,
+          "defy": 3,
+          "hush": 1,
+          "ki-burst": 2,
+          "an-offer-you-cant-refuse": 1,
+          "rebuke": 1,
+          "sirens-song": 1,
+          "switcheroo": 2,
+          "back-off": 1,
+          "star-crossed": 2,
+          "tomb-raider-barbara": 1,
+          "ravenbloom-prefect": 1
+        },
+        "battlefields": [
+          "bandle-scouts-academy",
+          "hunters-circle",
+          "startipped-peak"
+        ],
+        "runes": {
+          "calm": 5,
+          "chaos": 7
+        },
+        "sideboard": {
+          "hush": 1,
+          "an-offer-you-cant-refuse": 1,
+          "not-so-fast": 1,
+          "rebuke": 1,
+          "ravenbloom-prefect": 1,
+          "star-crossed": 1,
+          "tomb-raider-barbara": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-showdown-6th-heart-of-the-tempest-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-showdown-6th-heart-of-the-tempest-repaired.json",
+      "legend": "heart-of-the-tempest",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "deck": {
+        "name": "Riftbound Showdown 25k, LDXP Sacramento 6th (runesandrift.com, Dylan Sumner) (repaired for the 2026-11-23 bans)",
+        "legend": "heart-of-the-tempest",
+        "champion": "kennen-storm-of-shuriken",
+        "main": {
+          "kennen-storm-of-shuriken": 1,
+          "an-offer-you-cant-refuse": 2,
+          "carrion-dredger": 1,
+          "edge-of-night": 1,
+          "fizz-trickster": 2,
+          "flash": 1,
+          "gust": 2,
+          "hard-bargain": 1,
+          "last-rites": 2,
+          "lightning-rush": 3,
+          "reckless-innovator": 3,
+          "ride-the-wind": 3,
+          "seal-of-discord": 3,
+          "shadow-order-disciple": 1,
+          "star-crossed": 2,
+          "switcheroo": 2,
+          "tideturner": 1,
+          "traveling-merchant": 3,
+          "trifarian-captain": 3,
+          "decree-of-unity": 1,
+          "rebuke": 1,
+          "tail-cloaked-matriarch": 1
+        },
+        "battlefields": [
+          "minefield",
+          "ruined-monastery",
+          "zaun-warrens"
+        ],
+        "runes": {
+          "chaos": 9,
+          "order": 3
+        },
+        "sideboard": {
+          "abandon": 1,
+          "decree-of-unity": 1,
+          "imperial-decree": 1,
+          "ravenbloom-prefect": 1
+        }
+      }
+    },
+    {
+      "id": "ldxp-sacramento-win-a-case-3rd-wuju-bladesman-repaired",
+      "source": "decks/tournament/repaired/ldxp-sacramento-win-a-case-3rd-wuju-bladesman-repaired.json",
+      "legend": "wuju-bladesman",
+      "hasSideboard": true,
+      "sideboardCards": 9,
+      "tier": 1,
+      "field": true,
+      "deck": {
+        "name": "LDXP Sacramento, Radiance Win-A-Case 3rd (riftdecks.com, Jim Wei) (repaired for the 2026-11-23 bans)",
+        "legend": "wuju-bladesman",
+        "champion": "master-yi-tempered",
+        "main": {
+          "master-yi-tempered": 1,
+          "legion-marauder": 1,
+          "lonely-poro": 2,
+          "pit-rookie": 3,
+          "scuttle-crab": 3,
+          "first-mate": 3,
+          "rengar-trophy-hunter": 3,
+          "ruin-runner": 2,
+          "charm": 3,
+          "defy": 3,
+          "en-garde": 2,
+          "punch-first": 3,
+          "sabotage": 3,
+          "discipline": 3,
+          "rampage": 3,
+          "onslaught": 1,
+          "graves-blasting-through": 1
+        },
+        "battlefields": [
+          "grove-of-the-god-willow",
+          "seat-of-power",
+          "abandoned-hall"
+        ],
+        "runes": {
+          "body": 7,
+          "calm": 5
+        },
+        "sideboard": {
+          "decree-of-focus": 2,
+          "decree-of-strength": 1,
+          "repulse": 1,
+          "alpha-strike": 1,
+          "disarming-rake": 2,
+          "graves-blasting-through": 1,
+          "ruin-runner": 1
+        }
+      }
+    },
+    {
+      "id": "novariftbound-online-showdown-5-4th-rogue-assassin-repaired",
+      "source": "decks/tournament/repaired/novariftbound-online-showdown-5-4th-rogue-assassin-repaired.json",
+      "legend": "rogue-assassin",
+      "hasSideboard": true,
+      "sideboardCards": 4,
+      "tier": 1,
+      "field": true,
+      "deck": {
+        "name": "NovaRiftbound's $2,000 Online Showdown 5 4th (riftdecks.com, Connor Morganfield) (repaired for the 2026-11-23 bans)",
+        "legend": "rogue-assassin",
+        "champion": "akali-deadly-weapon",
+        "main": {
+          "akali-deadly-weapon": 1,
+          "mischievous-marai": 2,
+          "scuttle-crab": 3,
+          "kaisa": 2,
+          "tomb-raider-barbara": 1,
+          "blitzcrank-impassive": 2,
+          "irelia-fervent": 2,
+          "astral-heron": 3,
+          "long-sword": 2,
+          "steraks-gage": 1,
+          "defy": 3,
+          "shuriken-flip": 3,
+          "discipline": 3,
+          "falling-star": 3,
+          "not-so-fast": 2,
+          "back-off": 2,
+          "ferrous-forerunner": 2,
+          "against-the-odds": 1,
+          "hush": 1,
+          "brittle-steel": 1
+        },
+        "battlefields": [
+          "forgotten-monument",
+          "sigil-of-the-storm",
+          "void-gate"
+        ],
+        "runes": {
+          "calm": 6,
+          "fury": 6
+        },
+        "sideboard": {
+          "against-the-odds": 1,
+          "janna-savior": 1,
+          "akali-silent": 1,
+          "thermo-beam": 1
+        }
+      }
+    },
+    {
+      "id": "orlando-showdown-8th-defender-of-tomorrow-repaired",
+      "source": "decks/tournament/repaired/orlando-showdown-8th-defender-of-tomorrow-repaired.json",
+      "legend": "defender-of-tomorrow",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "deck": {
+        "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 8th (runesandrift.com, Zapdos) (repaired for the 2026-11-23 bans)",
+        "legend": "defender-of-tomorrow",
+        "champion": "jayce-brilliant-inventor",
+        "main": {
+          "jayce-brilliant-inventor": 1,
+          "mobilize": 3,
+          "catalyst-of-aeons": 3,
+          "bellows-breath": 3,
+          "elder-dragon": 3,
+          "dredge-up": 3,
+          "clairvoyance": 3,
+          "platewyrm-egg": 3,
+          "garbage-grabber": 2,
+          "flurry-of-blades": 2,
+          "sabotage": 2,
+          "sprite-burst": 2,
+          "gutter-palace": 2,
+          "temporal-breach": 2,
+          "progress-day": 1,
+          "rocket-barrage": 2,
+          "repulse": 1,
+          "deadly-flourish": 2
+        },
+        "battlefields": [
+          "sigil-of-the-storm",
+          "forgotten-monument",
+          "the-papertree"
+        ],
+        "runes": {
+          "body": 7,
+          "mind": 5
+        },
+        "sideboard": {
+          "deadly-flourish": 1,
+          "unyielding-spirit": 2,
+          "rocket-barrage": 1,
+          "flurry-of-blades": 1,
+          "sabotage": 1,
+          "repulse": 1
+        }
+      }
+    },
+    {
+      "id": "radiance-set-release-case-5th-the-exile-repaired",
+      "source": "decks/tournament/repaired/radiance-set-release-case-5th-the-exile-repaired.json",
+      "legend": "the-exile",
+      "hasSideboard": true,
+      "sideboardCards": 5,
+      "tier": 1,
+      "field": true,
+      "deck": {
+        "name": "Radiance Set Release Case Tournament, Runes & Rift 5th (runesandrift.com, Alex Shans) (repaired for the 2026-11-23 bans)",
+        "legend": "the-exile",
+        "champion": "riven-deserter",
+        "main": {
+          "defy": 3,
+          "discipline": 3,
+          "traveling-merchant": 3,
+          "astral-heron": 3,
+          "blade-of-the-exile": 3,
+          "gust": 2,
+          "switcheroo": 2,
+          "star-crossed": 2,
+          "reckless-innovator": 3,
+          "bedeviling-stranger": 2,
+          "en-garde": 1,
+          "rebuke": 1,
+          "tideturner": 1,
+          "not-so-fast": 1,
+          "scuttle-crab": 1,
+          "ki-burst": 1,
+          "evelynn": 2,
+          "blitzcrank-impassive": 2,
+          "riven-deserter": 1,
+          "disarming-rake": 2,
+          "vex-apathetic": 1
+        },
+        "battlefields": [
+          "windswept-hillock",
+          "hunters-circle",
+          "rakelstake"
+        ],
+        "runes": {
+          "chaos": 7,
+          "calm": 5
+        },
+        "sideboard": {
+          "disarming-rake": 1,
+          "fizz-trickster": 1,
+          "akali-silent": 1,
+          "decree-of-focus": 1,
+          "hush": 1
+        }
+      }
+    },
+    {
+      "id": "regional-europe-stuttgart-5th-daughter-of-the-void-repaired",
+      "source": "decks/tournament/repaired/regional-europe-stuttgart-5th-daughter-of-the-void-repaired.json",
+      "legend": "daughter-of-the-void",
+      "hasSideboard": true,
+      "sideboardCards": 7,
+      "tier": 1,
+      "field": true,
+      "deck": {
+        "name": "Riftbound Regional Championship Europe, Stuttgart 5th (runesandrift.com, CTCG DZiden) (repaired for the 2026-11-23 bans)",
+        "legend": "daughter-of-the-void",
+        "champion": "kaisa",
+        "main": {
+          "kaisa": 1,
+          "plundering-poro": 3,
+          "lecturing-yordle": 2,
+          "bilgewater-tracker": 3,
+          "noxus-hopeful": 3,
+          "thousand-tailed-watcher": 3,
+          "the-empyrean": 2,
+          "hextech-ray": 3,
+          "stupefy": 3,
+          "bellows-breath": 1,
+          "falling-star": 3,
+          "smoke-screen": 2,
+          "brittle-steel": 1,
+          "temporal-breach": 3,
+          "singularity": 2,
+          "time-warp": 2,
+          "decree-of-rage": 2,
+          "ferrous-forerunner": 1
+        },
+        "battlefields": [
+          "frozen-fortress",
+          "void-gate",
+          "rockfall-path"
+        ],
+        "runes": {
+          "mind": 6,
+          "fury": 6
+        },
+        "sideboard": {
+          "sprite-fountain": 1,
+          "brittle-steel": 1,
+          "decree-of-insight": 1,
+          "decree-of-rage": 1,
+          "bellows-breath": 1,
+          "the-empyrean": 1,
+          "ferrous-forerunner": 1
+        }
+      }
+    },
+    {
+      "id": "scg-con-hartford-10k-11th-voidreaver-repaired",
+      "source": "decks/tournament/repaired/scg-con-hartford-10k-11th-voidreaver-repaired.json",
+      "legend": "voidreaver",
+      "hasSideboard": true,
+      "sideboardCards": 10,
+      "tier": 1,
+      "deck": {
+        "name": "Riftbound $10K, SCG CON Hartford 11th 5-2-0 (riftdecks.com, hermesloki) (repaired for the 2026-11-23 bans)",
+        "legend": "voidreaver",
+        "champion": "khazix",
+        "main": {
+          "khazix": 1,
+          "gust-monk": 2,
+          "irresistible-faefolk": 3,
+          "traveling-merchant": 3,
+          "fizz-trickster": 2,
+          "nidalee": 2,
+          "reckless-innovator": 3,
+          "tail-cloaked-matriarch": 2,
+          "vex-apathetic": 3,
+          "ruin-runner": 2,
+          "punch-first": 3,
+          "sabotage": 3,
+          "grim-resolve": 3,
+          "void-assault": 3,
+          "rampage": 2,
+          "star-crossed": 3
+        },
+        "battlefields": [
+          "forbidding-waste",
+          "sandswept-tomb",
+          "abandoned-hall"
+        ],
+        "runes": {
+          "body": 6,
+          "chaos": 6
+        },
+        "sideboard": {
+          "an-offer-you-cant-refuse": 1,
+          "noxian-demolitionist": 2,
+          "fizz-trickster": 1,
+          "ravenbloom-prefect": 2,
+          "up-from-the-deep": 2,
+          "angler-beast": 1,
+          "graves-blasting-through": 1
         }
       }
     }
@@ -4026,37 +8665,5 @@
       "reason": "tuned by LLM players, not a tournament list"
     }
   ],
-  "legendsMissing": [
-    "battle-mistress",
-    "blade-dancer",
-    "blind-monk",
-    "boy-who-shattered-time",
-    "butcher-of-the-sands",
-    "curator-of-the-sands",
-    "dark-child",
-    "daughter-of-the-void",
-    "deceiver",
-    "defender-of-tomorrow",
-    "glorious-executioner",
-    "grandmaster-at-arms",
-    "hand-of-noxus",
-    "heart-of-the-tempest",
-    "iron-revenant",
-    "keeper-of-the-hammer",
-    "lady-of-clockwork",
-    "master-of-shadows",
-    "piltover-enforcer",
-    "pride-of-nazumah",
-    "pridestalker",
-    "purifier",
-    "radiant-dawn",
-    "rogue-assassin",
-    "swift-scout",
-    "the-exile",
-    "unforgiven",
-    "virtuoso",
-    "voidreaver",
-    "wuju-bladesman",
-    "wuju-master"
-  ]
+  "legendsMissing": []
 }

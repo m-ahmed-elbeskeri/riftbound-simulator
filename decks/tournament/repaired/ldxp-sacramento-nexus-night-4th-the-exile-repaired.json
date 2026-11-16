@@ -1,0 +1,67 @@
+{
+  "name": "Nexus Night Constructed, LDXP Sacramento 4th (riftdecks.com, Taro) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-336845",
+  "event": "Nexus Night Constructed, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 64,
+  "placing": "4th",
+  "player": "Taro",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "hunters-circle",
+    "valley-of-idols",
+    "windswept-hillock"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "main": {
+    "bedeviling-stranger": 1,
+    "evelynn": 1,
+    "tideturner": 3,
+    "traveling-merchant": 3,
+    "reckless-innovator": 3,
+    "vex-apathetic": 1,
+    "irelia-fervent": 2,
+    "blade-of-the-exile": 3,
+    "defy": 3,
+    "en-garde": 1,
+    "gust": 1,
+    "ki-burst": 2,
+    "battle-preparations": 1,
+    "discipline": 3,
+    "flash": 1,
+    "not-so-fast": 1,
+    "ride-the-wind": 2,
+    "sirens-song": 1,
+    "switcheroo": 1,
+    "back-off": 1,
+    "star-crossed": 2,
+    "riven-deserter": 1,
+    "an-offer-you-cant-refuse": 1,
+    "akali-silent": 1
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 1,
+    "not-so-fast": 1,
+    "rebuke": 1,
+    "akali-silent": 1,
+    "vex-apathetic": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "+1 akali-silent",
+    "+1 an-offer-you-cant-refuse",
+    "+1 star-crossed",
+    "battlefield star-spring to hunters-circle"
+  ],
+  "played": "decks/tournament/ldxp-sacramento-nexus-night-4th-the-exile.json"
+}

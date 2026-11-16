@@ -170,7 +170,8 @@ interface Manifest {
 
 describe("the lists in decks/tournament", () => {
   const manifest = JSON.parse(readFileSync("decks/pool/manifest.json", "utf8")) as Manifest;
-  const folders = Object.values(TIER_FOLDER).map((f) => join("decks/tournament", f).replaceAll("\\", "/"));
+  // The tier folders, and the stand-ins for lists a ban made illegal (`python -m rift.repair_pool`).
+  const folders = [...Object.values(TIER_FOLDER), "repaired"].map((f) => join("decks/tournament", f).replaceAll("\\", "/"));
   const files = folders.filter((folder) => existsSync(folder)).flatMap((folder) =>
     readdirSync(folder)
       .filter((f) => f.endsWith(".json"))
@@ -178,6 +179,18 @@ describe("the lists in decks/tournament", () => {
   );
   const pooled = new Set([...manifest.train, ...manifest.heldout].map((d) => d.source));
   const illegal = new Set(manifest.illegal.map((d) => d.source));
+
+  it("a list a ban made illegal has a repaired stand-in in the pool", () => {
+    const repaired = files.filter((f) => f.startsWith("decks/tournament/repaired/"));
+    const played = new Map(repaired.map((f) => [JSON.parse(readFileSync(f, "utf8")).played as string, f]));
+    for (const d of manifest.illegal.filter((d) => d.source.startsWith("decks/tournament/"))) {
+      if (!d.errors.every((e) => e.startsWith("bannedCard"))) continue;
+      const standIn = played.get(d.source);
+      expect(standIn, `${d.source} has no repaired stand-in`).toBeDefined();
+      expect(pooled.has(standIn!), `${standIn} is not in the pool`).toBe(true);
+    }
+    for (const f of repaired) expect(illegal.has(JSON.parse(readFileSync(f, "utf8")).played), `${f} stands in for a legal list`).toBe(true);
+  });
 
   it("are all in the manifest, in train, heldout or illegal, and the two validators agree", () => {
     expect(files.length).toBeGreaterThan(40);

@@ -1,0 +1,64 @@
+{
+  "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 6th (runesandrift.com, CTCG Relivia) (repaired for the 2026-11-23 bans)",
+  "source": "https://runesandrift.com/riftbound-showdown-orlando-top-8-decklists/",
+  "event": "Riftbound Showdown 25k, CoolStuffInc Orlando",
+  "date": "2026-11-01",
+  "players": 556,
+  "placing": "6th",
+  "player": "CTCG Relivia",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "valley-of-idols",
+    "hunters-circle",
+    "rakelstake"
+  ],
+  "runes": {
+    "chaos": 7,
+    "calm": 5
+  },
+  "main": {
+    "discipline": 3,
+    "traveling-merchant": 3,
+    "tideturner": 3,
+    "astral-heron": 3,
+    "blade-of-the-exile": 3,
+    "defy": 2,
+    "gust": 2,
+    "switcheroo": 2,
+    "battle-preparations": 2,
+    "reckless-innovator": 3,
+    "bedeviling-stranger": 2,
+    "rebuke": 2,
+    "not-so-fast": 2,
+    "star-crossed": 1,
+    "baron-nashor": 1,
+    "blitzcrank-impassive": 2,
+    "riven-deserter": 1,
+    "vex-apathetic": 1,
+    "an-offer-you-cant-refuse": 1,
+    "decree-of-focus": 1
+  },
+  "sideboard": {
+    "vex-apathetic": 1,
+    "decree-of-focus": 1,
+    "an-offer-you-cant-refuse": 1,
+    "hush": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+1 an-offer-you-cant-refuse",
+    "+1 decree-of-focus",
+    "+1 not-so-fast",
+    "+1 rebuke",
+    "+1 reckless-innovator",
+    "+1 vex-apathetic",
+    "battlefield star-spring to valley-of-idols"
+  ],
+  "played": "decks/tournament/orlando-showdown-6th-the-exile.json"
+}

@@ -1,0 +1,62 @@
+{
+  "name": "401 Games Vaughan, Riftbound Radiance 5k 7th 5-0-2 (riftdecks.com, limlimlim#柠檬栓栓的) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-irelia-blade-dancer-339806",
+  "event": "401 Games Vaughan, Riftbound Radiance 5k",
+  "date": "2026-10-25",
+  "players": 126,
+  "placing": "7th 5-0-2",
+  "player": "limlimlim#柠檬栓栓的",
+  "tier": 1,
+  "field": true,
+  "legend": "blade-dancer",
+  "champion": "irelia-fervent",
+  "battlefields": [
+    "abandoned-hall",
+    "sunken-temple",
+    "targons-peak"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "main": {
+    "irelia-fervent": 1,
+    "scuttle-crab": 3,
+    "tideturner": 2,
+    "draven-audacious": 2,
+    "guardian-angel": 3,
+    "boots": 3,
+    "the-good-stuff": 2,
+    "charm": 2,
+    "defiant-dance": 3,
+    "defy": 3,
+    "hunker-down": 2,
+    "life-from-stone": 1,
+    "twilight-shroud": 1,
+    "battle-preparations": 2,
+    "discipline": 3,
+    "not-so-fast": 1,
+    "ride-the-wind": 1,
+    "sirens-song": 1,
+    "star-crossed": 2,
+    "gust": 1,
+    "decree-of-focus": 1
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "gust": 1,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 1,
+    "not-so-fast": 1,
+    "rebuke": 1,
+    "sirens-song": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 stellacorn-herder",
+    "+1 decree-of-focus",
+    "+1 gust",
+    "+1 star-crossed"
+  ],
+  "played": "decks/tournament/401-games-vaughan-5k-7th-blade-dancer.json"
+}

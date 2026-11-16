@@ -1892,12 +1892,17 @@ recorded lists and were left as they are: they are under `illegal` now, and the 
 and both Master Yis among them. Nothing breaks outright, but everything that reads the pool sees less:
 `VecEnv(decks="pool")` (`rift.train`) trains on 27 lists; the PPO evaluation's `heldout` is 4 lists; `meta.
 tournament_lists` (`--decks tournament`, `deck_search --field tournament` and `--start <Legend>`, the deck finder's
-meta islands, `bans.repair`'s weights) knows 27 Legends; the learning builder's `train` targets are 27. **Not
-decided:** what stands in for the banned lists. Options: the rule-repaired field (`decks/postban-2026-11-23/`, one
-list per Legend) as pool entries of their own, clearly labelled (a tier or a `repaired` flag, which `rb-deck-pool`,
-`deck_pool.rs` and its tests do not have yet); every banned tournament list repaired the same way; or waiting for
-the first events under the bans (GenG Showdown 2026-11-20 to 22 plays without them; the North America Regional,
-2026-12-11 to 13, with them).
+meta islands, `bans.repair`'s weights) knows 27 Legends; the learning builder's `train` targets are 27. **Decided (2026-11-16): every banned tournament list
+repaired, as a labelled stand-in.** `python -m rift.repair_pool` writes the 81 to `decks/tournament/repaired/`
+(`<id>-repaired.json`: the list's provenance kept, `repaired`, `changes` and `played` naming the list as played),
+by `bans.repair`'s rule with the weights of all 112 lists as played, so the 32 also in `decks/postban-2026-11-23/`
+get the same repair there; `rb-deck-pool` reads the folder into `train` and `heldout`, `deck_pool.rs` checks a
+stand-in keeps its list's tier, and `decklists.test.ts` that every list a ban refused has one in the pool. One repair
+rule fix: a banned champion whose replacement the deck already plays three of leaves a slot to fill (community Riven).
+The first event under the bans is in too: Runes & Rift Open 26 (2026-11-14, online, 51 players, the update applied
+early), 7 of its top 8 (the 5th, Vex, prints 39 cards). **The pool now:** `train` 104 (71 stand-ins, 7 from Open 26, 26
+legal as played), `heldout` 15 (10 stand-ins, 5 as played; adding lists moved one), every Legend in `train`. A stand-in is a rule's guess: Riven and Jayce,
+built around a banned card, repair badly, and their stand-ins say nothing of what those players will bring.
 
 **Re-recorded** for the new ban list and decks: `port/cards.json`, `rb-sim/data/sim-data.json`, `port/rng-vectors.json`,
 `deck-oracle`, `deck-ops`, `fresh-games`, `bo3-matches`, `bots-cases`, `bots-games`, `gumbel-games`, the golden export

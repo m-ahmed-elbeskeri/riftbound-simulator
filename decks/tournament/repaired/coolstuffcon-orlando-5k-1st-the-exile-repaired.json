@@ -1,0 +1,63 @@
+{
+  "name": "Riftbound $5k, CoolStuffCon Orlando 2026 1st (riftdecks.com, CTCG Relivia) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-340489",
+  "event": "Riftbound $5k, CoolStuffCon Orlando 2026",
+  "date": "2026-10-30",
+  "players": 123,
+  "placing": "1st",
+  "player": "CTCG Relivia",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "hunters-circle",
+    "rakelstake",
+    "valley-of-idols"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "main": {
+    "bedeviling-stranger": 2,
+    "tideturner": 3,
+    "traveling-merchant": 3,
+    "reckless-innovator": 3,
+    "blitzcrank-impassive": 2,
+    "astral-heron": 3,
+    "baron-nashor": 1,
+    "blade-of-the-exile": 3,
+    "defy": 2,
+    "gust": 2,
+    "battle-preparations": 2,
+    "discipline": 3,
+    "not-so-fast": 2,
+    "rebuke": 2,
+    "switcheroo": 2,
+    "star-crossed": 2,
+    "riven-deserter": 1,
+    "an-offer-you-cant-refuse": 1,
+    "decree-of-focus": 1
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 1,
+    "vex-apathetic": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+1 an-offer-you-cant-refuse",
+    "+1 decree-of-focus",
+    "+1 not-so-fast",
+    "+1 rebuke",
+    "+1 reckless-innovator",
+    "+1 star-crossed",
+    "battlefield star-spring to valley-of-idols"
+  ],
+  "played": "decks/tournament/coolstuffcon-orlando-5k-1st-the-exile.json"
+}

@@ -1,0 +1,55 @@
+{
+  "name": "Lee Sin Ascetic (piltoverarchive.com, Vibe-Raider) (repaired for the 2026-11-23 bans)",
+  "source": "https://piltoverarchive.com/decks/view/46f6f88c-c320-4000-b281-e7ffb27d74cf",
+  "event": "Piltover Archive, most viewed list with Radiance cards",
+  "date": "2026-10-31",
+  "placing": "3.7k views",
+  "player": "Vibe-Raider",
+  "tier": 2,
+  "field": false,
+  "legend": "blind-monk",
+  "champion": "lee-sin-ascetic",
+  "battlefields": [
+    "amateur-recital",
+    "abandoned-hall",
+    "windswept-hillock"
+  ],
+  "runes": {
+    "calm": 6,
+    "body": 6
+  },
+  "main": {
+    "lee-sin-ascetic": 1,
+    "hunker-down": 3,
+    "pillaged-armory": 2,
+    "charm": 3,
+    "defy": 3,
+    "hush": 1,
+    "punch-first": 3,
+    "clockwork-keeper": 2,
+    "discipline": 3,
+    "lonely-poro": 3,
+    "portable-portal": 1,
+    "scuttle-crab": 3,
+    "wallop": 3,
+    "not-so-fast": 1,
+    "rampage": 2,
+    "sett-brawler": 3,
+    "sabotage": 2,
+    "disarming-rake": 1
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "sabotage": 1,
+    "disarming-rake": 2,
+    "trinity-force": 2
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 zhonyas-hourglass",
+    "+1 disarming-rake",
+    "+2 sabotage",
+    "battlefield star-spring to abandoned-hall"
+  ],
+  "played": "decks/tournament/community/blind-monk.json"
+}

@@ -1,0 +1,57 @@
+{
+  "name": "Kai'Sa - Stuttgart (piltoverarchive.com, Takolandia) (repaired for the 2026-11-23 bans)",
+  "source": "https://piltoverarchive.com/decks/view/a378f5db-f239-4993-9591-5ac39d2fe660",
+  "event": "Piltover Archive, most viewed Radiance list for a top Legend",
+  "date": "2026-11-08",
+  "placing": "9.2k views",
+  "player": "Takolandia",
+  "tier": 2,
+  "field": false,
+  "legend": "daughter-of-the-void",
+  "champion": "kaisa",
+  "battlefields": [
+    "void-gate",
+    "rockfall-path",
+    "frozen-fortress"
+  ],
+  "runes": {
+    "fury": 6,
+    "mind": 6
+  },
+  "main": {
+    "kaisa": 1,
+    "stupefy": 3,
+    "bellows-breath": 2,
+    "hextech-ray": 3,
+    "plundering-poro": 3,
+    "watchful-sentry": 3,
+    "smoke-screen": 2,
+    "temporal-breach": 3,
+    "falling-star": 3,
+    "bilgewater-tracker": 2,
+    "lecturing-yordle": 3,
+    "noxus-hopeful": 2,
+    "thousand-tailed-watcher": 3,
+    "the-empyrean": 2,
+    "time-warp": 2,
+    "ferrous-forerunner": 1,
+    "brittle-steel": 1,
+    "pickpocket": 1
+  },
+  "sideboard": {
+    "decree-of-insight": 1,
+    "decree-of-rage": 2,
+    "brittle-steel": 1,
+    "pickpocket": 1,
+    "ferrous-forerunner": 1,
+    "icathian-rain": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 brynhir-thundersong",
+    "+1 brittle-steel",
+    "+1 ferrous-forerunner",
+    "+1 pickpocket"
+  ],
+  "played": "decks/tournament/community/daughter-of-the-void.json"
+}

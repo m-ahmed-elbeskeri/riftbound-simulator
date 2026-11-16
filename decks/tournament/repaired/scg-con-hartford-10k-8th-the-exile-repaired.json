@@ -1,0 +1,65 @@
+{
+  "name": "Riftbound $10K, SCG CON Hartford 8th 5-2-0 (riftdecks.com, DThai94) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-338002",
+  "event": "Riftbound $10K, SCG CON Hartford",
+  "date": "2026-10-24",
+  "players": 106,
+  "placing": "8th 5-2-0",
+  "player": "DThai94",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "hunters-circle",
+    "rakelstake",
+    "targons-peak"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "main": {
+    "bedeviling-stranger": 3,
+    "evelynn": 2,
+    "tideturner": 3,
+    "reckless-innovator": 3,
+    "blitzcrank-impassive": 1,
+    "riven-deserter": 2,
+    "astral-heron": 3,
+    "blade-of-the-exile": 3,
+    "defy": 3,
+    "gust": 2,
+    "battle-preparations": 2,
+    "discipline": 3,
+    "rebuke": 2,
+    "ride-the-wind": 1,
+    "switcheroo": 1,
+    "decree-of-focus": 1,
+    "ravenbloom-prefect": 1,
+    "star-crossed": 1,
+    "not-so-fast": 1,
+    "baron-nashor": 1,
+    "vex-apathetic": 1
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "abandon": 1,
+    "an-offer-you-cant-refuse": 1,
+    "ravenbloom-prefect": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+1 baron-nashor",
+    "+1 decree-of-focus",
+    "+1 not-so-fast",
+    "+1 ravenbloom-prefect",
+    "+1 star-crossed",
+    "+1 vex-apathetic",
+    "battlefield star-spring to rakelstake"
+  ],
+  "played": "decks/tournament/scg-con-hartford-10k-8th-the-exile.json"
+}

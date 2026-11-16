@@ -1,0 +1,66 @@
+{
+  "name": "Nexus Night Constructed, LDXP Sacramento 27th (riftdecks.com, ryan ochart) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-zed-master-of-shadows-336860",
+  "event": "Nexus Night Constructed, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 64,
+  "placing": "27th",
+  "player": "ryan ochart",
+  "tier": 1,
+  "field": false,
+  "legend": "master-of-shadows",
+  "champion": "zed-from-the-shadows",
+  "battlefields": [
+    "forbidding-waste",
+    "minefield",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "chaos": 7,
+    "fury": 5
+  },
+  "main": {
+    "zed-from-the-shadows": 1,
+    "evelynn": 1,
+    "shadow-order-disciple": 3,
+    "tideturner": 1,
+    "traveling-merchant": 3,
+    "fizz-trickster": 1,
+    "pyke-returned": 1,
+    "khazix": 1,
+    "noxus-hopeful": 3,
+    "vex-apathetic": 2,
+    "ferrous-forerunner": 2,
+    "blighted-battleaxe": 1,
+    "blood-rush": 1,
+    "cleave": 2,
+    "gust": 2,
+    "brittle-steel": 1,
+    "death-mark": 3,
+    "falling-star": 1,
+    "flash": 1,
+    "switcheroo": 2,
+    "perfect-execution": 1,
+    "star-crossed": 1,
+    "up-from-the-deep": 2,
+    "kaisa": 2,
+    "rebuke": 1
+  },
+  "sideboard": {
+    "against-the-odds": 1,
+    "hard-bargain": 1,
+    "perfect-execution": 1,
+    "khazix": 1,
+    "thermo-beam": 1,
+    "illaoi-prophet-of-the-great-kraken": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-1 brynhir-thundersong",
+    "-3 rhasa-the-sunderer",
+    "+1 gust",
+    "+2 kaisa",
+    "+1 rebuke"
+  ],
+  "played": "decks/tournament/ldxp-sacramento-nexus-night-27th-master-of-shadows.json"
+}

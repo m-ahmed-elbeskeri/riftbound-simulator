@@ -1,0 +1,62 @@
+{
+  "name": "Riftbound $10K, SCG CON Hartford 2nd 8-2-0 (riftdecks.com, theslipster) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-kennen-heart-of-the-tempest-337997",
+  "event": "Riftbound $10K, SCG CON Hartford",
+  "date": "2026-10-24",
+  "players": 106,
+  "placing": "2nd 8-2-0",
+  "player": "theslipster",
+  "tier": 1,
+  "field": true,
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "battlefields": [
+    "minefield",
+    "ruined-monastery",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "chaos": 9,
+    "order": 3
+  },
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "bedeviling-stranger": 2,
+    "traveling-merchant": 3,
+    "trifarian-captain": 3,
+    "ezreal-prodigy": 1,
+    "fizz-trickster": 2,
+    "tornado-warrior": 2,
+    "tail-cloaked-matriarch": 3,
+    "seal-of-discord": 3,
+    "last-rites": 2,
+    "gust": 2,
+    "lightning-rush": 3,
+    "flash": 1,
+    "ride-the-wind": 2,
+    "switcheroo": 2,
+    "shadows-of-the-past": 1,
+    "star-crossed": 2,
+    "an-offer-you-cant-refuse": 2,
+    "vex-apathetic": 1,
+    "decree-of-unity": 1,
+    "rebuke": 1
+  },
+  "sideboard": {
+    "abandon": 1,
+    "decree-of-unity": 1,
+    "ravenbloom-prefect": 1,
+    "vex-apathetic": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-2 nocturne-horrifying",
+    "-3 rhasa-the-sunderer",
+    "-1 nocturne-horrifying (sideboard)",
+    "+2 an-offer-you-cant-refuse",
+    "+1 decree-of-unity",
+    "+1 rebuke",
+    "+1 vex-apathetic"
+  ],
+  "played": "decks/tournament/scg-con-hartford-10k-2nd-heart-of-the-tempest.json"
+}

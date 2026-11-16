@@ -1,0 +1,46 @@
+{
+  "name": "Runes & Rift Open 26 8th (runesandrift.com, MVG KhủngLongXinhXắn)",
+  "legend": "bashful-bloom",
+  "champion": "lillia-fae-fawn",
+  "main": {
+    "lillia-fae-fawn": 1,
+    "charm": 3,
+    "defy": 3,
+    "discipline": 3,
+    "mask-of-foresight": 3,
+    "stupefy": 3,
+    "ravenbloom-student": 3,
+    "sprite-burst": 3,
+    "sprite-fountain": 3,
+    "life-from-stone": 3,
+    "en-garde": 2,
+    "unchecked-power": 2,
+    "lonely-poro": 2,
+    "brutalizer": 2,
+    "smoke-and-mirrors": 2,
+    "battle-preparations": 2
+  },
+  "battlefields": [
+    "seat-of-power",
+    "abandoned-hall",
+    "dusk-rose-lab"
+  ],
+  "runes": {
+    "calm": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "disarming-rake": 3,
+    "decree-of-focus": 3,
+    "twilight-shroud": 2,
+    "decree-of-insight": 2
+  },
+  "source": "https://runesandrift.com/runes-rift-open-26-top-8-decklists/",
+  "event": "Runes & Rift Open 26",
+  "date": "2026-11-14",
+  "players": 51,
+  "placing": "8th",
+  "player": "MVG KhủngLongXinhXắn",
+  "tier": 1,
+  "field": true
+}

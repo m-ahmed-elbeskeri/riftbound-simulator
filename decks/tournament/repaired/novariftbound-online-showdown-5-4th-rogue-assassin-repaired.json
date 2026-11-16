@@ -1,0 +1,61 @@
+{
+  "name": "NovaRiftbound's $2,000 Online Showdown 5 4th (riftdecks.com, Connor Morganfield) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-akali-rogue-assassin-336287",
+  "event": "NovaRiftbound's $2,000 Online Showdown 5",
+  "date": "2026-10-18",
+  "players": 74,
+  "placing": "4th",
+  "player": "Connor Morganfield",
+  "tier": 1,
+  "field": true,
+  "legend": "rogue-assassin",
+  "champion": "akali-deadly-weapon",
+  "battlefields": [
+    "forgotten-monument",
+    "sigil-of-the-storm",
+    "void-gate"
+  ],
+  "runes": {
+    "calm": 6,
+    "fury": 6
+  },
+  "main": {
+    "akali-deadly-weapon": 1,
+    "mischievous-marai": 2,
+    "scuttle-crab": 3,
+    "kaisa": 2,
+    "tomb-raider-barbara": 1,
+    "blitzcrank-impassive": 2,
+    "irelia-fervent": 2,
+    "astral-heron": 3,
+    "long-sword": 2,
+    "steraks-gage": 1,
+    "defy": 3,
+    "shuriken-flip": 3,
+    "discipline": 3,
+    "falling-star": 3,
+    "not-so-fast": 2,
+    "back-off": 2,
+    "ferrous-forerunner": 2,
+    "against-the-odds": 1,
+    "hush": 1,
+    "brittle-steel": 1
+  },
+  "sideboard": {
+    "against-the-odds": 1,
+    "janna-savior": 1,
+    "akali-silent": 1,
+    "thermo-beam": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+1 against-the-odds",
+    "+1 brittle-steel",
+    "+2 ferrous-forerunner",
+    "+1 hush",
+    "+1 not-so-fast"
+  ],
+  "played": "decks/tournament/novariftbound-online-showdown-5-4th-rogue-assassin.json"
+}

@@ -1,0 +1,65 @@
+{
+  "name": "Radiance Set Release Case Tournament, Runes & Rift 5th (runesandrift.com, Alex Shans) (repaired for the 2026-11-23 bans)",
+  "source": "https://runesandrift.com/radiance-set-release-tournament-top-8-decklists/",
+  "event": "Radiance Set Release Case Tournament, Runes & Rift",
+  "date": "2026-10-25",
+  "players": 105,
+  "placing": "5th",
+  "player": "Alex Shans",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "windswept-hillock",
+    "hunters-circle",
+    "rakelstake"
+  ],
+  "runes": {
+    "chaos": 7,
+    "calm": 5
+  },
+  "main": {
+    "defy": 3,
+    "discipline": 3,
+    "traveling-merchant": 3,
+    "astral-heron": 3,
+    "blade-of-the-exile": 3,
+    "gust": 2,
+    "switcheroo": 2,
+    "star-crossed": 2,
+    "reckless-innovator": 3,
+    "bedeviling-stranger": 2,
+    "en-garde": 1,
+    "rebuke": 1,
+    "tideturner": 1,
+    "not-so-fast": 1,
+    "scuttle-crab": 1,
+    "ki-burst": 1,
+    "evelynn": 2,
+    "blitzcrank-impassive": 2,
+    "riven-deserter": 1,
+    "disarming-rake": 2,
+    "vex-apathetic": 1
+  },
+  "sideboard": {
+    "disarming-rake": 1,
+    "fizz-trickster": 1,
+    "akali-silent": 1,
+    "decree-of-focus": 1,
+    "hush": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-2 zhonyas-hourglass",
+    "+1 blitzcrank-impassive",
+    "+2 disarming-rake",
+    "+1 reckless-innovator",
+    "+1 vex-apathetic",
+    "battlefield emperors-dais to hunters-circle",
+    "battlefield star-spring to rakelstake"
+  ],
+  "played": "decks/tournament/radiance-set-release-case-5th-the-exile.json"
+}

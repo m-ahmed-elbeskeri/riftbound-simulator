@@ -1,0 +1,60 @@
+{
+  "name": "401 Games Vaughan, Riftbound Radiance 5k 4th 6-1-0 (riftdecks.com, buttöns#YGO) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-339803",
+  "event": "401 Games Vaughan, Riftbound Radiance 5k",
+  "date": "2026-10-25",
+  "players": 126,
+  "placing": "4th 6-1-0",
+  "player": "buttöns#YGO",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "hunters-circle",
+    "rakelstake",
+    "valley-of-idols"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "main": {
+    "scuttle-crab": 3,
+    "tideturner": 2,
+    "treasure-hunter": 3,
+    "reckless-innovator": 3,
+    "astral-heron": 3,
+    "blade-of-the-exile": 3,
+    "charm": 2,
+    "defy": 3,
+    "ki-burst": 1,
+    "discipline": 3,
+    "rebuke": 2,
+    "ride-the-wind": 2,
+    "switcheroo": 2,
+    "star-crossed": 2,
+    "riven-deserter": 1,
+    "gust": 3,
+    "not-so-fast": 1,
+    "disarming-rake": 1
+  },
+  "sideboard": {
+    "not-so-fast": 1,
+    "disarming-rake": 1,
+    "vex-apathetic": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+1 disarming-rake",
+    "+3 gust",
+    "+1 not-so-fast",
+    "+1 star-crossed",
+    "battlefield emperors-dais to hunters-circle",
+    "battlefield star-spring to valley-of-idols"
+  ],
+  "played": "decks/tournament/401-games-vaughan-5k-4th-the-exile.json"
+}

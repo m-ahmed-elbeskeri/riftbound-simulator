@@ -1,0 +1,56 @@
+{
+  "name": "Riftbound $10K, SCG CON Hartford 61st 2-3-0 (riftdecks.com, Andrew_Letourneau) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-darius-hand-of-noxus-338029",
+  "event": "Riftbound $10K, SCG CON Hartford",
+  "date": "2026-10-24",
+  "players": 106,
+  "placing": "61st 2-3-0",
+  "player": "Andrew_Letourneau",
+  "tier": 1,
+  "field": false,
+  "legend": "hand-of-noxus",
+  "champion": "darius-trifarian",
+  "battlefields": [
+    "seat-of-power",
+    "trifarian-war-camp",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "fury": 4,
+    "order": 8
+  },
+  "main": {
+    "darius-trifarian": 1,
+    "honest-broker": 3,
+    "trifarian-captain": 3,
+    "trifarian-gloryseeker": 3,
+    "kennen-keeper-of-balance": 1,
+    "vanguard-captain": 3,
+    "xin-zhao-vigilant": 3,
+    "noxus-hopeful": 3,
+    "spectral-matron": 3,
+    "safety-inspector": 3,
+    "seal-of-unity": 3,
+    "falling-star": 2,
+    "rally-the-troops": 3,
+    "imperial-decree": 3,
+    "bilgewater-tracker": 1,
+    "salvage": 1,
+    "cleave": 1
+  },
+  "sideboard": {
+    "cleave": 1,
+    "decree-of-unity": 2,
+    "salvage": 1,
+    "bilgewater-tracker": 1,
+    "antagonistic-apparatus": 2
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 baited-hook",
+    "+1 bilgewater-tracker",
+    "+1 cleave",
+    "+1 salvage"
+  ],
+  "played": "decks/tournament/scg-con-hartford-10k-61st-hand-of-noxus.json"
+}

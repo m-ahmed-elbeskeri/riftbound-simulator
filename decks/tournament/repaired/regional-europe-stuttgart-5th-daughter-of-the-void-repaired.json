@@ -1,0 +1,58 @@
+{
+  "name": "Riftbound Regional Championship Europe, Stuttgart 5th (runesandrift.com, CTCG DZiden) (repaired for the 2026-11-23 bans)",
+  "source": "https://runesandrift.com/riftbound-regional-championship-europe-top-8-decklists/",
+  "event": "Riftbound Regional Championship Europe, Stuttgart",
+  "date": "2026-11-06",
+  "players": 315,
+  "placing": "5th",
+  "player": "CTCG DZiden",
+  "tier": 1,
+  "field": true,
+  "legend": "daughter-of-the-void",
+  "champion": "kaisa",
+  "battlefields": [
+    "frozen-fortress",
+    "void-gate",
+    "rockfall-path"
+  ],
+  "runes": {
+    "mind": 6,
+    "fury": 6
+  },
+  "main": {
+    "kaisa": 1,
+    "plundering-poro": 3,
+    "lecturing-yordle": 2,
+    "bilgewater-tracker": 3,
+    "noxus-hopeful": 3,
+    "thousand-tailed-watcher": 3,
+    "the-empyrean": 2,
+    "hextech-ray": 3,
+    "stupefy": 3,
+    "bellows-breath": 1,
+    "falling-star": 3,
+    "smoke-screen": 2,
+    "brittle-steel": 1,
+    "temporal-breach": 3,
+    "singularity": 2,
+    "time-warp": 2,
+    "decree-of-rage": 2,
+    "ferrous-forerunner": 1
+  },
+  "sideboard": {
+    "sprite-fountain": 1,
+    "brittle-steel": 1,
+    "decree-of-insight": 1,
+    "decree-of-rage": 1,
+    "bellows-breath": 1,
+    "the-empyrean": 1,
+    "ferrous-forerunner": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 brynhir-thundersong",
+    "+2 decree-of-rage",
+    "+1 ferrous-forerunner"
+  ],
+  "played": "decks/tournament/regional-europe-stuttgart-5th-daughter-of-the-void.json"
+}

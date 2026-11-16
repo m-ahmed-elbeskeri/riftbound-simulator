@@ -1,0 +1,59 @@
+{
+  "name": "S5: Miracle Baron (piltoverarchive.com, Tropickyle) (repaired for the 2026-11-23 bans)",
+  "source": "https://piltoverarchive.com/decks/view/09714955-4450-428d-a6a5-649b8cf9d477",
+  "event": "Piltover Archive, most viewed list with Radiance cards",
+  "date": "2026-10-31",
+  "placing": "16.3k views",
+  "player": "Tropickyle",
+  "tier": 2,
+  "field": false,
+  "legend": "dark-child",
+  "champion": "annie-stubborn",
+  "battlefields": [
+    "zaun-warrens",
+    "vilemaws-lair",
+    "hunters-circle"
+  ],
+  "runes": {
+    "chaos": 7,
+    "fury": 5
+  },
+  "main": {
+    "annie-stubborn": 1,
+    "acceptable-losses": 2,
+    "gust": 2,
+    "runeblade-anvil": 3,
+    "detonate": 3,
+    "hard-bargain": 2,
+    "sirens-song": 1,
+    "treasure-trove": 3,
+    "ride-the-wind": 1,
+    "rebuke": 1,
+    "reckless-innovator": 3,
+    "sneaky-deckhand": 3,
+    "the-good-stuff": 1,
+    "kaisa": 3,
+    "noxus-hopeful": 3,
+    "scorched-earth": 1,
+    "battering-ram": 3,
+    "baron-nashor": 1,
+    "decree-of-rage": 1,
+    "switcheroo": 1,
+    "noxus-saboteur": 1
+  },
+  "sideboard": {
+    "decree-of-rage": 2,
+    "rebuke": 1,
+    "switcheroo": 1,
+    "noxus-saboteur": 1,
+    "minotaur-reckoner": 2
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 rhasa-the-sunderer",
+    "+1 decree-of-rage",
+    "+1 noxus-saboteur",
+    "+1 switcheroo"
+  ],
+  "played": "decks/tournament/community/dark-child.json"
+}

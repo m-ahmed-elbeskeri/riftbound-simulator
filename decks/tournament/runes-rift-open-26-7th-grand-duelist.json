@@ -1,0 +1,50 @@
+{
+  "name": "Runes & Rift Open 26 7th (runesandrift.com, RelliK)",
+  "legend": "grand-duelist",
+  "champion": "fiora-worthy",
+  "main": {
+    "fiora-worthy": 1,
+    "mobilize": 3,
+    "punch-first": 3,
+    "elder-dragon": 3,
+    "shepherds-heirloom": 3,
+    "sacrifice": 3,
+    "rift-herald": 3,
+    "rampage": 3,
+    "harnessed-dragon": 2,
+    "riposte": 2,
+    "repulse": 2,
+    "divining-shells": 2,
+    "challenge": 1,
+    "rengar-trophy-hunter": 3,
+    "kayle-justified": 3,
+    "poppy-paragon": 2,
+    "sett-brawler": 1
+  },
+  "battlefields": [
+    "sunken-temple",
+    "amateur-recital",
+    "risen-altar"
+  ],
+  "runes": {
+    "body": 8,
+    "order": 4
+  },
+  "sideboard": {
+    "decree-of-unity": 2,
+    "graves-blasting-through": 2,
+    "mordekaiser-dominating": 2,
+    "sabotage": 1,
+    "salvage": 1,
+    "fiora-victorious": 1,
+    "akshan-mischievous": 1
+  },
+  "source": "https://runesandrift.com/runes-rift-open-26-top-8-decklists/",
+  "event": "Runes & Rift Open 26",
+  "date": "2026-11-14",
+  "players": 51,
+  "placing": "7th",
+  "player": "RelliK",
+  "tier": 1,
+  "field": true
+}

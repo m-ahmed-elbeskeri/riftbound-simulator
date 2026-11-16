@@ -1,0 +1,64 @@
+{
+  "name": "Riftbound Regional Championship Europe, Stuttgart 3rd (runesandrift.com, DiamondHat) (repaired for the 2026-11-23 bans)",
+  "source": "https://runesandrift.com/riftbound-regional-championship-europe-top-8-decklists/",
+  "event": "Riftbound Regional Championship Europe, Stuttgart",
+  "date": "2026-11-06",
+  "players": 315,
+  "placing": "3rd",
+  "player": "DiamondHat",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "hunters-circle",
+    "rakelstake",
+    "valley-of-idols"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "main": {
+    "teemo-scout": 1,
+    "tideturner": 2,
+    "bedeviling-stranger": 3,
+    "scuttle-crab": 2,
+    "reckless-innovator": 3,
+    "blitzcrank-impassive": 2,
+    "astral-heron": 3,
+    "baron-nashor": 1,
+    "defy": 2,
+    "en-garde": 1,
+    "gust": 2,
+    "discipline": 3,
+    "rebuke": 2,
+    "not-so-fast": 1,
+    "switcheroo": 2,
+    "the-good-stuff": 3,
+    "blade-of-the-exile": 3,
+    "riven-deserter": 1,
+    "star-crossed": 1,
+    "vex-apathetic": 1,
+    "an-offer-you-cant-refuse": 1
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 1,
+    "star-crossed": 1,
+    "decree-of-focus": 2,
+    "defy": 1,
+    "vex-apathetic": 1,
+    "hush": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 zhonyas-hourglass",
+    "+1 an-offer-you-cant-refuse",
+    "+1 star-crossed",
+    "+1 vex-apathetic",
+    "battlefield star-spring to rakelstake",
+    "battlefield emperors-dais to valley-of-idols"
+  ],
+  "played": "decks/tournament/regional-europe-stuttgart-3rd-the-exile.json"
+}

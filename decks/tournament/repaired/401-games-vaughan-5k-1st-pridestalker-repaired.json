@@ -1,0 +1,53 @@
+{
+  "name": "401 Games Vaughan, Riftbound Radiance 5k 1st 6-0-1 (riftdecks.com, SSantoli#6397) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-rengar-pridestalker-339800",
+  "event": "401 Games Vaughan, Riftbound Radiance 5k",
+  "date": "2026-10-25",
+  "players": 126,
+  "placing": "1st 6-0-1",
+  "player": "SSantoli#6397",
+  "tier": 1,
+  "field": true,
+  "legend": "pridestalker",
+  "champion": "rengar-trophy-hunter",
+  "battlefields": [
+    "abandoned-hall",
+    "sandswept-tomb",
+    "seat-of-power"
+  ],
+  "runes": {
+    "body": 8,
+    "fury": 4
+  },
+  "main": {
+    "rengar-trophy-hunter": 1,
+    "inferna": 3,
+    "irresistible-faefolk": 3,
+    "pit-rookie": 3,
+    "first-mate": 3,
+    "grim-apothecary": 3,
+    "kinkou-initiate": 3,
+    "nidalee": 1,
+    "kaisa": 3,
+    "noxus-hopeful": 3,
+    "darius-trifarian": 1,
+    "elnuk-herd": 3,
+    "ferrous-forerunner": 1,
+    "punch-first": 3,
+    "thrill-of-the-hunt": 3,
+    "rampage": 3
+  },
+  "sideboard": {
+    "repulse": 2,
+    "unyielding-spirit": 1,
+    "falling-star": 1,
+    "stalwart-goatherd": 2,
+    "ferrous-forerunner": 2
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-2 brynhir-thundersong (sideboard)",
+    "battlefield emperors-dais to abandoned-hall"
+  ],
+  "played": "decks/tournament/401-games-vaughan-5k-1st-pridestalker.json"
+}

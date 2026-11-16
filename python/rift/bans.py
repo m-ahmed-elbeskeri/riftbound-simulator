@@ -102,6 +102,8 @@ def repair(spec, rb, lists, exclude):
     side = Counter(deck.get("sideboard") or {})
     changes = []
 
+    # Slots to fill: the banned copies, and a banned champion's copy when its replacement is already at three.
+    missing = 0
     champion = deck.get("champion")
     if champion in exclude:
         options = [c for c in space.champions if c not in exclude]
@@ -111,11 +113,13 @@ def repair(spec, rb, lists, exclude):
         deck["champion"] = new
         if main.get(champion):
             main[champion] -= 1
-        main[new] += 1
+        if main.get(new, 0) < 3:
+            main[new] += 1
+        else:
+            missing += 1
         changes.append(f"champion {champion} to {new}")
 
     # The banned copies out (a banned champion's own copy has already become the new champion).
-    missing = 0
     for card in sorted(c for c in main if c in exclude):
         n = main.pop(card)
         if n:

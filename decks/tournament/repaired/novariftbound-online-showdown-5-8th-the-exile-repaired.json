@@ -1,0 +1,66 @@
+{
+  "name": "NovaRiftbound's $2,000 Online Showdown 5 8th (riftdecks.com, 쓰레기캔) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-336291",
+  "event": "NovaRiftbound's $2,000 Online Showdown 5",
+  "date": "2026-10-18",
+  "players": 74,
+  "placing": "8th",
+  "player": "쓰레기캔",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "hunters-circle",
+    "forbidding-waste",
+    "rakelstake"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "main": {
+    "bedeviling-stranger": 3,
+    "scuttle-crab": 3,
+    "tideturner": 2,
+    "reckless-innovator": 3,
+    "blitzcrank-impassive": 1,
+    "astral-heron": 3,
+    "baron-nashor": 2,
+    "blade-of-the-exile": 3,
+    "the-good-stuff": 1,
+    "charm": 2,
+    "defy": 3,
+    "abandon": 1,
+    "battle-preparations": 2,
+    "discipline": 3,
+    "rebuke": 2,
+    "star-crossed": 1,
+    "riven-deserter": 1,
+    "tomb-raider-barbara": 1,
+    "ravenbloom-prefect": 1,
+    "not-so-fast": 1,
+    "vex-apathetic": 1
+  },
+  "sideboard": {
+    "hush": 1,
+    "ravenbloom-prefect": 1,
+    "tomb-raider-barbara": 1,
+    "whiteflame-protector": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+1 baron-nashor",
+    "+1 defy",
+    "+1 not-so-fast",
+    "+1 ravenbloom-prefect",
+    "+1 tomb-raider-barbara",
+    "+1 vex-apathetic",
+    "battlefield emperors-dais to hunters-circle",
+    "battlefield star-spring to rakelstake"
+  ],
+  "played": "decks/tournament/novariftbound-online-showdown-5-8th-the-exile.json"
+}

@@ -1,0 +1,65 @@
+{
+  "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 5th (runesandrift.com, TM2) (repaired for the 2026-11-23 bans)",
+  "source": "https://runesandrift.com/riftbound-showdown-orlando-top-8-decklists/",
+  "event": "Riftbound Showdown 25k, CoolStuffInc Orlando",
+  "date": "2026-11-01",
+  "players": 556,
+  "placing": "5th",
+  "player": "TM2",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "hunters-circle",
+    "valley-of-idols",
+    "rakelstake"
+  ],
+  "runes": {
+    "chaos": 7,
+    "calm": 5
+  },
+  "main": {
+    "defy": 3,
+    "discipline": 3,
+    "gust": 3,
+    "tideturner": 3,
+    "astral-heron": 3,
+    "blade-of-the-exile": 3,
+    "switcheroo": 2,
+    "scuttle-crab": 2,
+    "reckless-innovator": 2,
+    "bedeviling-stranger": 2,
+    "rebuke": 2,
+    "traveling-merchant": 1,
+    "not-so-fast": 2,
+    "star-crossed": 2,
+    "battle-preparations": 1,
+    "blitzcrank-impassive": 2,
+    "riven-deserter": 1,
+    "an-offer-you-cant-refuse": 1,
+    "tomb-raider-barbara": 1,
+    "decree-of-focus": 1
+  },
+  "sideboard": {
+    "tomb-raider-barbara": 1,
+    "decree-of-focus": 1,
+    "an-offer-you-cant-refuse": 1,
+    "baron-nashor": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+1 an-offer-you-cant-refuse",
+    "+1 decree-of-focus",
+    "+1 not-so-fast",
+    "+1 rebuke",
+    "+1 star-crossed",
+    "+1 tomb-raider-barbara",
+    "battlefield emperors-dais to hunters-circle",
+    "battlefield star-spring to valley-of-idols"
+  ],
+  "played": "decks/tournament/orlando-showdown-5th-the-exile.json"
+}

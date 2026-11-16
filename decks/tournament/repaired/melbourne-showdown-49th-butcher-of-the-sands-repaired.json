@@ -1,0 +1,56 @@
+{
+  "name": "Riftbound Showdown Melbourne 2026 49th 6-3-0 (riftdecks.com, LRDN) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-renekton-butcher-of-the-sands-337081",
+  "event": "Riftbound Showdown Melbourne 2026",
+  "date": "2026-10-23",
+  "players": 251,
+  "placing": "49th 6-3-0",
+  "player": "LRDN",
+  "tier": 1,
+  "field": false,
+  "legend": "butcher-of-the-sands",
+  "champion": "renekton-rage-fueled",
+  "battlefields": [
+    "black-market",
+    "protective-sands",
+    "seat-of-power"
+  ],
+  "runes": {
+    "body": 6,
+    "fury": 6
+  },
+  "main": {
+    "renekton-rage-fueled": 1,
+    "gem-jammer": 2,
+    "irresistible-faefolk": 3,
+    "pit-rookie": 3,
+    "bilgewater-tracker": 1,
+    "first-mate": 2,
+    "kinkou-initiate": 2,
+    "akshan-mischievous": 1,
+    "coalesced-energy": 3,
+    "kaisa": 3,
+    "noxus-hopeful": 3,
+    "rengar-trophy-hunter": 2,
+    "ferrous-forerunner": 2,
+    "skyfall-of-areion": 2,
+    "trinity-force": 3,
+    "punch-first": 2,
+    "sabotage": 1,
+    "falling-star": 2,
+    "dominus": 2
+  },
+  "sideboard": {
+    "decree-of-rage": 1,
+    "decree-of-strength": 2,
+    "sabotage": 2,
+    "brittle-steel": 1,
+    "falling-star": 1,
+    "ferrous-forerunner": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-2 brynhir-thundersong (sideboard)"
+  ],
+  "played": "decks/tournament/melbourne-showdown-49th-butcher-of-the-sands.json"
+}

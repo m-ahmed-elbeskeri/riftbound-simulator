@@ -1,0 +1,56 @@
+{
+  "name": "401 Games Vaughan, Riftbound Radiance 5k 2nd 6-1-0 (riftdecks.com, KZG Rowan#2300) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-rengar-pridestalker-339801",
+  "event": "401 Games Vaughan, Riftbound Radiance 5k",
+  "date": "2026-10-25",
+  "players": 126,
+  "placing": "2nd 6-1-0",
+  "player": "KZG Rowan#2300",
+  "tier": 1,
+  "field": true,
+  "legend": "pridestalker",
+  "champion": "rengar-trophy-hunter",
+  "battlefields": [
+    "sandswept-tomb",
+    "seat-of-power",
+    "abandoned-hall"
+  ],
+  "runes": {
+    "body": 8,
+    "fury": 4
+  },
+  "main": {
+    "rengar-trophy-hunter": 1,
+    "inferna": 3,
+    "irresistible-faefolk": 3,
+    "pit-rookie": 3,
+    "first-mate": 2,
+    "grim-apothecary": 3,
+    "kinkou-initiate": 3,
+    "nidalee": 2,
+    "pakaa-cub": 1,
+    "pyke": 1,
+    "kaisa": 3,
+    "noxus-hopeful": 3,
+    "darius-trifarian": 1,
+    "ferrous-forerunner": 1,
+    "punch-first": 3,
+    "sabotage": 3,
+    "thrill-of-the-hunt": 2,
+    "rampage": 2
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "brittle-steel": 2,
+    "noxian-demolitionist": 1,
+    "rampage": 1,
+    "ferrous-forerunner": 2
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-2 brynhir-thundersong (sideboard)",
+    "battlefield emperors-dais to sandswept-tomb",
+    "battlefield star-spring to abandoned-hall"
+  ],
+  "played": "decks/tournament/401-games-vaughan-5k-2nd-pridestalker.json"
+}

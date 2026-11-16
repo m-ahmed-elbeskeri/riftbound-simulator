@@ -569,9 +569,17 @@ python -m rift.deck_search --run ../runs/deck-search/riven --report     # report
 The engine now holds the 2026-11-23 Standard update (since 2026-11-15, in `BANNED_CARDS`, engine/src/deck.ts and
 rb-engine's deck.rs): Riven, Broken Blade; Zhonya's Hourglass; Stellacorn Herder; Nocturne, Horrifying; Rhasa the
 Sunderer; Brynhir Thundersong; Dazzling Aurora; Baited Hook; Emperor's Dais; Star Spring. `rb_py` never offers
-them and `validate_deck_json` refuses them, so the pool's `train` and `heldout` keep only the lists still legal
-(the others are under `illegal` in `decks/pool/manifest.json`). `rift/bans.py` keeps the update by date (`UPDATES`),
-for the next one announced before the engine takes it.
+them and `validate_deck_json` refuses them, so the lists that hold one are under `illegal` in
+`decks/pool/manifest.json`, as they were played. `rift/bans.py` keeps the update by date (`UPDATES`), for the next
+one announced before the engine takes it.
+
+    python -m rift.repair_pool [--bans 2026-11-23]
+
+writes each of those lists repaired by the rule below to `decks/tournament/repaired/<id>-repaired.json`, with its
+provenance (event, placing, player, tier, field) and what was changed (`repaired`, `changes`, `played` naming the
+list as played); `rb-deck-pool` takes them into `train` and `heldout`, so the pool keeps its size and every Legend.
+The card weights it repairs by are those of every list as played, so a list in `decks/postban-2026-11-23` gets the
+same repair in both. Rerun it, then `rb-deck-pool`, when a list is added or the update changes.
 
     python -m rift.bans --bans 2026-11-23 --out ../decks/postban-2026-11-23
 

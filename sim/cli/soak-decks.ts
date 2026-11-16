@@ -2,25 +2,29 @@
  * Every list in a folder plays: a smoke test for real decks, as
  * `soak-collection.ts` is for random ones. Each list meets the next `games` lists
  * in name order, from both seats. Reports any game that throws or never finishes.
+ * A list the deck rules refuse (a banned card: the pool keeps it as played, under
+ * `illegal`, and plays its repaired stand-in) is left out and counted.
  *
  *   npx tsx sim/cli/soak-decks.ts [--decks decks/tournament,decks/tournament/community] [--games 2] [--agent greedy] [--seed 1]
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { makeAgent } from "../agents/index.js";
+import { validateSpec } from "../deck.js";
 import type { DeckSpec } from "../deck.js";
 import { runGame } from "../game.js";
 import { loadModel } from "../value.js";
 import { num, parseArgs } from "./args.js";
 
 const args = parseArgs();
-const folders = (args.decks ?? "decks/tournament,decks/tournament/community,decks/tournament/pre-radiance").split(",");
+const folders = (args.decks ?? "decks/tournament,decks/tournament/community,decks/tournament/pre-radiance,decks/tournament/repaired").split(",");
 const games = num(args.games, 2);
 const seed = num(args.seed, 1);
 const agent = args.agent ?? "greedy";
 const model = loadModel();
 
 const lists: { file: string; spec: DeckSpec }[] = [];
+let refused = 0;
 for (const folder of folders) {
   let names: string[] = [];
   try {
@@ -28,8 +32,13 @@ for (const folder of folders) {
   } catch {
     continue;
   }
-  for (const name of names.sort()) lists.push({ file: join(folder, name), spec: JSON.parse(readFileSync(join(folder, name), "utf8")) as DeckSpec });
+  for (const name of names.sort()) {
+    const spec = JSON.parse(readFileSync(join(folder, name), "utf8")) as DeckSpec;
+    if (validateSpec(spec).length > 0) refused += 1;
+    else lists.push({ file: join(folder, name), spec });
+  }
 }
+console.log(`${lists.length} lists to play; ${refused} the deck rules refuse, left out`);
 
 let played = 0;
 let unfinished = 0;
