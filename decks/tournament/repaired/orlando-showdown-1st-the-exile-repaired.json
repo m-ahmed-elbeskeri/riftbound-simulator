@@ -1,0 +1,65 @@
+{
+  "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 1st (runesandrift.com, MERC Koopastar) (repaired for the 2026-11-23 bans)",
+  "source": "https://runesandrift.com/riftbound-showdown-orlando-top-8-decklists/",
+  "event": "Riftbound Showdown 25k, CoolStuffInc Orlando",
+  "date": "2026-11-01",
+  "players": 556,
+  "placing": "1st",
+  "player": "MERC Koopastar",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "hunters-circle",
+    "valley-of-idols",
+    "rakelstake"
+  ],
+  "runes": {
+    "chaos": 7,
+    "calm": 5
+  },
+  "main": {
+    "discipline": 3,
+    "tideturner": 3,
+    "astral-heron": 3,
+    "reckless-innovator": 3,
+    "bedeviling-stranger": 3,
+    "blade-of-the-exile": 3,
+    "defy": 3,
+    "gust": 2,
+    "rebuke": 2,
+    "scuttle-crab": 2,
+    "not-so-fast": 2,
+    "switcheroo": 1,
+    "star-crossed": 2,
+    "baron-nashor": 1,
+    "battle-preparations": 1,
+    "blitzcrank-impassive": 2,
+    "riven-deserter": 1,
+    "an-offer-you-cant-refuse": 1,
+    "decree-of-focus": 1,
+    "vex-apathetic": 1
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "an-offer-you-cant-refuse": 1,
+    "akali-silent": 1,
+    "hush": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+1 an-offer-you-cant-refuse",
+    "+1 decree-of-focus",
+    "+1 defy",
+    "+1 not-so-fast",
+    "+1 star-crossed",
+    "+1 vex-apathetic",
+    "battlefield emperors-dais to hunters-circle",
+    "battlefield star-spring to valley-of-idols"
+  ],
+  "played": "decks/tournament/orlando-showdown-1st-the-exile.json"
+}

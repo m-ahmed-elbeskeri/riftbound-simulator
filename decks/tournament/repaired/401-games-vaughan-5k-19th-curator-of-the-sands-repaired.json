@@ -1,0 +1,61 @@
+{
+  "name": "401 Games Vaughan, Riftbound Radiance 5k 19th 5-2-0 (riftdecks.com, Foxlooo#NA1) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-nasus-curator-of-the-sands-339818",
+  "event": "401 Games Vaughan, Riftbound Radiance 5k",
+  "date": "2026-10-25",
+  "players": 126,
+  "placing": "19th 5-2-0",
+  "player": "Foxlooo#NA1",
+  "tier": 1,
+  "field": false,
+  "legend": "curator-of-the-sands",
+  "champion": "nasus-ascended",
+  "battlefields": [
+    "rockfall-path",
+    "ruined-monastery",
+    "sigil-of-the-storm"
+  ],
+  "runes": {
+    "calm": 6,
+    "mind": 6
+  },
+  "main": {
+    "nasus-ascended": 1,
+    "steel-paws": 3,
+    "ravenbloom-student": 3,
+    "scuttle-crab": 2,
+    "tomb-raider-barbara": 1,
+    "astral-heron": 2,
+    "thousand-tailed-watcher": 3,
+    "the-empyrean": 1,
+    "bellows-breath": 3,
+    "defy": 3,
+    "retreat": 1,
+    "stupefy": 3,
+    "discipline": 3,
+    "emperors-divide": 1,
+    "premonition": 1,
+    "temporal-breach": 2,
+    "back-off": 2,
+    "find-your-center": 3,
+    "singularity": 1,
+    "not-so-fast": 1
+  },
+  "sideboard": {
+    "crumbling-sands": 1,
+    "decree-of-focus": 1,
+    "decree-of-insight": 1,
+    "hush": 1,
+    "temporal-breach": 1,
+    "pickpocket": 1,
+    "steraks-gage": 1,
+    "tomb-raider-barbara": 1,
+    "sprite-queen": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-1 zhonyas-hourglass",
+    "+1 not-so-fast"
+  ],
+  "played": "decks/tournament/401-games-vaughan-5k-19th-curator-of-the-sands.json"
+}

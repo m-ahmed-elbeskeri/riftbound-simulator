@@ -1,0 +1,54 @@
+{
+  "name": "Riftbound $10K, SCG CON Hartford 11th 5-2-0 (riftdecks.com, hermesloki) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-khazix-voidreaver-338003",
+  "event": "Riftbound $10K, SCG CON Hartford",
+  "date": "2026-10-24",
+  "players": 106,
+  "placing": "11th 5-2-0",
+  "player": "hermesloki",
+  "tier": 1,
+  "field": false,
+  "legend": "voidreaver",
+  "champion": "khazix",
+  "battlefields": [
+    "forbidding-waste",
+    "sandswept-tomb",
+    "abandoned-hall"
+  ],
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  },
+  "main": {
+    "khazix": 1,
+    "gust-monk": 2,
+    "irresistible-faefolk": 3,
+    "traveling-merchant": 3,
+    "fizz-trickster": 2,
+    "nidalee": 2,
+    "reckless-innovator": 3,
+    "tail-cloaked-matriarch": 2,
+    "vex-apathetic": 3,
+    "ruin-runner": 2,
+    "punch-first": 3,
+    "sabotage": 3,
+    "grim-resolve": 3,
+    "void-assault": 3,
+    "rampage": 2,
+    "star-crossed": 3
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 1,
+    "noxian-demolitionist": 2,
+    "fizz-trickster": 1,
+    "ravenbloom-prefect": 2,
+    "up-from-the-deep": 2,
+    "angler-beast": 1,
+    "graves-blasting-through": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "battlefield star-spring to abandoned-hall"
+  ],
+  "played": "decks/tournament/scg-con-hartford-10k-11th-voidreaver.json"
+}

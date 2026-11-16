@@ -1,0 +1,67 @@
+{
+  "name": "Riftbound $10K, SCG CON Hartford 4th 6-1-0 (riftdecks.com, PowersFire) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-337999",
+  "event": "Riftbound $10K, SCG CON Hartford",
+  "date": "2026-10-24",
+  "players": 106,
+  "placing": "4th 6-1-0",
+  "player": "PowersFire",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "rakelstake",
+    "hunters-circle",
+    "valley-of-idols"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "main": {
+    "bedeviling-stranger": 3,
+    "scuttle-crab": 2,
+    "tideturner": 3,
+    "reckless-innovator": 2,
+    "blitzcrank-impassive": 1,
+    "astral-heron": 3,
+    "blade-of-the-exile": 3,
+    "charm": 1,
+    "defy": 3,
+    "gust": 2,
+    "discipline": 3,
+    "rebuke": 2,
+    "ride-the-wind": 1,
+    "switcheroo": 2,
+    "star-crossed": 2,
+    "riven-deserter": 1,
+    "an-offer-you-cant-refuse": 1,
+    "not-so-fast": 1,
+    "baron-nashor": 1,
+    "vex-apathetic": 1,
+    "back-off": 1,
+    "twilight-shroud": 1
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 1,
+    "ravenbloom-prefect": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+1 an-offer-you-cant-refuse",
+    "+1 back-off",
+    "+1 baron-nashor",
+    "+1 not-so-fast",
+    "+1 twilight-shroud",
+    "+1 vex-apathetic",
+    "battlefield emperors-dais to rakelstake",
+    "battlefield star-spring to valley-of-idols"
+  ],
+  "played": "decks/tournament/scg-con-hartford-10k-4th-the-exile.json"
+}

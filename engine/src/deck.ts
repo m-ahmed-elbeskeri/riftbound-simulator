@@ -65,8 +65,12 @@ export const MAX_SIGNATURE_CARDS = 3;
 /**
  * The Standard Constructed ban list, by name, so every printing and every
  * copy is caught: the 31 Mar 2026 list, plus 24 Jul 2026 and 18 Sep 2026
- * (Rules Hub, "Constructed Format Legality", last updated 2026-09-18).
- * Battlefields are on it too. Radiance added nothing.
+ * (Rules Hub, "Constructed Format Legality", last updated 2026-09-18), plus
+ * Radiance's update effective 23 Nov 2026 (Riot, "Radiance Ban List Updates
+ * (Effective November 23, 2026)", playriftbound.com, announced 2026-11-13):
+ * eight cards and two battlefields, held here from 2026-11-15, before the date,
+ * so that the simulator plays the format that is about to be in force.
+ * Battlefields are on it too.
  */
 export const BANNED_CARDS: readonly string[] = [
   // 31 March 2026.
@@ -84,6 +88,17 @@ export const BANNED_CARDS: readonly string[] = [
   // 18 September 2026.
   "Ekko, Recurrent",
   "Stacked Deck",
+  // 23 November 2026 (Radiance Ban List Updates, announced 2026-11-13).
+  "Riven, Broken Blade",
+  "Zhonya's Hourglass",
+  "Stellacorn Herder",
+  "Nocturne, Horrifying",
+  "Rhasa the Sunderer",
+  "Brynhir Thundersong",
+  "Dazzling Aurora",
+  "Baited Hook",
+  "Emperor's Dais",
+  "Star Spring",
 ];
 
 /**

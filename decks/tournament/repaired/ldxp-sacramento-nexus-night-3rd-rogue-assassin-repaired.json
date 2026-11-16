@@ -1,0 +1,63 @@
+{
+  "name": "Nexus Night Constructed, LDXP Sacramento 3rd (riftdecks.com, Aiden Jung) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-akali-rogue-assassin-336844",
+  "event": "Nexus Night Constructed, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 64,
+  "placing": "3rd",
+  "player": "Aiden Jung",
+  "tier": 1,
+  "field": true,
+  "legend": "rogue-assassin",
+  "champion": "akali-deadly-weapon",
+  "battlefields": [
+    "ruined-monastery",
+    "sigil-of-the-storm",
+    "void-gate"
+  ],
+  "runes": {
+    "calm": 5,
+    "fury": 7
+  },
+  "main": {
+    "akali-deadly-weapon": 1,
+    "lonely-poro": 2,
+    "mischievous-marai": 2,
+    "mournful-witness": 1,
+    "bilgewater-tracker": 2,
+    "kaisa": 3,
+    "blitzcrank-impassive": 2,
+    "astral-heron": 3,
+    "long-sword": 2,
+    "steraks-gage": 1,
+    "defy": 3,
+    "shuriken-flip": 3,
+    "block": 1,
+    "discipline": 3,
+    "double-trouble": 1,
+    "falling-star": 2,
+    "back-off": 2,
+    "ferrous-forerunner": 2,
+    "not-so-fast": 1,
+    "tomb-raider-barbara": 1,
+    "irelia-fervent": 1,
+    "hush": 1
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "decree-of-rage": 1,
+    "disarming-rake": 1,
+    "akali-silent": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+2 ferrous-forerunner",
+    "+1 hush",
+    "+1 irelia-fervent",
+    "+1 not-so-fast",
+    "+1 tomb-raider-barbara"
+  ],
+  "played": "decks/tournament/ldxp-sacramento-nexus-night-3rd-rogue-assassin.json"
+}

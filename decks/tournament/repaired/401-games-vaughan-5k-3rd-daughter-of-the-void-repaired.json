@@ -1,0 +1,56 @@
+{
+  "name": "401 Games Vaughan, Riftbound Radiance 5k 3rd 6-1-0 (riftdecks.com, Priscient#NA1) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-kai-sa-daughter-of-the-void-339802",
+  "event": "401 Games Vaughan, Riftbound Radiance 5k",
+  "date": "2026-10-25",
+  "players": 126,
+  "placing": "3rd 6-1-0",
+  "player": "Priscient#NA1",
+  "tier": 1,
+  "field": true,
+  "legend": "daughter-of-the-void",
+  "champion": "kaisa",
+  "battlefields": [
+    "frozen-fortress",
+    "rockfall-path",
+    "vilemaws-lair"
+  ],
+  "runes": {
+    "fury": 6,
+    "mind": 6
+  },
+  "main": {
+    "kaisa": 1,
+    "plundering-poro": 3,
+    "watchful-sentry": 3,
+    "bilgewater-tracker": 3,
+    "lecturing-yordle": 2,
+    "noxus-hopeful": 3,
+    "thousand-tailed-watcher": 3,
+    "the-empyrean": 2,
+    "bellows-breath": 2,
+    "hextech-ray": 2,
+    "stupefy": 3,
+    "falling-star": 3,
+    "smoke-screen": 2,
+    "temporal-breach": 3,
+    "time-warp": 2,
+    "decree-of-rage": 2,
+    "pickpocket": 1
+  },
+  "sideboard": {
+    "decree-of-insight": 2,
+    "decree-of-rage": 1,
+    "brittle-steel": 1,
+    "pickpocket": 1,
+    "thermo-beam": 1,
+    "the-empyrean": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 brynhir-thundersong",
+    "+2 decree-of-rage",
+    "+1 pickpocket"
+  ],
+  "played": "decks/tournament/401-games-vaughan-5k-3rd-daughter-of-the-void.json"
+}

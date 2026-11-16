@@ -1,15 +1,15 @@
 {
  "dir": "port/golden",
  "files": 149,
- "tests": 4412,
- "testsWithScenarios": 3187,
- "testsClean": 3187,
+ "tests": 4413,
+ "testsWithScenarios": 3188,
+ "testsClean": 3188,
  "testsPartial": 0,
  "testsFailed": 0,
  "testsWithoutScenarios": 1225,
- "scenarios": 4102,
- "scenariosClean": 4102,
- "steps": 206367,
+ "scenarios": 4103,
+ "scenariosClean": 4103,
+ "steps": 204768,
  "failures": {},
  "cleanByTopModule": {
   "2": 45,
@@ -17,11 +17,11 @@
   "4": 338,
   "5": 117,
   "6": 1054,
-  "7": 455,
+  "7": 457,
   "8": 390,
   "9": 42,
   "10": 135,
-  "11": 1520
+  "11": 1519
  },
  "testsWithoutScenariosBySubject": {
   "(no engine call)": 477,
@@ -260,5 +260,5 @@
   "weaponmaster.jsonl": 1,
   "zone-actions.jsonl": 11
  },
- "seconds": 460
+ "seconds": 845
 }

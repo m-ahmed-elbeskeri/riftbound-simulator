@@ -1,0 +1,63 @@
+{
+  "name": "Radiance Set Release Case Tournament, Runes & Rift 4th (runesandrift.com, Redik) (repaired for the 2026-11-23 bans)",
+  "source": "https://runesandrift.com/radiance-set-release-tournament-top-8-decklists/",
+  "event": "Radiance Set Release Case Tournament, Runes & Rift",
+  "date": "2026-10-25",
+  "players": 105,
+  "placing": "4th",
+  "player": "Redik",
+  "tier": 1,
+  "field": true,
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "battlefields": [
+    "zaun-warrens",
+    "minefield",
+    "sandswept-tomb"
+  ],
+  "runes": {
+    "chaos": 9,
+    "order": 3
+  },
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "ride-the-wind": 3,
+    "traveling-merchant": 3,
+    "seal-of-discord": 3,
+    "lightning-rush": 3,
+    "trifarian-captain": 3,
+    "gust": 2,
+    "tideturner": 2,
+    "last-rites": 2,
+    "reckless-innovator": 2,
+    "rebuke": 1,
+    "flash": 1,
+    "switcheroo": 2,
+    "star-crossed": 2,
+    "abandon": 1,
+    "decree-of-unity": 1,
+    "bedeviling-stranger": 1,
+    "fizz-trickster": 2,
+    "ezreal-prodigy": 1,
+    "an-offer-you-cant-refuse": 2,
+    "hard-bargain": 1,
+    "vex-apathetic": 1
+  },
+  "sideboard": {
+    "heedless-resurrection": 1,
+    "vi-peacekeeper": 1,
+    "ravenbloom-prefect": 1,
+    "decree-of-unity": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 nocturne-horrifying",
+    "-3 rhasa-the-sunderer",
+    "+2 an-offer-you-cant-refuse",
+    "+1 hard-bargain",
+    "+1 star-crossed",
+    "+1 switcheroo",
+    "+1 vex-apathetic"
+  ],
+  "played": "decks/tournament/radiance-set-release-case-4th-heart-of-the-tempest.json"
+}

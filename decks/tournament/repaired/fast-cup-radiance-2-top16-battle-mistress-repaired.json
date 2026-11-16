@@ -1,0 +1,49 @@
+{
+  "name": "Fast Cup Radiance #2, Circle TCG Top16 (riftdecks.com, Nera) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-sivir-battle-mistress-336513",
+  "event": "Fast Cup Radiance #2, Circle TCG",
+  "date": "2026-10-20",
+  "players": 21,
+  "placing": "Top16",
+  "player": "Nera",
+  "tier": 1,
+  "field": false,
+  "legend": "battle-mistress",
+  "champion": "sivir-mercenary",
+  "battlefields": [
+    "forgotten-monument",
+    "sigil-of-the-storm",
+    "sunken-temple"
+  ],
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  },
+  "main": {
+    "sivir-mercenary": 1,
+    "mindsplitter": 2,
+    "seraphic-wyvern": 3,
+    "stormclaw-ursine": 2,
+    "ocean-drake": 3,
+    "baron-nashor": 1,
+    "corrupted-dragon": 2,
+    "elder-dragon": 3,
+    "volibear-imposing": 2,
+    "the-good-stuff": 3,
+    "flurry-of-blades": 3,
+    "mobilize": 3,
+    "ride-the-wind": 3,
+    "satchel-charge": 3,
+    "catalyst-of-aeons": 3,
+    "anivia-primal": 1,
+    "star-crossed": 2
+  },
+  "sideboard": {},
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 dazzling-aurora",
+    "+1 anivia-primal",
+    "+2 star-crossed"
+  ],
+  "played": "decks/tournament/fast-cup-radiance-2-top16-battle-mistress.json"
+}

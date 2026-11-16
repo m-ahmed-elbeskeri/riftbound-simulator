@@ -1,0 +1,63 @@
+{
+  "name": "Runes & Rift Open 25 1st (runesandrift.com, Simple) (repaired for the 2026-11-23 bans)",
+  "source": "https://runesandrift.com/riftbound-top-8-decklists-rro-25/",
+  "event": "Runes & Rift Open 25",
+  "date": "2026-10-18",
+  "players": 22,
+  "placing": "1st",
+  "player": "Simple",
+  "tier": 1,
+  "field": true,
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "battlefields": [
+    "zaun-warrens",
+    "minefield",
+    "ruined-monastery"
+  ],
+  "runes": {
+    "chaos": 9,
+    "order": 3
+  },
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "traveling-merchant": 3,
+    "seal-of-discord": 3,
+    "tail-cloaked-matriarch": 3,
+    "lightning-rush": 3,
+    "trifarian-captain": 3,
+    "gust": 2,
+    "ride-the-wind": 2,
+    "last-rites": 2,
+    "tornado-warrior": 2,
+    "bedeviling-stranger": 2,
+    "flash": 1,
+    "switcheroo": 2,
+    "star-crossed": 2,
+    "shadows-of-the-past": 1,
+    "an-offer-you-cant-refuse": 2,
+    "fizz-trickster": 2,
+    "ezreal-prodigy": 1,
+    "vex-apathetic": 1,
+    "decree-of-unity": 1,
+    "rebuke": 1
+  },
+  "sideboard": {
+    "vex-apathetic": 1,
+    "decree-of-unity": 1,
+    "abandon": 1,
+    "ravenbloom-prefect": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 nocturne-horrifying",
+    "-3 rhasa-the-sunderer",
+    "+1 an-offer-you-cant-refuse",
+    "+1 decree-of-unity",
+    "+1 rebuke",
+    "+1 star-crossed",
+    "+1 switcheroo",
+    "+1 vex-apathetic"
+  ],
+  "played": "decks/tournament/runes-rift-open-25-1st-heart-of-the-tempest.json"
+}

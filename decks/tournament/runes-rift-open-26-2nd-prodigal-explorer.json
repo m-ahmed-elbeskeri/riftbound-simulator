@@ -1,0 +1,50 @@
+{
+  "name": "Runes & Rift Open 26 2nd (runesandrift.com, GK)",
+  "legend": "prodigal-explorer",
+  "champion": "ezreal-prodigy",
+  "main": {
+    "ezreal-prodigy": 1,
+    "stupefy": 3,
+    "thousand-tailed-watcher": 3,
+    "gust": 3,
+    "pack-of-wonders": 3,
+    "wages-of-pain": 3,
+    "bellows-breath": 3,
+    "deadly-flourish": 3,
+    "bewitching-spirit": 3,
+    "treasure-trove": 2,
+    "star-crossed": 2,
+    "the-list": 2,
+    "singularity": 1,
+    "hard-bargain": 1,
+    "an-offer-you-cant-refuse": 1,
+    "fizz-trickster": 3,
+    "vex-apathetic": 3
+  },
+  "battlefields": [
+    "sigil-of-the-storm",
+    "void-gate",
+    "frozen-fortress"
+  ],
+  "runes": {
+    "mind": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "angler-beast": 2,
+    "decree-of-insight": 2,
+    "an-offer-you-cant-refuse": 2,
+    "unchecked-power": 1,
+    "mindsplitter": 1,
+    "aspiring-engineer": 1,
+    "khazix": 1
+  },
+  "source": "https://runesandrift.com/runes-rift-open-26-top-8-decklists/",
+  "event": "Runes & Rift Open 26",
+  "date": "2026-11-14",
+  "players": 51,
+  "placing": "2nd",
+  "player": "GK",
+  "tier": 1,
+  "field": true
+}

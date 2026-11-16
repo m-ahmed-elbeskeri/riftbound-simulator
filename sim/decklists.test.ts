@@ -13,6 +13,8 @@ import type { DeckSpec } from "./deck.js";
 
 const index = cardIndex();
 
+// A legal Kennen list. Its Nocturne, Horrifying and Rhasa the Sunderer, banned
+// on 23 Nov 2026, became Salvage and Shadow Order Disciple.
 const KENNEN = `
 # a comment
 event: Test Open
@@ -27,7 +29,7 @@ L: 1 Kennen, Heart of the Tempest
 C: 1 Kennen, Storm of Shuriken
 R: 9 Chaos Rune; 3 Order Rune
 B: 1 Minefield; 1 Ruined Monastery; 1 Zaun Warrens
-M: 2 Bedeviling Stranger; 3 Traveling Merchant; 3 Trifarian Captain; 1 Ezreal, Prodigy; 2 Fizz, Trickster; 2 Tornado Warrior; 2 Nocturne, Horrifying; 3 Tail-Cloaked Matriarch; 3 Rhasa the Sunderer; 3 Seal of Discord; 2 Last Rites; 2 Gust; 3 Lightning Rush; 1 Flash; 2 Ride the Wind; 2 Switcheroo; 1 Shadows of the Past; 2 Star-Crossed
+M: 2 Bedeviling Stranger; 3 Traveling Merchant; 3 Trifarian Captain; 1 Ezreal, Prodigy; 2 Fizz, Trickster; 2 Tornado Warrior; 2 Salvage; 3 Tail-Cloaked Matriarch; 3 Shadow Order Disciple; 3 Seal of Discord; 2 Last Rites; 2 Gust; 3 Lightning Rush; 1 Flash; 2 Ride the Wind; 2 Switcheroo; 1 Shadows of the Past; 2 Star-Crossed
 S: 1 Abandon; 2 An Offer You Can't Refuse
 `;
 
@@ -168,7 +170,8 @@ interface Manifest {
 
 describe("the lists in decks/tournament", () => {
   const manifest = JSON.parse(readFileSync("decks/pool/manifest.json", "utf8")) as Manifest;
-  const folders = Object.values(TIER_FOLDER).map((f) => join("decks/tournament", f).replaceAll("\\", "/"));
+  // The tier folders, and the stand-ins for lists a ban made illegal (`python -m rift.repair_pool`).
+  const folders = [...Object.values(TIER_FOLDER), "repaired"].map((f) => join("decks/tournament", f).replaceAll("\\", "/"));
   const files = folders.filter((folder) => existsSync(folder)).flatMap((folder) =>
     readdirSync(folder)
       .filter((f) => f.endsWith(".json"))
@@ -176,6 +179,18 @@ describe("the lists in decks/tournament", () => {
   );
   const pooled = new Set([...manifest.train, ...manifest.heldout].map((d) => d.source));
   const illegal = new Set(manifest.illegal.map((d) => d.source));
+
+  it("a list a ban made illegal has a repaired stand-in in the pool", () => {
+    const repaired = files.filter((f) => f.startsWith("decks/tournament/repaired/"));
+    const played = new Map(repaired.map((f) => [JSON.parse(readFileSync(f, "utf8")).played as string, f]));
+    for (const d of manifest.illegal.filter((d) => d.source.startsWith("decks/tournament/"))) {
+      if (!d.errors.every((e) => e.startsWith("bannedCard"))) continue;
+      const standIn = played.get(d.source);
+      expect(standIn, `${d.source} has no repaired stand-in`).toBeDefined();
+      expect(pooled.has(standIn!), `${standIn} is not in the pool`).toBe(true);
+    }
+    for (const f of repaired) expect(illegal.has(JSON.parse(readFileSync(f, "utf8")).played), `${f} stands in for a legal list`).toBe(true);
+  });
 
   it("are all in the manifest, in train, heldout or illegal, and the two validators agree", () => {
     expect(files.length).toBeGreaterThan(40);

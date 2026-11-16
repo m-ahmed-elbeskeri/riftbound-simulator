@@ -1,0 +1,63 @@
+{
+  "name": "Riftbound $10K, SCG CON Hartford 1st 8-0-0 (riftdecks.com, NicT17) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-337996",
+  "event": "Riftbound $10K, SCG CON Hartford",
+  "date": "2026-10-24",
+  "players": 106,
+  "placing": "1st 8-0-0",
+  "player": "NicT17",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "hunters-circle",
+    "hallowed-tomb",
+    "rakelstake"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "main": {
+    "bedeviling-stranger": 2,
+    "scuttle-crab": 3,
+    "tideturner": 3,
+    "reckless-innovator": 2,
+    "blitzcrank-impassive": 2,
+    "astral-heron": 3,
+    "blade-of-the-exile": 3,
+    "defy": 3,
+    "gust": 2,
+    "battle-preparations": 2,
+    "discipline": 3,
+    "rebuke": 2,
+    "switcheroo": 2,
+    "star-crossed": 2,
+    "riven-deserter": 1,
+    "not-so-fast": 2,
+    "tomb-raider-barbara": 1,
+    "decree-of-focus": 1,
+    "baron-nashor": 1
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 1,
+    "tomb-raider-barbara": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+1 baron-nashor",
+    "+1 blitzcrank-impassive",
+    "+1 decree-of-focus",
+    "+2 not-so-fast",
+    "+1 tomb-raider-barbara",
+    "battlefield emperors-dais to hunters-circle",
+    "battlefield star-spring to rakelstake"
+  ],
+  "played": "decks/tournament/scg-con-hartford-10k-1st-the-exile.json"
+}

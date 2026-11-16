@@ -1,0 +1,65 @@
+{
+  "name": "Riftbound Showdown 25k, LDXP Sacramento 5th (runesandrift.com, Capt.Dewgong) (repaired for the 2026-11-23 bans)",
+  "source": "https://runesandrift.com/riftbound-showdown-sacramento-top-8-decklists/",
+  "event": "Riftbound Showdown 25k, LDXP Sacramento",
+  "date": "2026-10-24",
+  "players": 755,
+  "placing": "5th",
+  "player": "Capt.Dewgong",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "rakelstake",
+    "hunters-circle",
+    "valley-of-idols"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "main": {
+    "astral-heron": 3,
+    "baron-nashor": 1,
+    "bedeviling-stranger": 3,
+    "blade-of-the-exile": 3,
+    "charm": 1,
+    "defy": 3,
+    "discipline": 3,
+    "gust": 2,
+    "not-so-fast": 2,
+    "rebuke": 1,
+    "reckless-innovator": 2,
+    "ride-the-wind": 1,
+    "scuttle-crab": 2,
+    "star-crossed": 2,
+    "switcheroo": 2,
+    "tideturner": 2,
+    "twilight-shroud": 1,
+    "vex-apathetic": 2,
+    "vilemaw": 1,
+    "riven-deserter": 1,
+    "an-offer-you-cant-refuse": 2
+  },
+  "sideboard": {
+    "akali-silent": 1,
+    "decree-of-focus": 1,
+    "hush": 1,
+    "tomb-raider-barbara": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+2 an-offer-you-cant-refuse",
+    "+1 gust",
+    "+1 not-so-fast",
+    "+1 star-crossed",
+    "+1 vex-apathetic",
+    "battlefield emperors-dais to rakelstake",
+    "battlefield star-spring to valley-of-idols"
+  ],
+  "played": "decks/tournament/ldxp-sacramento-showdown-5th-the-exile.json"
+}

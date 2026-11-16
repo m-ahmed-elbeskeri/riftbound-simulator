@@ -1,0 +1,59 @@
+{
+  "name": "Riftbound Showdown 25k, CoolStuffInc Orlando 4th (runesandrift.com, Frosty) (repaired for the 2026-11-23 bans)",
+  "source": "https://runesandrift.com/riftbound-showdown-orlando-top-8-decklists/",
+  "event": "Riftbound Showdown 25k, CoolStuffInc Orlando",
+  "date": "2026-11-01",
+  "players": 556,
+  "placing": "4th",
+  "player": "Frosty",
+  "tier": 1,
+  "field": true,
+  "legend": "daughter-of-the-void",
+  "champion": "kaisa",
+  "battlefields": [
+    "void-gate",
+    "rockfall-path",
+    "frozen-fortress"
+  ],
+  "runes": {
+    "fury": 7,
+    "mind": 5
+  },
+  "main": {
+    "kaisa": 1,
+    "hextech-ray": 3,
+    "noxus-hopeful": 3,
+    "falling-star": 3,
+    "lecturing-yordle": 3,
+    "stupefy": 3,
+    "thousand-tailed-watcher": 3,
+    "temporal-breach": 3,
+    "bilgewater-tracker": 3,
+    "smoke-screen": 2,
+    "singularity": 2,
+    "time-warp": 2,
+    "bellows-breath": 2,
+    "the-empyrean": 2,
+    "consult-the-past": 1,
+    "brittle-steel": 1,
+    "decree-of-rage": 1,
+    "ferrous-forerunner": 1,
+    "thermo-beam": 1
+  },
+  "sideboard": {
+    "decree-of-rage": 2,
+    "thermo-beam": 1,
+    "ferrous-forerunner": 1,
+    "retreat": 1,
+    "bellows-breath": 1,
+    "brittle-steel": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 brynhir-thundersong",
+    "+1 decree-of-rage",
+    "+1 ferrous-forerunner",
+    "+1 thermo-beam"
+  ],
+  "played": "decks/tournament/orlando-showdown-4th-daughter-of-the-void.json"
+}

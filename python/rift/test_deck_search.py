@@ -117,8 +117,9 @@ class OnTheEngine(unittest.TestCase):
         cls.lists = [row["deck"] for row in meta.tournament_lists()[1]]
 
     def test_neighbours_are_legal_distinct_and_one_change_away(self):
-        start = D.start_spec("the-exile", self.rb)
-        proposer = D.Proposer(self.rb, "the-exile", self.lists)
+        # Lillia: the November bans left Riven, The Exile no legal list in the pool.
+        start = D.start_spec("bashful-bloom", self.rb)
+        proposer = D.Proposer(self.rb, "bashful-bloom", self.lists)
         made = proposer.neighbours(start, 30, np.random.default_rng(3))
         self.assertEqual(len(made), 30)
         texts = [D.canonical(spec) for spec, _ in made]
@@ -137,7 +138,7 @@ class OnTheEngine(unittest.TestCase):
 
     def test_a_tiny_search_runs_writes_and_resumes_without_replaying(self):
         with tempfile.TemporaryDirectory() as folder:
-            argv = ["--run", folder, "--start", "the-exile", "--pilot", "greedy", "--rounds", "2,4", "--candidates", "4", "--confirm", "4", "--steps", "1", "--final", "4", "--slots", "16", "--threads", "2", "--dll", DLL]
+            argv = ["--run", folder, "--start", "bashful-bloom", "--pilot", "greedy", "--rounds", "2,4", "--candidates", "4", "--confirm", "4", "--steps", "1", "--final", "4", "--slots", "16", "--threads", "2", "--dll", DLL]
             D.main(argv)
             for name in ("run.json", "games.jsonl", "steps.jsonl", "report.md"):
                 self.assertTrue(os.path.exists(os.path.join(folder, name)), name)

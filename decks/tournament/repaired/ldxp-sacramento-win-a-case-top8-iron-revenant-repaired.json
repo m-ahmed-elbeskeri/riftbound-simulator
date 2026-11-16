@@ -1,0 +1,59 @@
+{
+  "name": "LDXP Sacramento, Radiance Win-A-Case Top8 (riftdecks.com, Calvin) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-mordekaiser-iron-revenant-336882",
+  "event": "LDXP Sacramento, Radiance Win-A-Case",
+  "date": "2026-10-23",
+  "players": 63,
+  "placing": "Top8",
+  "player": "Calvin",
+  "tier": 1,
+  "field": true,
+  "legend": "iron-revenant",
+  "champion": "mordekaiser-dominating",
+  "battlefields": [
+    "minefield",
+    "ruined-monastery",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "fury": 6,
+    "order": 6
+  },
+  "main": {
+    "mordekaiser-dominating": 1,
+    "blast-corps-cadet": 2,
+    "carrion-dredger": 3,
+    "honest-broker": 1,
+    "trifarian-captain": 3,
+    "bilgewater-tracker": 1,
+    "escaped-grayback": 2,
+    "leblanc-fragmented": 2,
+    "vanguard-captain": 2,
+    "xin-zhao-vigilant": 2,
+    "kaisa": 3,
+    "spectral-matron": 2,
+    "darius-trifarian": 1,
+    "vi-peacekeeper": 3,
+    "ferrous-forerunner": 2,
+    "seal-of-unity": 2,
+    "long-sword": 2,
+    "falling-star": 1,
+    "hidden-blade": 2,
+    "realm-of-death": 3
+  },
+  "sideboard": {
+    "decree-of-rage": 1,
+    "cull-the-weak": 1,
+    "falling-star": 1,
+    "salvage": 2,
+    "ashe-focused": 2,
+    "ferrous-forerunner": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-1 brynhir-thundersong",
+    "-1 brynhir-thundersong (sideboard)",
+    "+1 ferrous-forerunner"
+  ],
+  "played": "decks/tournament/ldxp-sacramento-win-a-case-top8-iron-revenant.json"
+}

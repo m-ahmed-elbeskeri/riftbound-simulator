@@ -17,7 +17,6 @@
     "twisted-fate-gambler": 1,
     "warmogs-armor": 2,
     "illaoi-prophet-of-the-great-kraken": 2,
-    "dazzling-aurora": 1,
     "cursed-sarcophagus": 3,
     "bedeviling-stranger": 2,
     "stormclaw-ursine": 2,
@@ -28,7 +27,8 @@
     "tools-of-empire": 2,
     "gemhand-hunter": 1,
     "maduli-the-gatekeeper": 1,
-    "armored-tusker": 1
+    "armored-tusker": 1,
+    "star-crossed": 1
   },
   "battlefields": [
     "durand-memorial",

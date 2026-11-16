@@ -1,0 +1,60 @@
+{
+  "name": "Best of riven guaranteed Priven Oriented (piltoverarchive.com, Cesar) (repaired for the 2026-11-23 bans)",
+  "source": "https://piltoverarchive.com/decks/view/493c5f53-dac5-4385-aca1-e353f5182e9d",
+  "event": "Piltover Archive, most viewed Radiance list for a top Legend",
+  "date": "2026-11-08",
+  "placing": "16.2k views",
+  "player": "Cesar",
+  "tier": 2,
+  "field": false,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "rakelstake",
+    "valley-of-idols",
+    "hunters-circle"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "main": {
+    "gust": 3,
+    "hunker-down": 2,
+    "ki-burst": 2,
+    "defy": 3,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 2,
+    "battle-preparations": 2,
+    "bedeviling-stranger": 2,
+    "discipline": 3,
+    "scuttle-crab": 3,
+    "treasure-hunter": 3,
+    "reckless-innovator": 3,
+    "blade-of-the-exile": 3,
+    "blitzcrank-impassive": 2,
+    "riven-deserter": 3,
+    "baron-nashor": 1,
+    "star-crossed": 1,
+    "vex-apathetic": 1
+  },
+  "sideboard": {
+    "decree-of-focus": 2,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 1,
+    "not-so-fast": 1,
+    "star-crossed": 1,
+    "vex-apathetic": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-2 stellacorn-herder",
+    "+1 an-offer-you-cant-refuse",
+    "+1 star-crossed",
+    "+1 vex-apathetic",
+    "battlefield emperors-dais to rakelstake",
+    "battlefield star-spring to valley-of-idols"
+  ],
+  "played": "decks/tournament/community/the-exile.json"
+}

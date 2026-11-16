@@ -1287,15 +1287,38 @@ built when a card asks for it.
     total.*~~ `pointGained` always carries the new total now.
   - The simulator offers every group of two or more units moving together
     (up to four; more than that, pairs and "all but one"), not only all.
-- **The Standard ban list (2026-10-03).** `validateDeck` reports
+- **The Standard ban list (2026-10-03; updated 2026-11-15).** `validateDeck` reports
   `bannedCard` for any card, battlefield included, named in `BANNED_CARDS`
-  (`src/deck.ts`): the 31 Mar, 24 Jul and 18 Sep 2026 lists. Master Yi, Wuju
-  Bladesman is banned in 2v2 only and is not listed. `GameSetup.allowBanned`
-  turns the check off, and only replays of games recorded before a ban set
-  it. The stock lists dropped their banned cards: Vex's three Stacked Deck
-  became a third Gust, Rebuke and Switcheroo; Diana's and Teemo's Stacked
-  Deck became Dredge Up; Teemo's Fight or Flight became a third Switcheroo
-  and Gust. The deck search never offers a banned card.
+  (`src/deck.ts`): the 31 Mar, 24 Jul and 18 Sep 2026 lists, and Radiance's
+  update effective 23 Nov 2026 (Riot, "Radiance Ban List Updates (Effective
+  November 23, 2026)", playriftbound.com, announced 2026-11-13: Riven, Broken
+  Blade; Zhonya's Hourglass; Stellacorn Herder; Nocturne, Horrifying; Rhasa
+  the Sunderer; Brynhir Thundersong; Dazzling Aurora; Baited Hook; Emperor's
+  Dais; Star Spring). **Deviation in time:** that update is in force here from
+  2026-11-15, eight days before Riot's date, so the simulator trains and plays
+  on the format about to be in force; there is no dated ban list, and a game
+  "before 2026-11-23" cannot be asked for. Master Yi, Wuju Bladesman is banned
+  in 2v2 only and is not listed. `GameSetup.allowBanned` turns the check off,
+  and only replays of games recorded before a ban set it. The stock lists
+  dropped their banned cards: Vex's three Stacked Deck became a third Gust,
+  Rebuke and Switcheroo; Diana's and Teemo's Stacked Deck became Dredge Up;
+  Teemo's Fight or Flight became a third Switcheroo and Gust. For the November
+  update, by `python/rift/bans.py`'s repair rule (the deck's own sideboard
+  first, then the Legend's most-played legal card in the tournament lists; a
+  battlefield, the Legend's most-played legal one): Akali's three Zhonya's
+  Hourglass and three Stellacorn Herder became three Blitzcrank, Impassive, two
+  Kai'Sa, Survivor and a third Falling Star, her Star Spring Sigil of the
+  Storm; Master Yi's two Zhonya's Hourglass became a Disarming Rake and a
+  second Sabotage (from `decks/proper/yi-bo3.json`, the same list with its
+  sideboard), his Emperor's Dais and Star Spring Seat of Power and Abandoned
+  Hall; Kennen's three Rhasa the Sunderer became a second and third Gust and a
+  third Star-Crossed; Rengar's Emperor's Dais and Star Spring became Sandswept
+  Tomb and Abandoned Hall; Diana's Star Spring became Targon's Peak; Irelia's
+  (`decks/proper/irelia.json`) three Stellacorn Herder and two Zhonya's
+  Hourglass became an Adaptatron, a Ravenbloom Prefect, a Switcheroo, a second
+  Not So Fast and a second Vex, Apathetic, all from its sideboard. Six
+  `decks/evolved` lists and the three `decks/exam` decks were repaired by the
+  same rule (`plan/STATUS.md`). The deck search never offers a banned card.
 - **Chaos, Origins (`src/decks/chaos-ogn.ts`).**
   - ~~*Super Mega Death Rocket!* — a triggered ability cannot carry a chosen
     cost, so "discard 1 to return this" discards as part of the effect, and

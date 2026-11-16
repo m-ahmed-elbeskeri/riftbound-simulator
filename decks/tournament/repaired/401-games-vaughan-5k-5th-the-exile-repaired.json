@@ -1,0 +1,62 @@
+{
+  "name": "401 Games Vaughan, Riftbound Radiance 5k 5th 6-1-0 (riftdecks.com, jyk#tcg) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-the-exile-339804",
+  "event": "401 Games Vaughan, Riftbound Radiance 5k",
+  "date": "2026-10-25",
+  "players": 126,
+  "placing": "5th 6-1-0",
+  "player": "jyk#tcg",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "rakelstake",
+    "hunters-circle",
+    "valley-of-idols"
+  ],
+  "runes": {
+    "calm": 5,
+    "chaos": 7
+  },
+  "main": {
+    "bedeviling-stranger": 1,
+    "evelynn": 1,
+    "tideturner": 3,
+    "treasure-hunter": 3,
+    "reckless-innovator": 3,
+    "vex-apathetic": 1,
+    "baron-nashor": 1,
+    "blade-of-the-exile": 3,
+    "charm": 3,
+    "defy": 3,
+    "en-garde": 2,
+    "ki-burst": 1,
+    "discipline": 3,
+    "rebuke": 2,
+    "ride-the-wind": 2,
+    "switcheroo": 2,
+    "star-crossed": 2,
+    "riven-deserter": 1,
+    "gust": 3
+  },
+  "sideboard": {
+    "hush": 1,
+    "an-offer-you-cant-refuse": 1,
+    "disarming-rake": 1,
+    "adaptatron": 1,
+    "vex-apathetic": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-2 zhonyas-hourglass",
+    "+3 gust",
+    "+1 rebuke",
+    "+1 star-crossed",
+    "battlefield emperors-dais to rakelstake",
+    "battlefield star-spring to valley-of-idols"
+  ],
+  "played": "decks/tournament/401-games-vaughan-5k-5th-the-exile.json"
+}

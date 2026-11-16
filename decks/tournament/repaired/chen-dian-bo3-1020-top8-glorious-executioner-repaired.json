@@ -1,0 +1,58 @@
+{
+  "name": "得子 (riftdecks.com, 贝蒂小熊猫) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-de-zi-336529",
+  "event": "Riftbound BO3 Tournament, 沉淀桌游馆 (10 players)",
+  "date": "2026-10-20",
+  "players": 10,
+  "placing": "Top8",
+  "player": "贝蒂小熊猫",
+  "tier": 1,
+  "field": false,
+  "legend": "glorious-executioner",
+  "champion": "draven-showboat",
+  "battlefields": [
+    "amateur-recital",
+    "treasure-hoard",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "chaos": 6,
+    "fury": 6
+  },
+  "main": {
+    "draven-showboat": 1,
+    "evelynn": 3,
+    "gust-monk": 2,
+    "overzealous-fan": 2,
+    "tideturner": 2,
+    "pyke": 1,
+    "pyke-returned": 2,
+    "kaisa": 2,
+    "khazix": 1,
+    "noxus-hopeful": 2,
+    "vex-apathetic": 3,
+    "ferrous-forerunner": 2,
+    "spinning-axe": 3,
+    "edge-of-night": 2,
+    "cleave": 1,
+    "falling-star": 2,
+    "rebuke": 2,
+    "ride-the-wind": 3,
+    "switcheroo": 2,
+    "perfect-execution": 1,
+    "ravenbloom-prefect": 1
+  },
+  "sideboard": {
+    "decree-of-rage": 3,
+    "hard-bargain": 2,
+    "ravenbloom-prefect": 2,
+    "ferrous-forerunner": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-1 brynhir-thundersong",
+    "-1 brynhir-thundersong (sideboard)",
+    "+1 ravenbloom-prefect"
+  ],
+  "played": "decks/tournament/chen-dian-bo3-1020-top8-glorious-executioner.json"
+}

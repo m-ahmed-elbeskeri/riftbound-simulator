@@ -4,7 +4,7 @@
   "champion": "akali-deadly-weapon",
   "main": {
     "akali-deadly-weapon": 3,
-    "falling-star": 2,
+    "falling-star": 3,
     "long-sword": 3,
     "astral-heron": 3,
     "nasus-ascended": 2,
@@ -13,17 +13,16 @@
     "shuriken-flip": 3,
     "discipline": 3,
     "perfect-execution": 1,
-    "zhonyas-hourglass": 3,
     "scuttle-crab": 3,
     "back-off": 2,
     "ferrous-forerunner": 1,
     "akali-silent": 2,
-    "stellacorn-herder": 3,
-    "defy": 1
+    "defy": 3,
+    "blitzcrank-impassive": 3
   },
   "battlefields": [
-    "emperors-dais",
-    "star-spring",
+    "sigil-of-the-storm",
+    "void-gate",
     "targons-peak"
   ],
   "runes": {

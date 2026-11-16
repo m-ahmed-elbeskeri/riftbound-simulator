@@ -1876,6 +1876,47 @@ play. `python -m rift.bans rank` writes `decks/postban-2026-11-23/ranking.json`,
 Next: the four searches (running), check their winners against their starts in agent games, then decide whether
 the engine takes a dated ban list (the training pool after 2026-11-23 needs it).
 
+**The engine takes the update (2026-11-15).** `BANNED_CARDS` holds the ten names in TypeScript and Rust (22 names
+now), in force from today rather than 2026-11-23, with no dated list (`mechanic-survey.md`). Every built-in deck that
+held one was mended by `bans.repair`'s rule (its sideboard first, then the Legend's most-played legal card in the
+112 tournament lists as played; a battlefield, the Legend's most-played legal one): the authored Akali, Rengar,
+Diana, Master Yi and Kennen lists (`engine/src/decks/index.ts` says what each lost and gained), `decks/proper`
+(Irelia from her sideboard; `yi-bo3.json` from its sideboard, and the built-in Yi the same, so the two stay one list),
+six `decks/evolved` lists and the three `decks/exam` decks (one card or battlefield each): **the exam changed, so
+the promotion gate's comparison on it starts again.** `decks/meta` (23 lists) and `decks/yasuo` are real or
+recorded lists and were left as they are: they are under `illegal` now, and the builder's "meta" field skips them.
+
+**The pool after it** (`rb-deck-pool`): `train` 98 to 27 lists, one per Legend, 11 of them field lists (60 before);
+`heldout` 14 to 4; `exam` 3 (repaired); `archive` 57 to 31; `illegal` 0 to 107 (81 tournament lists, 23 `decks/meta`,
+3 Piltover Archive Yasuo lists). 31 of 58 Legends have no `train` list, Riven, Kennen, Kai'Sa, Akali, Jayce, Rengar
+and both Master Yis among them. Nothing breaks outright, but everything that reads the pool sees less:
+`VecEnv(decks="pool")` (`rift.train`) trains on 27 lists; the PPO evaluation's `heldout` is 4 lists; `meta.
+tournament_lists` (`--decks tournament`, `deck_search --field tournament` and `--start <Legend>`, the deck finder's
+meta islands, `bans.repair`'s weights) knows 27 Legends; the learning builder's `train` targets are 27.
+
+**Decided (2026-11-16): every banned tournament list repaired, as a labelled stand-in.** `python -m rift.repair_pool` writes the 81 to `decks/tournament/repaired/`
+(`<id>-repaired.json`: the list's provenance kept, `repaired`, `changes` and `played` naming the list as played),
+by `bans.repair`'s rule with the weights of all 112 lists as played, so the 32 also in `decks/postban-2026-11-23/`
+get the same repair there; `rb-deck-pool` reads the folder into `train` and `heldout`, `deck_pool.rs` checks a
+stand-in keeps its list's tier, and `decklists.test.ts` that every list a ban refused has one in the pool. One repair
+rule fix: a banned champion whose replacement the deck already plays three of leaves a slot to fill (community Riven).
+The first event under the bans is in too: Runes & Rift Open 26 (2026-11-14, online, 51 players, the update applied
+early), 7 of its top 8 (the 5th, Vex, prints 39 cards). **The pool now:** `train` 104 (71 stand-ins, 7 from Open 26, 26
+legal as played), `heldout` 15 (10 stand-ins, 5 as played; adding lists moved one), every Legend in `train`.
+A stand-in is a rule's guess: Riven and Jayce, built around a banned card, repair badly, and their stand-ins say nothing of what those players will bring.
+
+**Re-recorded** for the new ban list and decks: `port/cards.json`, `rb-sim/data/sim-data.json`, `port/rng-vectors.json`,
+`deck-oracle`, `deck-ops`, `fresh-games`, `bo3-matches`, `bots-cases`, `bots-games`, `gumbel-games`, the golden export
+and `rb-engine`'s play fixture, and `port/traces` in the worktree (gitignored: the main checkout's need re-recording
+once this is merged, or its traces test reads the old decks). Tests that named the old lists or counts follow the new
+ones: the Kennen and Master Yi list tests, a legal Kennen list in `sim/decklists.test.ts`, `unreached.test.ts` firing
+Akali, Deadly Weapon's move trigger and Disarming Rake (the soak stopped reaching them), `build_space.rs`'s floor of
+pool lists (105 to 60; 65 now), `rift.test_bans` (the engine refuses a list played before the bans; an exclusion
+the engine does not hold, five cards the Legend's search reaches, is never proposed), `rift.test_deck_search` (Lillia
+for Riven, who has no legal list). `search_leak.rs`'s "another seed is another search" now keeps its memory from
+the deal: with Yi's second Sabotage its decision is a choice from Vex's revealed hand, and a memory made only at that
+step had not seen the reveal, so no world matched the root (with the game's own memory every world does).
+
 ### C11. The deck finder (built 2026-11-14; run twice on a rented machine)
 
 **Why.** The four searches after the bans on run 4's machine (`runs/deck-search-4/`, the 25-deck field after the bans,

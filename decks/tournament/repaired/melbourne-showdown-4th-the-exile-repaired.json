@@ -1,0 +1,72 @@
+{
+  "name": "Riven Top 4 (riftdecks.com, dunkMATTic) (repaired for the 2026-11-23 bans)",
+  "source": "https://riftdecks.com/riftbound-metagame/deck-riven-top-4-340018",
+  "event": "Riftbound Showdown Melbourne 2026",
+  "date": "2026-10-23",
+  "players": 251,
+  "placing": "4th",
+  "player": "dunkMATTic",
+  "tier": 1,
+  "field": true,
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "battlefields": [
+    "rakelstake",
+    "hunters-circle",
+    "valley-of-idols"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "main": {
+    "bedeviling-stranger": 3,
+    "evelynn": 1,
+    "tideturner": 3,
+    "reckless-innovator": 3,
+    "blitzcrank-impassive": 1,
+    "astral-heron": 3,
+    "baron-nashor": 1,
+    "blade-of-the-exile": 3,
+    "edge-of-night": 1,
+    "the-good-stuff": 1,
+    "defy": 2,
+    "gust": 1,
+    "ki-burst": 1,
+    "battle-preparations": 1,
+    "discipline": 3,
+    "flash": 1,
+    "not-so-fast": 1,
+    "rebuke": 1,
+    "ride-the-wind": 1,
+    "star-crossed": 1,
+    "riven-deserter": 1,
+    "decree-of-focus": 1,
+    "ravenbloom-prefect": 1,
+    "vex-apathetic": 1,
+    "an-offer-you-cant-refuse": 1,
+    "hush": 1,
+    "steraks-gage": 1
+  },
+  "sideboard": {
+    "decree-of-focus": 1,
+    "block": 1,
+    "ravenbloom-prefect": 1,
+    "akali-silent": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "champion riven-broken-blade to riven-deserter",
+    "-3 stellacorn-herder",
+    "-3 zhonyas-hourglass",
+    "+1 an-offer-you-cant-refuse",
+    "+1 decree-of-focus",
+    "+1 hush",
+    "+1 ravenbloom-prefect",
+    "+1 steraks-gage",
+    "+1 vex-apathetic",
+    "battlefield emperors-dais to rakelstake",
+    "battlefield star-spring to valley-of-idols"
+  ],
+  "played": "decks/tournament/melbourne-showdown-4th-the-exile.json"
+}

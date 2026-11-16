@@ -82,9 +82,14 @@ fn train_comes_from_the_tournament_folder_and_says_its_tier() {
     let pool = load().unwrap();
     for d in pool.train.iter().chain(&pool.heldout) {
         assert!(d.source.starts_with("decks/tournament/"), "{}", d.source);
-        let want = if d.source.contains("/community/") {
+        // A repaired stand-in keeps the tier of the list it stands in for, named by its prefix.
+        let repaired = d.source.strip_prefix("decks/tournament/repaired/");
+        if let Some(name) = repaired {
+            assert!(name.ends_with("-repaired.json"), "{}", d.source);
+        }
+        let want = if d.source.contains("/community/") || repaired.is_some_and(|n| n.starts_with("community-")) {
             2
-        } else if d.source.contains("/pre-radiance/") {
+        } else if d.source.contains("/pre-radiance/") || repaired.is_some_and(|n| n.starts_with("pre-radiance-")) {
             3
         } else {
             1

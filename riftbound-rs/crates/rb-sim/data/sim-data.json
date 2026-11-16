@@ -1104,18 +1104,18 @@
     "scuttle-crab": 3,
     "rengar-trophy-hunter": 3,
     "en-garde": 2,
-    "zhonyas-hourglass": 2,
+    "disarming-rake": 1,
     "ruin-runner": 2,
     "rampage": 2,
-    "sabotage": 1,
+    "sabotage": 2,
     "not-so-fast": 1,
     "alpha-strike": 1,
     "onslaught": 1
    },
    "battlefields": [
     "grove-of-the-god-willow",
-    "emperors-dais",
-    "star-spring"
+    "seat-of-power",
+    "abandoned-hall"
    ],
    "runes": {
     "body": 7,
@@ -1161,16 +1161,15 @@
    "main": {
     "kennen-storm-of-shuriken": 1,
     "traveling-merchant": 3,
-    "rhasa-the-sunderer": 3,
     "seal-of-discord": 3,
     "shadow-order-disciple": 3,
     "lightning-rush": 3,
     "switcheroo": 2,
     "last-rites": 2,
-    "star-crossed": 2,
+    "star-crossed": 3,
     "tornado-warrior": 2,
     "tail-cloaked-matriarch": 2,
-    "gust": 1,
+    "gust": 3,
     "ride-the-wind": 1,
     "the-harrowing": 1,
     "tideturner": 1,
@@ -1202,24 +1201,25 @@
     "defy": 3,
     "discipline": 3,
     "tideturner": 3,
-    "stellacorn-herder": 3,
     "defiant-dance": 3,
     "scuttle-crab": 3,
     "charm": 2,
     "en-garde": 2,
-    "zhonyas-hourglass": 2,
     "ride-the-wind": 2,
     "boots": 2,
     "star-crossed": 2,
     "gust": 1,
     "flash": 1,
-    "not-so-fast": 1,
+    "not-so-fast": 2,
     "guardian-angel": 1,
     "abandon": 1,
     "twilight-shroud": 1,
     "pyke-returned": 1,
-    "vex-apathetic": 1,
-    "akali-silent": 1
+    "vex-apathetic": 2,
+    "akali-silent": 1,
+    "ravenbloom-prefect": 1,
+    "adaptatron": 1,
+    "switcheroo": 1
    },
    "battlefields": [
     "targons-peak",
@@ -1231,12 +1231,9 @@
     "chaos": 6
    },
    "sideboard": {
-    "adaptatron": 2,
-    "ravenbloom-prefect": 2,
-    "not-so-fast": 1,
-    "switcheroo": 1,
+    "adaptatron": 1,
+    "ravenbloom-prefect": 1,
     "pyke-returned": 1,
-    "vex-apathetic": 1,
     "akali-silent": 1,
     "decree-of-focus": 1
    }

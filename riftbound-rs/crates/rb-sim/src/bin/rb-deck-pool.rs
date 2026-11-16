@@ -7,7 +7,8 @@
 //!
 //! Train pool: `decks/tournament` (Radiance-format tournament lists, duplicates
 //! kept: they are the field), then `decks/tournament/community` and
-//! `decks/tournament/pre-radiance` for Legends the tournaments miss. Held out of it:
+//! `decks/tournament/pre-radiance` for Legends the tournaments miss, and
+//! `decks/tournament/repaired`, the lists a ban made illegal, repaired by rule. Held out of it:
 //! about one list in eight, spread across Legends, never a Legend's only list.
 //! Archive, which nothing samples: `decks/meta`, the proper decks and the Piltover
 //! Archive lists in `decks/yasuo` (`pa-*`), all from before Radiance. Not anywhere:
@@ -204,6 +205,8 @@ fn main() {
     b.add_tournament(&root, "decks/tournament", "");
     b.add_tournament(&root, "decks/tournament/community", "community-");
     b.add_tournament(&root, "decks/tournament/pre-radiance", "pre-radiance-");
+    // Stand-ins for the lists a ban made illegal, repaired by rule (`python -m rift.repair_pool`).
+    b.add_tournament(&root, "decks/tournament/repaired", "");
 
     // A proper deck is in `train` only if its own list placed; it stays available by name.
     for (alias, spec) in pool.proper_decks() {

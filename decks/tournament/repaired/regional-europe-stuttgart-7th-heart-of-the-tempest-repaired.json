@@ -1,0 +1,63 @@
+{
+  "name": "Riftbound Regional Championship Europe, Stuttgart 7th (runesandrift.com, HXN Gonkra) (repaired for the 2026-11-23 bans)",
+  "source": "https://runesandrift.com/riftbound-regional-championship-europe-top-8-decklists/",
+  "event": "Riftbound Regional Championship Europe, Stuttgart",
+  "date": "2026-11-06",
+  "players": 315,
+  "placing": "7th",
+  "player": "HXN Gonkra",
+  "tier": 1,
+  "field": true,
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "battlefields": [
+    "zaun-warrens",
+    "shadow-temple",
+    "minefield"
+  ],
+  "runes": {
+    "chaos": 9,
+    "order": 3
+  },
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "traveling-merchant": 3,
+    "tideturner": 1,
+    "bedeviling-stranger": 2,
+    "trifarian-captain": 3,
+    "reckless-innovator": 2,
+    "fizz-trickster": 2,
+    "gust": 2,
+    "lightning-rush": 3,
+    "ride-the-wind": 2,
+    "hard-bargain": 1,
+    "switcheroo": 2,
+    "star-crossed": 2,
+    "seal-of-discord": 3,
+    "burn-away": 1,
+    "edge-of-night": 2,
+    "last-rites": 2,
+    "decree-of-unity": 2,
+    "rebuke": 1,
+    "an-offer-you-cant-refuse": 1,
+    "vex-apathetic": 1,
+    "abandon": 1
+  },
+  "sideboard": {
+    "invert-timelines": 1,
+    "angler-beast": 1,
+    "glasc-mixologist": 1,
+    "ravenbloom-prefect": 1
+  },
+  "repaired": "2026-11-23",
+  "changes": [
+    "-3 nocturne-horrifying",
+    "-3 rhasa-the-sunderer",
+    "+1 abandon",
+    "+1 an-offer-you-cant-refuse",
+    "+2 decree-of-unity",
+    "+1 rebuke",
+    "+1 vex-apathetic"
+  ],
+  "played": "decks/tournament/regional-europe-stuttgart-7th-heart-of-the-tempest.json"
+}

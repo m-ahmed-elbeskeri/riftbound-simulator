@@ -164,18 +164,21 @@ describe("the Master Yi deck is legal", () => {
       "Scuttle Crab": 3,
       "Rengar, Trophy Hunter": 3,
       "En Garde": 2,
-      "Zhonya's Hourglass": 2,
+      // Zhonya's Hourglass, banned on 23 Nov 2026, became a Disarming Rake
+      // and a second Sabotage from the list's sideboard (yi-bo3.json).
+      "Disarming Rake": 1,
       "Ruin Runner": 2,
       Rampage: 2,
-      Sabotage: 1,
+      Sabotage: 2,
       "Not So Fast": 1,
       "Alpha Strike": 1,
       Onslaught: 1,
     });
     expect(DECK_LISTS[YI_AT]!.battlefields.map((card) => card.name)).toEqual([
       "Grove of the God-Willow",
-      "Emperor's Dais",
-      "Star Spring",
+      // Emperor's Dais and Star Spring were banned on 23 Nov 2026.
+      "Seat of Power",
+      "Abandoned Hall",
     ]);
     expect(DECK_LISTS[YI_AT]!.runes).toEqual([["body", 7], ["calm", 5]]);
   });

@@ -1,5 +1,8 @@
 """Ban list updates (`rift/bans.py`): resolving `--exclude`, and repairs and the deck search's proposer on the engine.
 
+The engine holds the 2026-11-23 update since 2026-11-15: a tournament list played before it is refused, and the
+repair is what makes one legal again.
+
     cd python
     RB_PY_DLL=<target dir>/<profile>/rb_py.dll python -m unittest rift.test_bans
 """
@@ -82,6 +85,16 @@ class OnTheEngine(unittest.TestCase):
         self.assertEqual(fixed["legend"], spec["legend"])
         self.assertEqual(fixed["runes"], spec["runes"])
 
+    def test_the_engine_holds_the_update(self):
+        from .deck_search import canonical
+
+        spec = tournament_file("regional-europe-stuttgart-1st-heart-of-the-tempest.json")
+        self.assertTrue(any(p.startswith("bannedCard") for p in self.rb.validate_deck_json(canonical(spec))), "played before the bans, refused now")
+        for legend in ("heart-of-the-tempest", "the-exile", "wuju-bladesman"):
+            space = self.rb.BuildSpace(legend)
+            offered = set(space.main) | set(space.battlefields) | set(space.champions)
+            self.assertEqual(offered & set(NOVEMBER), set(), legend)
+
     def test_kennen_takes_its_own_sideboard_first(self):
         spec = tournament_file("regional-europe-stuttgart-1st-heart-of-the-tempest.json")
         fixed, changes = bans.repair(spec, self.rb, self.lists, NOVEMBER)
@@ -110,19 +123,27 @@ class OnTheEngine(unittest.TestCase):
         self.assertEqual(changes, [])
 
     def test_the_proposer_never_proposes_an_excluded_card(self):
+        from collections import Counter
+
         from . import deck_search as D
 
         spec = tournament_file("regional-europe-stuttgart-1st-heart-of-the-tempest.json")
         fixed, _ = bans.repair(spec, self.rb, self.lists, NOVEMBER)
-        proposer = D.Proposer(self.rb, fixed["legend"], self.lists, exclude=NOVEMBER)
+        # The engine holds the November update, so even without `--exclude` the proposer never reaches it.
+        free = D.Proposer(self.rb, fixed["legend"], self.lists)
+        tried = free.neighbours(fixed, 200, np.random.default_rng(5))
+        self.assertEqual({c for new, _ in tried for c in bans.banned_in(new, NOVEMBER)}, set())
+        # An exclusion the engine does not hold (an update announced before the engine takes it): the five cards
+        # the free proposer brings in most that the deck does not hold. With them excluded it never proposes one.
+        held = set(fixed["main"]) | set(fixed.get("sideboard") or {}) | set(fixed["battlefields"])
+        brought = Counter(c for new, _ in tried for c in set(new["main"]) | set(new["battlefields"]) if c not in held)
+        exclude = frozenset(c for c, _ in brought.most_common(5))
+        self.assertEqual(len(exclude), 5, "the test would prove nothing")
+        proposer = D.Proposer(self.rb, fixed["legend"], self.lists, exclude=exclude)
         made = proposer.neighbours(fixed, 60, np.random.default_rng(5))
         self.assertGreater(len(made), 30)
         for new, what in made:
-            self.assertEqual(bans.banned_in(new, NOVEMBER), [], what)
-        # Without the exclusion the same draws reach the banned cards (they are the Legend's favourites).
-        free = D.Proposer(self.rb, fixed["legend"], self.lists)
-        reached = {c for new, _ in free.neighbours(fixed, 200, np.random.default_rng(5)) for c in bans.banned_in(new, NOVEMBER)}
-        self.assertTrue(reached, "the test would prove nothing")
+            self.assertEqual(bans.banned_in(new, exclude), [], what)
 
 
 if __name__ == "__main__":

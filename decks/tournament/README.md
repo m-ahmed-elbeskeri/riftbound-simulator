@@ -5,8 +5,9 @@
 was read from a public page; nothing was completed or corrected by hand. All of it is
 self-reported by players and organizers, third-party and unofficial.
 
-Read on 2026-10-31, on 2026-11-08 for the Orlando Showdown and the tier 2 lists of that date, and on 2026-11-13
-for the European Regional Championship.
+Read on 2026-10-31, on 2026-11-08 for the Orlando Showdown and the tier 2 lists of that date, on 2026-11-13
+for the European Regional Championship, and on 2026-11-16 for Runes & Rift Open 26, the first event played under
+the 2026-11-23 bans.
 
 ## What counts
 
@@ -87,6 +88,7 @@ them. A network's "never trained on" holds only against the manifest it trained 
 | Nexus Night Constructed, LDXP Sacramento | 2026-10-24 | 64 | 6 | 4 |
 | LDXP Sacramento, Radiance Win-A-Case | 2026-10-23 | 63 | 2 | 0 |
 | Riftbound Online Series Season 5 Week 1 | 2026-10-25 | 52 | 2 | 2 |
+| Runes & Rift Open 26 (online, under the 2026-11-23 bans) | 2026-11-14 | 51 | 7 | 0 |
 | Vegas Singles Tuesday Nexus Night | 2026-10-27 | 41 | 1 | 0 |
 | LDXP Sacramento, Riftbound Challenge | 2026-10-25 | 38 | 0 | 2 |
 | Nexus Nights at Zulu's, Bo3 | 2026-10-27 | 37 | 1 | 0 |
@@ -216,7 +218,17 @@ list" are empty.
 
 ## The 2026-11-23 bans
 
-Riot bans eight cards and two battlefields in Standard from 2026-11-23 (`python/rift/bans.py` lists them). Every
-list here stays as it was played; the engine's ban list does not hold them yet. `decks/postban-2026-11-23/` is the
-field after them: one list per Legend, repaired by rule where it held a banned card (`python -m rift.bans`, its
-README says what each repair changed).
+Riot bans eight cards and two battlefields in Standard from 2026-11-23 (`python/rift/bans.py` lists them). The
+engine's ban list holds them since 2026-11-15. Every list here stays as it was played, so the 81 that hold a banned
+card (72 of the 98 `train` lists, 9 of the 14 `heldout`) are under `illegal` in the manifest. Each has a stand-in in
+`decks/tournament/repaired/`, the same list repaired by rule (`python -m rift.repair_pool`; `python/rift/README.md`,
+"Ban list updates"), its provenance kept and its changes listed in the file (`changes`, and `played` naming the list
+as played). The stand-ins are in `train` and `heldout` like any list, so the pool keeps its size and every Legend.
+A repair is a rule, not a player's choice: a deck built around a banned card (Riven, Jayce) repairs badly, and a
+repaired list is no evidence that its Legend is still played. `decks/postban-2026-11-23/` is the field after the
+bans: one list per Legend, repaired the same way, written before the engine took the update.
+
+**The first events under the bans.** Runes & Rift Open 26 (2026-11-14, online on Rift Atlas, 51 players) ran under
+the update before its date: Rengar 1st, Ezreal 2nd, Kha'Zix 3rd and 6th, Nasus 4th, Vex 5th (39 main deck cards
+printed, not read), Fiora 7th, Lillia 8th. The CCS 50K in Houston (2026-11-13 to 15) and the GenG Showdown in Los
+Angeles (2026-11-20 to 22) play without the bans; the North America Regional (Las Vegas, 2026-12-11 to 13) with them.
