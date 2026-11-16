@@ -1,0 +1,43 @@
+{
+  "battlefields": [
+    "packed-amphitheater",
+    "threshold-of-the-gray",
+    "veiled-temple"
+  ],
+  "champion": "viktor-innovator",
+  "legend": "herald-of-the-arcane",
+  "main": {
+    "bandle-soldier": 1,
+    "burn-away": 2,
+    "call-to-glory": 2,
+    "carrion-dredger": 1,
+    "cloud-drake": 2,
+    "heroic-charge": 2,
+    "hidden-blade": 3,
+    "keeper-of-masks": 1,
+    "meticulous-restorationist": 1,
+    "noxian-emissary": 1,
+    "one-two-punch": 2,
+    "ornn-forge-god": 1,
+    "renata-glasc-industrialist": 1,
+    "rocket-barrage": 3,
+    "ruined-rex": 1,
+    "rumble-scrapper": 1,
+    "safety-inspector": 1,
+    "salvage": 1,
+    "sett-kingpin": 1,
+    "smoke-screen": 1,
+    "spectral-matron": 1,
+    "sprite-burst": 3,
+    "stupefy": 1,
+    "thousand-tailed-watcher": 3,
+    "vi-peacekeeper": 1,
+    "viktor-innovator": 1,
+    "world-atlas": 1
+  },
+  "name": "herald-of-the-arcane (new, deck finder 69f784f195d6e3f1)",
+  "runes": {
+    "mind": 8,
+    "order": 4
+  }
+}

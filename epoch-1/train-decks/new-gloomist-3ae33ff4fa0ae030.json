@@ -1,0 +1,44 @@
+{
+  "battlefields": [
+    "durand-memorial",
+    "seat-of-power",
+    "treasure-hoard"
+  ],
+  "champion": "vex-mocking",
+  "legend": "gloomist",
+  "main": {
+    "an-offer-you-cant-refuse": 2,
+    "ancient-warmonger": 2,
+    "beast-below": 3,
+    "bedeviling-stranger": 1,
+    "block": 1,
+    "boots": 1,
+    "charm": 1,
+    "cull": 1,
+    "cursed-sarcophagus": 1,
+    "explosimian": 1,
+    "gust-monk": 1,
+    "jae-medarda": 2,
+    "kennen-storm-of-shuriken": 1,
+    "life-from-stone": 1,
+    "mister-root": 2,
+    "mutated-mouser": 2,
+    "pyke-returned": 2,
+    "reckless-innovator": 2,
+    "sanctum-conservator": 3,
+    "satchel-charge": 1,
+    "sirens-song": 1,
+    "stoic-ferryman": 1,
+    "switcheroo": 2,
+    "tornado-warrior": 1,
+    "vex-mocking": 1,
+    "wind-wall": 1,
+    "yasuo-remorseful": 1,
+    "yasuo-windrider": 1
+  },
+  "name": "gloomist (new, deck finder 3ae33ff4fa0ae030)",
+  "runes": {
+    "calm": 4,
+    "chaos": 8
+  }
+}

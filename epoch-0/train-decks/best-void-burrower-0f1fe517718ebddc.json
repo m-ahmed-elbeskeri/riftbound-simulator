@@ -1,0 +1,42 @@
+{
+  "battlefields": [
+    "firelights-hideout",
+    "forbidding-waste",
+    "rockfall-path"
+  ],
+  "champion": "rek-sai-breacher",
+  "legend": "void-burrower",
+  "main": {
+    "bilgewater-tracker": 3,
+    "blood-rush": 2,
+    "call-to-glory": 1,
+    "carrion-dredger": 2,
+    "cleave": 2,
+    "cull-the-weak": 2,
+    "faithful-manufactor": 3,
+    "falling-star": 3,
+    "hunting-dog": 3,
+    "imperial-decree": 3,
+    "inferna": 1,
+    "kadregrin-the-infernal": 1,
+    "lingering-animus": 2,
+    "noxian-emissary": 3,
+    "noxus-hopeful": 3,
+    "rek-sai-breacher": 1,
+    "trifarian-captain": 1,
+    "undertitan": 3,
+    "vi-peacekeeper": 1
+  },
+  "name": "void-burrower (found, deck finder 0f1fe517718ebddc)",
+  "runes": {
+    "fury": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "brittle-steel": 2,
+    "decree-of-unity": 3,
+    "ferrous-forerunner": 3,
+    "vi-peacekeeper": 1,
+    "void-rush": 1
+  }
+}

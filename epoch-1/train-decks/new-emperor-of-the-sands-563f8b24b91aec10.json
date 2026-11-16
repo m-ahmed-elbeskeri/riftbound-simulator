@@ -1,0 +1,46 @@
+{
+  "battlefields": [
+    "dusk-rose-lab",
+    "sigil-of-the-storm",
+    "the-grand-plaza"
+  ],
+  "champion": "azir-sovereign",
+  "legend": "emperor-of-the-sands",
+  "main": {
+    "altar-of-memories": 1,
+    "arise": 1,
+    "astral-heron": 1,
+    "azir-sovereign": 1,
+    "b-f-sword": 2,
+    "back-off": 1,
+    "battle-preparations": 1,
+    "blitzcrank-impassive": 1,
+    "charm": 1,
+    "defy": 1,
+    "discipline": 3,
+    "dockside-lock-up": 2,
+    "drag-under": 1,
+    "eye-of-the-herald": 1,
+    "grand-strategem": 1,
+    "guardian-angel": 2,
+    "hunting-dog": 1,
+    "janna-savior": 1,
+    "mageseeker-warden": 1,
+    "mutated-mouser": 1,
+    "noxian-drummer": 1,
+    "orianna-exquisite": 1,
+    "salvage": 1,
+    "skyward-strike": 2,
+    "sona-harmonious": 1,
+    "storm-raptor": 1,
+    "vanguard-captain": 2,
+    "viktor-leader": 2,
+    "vilemaw": 2,
+    "zephyr-sage": 2
+  },
+  "name": "emperor-of-the-sands (new, deck finder 563f8b24b91aec10)",
+  "runes": {
+    "calm": 7,
+    "order": 5
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "battlefields": [
+    "mystic-vortex",
+    "sigil-of-the-storm",
+    "void-gate"
+  ],
+  "champion": "akali-deadly-weapon",
+  "legend": "rogue-assassin",
+  "main": {
+    "against-the-odds": 1,
+    "akali-deadly-weapon": 1,
+    "astral-heron": 3,
+    "back-off": 2,
+    "blitzcrank-impassive": 2,
+    "block": 1,
+    "defy": 1,
+    "discipline": 3,
+    "falling-star": 3,
+    "ferrous-forerunner": 3,
+    "irelia-fervent": 2,
+    "kaisa": 3,
+    "long-sword": 2,
+    "mischievous-marai": 2,
+    "not-so-fast": 1,
+    "noxus-hopeful": 1,
+    "scuttle-crab": 3,
+    "shuriken-flip": 3,
+    "storm-raptor": 1,
+    "tomb-raider-barbara": 2
+  },
+  "name": "rogue-assassin (found, deck finder 9acceb363bf0d301)",
+  "runes": {
+    "calm": 5,
+    "fury": 7
+  },
+  "sideboard": {
+    "against-the-odds": 1,
+    "akali-silent": 1,
+    "janna-savior": 1,
+    "thermo-beam": 1
+  }
+}

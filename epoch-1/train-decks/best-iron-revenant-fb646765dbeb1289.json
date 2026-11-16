@@ -1,0 +1,45 @@
+{
+  "battlefields": [
+    "dusk-rose-lab",
+    "minefield",
+    "zaun-warrens"
+  ],
+  "champion": "mordekaiser-dominating",
+  "legend": "iron-revenant",
+  "main": {
+    "bilgewater-tracker": 2,
+    "blast-corps-cadet": 1,
+    "carrion-dredger": 3,
+    "cleave": 1,
+    "darius-trifarian": 1,
+    "escaped-grayback": 2,
+    "falling-star": 1,
+    "ferrous-forerunner": 2,
+    "hidden-blade": 2,
+    "honest-broker": 1,
+    "hunting-dog": 2,
+    "kaisa": 3,
+    "long-sword": 2,
+    "mordekaiser-dominating": 1,
+    "realm-of-death": 3,
+    "seal-of-unity": 1,
+    "spectral-matron": 2,
+    "trifarian-captain": 3,
+    "vanguard-captain": 2,
+    "vi-peacekeeper": 3,
+    "xin-zhao-vigilant": 2
+  },
+  "name": "iron-revenant (found, deck finder fb646765dbeb1289)",
+  "runes": {
+    "fury": 5,
+    "order": 7
+  },
+  "sideboard": {
+    "ashe-focused": 2,
+    "cull-the-weak": 1,
+    "decree-of-rage": 1,
+    "falling-star": 1,
+    "ferrous-forerunner": 1,
+    "salvage": 2
+  }
+}

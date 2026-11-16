@@ -1,0 +1,42 @@
+{
+  "battlefields": [
+    "frozen-fortress",
+    "marai-spire",
+    "rippers-bay"
+  ],
+  "champion": "rek-sai-swarm-queen",
+  "legend": "void-burrower",
+  "main": {
+    "baccai-reaper": 2,
+    "bandle-soldier": 1,
+    "battering-ram": 2,
+    "battlefield-armorer": 1,
+    "brazen-buccaneer": 1,
+    "call-to-glory": 2,
+    "coalesced-energy": 1,
+    "facebreaker": 1,
+    "falling-star": 3,
+    "ferrous-forerunner": 1,
+    "guards": 1,
+    "harnessed-dragon": 3,
+    "inferna": 2,
+    "kaisa": 1,
+    "katarina-reckless": 1,
+    "kennen-keeper-of-balance": 1,
+    "masa-crashing-thunder": 2,
+    "noxus-hopeful": 2,
+    "perched-grimwyrm": 1,
+    "recurve-bow": 1,
+    "rek-sai-breacher": 2,
+    "rek-sai-swarm-queen": 1,
+    "shadow-assassin": 1,
+    "the-ruination": 2,
+    "undying-legion": 3,
+    "vanguard-attendant": 1
+  },
+  "name": "void-burrower (new, deck finder b3cfc2341043ed1e)",
+  "runes": {
+    "fury": 8,
+    "order": 4
+  }
+}

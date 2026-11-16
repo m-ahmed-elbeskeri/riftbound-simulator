@@ -1,0 +1,42 @@
+{
+  "battlefields": [
+    "black-rose-sanctum",
+    "sunken-temple",
+    "targons-peak"
+  ],
+  "champion": "leblanc-everywhere",
+  "legend": "deceiver",
+  "main": {
+    "ambessa-respected-and-feared": 1,
+    "azir-sovereign": 1,
+    "bellows-breath": 1,
+    "blue-sentinel": 1,
+    "cloth-armor": 3,
+    "divining-shells": 1,
+    "dune-devourer": 2,
+    "glasc-mixologist": 2,
+    "guards": 2,
+    "gutter-palace": 1,
+    "harnessed-dragon": 1,
+    "heroic-charge": 3,
+    "karthus-eternal": 1,
+    "leblanc-everywhere": 2,
+    "leblanc-fragmented": 2,
+    "moonlight-affliction": 1,
+    "petal-pixie": 1,
+    "scrutinizing-sergeant": 1,
+    "shepherds-heirloom": 1,
+    "sprite-mother": 3,
+    "the-empyrean": 2,
+    "thousand-tailed-watcher": 1,
+    "time-warp": 3,
+    "trinket-peddler": 1,
+    "vanguard-helm": 1,
+    "vengeance": 1
+  },
+  "name": "deceiver (new, deck finder 23b98e5906f5a505)",
+  "runes": {
+    "mind": 8,
+    "order": 4
+  }
+}

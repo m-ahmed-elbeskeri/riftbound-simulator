@@ -1,0 +1,42 @@
+{
+  "battlefields": [
+    "hunters-circle",
+    "rockfall-path",
+    "void-gate"
+  ],
+  "champion": "kaisa",
+  "legend": "daughter-of-the-void",
+  "main": {
+    "bellows-breath": 3,
+    "bilgewater-tracker": 1,
+    "decree-of-rage": 1,
+    "falling-star": 2,
+    "ferrous-forerunner": 2,
+    "hextech-ray": 2,
+    "kaisa": 3,
+    "lecturing-yordle": 2,
+    "noxus-hopeful": 3,
+    "plundering-poro": 2,
+    "singularity": 3,
+    "smoke-screen": 2,
+    "stupefy": 3,
+    "temporal-breach": 2,
+    "the-empyrean": 3,
+    "thousand-tailed-watcher": 3,
+    "watchful-sentry": 3
+  },
+  "name": "daughter-of-the-void (found, deck finder a910c6196f68bee6)",
+  "runes": {
+    "fury": 5,
+    "mind": 7
+  },
+  "sideboard": {
+    "brittle-steel": 1,
+    "decree-of-insight": 1,
+    "decree-of-rage": 1,
+    "ferrous-forerunner": 1,
+    "icathian-rain": 1,
+    "pickpocket": 1,
+    "retreat": 1
+  }
+}

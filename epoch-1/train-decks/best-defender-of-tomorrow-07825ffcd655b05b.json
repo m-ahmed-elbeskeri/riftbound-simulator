@@ -1,0 +1,44 @@
+{
+  "battlefields": [
+    "dragon-roost",
+    "forbidding-waste",
+    "rippers-bay"
+  ],
+  "champion": "jayce-man-of-progress",
+  "legend": "defender-of-tomorrow",
+  "main": {
+    "avalanche": 1,
+    "bellows-breath": 2,
+    "cithria-of-cloudfield": 1,
+    "clash-of-giants": 2,
+    "cloud-drake": 2,
+    "direwing": 1,
+    "dredge-up": 1,
+    "dropboarder": 1,
+    "elder-dragon": 3,
+    "energy-conduit": 2,
+    "first-mate": 1,
+    "flurry-of-blades": 3,
+    "grumpy-rockbear": 1,
+    "hwei-brooding-painter": 1,
+    "jayce-brilliant-inventor": 1,
+    "jayce-man-of-progress": 1,
+    "kinkou-initiate": 2,
+    "lecturing-yordle": 2,
+    "patched-porobot": 1,
+    "rampage": 1,
+    "raving-witness": 1,
+    "repulse": 2,
+    "rocket-barrage": 1,
+    "sabotage": 1,
+    "sprite-burst": 1,
+    "the-empyrean": 2,
+    "unchecked-power": 1,
+    "wages-of-pain": 1
+  },
+  "name": "defender-of-tomorrow (found, deck finder 07825ffcd655b05b)",
+  "runes": {
+    "body": 4,
+    "mind": 8
+  }
+}

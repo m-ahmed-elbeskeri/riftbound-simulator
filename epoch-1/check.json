@@ -1,0 +1,1109 @@
+{
+ "epoch": 1,
+ "units": 200,
+ "format": "match",
+ "z": 2.0,
+ "rows": [
+  {
+   "key": "field:401-games-vaughan-5k-1st-pridestalker-repaired",
+   "kind": "field",
+   "legend": "pridestalker",
+   "name": "Rengar, Pridestalker",
+   "text": "{\"name\": \"401 Games Vaughan, Riftbound Radiance 5k 1st 6-0-1 (riftdecks.com, SSantoli#6397) (repaired for the 2026-11-23 bans)\", \"legend\": \"pridestalker\", \"champion\": \"rengar-trophy-hunter\", \"main\": {\"rengar-trophy-hunter\": 1, \"inferna\": 3, \"irresistible-faefolk\": 3, \"pit-rookie\": 3, \"first-mate\": 3, \"grim-apothecary\": 3, \"kinkou-initiate\": 3, \"nidalee\": 1, \"kaisa\": 3, \"noxus-hopeful\": 3, \"darius-trifarian\": 1, \"elnuk-herd\": 3, \"ferrous-forerunner\": 1, \"punch-first\": 3, \"thrill-of-the-hunt\": 3, \"rampage\": 3}, \"battlefields\": [\"abandoned-hall\", \"sandswept-tomb\", \"seat-of-power\"], \"runes\": {\"body\": 8, \"fury\": 4}, \"sideboard\": {\"repulse\": 2, \"unyielding-spirit\": 1, \"falling-star\": 1, \"stalwart-goatherd\": 2, \"ferrous-forerunner\": 2}}"
+  },
+  {
+   "key": "field:401-games-vaughan-5k-6th-gloomist-repaired",
+   "kind": "field",
+   "legend": "gloomist",
+   "name": "Vex, Gloomist",
+   "text": "{\"name\": \"401 Games Vaughan, Riftbound Radiance 5k 6th 6-1-0 (riftdecks.com, Feynman F#NA1) (repaired for the 2026-11-23 bans)\", \"legend\": \"gloomist\", \"champion\": \"vex-apathetic\", \"main\": {\"vex-apathetic\": 3, \"steel-paws\": 3, \"bedeviling-stranger\": 2, \"evelynn\": 1, \"mutated-mouser\": 2, \"sneaky-deckhand\": 3, \"tornado-warrior\": 2, \"astral-heron\": 3, \"boots\": 3, \"the-good-stuff\": 2, \"defy\": 3, \"hush\": 1, \"ki-burst\": 2, \"an-offer-you-cant-refuse\": 1, \"rebuke\": 1, \"sirens-song\": 1, \"switcheroo\": 2, \"back-off\": 1, \"star-crossed\": 2, \"tomb-raider-barbara\": 1, \"ravenbloom-prefect\": 1}, \"battlefields\": [\"bandle-scouts-academy\", \"hunters-circle\", \"startipped-peak\"], \"runes\": {\"calm\": 5, \"chaos\": 7}, \"sideboard\": {\"hush\": 1, \"an-offer-you-cant-refuse\": 1, \"not-so-fast\": 1, \"rebuke\": 1, \"ravenbloom-prefect\": 1, \"star-crossed\": 1, \"tomb-raider-barbara\": 1}}"
+  },
+  {
+   "key": "field:401-games-vaughan-5k-7th-blade-dancer-repaired",
+   "kind": "field",
+   "legend": "blade-dancer",
+   "name": "Irelia, Blade Dancer",
+   "text": "{\"name\": \"401 Games Vaughan, Riftbound Radiance 5k 7th 5-0-2 (riftdecks.com, limlimlim#\\u67e0\\u6aac\\u6813\\u6813\\u7684) (repaired for the 2026-11-23 bans)\", \"legend\": \"blade-dancer\", \"champion\": \"irelia-fervent\", \"main\": {\"irelia-fervent\": 1, \"scuttle-crab\": 3, \"tideturner\": 2, \"draven-audacious\": 2, \"guardian-angel\": 3, \"boots\": 3, \"the-good-stuff\": 2, \"charm\": 2, \"defiant-dance\": 3, \"defy\": 3, \"hunker-down\": 2, \"life-from-stone\": 1, \"twilight-shroud\": 1, \"battle-preparations\": 2, \"discipline\": 3, \"not-so-fast\": 1, \"ride-the-wind\": 1, \"sirens-song\": 1, \"star-crossed\": 2, \"gust\": 1, \"decree-of-focus\": 1}, \"battlefields\": [\"abandoned-hall\", \"sunken-temple\", \"targons-peak\"], \"runes\": {\"calm\": 6, \"chaos\": 6}, \"sideboard\": {\"decree-of-focus\": 1, \"gust\": 1, \"hush\": 1, \"an-offer-you-cant-refuse\": 1, \"not-so-fast\": 1, \"rebuke\": 1, \"sirens-song\": 1}}"
+  },
+  {
+   "key": "field:401-games-vaughan-5k-8th-emperor-of-the-sands",
+   "kind": "field",
+   "legend": "emperor-of-the-sands",
+   "name": "Azir, Emperor of the Sands",
+   "text": "{\"name\": \"401 Games Vaughan, Riftbound Radiance 5k 8th 5-1-1 (riftdecks.com, QiyanaMilkCarton#thigh)\", \"legend\": \"emperor-of-the-sands\", \"champion\": \"azir-sovereign\", \"main\": {\"azir-sovereign\": 1, \"kennen-keeper-of-balance\": 1, \"orianna-exquisite\": 2, \"vi-peacekeeper\": 2, \"dorans-shield\": 3, \"eye-of-the-herald\": 3, \"soul-sword\": 3, \"brutalizer\": 3, \"b-f-sword\": 3, \"defy\": 3, \"battle-preparations\": 2, \"deathgrip\": 3, \"discipline\": 3, \"hidden-blade\": 2, \"back-off\": 1, \"guards\": 2, \"arise\": 3}, \"battlefields\": [\"hall-of-legends\", \"seat-of-power\", \"trifarian-war-camp\"], \"runes\": {\"calm\": 7, \"order\": 5}, \"sideboard\": {\"charm\": 2, \"decree-of-focus\": 2, \"hush\": 1, \"decree-of-unity\": 3, \"salvage\": 2}}"
+  },
+  {
+   "key": "field:ka-zhi-yu-bo3-3rd-lady-of-clockwork-repaired+46bba96f37e9fa86",
+   "kind": "field",
+   "legend": "lady-of-clockwork",
+   "name": "Orianna, Lady of Clockwork (found)",
+   "text": "{\"battlefields\": [\"ornns-forge\", \"targons-peak\", \"veiled-temple\"], \"champion\": \"orianna-exquisite\", \"legend\": \"lady-of-clockwork\", \"main\": {\"back-off\": 1, \"battle-preparations\": 3, \"bellows-breath\": 1, \"charm\": 1, \"decree-of-focus\": 1, \"decree-of-insight\": 1, \"defy\": 3, \"discipline\": 3, \"emperors-divide\": 2, \"en-garde\": 1, \"forgotten-signpost\": 1, \"frigid-jewel\": 1, \"hwei-brooding-painter\": 3, \"janna-savior\": 1, \"not-so-fast\": 1, \"orianna-exquisite\": 1, \"patched-porobot\": 3, \"resonating-strike\": 1, \"scuttle-crab\": 1, \"steraks-gage\": 1, \"stupefy\": 3, \"the-ball\": 3, \"thousand-tailed-watcher\": 2, \"tomb-raider-barbara\": 1}, \"name\": \"deck finder\", \"runes\": {\"calm\": 6, \"mind\": 6}, \"sideboard\": {\"decree-of-focus\": 1, \"decree-of-insight\": 1, \"tomb-raider-barbara\": 1, \"unchecked-power\": 1}}"
+  },
+  {
+   "key": "field:ldxp-sacramento-nexus-night-1st-void-burrower+0f1fe517718ebddc",
+   "kind": "field",
+   "legend": "void-burrower",
+   "name": "Rek'Sai, Void Burrower (found)",
+   "text": "{\"battlefields\": [\"firelights-hideout\", \"forbidding-waste\", \"rockfall-path\"], \"champion\": \"rek-sai-breacher\", \"legend\": \"void-burrower\", \"main\": {\"bilgewater-tracker\": 3, \"blood-rush\": 2, \"call-to-glory\": 1, \"carrion-dredger\": 2, \"cleave\": 2, \"cull-the-weak\": 2, \"faithful-manufactor\": 3, \"falling-star\": 3, \"hunting-dog\": 3, \"imperial-decree\": 3, \"inferna\": 1, \"kadregrin-the-infernal\": 1, \"lingering-animus\": 2, \"noxian-emissary\": 3, \"noxus-hopeful\": 3, \"rek-sai-breacher\": 1, \"trifarian-captain\": 1, \"undertitan\": 3, \"vi-peacekeeper\": 1}, \"name\": \"deck finder\", \"runes\": {\"fury\": 7, \"order\": 5}, \"sideboard\": {\"brittle-steel\": 2, \"decree-of-unity\": 3, \"ferrous-forerunner\": 3, \"vi-peacekeeper\": 1, \"void-rush\": 1}}"
+  },
+  {
+   "key": "field:ldxp-sacramento-nexus-night-5th-boy-who-shattered-time-repaired+58bda4e5f3669fc8",
+   "kind": "field",
+   "legend": "boy-who-shattered-time",
+   "name": "Ekko, Boy Who Shattered Time (found)",
+   "text": "{\"battlefields\": [\"packed-amphitheater\", \"rockfall-path\", \"void-gate\"], \"champion\": \"ekko-ingenious\", \"legend\": \"boy-who-shattered-time\", \"main\": {\"bilgewater-tracker\": 3, \"blastcone-fae\": 3, \"brittle-steel\": 1, \"card-sharp\": 3, \"eclipse\": 1, \"ekko-ingenious\": 2, \"falling-star\": 3, \"ferrous-forerunner\": 1, \"lecturing-yordle\": 2, \"retreat\": 1, \"riptide-mage\": 1, \"rocket-barrage\": 2, \"shock-blast\": 2, \"singularity\": 2, \"sprite-fountain\": 2, \"stupefy\": 2, \"temporal-breach\": 3, \"the-empyrean\": 2, \"thousand-tailed-watcher\": 3, \"unchecked-power\": 1}, \"name\": \"deck finder\", \"runes\": {\"fury\": 6, \"mind\": 6}, \"sideboard\": {\"annie-fiery\": 1, \"brittle-steel\": 1, \"ekko-revolutionary\": 2, \"pickpocket\": 1, \"singularity\": 1, \"time-warp\": 1, \"unchecked-power\": 1}}"
+  },
+  {
+   "key": "field:ldxp-sacramento-nexus-night-7th-mechanized-menace",
+   "kind": "field",
+   "legend": "mechanized-menace",
+   "name": "Rumble, Mechanized Menace",
+   "text": "{\"name\": \"Nexus Night Constructed, LDXP Sacramento 7th (riftdecks.com, Evan M Nouchi)\", \"legend\": \"mechanized-menace\", \"champion\": \"rumble-hotheaded\", \"main\": {\"rumble-hotheaded\": 3, \"forecaster\": 3, \"gem-jammer\": 3, \"bubble-bot\": 3, \"clanging-sentry\": 2, \"incorrigible-construct\": 3, \"noxus-hopeful\": 2, \"rumble-scrapper\": 1, \"ferrous-forerunner\": 3, \"thousand-tailed-watcher\": 3, \"stupefy\": 3, \"falling-star\": 1, \"get-excited\": 1, \"temporal-breach\": 2, \"eclipse\": 1, \"void-seeker\": 2, \"rocket-barrage\": 2, \"singularity\": 2}, \"battlefields\": [\"minefield\", \"rockfall-path\", \"ruined-monastery\"], \"runes\": {\"fury\": 5, \"mind\": 7}, \"sideboard\": {\"decree-of-rage\": 2, \"against-the-odds\": 2, \"turn-to-dust\": 2, \"thermo-beam\": 2, \"supernova\": 2}}"
+  },
+  {
+   "key": "field:ldxp-sacramento-showdown-1st-the-exile-repaired+e9e2ee251a96d5dd",
+   "kind": "field",
+   "legend": "the-exile",
+   "name": "Riven, The Exile (found)",
+   "text": "{\"battlefields\": [\"forbidding-waste\", \"hunters-circle\", \"rakelstake\"], \"champion\": \"riven-deserter\", \"legend\": \"the-exile\", \"main\": {\"abandon\": 1, \"astral-heron\": 3, \"baron-nashor\": 2, \"battle-preparations\": 2, \"bedeviling-stranger\": 3, \"blade-of-the-exile\": 3, \"blitzcrank-impassive\": 3, \"defy\": 3, \"discipline\": 3, \"not-so-fast\": 1, \"ravenbloom-prefect\": 1, \"rebuke\": 2, \"reckless-innovator\": 3, \"riven-deserter\": 1, \"scuttle-crab\": 3, \"star-crossed\": 1, \"the-good-stuff\": 1, \"tideturner\": 2, \"tomb-raider-barbara\": 1, \"vex-apathetic\": 1}, \"name\": \"deck finder\", \"runes\": {\"calm\": 4, \"chaos\": 8}, \"sideboard\": {\"hush\": 1, \"ravenbloom-prefect\": 1, \"tomb-raider-barbara\": 1, \"whiteflame-protector\": 1}}"
+  },
+  {
+   "key": "field:ldxp-sacramento-showdown-2nd-herald-of-the-arcane",
+   "kind": "field",
+   "legend": "herald-of-the-arcane",
+   "name": "Viktor, Herald of the Arcane",
+   "text": "{\"name\": \"Riftbound Showdown 25k, LDXP Sacramento 2nd (runesandrift.com, Calvin Jin)\", \"legend\": \"herald-of-the-arcane\", \"champion\": \"viktor-leader\", \"main\": {\"viktor-leader\": 1, \"b-f-sword\": 1, \"bellows-breath\": 3, \"blood-money\": 1, \"carrion-dredger\": 3, \"concert-poster\": 3, \"cull-the-weak\": 3, \"facebreaker\": 1, \"hidden-blade\": 3, \"imperial-decree\": 3, \"kennen-keeper-of-balance\": 1, \"salvage\": 1, \"shadows-call\": 3, \"sprite-burst\": 3, \"sprite-fountain\": 3, \"stupefy\": 3, \"thousand-tailed-watcher\": 1, \"wages-of-pain\": 3}, \"battlefields\": [\"forbidding-waste\", \"ravenbloom-conservatory\", \"rockfall-path\"], \"runes\": {\"mind\": 5, \"order\": 7}, \"sideboard\": {\"decree-of-insight\": 3, \"decree-of-unity\": 1, \"pickpocket\": 3, \"safety-inspector\": 1, \"salvage\": 2}}"
+  },
+  {
+   "key": "field:ldxp-sacramento-showdown-3rd-rogue-assassin-repaired+9acceb363bf0d301",
+   "kind": "field",
+   "legend": "rogue-assassin",
+   "name": "Akali, Rogue Assassin (found)",
+   "text": "{\"battlefields\": [\"mystic-vortex\", \"sigil-of-the-storm\", \"void-gate\"], \"champion\": \"akali-deadly-weapon\", \"legend\": \"rogue-assassin\", \"main\": {\"against-the-odds\": 1, \"akali-deadly-weapon\": 1, \"astral-heron\": 3, \"back-off\": 2, \"blitzcrank-impassive\": 2, \"block\": 1, \"defy\": 1, \"discipline\": 3, \"falling-star\": 3, \"ferrous-forerunner\": 3, \"irelia-fervent\": 2, \"kaisa\": 3, \"long-sword\": 2, \"mischievous-marai\": 2, \"not-so-fast\": 1, \"noxus-hopeful\": 1, \"scuttle-crab\": 3, \"shuriken-flip\": 3, \"storm-raptor\": 1, \"tomb-raider-barbara\": 2}, \"name\": \"deck finder\", \"runes\": {\"calm\": 5, \"fury\": 7}, \"sideboard\": {\"against-the-odds\": 1, \"akali-silent\": 1, \"janna-savior\": 1, \"thermo-beam\": 1}}"
+  },
+  {
+   "key": "field:ldxp-sacramento-win-a-case-3rd-wuju-bladesman-repaired",
+   "kind": "field",
+   "legend": "wuju-bladesman",
+   "name": "Master Yi, Wuju Bladesman",
+   "text": "{\"name\": \"LDXP Sacramento, Radiance Win-A-Case 3rd (riftdecks.com, Jim Wei) (repaired for the 2026-11-23 bans)\", \"legend\": \"wuju-bladesman\", \"champion\": \"master-yi-tempered\", \"main\": {\"master-yi-tempered\": 1, \"legion-marauder\": 1, \"lonely-poro\": 2, \"pit-rookie\": 3, \"scuttle-crab\": 3, \"first-mate\": 3, \"rengar-trophy-hunter\": 3, \"ruin-runner\": 2, \"charm\": 3, \"defy\": 3, \"en-garde\": 2, \"punch-first\": 3, \"sabotage\": 3, \"discipline\": 3, \"rampage\": 3, \"onslaught\": 1, \"graves-blasting-through\": 1}, \"battlefields\": [\"grove-of-the-god-willow\", \"seat-of-power\", \"abandoned-hall\"], \"runes\": {\"body\": 7, \"calm\": 5}, \"sideboard\": {\"decree-of-focus\": 2, \"decree-of-strength\": 1, \"repulse\": 1, \"alpha-strike\": 1, \"disarming-rake\": 2, \"graves-blasting-through\": 1, \"ruin-runner\": 1}}"
+  },
+  {
+   "key": "field:ldxp-sacramento-win-a-case-top8-iron-revenant-repaired",
+   "kind": "field",
+   "legend": "iron-revenant",
+   "name": "Mordekaiser, Iron Revenant",
+   "text": "{\"name\": \"LDXP Sacramento, Radiance Win-A-Case Top8 (riftdecks.com, Calvin) (repaired for the 2026-11-23 bans)\", \"legend\": \"iron-revenant\", \"champion\": \"mordekaiser-dominating\", \"main\": {\"mordekaiser-dominating\": 1, \"blast-corps-cadet\": 2, \"carrion-dredger\": 3, \"honest-broker\": 1, \"trifarian-captain\": 3, \"bilgewater-tracker\": 1, \"escaped-grayback\": 2, \"leblanc-fragmented\": 2, \"vanguard-captain\": 2, \"xin-zhao-vigilant\": 2, \"kaisa\": 3, \"spectral-matron\": 2, \"darius-trifarian\": 1, \"vi-peacekeeper\": 3, \"ferrous-forerunner\": 2, \"seal-of-unity\": 2, \"long-sword\": 2, \"falling-star\": 1, \"hidden-blade\": 2, \"realm-of-death\": 3}, \"battlefields\": [\"minefield\", \"ruined-monastery\", \"zaun-warrens\"], \"runes\": {\"fury\": 6, \"order\": 6}, \"sideboard\": {\"decree-of-rage\": 1, \"cull-the-weak\": 1, \"falling-star\": 1, \"salvage\": 2, \"ashe-focused\": 2, \"ferrous-forerunner\": 1}}"
+  },
+  {
+   "key": "field:melbourne-showdown-1st-scorn-of-the-moon+3aa0fa99eb418f10",
+   "kind": "field",
+   "legend": "scorn-of-the-moon",
+   "name": "Diana, Scorn of the Moon (found)",
+   "text": "{\"battlefields\": [\"abandoned-hall\", \"ravenbloom-conservatory\", \"targons-peak\"], \"champion\": \"diana-lunari\", \"legend\": \"scorn-of-the-moon\", \"main\": {\"baron-nashor\": 1, \"diana-lunari\": 1, \"eclipse\": 2, \"fizz-trickster\": 1, \"gust\": 1, \"hard-bargain\": 1, \"hwei-brooding-painter\": 1, \"moonfall\": 3, \"ravenbloom-student\": 2, \"rebuke\": 1, \"ride-the-wind\": 2, \"smoke-screen\": 1, \"sprite-fountain\": 3, \"star-crossed\": 1, \"stupefy\": 3, \"switcheroo\": 3, \"the-empyrean\": 3, \"tideturner\": 3, \"traveling-merchant\": 2, \"up-from-the-deep\": 2, \"vex-apathetic\": 3}, \"name\": \"deck finder\", \"runes\": {\"chaos\": 6, \"mind\": 6}, \"sideboard\": {\"an-offer-you-cant-refuse\": 2, \"decree-of-insight\": 3, \"fizz-trickster\": 1, \"singularity\": 1, \"star-crossed\": 1, \"tail-cloaked-matriarch\": 1, \"up-from-the-deep\": 1}}"
+  },
+  {
+   "key": "field:online-series-s5w1-2nd-grand-duelist",
+   "kind": "field",
+   "legend": "grand-duelist",
+   "name": "Fiora, Grand Duelist",
+   "text": "{\"name\": \"Fiora - BigBoys (riftdecks.com, oORolleOo)\", \"legend\": \"grand-duelist\", \"champion\": \"fiora-victorious\", \"main\": {\"fiora-victorious\": 1, \"pit-rookie\": 3, \"kayle-justified\": 3, \"kinkou-initiate\": 2, \"akshan-mischievous\": 3, \"rengar-trophy-hunter\": 3, \"rift-herald\": 3, \"mordekaiser-dominating\": 2, \"elder-dragon\": 3, \"dorans-blade\": 2, \"shepherds-heirloom\": 3, \"punch-first\": 3, \"sacrifice\": 3, \"riposte\": 3, \"rampage\": 3}, \"battlefields\": [\"black-market\", \"risen-altar\", \"sunken-temple\"], \"runes\": {\"body\": 7, \"order\": 5}, \"sideboard\": {\"decree-of-strength\": 2, \"flurry-of-blades\": 2, \"repulse\": 1, \"sabotage\": 2, \"challenge\": 1, \"salvage\": 2}}"
+  },
+  {
+   "key": "field:online-series-s5w1-top8-bloodharbor-ripper",
+   "kind": "field",
+   "legend": "bloodharbor-ripper",
+   "name": "Pyke, Bloodharbor Ripper",
+   "text": "{\"name\": \"Control Pyke (riftdecks.com, NoddL)\", \"legend\": \"bloodharbor-ripper\", \"champion\": \"pyke\", \"main\": {\"pyke\": 1, \"lingering-animus\": 1, \"treasure-hunter\": 3, \"bewitching-spirit\": 3, \"bilgewater-tracker\": 3, \"ezreal-prodigy\": 2, \"fizz-trickster\": 2, \"shimmering-swimmer\": 3, \"tail-cloaked-matriarch\": 2, \"runeblade-anvil\": 1, \"the-list\": 3, \"pack-of-wonders\": 3, \"treasure-trove\": 3, \"an-offer-you-cant-refuse\": 1, \"falling-star\": 3, \"hard-bargain\": 2, \"star-crossed\": 2, \"void-seeker\": 2}, \"battlefields\": [\"forbidding-waste\", \"frozen-fortress\", \"void-gate\"], \"runes\": {\"chaos\": 5, \"fury\": 7}, \"sideboard\": {\"an-offer-you-cant-refuse\": 1, \"star-crossed\": 1, \"khazix\": 1, \"vex-apathetic\": 2, \"angler-beast\": 1, \"mindsplitter\": 3, \"baron-nashor\": 1}}"
+  },
+  {
+   "key": "field:orlando-showdown-3rd-voidreaver-repaired",
+   "kind": "field",
+   "legend": "voidreaver",
+   "name": "Kha'Zix, Voidreaver",
+   "text": "{\"name\": \"Riftbound Showdown 25k, CoolStuffInc Orlando 3rd (runesandrift.com, LURK xSimo) (repaired for the 2026-11-23 bans)\", \"legend\": \"voidreaver\", \"champion\": \"khazix\", \"main\": {\"khazix\": 1, \"punch-first\": 3, \"irresistible-faefolk\": 3, \"void-assault\": 3, \"reckless-innovator\": 3, \"the-good-stuff\": 3, \"traveling-merchant\": 2, \"shadow-order-disciple\": 2, \"up-from-the-deep\": 2, \"sabotage\": 1, \"gust\": 1, \"ride-the-wind\": 1, \"tideturner\": 1, \"hard-bargain\": 1, \"switcheroo\": 1, \"star-crossed\": 1, \"onslaught\": 1, \"rampage\": 1, \"bloodscent-swarm\": 1, \"fizz-trickster\": 2, \"rengar-trophy-hunter\": 2, \"vex-apathetic\": 2, \"zed-without-a-sound\": 2}, \"battlefields\": [\"forbidding-waste\", \"abandoned-hall\", \"sandswept-tomb\"], \"runes\": {\"body\": 6, \"chaos\": 6}, \"sideboard\": {\"an-offer-you-cant-refuse\": 2, \"unyielding-spirit\": 1, \"sabotage\": 1, \"gust\": 1, \"hard-bargain\": 1, \"star-crossed\": 1, \"rampage\": 1, \"decree-of-strength\": 1, \"graves-blasting-through\": 1}}"
+  },
+  {
+   "key": "field:radiance-set-release-case-1st-bashful-bloom",
+   "kind": "field",
+   "legend": "bashful-bloom",
+   "name": "Lillia, Bashful Bloom",
+   "text": "{\"name\": \"Radiance Set Release Case Tournament, Runes & Rift 1st (runesandrift.com, Lks10)\", \"legend\": \"bashful-bloom\", \"champion\": \"lillia-fae-fawn\", \"main\": {\"lillia-fae-fawn\": 1, \"charm\": 3, \"defy\": 3, \"discipline\": 3, \"mask-of-foresight\": 3, \"stupefy\": 3, \"ravenbloom-student\": 3, \"sprite-burst\": 3, \"sprite-fountain\": 3, \"smoke-and-mirrors\": 3, \"en-garde\": 2, \"brutalizer\": 2, \"battle-preparations\": 2, \"riptide-rex\": 1, \"smoke-screen\": 1, \"blastcone-fae\": 1, \"unchecked-power\": 1, \"lonely-poro\": 1, \"janna-savior\": 1}, \"battlefields\": [\"seat-of-power\", \"abandoned-hall\", \"dusk-rose-lab\"], \"runes\": {\"calm\": 7, \"mind\": 5}, \"sideboard\": {\"riptide-rex\": 2, \"disarming-rake\": 2, \"decree-of-insight\": 2, \"pickpocket\": 1, \"back-off\": 1, \"akali-silent\": 1, \"hush\": 1}}"
+  },
+  {
+   "key": "field:radiance-set-release-case-2nd-daughter-of-the-void-repaired",
+   "kind": "field",
+   "legend": "daughter-of-the-void",
+   "name": "Kai'Sa, Daughter of the Void",
+   "text": "{\"name\": \"Radiance Set Release Case Tournament, Runes & Rift 2nd (runesandrift.com, IcrazyFool) (repaired for the 2026-11-23 bans)\", \"legend\": \"daughter-of-the-void\", \"champion\": \"kaisa\", \"main\": {\"kaisa\": 1, \"noxus-hopeful\": 3, \"falling-star\": 3, \"stupefy\": 3, \"watchful-sentry\": 3, \"thousand-tailed-watcher\": 3, \"plundering-poro\": 3, \"temporal-breach\": 3, \"bilgewater-tracker\": 3, \"hextech-ray\": 2, \"lecturing-yordle\": 2, \"smoke-screen\": 2, \"the-empyrean\": 2, \"orb-of-regret\": 1, \"time-warp\": 1, \"bellows-breath\": 1, \"lost-to-the-sands\": 1, \"ferrous-forerunner\": 1, \"decree-of-rage\": 1, \"singularity\": 1}, \"battlefields\": [\"void-gate\", \"rockfall-path\", \"frozen-fortress\"], \"runes\": {\"fury\": 7, \"mind\": 5}, \"sideboard\": {\"ferrous-forerunner\": 1, \"decree-of-rage\": 1, \"retreat\": 1, \"icathian-rain\": 1, \"pickpocket\": 1, \"brittle-steel\": 1, \"decree-of-insight\": 1}}"
+  },
+  {
+   "key": "field:radiance-set-release-case-3rd-fire-below-the-mountain",
+   "kind": "field",
+   "legend": "fire-below-the-mountain",
+   "name": "Ornn, Fire Below the Mountain",
+   "text": "{\"name\": \"Radiance Set Release Case Tournament, Runes & Rift 3rd (runesandrift.com, MVG Kh\\u1ee7ngLongXinhX\\u1eafn)\", \"legend\": \"fire-below-the-mountain\", \"champion\": \"ornn-blacksmith\", \"main\": {\"ornn-blacksmith\": 1, \"pit-crew\": 3, \"lonely-poro\": 3, \"brutalizer\": 3, \"poro-snax\": 3, \"steraks-gage\": 3, \"seal-of-focus\": 3, \"scuttle-crab\": 3, \"sprite-fountain\": 3, \"patched-porobot\": 3, \"charm\": 2, \"defy\": 2, \"guardian-angel\": 2, \"aspiring-engineer\": 2, \"cloth-armor\": 1, \"battle-preparations\": 1, \"command-attack\": 1, \"hush\": 1}, \"battlefields\": [\"seat-of-power\", \"veiled-temple\", \"dusk-rose-lab\"], \"runes\": {\"calm\": 9, \"mind\": 3}, \"sideboard\": {\"disarming-rake\": 3, \"decree-of-focus\": 2, \"charm\": 1, \"defy\": 1, \"forgefire-cape\": 1, \"twilight-shroud\": 1, \"decree-of-insight\": 1}}"
+  },
+  {
+   "key": "field:radiance-set-release-case-6th-deceiver-repaired",
+   "kind": "field",
+   "legend": "deceiver",
+   "name": "LeBlanc, Deceiver",
+   "text": "{\"name\": \"Radiance Set Release Case Tournament, Runes & Rift 6th (runesandrift.com, Sna1L) (repaired for the 2026-11-23 bans)\", \"legend\": \"deceiver\", \"champion\": \"leblanc-fragmented\", \"main\": {\"leblanc-fragmented\": 1, \"soaring-scout\": 3, \"harnessed-dragon\": 3, \"glasc-mixologist\": 3, \"ruined-rex\": 3, \"black-rose-dignitary\": 3, \"sacrifice\": 3, \"watchful-sentry\": 2, \"honest-broker\": 2, \"deathgrip\": 2, \"rift-herald\": 2, \"mirror-image\": 2, \"chakram-dancer\": 1, \"atakhan\": 1, \"karthus-eternal\": 3, \"vi-peacekeeper\": 3, \"decree-of-unity\": 1, \"thousand-tailed-watcher\": 1, \"salvage\": 1}, \"battlefields\": [\"windswept-hillock\", \"dusk-rose-lab\", \"abandoned-hall\"], \"runes\": {\"order\": 8, \"mind\": 4}, \"sideboard\": {\"decree-of-unity\": 2, \"thousand-tailed-watcher\": 1, \"salvage\": 1, \"leblanc-everywhere\": 1, \"atakhan\": 1, \"mirror-image\": 1}}"
+  },
+  {
+   "key": "field:regional-europe-stuttgart-1st-heart-of-the-tempest-repaired+82b51e502aa73154",
+   "kind": "field",
+   "legend": "heart-of-the-tempest",
+   "name": "Kennen, Heart of the Tempest (found)",
+   "text": "{\"battlefields\": [\"minefield\", \"monastery-of-hirana\", \"veiled-temple\"], \"champion\": \"kennen-storm-of-shuriken\", \"legend\": \"heart-of-the-tempest\", \"main\": {\"an-offer-you-cant-refuse\": 2, \"bedeviling-stranger\": 2, \"edge-of-night\": 2, \"ezreal-prodigy\": 1, \"fizz-trickster\": 2, \"gust\": 2, \"hidden-blade\": 1, \"kennen-storm-of-shuriken\": 1, \"last-rites\": 2, \"lightning-rush\": 3, \"rebuke\": 1, \"reckless-innovator\": 2, \"ride-the-wind\": 2, \"seal-of-discord\": 3, \"star-crossed\": 2, \"tail-cloaked-matriarch\": 3, \"tornado-warrior\": 2, \"traveling-merchant\": 2, \"trifarian-captain\": 2, \"up-from-the-deep\": 2, \"vex-apathetic\": 1}, \"name\": \"deck finder\", \"runes\": {\"chaos\": 9, \"order\": 3}, \"sideboard\": {\"abandon\": 1, \"decree-of-unity\": 1, \"lacerate\": 1, \"ravenbloom-prefect\": 1}}"
+  },
+  {
+   "key": "field:shenyang-radiance-practice-top4-defender-of-tomorrow-repaired",
+   "kind": "field",
+   "legend": "defender-of-tomorrow",
+   "name": "Jayce, Defender of Tomorrow",
+   "text": "{\"name\": \"\\u6770\\u65af (riftdecks.com, \\u963f\\u8fbe) (repaired for the 2026-11-23 bans)\", \"legend\": \"defender-of-tomorrow\", \"champion\": \"jayce-brilliant-inventor\", \"main\": {\"jayce-brilliant-inventor\": 1, \"elder-dragon\": 3, \"garbage-grabber\": 2, \"platewyrm-egg\": 3, \"gutter-palace\": 2, \"bellows-breath\": 3, \"flurry-of-blades\": 3, \"sabotage\": 2, \"dredge-up\": 3, \"mobilize\": 3, \"temporal-breach\": 1, \"catalyst-of-aeons\": 3, \"deadly-flourish\": 2, \"rocket-barrage\": 2, \"promising-future\": 2, \"clairvoyance\": 3, \"sprite-burst\": 1, \"disposal-order\": 1}, \"battlefields\": [\"dragon-roost\", \"forgotten-monument\", \"sigil-of-the-storm\"], \"runes\": {\"body\": 7, \"mind\": 5}, \"sideboard\": {\"decree-of-strength\": 2, \"disposal-order\": 1, \"turn-to-dust\": 2, \"rocket-barrage\": 1, \"sprite-burst\": 1}}"
+  },
+  {
+   "key": "field:vegas-singles-nexus-night-1st-agonys-embrace",
+   "kind": "field",
+   "legend": "agonys-embrace",
+   "name": "Evelynn, Agony's Embrace",
+   "text": "{\"name\": \"Vegas Singles Tuesday Nexus Night 1st 3-0-0 (riftdecks.com, DUNC)\", \"legend\": \"agonys-embrace\", \"champion\": \"evelynn\", \"main\": {\"evelynn\": 1, \"ezreal-prodigy\": 2, \"fizz-trickster\": 2, \"gutter-guardian\": 3, \"kinkou-initiate\": 3, \"pyke-returned\": 3, \"tornado-warrior\": 3, \"tail-cloaked-matriarch\": 3, \"vex-apathetic\": 2, \"k-sante-courageous\": 2, \"rengar-trophy-hunter\": 2, \"kharox\": 1, \"baron-nashor\": 1, \"boots\": 2, \"edge-of-night\": 2, \"punch-first\": 1, \"switcheroo\": 1, \"hold-em\": 2, \"rampage\": 2, \"star-crossed\": 2}, \"battlefields\": [\"bandle-scouts-academy\", \"rakelstake\", \"startipped-peak\"], \"runes\": {\"body\": 4, \"chaos\": 8}, \"sideboard\": {\"gust\": 2, \"bedeviling-stranger\": 2, \"switcheroo\": 1, \"ravenbloom-prefect\": 2, \"graves-blasting-through\": 2, \"elnuk-herd\": 1}}"
+  },
+  {
+   "key": "field:zulus-nexus-night-3rd-relentless-storm+3ad87d2ca0dd2025",
+   "kind": "field",
+   "legend": "relentless-storm",
+   "name": "Volibear, Relentless Storm (found)",
+   "text": "{\"battlefields\": [\"dragon-roost\", \"mystic-vortex\", \"sigil-of-the-storm\"], \"champion\": \"volibear-furious\", \"legend\": \"relentless-storm\", \"main\": {\"bilgewater-tracker\": 3, \"blazing-scorcher\": 3, \"challenge\": 2, \"direwing\": 2, \"dune-drake\": 1, \"elder-dragon\": 3, \"falling-star\": 1, \"gentle-gemdragon\": 3, \"herald-of-scales\": 2, \"kadregrin-the-infernal\": 3, \"kinkou-initiate\": 3, \"noxus-hopeful\": 2, \"pyke\": 1, \"rengar-trophy-hunter\": 3, \"seraphic-wyvern\": 3, \"sky-splitter\": 3, \"void-seeker\": 1, \"volibear-furious\": 1}, \"name\": \"deck finder\", \"runes\": {\"body\": 7, \"fury\": 5}, \"sideboard\": {\"avalanche\": 1, \"challenge\": 1, \"falling-star\": 1, \"minotaur-reckoner\": 1, \"punch-first\": 1, \"repulse\": 2, \"sabotage\": 2, \"thermo-beam\": 1}}"
+  },
+  {
+   "key": "field:found-e6c9bde52e2a29fa",
+   "kind": "field",
+   "legend": "bashful-bloom",
+   "name": "found e6c9bde52e2a29fa",
+   "text": "{\"battlefields\": [\"abandoned-hall\", \"dusk-rose-lab\", \"grove-of-the-god-willow\"], \"champion\": \"lillia-fae-fawn\", \"legend\": \"bashful-bloom\", \"main\": {\"battle-preparations\": 2, \"blastcone-fae\": 1, \"brutalizer\": 2, \"charm\": 3, \"defy\": 3, \"discipline\": 3, \"en-garde\": 2, \"entrenched-boar\": 1, \"janna-savior\": 1, \"lillia-fae-fawn\": 1, \"lonely-poro\": 1, \"mask-of-foresight\": 2, \"ravenbloom-student\": 3, \"riptide-rex\": 1, \"scuttle-crab\": 1, \"smoke-and-mirrors\": 2, \"smoke-screen\": 1, \"sprite-burst\": 3, \"sprite-fountain\": 3, \"stupefy\": 3, \"unchecked-power\": 1}, \"name\": \"deck finder\", \"runes\": {\"calm\": 7, \"mind\": 5}, \"sideboard\": {\"akali-silent\": 1, \"back-off\": 1, \"decree-of-insight\": 2, \"disarming-rake\": 2, \"hush\": 1, \"pickpocket\": 1, \"riptide-rex\": 2}}"
+  },
+  {
+   "key": "field:found-54431942fc677fcc",
+   "kind": "field",
+   "legend": "grand-duelist",
+   "name": "found 54431942fc677fcc",
+   "text": "{\"battlefields\": [\"black-market\", \"risen-altar\", \"sunken-temple\"], \"champion\": \"fiora-victorious\", \"legend\": \"grand-duelist\", \"main\": {\"akshan-mischievous\": 3, \"dorans-blade\": 1, \"elder-dragon\": 3, \"fiora-victorious\": 1, \"first-mate\": 1, \"kayle-justified\": 3, \"kinkou-initiate\": 3, \"mordekaiser-dominating\": 2, \"pit-rookie\": 2, \"punch-first\": 3, \"rampage\": 3, \"rengar-trophy-hunter\": 2, \"rift-herald\": 2, \"riposte\": 3, \"sacrifice\": 3, \"salvage\": 1, \"shepherds-heirloom\": 3, \"spectral-matron\": 1}, \"name\": \"deck finder\", \"runes\": {\"body\": 7, \"order\": 5}, \"sideboard\": {\"challenge\": 1, \"decree-of-strength\": 2, \"flurry-of-blades\": 2, \"repulse\": 1, \"sabotage\": 2, \"salvage\": 2}}"
+  },
+  {
+   "key": "field:found-adaae44ddcc488cc",
+   "kind": "field",
+   "legend": "mechanized-menace",
+   "name": "found adaae44ddcc488cc",
+   "text": "{\"battlefields\": [\"minefield\", \"rockfall-path\", \"ruined-monastery\"], \"champion\": \"rumble-hotheaded\", \"legend\": \"mechanized-menace\", \"main\": {\"bubble-bot\": 3, \"clanging-sentry\": 2, \"eclipse\": 1, \"falling-star\": 1, \"ferrous-forerunner\": 3, \"forecaster\": 1, \"gem-jammer\": 3, \"get-excited\": 1, \"incorrigible-construct\": 3, \"lecturing-yordle\": 2, \"noxus-hopeful\": 2, \"rocket-barrage\": 2, \"rumble-hotheaded\": 3, \"singularity\": 2, \"stupefy\": 3, \"temporal-breach\": 2, \"the-empyrean\": 1, \"thousand-tailed-watcher\": 3, \"void-seeker\": 2}, \"name\": \"deck finder\", \"runes\": {\"fury\": 5, \"mind\": 7}, \"sideboard\": {\"against-the-odds\": 2, \"decree-of-rage\": 2, \"supernova\": 2, \"thermo-beam\": 2, \"turn-to-dust\": 2}}"
+  },
+  {
+   "key": "field:found-6bcac02fef953912",
+   "kind": "field",
+   "legend": "deceiver",
+   "name": "found 6bcac02fef953912",
+   "text": "{\"battlefields\": [\"abandoned-hall\", \"dusk-rose-lab\", \"windswept-hillock\"], \"champion\": \"leblanc-fragmented\", \"legend\": \"deceiver\", \"main\": {\"black-rose-dignitary\": 3, \"chakram-dancer\": 1, \"deathgrip\": 1, \"decree-of-unity\": 1, \"dredge-up\": 1, \"facebreaker\": 2, \"glasc-mixologist\": 3, \"harnessed-dragon\": 3, \"honest-broker\": 2, \"karthus-eternal\": 3, \"leblanc-fragmented\": 1, \"lecturing-yordle\": 2, \"mirror-image\": 2, \"rift-herald\": 2, \"ruined-rex\": 2, \"sacrifice\": 3, \"salvage\": 1, \"soaring-scout\": 3, \"thousand-tailed-watcher\": 1, \"vi-peacekeeper\": 3}, \"name\": \"deck finder\", \"runes\": {\"mind\": 5, \"order\": 7}, \"sideboard\": {\"atakhan\": 1, \"decree-of-unity\": 2, \"leblanc-everywhere\": 1, \"mirror-image\": 1, \"salvage\": 1, \"thousand-tailed-watcher\": 1}}"
+  },
+  {
+   "key": "list:ka-zhi-yu-bo3-3rd-lady-of-clockwork-repaired",
+   "kind": "list",
+   "legend": "lady-of-clockwork",
+   "name": "Orianna, Lady of Clockwork (tournament list)",
+   "text": "{\"name\": \"\\u5965\\u5229\\u5b89\\u5a1c (riftdecks.com, \\u4e1c\\u4e1c\\u5361\\u724c\\u5999\\u5999\\u5c4b) (repaired for the 2026-11-23 bans)\", \"legend\": \"lady-of-clockwork\", \"champion\": \"orianna-exquisite\", \"main\": {\"orianna-exquisite\": 1, \"patched-porobot\": 3, \"hwei-brooding-painter\": 3, \"forgotten-signpost\": 2, \"frigid-jewel\": 3, \"svellsongur\": 1, \"the-ball\": 3, \"defy\": 3, \"en-garde\": 1, \"stupefy\": 3, \"battle-preparations\": 3, \"discipline\": 3, \"emperors-divide\": 2, \"resonating-strike\": 2, \"back-off\": 1, \"tomb-raider-barbara\": 1, \"decree-of-focus\": 1, \"decree-of-insight\": 1, \"not-so-fast\": 1, \"charm\": 1, \"bellows-breath\": 1}, \"battlefields\": [\"ornns-forge\", \"targons-peak\", \"veiled-temple\"], \"runes\": {\"calm\": 6, \"mind\": 6}, \"sideboard\": {\"decree-of-focus\": 1, \"decree-of-insight\": 1, \"tomb-raider-barbara\": 1, \"unchecked-power\": 1}}"
+  },
+  {
+   "key": "list:ldxp-sacramento-nexus-night-1st-void-burrower",
+   "kind": "list",
+   "legend": "void-burrower",
+   "name": "Rek'Sai, Void Burrower (tournament list)",
+   "text": "{\"name\": \"Nexus Night Constructed, LDXP Sacramento 1st (riftdecks.com, Rajan Nandan)\", \"legend\": \"void-burrower\", \"champion\": \"rek-sai-breacher\", \"main\": {\"rek-sai-breacher\": 1, \"carrion-dredger\": 3, \"inferna\": 3, \"lingering-animus\": 2, \"noxian-emissary\": 3, \"bilgewater-tracker\": 2, \"faithful-manufactor\": 3, \"hunting-dog\": 3, \"noxus-hopeful\": 3, \"undertitan\": 3, \"blood-rush\": 3, \"cleave\": 2, \"cull-the-weak\": 3, \"falling-star\": 3, \"imperial-decree\": 3}, \"battlefields\": [\"forbidding-waste\", \"rockfall-path\", \"the-candlelit-sanctum\"], \"runes\": {\"fury\": 6, \"order\": 6}, \"sideboard\": {\"brittle-steel\": 2, \"decree-of-unity\": 3, \"void-rush\": 1, \"vi-peacekeeper\": 1, \"ferrous-forerunner\": 3}}"
+  },
+  {
+   "key": "list:ldxp-sacramento-nexus-night-5th-boy-who-shattered-time-repaired",
+   "kind": "list",
+   "legend": "boy-who-shattered-time",
+   "name": "Ekko, Boy Who Shattered Time (tournament list)",
+   "text": "{\"name\": \"Nexus Night Constructed, LDXP Sacramento 5th (riftdecks.com, Big Nonsense) (repaired for the 2026-11-23 bans)\", \"legend\": \"boy-who-shattered-time\", \"champion\": \"ekko-ingenious\", \"main\": {\"ekko-ingenious\": 2, \"blastcone-fae\": 3, \"bilgewater-tracker\": 3, \"card-sharp\": 1, \"lecturing-yordle\": 2, \"riptide-mage\": 1, \"thousand-tailed-watcher\": 3, \"the-empyrean\": 2, \"orb-of-regret\": 2, \"bellows-breath\": 2, \"retreat\": 1, \"stupefy\": 3, \"chronobreak\": 1, \"falling-star\": 2, \"temporal-breach\": 3, \"eclipse\": 1, \"shock-blast\": 2, \"rocket-barrage\": 2, \"singularity\": 1, \"time-warp\": 1, \"brittle-steel\": 1, \"unchecked-power\": 1}, \"battlefields\": [\"rippers-bay\", \"rockfall-path\", \"void-gate\"], \"runes\": {\"fury\": 6, \"mind\": 6}, \"sideboard\": {\"brittle-steel\": 1, \"pickpocket\": 1, \"annie-fiery\": 1, \"ekko-revolutionary\": 2, \"singularity\": 1, \"unchecked-power\": 1, \"time-warp\": 1}}"
+  },
+  {
+   "key": "list:ldxp-sacramento-showdown-1st-the-exile-repaired",
+   "kind": "list",
+   "legend": "the-exile",
+   "name": "Riven, The Exile (tournament list)",
+   "text": "{\"name\": \"Riftbound Showdown 25k, LDXP Sacramento 1st (runesandrift.com, Nam Dang) (repaired for the 2026-11-23 bans)\", \"legend\": \"the-exile\", \"champion\": \"riven-deserter\", \"main\": {\"astral-heron\": 3, \"battle-preparations\": 2, \"bedeviling-stranger\": 2, \"blade-of-the-exile\": 3, \"blitzcrank-impassive\": 2, \"defy\": 3, \"discipline\": 3, \"gust\": 2, \"not-so-fast\": 2, \"rebuke\": 2, \"reckless-innovator\": 2, \"scuttle-crab\": 3, \"star-crossed\": 2, \"switcheroo\": 2, \"tideturner\": 3, \"riven-deserter\": 1, \"an-offer-you-cant-refuse\": 1, \"decree-of-focus\": 1, \"baron-nashor\": 1}, \"battlefields\": [\"hunters-circle\", \"rakelstake\", \"valley-of-idols\"], \"runes\": {\"calm\": 5, \"chaos\": 7}, \"sideboard\": {\"an-offer-you-cant-refuse\": 1, \"decree-of-focus\": 1, \"hush\": 1, \"tomb-raider-barbara\": 1}}"
+  },
+  {
+   "key": "list:ldxp-sacramento-showdown-3rd-rogue-assassin-repaired",
+   "kind": "list",
+   "legend": "rogue-assassin",
+   "name": "Akali, Rogue Assassin (tournament list)",
+   "text": "{\"name\": \"Riftbound Showdown 25k, LDXP Sacramento 3rd (runesandrift.com, Alex Gorica) (repaired for the 2026-11-23 bans)\", \"legend\": \"rogue-assassin\", \"champion\": \"akali-deadly-weapon\", \"main\": {\"akali-deadly-weapon\": 1, \"astral-heron\": 3, \"back-off\": 2, \"blitzcrank-impassive\": 2, \"block\": 1, \"defy\": 3, \"discipline\": 3, \"falling-star\": 3, \"kaisa\": 3, \"long-sword\": 3, \"mischievous-marai\": 1, \"mournful-witness\": 3, \"not-so-fast\": 2, \"noxus-hopeful\": 1, \"shuriken-flip\": 3, \"tomb-raider-barbara\": 2, \"irelia-fervent\": 2, \"decree-of-rage\": 1, \"ferrous-forerunner\": 1}, \"battlefields\": [\"forgotten-monument\", \"sigil-of-the-storm\", \"void-gate\"], \"runes\": {\"calm\": 5, \"fury\": 7}, \"sideboard\": {\"akali-silent\": 1, \"decree-of-focus\": 1, \"decree-of-rage\": 1, \"thermo-beam\": 1}}"
+  },
+  {
+   "key": "list:melbourne-showdown-1st-scorn-of-the-moon",
+   "kind": "list",
+   "legend": "scorn-of-the-moon",
+   "name": "Diana, Scorn of the Moon (tournament list)",
+   "text": "{\"name\": \"Riftbound Showdown Melbourne 2026 1st 10-1-1 (riftdecks.com, Soul)\", \"legend\": \"scorn-of-the-moon\", \"champion\": \"diana-lunari\", \"main\": {\"diana-lunari\": 1, \"ravenbloom-student\": 3, \"tideturner\": 3, \"traveling-merchant\": 2, \"fizz-trickster\": 1, \"vex-apathetic\": 3, \"hwei-brooding-painter\": 3, \"sprite-fountain\": 3, \"gust\": 3, \"stupefy\": 3, \"an-offer-you-cant-refuse\": 1, \"hard-bargain\": 2, \"rebuke\": 1, \"ride-the-wind\": 3, \"smoke-screen\": 1, \"eclipse\": 2, \"moonfall\": 3, \"star-crossed\": 2}, \"battlefields\": [\"abandoned-hall\", \"ravenbloom-conservatory\", \"targons-peak\"], \"runes\": {\"chaos\": 6, \"mind\": 6}, \"sideboard\": {\"decree-of-insight\": 3, \"an-offer-you-cant-refuse\": 2, \"fizz-trickster\": 1, \"star-crossed\": 1, \"up-from-the-deep\": 1, \"tail-cloaked-matriarch\": 1, \"singularity\": 1}}"
+  },
+  {
+   "key": "list:regional-europe-stuttgart-1st-heart-of-the-tempest-repaired",
+   "kind": "list",
+   "legend": "heart-of-the-tempest",
+   "name": "Kennen, Heart of the Tempest (tournament list)",
+   "text": "{\"name\": \"Riftbound Regional Championship Europe, Stuttgart 1st (runesandrift.com, ASC Evansrhim) (repaired for the 2026-11-23 bans)\", \"legend\": \"heart-of-the-tempest\", \"champion\": \"kennen-storm-of-shuriken\", \"main\": {\"kennen-storm-of-shuriken\": 1, \"traveling-merchant\": 3, \"seal-of-discord\": 3, \"lightning-rush\": 3, \"trifarian-captain\": 3, \"gust\": 2, \"edge-of-night\": 2, \"switcheroo\": 2, \"last-rites\": 2, \"star-crossed\": 2, \"reckless-innovator\": 2, \"bedeviling-stranger\": 2, \"rebuke\": 1, \"ride-the-wind\": 2, \"tideturner\": 1, \"hidden-blade\": 1, \"hard-bargain\": 1, \"an-offer-you-cant-refuse\": 2, \"fizz-trickster\": 2, \"decree-of-unity\": 1, \"ravenbloom-prefect\": 1, \"the-good-stuff\": 1}, \"battlefields\": [\"zaun-warrens\", \"minefield\", \"veiled-temple\"], \"runes\": {\"chaos\": 9, \"order\": 3}, \"sideboard\": {\"ravenbloom-prefect\": 1, \"decree-of-unity\": 1, \"abandon\": 1, \"lacerate\": 1}}"
+  },
+  {
+   "key": "list:zulus-nexus-night-3rd-relentless-storm",
+   "kind": "list",
+   "legend": "relentless-storm",
+   "name": "Volibear, Relentless Storm (tournament list)",
+   "text": "{\"name\": \"Voli Dragons (riftdecks.com, dan in progress)\", \"legend\": \"relentless-storm\", \"champion\": \"volibear-furious\", \"main\": {\"volibear-furious\": 1, \"bilgewater-tracker\": 3, \"kinkou-initiate\": 3, \"herald-of-scales\": 2, \"blazing-scorcher\": 3, \"dune-drake\": 3, \"minotaur-reckoner\": 1, \"rengar-trophy-hunter\": 3, \"direwing\": 2, \"seraphic-wyvern\": 3, \"gentle-gemdragon\": 3, \"kadregrin-the-infernal\": 3, \"elder-dragon\": 3, \"portable-portal\": 1, \"challenge\": 2, \"falling-star\": 1, \"sky-splitter\": 3}, \"battlefields\": [\"dragon-roost\", \"forgotten-monument\", \"sigil-of-the-storm\"], \"runes\": {\"body\": 6, \"fury\": 6}, \"sideboard\": {\"punch-first\": 1, \"repulse\": 2, \"sabotage\": 2, \"challenge\": 1, \"falling-star\": 1, \"avalanche\": 1, \"minotaur-reckoner\": 1, \"thermo-beam\": 1}}"
+  },
+  {
+   "key": "4fd9cd6e197dd503",
+   "kind": "found",
+   "legend": "gloomist",
+   "name": "gloomist 4fd9cd6e197dd503",
+   "text": "{\"battlefields\": [\"bandle-scouts-academy\", \"hunters-circle\", \"startipped-peak\"], \"champion\": \"vex-apathetic\", \"legend\": \"gloomist\", \"main\": {\"astral-heron\": 3, \"back-off\": 1, \"bedeviling-stranger\": 3, \"boots\": 3, \"defy\": 3, \"evelynn\": 1, \"hush\": 1, \"ki-burst\": 1, \"lonely-poro\": 1, \"mutated-mouser\": 1, \"ravenbloom-prefect\": 1, \"rebuke\": 1, \"riven-deserter\": 1, \"scuttle-crab\": 1, \"sirens-song\": 1, \"sneaky-deckhand\": 3, \"star-crossed\": 1, \"steel-paws\": 3, \"switcheroo\": 2, \"the-good-stuff\": 2, \"tornado-warrior\": 2, \"traveling-merchant\": 1, \"vex-apathetic\": 3}, \"name\": \"deck finder\", \"runes\": {\"calm\": 4, \"chaos\": 8}, \"sideboard\": {\"an-offer-you-cant-refuse\": 1, \"hush\": 1, \"not-so-fast\": 1, \"ravenbloom-prefect\": 1, \"rebuke\": 1, \"star-crossed\": 1, \"tomb-raider-barbara\": 1}}",
+   "start": "field:401-games-vaughan-5k-6th-gloomist-repaired",
+   "nearest": 0.85,
+   "origin": "meta"
+  },
+  {
+   "key": "4add99a3cfc1d7a1",
+   "kind": "found",
+   "legend": "relentless-storm",
+   "name": "relentless-storm 4add99a3cfc1d7a1",
+   "text": "{\"battlefields\": [\"bandle-tree\", \"sigil-of-the-storm\", \"targons-peak\"], \"champion\": \"volibear-furious\", \"legend\": \"relentless-storm\", \"main\": {\"bilgewater-tracker\": 3, \"blazing-scorcher\": 3, \"challenge\": 2, \"direwing\": 2, \"dune-drake\": 2, \"elder-dragon\": 3, \"falling-star\": 1, \"ferrous-forerunner\": 1, \"gentle-gemdragon\": 3, \"herald-of-scales\": 1, \"hold-em\": 1, \"irresistible-faefolk\": 1, \"kadregrin-the-infernal\": 2, \"kinkou-initiate\": 3, \"minotaur-reckoner\": 1, \"rengar-trophy-hunter\": 3, \"seraphic-wyvern\": 3, \"sky-splitter\": 3, \"volibear-furious\": 2}, \"name\": \"deck finder\", \"runes\": {\"body\": 5, \"fury\": 7}, \"sideboard\": {\"avalanche\": 1, \"challenge\": 1, \"falling-star\": 1, \"minotaur-reckoner\": 1, \"punch-first\": 1, \"repulse\": 2, \"sabotage\": 2, \"thermo-beam\": 1}}",
+   "start": "list:zulus-nexus-night-3rd-relentless-storm",
+   "nearest": 0.9,
+   "origin": "meta"
+  },
+  {
+   "key": "4a1b919002725c85",
+   "kind": "found",
+   "legend": "bashful-bloom",
+   "name": "bashful-bloom 4a1b919002725c85",
+   "text": "{\"battlefields\": [\"abandoned-hall\", \"dusk-rose-lab\", \"seat-of-power\"], \"champion\": \"lillia-fae-fawn\", \"legend\": \"bashful-bloom\", \"main\": {\"battle-preparations\": 2, \"blastcone-fae\": 1, \"blitzcrank-impassive\": 1, \"brutalizer\": 2, \"charm\": 1, \"defy\": 3, \"discipline\": 3, \"en-garde\": 2, \"industrious-mechsmith\": 1, \"janna-savior\": 1, \"lillia-fae-fawn\": 1, \"lonely-poro\": 1, \"mask-of-foresight\": 3, \"ravenbloom-student\": 3, \"riptide-rex\": 1, \"smoke-and-mirrors\": 3, \"smoke-screen\": 1, \"sprite-burst\": 3, \"sprite-fountain\": 3, \"stupefy\": 3, \"unchecked-power\": 1}, \"name\": \"deck finder\", \"runes\": {\"calm\": 8, \"mind\": 4}, \"sideboard\": {\"akali-silent\": 1, \"back-off\": 1, \"decree-of-insight\": 2, \"disarming-rake\": 2, \"hush\": 1, \"pickpocket\": 1, \"riptide-rex\": 2}}",
+   "start": "field:radiance-set-release-case-1st-bashful-bloom",
+   "nearest": 0.95,
+   "origin": "meta"
+  },
+  {
+   "key": "ba312b91140ae6a2",
+   "kind": "found",
+   "legend": "grand-duelist",
+   "name": "grand-duelist ba312b91140ae6a2",
+   "text": "{\"battlefields\": [\"risen-altar\", \"sunken-temple\", \"windswept-hillock\"], \"champion\": \"fiora-victorious\", \"legend\": \"grand-duelist\", \"main\": {\"akshan-mischievous\": 3, \"b-f-sword\": 1, \"dorans-blade\": 1, \"elder-dragon\": 3, \"fiora-victorious\": 1, \"hold-em\": 1, \"kayle-justified\": 3, \"kennen-keeper-of-balance\": 1, \"kinkou-initiate\": 2, \"mobilize\": 2, \"mordekaiser-dominating\": 2, \"pit-rookie\": 3, \"punch-first\": 3, \"rampage\": 3, \"rift-herald\": 3, \"riposte\": 3, \"sacrifice\": 2, \"shepherds-heirloom\": 3}, \"name\": \"deck finder\", \"runes\": {\"body\": 6, \"order\": 6}, \"sideboard\": {\"challenge\": 1, \"decree-of-strength\": 2, \"flurry-of-blades\": 2, \"repulse\": 1, \"sabotage\": 2, \"salvage\": 2}}",
+   "start": "field:online-series-s5w1-2nd-grand-duelist",
+   "nearest": 0.875,
+   "origin": "meta"
+  },
+  {
+   "key": "a910c6196f68bee6",
+   "kind": "found",
+   "legend": "daughter-of-the-void",
+   "name": "daughter-of-the-void a910c6196f68bee6",
+   "text": "{\"battlefields\": [\"hunters-circle\", \"rockfall-path\", \"void-gate\"], \"champion\": \"kaisa\", \"legend\": \"daughter-of-the-void\", \"main\": {\"bellows-breath\": 3, \"bilgewater-tracker\": 1, \"decree-of-rage\": 1, \"falling-star\": 2, \"ferrous-forerunner\": 2, \"hextech-ray\": 2, \"kaisa\": 3, \"lecturing-yordle\": 2, \"noxus-hopeful\": 3, \"plundering-poro\": 2, \"singularity\": 3, \"smoke-screen\": 2, \"stupefy\": 3, \"temporal-breach\": 2, \"the-empyrean\": 3, \"thousand-tailed-watcher\": 3, \"watchful-sentry\": 3}, \"name\": \"deck finder\", \"runes\": {\"fury\": 5, \"mind\": 7}, \"sideboard\": {\"brittle-steel\": 1, \"decree-of-insight\": 1, \"decree-of-rage\": 1, \"ferrous-forerunner\": 1, \"icathian-rain\": 1, \"pickpocket\": 1, \"retreat\": 1}}",
+   "start": "field:radiance-set-release-case-2nd-daughter-of-the-void-repaired",
+   "nearest": 0.75,
+   "origin": "meta"
+  },
+  {
+   "key": "b0744f215e40aa4f",
+   "kind": "found",
+   "legend": "rogue-assassin",
+   "name": "rogue-assassin b0744f215e40aa4f",
+   "text": "{\"battlefields\": [\"forgotten-library\", \"sigil-of-the-storm\", \"void-gate\"], \"champion\": \"akali-deadly-weapon\", \"legend\": \"rogue-assassin\", \"main\": {\"against-the-odds\": 1, \"akali-deadly-weapon\": 1, \"astral-heron\": 2, \"back-off\": 2, \"blitzcrank-impassive\": 2, \"defy\": 2, \"discipline\": 3, \"falling-star\": 3, \"ferrous-forerunner\": 3, \"irelia-fervent\": 2, \"kaisa\": 2, \"long-sword\": 2, \"mischievous-marai\": 2, \"mutated-mouser\": 1, \"not-so-fast\": 1, \"scuttle-crab\": 3, \"shuriken-flip\": 3, \"storm-raptor\": 1, \"tomb-raider-barbara\": 2, \"vilemaw\": 2}, \"name\": \"deck finder\", \"runes\": {\"calm\": 5, \"fury\": 7}, \"sideboard\": {\"against-the-odds\": 1, \"akali-silent\": 1, \"janna-savior\": 1, \"thermo-beam\": 1}}",
+   "start": "list:ldxp-sacramento-showdown-3rd-rogue-assassin-repaired",
+   "nearest": 0.775,
+   "origin": "meta"
+  },
+  {
+   "key": "b3b5b131201f62f3",
+   "kind": "found",
+   "legend": "wuju-bladesman",
+   "name": "wuju-bladesman b3b5b131201f62f3",
+   "text": "{\"battlefields\": [\"abandoned-hall\", \"grove-of-the-god-willow\", \"seat-of-power\"], \"champion\": \"master-yi-tempered\", \"legend\": \"wuju-bladesman\", \"main\": {\"akshan-mischievous\": 1, \"alpha-strike\": 2, \"ancient-henge\": 1, \"charm\": 3, \"defy\": 3, \"discipline\": 3, \"en-garde\": 3, \"lonely-poro\": 3, \"mask-of-foresight\": 2, \"master-yi-tempered\": 1, \"onslaught\": 1, \"pit-rookie\": 3, \"punch-first\": 3, \"rampage\": 1, \"rengar-trophy-hunter\": 3, \"repulse\": 2, \"ruin-runner\": 2, \"scuttle-crab\": 3}, \"name\": \"deck finder\", \"runes\": {\"body\": 8, \"calm\": 4}, \"sideboard\": {\"akshan-mischievous\": 1, \"decree-of-focus\": 1, \"decree-of-strength\": 1, \"disarming-rake\": 1, \"graves-blasting-through\": 2, \"hush\": 1, \"trinity-force\": 2}}",
+   "start": "field:ldxp-sacramento-win-a-case-3rd-wuju-bladesman-repaired",
+   "nearest": 0.95,
+   "origin": "meta"
+  },
+  {
+   "key": "46177204640b783b",
+   "kind": "found",
+   "legend": "voidreaver",
+   "name": "voidreaver 46177204640b783b",
+   "text": "{\"battlefields\": [\"abandoned-hall\", \"forbidding-waste\", \"sandswept-tomb\"], \"champion\": \"khazix\", \"legend\": \"voidreaver\", \"main\": {\"fizz-trickster\": 2, \"gust\": 1, \"hard-bargain\": 1, \"irresistible-faefolk\": 3, \"khazix\": 1, \"onslaught\": 1, \"punch-first\": 3, \"rampage\": 1, \"reckless-innovator\": 3, \"rengar-trophy-hunter\": 2, \"ride-the-wind\": 1, \"sabotage\": 1, \"shadow-order-disciple\": 2, \"star-crossed\": 1, \"switcheroo\": 1, \"the-good-stuff\": 3, \"tideturner\": 1, \"traveling-merchant\": 2, \"up-from-the-deep\": 2, \"vex-apathetic\": 3, \"void-assault\": 3, \"zed-without-a-sound\": 2}, \"name\": \"deck finder\", \"runes\": {\"body\": 6, \"chaos\": 6}, \"sideboard\": {\"an-offer-you-cant-refuse\": 2, \"decree-of-strength\": 1, \"graves-blasting-through\": 1, \"gust\": 1, \"hard-bargain\": 1, \"rampage\": 1, \"sabotage\": 1, \"star-crossed\": 1, \"unyielding-spirit\": 1}}",
+   "start": "field:orlando-showdown-3rd-voidreaver-repaired",
+   "nearest": 0.975,
+   "origin": "meta"
+  },
+  {
+   "key": "1393c15d839f926f",
+   "kind": "new",
+   "legend": "fire-below-the-mountain",
+   "name": "fire-below-the-mountain 1393c15d839f926f",
+   "text": "{\"battlefields\": [\"altar-of-blood\", \"durand-memorial\", \"the-papertree\"], \"champion\": \"ornn-blacksmith\", \"legend\": \"fire-below-the-mountain\", \"main\": {\"ava-achiever\": 1, \"battle-preparations\": 1, \"blitzcrank-impassive\": 1, \"caitlyn-patrolling\": 1, \"card-sharp\": 1, \"discipline\": 3, \"dorans-shield\": 1, \"entrenched-boar\": 1, \"ephemeral-ward\": 1, \"forgefire-cape\": 1, \"heimerdinger-inventor\": 1, \"hunker-down\": 1, \"hwei-brooding-painter\": 1, \"industrious-mechsmith\": 3, \"janna-savior\": 1, \"last-stand\": 1, \"mesmerize\": 2, \"mosstomper\": 1, \"ornn-blacksmith\": 2, \"royal-entourage\": 1, \"rune-prison\": 1, \"scuttle-crab\": 1, \"simian-ancestor\": 1, \"sprite-fountain\": 3, \"stalwart-poro\": 1, \"steraks-gage\": 1, \"stupefy\": 2, \"sunlit-guardian\": 1, \"temporal-breach\": 1, \"vilemaw\": 2}, \"name\": \"deck finder\", \"runes\": {\"calm\": 8, \"mind\": 4}}",
+   "start": "field:radiance-set-release-case-3rd-fire-below-the-mountain",
+   "nearest": 0.175,
+   "origin": "scratch"
+  },
+  {
+   "key": "bb7cb042a95259aa",
+   "kind": "new",
+   "legend": "deceiver",
+   "name": "deceiver bb7cb042a95259aa",
+   "text": "{\"battlefields\": [\"bandle-tree\", \"black-rose-sanctum\", \"targons-peak\"], \"champion\": \"leblanc-everywhere\", \"legend\": \"deceiver\", \"main\": {\"altar-of-memories\": 1, \"ambessa-respected-and-feared\": 1, \"azir-sovereign\": 1, \"bellows-breath\": 1, \"blue-sentinel\": 1, \"carrion-dredger\": 1, \"cloth-armor\": 1, \"deathgrip\": 2, \"divining-shells\": 1, \"glasc-mixologist\": 1, \"guards\": 2, \"harnessed-dragon\": 2, \"heroic-charge\": 3, \"karthus-eternal\": 1, \"leblanc-everywhere\": 2, \"leblanc-fragmented\": 2, \"sacrifice\": 1, \"salvage\": 2, \"scrutinizing-sergeant\": 1, \"shepherds-heirloom\": 1, \"soaring-scout\": 1, \"sprite-mother\": 1, \"stupefy\": 1, \"temporal-breach\": 1, \"the-empyrean\": 3, \"thousand-tailed-watcher\": 1, \"time-warp\": 1, \"trinket-peddler\": 1, \"vanguard-helm\": 1, \"vengeance\": 1}, \"name\": \"deck finder\", \"runes\": {\"mind\": 7, \"order\": 5}}",
+   "start": "field:radiance-set-release-case-6th-deceiver-repaired",
+   "nearest": 0.225,
+   "origin": "scratch"
+  },
+  {
+   "key": "5d5512cb81ccc768",
+   "kind": "new",
+   "legend": "deceiver",
+   "name": "deceiver 5d5512cb81ccc768",
+   "text": "{\"battlefields\": [\"bandle-tree\", \"targons-peak\", \"trapping-grounds\"], \"champion\": \"leblanc-everywhere\", \"legend\": \"deceiver\", \"main\": {\"altar-of-memories\": 1, \"ambessa-respected-and-feared\": 1, \"azir-sovereign\": 1, \"bellows-breath\": 1, \"blue-sentinel\": 1, \"carrion-dredger\": 1, \"cloth-armor\": 1, \"deathgrip\": 2, \"glasc-mixologist\": 1, \"guards\": 2, \"harnessed-dragon\": 2, \"heroic-charge\": 3, \"karthus-eternal\": 1, \"leblanc-everywhere\": 2, \"leblanc-fragmented\": 2, \"lecturing-yordle\": 1, \"sacrifice\": 1, \"salvage\": 2, \"scrutinizing-sergeant\": 1, \"shepherds-heirloom\": 1, \"soaring-scout\": 1, \"sprite-mother\": 1, \"stupefy\": 1, \"temporal-breach\": 1, \"the-empyrean\": 3, \"thousand-tailed-watcher\": 1, \"time-warp\": 1, \"trinket-peddler\": 1, \"vanguard-helm\": 1, \"vengeance\": 1}, \"name\": \"deck finder\", \"runes\": {\"mind\": 7, \"order\": 5}}",
+   "start": "field:radiance-set-release-case-6th-deceiver-repaired",
+   "nearest": 0.225,
+   "origin": "scratch"
+  },
+  {
+   "key": "b3af269b7b0caf41",
+   "kind": "new",
+   "legend": "deceiver",
+   "name": "deceiver b3af269b7b0caf41",
+   "text": "{\"battlefields\": [\"bandle-tree\", \"black-rose-sanctum\", \"targons-peak\"], \"champion\": \"leblanc-everywhere\", \"legend\": \"deceiver\", \"main\": {\"ambessa-respected-and-feared\": 1, \"azir-sovereign\": 1, \"bellows-breath\": 2, \"blue-sentinel\": 1, \"cloth-armor\": 1, \"deathgrip\": 2, \"divining-shells\": 1, \"glasc-mixologist\": 1, \"guards\": 2, \"harnessed-dragon\": 2, \"heroic-charge\": 3, \"karthus-eternal\": 1, \"leblanc-everywhere\": 2, \"leblanc-fragmented\": 2, \"sacrifice\": 2, \"salvage\": 2, \"scrutinizing-sergeant\": 1, \"shepherds-heirloom\": 1, \"soaring-scout\": 1, \"sprite-mother\": 1, \"stupefy\": 1, \"temporal-breach\": 1, \"the-empyrean\": 3, \"thousand-tailed-watcher\": 1, \"time-warp\": 1, \"trinket-peddler\": 1, \"vanguard-helm\": 1, \"vengeance\": 1}, \"name\": \"deck finder\", \"runes\": {\"mind\": 8, \"order\": 4}}",
+   "start": "field:radiance-set-release-case-6th-deceiver-repaired",
+   "nearest": 0.25,
+   "origin": "scratch"
+  },
+  {
+   "key": "3ae33ff4fa0ae030",
+   "kind": "new",
+   "legend": "gloomist",
+   "name": "gloomist 3ae33ff4fa0ae030",
+   "text": "{\"battlefields\": [\"durand-memorial\", \"seat-of-power\", \"treasure-hoard\"], \"champion\": \"vex-mocking\", \"legend\": \"gloomist\", \"main\": {\"an-offer-you-cant-refuse\": 2, \"ancient-warmonger\": 2, \"beast-below\": 3, \"bedeviling-stranger\": 1, \"block\": 1, \"boots\": 1, \"charm\": 1, \"cull\": 1, \"cursed-sarcophagus\": 1, \"explosimian\": 1, \"gust-monk\": 1, \"jae-medarda\": 2, \"kennen-storm-of-shuriken\": 1, \"life-from-stone\": 1, \"mister-root\": 2, \"mutated-mouser\": 2, \"pyke-returned\": 2, \"reckless-innovator\": 2, \"sanctum-conservator\": 3, \"satchel-charge\": 1, \"sirens-song\": 1, \"stoic-ferryman\": 1, \"switcheroo\": 2, \"tornado-warrior\": 1, \"vex-mocking\": 1, \"wind-wall\": 1, \"yasuo-remorseful\": 1, \"yasuo-windrider\": 1}, \"name\": \"deck finder\", \"runes\": {\"calm\": 4, \"chaos\": 8}}",
+   "start": "field:401-games-vaughan-5k-6th-gloomist-repaired",
+   "nearest": 0.225,
+   "origin": "scratch"
+  },
+  {
+   "key": "9cbc5ccc56709a0d",
+   "kind": "new",
+   "legend": "emperor-of-the-sands",
+   "name": "emperor-of-the-sands 9cbc5ccc56709a0d",
+   "text": "{\"battlefields\": [\"dusk-rose-lab\", \"sigil-of-the-storm\", \"the-grand-plaza\"], \"champion\": \"azir-sovereign\", \"legend\": \"emperor-of-the-sands\", \"main\": {\"altar-of-memories\": 1, \"arise\": 1, \"astral-heron\": 1, \"azir-sovereign\": 1, \"b-f-sword\": 2, \"back-off\": 1, \"battle-preparations\": 1, \"charm\": 1, \"defy\": 1, \"discipline\": 3, \"dockside-lock-up\": 2, \"drag-under\": 1, \"eye-of-the-herald\": 1, \"guardian-angel\": 2, \"honeyfruit\": 1, \"hunting-dog\": 1, \"janna-savior\": 1, \"mageseeker-warden\": 1, \"mutated-mouser\": 1, \"noxian-drummer\": 1, \"orianna-exquisite\": 1, \"salvage\": 1, \"skyward-strike\": 2, \"sona-harmonious\": 1, \"storm-raptor\": 1, \"vanguard-captain\": 2, \"viktor-leader\": 2, \"vilemaw\": 3, \"zephyr-sage\": 2}, \"name\": \"deck finder\", \"runes\": {\"calm\": 7, \"order\": 5}}",
+   "start": "field:401-games-vaughan-5k-8th-emperor-of-the-sands",
+   "nearest": 0.3,
+   "origin": "scratch"
+  },
+  {
+   "key": "563f8b24b91aec10",
+   "kind": "new",
+   "legend": "emperor-of-the-sands",
+   "name": "emperor-of-the-sands 563f8b24b91aec10",
+   "text": "{\"battlefields\": [\"dusk-rose-lab\", \"sigil-of-the-storm\", \"the-grand-plaza\"], \"champion\": \"azir-sovereign\", \"legend\": \"emperor-of-the-sands\", \"main\": {\"altar-of-memories\": 1, \"arise\": 1, \"astral-heron\": 1, \"azir-sovereign\": 1, \"b-f-sword\": 2, \"back-off\": 1, \"battle-preparations\": 1, \"blitzcrank-impassive\": 1, \"charm\": 1, \"defy\": 1, \"discipline\": 3, \"dockside-lock-up\": 2, \"drag-under\": 1, \"eye-of-the-herald\": 1, \"grand-strategem\": 1, \"guardian-angel\": 2, \"hunting-dog\": 1, \"janna-savior\": 1, \"mageseeker-warden\": 1, \"mutated-mouser\": 1, \"noxian-drummer\": 1, \"orianna-exquisite\": 1, \"salvage\": 1, \"skyward-strike\": 2, \"sona-harmonious\": 1, \"storm-raptor\": 1, \"vanguard-captain\": 2, \"viktor-leader\": 2, \"vilemaw\": 2, \"zephyr-sage\": 2}, \"name\": \"deck finder\", \"runes\": {\"calm\": 7, \"order\": 5}}",
+   "start": "field:401-games-vaughan-5k-8th-emperor-of-the-sands",
+   "nearest": 0.3,
+   "origin": "scratch"
+  },
+  {
+   "key": "113ae35023d6f1cf",
+   "kind": "new",
+   "legend": "fire-below-the-mountain",
+   "name": "fire-below-the-mountain 113ae35023d6f1cf",
+   "text": "{\"battlefields\": [\"altar-of-blood\", \"durand-memorial\", \"veiled-temple\"], \"champion\": \"ornn-blacksmith\", \"legend\": \"fire-below-the-mountain\", \"main\": {\"ava-achiever\": 1, \"battle-preparations\": 1, \"blitzcrank-impassive\": 1, \"caitlyn-patrolling\": 1, \"card-sharp\": 1, \"discipline\": 3, \"dorans-shield\": 1, \"entrenched-boar\": 1, \"ephemeral-ward\": 1, \"forgefire-cape\": 1, \"heimerdinger-inventor\": 1, \"hunker-down\": 1, \"hwei-brooding-painter\": 1, \"industrious-mechsmith\": 3, \"janna-savior\": 1, \"last-stand\": 1, \"mesmerize\": 2, \"mosstomper\": 1, \"ornn-blacksmith\": 2, \"royal-entourage\": 1, \"rune-prison\": 1, \"scuttle-crab\": 1, \"simian-ancestor\": 1, \"sprite-fountain\": 3, \"stalwart-poro\": 1, \"steraks-gage\": 1, \"stupefy\": 2, \"sunlit-guardian\": 1, \"temporal-breach\": 1, \"vilemaw\": 2}, \"name\": \"deck finder\", \"runes\": {\"calm\": 7, \"mind\": 5}}",
+   "start": "field:radiance-set-release-case-3rd-fire-below-the-mountain",
+   "nearest": 0.175,
+   "origin": "scratch"
+  }
+ ],
+ "pilots": [
+  {
+   "pilot": "../runs/finder/postban-2/pilot-1.pt",
+   "rates": [
+    0.415,
+    0.65,
+    0.3225,
+    0.295,
+    0.3175,
+    0.65,
+    0.2375,
+    0.525,
+    0.5225,
+    0.4275,
+    0.51,
+    0.61,
+    0.5175,
+    0.5475,
+    0.57,
+    0.1225,
+    0.4625,
+    0.6175,
+    0.645,
+    0.425,
+    0.5775,
+    0.4525,
+    0.0875,
+    0.515,
+    0.6475,
+    0.605,
+    0.5625,
+    0.585,
+    0.56,
+    0.19,
+    0.61,
+    0.125,
+    0.385,
+    0.46,
+    0.455,
+    0.3175,
+    0.66,
+    0.7025,
+    0.5925,
+    0.6625,
+    0.505,
+    0.6425,
+    0.56,
+    0.6225,
+    0.465,
+    0.275,
+    0.36,
+    0.3925,
+    0.385,
+    0.2175,
+    0.2575,
+    0.2275,
+    0.2825
+   ],
+   "se": [
+    0.02607247340293463,
+    0.02531212194953121,
+    0.02374950409426728,
+    0.024858898288552592,
+    0.02460172707096743,
+    0.02604595860779547,
+    0.023760081171713875,
+    0.02622620960702783,
+    0.025875984675265456,
+    0.028663158115703666,
+    0.026984082410146683,
+    0.02559836678207318,
+    0.027081094482903748,
+    0.026189659050969524,
+    0.025813400750219977,
+    0.017897495683999867,
+    0.02627107911734784,
+    0.025306537777249512,
+    0.02689781519587711,
+    0.02646463459831083,
+    0.02582738895243773,
+    0.02736260790856363,
+    0.016023498761594295,
+    0.027888417292766494,
+    0.0257543234405293,
+    0.024451264212879468,
+    0.025543710689304607,
+    0.02631229148928473,
+    0.026890808427591895,
+    0.022573164126756074,
+    0.026797209785000126,
+    0.01833181050474583,
+    0.026216627506011232,
+    0.02973078535777267,
+    0.027725774884839988,
+    0.02510718229939543,
+    0.025745175671409947,
+    0.023536964406382924,
+    0.027242974291387608,
+    0.02603088135118744,
+    0.027680426841917623,
+    0.025157169272975562,
+    0.026180663392633727,
+    0.024936477085731983,
+    0.02616866437124513,
+    0.02474746827313146,
+    0.026324225043115757,
+    0.025281704310910716,
+    0.02645513885541515,
+    0.023664717285890095,
+    0.02429340647150888,
+    0.023723040768767033,
+    0.024956620656107757
+   ],
+   "versus": {
+    "4fd9cd6e197dd503": {
+     "diff": 0.0525,
+     "se": 0.031182212910729257
+    },
+    "4add99a3cfc1d7a1": {
+     "diff": -0.0675,
+     "se": 0.033564888779705045
+    },
+    "4a1b919002725c85": {
+     "diff": 0.045,
+     "se": 0.03173975520229334
+    },
+    "ba312b91140ae6a2": {
+     "diff": -0.065,
+     "se": 0.02993082476907016
+    },
+    "a910c6196f68bee6": {
+     "diff": -0.0025,
+     "se": 0.033903776786694574
+    },
+    "b0744f215e40aa4f": {
+     "diff": 0.1,
+     "se": 0.03324947575813722
+    },
+    "b3b5b131201f62f3": {
+     "diff": 0.0125,
+     "se": 0.031190269549538432
+    },
+    "46177204640b783b": {
+     "diff": 0.0025,
+     "se": 0.0342723169415596
+    },
+    "1393c15d839f926f": {
+     "diff": -0.15,
+     "se": 0.03248501780682208
+    },
+    "bb7cb042a95259aa": {
+     "diff": -0.2175,
+     "se": 0.03240321886734132
+    },
+    "5d5512cb81ccc768": {
+     "diff": -0.185,
+     "se": 0.03196063848017278
+    },
+    "b3af269b7b0caf41": {
+     "diff": -0.1925,
+     "se": 0.03318849394976015
+    },
+    "3ae33ff4fa0ae030": {
+     "diff": -0.4325,
+     "se": 0.03261575828402907
+    },
+    "9cbc5ccc56709a0d": {
+     "diff": -0.0375,
+     "se": 0.030682664150900995
+    },
+    "563f8b24b91aec10": {
+     "diff": -0.0675,
+     "se": 0.03021645114168753
+    },
+    "113ae35023d6f1cf": {
+     "diff": -0.1425,
+     "se": 0.03369563367327013
+    }
+   }
+  },
+  {
+   "pilot": "../runs/home/best.pt",
+   "rates": [
+    0.5225,
+    0.6525,
+    0.3775,
+    0.39,
+    0.325,
+    0.51,
+    0.2075,
+    0.51,
+    0.4725,
+    0.4625,
+    0.5225,
+    0.54,
+    0.505,
+    0.545,
+    0.6725,
+    0.14,
+    0.4875,
+    0.5975,
+    0.6375,
+    0.5025,
+    0.525,
+    0.4075,
+    0.065,
+    0.545,
+    0.63,
+    0.6475,
+    0.665,
+    0.5275,
+    0.55,
+    0.2125,
+    0.5425,
+    0.105,
+    0.405,
+    0.38,
+    0.46,
+    0.315,
+    0.625,
+    0.68,
+    0.6,
+    0.67,
+    0.595,
+    0.6575,
+    0.5375,
+    0.58,
+    0.5175,
+    0.31,
+    0.33,
+    0.335,
+    0.3125,
+    0.2425,
+    0.2425,
+    0.235,
+    0.2975
+   ],
+   "se": [
+    0.02611760703021861,
+    0.02560756699565942,
+    0.025435280961450764,
+    0.02771897740795489,
+    0.025250006219214118,
+    0.02767361822618508,
+    0.022213417784038573,
+    0.02627645830979762,
+    0.026805998541165086,
+    0.027440547887054086,
+    0.02682942114910383,
+    0.02660902480372073,
+    0.026991064964904565,
+    0.02584987582952789,
+    0.025948707619757833,
+    0.021016863293878273,
+    0.025909947450437294,
+    0.027385554457867455,
+    0.025543710689304604,
+    0.026641463697396554,
+    0.026226209607027828,
+    0.027242974291387608,
+    0.012931011378712104,
+    0.027268901056407103,
+    0.026103774347321487,
+    0.024246820233945858,
+    0.02406805677207696,
+    0.027270628630995074,
+    0.02652390597064653,
+    0.02362752738335639,
+    0.027858557863449353,
+    0.017576108727188445,
+    0.026851068870670448,
+    0.02818638610764149,
+    0.026844049900776466,
+    0.026359993289664468,
+    0.026935153843310678,
+    0.025568903852553115,
+    0.027908680949873088,
+    0.025910553523990913,
+    0.026851068870670448,
+    0.025455029811680983,
+    0.028781253495353865,
+    0.025666982094692127,
+    0.026376073175908968,
+    0.026180663392633727,
+    0.025910553523990913,
+    0.02583042886357836,
+    0.025909947450437294,
+    0.02323614300413351,
+    0.02455060919937225,
+    0.023217888615436028,
+    0.024064794235730335
+   ],
+   "versus": {
+    "4fd9cd6e197dd503": {
+     "diff": 0.0275,
+     "se": 0.0332867660485342
+    },
+    "4add99a3cfc1d7a1": {
+     "diff": -0.025,
+     "se": 0.033202212797844764
+    },
+    "4a1b919002725c85": {
+     "diff": 0.0725,
+     "se": 0.03313545748459749
+    },
+    "ba312b91140ae6a2": {
+     "diff": -0.0775,
+     "se": 0.032310036245895096
+    },
+    "a910c6196f68bee6": {
+     "diff": 0.02,
+     "se": 0.027872646485587845
+    },
+    "b0744f215e40aa4f": {
+     "diff": 0.1575,
+     "se": 0.03201316861580747
+    },
+    "b3b5b131201f62f3": {
+     "diff": 0.04,
+     "se": 0.03157506808580333
+    },
+    "46177204640b783b": {
+     "diff": 0.03,
+     "se": 0.031630721025022714
+    },
+    "1393c15d839f926f": {
+     "diff": -0.1925,
+     "se": 0.0346695636432892
+    },
+    "bb7cb042a95259aa": {
+     "diff": -0.195,
+     "se": 0.030652452827165527
+    },
+    "5d5512cb81ccc768": {
+     "diff": -0.19,
+     "se": 0.03220537113042234
+    },
+    "b3af269b7b0caf41": {
+     "diff": -0.2125,
+     "se": 0.03389265866759037
+    },
+    "3ae33ff4fa0ae030": {
+     "diff": -0.41,
+     "se": 0.031053528109382368
+    },
+    "9cbc5ccc56709a0d": {
+     "diff": -0.1475,
+     "se": 0.03205630646096955
+    },
+    "563f8b24b91aec10": {
+     "diff": -0.155,
+     "se": 0.03332307212245581
+    },
+    "113ae35023d6f1cf": {
+     "diff": -0.205,
+     "se": 0.03366066251583627
+    }
+   }
+  }
+ ],
+ "heldout": {
+  "decks": [
+   "fast-cup-radiance-2-top16-battle-mistress-repaired",
+   "community-blind-monk-repaired",
+   "community-bounty-hunter",
+   "melbourne-showdown-49th-butcher-of-the-sands-repaired",
+   "robo-hunters-nexus-night-2nd-chem-baroness",
+   "401-games-vaughan-5k-19th-curator-of-the-sands-repaired",
+   "community-dark-child-repaired",
+   "ldxp-sacramento-challenge-top16-exemplar-of-demacia",
+   "ldxp-sacramento-nexus-night-46th-eye-of-twilight",
+   "chen-dian-bo3-1020-top8-glorious-executioner-repaired",
+   "ldxp-sacramento-nexus-night-49th-grandmaster-at-arms-repaired",
+   "mint-meow-ranked-5th-green-father",
+   "scg-con-hartford-10k-61st-hand-of-noxus-repaired",
+   "online-series-s5w1-19th-hexplosives-expert",
+   "ldxp-sacramento-showdown-284th-keeper-of-the-hammer-repaired",
+   "ldxp-sacramento-challenge-top16-lady-of-luminosity",
+   "community-loose-cannon",
+   "ldxp-sacramento-nexus-night-27th-master-of-shadows-repaired",
+   "huage-tcg-release-3rd-matriarch-of-war",
+   "community-might-of-demacia",
+   "scg-con-hartford-5k-sunday-32nd-nine-tailed-fox",
+   "ldxp-sacramento-nexus-night-13th-piltover-enforcer-repaired",
+   "mint-meow-ranked-6th-pride-of-nazumah-repaired",
+   "chen-dian-bo3-2nd-prodigal-explorer",
+   "scg-con-hartford-10k-72nd-purifier-repaired",
+   "popbees-release-top4-radiant-dawn-repaired",
+   "ldxp-sacramento-showdown-121st-souls-reflection",
+   "chen-dian-bo3-1020-top4-starry-eyed-songstress",
+   "fast-cup-radiance-2-top8-swift-scout-repaired",
+   "online-series-s5w1-top16-the-boss",
+   "community-unforgiven-repaired",
+   "ldxp-sacramento-showdown-27th-virtuoso-repaired",
+   "huage-tcg-release-2nd-wuju-master-repaired"
+  ],
+  "rows": [
+   "field:401-games-vaughan-5k-6th-gloomist-repaired",
+   "field:401-games-vaughan-5k-8th-emperor-of-the-sands",
+   "field:ldxp-sacramento-win-a-case-3rd-wuju-bladesman-repaired",
+   "field:online-series-s5w1-2nd-grand-duelist",
+   "field:orlando-showdown-3rd-voidreaver-repaired",
+   "field:radiance-set-release-case-1st-bashful-bloom",
+   "field:radiance-set-release-case-2nd-daughter-of-the-void-repaired",
+   "field:radiance-set-release-case-3rd-fire-below-the-mountain",
+   "field:radiance-set-release-case-6th-deceiver-repaired",
+   "list:ldxp-sacramento-showdown-3rd-rogue-assassin-repaired",
+   "list:zulus-nexus-night-3rd-relentless-storm",
+   "4fd9cd6e197dd503",
+   "4add99a3cfc1d7a1",
+   "4a1b919002725c85",
+   "ba312b91140ae6a2",
+   "a910c6196f68bee6",
+   "b0744f215e40aa4f",
+   "b3b5b131201f62f3",
+   "46177204640b783b",
+   "1393c15d839f926f",
+   "bb7cb042a95259aa",
+   "5d5512cb81ccc768",
+   "b3af269b7b0caf41",
+   "3ae33ff4fa0ae030",
+   "9cbc5ccc56709a0d",
+   "563f8b24b91aec10",
+   "113ae35023d6f1cf"
+  ],
+  "pilots": [
+   {
+    "pilot": "../runs/finder/postban-2/pilot-1.pt",
+    "rates": [
+     0.755,
+     0.62,
+     0.8275,
+     0.81,
+     0.7475,
+     0.86,
+     0.86,
+     0.71,
+     0.7625,
+     0.7325,
+     0.865,
+     0.7825,
+     0.795,
+     0.84,
+     0.7325,
+     0.8575,
+     0.805,
+     0.7725,
+     0.6975,
+     0.45,
+     0.595,
+     0.63,
+     0.5775,
+     0.39,
+     0.51,
+     0.455,
+     0.465
+    ],
+    "se": [
+     0.022131970553997557,
+     0.028628621866058253,
+     0.020236509868509722,
+     0.021136075045800447,
+     0.024810209237571136,
+     0.019465211849908265,
+     0.019785279538893575,
+     0.025647396451172547,
+     0.022117065195552538,
+     0.024779809214834927,
+     0.01761894252440798,
+     0.02201458516072912,
+     0.02102582762070683,
+     0.020594188573844697,
+     0.02374421378867304,
+     0.018203725666486613,
+     0.02178872974082227,
+     0.021500701168886766,
+     0.025533872468078166,
+     0.02652390597064653,
+     0.02731493231985375,
+     0.026343307484942565,
+     0.028376838704731924,
+     0.02882977243917253,
+     0.027899676697033512,
+     0.028397306829625223,
+     0.027798177880345627
+    ],
+    "versus": {
+     "4fd9cd6e197dd503": {
+      "diff": 0.0275,
+      "se": 0.028176913283946756
+     },
+     "4add99a3cfc1d7a1": {
+      "diff": -0.07,
+      "se": 0.024566594960223904
+     },
+     "4a1b919002725c85": {
+      "diff": -0.02,
+      "se": 0.020921004808829215
+     },
+     "ba312b91140ae6a2": {
+      "diff": -0.0775,
+      "se": 0.024324414395384564
+     },
+     "a910c6196f68bee6": {
+      "diff": -0.0025,
+      "se": 0.02310602066464007
+     },
+     "b0744f215e40aa4f": {
+      "diff": 0.0725,
+      "se": 0.028221463552146362
+     },
+     "b3b5b131201f62f3": {
+      "diff": -0.055,
+      "se": 0.02501004823191699
+     },
+     "46177204640b783b": {
+      "diff": -0.05,
+      "se": 0.032869469269372925
+     },
+     "1393c15d839f926f": {
+      "diff": -0.26,
+      "se": 0.03208813240445804
+     },
+     "bb7cb042a95259aa": {
+      "diff": -0.1675,
+      "se": 0.030752190754170742
+     },
+     "5d5512cb81ccc768": {
+      "diff": -0.1325,
+      "se": 0.028015945746670805
+     },
+     "b3af269b7b0caf41": {
+      "diff": -0.185,
+      "se": 0.030139958285092826
+     },
+     "3ae33ff4fa0ae030": {
+      "diff": -0.365,
+      "se": 0.03319464447935168
+     },
+     "9cbc5ccc56709a0d": {
+      "diff": -0.11,
+      "se": 0.03475687271612659
+     },
+     "563f8b24b91aec10": {
+      "diff": -0.165,
+      "se": 0.031525294940817405
+     },
+     "113ae35023d6f1cf": {
+      "diff": -0.245,
+      "se": 0.03267588664197493
+     }
+    }
+   },
+   {
+    "pilot": "../runs/home/best.pt",
+    "rates": [
+     0.735,
+     0.65,
+     0.805,
+     0.8225,
+     0.7025,
+     0.845,
+     0.8825,
+     0.73,
+     0.6975,
+     0.705,
+     0.8425,
+     0.765,
+     0.8275,
+     0.84,
+     0.77,
+     0.89,
+     0.79,
+     0.765,
+     0.75,
+     0.5,
+     0.5725,
+     0.5675,
+     0.5325,
+     0.45,
+     0.475,
+     0.48,
+     0.53
+    ],
+    "se": [
+     0.02401580300489345,
+     0.028355248200333437,
+     0.022912878474779196,
+     0.020636084656488224,
+     0.025087159621795512,
+     0.019539291686189394,
+     0.018409598490540593,
+     0.024515403833623217,
+     0.023749504094267276,
+     0.02656886378099495,
+     0.019276323123610196,
+     0.023752809936921093,
+     0.02054456487075458,
+     0.02089697148118423,
+     0.024515403833623217,
+     0.017057396456357187,
+     0.022517441592672046,
+     0.023486872201916236,
+     0.023242224614376427,
+     0.02857591493850834,
+     0.028881472386915817,
+     0.02668386955582645,
+     0.029028988284196543,
+     0.029865696023949864,
+     0.02938866222434569,
+     0.02897755152635073,
+     0.027141912553934496
+    ],
+    "versus": {
+     "4fd9cd6e197dd503": {
+      "diff": 0.03,
+      "se": 0.031630721025022714
+     },
+     "4add99a3cfc1d7a1": {
+      "diff": -0.015,
+      "se": 0.025040168734480523
+     },
+     "4a1b919002725c85": {
+      "diff": -0.005,
+      "se": 0.02296764164676187
+     },
+     "ba312b91140ae6a2": {
+      "diff": -0.0525,
+      "se": 0.026141646436136343
+     },
+     "a910c6196f68bee6": {
+      "diff": 0.0075,
+      "se": 0.0225501952659542
+     },
+     "b0744f215e40aa4f": {
+      "diff": 0.085,
+      "se": 0.027480006436841394
+     },
+     "b3b5b131201f62f3": {
+      "diff": -0.04,
+      "se": 0.02821311573537186
+     },
+     "46177204640b783b": {
+      "diff": 0.0475,
+      "se": 0.03081748426921667
+     },
+     "1393c15d839f926f": {
+      "diff": -0.23,
+      "se": 0.03283887878413322
+     },
+     "bb7cb042a95259aa": {
+      "diff": -0.125,
+      "se": 0.029601626330440615
+     },
+     "5d5512cb81ccc768": {
+      "diff": -0.13,
+      "se": 0.02906412940534177
+     },
+     "b3af269b7b0caf41": {
+      "diff": -0.165,
+      "se": 0.031723918975685834
+     },
+     "3ae33ff4fa0ae030": {
+      "diff": -0.285,
+      "se": 0.035179010987666376
+     },
+     "9cbc5ccc56709a0d": {
+      "diff": -0.175,
+      "se": 0.0374685798017727
+     },
+     "563f8b24b91aec10": {
+      "diff": -0.17,
+      "se": 0.03426177675973136
+     },
+     "113ae35023d6f1cf": {
+      "diff": -0.2,
+      "se": 0.031102036644198805
+     }
+    }
+   }
+  ]
+ }
+}

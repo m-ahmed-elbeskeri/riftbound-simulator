@@ -1,0 +1,45 @@
+{
+  "battlefields": [
+    "altar-of-blood",
+    "durand-memorial",
+    "veiled-temple"
+  ],
+  "champion": "ornn-blacksmith",
+  "legend": "fire-below-the-mountain",
+  "main": {
+    "ava-achiever": 1,
+    "battle-preparations": 1,
+    "blitzcrank-impassive": 2,
+    "caitlyn-patrolling": 1,
+    "card-sharp": 1,
+    "clanging-sentry": 1,
+    "consult-the-past": 1,
+    "discipline": 3,
+    "dorans-shield": 1,
+    "entrenched-boar": 1,
+    "ephemeral-ward": 1,
+    "forgefire-cape": 1,
+    "heimerdinger-inventor": 1,
+    "hunker-down": 1,
+    "industrious-mechsmith": 3,
+    "janna-savior": 1,
+    "last-stand": 1,
+    "mesmerize": 2,
+    "mosstomper": 1,
+    "ornn-blacksmith": 2,
+    "royal-entourage": 1,
+    "rune-prison": 1,
+    "simian-ancestor": 1,
+    "sprite-fountain": 3,
+    "stalwart-poro": 1,
+    "steraks-gage": 1,
+    "stupefy": 2,
+    "sunlit-guardian": 1,
+    "vilemaw": 2
+  },
+  "name": "fire-below-the-mountain (new, deck finder 6dbfa08743394ed1)",
+  "runes": {
+    "calm": 7,
+    "mind": 5
+  }
+}
