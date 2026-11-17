@@ -509,6 +509,29 @@ pub(crate) fn passives_for(state: &GameState, subject: &PermanentState, seen: &S
     found
 }
 
+/// A marker in `seen` (no card has this id): while it is there, "with less Might
+/// than me" scopes are left out. Vilemaw and Alpha Wildclaw compare the subject's
+/// Might as it stands, buffs included (R143.2.a.1 (2026-10-09): "Might" is
+/// Effective Might), and the subject's Might is what this very pipeline computes.
+/// Reading the subject inside its own guard (`seen` holds it) gave its printed
+/// Might instead: a 6 Might unit with +6 this turn counted as 6 against Vilemaw's
+/// 8 and dealt no combat damage (playtest against run 4, 2026-11-16). Read with
+/// the marker, it gets every modification but those comparisons, which change no
+/// Might, and the recursion ends there.
+///
+/// TypeScript: `engine/src/layers.ts` (`COMPARING_MIGHT`).
+const COMPARING_MIGHT: &str = "\u{0}comparing-might";
+
+/// `subject_id`'s Might for a "less Might than me" comparison: see `COMPARING_MIGHT`.
+///
+/// TypeScript: `engine/src/layers.ts` (`mightToCompare`).
+fn might_to_compare(state: &GameState, subject_id: &str, seen: &Seen) -> i64 {
+    let mut read = seen.clone();
+    read.shift_remove(subject_id);
+    read.insert(COMPARING_MIGHT.into());
+    characteristics_of(state, subject_id, Some(&read)).might
+}
+
 /// Takes the passive as an `Ability` (its `passive` variant) rather than the
 /// generated `PassiveAbility` (see port/PORT-LOG.md, layers). Anything that is
 /// not a passive is in no scope.
@@ -572,11 +595,13 @@ pub(crate) fn in_scope(state: &GameState, ability: &Ability, source: &PermanentS
                 return false;
             }
             if weaker_than_source.is_some() {
-                // Read through the pipeline on both sides, with `seen` guarding the
-                // recursion — Vilemaw asks about Might as it stands, not as printed.
+                // Vilemaw asks about Might as it stands, not as printed: both sides
+                // through the pipeline (`might_to_compare`).
+                if seen.contains(COMPARING_MIGHT) {
+                    return false;
+                }
                 let mine = characteristics_of(state, &source.card_id, Some(seen)).might;
-                let theirs = characteristics_of(state, &subject.card_id, Some(seen)).might;
-                if theirs >= mine {
+                if might_to_compare(state, &subject.card_id, seen) >= mine {
                     return false;
                 }
             }
@@ -623,9 +648,13 @@ pub(crate) fn in_scope(state: &GameState, ability: &Ability, source: &PermanentS
                     if source.card_id == subject.card_id {
                         return false;
                     }
+                    // Alpha Wildclaw — "Your units here with less Might than me", as
+                    // Vilemaw: Might as it stands (`might_to_compare`).
+                    if seen.contains(COMPARING_MIGHT) {
+                        return false;
+                    }
                     let mine = characteristics_of(state, &source.card_id, Some(seen)).might;
-                    let theirs = characteristics_of(state, &subject.card_id, Some(seen)).might;
-                    if theirs >= mine {
+                    if might_to_compare(state, &subject.card_id, seen) >= mine {
                         return false;
                     }
                 }

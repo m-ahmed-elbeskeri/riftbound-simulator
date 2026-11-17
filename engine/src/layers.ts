@@ -1150,6 +1150,29 @@ function passivesFor(
   return found;
 }
 
+/**
+ * A marker in `seen` (no card has this id): while it is there, "with less Might
+ * than me" scopes are left out. Vilemaw and Alpha Wildclaw compare the subject's
+ * Might as it stands, buffs included (R143.2.a.1 (2026-10-09): "Might" is
+ * Effective Might, every Might-altering effect counted), and the subject's
+ * Might is what this very pipeline computes. Reading the subject inside its
+ * own guard (`seen` holds it) gave its printed Might instead: a 6
+ * Might unit with +6 this turn counted as 6 against Vilemaw's 8 and dealt no
+ * combat damage (playtest against run 4, 2026-11-16). Read with the marker
+ * instead, it gets every modification but those comparisons, which change no
+ * Might (one silences combat damage, the other is a restriction), and the
+ * recursion ends there.
+ */
+const COMPARING_MIGHT = "\u0000comparing-might" as CardId;
+
+/** `subjectId`'s Might for a "less Might than me" comparison: see `COMPARING_MIGHT`. */
+function mightToCompare(state: GameState, subjectId: CardId, seen: ReadonlySet<CardId>): number {
+  const read = new Set(seen);
+  read.delete(subjectId);
+  read.add(COMPARING_MIGHT);
+  return characteristicsOf(state, subjectId, read).might;
+}
+
 function inScope(
   state: GameState,
   ability: PassiveAbility,
@@ -1214,11 +1237,11 @@ function inScope(
         return false;
       }
       if (ability.scope.weakerThanSource === true) {
-        // Read through the pipeline on both sides, with `seen` guarding the
-        // recursion — Vilemaw asks about Might as it stands, not as printed.
+        // Vilemaw asks about Might as it stands, not as printed: both sides
+        // through the pipeline (`mightToCompare`).
+        if (seen.has(COMPARING_MIGHT)) return false;
         const mine = characteristicsOf(state, source.cardId, seen).might;
-        const theirs = characteristicsOf(state, subject.cardId, seen).might;
-        if (theirs >= mine) return false;
+        if (mightToCompare(state, subject.cardId, seen) >= mine) return false;
       }
       return true;
     }
@@ -1251,9 +1274,11 @@ function inScope(
         if (ability.scope.token === true && state.cards[subject.cardId]?.isToken !== true) return false;
         if (ability.scope.weakerThanSource === true) {
           if (source.cardId === subject.cardId) return false;
+          // Alpha Wildclaw — "Your units here with less Might than me", as
+          // Vilemaw: Might as it stands (`mightToCompare`).
+          if (seen.has(COMPARING_MIGHT)) return false;
           const mine = characteristicsOf(state, source.cardId, seen).might;
-          const theirs = characteristicsOf(state, subject.cardId, seen).might;
-          if (theirs >= mine) return false;
+          if (mightToCompare(state, subject.cardId, seen) >= mine) return false;
         }
       }
       // "here" restricts the anthem to the source's own location.
