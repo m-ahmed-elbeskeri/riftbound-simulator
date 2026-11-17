@@ -1029,8 +1029,10 @@ built when a card asks for it.
     *Last Rites* choose on resolution by the rules (R419.3).
   - *Ezreal, Prodigy* — "cost [1] **or** [A] less" is a choice; the discount
     takes the Energy whenever the optional cost has any, and the [A] only
-    when it has none. Only [Accelerate]'s [1][C] has both, where the player
-    would sometimes rather keep the Power.
+    when it has none. [Accelerate]'s [1][C] has both, and so does a [Repeat]
+    with Energy and Power (Bellows Breath's [1][Mind]), where the player would
+    sometimes rather keep the Power. Still open (2026-11-17 audit): a real
+    choice needs a field on the play actions, in both engines and the move list.
   - *Tornado Warrior* — "empower **something** here" is offered the units and
     gear at that battlefield, either side's, itself included. The
     battlefield itself is a Game Object too; empowering it would do nothing
@@ -1337,7 +1339,9 @@ built when a card asks for it.
   - ~~*Pack of Wonders* does not offer facedown cards~~ Closed (2026-10-31). (erratad wording
     "facedown card", was "[Hidden] card"): a facedown card is not a permanent
     and nothing in targeting can name one.
-  - *Treasure Trove* — "leaves the board" is read as dying.
+  - ~~*Treasure Trove* — "leaves the board" is read as dying.~~ Closed (2026-11-17): it
+    watches `leftBoard`, as Runeblade Anvil, so Pack of Wonders returning it to hand
+    draws and channels (the Ezreal list of Runes & Rift Open 26 runs both).
   - *Nocturne, Horrifying* watches from the Main Deck for being looked at or
     revealed from the top by his controller. Erratad (2026-10-15): he is
     banished, then may be played for [A] through a one-card permission; see

@@ -443,7 +443,8 @@ export const abandon: CardInstance = {
       kind: "activated",
       timing: "reaction",
       costs: [],
-      targeting: { filters: [{ type: "spellOnChain", controller: "enemy" }] },
+      // "Counter a spell": any spell, your own included (as Hard Bargain).
+      targeting: { filters: [{ type: "spellOnChain" }] },
       // R56 — the *owner's* hand, replacing R359.3.d's destination rather
       // than adding to it.
       effect: seq(

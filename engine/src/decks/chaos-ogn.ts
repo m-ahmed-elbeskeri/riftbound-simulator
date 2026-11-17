@@ -561,8 +561,8 @@ export const treasureTrove: CardInstance = {
   domains: ["chaos"],
   keywords: [],
   abilities: [
-    // "Leaves the board" is read as dying (mechanic-survey.md).
-    { kind: "triggered", trigger: { on: "permanentKilled", subject: "self" }, effect: seq(draw(1), channel(1, { exhausted: true })) },
+    // "Leaves the board": dying, and any other way out (Pack of Wonders returning it to hand), as Runeblade Anvil.
+    { kind: "triggered", trigger: { on: "leftBoard", subject: "self" }, effect: seq(draw(1), channel(1, { exhausted: true })) },
     activated([{ kind: "pay", cost: cost(0, "chaos", 1) }, { kind: "exhaustSelf" }], onSource({ op: "kill", targetIndex: 0 })),
   ],
 };

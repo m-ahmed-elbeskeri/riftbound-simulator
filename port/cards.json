@@ -1,6 +1,6 @@
 {
  "format": "riftbound-cards/1",
- "oracle": "engine-tree:4761112a3a55fdf1a2f583eadd63679b3794acb6+dirty",
+ "oracle": "engine-tree:0635a4abeee804647db24dad406509cd4e8aedc6+dirty",
  "counts": {
   "cards": 1085,
   "runes": 6,
@@ -55,8 +55,7 @@
      "targeting": {
       "filters": [
        {
-        "type": "spellOnChain",
-        "controller": "enemy"
+        "type": "spellOnChain"
        }
       ]
      },
@@ -44543,10 +44542,8 @@
    "type": "spell",
    "cost": {
     "energy": 2,
-    "power": {
-     "body": 1
-    },
-    "anyPower": 0
+    "power": {},
+    "anyPower": 1
    },
    "domains": [
     "fury",
@@ -45266,7 +45263,7 @@
     {
      "kind": "triggered",
      "trigger": {
-      "on": "permanentKilled",
+      "on": "leftBoard",
       "subject": "self"
      },
      "effect": {

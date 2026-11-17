@@ -174,7 +174,8 @@ export const thrillOfTheHunt: CardInstance = {
   tags: ["Rengar"],
   text: "[Reaction] Banish a friendly unit, then its owner plays it to any battlefield, ignoring its cost.",
   type: "spell",
-  cost: cost(2, "body", 1),
+  // R135.2.e.6 — one Power of the card's own Domain, and the card is Fury and Body: either pays (as Void Assault).
+  cost: { energy: 2, power: {}, anyPower: 1 },
   domains: ["fury", "body"],
   keywords: ["reaction"],
   abilities: [
