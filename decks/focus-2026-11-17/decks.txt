@@ -1,0 +1,7 @@
+../decks/tournament/runes-rift-open-26-2nd-prodigal-explorer.json
+../decks/tournament/runes-rift-open-26-2nd-prodigal-explorer.json
+../decks/tournament/runes-rift-open-26-2nd-prodigal-explorer.json
+../decks/tournament/runes-rift-open-26-2nd-prodigal-explorer.json
+../decks/tournament/runes-rift-open-26-3rd-voidreaver.json
+../decks/tournament/runes-rift-open-26-3rd-voidreaver.json
+../decks/tournament/runes-rift-open-26-1st-pridestalker.json

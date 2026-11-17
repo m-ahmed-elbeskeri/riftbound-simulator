@@ -1,0 +1,111 @@
+# The fifth rented run: cloud-run4.yaml from the fourth run's final network, on the pool after the 2026-11-23 bans
+# (`decks: pool` is the manifest as it stands: 104 training lists, every Legend), with the decks the network plays
+# worst dealt more. Pipeline settings: CONFIG=python/rift/configs/cloud-run5.yaml and WARM_START=0, the fourth
+# run's `network.pt` (the cloud-results-4 branch) copied to runs/cloud-results/network.pt and to runs/home/best.pt.
+#
+# What the pilot check showed (plan/STATUS.md, decks/focus-2026-11-17/README.md), and what changed for it:
+#   - 30 updates with one deck dealt in half the games lifted Ezreal (Runes & Rift Open 26, 2nd) from 36.0% to 48.2%
+#     against the field after the bans, Kha'Zix from 64.0% to 71.2%, Rengar from 63.5% to 68.2%; the control, a
+#     found Vex the network plays at 81%, moved 2.5 points. The network underplays some decks, so every matrix,
+#     search and finder run ranks them too low. `builder.found` deals the focus list (a deck once for every 2.5
+#     points of lift above the control: Ezreal 4, Kha'Zix 2, Rengar 1) to one seat in 15% of the episodes.
+#   - The learning builder is not in this run: `builder.found` takes its place (its training is the deck finder's
+#     now, python/rift/README.md). Its settings are left out.
+#   - After the run: `rift.pilot_check` again on the focus decks with this run's network as --base. A lift near the
+#     control's says the gap closed; then check other decks and write the next list (`rift.focus`).
+device: cuda
+torch_threads: 4
+# The fourth rented run's final network.
+init_from: runs/cloud-results/network.pt
+env:
+  games: 8192
+  # The rented machine's 64 threads, four left for the trainer and the job.
+  threads: 60
+  decks: pool
+  # Battlefields and turn order in every game; half of the episodes best-of-three with sideboarding (a quarter
+  # in the second run).
+  match: true
+  bo3_share: 0.5
+  # A quarter of the seats get a random legal deck, so the network sees more of Riftbound than the
+  # pool's matchups: the first run's exam rate stopped rising at update 140 while proper kept on.
+  # 15% of the episodes give one side a deck of the focus list (builder.found below); the other side is dealt as
+  # always. Ezreal is then in a seat in about 9% of the episodes, a sixth of what the pilot check trained it on, for
+  # 18 times as many updates.
+  deck_sampling: {mode: mix, mix: 0.5, random: 0.25, builder: 0.15}
+net:
+  preset: default
+  # The position each move leads to (port/OBS.md, plan/STATUS.md "After-state inputs").
+  # match_head: the match decisions' own policy head (python/rift/README.md, "Match decisions"). Their scores came
+  # from the shared head, which game training has made steep on a between-games observation: an update moved them
+  # by 30 to 380 logits, its largest log-ratio 26 (median) to 344 in the probe. With their own head, starting fresh
+  # (so at random), the drag was under 1 logit and the largest log-ratio 0.16 (median) to 0.40 with this file's
+  # match settings, turn order's entropy falling from 0.69 to 0.43 in 16 windows (plan/STATUS.md has the table). It
+  # is new to the second run's network: `init_from` gives it fresh weights (checkpoint.NEVER_RAN).
+  # match_logit_cap 5: no update moves a match decision's log-probability by more than about 10 plus the log of its
+  # options, should the head's scores ever grow steep too. Far from binding while they are a few logits apart.
+  overrides: {after_state: true, match_head: true, match_logit_cap: 5.0}
+ppo:
+  steps_per_update: 64
+  epochs: 3
+  minibatches: 8
+  # Overlapped (switched on at update 3 of the second run, 2026-11-09): the actor plays the next window while the
+  # learner trains on the last, so the GPU is not idle while games are played nor the CPU while it trains. The
+  # actor's passes are halved to leave room beside the learner's 21 GB peak.
+  act_chunk: 2048
+  overlap: true
+  overlap_clip: proximal
+  # Memory knobs, not learning ones (cloud-continue.yaml says how they were found): 1,536 and 280,000 peak at
+  # 20 to 21 GB on the 5090.
+  chunk: 1536
+  train_tokens: 280000
+  # As the second run: a trained network, a fresh optimizer.
+  lr: 1.0e-4
+  lr_warmup_updates: 10
+  # Decays over this run's own length (run.updates below): the second run's schedule spanned 5,000 updates, a day
+  # is about 460, so its rate never fell, and it plateaued from about update 120 on.
+  lr_final: 3.0e-5
+  # Now the game rows' alone: the match rows have match.entropy.
+  entropy: 0.01
+  entropy_final: 0.001
+  # A pull on game moves' scores more than 15 logits from their decision's mean (plan/STATUS.md, "What the third run
+  # showed"): 1% of the third run's decisions had a move 68 logits out, the cause of its KL spikes. Watch
+  # `logit_beyond_margin` (the share of game rows with such a move) fall, and `logit_spread_penalty`.
+  logit_spread: 1.0e-3
+  logit_margin: 15.0
+match:
+  # A quarter of the weight on their policy loss, as in the first two runs: a handful of rows should not set
+  # the pace for the rest.
+  policy_weight: 0.25
+  # Turn order at full weight: two options, about 2,200 rows an update, and an edge the third run kept losing
+  # hold of (above).
+  policy_weight_by_kind: {order: 1.0}
+  # Their own exploration bonus, on the match rows alone, now decaying over the run.
+  entropy: 0.02
+  entropy_final: 0.005
+league:
+  snapshot_every: 50
+  max_snapshots: 16
+  active_snapshots: 4
+  rotate_every: 8
+  fixed: [random, greedy, benchmark]
+# The focus list, dealt in the builder's place (deck_finder.FoundDecks): nothing is scored or learned from it.
+builder:
+  found: decks/focus-2026-11-17/decks.txt
+eval:
+  # About two hours apart.
+  every: 40
+  deals: 256
+  # The held-out tournament lists too: the guard is that the pilot does not get worse at real decks it never
+  # trains on while it learns the focus decks. An evaluation takes half as long again.
+  deck_sets: [exam, proper, heldout]
+  modes: [greedy]
+  opponents: [benchmark]
+  # The gate: whether the match decisions learn. 128 deals is about 6 points either way.
+  match_deals: 128
+run:
+  # The schedules' length, as the fourth run's.
+  updates: 560
+  checkpoint_every: 25
+  checkpoint_minutes: 15
+  keep_every: 100
+  ram_stop_mb: 1000
