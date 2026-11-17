@@ -157,8 +157,16 @@ function answeredSource(state: GameState): CardId | undefined {
 const unpaid = (events: GameEvent[], answer: Action, source?: CardId): boolean =>
   events.some((e) => e.type === "abilityDeclined" && (answer.type !== "decide" || e.playerId === answer.playerId) && (source === undefined || e.cardId === source)) ||
   (answer.type === "decide" && (answer.targets ?? []).some((id) => events.some((e) => e.type === "spellCountered" && e.cardId === id)));
-const declined = (state: GameState, m: Move): boolean =>
-  !NEVER_PAID.has(state.pending?.prompt.kind ?? "") && unpaid(m.events, m.actions[m.actions.length - 1]!, answeredSource(state));
+const declined = (state: GameState, m: Move): boolean => {
+  const prompt = state.pending?.prompt;
+  if (NEVER_PAID.has(prompt?.kind ?? "")) return false;
+  // A card chosen while an effect resolves (Lightning Rush's, Sabotage's) leads to no payment unless the question
+  // says it does (`mayFund`: The Harrowing, Last Rites). A decline in the same move is another ability's: Abandoned
+  // Hall's "+1 [M]" for a player with no unit there read every Lightning Rush card as "can't pay, fizzles"
+  // (playtest, 2026-11-16).
+  if (prompt?.kind === "chooseFromRevealed" && prompt.mayFund !== true) return false;
+  return unpaid(m.events, m.actions[m.actions.length - 1]!, answeredSource(state));
+};
 
 /**
  * "You may pay [1] to …" — the engine takes the "yes" and then declines it if
