@@ -1027,12 +1027,14 @@ built when a card asks for it.
     trash. The difference is only a response window for the opponent to
     empty the trash first. *The Harrowing*, *Tail-Cloaked Matriarch* and
     *Last Rites* choose on resolution by the rules (R419.3).
-  - *Ezreal, Prodigy* — "cost [1] **or** [A] less" is a choice; the discount
-    takes the Energy whenever the optional cost has any, and the [A] only
-    when it has none. [Accelerate]'s [1][C] has both, and so does a [Repeat]
-    with Energy and Power (Bellows Breath's [1][Mind]), where the player would
-    sometimes rather keep the Power. Still open (2026-11-17 audit): a real
-    choice needs a field on the play actions, in both engines and the move list.
+  - *Ezreal, Prodigy* — "cost [1] **or** [A] less" is the player's choice
+    (R355.1.a) since 2026-11-17: a play whose optional cost has both Energy
+    and Power ([Accelerate]'s [1][C], Bellows Breath's [Repeat] [1][Mind]) is
+    offered a second time with `discountPower`, which takes the [A]. Still
+    approximate: the choice is made once for the play, so two optional costs
+    on one play, or two copies of Ezreal, all take the same one. Irelia,
+    Graceful and Risen Altar, whose wording is the same on other costs, still
+    take the Energy whenever there is any.
   - *Tornado Warrior* — "empower **something** here" is offered the units and
     gear at that battlefield, either side's, itself included. The
     battlefield itself is a Game Object too; empowering it would do nothing

@@ -353,9 +353,10 @@ function applyDiscounts(
  * R356.4.f allows the reduction to reach zero, and R356.4.f.1 keeps a cost
  * reduced to nothing "paid" all the same.
  *
- * "[1] or [A]" is a choice. The Energy is taken whenever the cost has any,
- * and the [A] — one Power of any domain — only when it has none; see the
- * survey's deviations.
+ * "[1] or [A]" is a choice (R355.1.a), made once for the play: the Energy
+ * wherever the cost has any, or with `preferPower` (the play's
+ * `discountPower`) the [A], one Power of any domain, wherever it has
+ * Power. A cost with only one of the two gives up that one either way.
  */
 function discountOptionalCost(
   state: GameState,
@@ -363,6 +364,8 @@ function discountOptionalCost(
   part: Cost,
   /** Whether this optional cost is a [Repeat] cost (R820.1), for Marai Spire. */
   isRepeat = false,
+  /** The play chose the [A] over the [1] (`discountPower`). */
+  preferPower = false,
 ): Cost {
   let out = part;
   for (const { sourceId, controller } of boardAuraSources(state)) {
@@ -373,7 +376,8 @@ function discountOptionalCost(
     for (const ability of state.cards[sourceId]?.abilities ?? []) {
       if (ability.kind !== "optionalCostDiscount") continue;
       if (ability.onlyRepeat === true && !isRepeat) continue;
-      if (out.energy > 0 && ability.energy > 0) {
+      const powerHere = ability.anyPower > 0 && hasPower(out);
+      if (out.energy > 0 && ability.energy > 0 && !(preferPower && powerHere)) {
         out = { ...out, energy: Math.max(0, out.energy - ability.energy) };
         continue;
       }
@@ -394,6 +398,50 @@ function discountOptionalCost(
     }
   }
   return out;
+}
+
+function hasPower(cost: Cost): boolean {
+  return cost.anyPower > 0 || Object.values(cost.power).some((n) => (n ?? 0) > 0);
+}
+
+/**
+ * Ezreal, Prodigy — whether "[1] or [A] less" is a choice on this play
+ * (R355.1.a): such a discount reaches the player, and an optional additional
+ * cost the play pays has both Energy and Power for it to come off. Only then
+ * is `discountPower` a choice that exists, and only then does `legalActions`
+ * offer it.
+ */
+export function discountChoiceReaches(
+  state: GameState,
+  playerId: PlayerId,
+  cardId: CardId,
+  paid: { payOptional?: boolean; payRepeats?: number[] },
+): boolean {
+  const either = (isRepeat: boolean): boolean =>
+    boardAuraSources(state).some(
+      ({ sourceId, controller }) =>
+        controller === playerId &&
+        (state.permanents[sourceId] !== undefined || state.battlefields[sourceId] !== undefined) &&
+        (state.cards[sourceId]?.abilities ?? []).some(
+          (ability) =>
+            ability.kind === "optionalCostDiscount" &&
+            ability.energy > 0 &&
+            ability.anyPower > 0 &&
+            (ability.onlyRepeat !== true || isRepeat),
+        ),
+    );
+  const both = (part: Cost): boolean => part.energy > 0 && hasPower(part);
+  if (paid.payOptional === true) {
+    for (const additional of additionalCostsOf(state, cardId)) {
+      if (additional.optional && both(resourcePartOf(additional.costs)) && either(false)) return true;
+    }
+  }
+  const repeats = repeatCostsOf(state, cardId, playerId);
+  for (const index of new Set(paid.payRepeats ?? [])) {
+    const repeat = repeats[index];
+    if (repeat !== undefined && both(resourcePartOf(repeat)) && either(true)) return true;
+  }
+  return false;
 }
 
 /**
@@ -1021,6 +1069,8 @@ export interface CostOptions {
   payX?: number;
   /** Orianna, Mechanical Marvel — the play passes up the "you may pay less" discounts (`CostAuraAbility.optional`). */
   declineDiscount?: boolean;
+  /** Ezreal, Prodigy — "[1] or [A] less": the play takes the [A] (`discountOptionalCost`). */
+  discountPower?: boolean;
 }
 
 /**
@@ -1112,7 +1162,7 @@ export function totalCostOf(
     const part = resourcePartOf(additional.costs);
     total = addCosts(
       total,
-      additional.optional ? discountOptionalCost(state, playerId, part) : part,
+      additional.optional ? discountOptionalCost(state, playerId, part, false, options.discountPower === true) : part,
     );
   }
   // R820.1.c.1 — a Repeat cost is "an Additional Cost to be paid during the
@@ -1127,7 +1177,7 @@ export function totalCostOf(
     if (repeat !== undefined) {
       total = addCosts(
         total,
-        discountOptionalCost(state, playerId, resourcePartOf(repeat), true),
+        discountOptionalCost(state, playerId, resourcePartOf(repeat), true, options.discountPower === true),
       );
     }
   }

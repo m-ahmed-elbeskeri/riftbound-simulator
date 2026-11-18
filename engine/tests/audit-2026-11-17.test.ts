@@ -46,7 +46,7 @@ describe("the 2026-11-17 card audit", () => {
     let current = res.ok ? res.state : state;
     // Both players pass until the chain is empty: the return, then Trove's trigger.
     for (let guard = 0; guard < 12 && (current.chain.length > 0 || current.pending !== null); guard += 1) {
-      const who = current.pending?.playerId ?? current.priority ?? "p1";
+      const who = current.pending?.player ?? current.priority ?? "p1";
       const next = legalActions(current, who).find((a) => a.type === "passPriority") ?? legalActions(current, who)[0];
       if (next === undefined) break;
       res = applyAction(current, next);

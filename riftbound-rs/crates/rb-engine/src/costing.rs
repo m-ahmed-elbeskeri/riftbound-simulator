@@ -457,12 +457,13 @@ pub(crate) fn apply_discounts(state: &GameState, player_id: &PlayerId, card_id: 
 /// R356.4.f allows the reduction to reach zero, and R356.4.f.1 keeps a cost
 /// reduced to nothing "paid" all the same.
 ///
-/// "[1] or [A]" is a choice. The Energy is taken whenever the cost has any,
-/// and the [A] — one Power of any domain — only when it has none; see the
-/// survey's deviations.
+/// "[1] or [A]" is a choice (R355.1.a), made once for the play: the Energy
+/// wherever the cost has any, or with `prefer_power` (the play's
+/// `discountPower`) the [A], one Power of any domain, wherever it has
+/// Power. A cost with only one of the two gives up that one either way.
 ///
 /// TypeScript: `engine/src/costing.ts:356` (`discountOptionalCost`).
-pub(crate) fn discount_optional_cost(state: &GameState, player_id: &PlayerId, part: &Cost, is_repeat: Option<bool>) -> Cost {
+pub(crate) fn discount_optional_cost(state: &GameState, player_id: &PlayerId, part: &Cost, is_repeat: Option<bool>, prefer_power: bool) -> Cost {
     let is_repeat = is_repeat.unwrap_or(false);
     let mut out = part.clone();
     for source in board_aura_sources(state) {
@@ -485,7 +486,8 @@ pub(crate) fn discount_optional_cost(state: &GameState, player_id: &PlayerId, pa
             if only_repeat.is_some() && !is_repeat {
                 continue;
             }
-            if out.energy > 0 && *energy > 0 {
+            let power_here = *any_power > 0 && has_power(&out);
+            if out.energy > 0 && *energy > 0 && !(prefer_power && power_here) {
                 out = Cost { energy: 0i64.max(out.energy - energy), ..out };
                 continue;
             }
@@ -511,6 +513,55 @@ pub(crate) fn discount_optional_cost(state: &GameState, player_id: &PlayerId, pa
         }
     }
     out
+}
+
+fn has_power(cost: &Cost) -> bool {
+    cost.any_power > 0 || cost.power.values().any(|n| *n > 0)
+}
+
+/// Ezreal, Prodigy — whether "[1] or [A] less" is a choice on this play
+/// (R355.1.a): such a discount reaches the player, and an optional additional
+/// cost the play pays has both Energy and Power for it to come off. Only then
+/// is `discountPower` a choice that exists, and only then does `legalActions`
+/// offer it.
+///
+/// TypeScript: `engine/src/costing.ts` (`discountChoiceReaches`).
+pub fn discount_choice_reaches(state: &GameState, player_id: &PlayerId, card_id: &str, pay_optional: bool, pay_repeats: &[i64]) -> bool {
+    let either = |is_repeat: bool| -> bool {
+        board_aura_sources(state).iter().any(|source| {
+            let source_id = source.source_id.as_str();
+            source.controller == *player_id
+                && (state.permanents.contains_key(source_id) || state.battlefields.contains_key(source_id))
+                && state.cards.get(source_id).is_some_and(|card| {
+                    card.abilities.iter().any(|ability| {
+                        matches!(ability, Ability::OptionalCostDiscount { energy, any_power, only_repeat }
+                            if *energy > 0 && *any_power > 0 && (only_repeat.is_none() || is_repeat))
+                    })
+                })
+        })
+    };
+    let both = |part: &Cost| part.energy > 0 && has_power(part);
+    if pay_optional {
+        for additional in additional_costs_of(state, card_id) {
+            if additional.optional && both(&resource_part_of(&additional.costs)) && either(false) {
+                return true;
+            }
+        }
+    }
+    let repeats = repeat_costs_of(state, card_id, Some(player_id));
+    let mut seen: Vec<i64> = Vec::new();
+    for index in pay_repeats {
+        if seen.contains(index) {
+            continue;
+        }
+        seen.push(*index);
+        if let Some(repeat) = at(&repeats, *index) {
+            if both(&resource_part_of(repeat)) && either(true) {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 /// R135.2.e.6.c — `[C]` is "any power of that card's Domains". A single-domain
@@ -1370,6 +1421,7 @@ pub fn total_cost_of(state: &GameState, player_id: &PlayerId, card_id: &str, opt
         pay_legend: None,
         pay_x: None,
         decline_discount: None,
+        discount_power: None,
     };
     let options = options.unwrap_or(&empty);
     let targets: &[Str] = options.targets.as_deref().unwrap_or(&[]);
@@ -1418,7 +1470,7 @@ pub fn total_cost_of(state: &GameState, player_id: &PlayerId, card_id: &str, opt
             continue;
         }
         let part = resource_part_of(&additional.costs);
-        let added = if additional.optional { discount_optional_cost(state, player_id, &part, None) } else { part };
+        let added = if additional.optional { discount_optional_cost(state, player_id, &part, None, options.discount_power == Some(true)) } else { part };
         total = add_costs(&total, &added);
     }
     // R820.1.c.1 — a Repeat cost is "an Additional Cost to be paid during the
@@ -1438,7 +1490,7 @@ pub fn total_cost_of(state: &GameState, player_id: &PlayerId, card_id: &str, opt
         if let Some(repeat) = at(&repeats, *index) {
             total = add_costs(
                 &total,
-                &discount_optional_cost(state, player_id, &resource_part_of(repeat), Some(true)),
+                &discount_optional_cost(state, player_id, &resource_part_of(repeat), Some(true), options.discount_power == Some(true)),
             );
         }
     }

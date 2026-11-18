@@ -280,29 +280,31 @@ pub(crate) fn label(state: &GameState, m: &Move) -> String {
     let a = actions.last().expect("a move has an action");
     let pay = pay_text(state, actions);
     let text = match a {
-        Action::PlayUnitFromHand { player_id, card_id, destination, pay_optional, cost_choices, show_off, decline_discount, exhaust_legend, .. } => format!(
-            "play {}{} at {}{}{}{}{}{}{pay}",
+        Action::PlayUnitFromHand { player_id, card_id, destination, pay_optional, cost_choices, show_off, decline_discount, discount_power, exhaust_legend, .. } => format!(
+            "play {}{} at {}{}{}{}{}{}{}{pay}",
             name(state, card_id),
             from_zone(state, player_id, card_id),
             where_label(state, destination.as_ref()),
             if *pay_optional == Some(true) { " +extra" } else { "" },
             // Orianna, Mechanical Marvel's "you may pay less" passed up (kept for a later gear).
             if decline_discount.is_some() { " without the discount" } else { "" },
+            if discount_power.is_some() { " (Power off the extra cost)" } else { "" },
             shows(state, player_id, show_off),
             choices_text(state, cost_choices),
             legend_paid(state, exhaust_legend),
         ),
-        Action::PlaySpell { player_id, card_id, targets, pay_optional, modes, cost_choices, show_off, pay_legend, pay_x, exhaust_legend, .. } => {
+        Action::PlaySpell { player_id, card_id, targets, pay_optional, modes, cost_choices, show_off, pay_legend, pay_x, discount_power, exhaust_legend, .. } => {
             let mode_text = modes.as_ref().map_or_else(String::new, |modes| format!(" mode {}", modes.iter().map(i64::to_string).collect::<Vec<_>>().join("/")));
             let x = pay_x.unwrap_or(0);
             format!(
-                "cast {}{}{}{mode_text}{}{}{}{}{}{}{pay}",
+                "cast {}{}{}{mode_text}{}{}{}{}{}{}{}{pay}",
                 name(state, card_id),
                 from_zone(state, player_id, card_id),
                 targets_text(state, targets),
                 if *pay_optional == Some(true) { " +extra" } else { "" },
                 if *pay_legend == Some(true) { " +legend cost" } else { "" },
                 if x > 0 { format!(" paying {x} Power") } else { String::new() },
+                if discount_power.is_some() { " (Power off the extra cost)" } else { "" },
                 shows(state, player_id, show_off),
                 choices_text(state, cost_choices),
                 legend_paid(state, exhaust_legend),

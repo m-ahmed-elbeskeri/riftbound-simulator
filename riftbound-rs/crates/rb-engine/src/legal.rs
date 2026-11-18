@@ -9,7 +9,7 @@ use crate::prelude::*;
 use crate::abilities::{mode_arm, mode_of};
 use crate::actions::{adds_resources, apply_action_now, mode_count_of};
 use crate::costing::{
-    additional_costs_of, choice_pool_for, choosing_costs_of, flow_costs_of, legend_spell_cost, non_resource_costs_of, optional_discount_reaches,
+    additional_costs_of, choice_pool_for, choosing_costs_of, discount_choice_reaches, flow_costs_of, legend_spell_cost, non_resource_costs_of, optional_discount_reaches,
     pays_any_amount_of_power, repeat_costs_of,
 };
 use crate::decisions::legal_targets;
@@ -658,6 +658,12 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId, only_plausible
     // R355.1.a — paying an optional additional cost is a choice made while
     // playing, so each play is offered both ways and `applyAction` prices them.
     let optional_auras = optional_cost_aura_in_play(state);
+    // Ezreal, Prodigy: whether any "[1] or [A] less" is on the board at all, asked once.
+    let either_discount = state.permanents.keys().chain(state.battlefield_order.iter()).any(|id| {
+        state.cards.get(id.as_str()).is_some_and(|card| {
+            card.abilities.iter().any(|a| matches!(a, Ability::OptionalCostDiscount { energy, any_power, .. } if *energy > 0 && *any_power > 0))
+        })
+    });
     for card_id in &playable {
         // R832.1.c — [Show Off] is one more choice made as the card is played:
         // every play is offered without it and once for each thing it could show.
@@ -710,6 +716,7 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId, only_plausible
                                 cost_choices: Some(cost_choices.clone()),
                                 show_off: show.show_off.clone(),
                                 decline_discount: None,
+                                discount_power: None,
                                 exhaust_legend: None,
                             };
                             let decline = declinable(&destination);
@@ -718,10 +725,18 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId, only_plausible
                                 if let Action::PlayUnitFromHand { decline_discount, .. } = &mut declined {
                                     *decline_discount = Some(True);
                                 }
-                                out.push(play);
+                                out.push(play.clone());
                                 out.push(declined);
                             } else {
-                                out.push(play);
+                                out.push(play.clone());
+                            }
+                            // Ezreal, Prodigy — "[1] or [A] less": once more taking the [A].
+                            if either_discount && discount_choice_reaches(state, player_id, card_id, pay_optional, &[]) {
+                                let mut powered = play;
+                                if let Action::PlayUnitFromHand { discount_power, .. } = &mut powered {
+                                    *discount_power = Some(True);
+                                }
+                                out.push(powered);
                             }
                         }
                     }
@@ -762,6 +777,9 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId, only_plausible
             };
             for play_from in 0..zones {
                 for pay_repeats in subsets(&repeats, repeats.len() as i64) {
+                    // Ezreal, Prodigy — "[1] or [A] less": where a cost this play pays
+                    // has both, the play is offered once more taking the [A] (R355.1.a).
+                    let power_choice = either_discount && discount_choice_reaches(state, player_id, card_id, pay_optional, &pay_repeats);
                     let executions = (1 + pay_repeats.len() as i64) * picks;
                     for modes in mode_choices(mode_count, executions) {
                         if picks > 1 && modes.iter().enumerate().any(|(i, m)| (i as i64) % picks > 0 && *m <= modes[i - 1]) {
@@ -792,7 +810,7 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId, only_plausible
                                 for cost_choices in &cost_tuples {
                                     for show in &shows {
                                         for &pay_x in &amounts {
-                                            out.push(Action::PlaySpell {
+                                            let spell = Action::PlaySpell {
                                                 player_id: *player_id,
                                                 card_id: card_id.clone(),
                                                 targets: Some(chosen.clone()),
@@ -804,8 +822,19 @@ pub(crate) fn answers_to(state: &GameState, player_id: &PlayerId, only_plausible
                                                 show_off: show.show_off.clone(),
                                                 pay_legend: if pay_legend { Some(true) } else { None },
                                                 pay_x: if pay_x > 0 { Some(pay_x) } else { None },
+                                                discount_power: None,
                                                 exhaust_legend: None,
-                                            });
+                                            };
+                                            if power_choice {
+                                                let mut powered = spell.clone();
+                                                if let Action::PlaySpell { discount_power, .. } = &mut powered {
+                                                    *discount_power = Some(True);
+                                                }
+                                                out.push(spell);
+                                                out.push(powered);
+                                            } else {
+                                                out.push(spell);
+                                            }
                                         }
                                     }
                                 }

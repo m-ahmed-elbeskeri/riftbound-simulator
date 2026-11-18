@@ -459,9 +459,9 @@ export function boundPlayVariants(actions: Action[]): Action[] {
 function payKey(a: Action): string {
   switch (a.type) {
     case "playSpell":
-      return `spell|${a.cardId}|${a.payOptional}|${(a.payRepeats ?? []).join()}|${a.playFrom}|${JSON.stringify(a.costChoices)}|${a.payLegend === true}|${a.payX ?? 0}`;
+      return `spell|${a.cardId}|${a.payOptional}|${(a.payRepeats ?? []).join()}|${a.playFrom}|${JSON.stringify(a.costChoices)}|${a.payLegend === true}|${a.payX ?? 0}|${a.discountPower === true}`;
     case "playUnitFromHand":
-      return `unit|${a.cardId}|${a.payOptional}|${JSON.stringify(a.costChoices)}|${a.declineDiscount === true}`;
+      return `unit|${a.cardId}|${a.payOptional}|${JSON.stringify(a.costChoices)}|${a.declineDiscount === true}|${a.discountPower === true}`;
     case "activateAbility":
       return `ab|${a.sourceId}|${a.abilityIndex}|${a.mode}|${JSON.stringify(a.costChoices)}`;
     case "hide":
@@ -774,7 +774,7 @@ function costOfPlay(state: GameState, player: PlayerId, target: Action): Cost | 
   if (target.type !== "playSpell" && target.type !== "playUnitFromHand") return undefined;
   const chosen = (target as { targets?: CardId[] }).targets;
   try {
-    return totalCostOf(state, player, target.cardId, { ...(chosen !== undefined ? { targets: chosen } : {}), ...(target.payOptional === true ? { payOptional: true } : {}), ...(target.type === "playSpell" && target.payLegend === true ? { payLegend: true } : {}), ...(target.type === "playSpell" && (target.payX ?? 0) > 0 ? { payX: target.payX } : {}), ...(target.type === "playUnitFromHand" && target.destination !== undefined ? { destination: target.destination } : {}), ...(target.type === "playUnitFromHand" && target.declineDiscount === true ? { declineDiscount: true } : {}) });
+    return totalCostOf(state, player, target.cardId, { ...(chosen !== undefined ? { targets: chosen } : {}), ...(target.payOptional === true ? { payOptional: true } : {}), ...(target.type === "playSpell" && target.payLegend === true ? { payLegend: true } : {}), ...(target.type === "playSpell" && (target.payX ?? 0) > 0 ? { payX: target.payX } : {}), ...(target.type === "playUnitFromHand" && target.destination !== undefined ? { destination: target.destination } : {}), ...(target.type === "playUnitFromHand" && target.declineDiscount === true ? { declineDiscount: true } : {}), ...(target.discountPower === true ? { discountPower: true } : {}) });
   } catch {
     return undefined;
   }
@@ -942,12 +942,12 @@ function toMove(state: GameState, actions: Action[], next: GameState, events: Ga
       return {
         actions, next, events, kind: "play", card: baseId(a.cardId),
         // Orianna, Mechanical Marvel's "you may pay less" passed up (kept for a later gear).
-        label: `play ${name(state, a.cardId)}${from(a.playerId, a.cardId)} at ${where(state, a.destination)}${a.payOptional ? " +extra" : ""}${a.declineDiscount === true ? " without the discount" : ""}${shows(a.playerId, a.showOff)}${choices}${legendPaid}${pay}`,
+        label: `play ${name(state, a.cardId)}${from(a.playerId, a.cardId)} at ${where(state, a.destination)}${a.payOptional ? " +extra" : ""}${a.declineDiscount === true ? " without the discount" : ""}${a.discountPower === true ? " (Power off the extra cost)" : ""}${shows(a.playerId, a.showOff)}${choices}${legendPaid}${pay}`,
       };
     case "playSpell":
       return {
         actions, next, events, kind: "spell", card: baseId(a.cardId),
-        label: `cast ${name(state, a.cardId)}${from(a.playerId, a.cardId)}${targets(a.targets)}${a.modes ? ` mode ${a.modes.join("/")}` : ""}${a.payOptional ? " +extra" : ""}${a.payLegend === true ? " +legend cost" : ""}${(a.payX ?? 0) > 0 ? ` paying ${a.payX} Power` : ""}${shows(a.playerId, a.showOff)}${choices}${legendPaid}${pay}`,
+        label: `cast ${name(state, a.cardId)}${from(a.playerId, a.cardId)}${targets(a.targets)}${a.modes ? ` mode ${a.modes.join("/")}` : ""}${a.payOptional ? " +extra" : ""}${a.payLegend === true ? " +legend cost" : ""}${(a.payX ?? 0) > 0 ? ` paying ${a.payX} Power` : ""}${a.discountPower === true ? " (Power off the extra cost)" : ""}${shows(a.playerId, a.showOff)}${choices}${legendPaid}${pay}`,
       };
     case "activateAbility":
       return {

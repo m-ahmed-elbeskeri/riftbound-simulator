@@ -20,7 +20,7 @@ use crate::concede::concede;
 use crate::cost::{add_costs, add_energy as credit_energy, add_power as credit_power, add_universal_power as credit_universal_power, spend};
 use crate::costing::{
     additional_costs_of, choice_pool_for, chosen_cost_reduction, consume_discount, discount_ability_cost, gear_ability_tally, legend_spell_cost,
-    non_resource_costs_of, optional_discount_reaches, pays_any_amount_of_power, repeat_costs_of, timing_grants_for, total_cost_of,
+    discount_choice_reaches, non_resource_costs_of, optional_discount_reaches, pays_any_amount_of_power, repeat_costs_of, timing_grants_for, total_cost_of,
 };
 use crate::decisions::legal_targets;
 use crate::enter::enter_board;
@@ -1476,6 +1476,7 @@ pub fn play_unit_from_hand(
     show_off: Option<&str>,
     decline_discount: Option<bool>,
     exhaust_legend: Option<&str>,
+    discount_power: Option<bool>,
 ) -> ActionResult {
     let destination: Location = destination.cloned().unwrap_or(Location::Base { player: *player_id });
     let probing = crate::tasks::probing();
@@ -1492,6 +1493,11 @@ pub fn play_unit_from_hand(
     // choice that exists, as `payLegend` and `payX` are refused on a card
     // without them.
     if decline_discount && !optional_discount_reaches(state, player_id, card_id, Some(&destination)) {
+        return rejected(&RejectionReason::NoAdditionalCost);
+    }
+    // Ezreal, Prodigy — "[1] or [A] less": the [A] is taken off (`discountPower`).
+    let discount_power = discount_power.unwrap_or(false);
+    if discount_power && !discount_choice_reaches(state, player_id, card_id, pay_optional, &[]) {
         return rejected(&RejectionReason::NoAdditionalCost);
     }
     // R359.2.d — non-unit Gear "enters the Board Ready at the player's Base",
@@ -1644,6 +1650,7 @@ pub fn play_unit_from_hand(
             chosen_discount: unit_chosen_discount,
             // Orianna, Mechanical Marvel — "you may pay less", passed up.
             decline_discount: if decline_discount { Some(true) } else { None },
+            discount_power: if discount_power { Some(true) } else { None },
             effect_play: None,
             targets: None,
             pay_repeats: None,
@@ -2012,6 +2019,7 @@ pub fn play_spell(
     pay_legend: Option<bool>,
     pay_x: Option<i64>,
     exhaust_legend: Option<&str>,
+    discount_power: Option<bool>,
 ) -> ActionResult {
     let targets: &[Str] = targets.unwrap_or(&[]);
     let pay_optional = pay_optional.unwrap_or(false);
@@ -2160,6 +2168,11 @@ pub fn play_spell(
             .map(|(_, id)| id.clone())
             .collect()
     };
+    // R355.1.a — the [A] over the [1] is a choice only where a cost has both.
+    let discount_power = discount_power.unwrap_or(false);
+    if discount_power && !discount_choice_reaches(state, player_id, card_id, pay_optional, pay_repeats) {
+        return rejected(&RejectionReason::NoAdditionalCost);
+    }
     let cost = total_cost_of(
         state,
         player_id,
@@ -2179,6 +2192,7 @@ pub fn play_spell(
             destination: None,
             effect_play: None,
             decline_discount: None,
+            discount_power: if discount_power { Some(true) } else { None },
         }),
     );
 
@@ -3653,7 +3667,7 @@ pub(crate) fn apply_action_now(state: &GameState, action: &Action) -> ActionResu
 
     match action {
         Action::DrawCard { player_id } => then_cleanup(draw_card(state, player_id), None),
-        Action::PlayUnitFromHand { player_id, card_id, destination, pay_optional, play_from, cost_choices, show_off, decline_discount, exhaust_legend } => {
+        Action::PlayUnitFromHand { player_id, card_id, destination, pay_optional, play_from, cost_choices, show_off, decline_discount, discount_power, exhaust_legend } => {
             // R347.2.a — a unit played during a showdown (a hidden one flipped at
             // Reaction speed, or an [Ambush]) is a play like a spell: the passes in
             // sequence start again, so the other player gets to answer it, and
@@ -3669,6 +3683,7 @@ pub(crate) fn apply_action_now(state: &GameState, action: &Action) -> ActionResu
                 show_off.as_deref(),
                 Some(decline_discount.is_some()),
                 exhaust_legend.as_deref(),
+                Some(discount_power.is_some()),
             );
             permanent_play_focus(state, then_cleanup(showdown_play(state, false, played), None))
         }
@@ -3679,7 +3694,7 @@ pub(crate) fn apply_action_now(state: &GameState, action: &Action) -> ActionResu
         Action::Hide { player_id, card_id, battlefield_id, alternative_cost } => hide(state, player_id, card_id, battlefield_id, Some(alternative_cost.is_some())),
         Action::PassPriority { player_id } => pass_priority(state, player_id),
         Action::Decide { player_id, targets, perform } => decide(state, player_id, &DecideChoice { targets: targets.clone(), perform: *perform }),
-        Action::PlaySpell { player_id, card_id, targets, pay_optional, pay_repeats, modes, play_from, cost_choices, show_off, pay_legend, pay_x, exhaust_legend } => {
+        Action::PlaySpell { player_id, card_id, targets, pay_optional, pay_repeats, modes, play_from, cost_choices, show_off, pay_legend, pay_x, discount_power, exhaust_legend } => {
             let played = play_spell(
                 state,
                 player_id,
@@ -3694,6 +3709,7 @@ pub(crate) fn apply_action_now(state: &GameState, action: &Action) -> ActionResu
                 *pay_legend,
                 *pay_x,
                 exhaust_legend.as_deref(),
+                Some(discount_power.is_some()),
             );
             then_cleanup(showdown_play(state, false, with_choices(state, player_id, card_id, targets.as_deref(), played)), None)
         }

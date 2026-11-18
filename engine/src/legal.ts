@@ -10,6 +10,7 @@ import {
   legendSpellCost,
   nonResourceCostsOf,
   optionalDiscountReaches,
+  discountChoiceReaches,
   paysAnyAmountOfPower,
   repeatCostsOf,
 } from "./costing.js";
@@ -548,6 +549,10 @@ function answersTo(state: GameState, playerId: PlayerId): Action[] {
   // R355.1.a — paying an optional additional cost is a choice made while
   // playing, so each play is offered both ways and `applyAction` prices them.
   const optionalAuras = optionalCostAuraInPlay(state);
+  // Ezreal, Prodigy: whether any "[1] or [A] less" is on the board at all, asked once.
+  const eitherDiscount = [...Object.keys(state.permanents), ...state.battlefieldOrder].some((id) =>
+    (state.cards[id]?.abilities ?? []).some((a) => a.kind === "optionalCostDiscount" && a.energy > 0 && a.anyPower > 0),
+  );
   for (const cardId of playable) {
     // R832.1.c — [Show Off] is one more choice made as the card is played:
     // every play is offered without it and once for each thing it could show.
@@ -590,6 +595,10 @@ function answersTo(state: GameState, playerId: PlayerId): Action[] {
               };
               out.push(play);
               if (declinable(destination)) out.push({ ...play, declineDiscount: true });
+              // Ezreal, Prodigy — "[1] or [A] less": once more taking the [A].
+              if (eitherDiscount && discountChoiceReaches(state, playerId, cardId, { payOptional })) {
+                out.push({ ...play, discountPower: true });
+              }
             }
           }
         }
@@ -628,6 +637,9 @@ function answersTo(state: GameState, playerId: PlayerId): Action[] {
       const picks = firstActivated?.kind === "activated" ? (firstActivated.chooseModes ?? 1) : 1;
       for (let playFrom = 0; playFrom < zones; playFrom += 1) {
         for (const payRepeats of subsets(repeats, repeats.length)) {
+          // Ezreal, Prodigy — "[1] or [A] less": where a cost this play pays
+          // has both, the play is offered once more taking the [A] (R355.1.a).
+          const powerChoice = eitherDiscount && discountChoiceReaches(state, playerId, cardId, { payOptional, payRepeats });
           const executions = (1 + payRepeats.length) * picks;
           for (const modes of modeChoices(modeCount, executions)) {
             if (picks > 1 && modes.some((m, i) => i % picks > 0 && m <= modes[i - 1]!)) continue;
@@ -658,7 +670,7 @@ function answersTo(state: GameState, playerId: PlayerId): Action[] {
               for (const costChoices of costTuples) {
                 for (const show of shows) {
                   for (const payX of amounts) {
-                  out.push({
+                  const spell: Action = {
                     type: "playSpell",
                     playerId,
                     cardId,
@@ -671,7 +683,9 @@ function answersTo(state: GameState, playerId: PlayerId): Action[] {
                     ...show,
                     ...(payLegend ? { payLegend } : {}),
                     ...(payX > 0 ? { payX } : {}),
-                  });
+                  };
+                  out.push(spell);
+                  if (powerChoice) out.push({ ...spell, discountPower: true });
                   }
                 }
               }

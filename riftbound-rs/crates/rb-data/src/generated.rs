@@ -10040,6 +10040,12 @@ pub enum Action {
         /// reaches the card (`optionalDiscountReaches`).
         #[serde(rename = "declineDiscount", default, skip_serializing_if = "Option::is_none")]
         decline_discount: Option<True>,
+        /// R355.1.a — Ezreal, Prodigy's "optional additional costs you pay cost
+        /// [1] or [A] less": set to take the [A] off, absent the [1]. Offered
+        /// only where an optional cost this play pays has both
+        /// (`discountChoiceReaches`).
+        #[serde(rename = "discountPower", default, skip_serializing_if = "Option::is_none")]
+        discount_power: Option<True>,
         /// R355.10.g (2026-10-09) — the legend that pays an "exhaust your
         /// legend" cost of this play, for a player with more than one (Neeko,
         /// Blending In). Absent, the first ready one pays (the Champion Legend).
@@ -10135,6 +10141,9 @@ pub enum Action {
         /// Chronobreak — "pay any amount of Power": how much (R355.1).
         #[serde(rename = "payX", default, skip_serializing_if = "Option::is_none")]
         pay_x: Option<i64>,
+        /// R355.1.a — Ezreal, Prodigy's "[1] or [A] less", as on `playUnitFromHand`.
+        #[serde(rename = "discountPower", default, skip_serializing_if = "Option::is_none")]
+        discount_power: Option<True>,
         /// R355.10.g (2026-10-09) — as on `playUnitFromHand`.
         #[serde(rename = "exhaustLegend", default, skip_serializing_if = "Option::is_none")]
         exhaust_legend: Option<Str>,
@@ -10561,6 +10570,9 @@ pub struct CostOptions {
     /// Orianna, Mechanical Marvel — the play passes up the "you may pay less" discounts (`CostAuraAbility.optional`).
     #[serde(rename = "declineDiscount", default, skip_serializing_if = "Option::is_none")]
     pub decline_discount: Option<bool>,
+    /// Ezreal, Prodigy — "[1] or [A] less": the play takes the [A] (`discountOptionalCost`).
+    #[serde(rename = "discountPower", default, skip_serializing_if = "Option::is_none")]
+    pub discount_power: Option<bool>,
 }
 
 /// R103 — what a player must bring. The Chosen Champion is counted within the
@@ -12206,8 +12218,8 @@ pub struct AssignDamageResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: AssignDamageResultIterator11,
-    #[serde(rename = "__@toStringTag@4746")]
-    pub ___to_string_tag_4746: Str,
+    #[serde(rename = "__@toStringTag@4751")]
+    pub ___to_string_tag_4751: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12368,8 +12380,8 @@ pub struct PayersNamedResult {
     /// Iterates over values in the set.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: PayersNamedResultIterator11,
-    #[serde(rename = "__@toStringTag@4746")]
-    pub ___to_string_tag_4746: Str,
+    #[serde(rename = "__@toStringTag@4751")]
+    pub ___to_string_tag_4751: Str,
 }
 
 /// Appends a new element with a specified value to the end of the Set.
@@ -12439,6 +12451,15 @@ pub struct TotalsResult {
     pub power: IndexMap<Str, i64>,
     #[serde(rename = "universalPower")]
     pub universal_power: i64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DiscountChoiceReachesPaid {
+    #[serde(rename = "payOptional", default, skip_serializing_if = "Option::is_none")]
+    pub pay_optional: Option<bool>,
+    #[serde(rename = "payRepeats", default, skip_serializing_if = "Option::is_none")]
+    pub pay_repeats: Option<Vec<i64>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12742,8 +12763,8 @@ pub struct SharedMemoResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: SharedMemoResultIterator11,
-    #[serde(rename = "__@toStringTag@4746")]
-    pub ___to_string_tag_4746: Str,
+    #[serde(rename = "__@toStringTag@4751")]
+    pub ___to_string_tag_4751: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -12934,8 +12955,8 @@ pub struct UnitsAtByControllerResult {
     /// Returns an iterable of entries in the map.
     #[serde(rename = "__@iterator@11")]
     pub ___iterator_11: UnitsAtByControllerResultIterator11,
-    #[serde(rename = "__@toStringTag@4746")]
-    pub ___to_string_tag_4746: Str,
+    #[serde(rename = "__@toStringTag@4751")]
+    pub ___to_string_tag_4751: Str,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

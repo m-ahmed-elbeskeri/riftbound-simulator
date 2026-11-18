@@ -21,6 +21,7 @@ import {
   discountAbilityCost,
   gearAbilityTally,
   optionalDiscountReaches,
+  discountChoiceReaches,
   timingGrantsFor,
   totalCostOf,
 } from "./costing.js";
@@ -129,6 +130,13 @@ export type Action =
        */
       declineDiscount?: true;
       /**
+       * R355.1.a — Ezreal, Prodigy's "optional additional costs you pay cost
+       * [1] or [A] less": set to take the [A] off, absent the [1]. Offered
+       * only where an optional cost this play pays has both
+       * (`discountChoiceReaches`).
+       */
+      discountPower?: true;
+      /**
        * R355.10.g (2026-10-09) — the legend that pays an "exhaust your
        * legend" cost of this play, for a player with more than one (Neeko,
        * Blending In). Absent, the first ready one pays (the Champion Legend).
@@ -205,6 +213,8 @@ export type Action =
       payLegend?: boolean;
       /** Chronobreak — "pay any amount of Power": how much (R355.1). */
       payX?: number;
+      /** R355.1.a — Ezreal, Prodigy's "[1] or [A] less", as on `playUnitFromHand`. */
+      discountPower?: true;
       /** R355.10.g (2026-10-09) — as on `playUnitFromHand`. */
       exhaustLegend?: CardId;
     }
@@ -1683,6 +1693,8 @@ export function playUnitFromHand(
   declineDiscount = false,
   /** R355.10.g (2026-10-09) — which legend pays "exhaust your legend" (`legendAnswer`). */
   exhaustLegend?: CardId,
+  /** Ezreal, Prodigy — "[1] or [A] less": the [A] is taken off (`discountPower`). */
+  discountPower = false,
 ): ActionResult {
   const player = seatOf(state, playerId);
   const card = state.cards[cardId];
@@ -1694,6 +1706,9 @@ export function playUnitFromHand(
   // choice that exists, as `payLegend` and `payX` are refused on a card
   // without them.
   if (declineDiscount && !optionalDiscountReaches(state, playerId, cardId, destination)) {
+    return rejected("noAdditionalCost");
+  }
+  if (discountPower && !discountChoiceReaches(state, playerId, cardId, { payOptional })) {
     return rejected("noAdditionalCost");
   }
   // R359.2.d — non-unit Gear "enters the Board Ready at the player's Base",
@@ -1840,6 +1855,7 @@ export function playUnitFromHand(
     ...(unitChosenDiscount !== undefined ? { chosenDiscount: unitChosenDiscount } : {}),
     // Orianna, Mechanical Marvel — "you may pay less", passed up.
     ...(declineDiscount ? { declineDiscount: true } : {}),
+    ...(discountPower ? { discountPower: true } : {}),
   });
   const remainingPool = spend(player.runePool, cost, {
     kind: "playCard",
@@ -2203,6 +2219,8 @@ export function playSpell(
   payX = 0,
   /** R355.10.g (2026-10-09) — which legend pays "exhaust your legend" (`legendAnswer`). */
   exhaustLegend?: CardId,
+  /** Ezreal, Prodigy — "[1] or [A] less": the [A] is taken off (`discountPower`). */
+  discountPower = false,
 ): ActionResult {
   const player = seatOf(state, playerId);
   const card = state.cards[cardId];
@@ -2299,12 +2317,17 @@ export function playSpell(
   // R356.1.b — a hidden card is played "ignoring its base cost", which
   // R356.1.b.3 still lets an additional cost raise back above zero.
   const spellChosenDiscount = chosenCostReduction(state, playerId, cardId, { zone, payOptional, payRepeats, payLegend }, costChoices);
+  // R355.1.a — the [A] over the [1] is a choice only where a cost has both.
+  if (discountPower && !discountChoiceReaches(state, playerId, cardId, { payOptional, payRepeats })) {
+    return rejected("noAdditionalCost");
+  }
   const cost = totalCostOf(state, playerId, cardId, {
     playedFrom: zone.source,
     payOptional,
     payRepeats,
     payLegend,
     payX,
+    ...(discountPower ? { discountPower: true } : {}),
     ...(spellChosenDiscount !== undefined ? { chosenDiscount: spellChosenDiscount } : {}),
     ignoreBaseCost: zone.ignoreBaseCost === true,
     waiveEnergy: zone.waiveEnergy === true,
@@ -3795,6 +3818,7 @@ function applyActionNow(state: GameState, action: Action): ActionResult {
           action.showOff,
           action.declineDiscount === true,
           action.exhaustLegend,
+          action.discountPower === true,
         )),
       ));
     case "standardMove":
@@ -3834,6 +3858,7 @@ function applyActionNow(state: GameState, action: Action): ActionResult {
           action.payLegend,
           action.payX,
           action.exhaustLegend,
+          action.discountPower === true,
         ))),
       );
     case "endTurn":

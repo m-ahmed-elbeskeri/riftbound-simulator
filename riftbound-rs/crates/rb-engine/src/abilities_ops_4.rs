@@ -82,6 +82,7 @@ fn no_cost_options() -> CostOptions {
         pay_legend: None,
         pay_x: None,
         decline_discount: None,
+        discount_power: None,
     }
 }
 

@@ -806,13 +806,13 @@ fn pay_key(a: &Action) -> String {
     let flag = |x: &Option<bool>| x.map_or("undefined", |v| if v { "true" } else { "false" });
     let choices = |c: &Option<Vec<Vec<Str>>>| c.as_ref().map_or_else(|| "undefined".to_owned(), |c| serde_json::to_string(c).expect("cost choices serialize"));
     match a {
-        Action::PlaySpell { card_id, pay_optional, pay_repeats, play_from, cost_choices, pay_legend, pay_x, .. } => {
+        Action::PlaySpell { card_id, pay_optional, pay_repeats, play_from, cost_choices, pay_legend, pay_x, discount_power, .. } => {
             let repeats: Vec<String> = pay_repeats.iter().flatten().map(i64::to_string).collect();
             let from = play_from.map_or_else(|| "undefined".to_owned(), |x| x.to_string());
-            format!("spell|{card_id}|{}|{}|{from}|{}|{}|{}", flag(pay_optional), repeats.join(","), choices(cost_choices), *pay_legend == Some(true), pay_x.unwrap_or(0))
+            format!("spell|{card_id}|{}|{}|{from}|{}|{}|{}|{}", flag(pay_optional), repeats.join(","), choices(cost_choices), *pay_legend == Some(true), pay_x.unwrap_or(0), discount_power.is_some())
         }
-        Action::PlayUnitFromHand { card_id, pay_optional, cost_choices, decline_discount, .. } => {
-            format!("unit|{card_id}|{}|{}|{}", flag(pay_optional), choices(cost_choices), decline_discount.is_some())
+        Action::PlayUnitFromHand { card_id, pay_optional, cost_choices, decline_discount, discount_power, .. } => {
+            format!("unit|{card_id}|{}|{}|{}|{}", flag(pay_optional), choices(cost_choices), decline_discount.is_some(), discount_power.is_some())
         }
         Action::ActivateAbility { source_id, ability_index, mode, cost_choices, .. } => {
             let mode = mode.map_or_else(|| "undefined".to_owned(), |m| m.to_string());
@@ -850,24 +850,27 @@ fn cost_of_play(state: &GameState, player: PlayerId, target: &Action) -> Option<
         pay_legend: None,
         pay_x: None,
         decline_discount: None,
+        discount_power: None,
     };
     let (card_id, options) = match target {
-        Action::PlaySpell { card_id, targets, pay_optional, pay_legend, pay_x, .. } => (
+        Action::PlaySpell { card_id, targets, pay_optional, pay_legend, pay_x, discount_power, .. } => (
             card_id,
             CostOptions {
                 targets: targets.clone(),
                 pay_optional: if *pay_optional == Some(true) { Some(true) } else { None },
                 pay_legend: if *pay_legend == Some(true) { Some(true) } else { None },
                 pay_x: pay_x.filter(|x| *x > 0),
+                discount_power: discount_power.map(|_| true),
                 ..empty
             },
         ),
-        Action::PlayUnitFromHand { card_id, destination, pay_optional, decline_discount, .. } => (
+        Action::PlayUnitFromHand { card_id, destination, pay_optional, decline_discount, discount_power, .. } => (
             card_id,
             CostOptions {
                 destination: destination.clone(),
                 pay_optional: if *pay_optional == Some(true) { Some(true) } else { None },
                 decline_discount: decline_discount.map(|_| true),
+                discount_power: discount_power.map(|_| true),
                 ..empty
             },
         ),
