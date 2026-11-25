@@ -3,6 +3,14 @@
 Self-play, AI agents, a self-improving evaluator, and deck evolution for the
 Riftbound TCG, with logs that let you read back the interesting games.
 
+> Riftbound Simulator was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games.
+> Riot Games does not endorse or sponsor this project.
+
+This is a free, non-commercial fan project. Riftbound, its card names, card text, rules text and art belong to
+Riot Games; `engine/reference/` keeps copies of the card data and rules as the reference the engine is checked
+against, and the viewer loads card images from Riot's own servers. If Riot asks for any of it to be removed, it
+will be.
+
 It is built on the rules engine from
 [nwc232/RiftboundPlayer](https://github.com/nwc232/RiftboundPlayer) (MIT),
 vendored in `engine/` with one one-word patch (see `engine/VENDORED.md`).

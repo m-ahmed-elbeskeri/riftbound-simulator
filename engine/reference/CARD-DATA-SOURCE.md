@@ -103,5 +103,7 @@ kept) and `cardImage.accessibilityText`. Only those two fields changed.
 - Tags live at `tags.tags` — not `tags.value`, which is the shape the sibling
   `rarity`, `set` and `domain` fields use.
 - Not affiliated with or endorsed by Riot Games. Card data, names, and
-  images are Riot's property; used here for private engine-development
-  reference only, not redistribution.
+  images are Riot's property. The data is kept here as the reference the
+  engine is checked against, in a free, non-commercial fan project under
+  Riot's "Legal Jibber Jabber" policy (the notice is in the README); no card
+  image is stored in the repository.
