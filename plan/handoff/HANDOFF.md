@@ -6,7 +6,7 @@ learnt again. It was written on the old PC on 2026-12-26. The plan is `plan/PLAN
 full record, newest first within each phase. This file summarizes them and adds what lives outside the code.
 
 **For Claude Code on the new PC:** read this file first, then `CLAUDE.md`, `plan/STATUS.md` (the phase you are
-working on) and `engine/CLAUDE.md` before changing the engine. Install the memory (section 7) so the user's
+working on) and `engine/CLAUDE.md` before changing the engine. Install the memory (section 8) so the user's
 preferences carry over. Memory files are snapshots: a fact about "this PC" in them means the old one.
 
 ## 1. Setting up the new PC
@@ -36,7 +36,7 @@ Windows, as the old PC was. On Linux, use `librb_py.so` where these steps say `r
    `riftbound-rs/`; with `RB_PY_DLL` set, `python -m unittest rift.test_deck_finder rift.test_builder_fit` from
    `python/`. The Rust traces test skips until `port/traces` is recorded and the golden export is made
    (both are gitignored and come from one command each: `port/SIM.md`, "The traces"; `port/GOLDEN.md`).
-8. **Claude memory.** `powershell -ExecutionPolicy Bypass -File plan\handoff\install-memory.ps1` (section 7).
+8. **Claude memory.** `powershell -ExecutionPolicy Bypass -File plan\handoff\install-memory.ps1` (section 8).
 9. **The play page.** `plan\handoff\play.cmd` serves it on http://localhost:5290 with the network bot and the
    coach, from runs 5, 4 and 1's networks. For the desktop app's preview pane, copy
    `plan/handoff/launch.json` to `.claude/launch.json`.
@@ -142,27 +142,78 @@ mulligan too. The post-ban list puts the finder's decks first. Battlefields are 
 
 ## 4. Next steps, in order
 
-1. **Merge `viewer-net-search`** into main (three conflicts with the play page's work; rebuild `rb_py`).
-2. **Add the events played under the bans** to `decks/tournament/` (its README says how): the North America
+1. **Add the events played under the bans** to `decks/tournament/` (its README says how): the North America
    Regional (2026-12-11 to 13) and anything after, read only from sites whose robots.txt allows it. Real
    post-ban lists then replace the repaired stand-ins in the pool. Rebuild the pool, rerun the matrix and the
    ranking, and refresh the play page's post-ban list.
-3. **The first builder fit:** from `python/`,
+2. **Rerun the pilot check under run 5's network** on the focus decks (`rift.pilot_check` with run 5's network
+   as `--base`), to see whether run 5's focus list lifted them, and write the next list with `rift.focus`.
+3. **Training run 6** from run 5's network: `python/rift/configs/cloud-run6.yaml` is ready (section 5). Steps 1
+   and 2 first make it a better run than a repeat of run 5; without them it trains as run 5 did.
+4. **The first builder fit:** from `python/`,
    `python -m rift.builder_fit --runs ../runs/finder-results-2 --init ../runs/builder/warm/builder.pt --out ../runs/builder/finder/builder.pt`
    (add the first run too), and put its numbers in STATUS (C11, "First fit").
-4. **Deck finder run 3** on a rented GPU (the user's money: ask first). Use the builder in the loop
-   (`BUILDER`, `FIT_RUNS`), no PPO turns (`TRAIN_UPDATES=0`), run 5's network as the pilot, the new events'
-   field, and the held-out check. The settings pattern is in `python/rift/cloud/finder-job.sh`'s header.
-5. **Rerun the pilot check under run 5's network** on the focus decks, to see whether the focus list lifted them.
+5. **Deck finder run 3** on a rented GPU (the user's money: ask first). Use the builder in the loop
+   (`BUILDER`, `FIT_RUNS`), no PPO turns (`TRAIN_UPDATES=0`), run 5's or run 6's network as the pilot, the new
+   events' field, and the held-out check. The settings pattern is in `python/rift/cloud/finder-job.sh`'s header.
 6. **The playbook** (`sim/playtest/playbook/*.md`) still gives advice about banned cards (Rhasa, Zhonya's, Star
    Spring, Emperor's Dais and others); rewrite those lines.
-7. **Training run 6** from run 5's network once the real post-ban lists are in the pool.
-8. Scratch islands that start from better than random decks; B6 search in the play page and in evaluation.
+7. Scratch islands that start from better than random decks.
+8. **Play-time search (B6), and only then `viewer-net-search`.** Do not merge that branch yet. Against a trained
+   network search has not paid: `sims=256,worlds=16` scored 0.469 (0.408, 0.530) against run 3's network alone
+   over 32 pairs (it gained up to 0.625 against the weak warm start), and it costs about 1.5 s a decision on a
+   GPU. The branch is also seven weeks behind main (three conflicts, an `rb-py` change). First measure search
+   against run 5's network alone with more simulations (1,024 was never tried on a trained network) or a better
+   value estimate. If that shows a clear gain, merge the branch and offer it as the play page's strongest bot.
 
-**The user decides:** spending money (renting GPUs), pushing, making the repository public (the README carries
-Riot's fan-project notice since 2026-11-25), and any change to the TypeScript engine's behaviour (oracle fixes).
+**The user decides:** spending money (renting GPUs), pushing, and any change to the TypeScript engine's behaviour
+(oracle fixes).
 
-## 5. How the user wants the work done
+## 5. Continuing training (run 6)
+
+Run 6 picks up where run 5 stopped: `python/rift/configs/cloud-run6.yaml` is run 5's settings with
+`init_from: runs/cloud-results-5/network.pt`, run 5's network from the data release (or the `cloud-results-5`
+branch). Run 5's full checkpoint (optimizer state, league) went with its machine, so this is a new run from the
+network, as every run since the second has been (`port/CLOUD.md`, "Starting from a trained network"). The config's
+header says what is worth doing before it (section 4, steps 1 and 2).
+
+**On a rented GPU, as runs 1 to 5 ran** (the user rents and pays; `port/CLOUD.md` has every step):
+1. Rent an RTX 5090 on vast.ai (PyTorch image, CUDA 12.8 or later, about 64 threads and 64 GB RAM). Test its
+   download speed from GitHub first.
+2. On the machine, under `/workspace`: `git clone https://github.com/m-ahmed-elbeskeri/riftbound-simulator.git`
+   (public now: the clone needs no key), then from the repository root
+   `mkdir -p runs/cloud-results-5 runs/home runs/cloud-job`,
+   `git show origin/cloud-results-5:network.pt > runs/cloud-results-5/network.pt` and
+   `cp runs/cloud-results-5/network.pt runs/home/best.pt` (what the final evaluation compares with).
+3. `runs/cloud-job/settings.sh`:
+   ```bash
+   RUN=run6
+   HOURS=24
+   CONFIG=python/rift/configs/cloud-run6.yaml
+   WARM_START=0
+   PUSH_REMOTE=git@github.com:m-ahmed-elbeskeri/riftbound-simulator.git
+   PUSH_BRANCH=cloud-results-6
+   PUSH_EMAIL=131454742+m-ahmed-elbeskeri@users.noreply.github.com
+   STOP_COMMAND='. /etc/environment; vastai stop instance "$CONTAINER_ID" --api-key "$CONTAINER_API_KEY"'
+   ```
+   The config's `env.threads` (60) is for a 64-thread machine. On another, copy it with `nproc` less four, as
+   run 4 did.
+4. `tmux new -d -s job 'bash python/rift/cloud/pipeline.sh'`, and the same command in the provider's on-start
+   script. The job makes its own deploy key and prints the public half in `runs/cloud-job/log.txt`. Add it from
+   the PC with `gh repo deploy-key add <file> --allow-write --title "run 6"`, or pushes fail (training goes on).
+5. It pushes `cloud-results-6` every two hours and at the end, then stops the machine. Once the results are
+   home, destroy the machine and remove its deploy key. Write the run up in `plan/STATUS.md` (Phase B) from its
+   `summary.md` and `final-vs-home.json` (run 6 against run 5).
+
+**On the new PC itself**, if it has a strong NVIDIA GPU: from the repository root, with `PYTHONPATH=python` and
+`RB_PY_DLL` set (section 1),
+`python -m rift.train --config python/rift/configs/cloud-run6.yaml --run run6 --set env.games=2048 --set env.threads=<cores less two>`.
+`--resume` carries on after a stop. Run 5's size (8,192 games at once on 60 threads) needed about 64 GB of RAM;
+scale `env.games` to the machine and watch the log's `ram` and `gpu` figures. The old PC (a laptop RTX 3050 Ti,
+7.7 GB of RAM) was too small for anything but smoke runs. The results land in `runs/ppo/run6/`; `rift.evaluate`
+compares a checkpoint with run 5's network.
+
+## 6. How the user wants the work done
 
 - Go milestone to milestone without asking for a go-ahead each time. Stop only for pushes, money and oracle
   fixes; confirm destroys and purchases.
@@ -181,7 +232,7 @@ Riot's fan-project notice since 2026-11-25), and any change to the TypeScript en
   non-essential cookies.
 - Commits end with Claude's `Co-Authored-By` line; the author is the GitHub no-reply address.
 
-## 6. Lessons, so they need not be learnt again
+## 7. Lessons, so they need not be learnt again
 
 **Rented machines (vast.ai).**
 - Session restarts kill local watchers. A job must push its own results to GitHub and stop its own machine
@@ -230,7 +281,7 @@ Riot's fan-project notice since 2026-11-25), and any change to the TypeScript en
 - Card data quirks (the official gallery's `__NEXT_DATA__`, Piltover Archive's corrections, the errata) are in
   `engine/reference/CARD-DATA-SOURCE.md` and the memory file `radiance-set-goal.md`.
 
-## 7. The Claude memory
+## 8. The Claude memory
 
 `plan/handoff/claude-memory/` is a copy, made on 2026-12-26, of Claude Code's memory for this project: the
 user's preferences, the goals as they were set, and the lessons above in their original form. `MEMORY.md` is its
