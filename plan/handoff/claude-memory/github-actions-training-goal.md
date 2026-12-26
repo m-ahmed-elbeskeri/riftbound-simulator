@@ -22,4 +22,6 @@ User, 2026-10-13: "after added want to train on github actions essentially idk g
 
 **2026-11-04: pushed.** Private repo https://github.com/m-ahmed-elbeskeri/riftbound-simulator (`origin`), branches `main` and `a1-referee`, tag `oracle-v1`. All 214 commits rewritten to `131454742+m-ahmed-elbeskeri@users.noreply.github.com`, and local `user.email` set to it. `train.yml` is manual only (its cron is commented out), so nothing ran. The other session's `claude/intelligent-wescoff-789987` branch was fully merged and left on the old hashes.
 
-**How to apply:** making the repo public is the user's call; Actions minutes on a private repo are limited, so ask before dispatching `train.yml`. I flagged that the strict gate rarely promotes by noise alone; a per-matchup slack is the fix if it never promotes, but only with the user's agreement.
+**2026-12-26: made public** at the user's request ("make repo public"), after a scan of every pushed ref found no keys, tokens or personal email; the annotated tag oracle-v1 still had the Gmail tagger and was recreated with the no-reply address. A fresh clone needs `git config user.email` set to the no-reply address (the global one is personal).
+
+**How to apply:** the repo is public, so nothing secret or personal goes in a commit or a release; Actions minutes on a private repo are limited, so ask before dispatching `train.yml`. I flagged that the strict gate rarely promotes by noise alone; a per-matchup slack is the fix if it never promotes, but only with the user's agreement.

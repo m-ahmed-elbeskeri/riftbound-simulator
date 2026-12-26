@@ -9,7 +9,7 @@
 - [Playbook learning loop](playbook-learning-loop.md) : AI match players read a playbook and write lessons; merge the inbox after each round
 - [Legend tournament plan](legend-tournament-plan.md) : gate Legends on Yi, then play qualifiers against each other; gate status
 - [Radiance set goal](radiance-set-goal.md) : Radiance done, all 167 cards; card data sources and quirks (gallery moved to playriftbound.com)
-- [GitHub Actions training goal](github-actions-training-goal.md) : pushed private 2026-11-04 with no-reply email; train.yml manual only
+- [GitHub Actions training goal](github-actions-training-goal.md) : pushed 2026-11-04 with no-reply email, public since 2026-12-26; train.yml manual only
 - [v2 plan: Rust first](v2-plan-rust-first.md) : Rust port, PPO play AI (incl. battlefield/turn order/sideboard, B8), deck AI; plan/PLAN.md, plan/STATUS.md
 - [Continue without asking](continue-without-asking.md) : on the v2 plan, go milestone to milestone; only stop for push, money, oracle fixes
 - [Strength before speed](strength-before-speed.md) : for the bot, take playing strength over speed and report the slowdown; never promise unbeatable
@@ -17,3 +17,4 @@
 - [vast.ai instances not mine](vast-instances-not-mine.md) : the user runs their own GPUs; never destroy an instance I didn't rent
 - [Cloud teardown not on watchers](cloud-teardown-not-on-watchers.md) : restarts kill watchers; after a restart check rented machines first
 - [Keep training the deckbuilder](deckbuilder-keep-training.md) : user wants a strong learning builder; fix its training signal, never propose dropping it
+- [Handoff to a new PC](handoff-to-new-pc.md) : 2026-12-26 plan/handoff/HANDOFF.md, data release handoff-2026-12-26, viewer-play-ux merged, viewer-net-search not

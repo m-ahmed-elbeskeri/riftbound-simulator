@@ -10,7 +10,7 @@ metadata:
 
 The user rents their own GPUs on the same vast.ai account. Never stop or destroy an instance I didn't rent.
 
-- Not mine: 60279294, 60550611 (a running RTX 5090 in Vietnam, 171.235.173.155), 60989576.
+- Not mine: 60279294, 60550611 (a running RTX 5090 in Vietnam), 60989576.
 - Mine, all destroyed with the user's OK and their deploy keys removed: 60343824 (run 4, stuck "Scheduling",
   2026-11-14); 60653987 (Taiwan, 40 KB/s internet, 2026-11-14); 60703879 (Oregon, deck finder run 1, 2026-11-15);
   60779969 (Hungary, deck finder run 2, 2026-11-16); 61086118 (the pilot check, 2026-11-17). Run 5 (2026-11-18 to

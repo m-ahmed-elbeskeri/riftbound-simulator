@@ -17,7 +17,10 @@ Windows, as the old PC was. On Linux, use `librb_py.so` where these steps say `r
 1. **Tools.** Git, GitHub CLI (`gh auth login`, the `m-ahmed-elbeskeri` account), Node 22 (npm 10), Rust 1.93
    through rustup with the MSVC build tools, Python 3.13. On an NVIDIA GPU, a current driver: an RTX 50-series
    card needs Torch built for CUDA 12.8 (`cu128`). The old PC ran torch 2.10.0+cu128 and numpy 2.2.5.
-2. **Clone.** `gh repo clone m-ahmed-elbeskeri/riftbound-simulator`, then `cd riftbound-simulator`.
+2. **Clone.** `gh repo clone m-ahmed-elbeskeri/riftbound-simulator`, then `cd riftbound-simulator`, then
+   `git config user.email 131454742+m-ahmed-elbeskeri@users.noreply.github.com`: the repository is public, and
+   every commit in it uses the account's no-reply address, never a personal one. A fresh clone does not carry the
+   old PC's setting, and the global one is a personal address.
 3. **Node.** `npm ci --legacy-peer-deps` at the root and again in `engine/`.
 4. **Python.** `python -m venv .venv`, activate it, then
    `pip install torch --index-url https://download.pytorch.org/whl/cu128` (or plain `pip install torch` for CPU)
@@ -35,26 +38,27 @@ Windows, as the old PC was. On Linux, use `librb_py.so` where these steps say `r
    (both are gitignored and come from one command each: `port/SIM.md`, "The traces"; `port/GOLDEN.md`).
 8. **Claude memory.** `powershell -ExecutionPolicy Bypass -File plan\handoff\install-memory.ps1` (section 7).
 9. **The play page.** `plan\handoff\play.cmd` serves it on http://localhost:5290 with the network bot and the
-   coach, from runs 5, 4 and 1's networks. The coach, the card art and the post-ban deck list are on the
-   `viewer-play-ux` branch until it is merged (section 4). For the desktop app's preview pane, copy
+   coach, from runs 5, 4 and 1's networks. For the desktop app's preview pane, copy
    `plan/handoff/launch.json` to `.claude/launch.json`.
 
 ## 2. Where everything is
 
-**The repository** is private on GitHub: https://github.com/m-ahmed-elbeskeri/riftbound-simulator. Commits are
-authored with the account's no-reply address. The tag `oracle-v1` is the TypeScript engine before the port.
+**The repository** is public on GitHub since 2026-12-26 (private before):
+https://github.com/m-ahmed-elbeskeri/riftbound-simulator. Commits and tags are authored with the account's no-reply
+address. The README carries Riot's fan-project notice. Anything committed or attached to a release is public, so
+keep keys, tokens and personal details out of both. The tag `oracle-v1` is the TypeScript engine before the port.
 
 | Branch | What it holds |
 |---|---|
 | `main` | All merged work: both engines, the Rust simulator, Python training, the deck finder, the bans, the builder fit |
-| `viewer-play-ux` | The play page's work, 11 commits not in main: the network coach (moves, win estimate, mulligan), card art for every card, the deck finder's decks first in the post-ban list, deck labels, battlefield rule text, paced bot replay, end screen. Merges into main without conflicts (checked 2026-12-26) |
-| `viewer-net-search` | Live-game search for the viewer's network bot, 3 commits. Merges into main cleanly but conflicts with `viewer-play-ux` |
+| `viewer-play-ux` | The play page's work (the network coach with the mulligan, card art for every card, the deck finder's decks first in the post-ban list, deck labels, battlefield rule text, paced bot replay, end screen). Merged into main 2026-12-26 |
+| `viewer-net-search` | Live-game search for the viewer's network bot, 3 commits, not merged: it conflicts with the play page's work in `python/rift/netplay.py`, `sim/viewer/menu.js` and `sim/viewer/netbot.test.ts`, and changes `rb-py`, so merging it means rebuilding `rb_py` and rerunning the netbot tests |
 | `cloud-results`, `-2` to `-5` | Each rented PPO run's network (network alone, about 44 MB), training log, summary and final evaluations |
 | `finder-results`, `finder-results-2` | The deck finder's two runs (`state.json`, reports, run 2's trained pilot `pilot-1.pt`) |
 | `deck-search-4`, `pilot-check` | Run 4's deck searches; the pilot check's job files |
 | `a1-referee` | Old, merged into main |
 
-**The data release** `handoff-2026-12-26` (private, like the repository) holds what git ignores but the work
+**The data release** `handoff-2026-12-26` (public, like the repository) holds what git ignores but the work
 needs, as `runs-data-2026-12-26.tar.gz` (241 MB, 1,175 files), unpacked at the repository root:
 
 | Path | What | Used by |
@@ -131,14 +135,14 @@ and B7 (best-of-three series against strong humans).
 - C5's metagame tools (matrix, Nash mix, best response, Bo3 tournament) are in `python/rift/metagame.py`. C10's
   builder page is `/builder` in the viewer.
 
-**The play page** (`sim/viewer/`, `viewer-play-ux`). You pick a deck and the machine's. The network bot plays,
+**The play page** (`sim/viewer/`). You pick a deck and the machine's. The network bot plays,
 and the coach shows what the network would play from your seat, with its probabilities and win estimate, at the
 mulligan too. The post-ban list puts the finder's decks first. Battlefields are random as in a single game
 (Duel, R487.5) unless you pick one, which plays it as a match (R488.5, both choose).
 
 ## 4. Next steps, in order
 
-1. **Merge `viewer-play-ux` into main** (clean), then `viewer-net-search` (resolve its conflicts with the first).
+1. **Merge `viewer-net-search`** into main (three conflicts with the play page's work; rebuild `rb_py`).
 2. **Add the events played under the bans** to `decks/tournament/` (its README says how): the North America
    Regional (2026-12-11 to 13) and anything after, read only from sites whose robots.txt allows it. Real
    post-ban lists then replace the repaired stand-ins in the pool. Rebuild the pool, rerun the matrix and the
