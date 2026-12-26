@@ -7,6 +7,7 @@ that trains and runs a game-playing bot on it (`sim/`).
 
 | Path | What |
 |---|---|
+| `plan/handoff/HANDOFF.md` | **on a new PC, read this first:** setup, where every branch and file lives, where the work stands, next steps, lessons; installs the Claude memory |
 | `plan/PLAN.md`, `plan/STATUS.md` | the v2 plan (Rust engine, PPO play AI, deck AI) and where each milestone stands |
 | `engine/CLAUDE.md` | engine conventions: never use Riot's API, cite rules, abilities are data, write deviations down |
 | `engine/reference/mechanic-survey.md` | every card or rule the engine reads approximately |

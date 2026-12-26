@@ -1,0 +1,19 @@
+- [No em dashes](no-em-dashes.md) : no em dashes or arrows in UI text
+- [Tier tuning: 95%+ and upgrade only](tier-tuning-upgrade-only.md) : each tier beats the last 95%+; upgrade the stronger tier, never nerf
+- [Calm cards goal](calm-cards-goal.md) : Calm and Chaos pools, all legends, champions done; verify coverage by name
+- [Playtest with proper decks](playtest-proper-decks.md) : bot games use only yi, vex, kennen, irelia; 3 games per deck, see sim/playtest/PLAYTEST.md
+- [Training gate per matchup](training-gate-per-matchup.md) : promote only if no directed matchup drops below the champion's own rate and one rises by X
+- [Yasuo vs Yi goal](yasuo-vs-yi-goal.md) : LLM-vs-LLM tuning of a Yasuo deck to beat both Yi and Irelia
+- [All colours goal](all-colours-goal.md) : implement every remaining card (Fury/Mind/Body/Order/multi/neutral) via 18 agent groups in runs/card-todo/
+- [Meta gauntlet vs Yi](meta-gauntlet-goal.md) : each Legend's community deck plays Bo3 with sideboards vs Yi; notes in runs/meta/notes.md
+- [Playbook learning loop](playbook-learning-loop.md) : AI match players read a playbook and write lessons; merge the inbox after each round
+- [Legend tournament plan](legend-tournament-plan.md) : gate Legends on Yi, then play qualifiers against each other; gate status
+- [Radiance set goal](radiance-set-goal.md) : Radiance done, all 167 cards; card data sources and quirks (gallery moved to playriftbound.com)
+- [GitHub Actions training goal](github-actions-training-goal.md) : pushed private 2026-11-04 with no-reply email; train.yml manual only
+- [v2 plan: Rust first](v2-plan-rust-first.md) : Rust port, PPO play AI (incl. battlefield/turn order/sideboard, B8), deck AI; plan/PLAN.md, plan/STATUS.md
+- [Continue without asking](continue-without-asking.md) : on the v2 plan, go milestone to milestone; only stop for push, money, oracle fixes
+- [Strength before speed](strength-before-speed.md) : for the bot, take playing strength over speed and report the slowdown; never promise unbeatable
+- [Worktree junction hazard](worktree-junction-hazard.md) : force-removing a worktree deletes through a node_modules junction; check links first, agents npm ci
+- [vast.ai instances not mine](vast-instances-not-mine.md) : the user runs their own GPUs; never destroy an instance I didn't rent
+- [Cloud teardown not on watchers](cloud-teardown-not-on-watchers.md) : restarts kill watchers; after a restart check rented machines first
+- [Keep training the deckbuilder](deckbuilder-keep-training.md) : user wants a strong learning builder; fix its training signal, never propose dropping it
