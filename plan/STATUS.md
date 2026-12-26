@@ -1841,6 +1841,31 @@ the bot B8 will train, and it is a baseline, not a finding about the game.
 
 ## Phase C: Deck AI
 
+### The events under the bans, and the field from them (2026-12-26)
+
+Runes & Rift's top lists of the four events since the bans are in the pool (`decks/tournament/README.md`, "The events
+since"): the Budapest Showdown (545 players) and the Manila Showdown (513), both 2026-11-28 to 29, the online $9K
+Anniversary Tournament (171, its top 8), and the Qingdao Regional (1,240, 2026-12-05 to 06). 32 lists, all legal
+under the bans. The importer now reads OGS-019 ("Wuju Bladesman - Starter" in the card data) as the engine's Wuju
+Bladesman (`NAME_ALIASES`). Runes & Rift had nothing from the North America Regional (2026-12-11 to 13) yet.
+
+- **The pool:** `train` 104 to 132, `heldout` 15 to 19 (25 of the new lists train, 7 held out; `illegal` unchanged at
+  107). Adding lists moves the held-out draw: four old held-out lists went to `train`,
+  and Diana's Melbourne 1st, which every network up to run 5 trained on, is held out now. Held-out rates from here
+  on are not comparable with run 5's, and that list is not unseen by run 5. `rift.repair_pool` was not rerun: the
+  new lists hold no banned card, and a rerun would count them in the card weights and change every stand-in.
+- **The field after the bans, from real lists:** `python -m rift.bans --since 2026-11-14` (new: `meta.tournament_lists`
+  and `observed_shares` take a date) writes `decks/postban-2026-12-26/`: 58 decks, one per Legend, the Legend's best
+  list from the events under the bans (Open 26 and the four above) where it has one, else its best list of all (22
+  repaired stand-ins). Weights from the 39 field lists under the bans alone: Irelia 13%, Azir, Fiora and Lillia 10%
+  each, Nasus 8%, then 5% (Master Yi, Evelynn, Kennen, Vex, Diana, Kha'Zix) and 3% (Sett, Ornn, Kai'Sa, Riven,
+  Akali, Rengar, Ezreal); the other 40 Legends weigh 0. Riven, a third of the field before the bans, has one list.
+- **The play page's post-ban list** reads the new field (`sim/viewer/server.ts`, `POSTBAN`): the 18 Legends with a
+  top list since the bans, by their share until a matrix ranks them. The pilot and finder jobs' default field is the
+  new one; `decks/postban-2026-11-23/` stays as the field the checks of November played.
+- **Not done yet:** the matrix and ranking on the new field (`ranking.json`, the play page's order) with run 5's
+  network piloting.
+
 ### The November bans and the field after them (2026-11-13)
 
 **The real metagame before the bans.** The European Regional Championship (Stuttgart, 2026-11-06 to 08, 315

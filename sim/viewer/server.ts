@@ -123,11 +123,14 @@ function runDetail(run: string) {
 }
 
 /**
- * The field after the 2026-11-23 bans (`python -m rift.bans`): each Legend's list from the tournaments' field,
- * repaired where it held a banned card, and any other deck `ranking.json` places (the deck builder's). In order of strength once `ranking.json` is there (written from the
- * post-ban matrix: `rank`, `note`), else by the Legend's share of the field before the bans (`weights.json`).
+ * The field after the 2026-11-23 bans (`python -m rift.bans --since 2026-11-14`): each Legend's best list from the
+ * events played under the bans, and any other deck `ranking.json` places (the deck builder's). Only the Legends
+ * with a top list since the bans have a weight, and only those (and ranked decks) are offered. In order of strength
+ * once `ranking.json` is there (written from the post-ban matrix: `rank`, `note`), else by the Legend's share of
+ * the top lists since the bans (`weights.json`). The first field after the bans, `decks/postban-2026-11-23`, was
+ * repaired from the lists played before them.
  */
-const POSTBAN = "decks/postban-2026-11-23";
+const POSTBAN = "decks/postban-2026-12-26";
 /** The deck finder's best builds (`python -m rift.deck_finder`, plan C11), its README's table giving each one's rate. */
 const FOUND = "decks/found-2026-11-15";
 
@@ -155,7 +158,7 @@ function postbanDecks(): { ref: string; spec: DeckSpec; group: string; order: nu
         spec,
         group: "postban",
         order: ranked?.rank ?? 1000 - weight * 100,
-        note: (ranked?.note ?? `${Math.round(weight * 100)}% of the field before the bans`) + (stem.endsWith("-repaired") ? " · repaired" : stem.startsWith("built-") ? " · built by the deck builder" : ""),
+        note: (ranked?.note ?? `${Math.round(weight * 100)}% of the top lists since the bans`) + (stem.endsWith("-repaired") ? " · repaired" : stem.startsWith("built-") ? " · built by the deck builder" : ""),
       });
     } catch {
       // A file that is not a deck is not offered.

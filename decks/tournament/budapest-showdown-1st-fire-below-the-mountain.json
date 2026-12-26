@@ -1,0 +1,48 @@
+{
+  "name": "Riftbound Showdown Budapest 1st (runesandrift.com, PoW Kapi)",
+  "legend": "fire-below-the-mountain",
+  "champion": "ornn-blacksmith",
+  "main": {
+    "ornn-blacksmith": 1,
+    "aspiring-engineer": 2,
+    "brutalizer": 3,
+    "charm": 2,
+    "clockwork-keeper": 3,
+    "cloth-armor": 1,
+    "defy": 3,
+    "guardian-angel": 2,
+    "mask-of-foresight": 1,
+    "patched-porobot": 3,
+    "pit-crew": 3,
+    "poro-snax": 3,
+    "scuttle-crab": 3,
+    "seal-of-focus": 3,
+    "sprite-fountain": 3,
+    "steraks-gage": 3,
+    "twilight-shroud": 1
+  },
+  "battlefields": [
+    "ornns-forge",
+    "seat-of-power",
+    "veiled-temple"
+  ],
+  "runes": {
+    "calm": 9,
+    "mind": 3
+  },
+  "sideboard": {
+    "charm": 1,
+    "decree-of-focus": 3,
+    "decree-of-insight": 2,
+    "disarming-rake": 3,
+    "twilight-shroud": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-budapest-top-8-decklists/",
+  "event": "Riftbound Showdown Budapest",
+  "date": "2026-11-29",
+  "players": 545,
+  "placing": "1st",
+  "player": "PoW Kapi",
+  "tier": 1,
+  "field": true
+}

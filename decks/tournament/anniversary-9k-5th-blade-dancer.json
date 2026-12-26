@@ -1,0 +1,54 @@
+{
+  "name": "$9K Riftbound Anniversary Tournament 5th (runesandrift.com, Despokin)",
+  "legend": "blade-dancer",
+  "champion": "irelia-fervent",
+  "main": {
+    "irelia-fervent": 1,
+    "defy": 3,
+    "discipline": 3,
+    "boots": 3,
+    "defiant-dance": 3,
+    "scuttle-crab": 3,
+    "reckless-innovator": 3,
+    "ride-the-wind": 2,
+    "tideturner": 2,
+    "lonely-poro": 2,
+    "guardian-angel": 2,
+    "twilight-shroud": 2,
+    "the-good-stuff": 2,
+    "charm": 1,
+    "en-garde": 1,
+    "gust": 1,
+    "not-so-fast": 1,
+    "edge-of-night": 1,
+    "star-crossed": 1,
+    "battle-preparations": 1,
+    "vex-apathetic": 2
+  },
+  "battlefields": [
+    "targons-peak",
+    "sunken-temple",
+    "abandoned-hall"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "adaptatron": 2,
+    "decree-of-focus": 2,
+    "hunker-down": 2,
+    "gust": 1,
+    "star-crossed": 1,
+    "hush": 1,
+    "an-offer-you-cant-refuse": 1
+  },
+  "source": "https://runesandrift.com/riftbound-anniversary-tournament-top-16-decklists/",
+  "event": "$9K Riftbound Anniversary Tournament",
+  "date": "2026-11-29",
+  "players": 171,
+  "placing": "5th",
+  "player": "Despokin",
+  "tier": 1,
+  "field": true
+}

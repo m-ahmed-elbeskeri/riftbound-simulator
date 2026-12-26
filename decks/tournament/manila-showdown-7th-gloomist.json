@@ -1,0 +1,56 @@
+{
+  "name": "Riftbound Showdown Manila 7th (runesandrift.com, Jude Kevin Chu)",
+  "legend": "gloomist",
+  "champion": "vex-apathetic",
+  "main": {
+    "vex-apathetic": 1,
+    "abandon": 1,
+    "astral-heron": 3,
+    "back-off": 1,
+    "baron-nashor": 1,
+    "bedeviling-stranger": 3,
+    "blitzcrank-impassive": 1,
+    "boots": 2,
+    "defy": 3,
+    "discipline": 1,
+    "gust": 1,
+    "janna-savior": 1,
+    "kharox": 1,
+    "pyke-returned": 2,
+    "rebuke": 1,
+    "scuttle-crab": 2,
+    "sneaky-deckhand": 3,
+    "star-crossed": 1,
+    "steel-paws": 3,
+    "switcheroo": 3,
+    "the-good-stuff": 2,
+    "tornado-warrior": 3
+  },
+  "battlefields": [
+    "bandle-scouts-academy",
+    "hunters-circle",
+    "startipped-peak"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 1,
+    "decree-of-focus": 2,
+    "gust": 1,
+    "hush": 1,
+    "not-so-fast": 1,
+    "star-crossed": 1,
+    "tomb-raider-barbara": 2,
+    "vilemaw": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-manila-top-8-decklists/",
+  "event": "Riftbound Showdown Manila",
+  "date": "2026-11-29",
+  "players": 513,
+  "placing": "7th",
+  "player": "Jude Kevin Chu",
+  "tier": 1,
+  "field": true
+}

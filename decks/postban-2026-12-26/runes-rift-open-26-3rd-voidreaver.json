@@ -1,0 +1,45 @@
+{
+  "name": "Runes & Rift Open 26 3rd (runesandrift.com, E-Gauge)",
+  "legend": "voidreaver",
+  "champion": "khazix",
+  "main": {
+    "khazix": 1,
+    "traveling-merchant": 3,
+    "punch-first": 3,
+    "irresistible-faefolk": 3,
+    "void-assault": 3,
+    "reckless-innovator": 3,
+    "sabotage": 2,
+    "ride-the-wind": 2,
+    "star-crossed": 2,
+    "onslaught": 2,
+    "shadow-order-disciple": 2,
+    "up-from-the-deep": 2,
+    "tail-cloaked-matriarch": 2,
+    "rebuke": 1,
+    "hard-bargain": 1,
+    "hold-em": 1,
+    "fizz-trickster": 2,
+    "rengar-trophy-hunter": 2,
+    "zed-without-a-sound": 2,
+    "vex-apathetic": 1
+  },
+  "battlefields": [
+    "zaun-warrens",
+    "forbidding-waste",
+    "sandswept-tomb"
+  ],
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "unyielding-spirit": 2,
+    "gust": 2,
+    "an-offer-you-cant-refuse": 2,
+    "sabotage": 1,
+    "hard-bargain": 1,
+    "vex-apathetic": 1,
+    "the-good-stuff": 1
+  }
+}

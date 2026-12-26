@@ -1,0 +1,53 @@
+{
+  "name": "Riftbound Showdown Manila 3rd (runesandrift.com, Lorenzo Dyogi)",
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "baron-nashor": 2,
+    "deathgrip": 2,
+    "fizz-trickster": 2,
+    "gust": 2,
+    "lightning-rush": 3,
+    "mordekaiser-dominating": 2,
+    "pack-of-wonders": 3,
+    "ride-the-wind": 2,
+    "rift-herald": 3,
+    "sacrifice": 2,
+    "soaring-scout": 2,
+    "star-crossed": 1,
+    "switcheroo": 1,
+    "the-harrowing": 1,
+    "tideturner": 3,
+    "treasure-trove": 3,
+    "trifarian-captain": 3,
+    "vanguard-captain": 2
+  },
+  "battlefields": [
+    "ruined-monastery",
+    "sigil-of-the-storm",
+    "zaun-warrens"
+  ],
+  "runes": {
+    "chaos": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "abandon": 1,
+    "an-offer-you-cant-refuse": 2,
+    "angler-beast": 1,
+    "decree-of-unity": 1,
+    "soulgorger": 1,
+    "star-crossed": 1,
+    "the-ruination": 1,
+    "vex-apathetic": 2
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-manila-top-8-decklists/",
+  "event": "Riftbound Showdown Manila",
+  "date": "2026-11-29",
+  "players": 513,
+  "placing": "3rd",
+  "player": "Lorenzo Dyogi",
+  "tier": 1,
+  "field": true
+}

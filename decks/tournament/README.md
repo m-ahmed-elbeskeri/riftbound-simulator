@@ -6,8 +6,9 @@ was read from a public page; nothing was completed or corrected by hand. All of 
 self-reported by players and organizers, third-party and unofficial.
 
 Read on 2026-10-31, on 2026-11-08 for the Orlando Showdown and the tier 2 lists of that date, on 2026-11-13
-for the European Regional Championship, and on 2026-11-16 for Runes & Rift Open 26, the first event played under
-the 2026-11-23 bans.
+for the European Regional Championship, on 2026-11-16 for Runes & Rift Open 26, the first event played under
+the 2026-11-23 bans, and on 2026-12-26 for the four events under the bans since: the Budapest and Manila Showdowns,
+the $9K Anniversary Tournament and the Qingdao Regional.
 
 ## What counts
 
@@ -76,10 +77,14 @@ them. A network's "never trained on" holds only against the manifest it trained 
 
 | Event | Date | Players | Field lists | Coverage lists |
 |---|---|---|---|---|
+| Qingdao Riftbound Regional Open (under the bans) | 2026-12-06 | 1240 | 8 | 0 |
 | Riftbound Showdown 25k, LDXP Sacramento | 2026-10-24 | 755 | 8 | 3 |
 | Riftbound Regional Championship Europe, Stuttgart | 2026-11-06 | 315 | 7 | 0 |
 | Riftbound Showdown 25k, CoolStuffInc Orlando | 2026-11-01 | 556 | 8 | 0 |
+| Riftbound Showdown Budapest (under the bans) | 2026-11-29 | 545 | 8 | 0 |
+| Riftbound Showdown Manila (under the bans) | 2026-11-29 | 513 | 8 | 0 |
 | Riftbound Showdown Melbourne 2026 | 2026-10-23 | 251 | 4 | 1 |
+| $9K Riftbound Anniversary Tournament (online, under the bans) | 2026-11-29 | 171 | 8 | 0 |
 | 401 Games Vaughan, Riftbound Radiance 5k | 2026-10-25 | 126 | 8 | 1 |
 | Riftbound $5k, CoolStuffCon Orlando 2026 | 2026-10-30 | 123 | 1 | 0 |
 | Riftbound $10K, SCG CON Hartford | 2026-10-24 | 106 | 6 | 3 |
@@ -232,3 +237,14 @@ bans: one list per Legend, repaired the same way, written before the engine took
 the update before its date: Rengar 1st, Ezreal 2nd, Kha'Zix 3rd and 6th, Nasus 4th, Vex 5th (39 main deck cards
 printed, not read), Fiora 7th, Lillia 8th. The CCS 50K in Houston (2026-11-13 to 15) and the GenG Showdown in Los
 Angeles (2026-11-20 to 22) play without the bans; the North America Regional (Las Vegas, 2026-12-11 to 13) with them.
+
+**The events since (read 2026-12-26).** Runes & Rift's top 8s of the Budapest Showdown (545 players) and the Manila
+Showdown (513), both 2026-11-28 to 29 and "following the recent bans", the $9K Anniversary Tournament (online on Rift
+Atlas, 171, the same days; its 9th to 16th are left out, their Legends having field lists) and the Qingdao Regional
+(1,240, 2026-12-05 to 06, "the first official post-bans Regional"): 32 lists, every one legal under the bans, none
+repaired. The lists were copied from each page's card entries by a page reader (codes, runes by name), each section
+checked against its total; the importer reads OGS-019, "Wuju Bladesman - Starter" in the card data, as the engine's
+Wuju Bladesman (`NAME_ALIASES`). With Open 26 that makes 39 field lists under the bans: Irelia 5, Azir, Fiora and
+Lillia 4 each, Nasus 3, Master Yi (Wuju Bladesman), Evelynn, Kennen, Vex, Diana and Kha'Zix 2 each, and one each for
+Sett, Ornn, Kai'Sa, Riven, Akali, Rengar and Ezreal. Riven, 34% of the field before the bans, has one. Runes & Rift
+had nothing from the North America Regional on 2026-12-26.

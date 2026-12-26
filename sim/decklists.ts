@@ -104,6 +104,10 @@ export const NAME_ALIASES: Readonly<Record<string, string>> = {
   "hunter's circle": "hunters' circle",
   // Piltover Archive, RAD-114 (2026-11-08).
   "riven deserter": "riven, deserter",
+  // The card data's name for OGS-019, the engine's Wuju Bladesman: the suffix
+  // is the product it shipped in (engine/src/decks/masteryi.ts). Runes & Rift's
+  // card entries give the code (2026-12-26).
+  "wuju bladesman - starter": "wuju bladesman",
 };
 
 export interface CardIndex {

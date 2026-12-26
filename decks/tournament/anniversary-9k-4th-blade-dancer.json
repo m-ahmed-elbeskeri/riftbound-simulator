@@ -1,0 +1,56 @@
+{
+  "name": "$9K Riftbound Anniversary Tournament 4th (runesandrift.com, Papelito)",
+  "legend": "blade-dancer",
+  "champion": "irelia-fervent",
+  "main": {
+    "irelia-fervent": 2,
+    "discipline": 3,
+    "defiant-dance": 3,
+    "scuttle-crab": 3,
+    "reckless-innovator": 3,
+    "charm": 2,
+    "defy": 2,
+    "tideturner": 2,
+    "lonely-poro": 2,
+    "guardian-angel": 2,
+    "boots": 2,
+    "battle-preparations": 2,
+    "the-good-stuff": 2,
+    "gust": 1,
+    "flash": 1,
+    "not-so-fast": 1,
+    "edge-of-night": 1,
+    "star-crossed": 1,
+    "abandon": 1,
+    "twilight-shroud": 1,
+    "vex-apathetic": 2,
+    "fizz-trickster": 1
+  },
+  "battlefields": [
+    "targons-peak",
+    "sunken-temple",
+    "abandoned-hall"
+  ],
+  "runes": {
+    "chaos": 7,
+    "calm": 5
+  },
+  "sideboard": {
+    "adaptatron": 2,
+    "pyke-returned": 2,
+    "defy": 1,
+    "gust": 1,
+    "not-so-fast": 1,
+    "star-crossed": 1,
+    "twilight-shroud": 1,
+    "hush": 1
+  },
+  "source": "https://runesandrift.com/riftbound-anniversary-tournament-top-16-decklists/",
+  "event": "$9K Riftbound Anniversary Tournament",
+  "date": "2026-11-29",
+  "players": 171,
+  "placing": "4th",
+  "player": "Papelito",
+  "tier": 1,
+  "field": true
+}

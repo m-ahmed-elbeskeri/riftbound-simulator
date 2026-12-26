@@ -248,6 +248,23 @@ class Decks(unittest.TestCase):
         shares = meta.observed_shares([dict(legend=p["legend"]) for p in picks])
         self.assertAlmostEqual(shares.sum(), 1.0)
 
+    def test_since_prefers_a_legends_lists_from_then(self):
+        # The field after the bans (rift.bans --since): a Legend with a list since the date gets its best one from
+        # then, the others their best of all; the shares count only the field lists since.
+        since = "2026-11-14"
+        picks, rows = meta.tournament_lists(since)
+        everyone, _ = meta.tournament_lists()
+        self.assertEqual({p["legend"] for p in picks}, {p["legend"] for p in everyone})
+        recent = {r["legend"] for r in rows if (r["date"] or "") >= since}
+        self.assertTrue(recent, "the pool holds lists from events under the bans")
+        for p in picks:
+            self.assertEqual((p["date"] or "") >= since, p["legend"] in recent, p["id"])
+        shares = meta.observed_shares([dict(legend=p["legend"]) for p in picks], since=since)
+        self.assertAlmostEqual(shares.sum(), 1.0)
+        counted = {r["legend"] for r in rows if r["field"] and (r["date"] or "") >= since}
+        for p, share in zip(picks, shares):
+            self.assertEqual(share > 0, p["legend"] in counted, p["id"])
+
 
 @unittest.skipUnless(DLL, "needs RB_PY_DLL")
 class RealMatrix(unittest.TestCase):

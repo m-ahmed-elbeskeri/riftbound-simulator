@@ -1,0 +1,50 @@
+{
+  "name": "Qingdao Riftbound Regional Open 8th (runesandrift.com, 剑客桌游 飞行雪绒)",
+  "legend": "bashful-bloom",
+  "champion": "lillia-fae-fawn",
+  "main": {
+    "lillia-fae-fawn": 1,
+    "battle-preparations": 3,
+    "sprite-fountain": 3,
+    "smoke-and-mirrors": 3,
+    "charm": 2,
+    "defy": 3,
+    "discipline": 3,
+    "stupefy": 3,
+    "ravenbloom-student": 3,
+    "irelia-fervent": 3,
+    "life-from-stone": 3,
+    "hunker-down": 3,
+    "twilight-shroud": 1,
+    "mask-of-foresight": 3,
+    "brutalizer": 2,
+    "lonely-poro": 1
+  },
+  "battlefields": [
+    "abandoned-hall",
+    "dusk-rose-lab",
+    "seat-of-power"
+  ],
+  "runes": {
+    "mind": 5,
+    "calm": 7
+  },
+  "sideboard": {
+    "tomb-raider-barbara": 2,
+    "twilight-shroud": 1,
+    "lilting-lullaby": 1,
+    "not-so-fast": 1,
+    "janna-savior": 1,
+    "decree-of-focus": 1,
+    "decree-of-insight": 2,
+    "unchecked-power": 1
+  },
+  "source": "https://runesandrift.com/qingdao-riftbound-regional-top-8-decklists/",
+  "event": "Qingdao Riftbound Regional Open",
+  "date": "2026-12-06",
+  "players": 1240,
+  "placing": "8th",
+  "player": "剑客桌游 飞行雪绒",
+  "tier": 1,
+  "field": true
+}

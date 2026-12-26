@@ -1,0 +1,54 @@
+{
+  "name": "Qingdao Riftbound Regional Open 2nd (runesandrift.com, TK.Gambit.叶)",
+  "legend": "scorn-of-the-moon",
+  "champion": "diana-lunari",
+  "main": {
+    "diana-lunari": 1,
+    "hwei-brooding-painter": 3,
+    "fizz-trickster": 2,
+    "tideturner": 3,
+    "ravenbloom-student": 3,
+    "hard-bargain": 2,
+    "flash": 2,
+    "stupefy": 3,
+    "acceptable-losses": 2,
+    "ride-the-wind": 3,
+    "moonfall": 2,
+    "star-crossed": 2,
+    "gust": 2,
+    "retreat": 2,
+    "patched-porobot": 3,
+    "vex-apathetic": 1,
+    "the-empyrean": 3,
+    "sirens-song": 1
+  },
+  "battlefields": [
+    "sandswept-tomb",
+    "rippers-bay",
+    "abandoned-hall"
+  ],
+  "runes": {
+    "mind": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "abandon": 1,
+    "moonfall": 1,
+    "star-crossed": 1,
+    "decree-of-insight": 1,
+    "acceptable-losses": 1,
+    "vex-apathetic": 1,
+    "existential-dread": 1,
+    "bellows-breath": 1,
+    "gust": 1,
+    "angler-beast": 1
+  },
+  "source": "https://runesandrift.com/qingdao-riftbound-regional-top-8-decklists/",
+  "event": "Qingdao Riftbound Regional Open",
+  "date": "2026-12-06",
+  "players": 1240,
+  "placing": "2nd",
+  "player": "TK.Gambit.叶",
+  "tier": 1,
+  "field": true
+}

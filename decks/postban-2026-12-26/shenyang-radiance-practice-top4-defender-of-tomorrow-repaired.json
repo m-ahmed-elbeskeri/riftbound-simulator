@@ -1,0 +1,41 @@
+{
+  "name": "\u6770\u65af (riftdecks.com, \u963f\u8fbe) (repaired for the 2026-11-23 bans)",
+  "legend": "defender-of-tomorrow",
+  "champion": "jayce-brilliant-inventor",
+  "main": {
+    "jayce-brilliant-inventor": 1,
+    "elder-dragon": 3,
+    "garbage-grabber": 2,
+    "platewyrm-egg": 3,
+    "gutter-palace": 2,
+    "bellows-breath": 3,
+    "flurry-of-blades": 3,
+    "sabotage": 2,
+    "dredge-up": 3,
+    "mobilize": 3,
+    "temporal-breach": 1,
+    "catalyst-of-aeons": 3,
+    "deadly-flourish": 2,
+    "rocket-barrage": 2,
+    "promising-future": 2,
+    "clairvoyance": 3,
+    "sprite-burst": 1,
+    "disposal-order": 1
+  },
+  "battlefields": [
+    "dragon-roost",
+    "forgotten-monument",
+    "sigil-of-the-storm"
+  ],
+  "runes": {
+    "body": 7,
+    "mind": 5
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "disposal-order": 1,
+    "turn-to-dust": 2,
+    "rocket-barrage": 1,
+    "sprite-burst": 1
+  }
+}

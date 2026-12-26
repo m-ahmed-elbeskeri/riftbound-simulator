@@ -24,6 +24,11 @@ the Legend, one for each other list, as `deck_search.Proposer` weighs them); a b
 the Legend's lists play most; banned sideboard cards are dropped. Every repaired deck is checked with
 `rb_py.validate_deck_json`. A repair is a start, not an answer: the deck search improves it from there.
 
+`--since 2026-11-14` writes the field from the events played under the bans instead (Runes & Rift Open 26 ran them
+early, on 2026-11-14): each Legend's best list from those events where it has one, else its best list of all (a
+repaired stand-in where the bans hit it), weighted by those events' field lists alone, so a Legend no one has placed
+with since weighs 0. That is `decks/postban-2026-12-26/`, the play page's post-ban list.
+
 `--out` gets each deck of `--decks` (one tournament list per Legend by default), repaired or as it was,
 `decks.txt` (the files, comma-separated, as `rift.meta matrix --decks` and `rift.deck_search --field` take them,
 from `python/`), `weights.json` (each deck's share of the field: its Legend's share of the tournaments' field
@@ -223,12 +228,13 @@ def main(argv=None):
     ap.add_argument("--decks", default="tournament", help="as rift.meta matrix's --decks")
     ap.add_argument("--out", required=True)
     ap.add_argument("--drop", default="", help="Legend ids to leave out (a Legend no repair should stand for)")
+    ap.add_argument("--since", default=None, help="a date: each Legend's list from the events since, where it has one, and the weights from their field lists alone")
     ap.add_argument("--dll", default=None)
     args = ap.parse_args(argv)
     rb = load_rb_py(args.dll)
     exclude = resolve(args.bans)
     lists = [row["deck"] for row in meta.tournament_lists()[1]]
-    decks = meta.field_decks(args.decks, rb)
+    decks = meta.field_decks(args.decks, rb, since=args.since)
     drop = {x for x in args.drop.split(",") if x}
     os.makedirs(args.out, exist_ok=True)
     written, notes = [], []
@@ -249,21 +255,25 @@ def main(argv=None):
         written.append((d, name, path))
         if changes:
             notes.append(f"- {d['name']} (`{d['id']}`): " + "; ".join(changes) + ".")
-    shares = meta.observed_shares([d for d, _, _ in written])
+    shares = meta.observed_shares([d for d, _, _ in written], since=args.since)
     rel = os.path.relpath(args.out, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     with open(os.path.join(args.out, "decks.txt"), "w", encoding="utf8") as f:
         f.write(",".join(os.path.join(rel, name + ".json").replace(os.sep, "/") for _, name, _ in written))
     with open(os.path.join(args.out, "weights.json"), "w", encoding="utf8") as f:
         json.dump({name: float(s) for (_, name, _), s in zip(written, shares)}, f, indent=1)
+    since = f" --since {args.since}" if args.since else ""
     lines = [
         f"# The field after the {args.bans} bans",
         "",
-        f"`python -m rift.bans --bans {args.bans} --decks {args.decks} --out {args.out}`: {len(written)} decks, one per Legend, "
+        f"`python -m rift.bans --bans {args.bans} --decks {args.decks}{since} --out {args.out}`: {len(written)} decks, one per Legend, "
         f"{sum(1 for _, n, _ in written if n.endswith('-repaired'))} of them repaired by rule (`rift/bans.py`). "
         "Banned: " + ", ".join(sorted(exclude)) + ".",
         "",
-        "Each deck's weight (`weights.json`) is its Legend's share of the tournaments' field lists before the bans: "
-        "a guess that players keep their Legend, with what the bans left it.",
+        (f"Each deck is its Legend's best list from the events on or after {args.since}, where it has one, else its best "
+         f"list of all; its weight (`weights.json`) is its Legend's share of those events' field lists, and a Legend "
+         f"with none since gets 0." if args.since else
+         "Each deck's weight (`weights.json`) is its Legend's share of the tournaments' field lists before the bans: "
+         "a guess that players keep their Legend, with what the bans left it."),
         "",
         "## Repairs",
         "",

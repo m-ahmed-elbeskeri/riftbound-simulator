@@ -1,0 +1,43 @@
+{
+  "name": "Control Pyke (riftdecks.com, NoddL)",
+  "legend": "bloodharbor-ripper",
+  "champion": "pyke",
+  "main": {
+    "pyke": 1,
+    "lingering-animus": 1,
+    "treasure-hunter": 3,
+    "bewitching-spirit": 3,
+    "bilgewater-tracker": 3,
+    "ezreal-prodigy": 2,
+    "fizz-trickster": 2,
+    "shimmering-swimmer": 3,
+    "tail-cloaked-matriarch": 2,
+    "runeblade-anvil": 1,
+    "the-list": 3,
+    "pack-of-wonders": 3,
+    "treasure-trove": 3,
+    "an-offer-you-cant-refuse": 1,
+    "falling-star": 3,
+    "hard-bargain": 2,
+    "star-crossed": 2,
+    "void-seeker": 2
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "frozen-fortress",
+    "void-gate"
+  ],
+  "runes": {
+    "chaos": 5,
+    "fury": 7
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 1,
+    "star-crossed": 1,
+    "khazix": 1,
+    "vex-apathetic": 2,
+    "angler-beast": 1,
+    "mindsplitter": 3,
+    "baron-nashor": 1
+  }
+}

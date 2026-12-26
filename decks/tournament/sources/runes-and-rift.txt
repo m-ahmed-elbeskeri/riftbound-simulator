@@ -375,3 +375,296 @@ R: 7 Calm Rune, 5 Mind Rune
 B: 1 SFD-217, 1 UNL-205, 1 UNL-209
 M: 1 UNL-082, 3 OGN-043, 3 OGN-045, 3 OGN-058, 3 OGN-060, 3 OGN-095, 3 OGN-103, 3 UNL-069, 3 UNL-078, 3 RAD-029, 2 OGN-046, 2 OGN-123, 2 SFD-036, 2 SFD-042, 2 UNL-083, 2 RAD-032
 S: 3 SFD-032, 3 VEN-040, 2 VEN-031, 2 VEN-061
+
+# Read 2026-12-26 from the page's card entries (codes; runes by name), through a page reader that copied the
+# page's text. "One of the first Riftbound Showdowns following the recent bans": played 2026-11-28 to 29 under
+# the 2026-11-23 bans, 545 players, hosted by DELTA 1 Esports Cafe. The page gives no format.
+event: Riftbound Showdown Budapest
+slug: budapest-showdown
+date: 2026-11-29
+players: 545
+source: https://runesandrift.com/riftbound-showdown-budapest-top-8-decklists/
+
+list: 1st | PoW Kapi
+L: 1 SFD-189
+C: 1 SFD-058
+R: 9 Calm Rune, 3 Mind Rune
+B: 1 SFD-213, 1 SFD-217, 1 SFD-221
+M: 2 SFD-061, 3 SFD-042, 2 OGN-043, 3 OGN-044, 1 SFD-064, 3 OGN-045, 2 SFD-051, 1 OGN-060, 3 VEN-058, 3 OGN-091, 3 SFD-046, 3 UNL-053, 3 OGN-081, 3 UNL-078, 3 SFD-056, 1 VEN-031
+S: 1 OGN-043, 3 VEN-040, 2 VEN-061, 3 SFD-032, 1 VEN-031
+
+list: 2nd | HXN Tats
+L: 1 SFD-195
+C: 1 SFD-057
+R: 6 Calm Rune, 6 Chaos Rune
+B: 1 UNL-205, 1 SFD-218, 1 OGN-289
+M: 1 RAD-032, 3 SFD-133, 2 OGN-043, 3 SFD-196, 3 OGN-045, 3 OGN-058, 2 SFD-139, 1 UNL-141, 3 OGN-047, 1 OGS-011, 3 SFD-051, 2 RAD-034, 1 RAD-042, 1 OGN-173, 3 UNL-053, 2 RAD-106, 2 OGN-199, 1 VEN-031, 2 UNL-150
+S: 1 UNL-131, 3 OGN-056, 1 SFD-045, 1 RAD-042, 2 UNL-128, 1 RAD-106, 1 VEN-031
+
+list: 3rd | Viktor
+L: 1 OGS-019
+C: 1 UNL-113
+R: 7 Body Rune, 5 Calm Rune
+B: 1 OGN-280, 1 SFD-214, 1 SFD-217
+M: 1 UNL-192, 3 OGN-043, 3 OGN-045, 3 OGN-058, 3 RAD-081, 2 OGN-046, 3 OGN-132, 3 SFD-036, 1 SFD-045, 1 VEN-081, 3 OGN-136, 3 SFD-097, 1 VEN-083, 3 UNL-120, 2 SFD-105, 3 UNL-053, 1 SFD-056
+S: 2 UNL-192, 1 VEN-040, 1 RAD-041, 3 UNL-052, 1 SFD-045, 1 SFD-105, 1 VEN-031
+
+list: 4th | Gillian Thomas
+L: 1 SFD-195
+C: 1 SFD-057
+R: 6 Calm Rune, 6 Chaos Rune
+B: 1 UNL-205, 1 SFD-218, 1 OGN-289
+M: 1 RAD-032, 3 SFD-133, 1 OGN-043, 3 SFD-196, 3 OGN-045, 3 OGN-058, 2 SFD-139, 1 OGN-046, 3 SFD-051, 2 OGN-169, 1 SFD-045, 3 RAD-042, 2 RAD-105, 1 OGN-173, 3 UNL-053, 2 RAD-106, 3 OGN-199, 1 VEN-031, 1 UNL-150
+S: 1 UNL-131, 2 OGN-056, 1 VEN-040, 1 OGN-046, 1 RAD-041, 1 OGN-172, 1 UNL-128, 1 VEN-031, 1 UNL-150
+
+list: 5th | Redik
+L: 1 UNL-189
+C: 1 UNL-082
+R: 7 Calm Rune, 5 Mind Rune
+B: 1 UNL-205, 1 UNL-209, 1 SFD-217
+M: 2 RAD-032, 2 OGN-043, 2 OGN-083, 3 OGN-045, 3 OGN-058, 3 UNL-074, 3 RAD-034, 1 RAD-035, 3 SFD-057, 3 RAD-029, 3 OGN-103, 2 UNL-053, 3 UNL-083, 2 UNL-078, 3 OGN-095, 1 VEN-031
+S: 2 VEN-040, 1 VEN-061, 1 SFD-053, 1 UNL-190, 1 SFD-045, 2 VEN-037, 1 VEN-031, 1 OGN-123
+
+list: 6th | wojtek
+L: 1 VEN-145
+C: 1 VEN-046
+R: 4 Calm Rune, 8 Mind Rune
+B: 1 SFD-209, 1 SFD-216, 1 OGN-287
+M: 1 UNL-042, 3 SFD-080, 1 OGN-043, 3 OGN-045, 3 OGN-058, 3 OGN-047, 3 RAD-029, 3 SFD-036, 3 OGN-104, 3 UNL-053, 3 VEN-043, 3 VEN-066, 3 RAD-060, 3 OGN-116, 1 OGN-122
+S: 2 VEN-061, 1 RAD-041, 2 SFD-045, 2 VEN-037, 1 VEN-031, 1 OGN-123, 1 UNL-060
+
+list: 7th | HXN TEMPETEDELANEIGE
+L: 1 SFD-195
+C: 1 SFD-057
+R: 6 Calm Rune, 6 Chaos Rune
+B: 1 UNL-205, 1 SFD-218, 1 OGN-289
+M: 3 SFD-133, 2 OGN-043, 3 SFD-196, 3 OGN-045, 3 OGN-058, 2 SFD-139, 1 OGN-046, 3 OGN-047, 1 OGS-011, 3 SFD-051, 1 RAD-034, 1 SFD-036, 1 UNL-145, 2 OGN-173, 3 UNL-053, 2 RAD-106, 2 OGN-199, 1 VEN-031, 2 UNL-150
+S: 2 OGN-056, 1 VEN-040, 2 OGN-169, 1 RAD-041, 1 SFD-057, 1 SFD-045, 2 UNL-128
+
+list: 8th | CC Jey
+L: 1 OGN-247
+C: 1 OGN-039
+R: 6 Fury Rune, 6 Mind Rune
+B: 1 UNL-212, 1 OGN-291, 1 OGN-296
+M: 2 SFD-080, 2 RAD-003, 3 OGN-029, 1 SFD-021, 3 OGN-009, 2 OGN-087, 3 OGN-012, 3 SFD-069, 1 OGN-105, 3 OGN-014, 2 OGN-093, 3 OGN-095, 2 VEN-066, 3 RAD-060, 3 OGN-116, 2 OGN-122, 1 OGN-024
+S: 1 VEN-003, 1 VEN-061, 1 SFD-021, 1 OGN-248, 2 OGN-018, 2 SFD-074, 1 OGN-022, 1 OGN-123
+
+# Read 2026-12-26 from the page's card entries (codes; runes, and Legends whose caption differs from the text, by
+# name), through a page reader that copied the page's text. "The first Riftbound Showdown following the recent
+# bans": played 2026-11-28 to 29 under the 2026-11-23 bans, 513 players, hosted by UNBOX Greenhills. No format given.
+event: Riftbound Showdown Manila
+slug: manila-showdown
+date: 2026-11-29
+players: 513
+source: https://runesandrift.com/riftbound-showdown-manila-top-8-decklists/
+
+list: 1st | Andre Ryan See
+L: 1 Evelynn, Agony's Embrace
+C: 1 UNL-141
+R: 6 Body Rune, 6 Chaos Rune
+B: 1 RAD-157, 1 RAD-164, 1 OGN-288
+M: 2 RAD-107, 2 SFD-133, 2 SFD-139, 2 OGN-167, 1 SFD-149, 2 OGN-169, 3 RAD-103, 3 RAD-070, 2 RAD-086, 1 RAD-095, 2 SFD-097, 3 UNL-145, 2 VEN-083, 3 UNL-120, 2 UNL-128, 2 SFD-145, 2 RAD-106, 3 UNL-150
+S: 1 UNL-131, 1 RAD-101, 2 VEN-085, 2 RAD-085, 1 SFD-105, 2 RAD-083, 1 OGN-145
+
+list: 2nd | Elijah San Juan
+L: 1 Evelynn, Agony's Embrace
+C: 1 UNL-141
+R: 5 Body Rune, 7 Chaos Rune
+B: 1 RAD-157, 1 RAD-165, 1 OGN-288
+M: 2 RAD-107, 2 SFD-133, 2 SFD-139, 1 SFD-149, 1 SFD-140, 1 OGN-169, 3 RAD-103, 3 RAD-070, 2 RAD-086, 2 RAD-095, 2 SFD-097, 3 UNL-145, 3 VEN-083, 2 RAD-105, 3 UNL-120, 1 UNL-128, 2 SFD-145, 2 RAD-106, 2 UNL-150
+S: 2 RAD-101, 1 SFD-140, 2 RAD-085, 1 OGN-169, 1 SFD-105, 2 UNL-128, 1 UNL-150
+
+list: 3rd | Lorenzo Dyogi
+L: 1 Kennen, Heart of the Tempest
+C: 1 VEN-113
+R: 7 Chaos Rune, 5 Order Rune
+B: 1 RAD-166, 1 OGN-287, 1 OGN-298
+M: 2 UNL-147, 2 SFD-163, 2 SFD-140, 2 OGN-169, 3 VEN-156, 2 RAD-137, 3 OGN-181, 2 OGN-173, 3 UNL-179, 2 UNL-173, 2 OGN-216, 1 UNL-128, 1 SFD-145, 1 OGN-198, 3 OGN-199, 3 OGN-186, 3 RAD-129, 2 OGN-218
+S: 1 UNL-131, 2 RAD-101, 1 UNL-132, 1 VEN-131, 1 OGN-196, 1 UNL-128, 1 UNL-180, 2 UNL-150
+
+list: 4th | Andrian Perez
+L: 1 Riven, The Exile
+C: 1 RAD-114
+R: 6 Calm Rune, 6 Chaos Rune
+B: 1 SFD-208, 1 RAD-163, 1 RAD-165
+M: 1 RAD-101, 3 VEN-044, 1 UNL-147, 3 RAD-107, 3 RAD-150, 2 OGN-067, 2 OGN-045, 3 OGN-058, 2 OGN-169, 1 SFD-057, 1 SFD-045, 1 OGN-172, 3 RAD-105, 2 SFD-145, 3 RAD-106, 2 OGN-199, 2 OGN-185, 1 VEN-031, 3 UNL-150
+S: 1 OGN-056, 2 VEN-040, 2 RAD-041, 1 SFD-057, 1 SFD-045, 2 UNL-128, 1 UNL-060
+
+list: 5th | Arcturus Gabriel Mendenilla
+L: 1 UNL-193
+C: 1 UNL-150
+R: 6 Calm Rune, 6 Chaos Rune
+B: 1 RAD-157, 1 RAD-163, 1 OGN-288
+M: 1 UNL-131, 3 VEN-044, 2 UNL-042, 3 RAD-107, 2 SFD-133, 1 OGN-043, 3 OGN-045, 3 OGN-058, 1 UNL-141, 2 SFD-051, 1 OGN-169, 1 SFD-057, 1 UNL-145, 1 OGN-172, 3 OGN-176, 3 VEN-043, 2 SFD-145, 2 RAD-106, 1 OGN-199, 3 VEN-099
+S: 1 RAD-101, 2 VEN-040, 1 RAD-041, 1 SFD-045, 2 UNL-128, 1 VEN-037, 1 UNL-150, 1 UNL-060
+
+list: 6th | lovestorm
+L: 1 Akali, Rogue Assassin
+C: 1 VEN-021
+R: 5 Calm Rune, 7 Fury Rune
+B: 1 OGN-289, 1 VEN-166, 1 OGN-296
+M: 2 OGN-067, 3 OGN-045, 3 OGN-058, 1 OGN-046, 3 OGN-029, 3 SFD-021, 2 SFD-051, 3 UNL-022, 3 OGN-039, 3 SFD-036, 3 SFD-022, 1 SFD-045, 3 UNL-053, 3 VEN-140, 1 SFD-056, 2 UNL-060
+S: 1 SFD-001, 1 VEN-038, 1 VEN-003, 2 VEN-040, 1 VEN-015, 1 RAD-041, 1 VEN-037, 1 OGN-034, 1 VEN-031
+
+list: 7th | Jude Kevin Chu
+L: 1 Vex, Gloomist
+C: 1 UNL-150
+R: 6 Calm Rune, 6 Chaos Rune
+B: 1 RAD-157, 1 RAD-163, 1 OGN-288
+M: 1 UNL-131, 3 VEN-044, 1 UNL-042, 1 UNL-147, 3 RAD-107, 1 OGN-067, 2 SFD-133, 3 OGN-045, 1 OGN-058, 1 OGN-169, 1 SFD-053, 1 VEN-114, 2 UNL-145, 1 OGN-172, 2 UNL-053, 3 OGN-176, 1 UNL-128, 3 VEN-043, 3 SFD-145, 2 RAD-106, 3 VEN-099
+S: 1 RAD-101, 2 VEN-040, 1 OGN-169, 1 RAD-041, 1 SFD-045, 1 UNL-128, 2 VEN-037, 1 UNL-060
+
+list: 8th | Simon Juleovenz Garnace
+L: 1 Nasus, Curator of the Sands
+C: 1 VEN-046
+R: 6 Calm Rune, 6 Mind Rune
+B: 1 SFD-216, 1 OGN-287, 1 OGN-289
+M: 1 VEN-044, 2 UNL-042, 2 SFD-080, 1 OGN-043, 3 OGN-045, 3 OGN-058, 1 OGN-046, 3 OGN-047, 1 RAD-041, 1 RAD-029, 2 SFD-036, 3 OGN-103, 3 UNL-053, 3 OGN-095, 2 VEN-066, 3 RAD-060, 3 OGN-116, 1 OGN-122, 1 VEN-037
+S: 1 SFD-080, 2 VEN-040, 2 VEN-061, 1 SFD-045, 1 VEN-037, 1 VEN-031, 1 OGN-123, 1 UNL-060
+
+# Read 2026-12-26 from the page's card entries (codes; runes by name), through a page reader that copied the
+# page's text. Online on Rift Atlas, 2026-11-28 to 29, 171 players, after the 2026-11-23 bans took effect; the
+# page names no format and no ban list. Its top 16 is printed; 9th to 16th were read and left out, as their
+# Legends have field lists (and the 9th, dante's Vex, prints 39 main deck cards).
+event: $9K Riftbound Anniversary Tournament
+slug: anniversary-9k
+date: 2026-11-29
+players: 171
+source: https://runesandrift.com/riftbound-anniversary-tournament-top-16-decklists/
+
+list: 1st | PvH
+L: 1 SFD-197
+C: 1 SFD-177
+R: 7 Calm Rune, 5 Order Rune
+B: 1 OGN-294, 1 SFD-210, 1 SFD-217
+M: 3 OGN-045, 3 OGN-058, 3 OGN-213, 3 SFD-033, 3 SFD-042, 3 SFD-153, 3 SFD-154, 3 SFD-161, 3 SFD-198, 3 UNL-039, 3 VEN-027, 1 OGN-046, 1 SFD-163, 1 UNL-042, 1 RAD-032, 1 UNL-176, 1 VEN-135
+S: 2 OGN-224, 2 VEN-040, 2 VEN-131, 1 UNL-169, 1 UNL-176, 1 VEN-037, 1 RAD-041
+
+list: 2nd | tallbeans
+L: 1 SFD-205
+C: 1 OGN-232
+R: 8 Body Rune, 4 Order Rune
+B: 1 OGN-282, 1 SFD-218, 1 UNL-211
+M: 3 OGN-136, 3 SFD-097, 3 SFD-206, 3 UNL-097, 3 UNL-118, 3 UNL-158, 3 UNL-179, 3 VEN-083, 2 OGN-132, 1 OGN-213, 1 RAD-087, 3 UNL-120, 3 VEN-134, 3 RAD-137, 2 UNL-116
+S: 2 OGN-156, 2 OGN-213, 2 UNL-106, 1 OGN-224, 1 UNL-116, 1 UNL-180, 1 VEN-131
+
+list: 3rd | harryem
+L: 1 OGS-019
+C: 1 UNL-113
+R: 7 Body Rune, 5 Calm Rune
+B: 1 OGN-280, 1 SFD-217, 1 UNL-205
+M: 3 OGN-043, 3 OGN-045, 3 OGN-058, 3 OGN-136, 3 SFD-036, 3 SFD-097, 3 SFD-105, 3 UNL-053, 2 OGN-132, 1 OGN-046, 1 SFD-115, 1 UNL-042, 1 UNL-106, 1 UNL-192, 1 VEN-081, 1 VEN-083, 1 RAD-035, 1 RAD-081, 3 UNL-120, 1 SFD-057
+S: 2 SFD-057, 2 VEN-037, 1 VEN-031, 1 VEN-040, 1 VEN-081, 1 VEN-085, 1 RAD-034, 1 RAD-041
+
+list: 4th | Papelito
+L: 1 SFD-195
+C: 1 SFD-057
+R: 7 Chaos Rune, 5 Calm Rune
+B: 1 OGN-289, 1 SFD-218, 1 UNL-205
+M: 1 SFD-057, 3 OGN-058, 3 SFD-196, 3 UNL-053, 3 RAD-105, 2 OGN-043, 2 OGN-045, 2 OGN-199, 2 SFD-036, 2 SFD-051, 2 SFD-133, 2 RAD-032, 2 RAD-106, 1 OGN-169, 1 OGS-011, 1 SFD-045, 1 SFD-139, 1 UNL-128, 1 UNL-131, 1 VEN-031, 2 UNL-150, 1 SFD-140
+S: 2 OGN-056, 2 UNL-145, 1 OGN-045, 1 OGN-169, 1 SFD-045, 1 UNL-128, 1 VEN-031, 1 RAD-041
+
+list: 5th | Despokin
+L: 1 SFD-195
+C: 1 SFD-057
+R: 6 Calm Rune, 6 Chaos Rune
+B: 1 OGN-289, 1 SFD-218, 1 UNL-205
+M: 3 OGN-045, 3 OGN-058, 3 SFD-133, 3 SFD-196, 3 UNL-053, 3 RAD-105, 2 OGN-173, 2 OGN-199, 2 SFD-036, 2 SFD-051, 2 VEN-031, 2 RAD-106, 1 OGN-043, 1 OGN-046, 1 OGN-169, 1 SFD-045, 1 SFD-139, 1 UNL-128, 1 RAD-032, 2 UNL-150
+S: 2 OGN-056, 2 VEN-040, 2 RAD-034, 1 OGN-169, 1 UNL-128, 1 RAD-041, 1 RAD-101
+
+list: 6th | Yakubay
+L: 1 SFD-205
+C: 1 OGN-232
+R: 8 Body Rune, 4 Order Rune
+B: 1 SFD-218, 1 UNL-207, 1 VEN-163
+M: 3 OGN-136, 3 SFD-097, 3 UNL-118, 3 UNL-158, 3 UNL-173, 3 UNL-179, 2 SFD-206, 2 UNL-095, 2 UNL-097, 2 VEN-083, 1 SFD-102, 1 RAD-087, 3 UNL-120, 3 VEN-134, 2 UNL-116, 2 RAD-137, 1 UNL-176
+S: 2 OGN-224, 2 UNL-106, 1 OGN-156, 1 SFD-102, 1 SFD-109, 1 SFD-206, 1 VEN-083, 1 VEN-085
+
+list: 7th | Matt Zack
+L: 1 SFD-197
+C: 1 SFD-177
+R: 7 Calm Rune, 5 Order Rune
+B: 1 OGN-294, 1 SFD-210, 1 SFD-217
+M: 3 OGN-045, 3 OGN-058, 3 OGN-213, 3 SFD-033, 3 SFD-042, 3 SFD-153, 3 SFD-154, 3 SFD-161, 3 SFD-198, 3 UNL-039, 2 SFD-163, 2 UNL-042, 2 VEN-027, 2 RAD-032, 1 UNL-176
+S: 3 VEN-040, 2 OGN-224, 1 OGN-043, 1 UNL-169, 1 UNL-176, 1 VEN-037, 1 RAD-041
+
+list: 8th | Mishka
+L: 1 OGN-269
+C: 1 OGN-240
+R: 7 Body Rune, 5 Order Rune
+B: 1 OGN-282, 1 UNL-218, 1 RAD-163
+M: 3 OGN-136, 3 OGN-207, 3 OGN-270, 3 SFD-097, 3 UNL-112, 3 RAD-073, 3 RAD-129, 3 OGN-232, 3 UNL-176, 2 OGN-132, 2 OGN-156, 2 VEN-083, 2 VEN-134, 1 SFD-105, 1 UNL-106, 1 RAD-083, 1 UNL-120
+S: 2 VEN-085, 2 RAD-083, 1 OGN-145, 1 OGN-164, 1 SFD-105, 1 UNL-106, 1 RAD-079, 1 RAD-136
+
+# Read 2026-12-26 from the page's card entries (codes; runes by name), through a page reader that copied the
+# page's text. "The first official post-bans Regional of the Radiance season": Qingdao Riftbound Regional Open,
+# 2026-12-05 to 06, 1,240 players. No format given. The page prints the same player for 4th and 5th.
+event: Qingdao Riftbound Regional Open
+slug: qingdao-regional
+date: 2026-12-06
+players: 1240
+source: https://runesandrift.com/qingdao-riftbound-regional-top-8-decklists/
+
+list: 1st | 沈阳哇谷.山青知
+L: 1 VEN-155
+C: 1 VEN-113
+R: 9 Chaos Rune, 3 Order Rune
+B: 1 SFD-212, 1 OGN-298, 1 OGN-294
+M: 2 SFD-140, 3 RAD-107, 3 RAD-129, 3 VEN-104, 3 VEN-099, 3 OGN-185, 2 UNL-128, 2 SFD-145, 2 OGN-169, 2 OGN-173, 3 OGN-204, 3 VEN-156, 1 OGN-165, 2 SFD-139, 1 RAD-101, 2 SFD-133, 2 UNL-150
+S: 2 RAD-101, 1 OGN-172, 2 VEN-131, 1 OGN-169, 2 RAD-119, 1 UNL-150, 1 SFD-145
+
+list: 2nd | TK.Gambit.叶
+L: 1 UNL-197
+C: 1 UNL-079
+R: 6 Mind Rune, 6 Chaos Rune
+B: 1 VEN-164, 1 UNL-214, 1 UNL-205
+M: 3 UNL-080, 2 SFD-140, 3 OGN-199, 3 OGN-103, 2 SFD-136, 2 OGS-011, 3 OGN-095, 2 OGN-179, 3 OGN-173, 2 UNL-198, 2 UNL-128, 2 OGN-169, 2 OGN-104, 3 VEN-058, 1 UNL-150, 3 RAD-060, 1 RAD-098
+S: 1 UNL-131, 1 UNL-198, 1 UNL-128, 1 VEN-061, 1 OGN-179, 1 UNL-150, 1 UNL-134, 1 SFD-080, 1 OGN-169, 1 UNL-132
+
+list: 3rd | JHM· 豆浆
+L: 1 SFD-205
+C: 1 OGN-232
+R: 6 Order Rune, 6 Body Rune
+B: 1 OGN-282, 1 SFD-218, 1 UNL-218
+M: 1 UNL-120, 2 UNL-176, 1 UNL-116, 2 OGN-136, 3 SFD-098, 3 UNL-158, 3 RAD-073, 1 RAD-087, 2 UNL-097, 2 OGN-132, 3 SFD-097, 2 OGN-207, 2 VEN-083, 2 OGN-213, 3 UNL-179, 2 OGN-234, 1 RAD-137, 2 SFD-206, 2 RAD-075
+S: 2 VEN-085, 2 UNL-169, 1 VEN-083, 1 UNL-106, 1 OGN-224, 1 VEN-081, 1 VEN-137, 1 RAD-136
+
+list: 4th | 沈阳哇谷.咸盐一勺半
+L: 1 SFD-197
+C: 1 SFD-177
+R: 5 Order Rune, 7 Calm Rune
+B: 1 SFD-210, 1 SFD-213, 1 SFD-217
+M: 2 RAD-032, 2 SFD-163, 2 OGN-045, 3 OGN-058, 2 VEN-027, 3 UNL-039, 3 SFD-042, 3 SFD-033, 3 SFD-153, 3 SFD-198, 3 SFD-154, 2 OGN-213, 3 SFD-161, 2 UNL-042, 1 UNL-165, 1 UNL-173, 1 OGN-043
+S: 2 VEN-040, 2 VEN-131, 2 OGN-224, 1 RAD-041, 2 UNL-169, 1 OGN-045
+
+list: 5th | 沈阳哇谷.咸盐一勺半
+L: 1 UNL-197
+C: 1 UNL-079
+R: 7 Chaos Rune, 5 Mind Rune
+B: 1 RAD-166, 1 UNL-214, 1 OGN-289
+M: 3 UNL-150, 3 RAD-060, 3 UNL-080, 3 OGN-173, 3 OGN-169, 3 OGN-104, 3 OGN-095, 3 VEN-058, 3 OGN-199, 2 SFD-064, 3 UNL-198, 2 UNL-128, 1 UNL-147, 2 SFD-136, 2 SFD-069
+S: 1 UNL-147, 2 VEN-066, 2 OGN-179, 1 UNL-131, 1 SFD-070, 1 OGN-196, 1 OGN-116, 1 OGS-011
+
+list: 6th | TXG.粉色商业街.暗律
+L: 1 SFD-197
+C: 1 SFD-177
+R: 5 Order Rune, 7 Calm Rune
+B: 1 SFD-210, 1 SFD-217, 1 OGN-294
+M: 1 VEN-135, 2 UNL-042, 2 SFD-163, 3 OGN-045, 3 OGN-058, 3 SFD-198, 2 VEN-027, 3 UNL-039, 3 SFD-033, 3 SFD-042, 3 SFD-161, 3 SFD-153, 3 SFD-154, 3 OGN-213, 2 RAD-032
+S: 1 UNL-176, 2 VEN-131, 2 OGN-224, 1 RAD-041, 2 VEN-040, 2 OGN-043
+
+list: 7th | 梦之星咕嘎乐色
+L: 1 UNL-189
+C: 1 UNL-082
+R: 6 Calm Rune, 6 Mind Rune
+B: 1 UNL-205, 1 OGN-289, 1 UNL-216
+M: 3 RAD-029, 3 RAD-034, 1 RAD-032, 2 VEN-031, 3 UNL-083, 2 OGN-043, 2 OGN-045, 3 OGN-058, 3 OGN-083, 3 OGN-095, 1 OGN-123, 1 RAD-035, 3 UNL-074, 3 OGN-103, 3 SFD-057, 2 UNL-053, 1 UNL-078
+S: 1 UNL-190, 1 OGN-045, 1 UNL-078, 1 UNL-053, 3 VEN-037, 1 UNL-079, 2 OGN-122
+
+list: 8th | 剑客桌游 飞行雪绒
+L: 1 UNL-189
+C: 1 UNL-082
+R: 5 Mind Rune, 7 Calm Rune
+B: 1 UNL-205, 1 UNL-209, 1 SFD-217
+M: 3 RAD-032, 3 UNL-078, 3 UNL-083, 2 OGN-043, 3 OGN-045, 3 OGN-058, 3 OGN-095, 3 OGN-103, 3 SFD-057, 3 RAD-029, 3 RAD-034, 1 VEN-031, 3 OGN-060, 2 SFD-042, 1 SFD-036
+S: 2 VEN-037, 1 VEN-031, 1 UNL-190, 1 SFD-045, 1 SFD-053, 1 VEN-040, 2 VEN-061, 1 OGN-123

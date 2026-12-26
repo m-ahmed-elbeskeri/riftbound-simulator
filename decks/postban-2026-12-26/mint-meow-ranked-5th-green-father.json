@@ -1,0 +1,44 @@
+{
+  "name": "\u5173\u95e8\u653e\u72d7V8.0 (riftdecks.com, E1egy)",
+  "legend": "green-father",
+  "champion": "ivern-friend-to-all",
+  "main": {
+    "ivern-friend-to-all": 1,
+    "mutated-mouser": 3,
+    "stalwart-poro": 3,
+    "trusty-ramhound": 3,
+    "affectionate-poro": 1,
+    "kennen-keeper-of-balance": 2,
+    "azir-sovereign": 2,
+    "frisky-hunter": 3,
+    "blitzcrank-impassive": 2,
+    "vi-peacekeeper": 1,
+    "daisy": 2,
+    "blossoming-dreamroot": 2,
+    "defy": 3,
+    "discipline": 3,
+    "hidden-blade": 2,
+    "salvage": 2,
+    "back-off": 3,
+    "for-demacia": 2
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "vaults-of-helia",
+    "vilemaws-lair"
+  ],
+  "runes": {
+    "calm": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "hush": 1,
+    "emperors-divide": 1,
+    "not-so-fast": 1,
+    "salvage": 1,
+    "hunting-blind": 1,
+    "ashe-focused": 2,
+    "vi-peacekeeper": 1,
+    "mordekaiser-dominating": 2
+  }
+}

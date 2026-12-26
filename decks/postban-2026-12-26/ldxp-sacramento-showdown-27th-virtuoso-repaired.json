@@ -1,0 +1,44 @@
+{
+  "name": "Riftbound Showdown 25k, LDXP Sacramento 27th 8-3-0 (riftdecks.com, Benji302080) (repaired for the 2026-11-23 bans)",
+  "legend": "virtuoso",
+  "champion": "jhin-meticulous-killer",
+  "main": {
+    "jhin-meticulous-killer": 1,
+    "forecaster": 3,
+    "plundering-poro": 3,
+    "noxus-hopeful": 3,
+    "ferrous-forerunner": 2,
+    "thousand-tailed-watcher": 2,
+    "orb-of-regret": 1,
+    "stupefy": 3,
+    "downstage-dramatics": 1,
+    "falling-star": 1,
+    "frigid-touch": 1,
+    "consult-the-past": 3,
+    "curtain-call": 3,
+    "deadly-flourish": 3,
+    "rocket-barrage": 2,
+    "sprite-burst": 2,
+    "progress-day": 1,
+    "singularity": 2,
+    "unchecked-power": 1,
+    "time-warp": 2
+  },
+  "battlefields": [
+    "frozen-fortress",
+    "rockfall-path",
+    "sigil-of-the-storm"
+  ],
+  "runes": {
+    "fury": 5,
+    "mind": 7
+  },
+  "sideboard": {
+    "decree-of-insight": 1,
+    "decree-of-rage": 1,
+    "temporal-breach": 2,
+    "bilgewater-tracker": 2,
+    "lost-to-the-sands": 1,
+    "thermo-beam": 1
+  }
+}

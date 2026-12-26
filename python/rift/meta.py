@@ -79,28 +79,30 @@ def list_order(row):
     return (row["tier"], top_n_too_big, rank, -players, row["id"])
 
 
-def tournament_lists():
+def tournament_lists(since=None):
     """One list per Legend from the tournament pool, `train` and `heldout` together, the first by
     `list_order`. Returns (those, every list): rows of the manifest with the source file's
-    `placing`, `players` and `field`."""
+    `placing`, `players`, `field` and `date`. With `since` (a date, 2026-11-14), a Legend's pick is
+    its first list from an event on or after that day where it has one, else its first of all."""
     rows = []
     for split in ("train", "heldout"):
         for row in manifest()[split]:
             with open(os.path.join(REPOSITORY, row["source"]), encoding="utf8") as f:
                 source = json.load(f)
-            rows.append({**row, "placing": source.get("placing"), "players": source.get("players"), "field": bool(source.get("field"))})
+            rows.append({**row, "placing": source.get("placing"), "players": source.get("players"), "field": bool(source.get("field")), "date": source.get("date")})
     best = {}
-    for row in sorted(rows, key=list_order):
+    recent = since is not None
+    for row in sorted(rows, key=lambda r: (not (recent and (r["date"] or "") >= since), list_order(r))):
         best.setdefault(row["legend"], row)
     return sorted(best.values(), key=lambda r: r["legend"]), rows
 
 
-def field_decks(spec, rb=None):
+def field_decks(spec, rb=None, since=None):
     """`--decks` as a list of {id, legend, name, text}: `tournament` (one list per Legend),
     `proper`, or comma-separated proper aliases, manifest ids, Legend ids (that Legend's tournament
-    list) and deck files."""
+    list) and deck files. `since` as `tournament_lists`'."""
     names = legend_names()
-    picks, rows = tournament_lists()
+    picks, rows = tournament_lists(since)
     by_id = {row["id"]: row for split in ("train", "heldout", "exam", "archive") for row in manifest()[split] if isinstance(row, dict) and "id" in row}
     by_legend = {row["legend"]: row for row in picks}
 
@@ -138,13 +140,14 @@ def field_decks(spec, rb=None):
     return out
 
 
-def observed_shares(decks):
+def observed_shares(decks, since=None):
     """The field the tournaments showed: each deck's share of the pool's `field` lists (top 8 of 32
-    players or more, top 3 of 16 to 31) of its Legend. Decks of a Legend with none get nothing."""
+    players or more, top 3 of 16 to 31) of its Legend, from events on or after `since` if given.
+    Decks of a Legend with none get nothing."""
     _, rows = tournament_lists()
     counts = {}
     for row in rows:
-        if row["field"]:
+        if row["field"] and (since is None or (row["date"] or "") >= since):
             counts[row["legend"]] = counts.get(row["legend"], 0) + 1
     shares = np.array([counts.get(d["legend"], 0) for d in decks], dtype=np.float64)
     if shares.sum() == 0:

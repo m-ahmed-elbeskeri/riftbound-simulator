@@ -1,0 +1,44 @@
+{
+  "name": "Riftbound Showdown Manila 6th (runesandrift.com, lovestorm)",
+  "legend": "rogue-assassin",
+  "champion": "akali-deadly-weapon",
+  "main": {
+    "akali-deadly-weapon": 1,
+    "blitzcrank-impassive": 2,
+    "defy": 3,
+    "discipline": 3,
+    "en-garde": 1,
+    "falling-star": 3,
+    "ferrous-forerunner": 3,
+    "guardian-angel": 2,
+    "jhin-murderous-artist": 3,
+    "kaisa": 3,
+    "lonely-poro": 3,
+    "long-sword": 3,
+    "not-so-fast": 1,
+    "scuttle-crab": 3,
+    "shuriken-flip": 3,
+    "steraks-gage": 1,
+    "vilemaw": 2
+  },
+  "battlefields": [
+    "targons-peak",
+    "threshold-of-the-gray",
+    "void-gate"
+  ],
+  "runes": {
+    "calm": 5,
+    "fury": 7
+  },
+  "sideboard": {
+    "against-the-odds": 1,
+    "akali-silent": 1,
+    "brittle-steel": 1,
+    "decree-of-focus": 2,
+    "decree-of-rage": 1,
+    "hush": 1,
+    "tomb-raider-barbara": 1,
+    "tryndamere-barbarian": 1,
+    "twilight-shroud": 1
+  }
+}

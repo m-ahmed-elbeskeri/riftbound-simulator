@@ -1,0 +1,41 @@
+{
+  "name": "Riftbound Showdown 25k, LDXP Sacramento 2nd (runesandrift.com, Calvin Jin)",
+  "legend": "herald-of-the-arcane",
+  "champion": "viktor-leader",
+  "main": {
+    "viktor-leader": 1,
+    "b-f-sword": 1,
+    "bellows-breath": 3,
+    "blood-money": 1,
+    "carrion-dredger": 3,
+    "concert-poster": 3,
+    "cull-the-weak": 3,
+    "facebreaker": 1,
+    "hidden-blade": 3,
+    "imperial-decree": 3,
+    "kennen-keeper-of-balance": 1,
+    "salvage": 1,
+    "shadows-call": 3,
+    "sprite-burst": 3,
+    "sprite-fountain": 3,
+    "stupefy": 3,
+    "thousand-tailed-watcher": 1,
+    "wages-of-pain": 3
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "ravenbloom-conservatory",
+    "rockfall-path"
+  ],
+  "runes": {
+    "mind": 5,
+    "order": 7
+  },
+  "sideboard": {
+    "decree-of-insight": 3,
+    "decree-of-unity": 1,
+    "pickpocket": 3,
+    "safety-inspector": 1,
+    "salvage": 2
+  }
+}

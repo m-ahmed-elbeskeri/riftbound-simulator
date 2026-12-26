@@ -1,0 +1,49 @@
+{
+  "name": "$9K Riftbound Anniversary Tournament 2nd (runesandrift.com, tallbeans)",
+  "legend": "grand-duelist",
+  "champion": "fiora-victorious",
+  "main": {
+    "fiora-victorious": 1,
+    "pit-rookie": 3,
+    "punch-first": 3,
+    "riposte": 3,
+    "kinkou-initiate": 3,
+    "elder-dragon": 3,
+    "shepherds-heirloom": 3,
+    "rift-herald": 3,
+    "rampage": 3,
+    "first-mate": 2,
+    "hidden-blade": 1,
+    "portable-portal": 1,
+    "rengar-trophy-hunter": 3,
+    "kayle-justified": 3,
+    "mordekaiser-dominating": 3,
+    "poppy-paragon": 2
+  },
+  "battlefields": [
+    "monastery-of-hirana",
+    "sunken-temple",
+    "forgotten-library"
+  ],
+  "runes": {
+    "body": 8,
+    "order": 4
+  },
+  "sideboard": {
+    "sabotage": 2,
+    "hidden-blade": 2,
+    "repulse": 2,
+    "salvage": 1,
+    "poppy-paragon": 1,
+    "the-ruination": 1,
+    "decree-of-unity": 1
+  },
+  "source": "https://runesandrift.com/riftbound-anniversary-tournament-top-16-decklists/",
+  "event": "$9K Riftbound Anniversary Tournament",
+  "date": "2026-11-29",
+  "players": 171,
+  "placing": "2nd",
+  "player": "tallbeans",
+  "tier": 1,
+  "field": true
+}

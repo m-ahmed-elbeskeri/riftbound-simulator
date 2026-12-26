@@ -13,7 +13,7 @@
 #   EPOCHS=2                        epochs, a training turn between each two
 #   GENERATIONS=8                   generations an epoch
 #   FINDER_ARGS="..."               the first build's settings (rift.deck_finder build --help), paths from python/:
-#                                   --field "$(cat ../decks/postban-2026-11-23/decks.txt)" --weights uniform --exclude 2026-11-23
+#                                   --field "$(cat ../decks/postban-2026-12-26/decks.txt)" --weights uniform --exclude 2026-11-23
 #   BUILDER=""                      a deck builder (rift.builder, e.g. runs/builder/warm/builder.pt, copied to the
 #                                   machine): the first epoch's proposer, and every fit's start. Empty: no builder
 #   FIT_RUNS=""                     earlier finder results the fits learn from too, from python/, comma-separated

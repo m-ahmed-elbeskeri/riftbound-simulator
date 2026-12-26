@@ -1,0 +1,49 @@
+{
+  "name": "$9K Riftbound Anniversary Tournament 7th (runesandrift.com, Matt Zack)",
+  "legend": "emperor-of-the-sands",
+  "champion": "azir-sovereign",
+  "main": {
+    "azir-sovereign": 1,
+    "defy": 3,
+    "discipline": 3,
+    "hidden-blade": 3,
+    "dorans-shield": 3,
+    "brutalizer": 3,
+    "eye-of-the-herald": 3,
+    "guards": 3,
+    "b-f-sword": 3,
+    "arise": 3,
+    "soul-sword": 3,
+    "deathgrip": 2,
+    "back-off": 2,
+    "hand-hammer": 2,
+    "battle-preparations": 2,
+    "vi-peacekeeper": 1
+  },
+  "battlefields": [
+    "trifarian-war-camp",
+    "hall-of-legends",
+    "seat-of-power"
+  ],
+  "runes": {
+    "calm": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "decree-of-focus": 3,
+    "salvage": 2,
+    "charm": 1,
+    "ashe-focused": 1,
+    "vi-peacekeeper": 1,
+    "tomb-raider-barbara": 1,
+    "hush": 1
+  },
+  "source": "https://runesandrift.com/riftbound-anniversary-tournament-top-16-decklists/",
+  "event": "$9K Riftbound Anniversary Tournament",
+  "date": "2026-11-29",
+  "players": 171,
+  "placing": "7th",
+  "player": "Matt Zack",
+  "tier": 1,
+  "field": true
+}

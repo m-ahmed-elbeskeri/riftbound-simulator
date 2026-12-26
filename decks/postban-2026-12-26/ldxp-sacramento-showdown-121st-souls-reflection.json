@@ -1,0 +1,46 @@
+{
+  "name": "Riftbound Showdown 25k, LDXP Sacramento 121st 6-5-0 (riftdecks.com, GLORP etani)",
+  "legend": "souls-reflection",
+  "champion": "mel-defiant-soul",
+  "main": {
+    "mel-defiant-soul": 1,
+    "ravenbloom-student": 3,
+    "traveling-merchant": 3,
+    "lecturing-yordle": 1,
+    "applied-researchers": 3,
+    "vex-apathetic": 2,
+    "thousand-tailed-watcher": 2,
+    "bellows-breath": 1,
+    "gust": 1,
+    "rebuttal": 3,
+    "stupefy": 3,
+    "dredge-up": 3,
+    "smoke-screen": 1,
+    "switcheroo": 1,
+    "shock-blast": 3,
+    "star-crossed": 1,
+    "up-from-the-deep": 3,
+    "singularity": 2,
+    "time-warp": 3
+  },
+  "battlefields": [
+    "forbidding-waste",
+    "ravenbloom-conservatory",
+    "threshold-of-the-gray"
+  ],
+  "runes": {
+    "chaos": 5,
+    "mind": 7
+  },
+  "sideboard": {
+    "acceptable-losses": 1,
+    "bellows-breath": 1,
+    "decree-of-insight": 2,
+    "gust": 1,
+    "an-offer-you-cant-refuse": 1,
+    "fizz-trickster": 1,
+    "star-crossed": 1,
+    "mel-newly-awakened": 1,
+    "unchecked-power": 1
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "$9K Riftbound Anniversary Tournament 6th (runesandrift.com, Yakubay)",
+  "legend": "grand-duelist",
+  "champion": "fiora-victorious",
+  "main": {
+    "fiora-victorious": 1,
+    "pit-rookie": 3,
+    "punch-first": 3,
+    "elder-dragon": 3,
+    "shepherds-heirloom": 3,
+    "sacrifice": 3,
+    "rift-herald": 3,
+    "riposte": 2,
+    "grim-resolve": 2,
+    "kinkou-initiate": 2,
+    "rampage": 2,
+    "hexdrinker": 1,
+    "portable-portal": 1,
+    "rengar-trophy-hunter": 3,
+    "kayle-justified": 3,
+    "poppy-paragon": 2,
+    "mordekaiser-dominating": 2,
+    "vi-peacekeeper": 1
+  },
+  "battlefields": [
+    "sunken-temple",
+    "amateur-recital",
+    "risen-altar"
+  ],
+  "runes": {
+    "body": 8,
+    "order": 4
+  },
+  "sideboard": {
+    "salvage": 2,
+    "repulse": 2,
+    "sabotage": 1,
+    "hexdrinker": 1,
+    "akshan-mischievous": 1,
+    "riposte": 1,
+    "rampage": 1,
+    "decree-of-strength": 1
+  },
+  "source": "https://runesandrift.com/riftbound-anniversary-tournament-top-16-decklists/",
+  "event": "$9K Riftbound Anniversary Tournament",
+  "date": "2026-11-29",
+  "players": 171,
+  "placing": "6th",
+  "player": "Yakubay",
+  "tier": 1,
+  "field": true
+}

@@ -1,0 +1,52 @@
+{
+  "name": "Riftbound Showdown Budapest 8th (runesandrift.com, CC Jey)",
+  "legend": "daughter-of-the-void",
+  "champion": "kaisa",
+  "main": {
+    "kaisa": 1,
+    "bellows-breath": 2,
+    "bilgewater-tracker": 2,
+    "falling-star": 3,
+    "ferrous-forerunner": 1,
+    "hextech-ray": 3,
+    "lecturing-yordle": 2,
+    "noxus-hopeful": 3,
+    "plundering-poro": 3,
+    "singularity": 1,
+    "sky-splitter": 3,
+    "smoke-screen": 2,
+    "stupefy": 3,
+    "temporal-breach": 2,
+    "the-empyrean": 3,
+    "thousand-tailed-watcher": 3,
+    "time-warp": 2,
+    "void-seeker": 1
+  },
+  "battlefields": [
+    "frozen-fortress",
+    "the-candlelit-sanctum",
+    "void-gate"
+  ],
+  "runes": {
+    "fury": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "brittle-steel": 1,
+    "decree-of-insight": 1,
+    "ferrous-forerunner": 1,
+    "icathian-rain": 1,
+    "noxus-saboteur": 2,
+    "pickpocket": 2,
+    "thermo-beam": 1,
+    "unchecked-power": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-budapest-top-8-decklists/",
+  "event": "Riftbound Showdown Budapest",
+  "date": "2026-11-29",
+  "players": 545,
+  "placing": "8th",
+  "player": "CC Jey",
+  "tier": 1,
+  "field": true
+}

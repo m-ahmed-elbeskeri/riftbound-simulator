@@ -1,0 +1,46 @@
+{
+  "name": "\u66d9\u5149\u6d4b\u8bd5 (riftdecks.com, \u5c0f\u661f\u661f) (repaired for the 2026-11-23 bans)",
+  "legend": "radiant-dawn",
+  "champion": "leona-zealot",
+  "main": {
+    "leona-zealot": 1,
+    "entrenched-boar": 2,
+    "mutated-mouser": 3,
+    "scuttle-crab": 3,
+    "kennen-keeper-of-balance": 1,
+    "solari-shieldbearer": 2,
+    "solari-chief": 1,
+    "vi-peacekeeper": 2,
+    "monch": 1,
+    "storm-raptor": 3,
+    "eclipse-herald": 2,
+    "blossoming-dreamroot": 2,
+    "spirits-refuge": 2,
+    "ki-burst": 2,
+    "life-from-stone": 2,
+    "thwonk": 1,
+    "back-off": 2,
+    "call-to-glory": 3,
+    "one-two-punch": 2,
+    "zenith-blade": 2,
+    "salvage": 1
+  },
+  "battlefields": [
+    "bandle-tree",
+    "monastery-of-hirana",
+    "targons-peak"
+  ],
+  "runes": {
+    "calm": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "charm": 1,
+    "decree-of-focus": 1,
+    "defy": 1,
+    "decree-of-unity": 2,
+    "ki-barrier": 2,
+    "not-so-fast": 1,
+    "salvage": 1
+  }
+}

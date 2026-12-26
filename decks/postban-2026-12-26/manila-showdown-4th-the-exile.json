@@ -1,0 +1,45 @@
+{
+  "name": "Riftbound Showdown Manila 4th (runesandrift.com, Andrian Perez)",
+  "legend": "the-exile",
+  "champion": "riven-deserter",
+  "main": {
+    "riven-deserter": 1,
+    "an-offer-you-cant-refuse": 1,
+    "astral-heron": 3,
+    "baron-nashor": 1,
+    "bedeviling-stranger": 3,
+    "blade-of-the-exile": 3,
+    "blitzcrank-impassive": 2,
+    "defy": 2,
+    "discipline": 3,
+    "gust": 2,
+    "irelia-fervent": 1,
+    "not-so-fast": 1,
+    "rebuke": 1,
+    "reckless-innovator": 3,
+    "switcheroo": 2,
+    "the-good-stuff": 3,
+    "tideturner": 2,
+    "traveling-merchant": 2,
+    "twilight-shroud": 1,
+    "vex-apathetic": 3
+  },
+  "battlefields": [
+    "forge-of-the-fluft",
+    "hunters-circle",
+    "rakelstake"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "adaptatron": 1,
+    "decree-of-focus": 2,
+    "hush": 2,
+    "irelia-fervent": 1,
+    "not-so-fast": 1,
+    "star-crossed": 2,
+    "vilemaw": 1
+  }
+}

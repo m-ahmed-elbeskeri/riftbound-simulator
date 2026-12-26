@@ -1,0 +1,45 @@
+{
+  "name": "Riftbound Showdown Budapest 2nd (runesandrift.com, HXN Tats)",
+  "legend": "blade-dancer",
+  "champion": "irelia-fervent",
+  "main": {
+    "irelia-fervent": 1,
+    "battle-preparations": 1,
+    "boots": 3,
+    "charm": 2,
+    "defiant-dance": 3,
+    "defy": 3,
+    "discipline": 3,
+    "edge-of-night": 2,
+    "evelynn": 1,
+    "find-your-center": 3,
+    "flash": 1,
+    "guardian-angel": 3,
+    "hunker-down": 2,
+    "orianna-exquisite": 1,
+    "ride-the-wind": 1,
+    "scuttle-crab": 3,
+    "the-good-stuff": 2,
+    "tideturner": 2,
+    "twilight-shroud": 1,
+    "vex-apathetic": 2
+  },
+  "battlefields": [
+    "abandoned-hall",
+    "sunken-temple",
+    "targons-peak"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "abandon": 1,
+    "adaptatron": 3,
+    "not-so-fast": 1,
+    "orianna-exquisite": 1,
+    "star-crossed": 2,
+    "the-good-stuff": 1,
+    "twilight-shroud": 1
+  }
+}

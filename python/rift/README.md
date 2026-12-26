@@ -579,7 +579,9 @@ writes each of those lists repaired by the rule below to `decks/tournament/repai
 provenance (event, placing, player, tier, field) and what was changed (`repaired`, `changes`, `played` naming the
 list as played); `rb-deck-pool` takes them into `train` and `heldout`, so the pool keeps its size and every Legend.
 The card weights it repairs by are those of every list as played, so a list in `decks/postban-2026-11-23` gets the
-same repair in both. Rerun it, then `rb-deck-pool`, when a list is added or the update changes.
+same repair in both. Rerun it, then `rb-deck-pool`, when a list holding a banned card is added or the update
+changes. It was not rerun for the 32 lists of 2026-12-26: they hold none, and a rerun would count them in the card
+weights and change the stand-ins' repairs.
 
     python -m rift.bans --bans 2026-11-23 --out ../decks/postban-2026-11-23
 
@@ -589,7 +591,15 @@ replaced from the deck's own sideboard first, then by the cards the tournament l
 by the Legend's most played), with `decks.txt` for `rift.meta matrix --decks` and `--field`, and `weights.json`
 (each Legend's share of the field before the bans). The built-in decks were mended by the same rule when the engine
 took the update. Run again now, it reads only the lists still legal, so it repairs nothing; `decks/postban-2026-11-23/`
-stays the field after the bans. `rift.deck_search --exclude 2026-11-23` stays valid and is harmless now (the engine
+was the field after the bans until real lists came.
+
+    python -m rift.bans --bans 2026-11-23 --decks tournament --since 2026-11-14 --out ../decks/postban-2026-12-26
+
+writes it from the events played under the bans (2026-12-26: Runes & Rift Open 26 and the four events since): each
+Legend's best list from them where it has one (18 Legends), else its best list of all, a repaired stand-in where the
+bans hit it; `weights.json` from those events' field lists alone, 0 for the other 40 Legends. It is the field to use
+from now on (`--field "$(cat ../decks/postban-2026-12-26/decks.txt)"`) and the play page's post-ban list.
+`rift.deck_search --exclude 2026-11-23` stays valid and is harmless now (the engine
 excludes those cards already); `--exclude` with another update or card ids never proposes those cards, refuses a
 start deck that holds one, warns when the field holds one, and keeps the exclusion in `run.json`. A repair is a
 rule, not a search: it is where the deck search starts.
@@ -603,7 +613,7 @@ decks).
 
 ```bash
 python -m rift.deck_finder build --run ../runs/finder/f1 --pilot ../runs/cloud-results-4/network.pt --generations 8 \
-    --field "$(cat ../decks/postban-2026-11-23/decks.txt)" --weights uniform --exclude 2026-11-23 --device cuda
+    --field "$(cat ../decks/postban-2026-12-26/decks.txt)" --weights uniform --exclude 2026-11-23 --device cuda
 python -m rift.deck_finder decks --run ../runs/finder/f1      # close the epoch: confirm, write train-decks.txt
 python -m rift.deck_finder next --run ../runs/finder/f1 --pilot <a network trained with them>
 python -m rift.deck_finder check --run ../runs/finder/f1 --pilots <network>,<an older one>

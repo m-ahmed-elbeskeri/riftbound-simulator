@@ -7,7 +7,8 @@
 # Settings, in runs/cloud-job/pilot-settings.sh (a shell file this sources):
 #   PILOT=runs/home/network.pt       the base network, copied to the machine before the job starts
 #   DECKS="name=path name=path"      the decks to check, paths from the repository root
-#   FIELD_FILE=decks/postban-2026-11-23/decks.txt   the field, as rift.meta matrix's --decks (paths from python/)
+#   FIELD_FILE=decks/postban-2026-12-26/decks.txt   the field, as rift.meta matrix's --decks (paths from python/);
+#                                    the check of 2026-11-17 played decks/postban-2026-11-23, the field repaired by rule
 #   TRAIN_CONFIG=python/rift/configs/cloud-run4.yaml TRAIN_UPDATES=30 TRAIN_SHARE=0.5 TRAIN_SETS=""
 #   UNITS=200                        the measurement's units a deck (best of three, both seats, two arms)
 #   SLOTS=512 THREADS=$(nproc)
@@ -23,7 +24,7 @@ exec > >(tee -a "$JOB/pilot-log.txt") 2>&1
 exec 9>"$JOB/pilot-lock"
 flock -n 9 || { echo "another copy of the pilot job is running"; exit 0; }
 
-PILOT=runs/home/network.pt DECKS="" FIELD_FILE=decks/postban-2026-11-23/decks.txt
+PILOT=runs/home/network.pt DECKS="" FIELD_FILE=decks/postban-2026-12-26/decks.txt
 TRAIN_CONFIG=python/rift/configs/cloud-run4.yaml TRAIN_UPDATES=30 TRAIN_SHARE=0.5 TRAIN_SETS=""
 UNITS=200 SLOTS=512 THREADS=$(nproc)
 PUSH_REMOTE="" PUSH_BRANCH=pilot-check PUSH_EMAIL=cloud-job@localhost STOP_COMMAND=""

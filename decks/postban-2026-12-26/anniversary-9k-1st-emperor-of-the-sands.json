@@ -1,0 +1,43 @@
+{
+  "name": "$9K Riftbound Anniversary Tournament 1st (runesandrift.com, PvH)",
+  "legend": "emperor-of-the-sands",
+  "champion": "azir-sovereign",
+  "main": {
+    "azir-sovereign": 1,
+    "defy": 3,
+    "discipline": 3,
+    "hidden-blade": 3,
+    "dorans-shield": 3,
+    "brutalizer": 3,
+    "eye-of-the-herald": 3,
+    "guards": 3,
+    "b-f-sword": 3,
+    "arise": 3,
+    "soul-sword": 3,
+    "hand-hammer": 3,
+    "en-garde": 1,
+    "deathgrip": 1,
+    "back-off": 1,
+    "battle-preparations": 1,
+    "vi-peacekeeper": 1,
+    "kennen-keeper-of-balance": 1
+  },
+  "battlefields": [
+    "trifarian-war-camp",
+    "hall-of-legends",
+    "seat-of-power"
+  ],
+  "runes": {
+    "calm": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "salvage": 2,
+    "decree-of-focus": 2,
+    "decree-of-unity": 2,
+    "ashe-focused": 1,
+    "vi-peacekeeper": 1,
+    "tomb-raider-barbara": 1,
+    "hush": 1
+  }
+}

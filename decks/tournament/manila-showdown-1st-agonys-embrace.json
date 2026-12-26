@@ -1,0 +1,52 @@
+{
+  "name": "Riftbound Showdown Manila 1st (runesandrift.com, Andre Ryan See)",
+  "legend": "agonys-embrace",
+  "champion": "evelynn",
+  "main": {
+    "evelynn": 1,
+    "bedeviling-stranger": 2,
+    "boots": 2,
+    "edge-of-night": 2,
+    "ember-monk": 2,
+    "ezreal-prodigy": 1,
+    "gust": 2,
+    "gutter-guardian": 3,
+    "hold-em": 3,
+    "k-sante-courageous": 2,
+    "momentary-companion": 1,
+    "punch-first": 2,
+    "pyke-returned": 3,
+    "rampage": 2,
+    "rengar-trophy-hunter": 3,
+    "star-crossed": 2,
+    "switcheroo": 2,
+    "the-good-stuff": 2,
+    "vex-apathetic": 3
+  },
+  "battlefields": [
+    "bandle-scouts-academy",
+    "packed-amphitheater",
+    "startipped-peak"
+  ],
+  "runes": {
+    "body": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "abandon": 1,
+    "an-offer-you-cant-refuse": 1,
+    "decree-of-strength": 2,
+    "graves-blasting-through": 2,
+    "ruin-runner": 1,
+    "stalwart-goatherd": 2,
+    "unyielding-spirit": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-manila-top-8-decklists/",
+  "event": "Riftbound Showdown Manila",
+  "date": "2026-11-29",
+  "players": 513,
+  "placing": "1st",
+  "player": "Andre Ryan See",
+  "tier": 1,
+  "field": true
+}

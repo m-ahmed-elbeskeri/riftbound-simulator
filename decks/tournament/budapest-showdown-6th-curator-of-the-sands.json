@@ -1,0 +1,49 @@
+{
+  "name": "Riftbound Showdown Budapest 6th (runesandrift.com, wojtek)",
+  "legend": "curator-of-the-sands",
+  "champion": "nasus-ascended",
+  "main": {
+    "nasus-ascended": 1,
+    "back-off": 1,
+    "bellows-breath": 3,
+    "charm": 1,
+    "defy": 3,
+    "discipline": 3,
+    "find-your-center": 3,
+    "life-from-stone": 3,
+    "lonely-poro": 3,
+    "retreat": 3,
+    "scuttle-crab": 3,
+    "steel-paws": 3,
+    "temporal-breach": 3,
+    "the-empyrean": 3,
+    "thousand-tailed-watcher": 3,
+    "time-warp": 1
+  },
+  "battlefields": [
+    "forgotten-monument",
+    "rockfall-path",
+    "sigil-of-the-storm"
+  ],
+  "runes": {
+    "calm": 4,
+    "mind": 8
+  },
+  "sideboard": {
+    "decree-of-insight": 2,
+    "hush": 1,
+    "not-so-fast": 2,
+    "tomb-raider-barbara": 2,
+    "twilight-shroud": 1,
+    "unchecked-power": 1,
+    "vilemaw": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-budapest-top-8-decklists/",
+  "event": "Riftbound Showdown Budapest",
+  "date": "2026-11-29",
+  "players": 545,
+  "placing": "6th",
+  "player": "wojtek",
+  "tier": 1,
+  "field": true
+}

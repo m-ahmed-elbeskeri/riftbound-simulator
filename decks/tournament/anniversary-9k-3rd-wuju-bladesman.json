@@ -1,0 +1,55 @@
+{
+  "name": "$9K Riftbound Anniversary Tournament 3rd (runesandrift.com, harryem)",
+  "legend": "wuju-bladesman",
+  "champion": "master-yi-tempered",
+  "main": {
+    "master-yi-tempered": 1,
+    "charm": 3,
+    "defy": 3,
+    "discipline": 3,
+    "pit-rookie": 3,
+    "lonely-poro": 3,
+    "punch-first": 3,
+    "ruin-runner": 3,
+    "scuttle-crab": 3,
+    "first-mate": 2,
+    "en-garde": 1,
+    "trinity-force": 1,
+    "back-off": 1,
+    "repulse": 1,
+    "alpha-strike": 1,
+    "onslaught": 1,
+    "rampage": 1,
+    "invigorating-bloom": 1,
+    "elnuk-herd": 1,
+    "rengar-trophy-hunter": 3,
+    "irelia-fervent": 1
+  },
+  "battlefields": [
+    "grove-of-the-god-willow",
+    "seat-of-power",
+    "abandoned-hall"
+  ],
+  "runes": {
+    "body": 7,
+    "calm": 5
+  },
+  "sideboard": {
+    "irelia-fervent": 2,
+    "tomb-raider-barbara": 2,
+    "twilight-shroud": 1,
+    "decree-of-focus": 1,
+    "onslaught": 1,
+    "decree-of-strength": 1,
+    "hunker-down": 1,
+    "hush": 1
+  },
+  "source": "https://runesandrift.com/riftbound-anniversary-tournament-top-16-decklists/",
+  "event": "$9K Riftbound Anniversary Tournament",
+  "date": "2026-11-29",
+  "players": 171,
+  "placing": "3rd",
+  "player": "harryem",
+  "tier": 1,
+  "field": true
+}

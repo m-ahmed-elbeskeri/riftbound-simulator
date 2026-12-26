@@ -1,0 +1,41 @@
+{
+  "name": "\u6717\u59c6 (riftdecks.com, \u732b\u732b\u5927\u52a0\u519c)",
+  "legend": "matriarch-of-war",
+  "champion": "ambessa-the-wolf",
+  "main": {
+    "ambessa-the-wolf": 1,
+    "legion-marauder": 3,
+    "pit-rookie": 3,
+    "first-mate": 2,
+    "kayle-justified": 3,
+    "kinkou-initiate": 2,
+    "nidalee": 1,
+    "solari-sunhawk": 3,
+    "profiteer": 2,
+    "vi-peacekeeper": 2,
+    "ruin-runner": 2,
+    "punch-first": 3,
+    "guttural-roar": 2,
+    "hidden-blade": 3,
+    "lacerate": 1,
+    "public-execution": 3,
+    "salvage": 1,
+    "rampage": 3
+  },
+  "battlefields": [
+    "risen-altar",
+    "sandswept-tomb",
+    "sunken-temple"
+  ],
+  "runes": {
+    "body": 6,
+    "order": 6
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "sabotage": 2,
+    "disposal-order": 2,
+    "akshan-mischievous": 2,
+    "ashe-focused": 2
+  }
+}

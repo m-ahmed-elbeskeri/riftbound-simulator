@@ -1,0 +1,44 @@
+{
+  "name": "$9K Riftbound Anniversary Tournament 8th (runesandrift.com, Mishka)",
+  "legend": "the-boss",
+  "champion": "sett-kingpin",
+  "main": {
+    "sett-kingpin": 1,
+    "pit-rookie": 3,
+    "call-to-glory": 3,
+    "showstopper": 3,
+    "punch-first": 3,
+    "irresistible-faefolk": 3,
+    "pillaged-armory": 3,
+    "trifarian-captain": 3,
+    "fiora-victorious": 3,
+    "vi-peacekeeper": 3,
+    "first-mate": 2,
+    "sabotage": 2,
+    "rampage": 2,
+    "kayle-justified": 2,
+    "ruin-runner": 1,
+    "repulse": 1,
+    "stalwart-goatherd": 1,
+    "rengar-trophy-hunter": 1
+  },
+  "battlefields": [
+    "monastery-of-hirana",
+    "valley-of-idols",
+    "hunters-circle"
+  ],
+  "runes": {
+    "body": 7,
+    "order": 5
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "stalwart-goatherd": 2,
+    "unyielding-spirit": 1,
+    "sett-brawler": 1,
+    "ruin-runner": 1,
+    "repulse": 1,
+    "avalanche": 1,
+    "dockside-lock-up": 1
+  }
+}

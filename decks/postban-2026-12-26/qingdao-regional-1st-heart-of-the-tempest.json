@@ -1,0 +1,43 @@
+{
+  "name": "Qingdao Riftbound Regional Open 1st (runesandrift.com, \u6c88\u9633\u54c7\u8c37.\u5c71\u9752\u77e5)",
+  "legend": "heart-of-the-tempest",
+  "champion": "kennen-storm-of-shuriken",
+  "main": {
+    "kennen-storm-of-shuriken": 1,
+    "fizz-trickster": 2,
+    "bedeviling-stranger": 3,
+    "trifarian-captain": 3,
+    "tail-cloaked-matriarch": 3,
+    "tornado-warrior": 3,
+    "traveling-merchant": 3,
+    "star-crossed": 2,
+    "switcheroo": 2,
+    "gust": 2,
+    "ride-the-wind": 2,
+    "seal-of-discord": 3,
+    "lightning-rush": 3,
+    "cemetery-attendant": 1,
+    "edge-of-night": 2,
+    "an-offer-you-cant-refuse": 1,
+    "boots": 2,
+    "vex-apathetic": 2
+  },
+  "battlefields": [
+    "minefield",
+    "zaun-warrens",
+    "trifarian-war-camp"
+  ],
+  "runes": {
+    "chaos": 9,
+    "order": 3
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 2,
+    "rebuke": 1,
+    "decree-of-unity": 2,
+    "gust": 1,
+    "hunting-dog": 2,
+    "vex-apathetic": 1,
+    "switcheroo": 1
+  }
+}

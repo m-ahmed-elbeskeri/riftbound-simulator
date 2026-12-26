@@ -1,0 +1,55 @@
+{
+  "name": "Riftbound Showdown Manila 5th (runesandrift.com, Arcturus Gabriel Mendenilla)",
+  "legend": "gloomist",
+  "champion": "vex-apathetic",
+  "main": {
+    "vex-apathetic": 1,
+    "abandon": 1,
+    "astral-heron": 3,
+    "back-off": 2,
+    "bedeviling-stranger": 3,
+    "boots": 2,
+    "charm": 1,
+    "defy": 3,
+    "discipline": 3,
+    "evelynn": 1,
+    "guardian-angel": 2,
+    "gust": 1,
+    "irelia-fervent": 1,
+    "pyke-returned": 1,
+    "rebuke": 1,
+    "sneaky-deckhand": 3,
+    "steel-paws": 3,
+    "switcheroo": 2,
+    "the-good-stuff": 2,
+    "tideturner": 1,
+    "tornado-warrior": 3
+  },
+  "battlefields": [
+    "bandle-scouts-academy",
+    "hunters-circle",
+    "startipped-peak"
+  ],
+  "runes": {
+    "calm": 6,
+    "chaos": 6
+  },
+  "sideboard": {
+    "an-offer-you-cant-refuse": 1,
+    "decree-of-focus": 2,
+    "hush": 1,
+    "not-so-fast": 1,
+    "star-crossed": 2,
+    "tomb-raider-barbara": 1,
+    "vex-apathetic": 1,
+    "vilemaw": 1
+  },
+  "source": "https://runesandrift.com/riftbound-showdown-manila-top-8-decklists/",
+  "event": "Riftbound Showdown Manila",
+  "date": "2026-11-29",
+  "players": 513,
+  "placing": "5th",
+  "player": "Arcturus Gabriel Mendenilla",
+  "tier": 1,
+  "field": true
+}

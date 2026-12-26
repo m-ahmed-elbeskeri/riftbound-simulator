@@ -1,0 +1,54 @@
+{
+  "name": "Qingdao Riftbound Regional Open 3rd (runesandrift.com, JHM· 豆浆)",
+  "legend": "grand-duelist",
+  "champion": "fiora-victorious",
+  "main": {
+    "fiora-victorious": 1,
+    "rengar-trophy-hunter": 1,
+    "vi-peacekeeper": 2,
+    "poppy-paragon": 1,
+    "pit-rookie": 2,
+    "sea-monkey": 3,
+    "shepherds-heirloom": 3,
+    "pillaged-armory": 3,
+    "portable-portal": 1,
+    "kinkou-initiate": 2,
+    "first-mate": 2,
+    "punch-first": 3,
+    "call-to-glory": 2,
+    "rampage": 2,
+    "hidden-blade": 2,
+    "rift-herald": 3,
+    "harnessed-dragon": 2,
+    "mordekaiser-dominating": 1,
+    "riposte": 2,
+    "skystrike-squadron": 2
+  },
+  "battlefields": [
+    "monastery-of-hirana",
+    "sunken-temple",
+    "valley-of-idols"
+  ],
+  "runes": {
+    "order": 6,
+    "body": 6
+  },
+  "sideboard": {
+    "decree-of-strength": 2,
+    "ashe-focused": 2,
+    "rampage": 1,
+    "repulse": 1,
+    "salvage": 1,
+    "onslaught": 1,
+    "shady-spectacles": 1,
+    "dockside-lock-up": 1
+  },
+  "source": "https://runesandrift.com/qingdao-riftbound-regional-top-8-decklists/",
+  "event": "Qingdao Riftbound Regional Open",
+  "date": "2026-12-06",
+  "players": 1240,
+  "placing": "3rd",
+  "player": "JHM· 豆浆",
+  "tier": 1,
+  "field": true
+}

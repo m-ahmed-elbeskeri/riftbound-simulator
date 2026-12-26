@@ -1,0 +1,46 @@
+{
+  "name": "Runes & Rift Open 26 4th (runesandrift.com, CasualSam)",
+  "legend": "curator-of-the-sands",
+  "champion": "nasus-ascended",
+  "main": {
+    "nasus-ascended": 1,
+    "defy": 3,
+    "discipline": 3,
+    "thousand-tailed-watcher": 3,
+    "temporal-breach": 3,
+    "charm": 2,
+    "find-your-center": 2,
+    "stupefy": 2,
+    "ravenbloom-student": 2,
+    "bellows-breath": 2,
+    "scuttle-crab": 2,
+    "sprite-queen": 2,
+    "steel-paws": 2,
+    "life-from-stone": 2,
+    "strigian-oracle": 2,
+    "piltovan-guidebot": 2,
+    "the-empyrean": 2,
+    "whiteflame-protector": 1,
+    "not-so-fast": 1,
+    "eclipse": 1
+  },
+  "battlefields": [
+    "forgotten-monument",
+    "rockfall-path",
+    "ruined-monastery"
+  ],
+  "runes": {
+    "calm": 6,
+    "mind": 6
+  },
+  "sideboard": {
+    "tomb-raider-barbara": 2,
+    "decree-of-focus": 2,
+    "unchecked-power": 1,
+    "bellows-breath": 1,
+    "vilemaw": 1,
+    "decree-of-insight": 1,
+    "mel-newly-awakened": 1,
+    "hush": 1
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Qingdao Riftbound Regional Open 4th (runesandrift.com, 沈阳哇谷.咸盐一勺半)",
+  "legend": "emperor-of-the-sands",
+  "champion": "azir-sovereign",
+  "main": {
+    "azir-sovereign": 1,
+    "battle-preparations": 2,
+    "deathgrip": 2,
+    "defy": 2,
+    "discipline": 3,
+    "hand-hammer": 2,
+    "soul-sword": 3,
+    "brutalizer": 3,
+    "dorans-shield": 3,
+    "eye-of-the-herald": 3,
+    "arise": 3,
+    "guards": 3,
+    "hidden-blade": 2,
+    "b-f-sword": 3,
+    "back-off": 2,
+    "shadows-call": 1,
+    "sacrifice": 1,
+    "charm": 1
+  },
+  "battlefields": [
+    "hall-of-legends",
+    "ornns-forge",
+    "seat-of-power"
+  ],
+  "runes": {
+    "order": 5,
+    "calm": 7
+  },
+  "sideboard": {
+    "decree-of-focus": 2,
+    "decree-of-unity": 2,
+    "salvage": 2,
+    "hush": 1,
+    "ashe-focused": 2,
+    "defy": 1
+  },
+  "source": "https://runesandrift.com/qingdao-riftbound-regional-top-8-decklists/",
+  "event": "Qingdao Riftbound Regional Open",
+  "date": "2026-12-06",
+  "players": 1240,
+  "placing": "4th",
+  "player": "沈阳哇谷.咸盐一勺半",
+  "tier": 1,
+  "field": true
+}
