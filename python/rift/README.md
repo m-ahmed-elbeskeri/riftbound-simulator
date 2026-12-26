@@ -629,10 +629,44 @@ python -m rift.deck_finder report --run ../runs/finder/f1
 - **The check** plays the best found and new decks, their starts and the field under every `--pilots`, best of three;
   a deck's place is its worst rate over the pilots, and a found deck is an improvement only if it beats its start
   under every pilot by `--z` standard errors.
-- **On a rented machine**: `python/rift/cloud/finder-job.sh` runs the epochs, the training turns between them and the
-  check, pushes the results and stops the machine (its header lists the settings).
+- **The deck builder in the loop** (`--builder`, a `rift.builder` checkpoint): it makes `--builder-share` (half) of
+  each meta island's new decks (`--builder-temperature` 0.8; scratch islands too with `--builder-islands all`), marked
+  `origin: builder`, screened and played like the rest; `generations.jsonl` counts them (`built`, `built_taken`).
+  Every generation and close write `epoch-<k>/scores.jsonl`: each deck the epoch played, its units and mean score on
+  each field, which `rift.builder_fit` learns from (below). `next --builder` gives the next epoch a refitted builder;
+  without it the last epoch's goes on. The check plays the builder's own deck of each Legend too (built greedily, no
+  search, `kind: builder`), paired against the Legend's tournament list: whether the builder alone beats the lists
+  (`--no-builder-decks` leaves them out, `--builder` names another builder).
+- **On a rented machine**: `python/rift/cloud/finder-job.sh` runs the epochs, the training turns between them (none
+  with `TRAIN_UPDATES=0`), with `BUILDER` set a builder fit after each epoch (`builder-<k>.pt`, the next epoch's
+  proposer and the check's builder), the check, pushes the results (scores and builders included) and stops the
+  machine (its header lists the settings).
 - **Not built**: a penalty for dead cards (often drawn, seldom played), which needs the engine to report each card's
   plays; search pilots, which `MatchEnv` does not play.
+
+## The deck builder taught by the deck finder (`rift/builder_fit.py`)
+
+The learning builder trained inside PPO (C7b, above) had about 360 decks a 24-hour run, each scored on 64 noisy games
+against the training mix, and never trended up. The deck finder measures about 5,000 decks a run on paired units
+against the real field: `rift.builder_fit` teaches the builder from that, and the finder then proposes from the
+builder, so each run's search trains the builder and the next run starts from a better one.
+
+```bash
+python -m rift.builder_fit --runs ../runs/finder-results,../runs/finder-results-2 \
+    --init ../runs/builder/warm/builder.pt --out ../runs/builder/finder/builder.pt --device cuda
+```
+
+- **Data**: each run's `epoch-<k>/scores.jsonl` (decks played against the real field, at least `--min-units`), or, for
+  runs from before that file, `generations.jsonl`'s best deck of each island each generation; cards from `state.json`.
+- **Weights**: decks are compared only within a group of one run, epoch and Legend (the same field and pilot): weight
+  `exp(score / --tau)` over the group's best `--top` share, every Legend the same total. The pool's train lists take
+  `--lists` (0.3) of the weight, the warm start's lesson that keeps the builder near real decks.
+- **The fit**: teacher forcing from `--init` on decks drawn by weight, each in a fresh random order (`--steps` of
+  `--decks`). A tenth of the groups (`--held`) are held out: their best decks' negative log-likelihood, before and
+  after, says whether the builder learned to build what wins; the train lists' says how far it moved from real decks.
+  `--out` gets the builder and `<out>-fit.json` the numbers and samples of each Legend.
+- **The test that matters** is the finder's check: the builder's own decks against the tournament lists (plan C7c).
+  `rift.test_builder_fit` checks the weights, the reading, and that a fit makes a deck that scored well likelier.
 
 ## Reading the log
 

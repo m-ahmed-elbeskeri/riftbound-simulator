@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # The deck finder's job on a rented machine (plan C11, python/rift/deck_finder.py): epochs of finding decks with
-# the bot piloting, each but the last followed by a turn of training the bot with the decks found, then the check
-# under several pilots, the results pushed to GitHub and the machine stopped. Every step goes on from where it
+# the bot piloting, each but the last followed by a turn of training the bot with the decks found, each followed by a
+# fit of the deck builder on every deck the run has measured (rift.builder_fit; the next epoch's builder proposes
+# half of each meta island's new decks), then the check under several pilots, the results pushed to GitHub and the
+# machine stopped. Every step goes on from where it
 # stopped, so the provider's on-start script can run this again after a reboot. After pipeline.sh's setup
 # (runs/cloud-env.sh), from the repository root:
 #   tmux new -d -s finder 'bash python/rift/cloud/finder-job.sh'
@@ -12,8 +14,12 @@
 #   GENERATIONS=8                   generations an epoch
 #   FINDER_ARGS="..."               the first build's settings (rift.deck_finder build --help), paths from python/:
 #                                   --field "$(cat ../decks/postban-2026-11-23/decks.txt)" --weights uniform --exclude 2026-11-23
+#   BUILDER=""                      a deck builder (rift.builder, e.g. runs/builder/warm/builder.pt, copied to the
+#                                   machine): the first epoch's proposer, and every fit's start. Empty: no builder
+#   FIT_RUNS=""                     earlier finder results the fits learn from too, from python/, comma-separated
+#   FIT_ARGS=""                     more of rift.builder_fit's options
 #   TRAIN_CONFIG=python/rift/configs/cloud-run4.yaml   a training turn's settings, from init_from the epoch's pilot
-#   TRAIN_UPDATES=60                a training turn's updates
+#   TRAIN_UPDATES=60                a training turn's updates; 0: no training turns, every epoch the same pilot
 #   TRAIN_SHARE=0.25                the share of its games that deal a found deck (env.deck_sampling.builder)
 #   TRAIN_SETS=""                   more of rift.train's --set key=value, space-separated
 #   CHECK_PILOTS=""                 networks the check plays besides the last pilot, comma-separated, from python/
@@ -33,6 +39,7 @@ exec 9>"$JOB/finder-lock"
 flock -n 9 || { echo "another copy of the finder job is running"; exit 0; }
 
 FINDER=runs/finder/main PILOT=runs/home/network.pt EPOCHS=2 GENERATIONS=8 FINDER_ARGS=""
+BUILDER="" FIT_RUNS="" FIT_ARGS=""
 TRAIN_CONFIG=python/rift/configs/cloud-run4.yaml TRAIN_UPDATES=60 TRAIN_SHARE=0.25 TRAIN_SETS=""
 CHECK_PILOTS="" CHECK_UNITS=200 CHECK_HELDOUT="" SLOTS=512 THREADS=$(nproc)
 PUSH_REMOTE="" PUSH_BRANCH=finder-results PUSH_EMAIL=cloud-job@localhost STOP_COMMAND=""
@@ -54,7 +61,7 @@ push() {
     for e in "$FINDER"/epoch-*; do
         [ -d "$e" ] || continue
         mkdir -p "$out/$(basename "$e")"
-        cp -r "$e"/train-decks "$e"/train-decks.txt "$e"/check.json "$out/$(basename "$e")/" 2>/dev/null
+        cp -r "$e"/train-decks "$e"/train-decks.txt "$e"/check.json "$e"/scores.jsonl "$out/$(basename "$e")/" 2>/dev/null
     done
     for t in runs/ppo/finder-*; do
         [ -d "$t" ] && mkdir -p "$out/train/$(basename "$t")" && cp "$t/log.jsonl" "$out/train/$(basename "$t")/" 2>/dev/null
@@ -62,6 +69,8 @@ push() {
     # The networks each training turn made (the network alone, about 44 MB): the first run pushed none, and the
     # trained network went with the machine (2026-11-15).
     cp "$FINDER"/pilot-*.pt "$out/" 2>/dev/null
+    # The deck builders the fits made (about 6 MB each) and their numbers.
+    cp "$FINDER"/builder-*.pt "$FINDER"/builder-*-fit.json "$out/" 2>/dev/null
     tail -n 400 "$JOB/finder-log.txt" > "$out/job-log.txt"
     echo "$1" > "$out/status.txt"
     (
@@ -76,7 +85,14 @@ finder() { (cd python && python -m rift.deck_finder "$@" --run "../$FINDER" --de
 from_python() { case "$1" in /*) echo "$1" ;; *) echo "../$1" ;; esac; }
 # The first build, its settings read in python/ (FINDER_ARGS may hold $(cat ...) of a file there).
 first_build() {
-    (cd python && eval "python -m rift.deck_finder build --run ../$FINDER --device cuda --slots $SLOTS --threads $THREADS --pilot $(from_python "$pilot") --generations $GENERATIONS $FINDER_ARGS")
+    local with_builder=""
+    [ -n "$BUILDER" ] && with_builder="--builder $(from_python "$BUILDER")"
+    (cd python && eval "python -m rift.deck_finder build --run ../$FINDER --device cuda --slots $SLOTS --threads $THREADS --pilot $(from_python "$pilot") --generations $GENERATIONS $with_builder $FINDER_ARGS")
+}
+# The deck builder fitted on every deck the run has measured so far (and FIT_RUNS'), from BUILDER, to builder-<k>.pt.
+fit_builder() {
+    # shellcheck disable=SC2086
+    (cd python && python -m rift.builder_fit --runs "../$FINDER${FIT_RUNS:+,$FIT_RUNS}" --init "$(from_python "$BUILDER")"         --out "../$FINDER/builder-$1.pt" --device cuda $FIT_ARGS)
 }
 # A checkpoint's network alone, as a pilot and the next turn's init_from (what pipeline.sh's push keeps).
 network_of() {
@@ -102,9 +118,14 @@ for (( k = 0; k < EPOCHS; k++ )); do
         touch "$FINDER/epoch-$k.closed"
         push "epoch $k found"
     fi
+    if [ -n "$BUILDER" ] && [ ! -f "$FINDER/builder-$k.pt" ]; then
+        say "== the deck builder's fit $k: every deck measured so far, from $BUILDER"
+        fit_builder "$k" || fail "the deck builder's fit $k"
+        push "epoch $k builder"
+    fi
     [ "$k" = $(( EPOCHS - 1 )) ] && break
     dir=runs/ppo/finder-$k
-    if [ ! -f "$FINDER/epoch-$k.trained" ]; then
+    if [ "$TRAIN_UPDATES" -gt 0 ] && [ ! -f "$FINDER/epoch-$k.trained" ]; then
         say "== training turn $k: $TRAIN_UPDATES updates from $pilot, $TRAIN_SHARE of games with a found deck"
         resume=()
         [ -f "$dir/latest.pt" ] && resume=(--resume)
@@ -116,8 +137,10 @@ for (( k = 0; k < EPOCHS; k++ )); do
         touch "$FINDER/epoch-$k.trained"
     fi
     if [ ! -f "$FINDER/epoch-$(( k + 1 )).started" ]; then
-        pilot="$FINDER/pilot-$(( k + 1 )).pt"
-        finder next --pilot "$(from_python "$pilot")" || fail "epoch $(( k + 1 ))'s start"
+        [ "$TRAIN_UPDATES" -gt 0 ] && pilot="$FINDER/pilot-$(( k + 1 )).pt"
+        next_builder=()
+        [ -n "$BUILDER" ] && next_builder=(--builder "$(from_python "$FINDER/builder-$k.pt")")
+        finder next --pilot "$(from_python "$pilot")" "${next_builder[@]}" || fail "epoch $(( k + 1 ))'s start"
         echo "$pilot" > "$FINDER/pilot.txt"
         touch "$FINDER/epoch-$(( k + 1 )).started"
     fi
@@ -128,6 +151,8 @@ if [ ! -f "$FINDER/check.done" ]; then
     say "== the check: $pilots"
     held=()
     [ -n "$CHECK_HELDOUT" ] && held=(--heldout "$(cat "$CHECK_HELDOUT")")
+    # The newest deck builder's own decks too, fitted on every epoch.
+    [ -n "$BUILDER" ] && held+=(--builder "$(from_python "$FINDER/builder-$(( EPOCHS - 1 )).pt")")
     finder check --pilots "$pilots" --units "$CHECK_UNITS" "${held[@]}" || fail "the check"
     touch "$FINDER/check.done"
 fi

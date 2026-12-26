@@ -378,7 +378,28 @@ the chain" limit misread R354 and is removed. No engine change.
 
 ## Phase B: Play AI
 
-### The fourth rented run: turn order, the builder's signal, the score penalty, a faster learner (started 2026-11-12, running)
+### The fifth rented run: the pilot check's focus decks (2026-11-18 to 2026-11-19, done)
+
+Written up on 2026-12-26 from the `cloud-results-5` branch (no session recorded it when it finished). The config is
+`python/rift/configs/cloud-run5.yaml`: run 4's settings, from run 4's network, with the pilot check's focus list
+(`decks/focus-2026-11-17/`, Ezreal, Kha'Zix and Rengar, the decks the network played worst for their strength)
+dealt in 15% of the episodes. It finished on its own at 2026-11-19 13:22 UTC: 560 updates in 23.5 hours, about 2.5
+minutes an update. The branch holds the network (network alone, `init_from`-ready), `log.jsonl`, `summary.md`
+(the evaluation every 40 updates) and the final evaluations; the full checkpoint with the optimizer state went
+with the machine.
+
+| Final network (update 560), greedy, 200 deals a set, each played twice | proper | exam | held-out |
+|---|---:|---:|---:|
+| Against `benchmark` | 0.943 (0.919, 0.966) | 0.782 (0.748, 0.817) | 0.950 (0.929, 0.971) |
+| Against the network it started from (`runs/home/best.pt`, update 550) | 0.542 (0.501, 0.584) | 0.510 (0.484, 0.536) | 0.507 (0.464, 0.551) |
+
+A little ahead of run 4 on the proper decks and level on the rest. Over the run the benchmark rates moved within
+their intervals (exam 0.74 to 0.78, held-out 0.94 to 0.98): the focus list did not cost the general play anything,
+and whether it lifted the three focus decks is not measured yet (rerun `rift.pilot_check` on them under this
+network). Turn order is nearly deterministic (its entropy 0.001); battlefield and sideboard still choose (0.33 and
+1.72 nats).
+
+### The fourth rented run: turn order, the builder's signal, the score penalty, a faster learner (started 2026-11-12, done)
 
 Started 2026-11-12 about 11:05 UTC on vast.ai instance 60343824 (RTX 5090, machine 116630, $0.657/hr, about 37
 CPUs of quota, 64 GB of RAM in its offer, 100 GB disk), `RUN=run4`, `HOURS=24`, results to `cloud-results-4`, from
@@ -2010,8 +2031,29 @@ going second; Lillia's list 74.0% and 75.0%; Fiora's found deck and list 59 to 6
 Volibear's list about 60% from either seat; Vex found 50.0% and 62.0%; Rek'Sai's list 52.5% and 48.5%; Rumble 36 to
 48%. Run 4's matrix had Rumble at 61% against Kai'Sa on 64 matches; on 200 it does not hold.
 
-**Next:** the play page's post-ban list to take the found decks; scratch islands that start from better than random
-decks before a third run.
+**The deck builder in the loop (built 2026-11-17, not yet run on a rented machine).** The learning builder trained
+inside PPO (C7b below) never trended up: about 360 decks a 24-hour run, each scored on 64 games (about 12 points
+either way) against the training mix, random decks in it. The finder measures some 5,000 decks a run on paired units
+against the real field, so the builder now learns from the finder, and the finder proposes from the builder:
+- `epoch-<k>/scores.jsonl` (`Finder.write_scores`, every generation and close): each deck the epoch played, its
+  units and mean score on each field, pushed by `finder-job.sh`. Both runs so far lost these with their machines;
+  only each island's best of each generation (`generations.jsonl`) and the decks (`state.json`) came back.
+- `rift.builder_fit` (`python/rift/README.md`): decks compared within one run, epoch and Legend, weight
+  `exp(score / 0.05)` over each group's best quarter, every Legend the same total, the pool's train lists 30% of the
+  weight; teacher forcing from the warm start; a tenth of the groups held out to measure it.
+- `deck_finder --builder`: the builder makes half of each meta island's new decks (`origin: builder`), screened and
+  played like the rest; `next --builder` takes a refitted one; the check plays the builder's own greedy deck of each
+  Legend against the Legend's tournament list (the C7c test). `finder-job.sh` with `BUILDER` fits after every epoch
+  (`builder-<k>.pt`) and with `TRAIN_UPDATES=0` skips the PPO turns, which gained nothing in the second run.
+- **First fit, on the two runs' island bests (632 decks, 25 Legends):** not run yet (2026-12-26). The command is in
+  `rift/builder_fit.py`'s docstring; its numbers belong here.
+- Checked by `rift.test_builder_fit` (the weights, the reading, a fit that makes the deck that scored well likelier
+  than the one that did not) and `rift.test_deck_finder`'s `WithADeckBuilder` (proposals, scores, a fit between two
+  epochs, the builder's decks in the check), on the engine with the greedy agent piloting.
+
+**Next:** a finder run with the builder in the loop and no PPO turns (the first fit as `BUILDER`, the two runs'
+results as `FIT_RUNS`); the play page's post-ban list to take the found decks; scratch islands that start from better
+than random decks.
 
 ### C7. Deck search beside the learning builder (built 2026-11-11; not yet run at scale)
 

@@ -180,6 +180,71 @@ class OnTheEngine(unittest.TestCase):
 
 
 @unittest.skipUnless(DLL, "needs RB_PY_DLL")
+class WithADeckBuilder(unittest.TestCase):
+    """The deck builder in the loop: it proposes half of each meta island's new decks, every deck's score is written,
+    a fit on them between epochs makes the next epoch's builder, and the check plays the builder's own decks."""
+
+    def run_main(self, *argv):
+        F.main(list(argv) + ["--dll", DLL, "--slots", "32", "--threads", "2"])
+
+    def test_proposals_scores_the_fit_between_epochs_and_the_builders_decks_in_the_check(self):
+        from . import builder as B
+        from . import builder_fit
+        from .env import load_rb_py
+
+        rb = load_rb_py(DLL)
+        with tempfile.TemporaryDirectory() as run:
+            warm = os.path.join(run, "warm.pt")
+            B.new_builder(rb, None, B.BuilderConfig(width=64, layers=1, heads=2), "cpu", side_steps=0, seed=0, log=lambda *_: None).save(warm)
+            settings = ["--field", "bashful-bloom,relentless-storm", "--weights", "uniform", "--rounds", "2,4", "--children", "4",
+                        "--oversample", "2", "--surrogate-min", "6", "--scratch-legends", "none", "--deep", "6", "--confirm", "4",
+                        "--train-new", "1", "--carry", "2", "--builder", warm]
+            self.run_main("build", "--run", run, "--pilot", "greedy", "--generations", "2", *settings)
+            s, st = F.load(run)
+            self.assertEqual(st["epochs"][0]["builder"], warm)
+            built = [h for h, d in st["decks"].items() if d["change"] == "builder"]
+            self.assertTrue(built, "the builder proposed decks")
+            for h in built:
+                self.assertEqual(st["decks"][h]["origin"], "builder")
+                self.assertEqual(st["decks"][h]["parents"], [])
+                self.assertEqual(rb.validate_deck_json(st["decks"][h]["text"]), [])
+            gens = F.read_jsonl(os.path.join(run, "generations.jsonl"))
+            # Half of 4 children on each of the 2 islands before the surrogate screens; after, the screen picks among them.
+            self.assertEqual(sum(isl["built"] for isl in gens[0]["islands"].values()), 2 * 2)
+            self.assertTrue(all("built_taken" in isl for g in gens for isl in g["islands"].values()))
+            scores = F.read_jsonl(os.path.join(run, "epoch-0", "scores.jsonl"))
+            self.assertTrue(scores)
+            played = {r["deck"] for r in scores}
+            self.assertTrue(set(built) <= played, "every deck played has its score")
+            for r in scores:
+                self.assertEqual(r["field"], "meta")
+                self.assertGreaterEqual(r["units"], 2)
+                self.assertTrue(0.0 <= r["score"] <= 1.0)
+            # Close, fit the builder on the run, start the next epoch with it.
+            self.run_main("decks", "--run", run)
+            fitted = os.path.join(run, "builder-0.pt")
+            builder_fit.main(["--runs", run, "--init", warm, "--out", fitted, "--min-units", "2", "--held", "0", "--steps", "2",
+                              "--decks", "8", "--device", "cpu", "--dll", DLL])
+            self.assertTrue(os.path.exists(os.path.join(run, "builder-0-fit.json")))
+            self.run_main("next", "--run", run, "--pilot", "greedy", "--builder", fitted)
+            self.run_main("build", "--run", run, "--generations", "1")
+            s, st = F.load(run)
+            self.assertEqual(st["epochs"][1]["builder"], fitted)
+            self.assertTrue(any(d["change"] == "builder" and d["born"][0] == 1 for d in st["decks"].values()))
+            # The check: the builder's own deck of each Legend, against its tournament list.
+            self.run_main("check", "--run", run, "--pilots", "greedy", "--units", "2", "--format", "game", "--top", "1")
+            with open(os.path.join(run, "epoch-1", "check.json"), encoding="utf8") as f:
+                check = json.load(f)
+            self.assertEqual(check["builder"], fitted)
+            mine = [r for r in check["rows"] if r["kind"] == "builder"]
+            self.assertEqual(sorted(r["legend"] for r in mine), ["bashful-bloom", "relentless-storm"])
+            for r in mine:
+                self.assertIn(r["key"], check["pilots"][0]["versus"], "paired against the Legend's list")
+            with open(os.path.join(run, "report.md"), encoding="utf8") as f:
+                self.assertIn("(deck builder)", f.read())
+
+
+@unittest.skipUnless(DLL, "needs RB_PY_DLL")
 class TrainingDealsFoundDecks(unittest.TestCase):
     def test_a_run_with_builder_found_deals_them_and_learns_nothing_of_a_builder(self):
         from . import test_builder_train as T

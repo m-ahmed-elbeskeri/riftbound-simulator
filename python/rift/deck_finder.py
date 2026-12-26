@@ -60,15 +60,23 @@ trained on them: every island begins again from its best `--carry` decks, played
 real lists again (meta islands) and `--scratch-fresh` new seeds (scratch islands). A deck survives only if it keeps
 winning as the bot learns to play it, and to play against it.
 
+**The deck builder** (`--builder`, a `rift.builder` checkpoint): it makes `--builder-share` of each meta island's new
+decks (`origin: builder`), which the surrogate screens and the units judge like the rest. Every generation writes
+`epoch-<k>/scores.jsonl`, each deck's units and mean score, and `rift.builder_fit` teaches the builder from those
+between epochs: `next --builder` gives the next epoch the refitted one. So the search trains the builder, and the
+builder starts the search from better decks.
+
 **The check** (`check --pilots`): the best found decks, the decks they started from, the field's decks and the best new
-decks, on fresh units, best of three (`--format match`) by default, under every pilot. A deck's place is its worst rate
+decks, and with a builder its own greedy deck of each Legend, on fresh units, best of three (`--format match`) by
+default, under every pilot. A deck's place is its worst rate
 over the pilots; a found deck counts as an improvement only if it beats its start under every pilot by `--z`
 standard errors. With `--heldout`, the found and new decks and their lists also play decks the search never met:
 a deck tuned to its field does worse there. `report.md` has it all.
 
 Files in `--run`: `run.json` (settings), `state.json` (decks, islands, epochs), `generations.jsonl` (each generation's
 numbers), `epoch-<k>/<meta|nursery>/games.jsonl` (each unit of each deck, so a stopped run goes on and nothing is
-played twice), `epoch-<k>/train-decks/`, `epoch-<k>/check-<i>/` and `check.json`, `report.md`.
+played twice), `epoch-<k>/scores.jsonl` (each deck's units and mean score), `epoch-<k>/train-decks/`,
+`epoch-<k>/check-<i>/` and `check.json`, `report.md`.
 """
 import argparse
 import json
@@ -341,6 +349,7 @@ class Finder:
         self.proposers = {}
         self.pilot = None
         self.games = {}
+        self.builder_net, self.builder_path = None, None
         self.rounds = [int(x) for x in str(settings["rounds"]).split(",")]
 
     # Numbers.
@@ -396,6 +405,58 @@ class Finder:
         hashes = list(dict.fromkeys(hashes))
         if hashes and self.has(key):
             self.games_for(key).scores([self.text(h) for h in hashes], range(units))
+
+    def write_scores(self):
+        """Every deck the epoch has played, its units and mean score on each field, to `epoch-<k>/scores.jsonl`: what
+        `rift.builder_fit` learns from. The units' own results stay in `games.jsonl` on the machine; this is pushed."""
+        k = len(self.state["epochs"]) - 1
+        path = os.path.join(self.epoch_dir(), "scores.jsonl")
+        rows = 0
+        with open(path + ".tmp", "w", encoding="utf8") as f:
+            for key in ("meta", "nursery"):
+                if not self.has(key):
+                    continue
+                for h, d in self.state["decks"].items():
+                    n = self.units_of(key, h)
+                    if n:
+                        f.write(json.dumps(dict(epoch=k, field=key, deck=h, legend=d["legend"], island=d["island"], origin=d["origin"], units=n, score=round(self.fitness(key, h), 5))) + "\n")
+                        rows += 1
+        os.replace(path + ".tmp", path)
+        return rows
+
+    def builder_of(self):
+        """The epoch's deck builder (`rift.builder`), loaded once, or None when the epoch has none."""
+        path = self.epoch().get("builder")
+        if not path:
+            return None
+        if self.builder_net is None or self.builder_path != path:
+            from . import builder as B
+
+            self.builder_net, self.builder_path = B.load_builder(path, self.rb, self.device), path
+        return self.builder_net
+
+    def built(self, isl, want, rng, seen):
+        """Up to `want` legal decks new to the run, sampled from the epoch's builder for island `isl`'s Legend."""
+        builder = self.builder_of()
+        if builder is None or want <= 0:
+            return []
+        out = []
+        made = builder.sample(isl["legend"], n=2 * want, temperature=self.settings.get("builder_temperature", 0.8), seed=int(rng.integers(2**31 - 1)))
+        for b in made:
+            if len(out) >= want:
+                break
+            if b.errors:
+                continue
+            spec = strip(b.spec)
+            if self.exclude and bans.banned_in(spec, self.exclude):
+                continue
+            text = canonical(spec)
+            h = deck_hash(text)
+            if h in seen or self.rb.validate_deck_json(text):
+                continue
+            seen.add(h)
+            out.append(dict(spec=spec, hash=h, parents=[], change="builder", origin="builder"))
+        return out
 
     def proposer(self, legend):
         if legend not in self.proposers:
@@ -519,12 +580,13 @@ class Finder:
         for i, h in planted:
             self.offer(i, h)
 
-    def start_epoch(self, pilot, field, carry=None):
-        """A new epoch: its field and pilot, the islands made (the first) or begun again from `carry`."""
+    def start_epoch(self, pilot, field, carry=None, builder=None):
+        """A new epoch: its field, pilot and deck builder (None: no built decks), the islands made (the first) or
+        begun again from `carry`."""
         s = self.settings
         k = len(self.state["epochs"])
         rng = np.random.default_rng([s["seed"], k, 0, 5])
-        self.state["epochs"].append(dict(pilot=pilot, seed=s["seed"] + EPOCH_SEED * k, field=field, nursery=None, started=time.time(), closed=None))
+        self.state["epochs"].append(dict(pilot=pilot, builder=builder, seed=s["seed"] + EPOCH_SEED * k, field=field, nursery=None, started=time.time(), closed=None))
         self.state["generation"] = 0
         self.games, self.pilot = {}, None
         planted = []
@@ -559,7 +621,7 @@ class Finder:
         nursery = [h for i, h in planted if self.state["islands"][i]["field"] == "nursery"]
         if nursery:
             self.epoch()["nursery"] = [dict(id=f"nursery-{h}", legend=self.state["decks"][h]["legend"], name=f"nursery {h}", text=self.text(h), weight=1.0 / len(nursery)) for h in nursery]
-        self.say(f"epoch {k}: {len(self.state['islands'])} islands, {len(planted)} seed decks, pilot {pilot}")
+        self.say(f"epoch {k}: {len(self.state['islands'])} islands, {len(planted)} seed decks, pilot {pilot}" + (f", deck builder {builder}" if builder else ""))
         self.plant(planted)
 
     def surrogate_for(self, key, rng):
@@ -590,6 +652,10 @@ class Finder:
         elites = sorted(isl["cells"].values())
         proposer = self.proposer(isl["legend"])
         out, seen = [], set(self.state["decks"])
+        # The epoch's builder makes `--builder-share` of them (meta islands only by default: a scratch island grows its
+        # own ideas, and the builder starts from the tournament lists).
+        if isl["kind"] == "meta" or s.get("builder_islands") == "all":
+            out += self.built(isl, int(round(want * s.get("builder_share", 0.5))), rng, seen)
         tries = 0
         while len(out) < want and tries < 20 * want:
             tries += 1
@@ -642,9 +708,10 @@ class Finder:
                 order = np.argsort(-(mean + s["explore"] * spread), kind="stable")
                 made = [made[j] for j in order[: s["children"]]]
             for m in made:
-                h = self.register(m["spec"], isl["id"], st["decks"][m["parents"][0]]["origin"], m["parents"], m["change"])
+                origin = m.get("origin") or st["decks"][m["parents"][0]]["origin"]
+                h = self.register(m["spec"], isl["id"], origin, m["parents"], m["change"])
                 entries.append((i, h))
-            record["islands"][isl["id"]] = dict(made=len(made))
+            record["islands"][isl["id"]] = dict(made=len(made), built=sum(1 for m in made if m["change"] == "builder"))
         # 3: successive halving within each island.
         finals = {}
         for key in ("meta", "nursery"):
@@ -664,8 +731,9 @@ class Finder:
             finals.update(alive)
         # 4: the archive.
         for i, hs in finals.items():
-            taken = sum(self.offer(i, h) for h in hs)
-            record["islands"][islands[i]["id"]]["taken"] = taken
+            took = [h for h in hs if self.offer(i, h)]
+            record["islands"][islands[i]["id"]]["taken"] = len(took)
+            record["islands"][islands[i]["id"]]["built_taken"] = sum(1 for h in took if st["decks"][h]["change"] == "builder")
         # 5: the leaders measured deeper.
         for key in ("meta", "nursery"):
             leaders = []
@@ -686,6 +754,7 @@ class Finder:
         with open(os.path.join(self.run, "generations.jsonl"), "a", encoding="utf8") as f:
             f.write(json.dumps(record) + "\n")
         save_state(self.run, st)
+        self.write_scores()
         tops = sorted(((rec.get("best_score") or 0, iid) for iid, rec in record["islands"].items()), reverse=True)[:3]
         self.say(f"epoch {k} generation {g}: {len(entries)} new decks played, {record['seconds']:.0f} s; best " + ", ".join(f"{iid} {sc:.3f}" for sc, iid in tops))
 
@@ -769,6 +838,7 @@ class Finder:
             f.write(",".join(paths))
         ep["closed"] = dict(confirmed=confirmed, new=new, train=paths, at=time.time())
         save_state(self.run, self.state)
+        self.write_scores()
         self.say(f"epoch {len(self.state['epochs']) - 1} closed: {sum(c['taken'] for c in confirmed.values())} confirmed of {len(confirmed)}, {len(new)} new decks; {len(paths)} decks for training")
         return ep["closed"]
 
@@ -807,9 +877,11 @@ class Finder:
 
     # The check.
 
-    def check(self, pilots, units, bo3, top, heldout=None):
+    def check(self, pilots, units, bo3, top, heldout=None, builder_decks=True, builder=None):
         """The best found and new decks, their starts and the field's decks, on fresh units under every pilot; with
-        `heldout` (decks, as the field's), the found and new decks and their lists against those too."""
+        `heldout` (decks, as the field's), the found and new decks and their lists against those too. With a deck
+        builder (`builder`, or the epoch's), its own deck of each Legend too, built greedily (`kind` builder), paired
+        against the Legend's tournament list: whether the builder alone, with no search, beats the lists (plan C7c)."""
         s, ep = self.settings, self.epoch()
         field_decks = [d for d in ep["field"] if d["weight"] > 0]
         # A found deck is measured against its Legend's tournament list, the first epoch's field deck: a later field
@@ -834,13 +906,30 @@ class Finder:
             for h in hs:
                 d = self.state["decks"][h]
                 rows.append(dict(key=h, kind=kind, legend=d["legend"], name=f"{d['legend']} {h}", text=d["text"], start=start_key.get(d["legend"]), nearest=d["nearest"], origin=d["origin"]))
-        data = dict(epoch=len(self.state["epochs"]) - 1, units=units, format="match" if bo3 else "game", z=s["z"], rows=rows,
+        path = (builder or ep.get("builder")) if builder_decks else None
+        if path:
+            from . import builder as B
+
+            made_by = B.load_builder(path, self.rb, self.device)
+            texts = {r["text"] for r in rows}
+            for legend in s["legends"]:
+                b = made_by.sample(legend, n=1, temperature=0, seed=0)[0]
+                spec = strip(b.spec)
+                if b.errors or (self.exclude and bans.banned_in(spec, self.exclude)):
+                    self.say(f"check: the deck builder's {legend} deck is not legal ({b.errors}), left out")
+                    continue
+                text = canonical(spec)
+                if text not in texts:
+                    texts.add(text)
+                    rows.append(dict(key=f"builder:{legend}", kind="builder", legend=legend, name=f"{legend} (deck builder)", text=text, start=start_key.get(legend)))
+        data = dict(epoch=len(self.state["epochs"]) - 1, units=units, format="match" if bo3 else "game", z=s["z"], builder=path, rows=rows,
                     pilots=self.measure(rows, field_decks, pilots, units, bo3, "check"))
         if heldout:
             # The found and new decks and their tournament lists against decks the search never met: a deck tuned to the
             # field it was searched against does not beat these lists as well (plan C9, "Overfitting to the field").
-            keys = {r["start"] for r in rows if r["kind"] in ("found", "new") and r.get("start")}
-            held_rows = [r for r in rows if r["kind"] in ("found", "new") or r["key"] in keys]
+            mine = ("found", "new", "builder")
+            keys = {r["start"] for r in rows if r["kind"] in mine and r.get("start")}
+            held_rows = [r for r in rows if r["kind"] in mine or r["key"] in keys]
             data["heldout"] = dict(decks=[d["id"] for d in heldout], rows=[r["key"] for r in held_rows],
                                    pilots=self.measure(held_rows, heldout, pilots, units, bo3, "heldout"))
         with open(os.path.join(self.epoch_dir(), "check.json"), "w", encoding="utf8") as f:
@@ -925,6 +1014,7 @@ def new_run(args, rb):
         nursery=args.nursery, graduate=args.graduate, new_overlap=args.new_overlap, confirm=args.confirm, z=args.z,
         train_new=args.train_new, own_share=args.own_share, own_k=args.own_k, carry=args.carry,
         surrogate_min=args.surrogate_min, surrogate_members=args.surrogate_members, surrogate_ridge=args.surrogate_ridge,
+        builder_share=args.builder_share, builder_temperature=args.builder_temperature, builder_islands=args.builder_islands,
         edges=edges, field_spec=args.field, weights_spec=args.weights,
     )
     os.makedirs(args.run, exist_ok=True)
@@ -948,7 +1038,7 @@ def command_build(args, rb):
     else:
         settings, state, field = new_run(args, rb)
         finder = finder_of(args, rb, settings, state)
-        finder.start_epoch(args.pilot, field)
+        finder.start_epoch(args.pilot, field, builder=args.builder or None)
         save_state(args.run, state)
     while state["generation"] < args.generations:
         finder.generation()
@@ -975,7 +1065,9 @@ def command_next(args, rb):
     finder = finder_of(args, rb, settings, state)
     finder.close()
     field, carry = finder.next_field(), finder.carried()
-    finder.start_epoch(args.pilot, field, carry)
+    # The deck builder: --builder (one fitted on what the closed epoch found, `rift.builder_fit`), or the last epoch's.
+    builder = args.builder or last.get("builder")
+    finder.start_epoch(args.pilot, field, carry, builder=builder)
     save_state(args.run, state)
 
 
@@ -990,7 +1082,7 @@ def command_check(args, rb):
         heldout = [dict(id=d["id"], legend=d["legend"], name=d["name"], text=d["text"], weight=1.0) for d in meta.field_decks(args.heldout, rb) if d["text"] not in played]
         if not heldout:
             raise SystemExit("check: every --heldout deck is in the search's field")
-    finder_of(args, rb, settings, state).check(pilots, args.units, args.format == "match", args.top, heldout)
+    finder_of(args, rb, settings, state).check(pilots, args.units, args.format == "match", args.top, heldout, builder_decks=not args.no_builder_decks, builder=args.builder or None)
     write_report(args.run)
 
 
@@ -1003,7 +1095,7 @@ def check_lines(data):
     lines = [f"## The check: {data['units']} units ({2 * data['units']} {unit}) a deck under each pilot", ""]
     lines.append("Each deck's rate against the field under each pilot, ranked by the worst of them. "
                  "Kind: `field` a deck of the field, `list` a Legend's tournament list no longer in it, `found` a Legend's best "
-                 "found deck, `new` a new deck.")
+                 "found deck, `new` a new deck, `builder` the deck builder's own deck of the Legend (built greedily, no search).")
     lines.append("")
     lines.append("| | Deck | Kind | " + " | ".join(names) + " | Worst |")
     lines.append("|---:|---|---|" + "---:|" * (len(pilots) + 1))
@@ -1011,7 +1103,7 @@ def check_lines(data):
         r = rows[j]
         cells = " | ".join(f"{100 * p['rates'][j]:.1f} +-{200 * p['se'][j]:.1f}" for p in pilots)
         lines.append(f"| {place} | {r['name']} | {r['kind']} | {cells} | {100 * worst[j]:.1f} |")
-    lines += ["", "**Found decks against their Legend's tournament list** (paired, every pilot; an improvement only if ahead under every pilot by "
+    lines += ["", "**Found, new and builder decks against their Legend's tournament list** (paired, every pilot; an improvement only if ahead under every pilot by "
               f"{data['z']} standard errors):", ""]
     lines.append("| Deck | " + " | ".join(names) + " | Improvement |")
     lines.append("|---|" + "---:|" * len(pilots) + "---|")
@@ -1137,12 +1229,17 @@ def main(argv=None):
     b.add_argument("--surrogate-min", type=int, default=40)
     b.add_argument("--surrogate-members", type=int, default=8)
     b.add_argument("--surrogate-ridge", type=float, default=3.0)
+    b.add_argument("--builder", default="", help="the first epoch's deck builder (a rift.builder checkpoint): it makes --builder-share of new decks")
+    b.add_argument("--builder-share", type=float, default=0.5, help="the share of an island's new decks the builder makes")
+    b.add_argument("--builder-temperature", type=float, default=0.8)
+    b.add_argument("--builder-islands", choices=("meta", "all"), default="meta", help="the islands the builder proposes to")
 
     d = sub.add_parser("decks", help="close the epoch: confirm each Legend's best, write the decks training deals")
     common(d)
     n = sub.add_parser("next", help="close the epoch and start the next with a new pilot")
     common(n)
     n.add_argument("--pilot", default=None)
+    n.add_argument("--builder", default="", help="the next epoch's deck builder (rift.builder_fit on this run); the last epoch's by default")
     c = sub.add_parser("check", help="the best decks, their starts, the field and new decks under several pilots")
     common(c)
     c.add_argument("--pilots", required=True, help="checkpoints, comma-separated")
@@ -1150,6 +1247,8 @@ def main(argv=None):
     c.add_argument("--format", choices=("match", "game"), default="match")
     c.add_argument("--top", type=int, default=8)
     c.add_argument("--heldout", default="", help="decks the search never played (as rift.meta matrix's --decks): the found decks and their lists against them too")
+    c.add_argument("--no-builder-decks", action="store_true", help="leave out the deck builder's own deck of each Legend")
+    c.add_argument("--builder", default="", help="the deck builder whose decks the check plays; the last epoch's by default")
     r = sub.add_parser("report", help="write report.md from what the run has")
     r.add_argument("--run", required=True)
     args = ap.parse_args(argv)
