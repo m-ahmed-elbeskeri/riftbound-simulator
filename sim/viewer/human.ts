@@ -14,6 +14,7 @@ import { duelSetup } from "../setup.js";
 import { loadModel, value } from "../value.js";
 import { autoPassNote, onlyPassing } from "./autopass.js";
 import { boardView, eventLinesOf } from "./frames.js";
+import type { BoardView } from "./frames.js";
 import { chooseBattlefield } from "../battlefields.js";
 import { eventsFor } from "../../engine/src/view.js";
 import { NetBot, isNetSpec } from "./netbot.js";
@@ -36,6 +37,20 @@ interface LogEntry {
   /** Outcomes worth reading, already phrased for the viewer. */
   events: { text: string; tag: string }[];
 }
+
+/**
+ * One log line with the board as it stood right after it, as the seat reading the log
+ * may see it. The server plays the bot's whole reply inside one request; the browser
+ * replays these at a pace a person can follow. Nothing here decides anything.
+ */
+export interface Step {
+  seq: number;
+  entry: LogEntry;
+  board: BoardView;
+}
+
+/** How many steps a seat keeps: far more than one bot turn makes. */
+const STEP_CAP = 400;
 
 /** Engine event lines that are pure bookkeeping for a reader. */
 const NOISE = /added \d+ (energy|\w+ power)|rune pool emptied|readied|paid |channeled|passes( priority| focus)?$|phase|thisTurn effects expire|must decide|turn \d+:|to the bottom of the rune/i;
@@ -115,6 +130,10 @@ interface Session {
   saved: boolean;
   /** Append the finished game to `runs/human/` (not for tests). */
   keep: boolean;
+  /** Each person's log lines with the board after each one (`Step`), newest last. */
+  steps: Partial<Record<PlayerId, Step[]>>;
+  /** The last step's number, shared by both seats. */
+  stepSeq: number;
 }
 
 const sessions = new Map<string, Session>();
@@ -178,7 +197,7 @@ export async function startSession(opts: SessionOptions): Promise<string> {
       }
     }
     const s = deal(opts, seed, chosen, botPick, net);
-    if (note !== null) s.log.push({ who: "game", label: "", text: note, kind: "info", turn: 0, events: [] });
+    if (note !== null) writeLog(s, s.human, { who: "game", label: "", text: note, kind: "info", turn: 0, events: [] });
     await net.start(s.decks, seed, opts.seat === 0 ? [chosen, botPick] : [botPick, chosen], s.state);
     await play(s);
     return s.id;
@@ -218,6 +237,8 @@ function deal(opts: SessionOptions, seed: number, chosen: string | undefined, bo
     autoEnd: opts.autoEnd ?? true,
     saved: false,
     keep: opts.keep ?? true,
+    steps: {},
+    stepSeq: 0,
     record: {
       seed,
       decks,
@@ -277,7 +298,7 @@ function apply(s: Session, move: Move, who: PlayerId, options: number): void {
       .map((line) => ({ text: line, tag: tagOf(line) }));
     const text = quiet ? "" : friendlyText(move, who === viewer);
     // The raw label can name a private pick, so only its own player sees it.
-    if (!quiet || events.length > 0) logOf(s, viewer).push({ who, label: quiet || who !== viewer ? "" : move.label, text, kind: move.kind, turn: turnBefore, events });
+    if (!quiet || events.length > 0) writeLog(s, viewer, { who, label: quiet || who !== viewer ? "" : move.label, text, kind: move.kind, turn: turnBefore, events });
   }
 }
 
@@ -287,7 +308,21 @@ function logOf(s: Session, seat: PlayerId): LogEntry[] {
   return (s.logs[seat] ??= []);
 }
 
-const round = (x: number) => Math.round(x * 1000) / 1000;
+/** The board as `seat` may see it: the other seat's hand hidden, reveals remembered. */
+function boardFor(s: Session, seat: PlayerId): BoardView {
+  return boardView(s.state, [s.decks[0].name, s.decks[1].name], seat === "p1" ? "p2" : "p1", s.known);
+}
+
+/** A line in a seat's log, kept with the board as that seat sees it right after (`Step`). */
+function writeLog(s: Session, seat: PlayerId, entry: LogEntry): void {
+  logOf(s, seat).push(entry);
+  const steps = (s.steps[seat] ??= []);
+  s.stepSeq += 1;
+  steps.push({ seq: s.stepSeq, entry, board: boardFor(s, seat) });
+  if (steps.length > STEP_CAP) steps.splice(0, steps.length - STEP_CAP);
+}
+
+const round =(x: number) => Math.round(x * 1000) / 1000;
 const PASSIVE = new Set(["pass", "focus"]);
 
 /**
@@ -342,7 +377,7 @@ function advance(s: Session): NetTurn | null {
         // game skipping you: say what was on the chain, and which Reactions in
         // hand could not be used, so it is still seen.
         const note = autoPassNote(s.state, actor, s.bot === null ? "Opponent" : "Bot");
-        if (note !== null) logOf(s, actor).push({ who: "game", label: "", text: note, kind: "info", turn: s.state.turn.number, events: [] });
+        if (note !== null) writeLog(s, actor, { who: "game", label: "", text: note, kind: "info", turn: s.state.turn.number, events: [] });
         apply(s, moves[0]!, actor, moves.length);
         continue;
       }
@@ -350,7 +385,7 @@ function advance(s: Session): NetTurn | null {
       const onlyEnding = moves.every((m) => PASSIVE.has(m.kind) || m.kind === "endTurn");
       if (s.autoEnd && onlyEnding) {
         const end = moves.find((m) => m.kind === "endTurn") ?? moves[0]!;
-        logOf(s, actor).push({ who: "game", label: "", text: "Nothing left to do, so your turn was ended for you.", kind: "info", turn: s.state.turn.number, events: [] });
+        writeLog(s, actor, { who: "game", label: "", text: "Nothing left to do, so your turn was ended for you.", kind: "info", turn: s.state.turn.number, events: [] });
         apply(s, end, actor, moves.length);
         continue;
       }
@@ -388,7 +423,7 @@ async function play(s: Session): Promise<void> {
     s.failure = `The network stopped this game: ${(e as Error).message}`;
     s.waiting = null;
     s.moves = [];
-    logOf(s, s.human).push({ who: "game", label: "", text: s.failure, kind: "info", turn: s.state.turn.number, events: [] });
+    writeLog(s, s.human, { who: "game", label: "", text: s.failure, kind: "info", turn: s.state.turn.number, events: [] });
     if (s.bot instanceof NetBot) s.bot.close();
     throw new Error(s.failure);
   }
@@ -401,7 +436,7 @@ function finish(s: Session): void {
   s.record.points = [s.state.players.p1!.points, s.state.players.p2!.points];
   s.record.turns = s.state.turn.number;
   for (const seat of s.humans) {
-    logOf(s, seat).push({ who: "game", label: "", text: s.state.winner === seat ? "Victory!" : "Defeat.", kind: "end", turn: s.state.turn.number, events: [] });
+    writeLog(s, seat, { who: "game", label: "", text: s.state.winner === seat ? "Victory!" : "Defeat.", kind: "end", turn: s.state.turn.number, events: [] });
   }
   if (s.keep) new RunDir("human", s.bot === null ? "llm-vs-llm" : "human").append("games.jsonl", s.record);
 }
@@ -548,16 +583,56 @@ function splitInProgress(state: GameState): { source: string; remaining: number;
   };
 }
 
-export function view(id: string, withHints: boolean, as?: PlayerId) {
+/** The network's advice for one move list (`NetBot.advise`): each move's probability, and its win estimate. */
+interface Coach {
+  moves: Move[];
+  p: (number | null)[];
+  win: number;
+}
+
+/** Advice asked once a decision, kept with the move list it is about (a new decision is a new list). */
+const coaching = new WeakMap<Move[], Coach | null>();
+
+/**
+ * `view`, its coach the network when the bot is one: what the network would play from this seat
+ * (the policy over the seat's moves, the same observation it plays from) and its estimate that the
+ * seat wins. Against a TypeScript bot, or when the network cannot answer, the coach is the value
+ * model as before.
+ */
+export async function viewWithCoach(id: string, withHints: boolean, as?: PlayerId, since?: number) {
+  const s = sessions.get(id);
+  if (s === undefined || !withHints || !(s.bot instanceof NetBot)) return view(id, withHints, as, since);
+  const me = as !== undefined && s.humans.includes(as) ? as : s.human;
+  const moves = s.waiting === me ? s.moves : [];
+  if (moves.length > 0 && s.failure === null && !coaching.has(moves)) {
+    try {
+      coaching.set(moves, { moves, ...(await s.bot.advise(me, moves)) });
+    } catch (e) {
+      console.error(`net coach: ${(e as Error).message}`);
+      coaching.set(moves, null);
+    }
+  }
+  return view(id, withHints, as, since, coaching.get(moves) ?? undefined);
+}
+
+/**
+ * What the seat `as` sees. `since`: the last step number the browser has drawn; the steps
+ * after it come back in `steps` (oldest first) so it can replay them. Without it, none do.
+ */
+export function view(id: string, withHints: boolean, as?: PlayerId, since?: number, coach?: Coach) {
   const s = sessions.get(id);
   if (s === undefined) throw new Error("no such game");
   const me = as !== undefined && s.humans.includes(as) ? as : s.human;
-  const bot = me === "p1" ? "p2" : "p1";
-  const names = [s.decks[0].name, s.decks[1].name];
   // Only the seat being asked sees the moves; the other is waiting.
   const mine = s.waiting === me ? s.moves : [];
-  const hints = withHints ? mine.map((m) => value(model, settle(m.next), me)) : null;
-  const best = hints ? hints.indexOf(Math.max(...hints)) : -1;
+  // The network's advice when it was asked about this very list (`viewWithCoach`), else the value model's
+  // estimate after each move.
+  const net = withHints && coach !== undefined && coach.moves === mine ? coach : undefined;
+  const hints: (number | null)[] | null = !withHints ? null : net ? net.p : mine.map((m) => value(model, settle(m.next), me));
+  let best = -1;
+  hints?.forEach((h, i) => {
+    if (h !== null && (best < 0 || h > hints[best]!)) best = i;
+  });
   return {
     id: s.id,
     seed: s.seed,
@@ -568,9 +643,13 @@ export function view(id: string, withHints: boolean, as?: PlayerId) {
     error: s.failure,
     winner: s.state.winner,
     prompt: s.state.pending?.player === me ? s.state.pending.prompt.kind : null,
-    board: boardView(s.state, names, bot, s.known),
+    board: boardFor(s, me),
+    stepSeq: s.stepSeq,
+    steps: since === undefined ? [] : (s.steps[me] ?? []).filter((st) => st.seq > since),
     split: splitInProgress(s.state),
-    winChance: value(model, s.state, me),
+    winChance: net ? net.win : value(model, s.state, me),
+    /** Who the coach is: the network the bot plays with, or the TypeScript value model. */
+    coach: net ? "network" : "value model",
     moves: mine.map((m, i) => ({
       i,
       label: m.label,

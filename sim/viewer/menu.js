@@ -18,6 +18,9 @@ const TIERS = [
 
 // The trained play network (plan Phase B, `python -m rift.train`): one tier per checkpoint the
 // server finds (`/api/networks`), played as the bot spec `net:<checkpoint>`.
+/** A champion's splash by name, as Data Dragon keys them (the few that are not the name without spaces and marks). */
+const DDRAGON_KEYS = { "Kai'Sa": "Kaisa", "Kha'Zix": "Khazix", LeBlanc: "Leblanc", "Renata Glasc": "Renata", "Cho'Gath": "Chogath", "Vel'Koz": "Velkoz", "Bel'Veth": "Belveth", Wukong: "MonkeyKing", "Nunu & Willump": "Nunu" };
+const splashOf = (name) => `https://ddragon.leagueoflegends.com/cdn/img/champion/loading/${DDRAGON_KEYS[name] ?? name.replace(/[^A-Za-z0-9]/g, "")}_0.jpg`;
 const NET_TIER = { rank: "Network", level: 5, splash: "Viktor", desc: "The play network, trained by reinforcement learning on games against itself. No search: it answers in a moment." };
 
 const store = {
@@ -27,18 +30,18 @@ const store = {
 
 const MENU = {
   decks: null,
-  pick: { tier: store.get("tier", "veteran"), mine: store.get("mine", "0"), bot: "random" },
+  pick: { tier: store.get("tier", "veteran"), mine: store.get("mine", "0"), bot: "random", champ: store.get("champ", null), opp: store.get("opp", "mirror"), set: store.get("set", "proper") },
   recorded: new Set(),
   logoClicks: 0,
   logoTimer: null,
 
   settings() {
-    return Object.assign({ coach: false, autoPass: true, autoEnd: true, video: true, seat: "random" }, store.get("settings", {}));
+    return Object.assign({ coach: false, autoPass: true, autoEnd: true, video: true, seat: "random", botSpeed: "normal", theme: "dark" }, store.get("settings", {}));
   },
 
   /** The fixed tiers, then a tier for each trained network the server has. */
   tiers() {
-    const nets = (this.networks || []).map((n) => ({ ...NET_TIER, id: `net-${n.label}`, name: "Trained network", bot: n.spec, desc: `${NET_TIER.desc} Checkpoint ${n.label}.` }));
+    const nets = (this.networks || []).map((n) => ({ ...NET_TIER, id: `net-${n.label}`, name: "Trained network", short: "Network", bot: n.spec, desc: `${NET_TIER.desc} Checkpoint ${n.label}.` }));
     return [...TIERS, ...nets];
   },
 
@@ -84,7 +87,15 @@ const MENU = {
 
   record() { return store.get("rec", {}); },
 
+  /** The table's colours: dark (default), light, or whatever the system uses. */
+  applyTheme() {
+    const t = this.settings().theme;
+    const light = t === "light" || (t === "system" && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
+    document.body.classList.toggle("theme-light", light);
+  },
+
   show(screen = "main") {
+    this.applyTheme();
     document.body.style.removeProperty("--p1");
     document.body.style.removeProperty("--p2");
     document.body.classList.add("menu-mode");
@@ -125,7 +136,7 @@ const MENU = {
       <div class="mm-list">
         <button class="mode-btn" data-go="champions">
           <span class="ico sym">⚔</span>
-          <span class="txt"><b>Mirror Match</b><small>You and the machine play the same deck</small></span>
+          <span class="txt"><b>Play</b><small>Choose your deck and the machine's, then your opponent</small></span>
           <span class="arr">›</span>
         </button>
         <button class="mode-btn locked" disabled title="Coming soon">
@@ -223,22 +234,33 @@ const MENU = {
     this.emberRaf = requestAnimationFrame(tick);
   },
 
-  /** Mirror Match: pick the champion (deck) both sides will play. */
+  /** Deck select: your deck (a proper deck, or one of the field after the bans), the machine's deck, your seat and battlefield. */
   async champions() {
     const decks = await this.ensureDecks();
-    // Each mirror deck is the stock list whose champion this is; a champion
-    // whose cards aren't in the engine yet shows as coming soon.
-    const stockOf = (champion) => decks.find((d) => /^\d+$/.test(d.ref) && d.championName.startsWith(champion));
-    const CHAMPS = [
-      { champion: "Master Yi", name: "Master Yi", title: "Wuju Bladesman", splash: "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/MasterYi_0.jpg", clip: "https://d28xe8vt774jo5.cloudfront.net/champion-abilities/0011/ability_0011_Q1.webm" },
-      { champion: "Vex", name: "Vex", title: "The Gloomist", splash: "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Vex_0.jpg", clip: "https://d28xe8vt774jo5.cloudfront.net/champion-abilities/0711/ability_0711_Q1.webm" },
-      { champion: "Kennen", name: "Kennen", title: "Heart of the Tempest", splash: "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Kennen_0.jpg", clip: "https://d28xe8vt774jo5.cloudfront.net/champion-abilities/0085/ability_0085_Q1.webm" },
-    ].map((c) => ({ ...c, ref: stockOf(c.champion)?.ref ?? null }));
+    const postban = decks.filter((d) => d.group === "postban").sort((a, b) => a.order - b.order);
+    const set = this.pick.set === "postban" && postban.length ? "postban" : "proper";
+    // The proper decks (sim/playtest/PLAYTEST.md), each marked by the server with its alias.
+    const PROPER = [
+      { alias: "yi", name: "Master Yi", title: "Wuju Bladesman", splash: "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/MasterYi_0.jpg", clip: "https://d28xe8vt774jo5.cloudfront.net/champion-abilities/0011/ability_0011_Q1.webm" },
+      { alias: "vex", name: "Vex", title: "The Gloomist", splash: "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Vex_0.jpg", clip: "https://d28xe8vt774jo5.cloudfront.net/champion-abilities/0711/ability_0711_Q1.webm" },
+      { alias: "kennen", name: "Kennen", title: "Heart of the Tempest", splash: "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Kennen_0.jpg", clip: "https://d28xe8vt774jo5.cloudfront.net/champion-abilities/0085/ability_0085_Q1.webm" },
+      { alias: "irelia", name: "Irelia", title: "Blade Dancer", splash: "https://ddragon.leagueoflegends.com/cdn/img/champion/loading/Irelia_0.jpg", clip: "https://d28xe8vt774jo5.cloudfront.net/champion-abilities/0039/ability_0039_Q1.webm" },
+    ];
+    // The field after the 2026-11-23 bans: each Legend's tournament list, banned cards replaced (the server's order).
+    const CHAMPS = set === "proper"
+      ? PROPER.map((c) => ({ ...c, ref: decks.find((d) => d.proper === c.alias)?.ref ?? null }))
+      : postban.map((d, i) => {
+          // The Legend card's name is its title ("The Exile"); the champion card names the character.
+          const name = d.championName.split(", ")[0];
+          return { alias: null, name, title: d.legendName, splash: splashOf(name), clip: null, ref: d.ref, note: `${i + 1}. ${d.note || ""}` };
+        });
     const ready = CHAMPS.filter((c) => c.ref !== null);
     const sel = ready.find((c) => c.ref === this.pick.champ) || ready[0];
     this.pick.champ = sel.ref;
+    if (this.pick.opp !== "mirror" && !ready.some((c) => c.ref === this.pick.opp)) this.pick.opp = "mirror";
     const deck = decks.find((d) => d.ref === sel.ref);
-    // Battlefield: "random" is the Duel rule (R485.5); choosing one has the bot choose too.
+    const s = this.settings();
+    // Battlefield: "random" is the Duel rule (R485.5); choosing one has the machine choose too.
     const bfIds = deck ? deck.spec.battlefields : [];
     if (!bfIds.includes(this.pick.bf)) this.pick.bf = "random";
     const bfOpts = [{ id: "random", name: "Random" }, ...bfIds.map((id, i) => ({ id, name: deck.battlefieldNames[i] }))];
@@ -249,41 +271,56 @@ const MENU = {
       const a = art(c.name);
       return `<div class="dl-card" data-art="${esc(a)}"><span class="thumb">${a ? `<img src="${esc(a)}" alt="">` : ""}</span><span class="n">${c.n}×</span><span class="nm">${esc(c.name)}</span><span class="cost">${c.cost}</span></div>`;
     }).join("");
+    // In the post-ban list a Legend can have several decks: say which each is.
+    const kindOf = (ref) => {
+      const file = String(ref).split("/").pop();
+      return /^found-/.test(file) ? "found build" : /^new-/.test(file) ? "new build" : /^built-/.test(file) ? "deck builder" : /-repaired\.json$/.test(file) ? "repaired list" : "tournament list";
+    };
+    const oppOpts = [{ ref: "mirror", name: "Same deck" }, ...ready.map((c) => ({ ref: c.ref, name: set === "postban" ? `${c.name}, ${c.title} (${kindOf(c.ref)})` : c.name }))];
+    const oppPicker = oppOpts.length > 6
+      ? `<select class="oppsel" data-opp-select="1">${oppOpts.map((o) => `<option value="${esc(o.ref)}" ${this.pick.opp === o.ref ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select>`
+      : `<div class="seg">${oppOpts.map((o) => `<button class="${this.pick.opp === o.ref ? "on" : ""}" data-opp="${esc(o.ref)}">${esc(o.name)}</button>`).join("")}</div>`;
+    const sub = set === "proper"
+      ? "The four proper decks. Pick yours, then the machine's."
+      : "The field after the 23 November bans: each Legend's tournament list, banned cards replaced, and the deck builder's two legal decks. The deck finder's builds come first; the rest in order of a round robin the machine played against itself.";
     this.root().innerHTML = this.frame(`<div class="screen">
-      <div class="scr-head"><button class="back-btn" data-back="1">‹</button><div><div class="scr-title">Mirror Match</div><div class="scr-sub">Choose the champion both sides will play. Same deck, same odds.</div></div></div>
+      <div class="scr-head"><button class="back-btn" data-back="1">‹</button><div><div class="scr-title">Choose your deck</div><div class="scr-sub">${esc(sub)}</div></div>
+        ${postban.length ? `<div class="seg setseg">${[["proper", "Proper decks"], ["postban", "After the bans"]].map(([k, label]) => `<button class="${set === k ? "on" : ""}" data-set="${k}">${label}</button>`).join("")}</div>` : ""}</div>
       <div class="champsel">
         <div class="champs">
           ${CHAMPS.map((c) => `<div class="champ ${c.ref === null ? "locked" : ""} ${c.ref !== null && c.ref === sel.ref ? "sel" : ""}" ${c.ref !== null ? `data-champ="${esc(c.ref)}"` : ""}>
-            <img class="splash" src="${esc(c.splash)}" alt=""><video class="anim" src="${esc(c.clip)}" muted loop playsinline preload="auto"></video>
-            <div class="grad"></div><div class="body"><div class="nm">${esc(c.name)}</div><div class="tt">${c.ref === null ? "Coming soon" : esc(c.title)}</div></div></div>`).join("")}
+            <img class="splash" src="${esc(c.splash)}" alt="" onerror="this.style.visibility='hidden'">${c.clip ? `<video class="anim" src="${esc(c.clip)}" muted loop playsinline preload="none"></video>` : ""}
+            <div class="grad"></div><div class="body"><div class="nm">${esc(c.name)}</div><div class="tt">${c.ref === null ? "Coming soon" : esc(c.title)}</div>${c.note ? `<div class="note">${esc(c.note)}</div>` : ""}</div></div>`).join("")}
         </div>
         <div class="decklist">
           ${deck ? `<div class="dl-head"><div><div class="dl-title">${esc(sel.name)}: ${esc(sel.title)}</div>
             <div class="dl-meta">Legend <b>${esc(deck.legendName)}</b> · Champion <b>${esc(deck.championName)}</b> · ${count(deck.cards)} cards</div>
             <div class="dl-meta">Battlefields: ${esc(deck.battlefieldNames.join(" · "))}</div>
+            ${sel.note ? `<div class="dl-meta">${esc(sel.note)}</div>` : ""}
+            <div class="bfpick"><span>The machine plays</span>${oppPicker}</div>
+            <div class="bfpick"><span>You go</span><div class="seg">${["first", "random", "second"].map((x) => `<button class="${s.seat === x ? "on" : ""}" data-seat="${x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join("")}</div></div>
             <div class="bfpick"><span>Your battlefield</span><div class="seg">${bfOpts.map((b) => `<button class="${this.pick.bf === b.id ? "on" : ""}" data-bf="${esc(b.id)}" ${b.id !== "random" && art(b.name) ? `data-art="${esc(art(b.name))}"` : ""}>${esc(b.name)}</button>`).join("")}</div>
-            <small>${this.pick.bf === "random" ? "Both battlefields are picked at random, as the Duel rules say." : "The bot chooses its own at the same time, knowing only your legend."}</small></div></div></div>
+            <small>${this.pick.bf === "random" ? "Both picked at random, as a single game (Duel) has it. In a best-of-three match each player chooses: pick yours to play it that way." : "The machine chooses its own at the same time, knowing only your legend, as in a best-of-three match."}</small></div></div></div>
           <div class="dl-body">
             <div class="dl-sec"><h6>Units · ${count(groups.unit)}</h6>${cardList(groups.unit)}</div>
             <div class="dl-sec"><h6>Spells · ${count(groups.spell)}</h6>${cardList(groups.spell)}${groups.gear.length ? `<h6>Gear · ${count(groups.gear)}</h6>${cardList(groups.gear)}` : ""}</div>
           </div>` : '<p class="muted">Deck not found.</p>'}
         </div>
       </div>
-      <div class="launch"><button class="hx-btn go" id="tonext"><span>Choose difficulty</span><span class="arr">›</span></button></div>
+      <div class="launch"><button class="hx-btn go" id="tonext"><span>Choose your opponent</span><span class="arr">›</span></button></div>
     </div>`);
     this.root().querySelector("[data-back]").onclick = () => this.main();
     this.root().querySelectorAll("[data-bf]").forEach((el) => (el.onclick = () => { this.pick.bf = el.dataset.bf; this.champions(); }));
-    this.root().querySelectorAll(".champ").forEach((el) => {
-      if (el.classList.contains("locked")) {
-        const v = el.querySelector("video.anim");
-        el.onmouseenter = () => { v.currentTime = 0; v.play().catch(() => {}); el.classList.add("playing"); };
-        el.onmouseleave = () => { el.classList.remove("playing"); v.pause(); };
-      }
-    });
+    this.root().querySelectorAll("[data-opp]").forEach((el) => (el.onclick = () => { this.pick.opp = el.dataset.opp; store.set("opp", this.pick.opp); this.champions(); }));
+    const oppSel = this.root().querySelector("[data-opp-select]");
+    if (oppSel) oppSel.onchange = () => { this.pick.opp = oppSel.value; store.set("opp", this.pick.opp); this.champions(); };
+    this.root().querySelectorAll("[data-set]").forEach((el) => (el.onclick = () => { this.pick.set = el.dataset.set; store.set("set", this.pick.set); this.champions(); }));
+    this.root().querySelectorAll("[data-seat]").forEach((el) => (el.onclick = () => { store.set("settings", { ...this.settings(), seat: el.dataset.seat }); this.champions(); }));
     this.root().querySelectorAll("[data-champ]").forEach((el) => {
-      el.onclick = () => { this.pick.champ = el.dataset.champ; this.champions(); };
+      el.onclick = () => { this.pick.champ = el.dataset.champ; store.set("champ", this.pick.champ); this.champions(); };
       const v = el.querySelector("video.anim");
-      el.onmouseenter = () => { v.currentTime = 0; v.play().catch(() => {}); el.classList.add("playing"); };
+      if (!v) return;
+      el.onmouseenter = () => { v.preload = "auto"; v.currentTime = 0; v.play().catch(() => {}); el.classList.add("playing"); };
       el.onmouseleave = () => { el.classList.remove("playing"); setTimeout(() => { if (!el.classList.contains("playing")) v.pause(); }, 400); };
     });
     document.getElementById("tonext").onclick = () => this.play();
@@ -343,7 +380,8 @@ const MENU = {
       this.pick.tier = el.dataset.tier;
       store.set("tier", this.pick.tier);
       el.classList.add("sel", "launching");
-      el.querySelector(".rec").textContent = "Shuffling up…";
+      const isNet = this.tiers().some((t) => t.id === el.dataset.tier && String(t.bot).startsWith("net:"));
+      el.querySelector(".rec").textContent = isNet ? "Loading the network (a few seconds)…" : "Shuffling up…";
       this.startFocus().finally(() => { this.starting = false; });
     }));
   },
@@ -389,11 +427,16 @@ const MENU = {
     document.getElementById("battle").onclick = () => this.start();
   },
 
-  /** Version 1: always Master Yi vs Master Yi. */
+  /** Your deck from the deck select, the machine's (the same one for a mirror), then play. */
   startFocus() {
     this.pick.mine = this.pick.champ || FOCUS_DECK;
-    this.pick.bot = this.pick.champ || FOCUS_DECK;
+    this.pick.bot = this.pick.opp && this.pick.opp !== "mirror" ? this.pick.opp : this.pick.mine;
     return this.start(this.pick.bf);
+  },
+
+  /** The same decks, opponent and battlefield choice again. */
+  rematch() {
+    return this.start(this.pick.bf || "random");
   },
 
   async start(battlefield = "random") {
@@ -407,7 +450,7 @@ const MENU = {
     try {
       const data = await api(`/api/human/new?hints=${s.coach ? 1 : 0}`, { method: "POST", body: JSON.stringify({ deck: this.pick.mine, botDeck, bot: tier.bot, seat, autoPass: s.autoPass, autoEnd: s.autoEnd, battlefield }) });
       this.last = { botDeck, seat };
-      H = { id: data.id, data, sel: null, hints: s.coach, logOpen: false, busy: false, toasts: [], tier: tier.id, tierName: tier.name };
+      H = { id: data.id, data, sel: null, hints: s.coach, logOpen: store.get("logOpen", false), busy: false, seq: data.stepSeq, tier: tier.id, tierName: tier.short || tier.name };
       document.body.classList.remove("menu-mode");
       this.root().innerHTML = "";
       renderHuman();
@@ -447,6 +490,8 @@ const MENU = {
         <h5>Winning</h5><p>First to 8 points. Score by <b>conquering</b> a battlefield (winning it) and by <b>holding</b> battlefields at the start of your turn.</p>
         <h5>Playing cards</h5><ul>
           <li><b>Drag</b> a glowing card onto a battlefield or your base, or <b>click</b> it for its options. Runes are tapped for you automatically.</li>
+          <li>A spell or ability with a target: click it, then click a glowing target on the board, then <b>Confirm</b>. Esc or right-click cancels.</li>
+          <li><b>Right-click</b> any card (or long-press on a touch screen) to read it big.</li>
           <li>Click a <b>rune</b> to tap it (+1 energy) or recycle it (+1 power of its domain) yourself.</li>
           <li><b>Shift-click</b> several units, then drag one, to move them together.</li>
           <li>Your <b>face-down</b> cards glow on the battlefield when you can reveal them.</li></ul>
@@ -466,11 +511,17 @@ const MENU = {
         ${row("autoPass", "Auto-pass when all I can do is pass")}
         ${row("autoEnd", "Auto-end my turn when nothing is left to do")}
         ${row("video", "Animated main-menu background")}
+        <h5>Bot speed</h5><p>How fast the machine's moves are replayed on the board. Space skips ahead during a game.</p>
+        <div class="seg" id="speedseg">${["slow", "normal", "fast", "instant"].map((x) => `<button class="${s.botSpeed === x ? "on" : ""}" data-speed="${x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join("")}</div>
+        <h5>Table colours</h5>
+        <div class="seg" id="themeseg">${[["dark", "Dark"], ["light", "Light"], ["system", "Match system"]].map(([x, l]) => `<button class="${s.theme === x ? "on" : ""}" data-theme="${x}">${l}</button>`).join("")}</div>
         <h5>Records</h5><p>Wins and losses are kept in this browser. <a href="#" id="resetrec" style="color:#0ac8b9">Reset records</a></p>
       </div></div>`);
     this.root().querySelector("[data-back]").onclick = () => this.main();
     this.root().querySelectorAll("[data-k]").forEach((el) => (el.onchange = () => { store.set("settings", { ...this.settings(), [el.dataset.k]: el.checked }); if (el.dataset.k === "video") this.options(); }));
     document.getElementById("resetrec").onclick = (e) => { e.preventDefault(); store.set("rec", {}); this.options(); };
+    this.root().querySelectorAll("[data-speed]").forEach((el) => (el.onclick = () => { store.set("settings", { ...this.settings(), botSpeed: el.dataset.speed }); this.options(); }));
+    this.root().querySelectorAll("[data-theme]").forEach((el) => (el.onclick = () => { store.set("settings", { ...this.settings(), theme: el.dataset.theme }); this.applyTheme(); this.options(); }));
   },
 
   builder() { location.href = "/builder"; },

@@ -76,7 +76,7 @@ function unitCard(u, opts, w) {
 
 function scoreHtml(p, victory) {
   const segs = Array.from({ length: victory }, (_, i) => `<i class="${i < p.points ? "on" : ""} ${i === victory - 1 ? "goal" : ""}"></i>`).join("");
-  return `<div class="score2" title="${p.points} of ${victory} points to win"><div class="num"><b>${p.points}</b><span>/ ${victory}</span></div><div class="segs">${segs}</div></div>`;
+  return `<div class="score2" data-score="${p.id}" title="${p.points} of ${victory} points to win"><div class="num"><b>${p.points}</b><span>/ ${victory}</span></div><div class="segs">${segs}</div></div>`;
 }
 
 function poolHtml(p) {
@@ -109,13 +109,13 @@ function pilesHtml(p, hideContents) {
   const top = p.trashCards && p.trashCards.length ? p.trashCards[p.trashCards.length - 1] : null;
   const backs = Math.min(3, Math.max(1, Math.ceil(p.deck / 14)));
   return `
-    <div class="stack pile ${deckKey ? "open" : ""}" ${deckKey ? `data-pile="${deckKey}" title="click to see what's left in the deck"` : 'title="main deck"'}>
+    <div class="stack pile ${deckKey ? "open" : ""}" data-pilekind="deck" data-owner="${p.id}" ${deckKey ? `data-pile="${deckKey}" title="Deck: ${p.deck} cards. Click to see what's left in it"` : `title="Deck: ${p.deck} cards"`}>
       <div class="deckstack">${p.deck ? Array.from({ length: backs }, () => '<div class="back" style="--w:62px"></div>').join("") : '<div class="emptyslot" style="--w:62px"></div>'}</div>
       <span class="count">${p.deck}</span><div class="slotlabel">Deck</div></div>
-    <div class="stack pile ${trashKey ? "open" : ""}" ${trashKey ? `data-pile="${trashKey}" title="click to browse the trash"` : ""}>
+    <div class="stack pile ${trashKey ? "open" : ""}" data-pilekind="trash" data-owner="${p.id}" ${trashKey ? `data-pile="${trashKey}" title="Trash: ${p.trash} cards. Click to browse it"` : 'title="Trash: empty"'}>
       ${top ? cardFace(top, { w: 62 }) : '<div class="emptyslot" style="--w:62px"></div>'}
       <span class="count">${p.trash}</span><div class="slotlabel">Trash</div></div>
-    <div class="stack pile" title="rune deck"><div class="back rune" style="--w:44px"></div><span class="count">${p.runeDeck ?? "?"}</span><div class="slotlabel">Runes</div></div>`;
+    <div class="stack pile" data-pilekind="runes" data-owner="${p.id}" title="Rune deck: ${p.runeDeck ?? "?"} runes"><div class="back rune" style="--w:44px"></div><span class="count">${p.runeDeck ?? "?"}</span><div class="slotlabel">Runes</div></div>`;
 }
 
 function legendHtml(p, opts = {}) {
@@ -215,7 +215,7 @@ function chainHtml(b, opts = {}) {
   const items = b.chain.map((c, i) => {
     const top = i === b.chain.length - 1;
     const card = cardFace({ name: c.name, type: c.kind, text: c.text }, { w: 92, owner: c.controller, state: [`${kindLabel(c.kind)} by ${c.controller}`, c.targets.length ? `targeting ${c.targets.join(", ")}` : ""] });
-    return `${i > 0 ? '<div class="ch-arrow" title="responds to the item on its left">◀<span>responds</span></div>' : ""}
+    return `${i > 0 ? '<div class="ch-arrow" title="responds to the item on its left"><i></i><span>responds to</span></div>' : ""}
       <div class="ch-item ${top ? "top" : ""}" style="--seat:var(--${c.controller})">
         <div class="ch-who">${who(c.controller)}</div>${card}
         <div class="ch-kind">${kindLabel(c.kind)}</div>
@@ -224,7 +224,8 @@ function chainHtml(b, opts = {}) {
       </div>`;
   }).join("");
   const pr = b.priority;
-  const prText = pr ? (opts.names?.[pr] === "You" ? "Your priority: add a Reaction, or pass to let it resolve" : `${who(pr)} has priority…`) : "resolving…";
+  // A question waiting on a chain item (its target, a cost) comes before priority.
+  const prText = opts.chainNote || (pr ? (opts.names?.[pr] === "You" ? "Your priority: add a Reaction, or pass to let it resolve" : `${who(pr)} has priority`) : "resolving");
   return `<div class="chain3"><div class="ch-head"><span class="ch-title">The Chain</span><span class="ch-sub">last in resolves first</span><span class="ch-pr" style="--seat:var(--${pr || "gold"})">${prText}</span></div><div class="ch-row">${items}</div></div>`;
 }
 

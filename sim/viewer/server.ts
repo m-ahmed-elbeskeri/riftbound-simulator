@@ -17,12 +17,12 @@ import { describe, stockDecks } from "../deck.js";
 import { card } from "../cards.js";
 import type { DeckSpec } from "../deck.js";
 import type { GameRecord } from "../game.js";
-import { RunDir, loadGames, readJsonl, resolveDeck } from "../logs.js";
+import { PROPER_DECKS, RunDir, loadGames, readJsonl, resolveDeck } from "../logs.js";
 import { GamePool } from "../pool.js";
 import { CARD_ART } from "../../engine/src/ui/card-art.js";
 import { builderApi } from "./builder-api.js";
 import { framesOf } from "./frames.js";
-import { sessionResult, act, debugSessions, endSession, groupMove, newSession, startSession, view } from "./human.js";
+import { sessionResult, act, debugSessions, endSession, groupMove, newSession, startSession, viewWithCoach } from "./human.js";
 import { knownNetworks } from "./netbot.js";
 import { matchAct, matchView, newMatch } from "./match.js";
 import type { GameHost, MatchAction, Side } from "./match.js";
@@ -122,8 +122,88 @@ function runDetail(run: string) {
   };
 }
 
-function deckOptions(): { ref: string; name: string; legendName: string; championName: string; cards: { name: string; n: number; type: string; cost: number }[]; battlefieldNames: string[]; text: string; spec: DeckSpec }[] {
-  const stock = stockDecks().map((spec, i) => ({ ref: String(i), spec }));
+/**
+ * The field after the 2026-11-23 bans (`python -m rift.bans`): each Legend's list from the tournaments' field,
+ * repaired where it held a banned card, and any other deck `ranking.json` places (the deck builder's). In order of strength once `ranking.json` is there (written from the
+ * post-ban matrix: `rank`, `note`), else by the Legend's share of the field before the bans (`weights.json`).
+ */
+const POSTBAN = "decks/postban-2026-11-23";
+/** The deck finder's best builds (`python -m rift.deck_finder`, plan C11), its README's table giving each one's rate. */
+const FOUND = "decks/found-2026-11-15";
+
+function postbanDecks(): { ref: string; spec: DeckSpec; group: string; order: number; note: string }[] {
+  const read = (f: string) => {
+    try {
+      return JSON.parse(readFileSync(join(POSTBAN, f), "utf8")) as Record<string, unknown>;
+    } catch {
+      return null;
+    }
+  };
+  const weights = (read("weights.json") ?? {}) as Record<string, number>;
+  const ranking = read("ranking.json") as Record<string, { rank: number; note: string }> | null;
+  const out: { ref: string; spec: DeckSpec; group: string; order: number; note: string }[] = [];
+  // The field's decks, and any other the ranking placed (the deck builder's, say).
+  const stems = new Set([...Object.keys(weights).filter((k) => weights[k]! > 0), ...Object.keys(ranking ?? {})]);
+  for (const stem of stems) {
+    const weight = weights[stem] ?? 0;
+    if (!existsSync(join(POSTBAN, `${stem}.json`))) continue;
+    try {
+      const spec = resolveDeck(`${POSTBAN}/${stem}.json`);
+      const ranked = ranking?.[stem];
+      out.push({
+        ref: `${POSTBAN}/${stem}.json`,
+        spec,
+        group: "postban",
+        order: ranked?.rank ?? 1000 - weight * 100,
+        note: (ranked?.note ?? `${Math.round(weight * 100)}% of the field before the bans`) + (stem.endsWith("-repaired") ? " · repaired" : stem.startsWith("built-") ? " · built by the deck builder" : ""),
+      });
+    } catch {
+      // A file that is not a deck is not offered.
+    }
+  }
+  return out.sort((a, b) => a.order - b.order);
+}
+
+/**
+ * The deck finder's decks, first in the post-ban list: each Legend's best found build (`found-*`), then the new ones
+ * built from nothing (`new-*`), in the order of their rate in its check (README.md's table).
+ */
+function foundDecks(): { ref: string; spec: DeckSpec; group: string; order: number; note: string }[] {
+  let readme = "";
+  try {
+    readme = readFileSync(join(FOUND, "README.md"), "utf8");
+  } catch {
+    return [];
+  }
+  const out: { ref: string; spec: DeckSpec; group: string; order: number; note: string }[] = [];
+  for (const m of readme.matchAll(/^\| `([^`]+\.json)` \| [^|]+ \| (found|new) \| ([\d.]+)% \|\r?$/gm)) {
+    const [, file, kind, rate] = m;
+    try {
+      const spec = resolveDeck(`${FOUND}/${file}`);
+      out.push({
+        ref: `${FOUND}/${file}`,
+        spec,
+        group: "postban",
+        order: (kind === "found" ? -200 : -100) - Number(rate) / 100,
+        note: `${kind === "found" ? "Found by the deck finder" : "New, built from nothing by the deck finder"} · ${Math.round(Number(rate))}% in its check (best of three, a few points high)`,
+      });
+    } catch {
+      // A file that is not a deck is not offered.
+    }
+  }
+  return out;
+}
+
+function deckOptions(): { ref: string; name: string; legendName: string; championName: string; cards: { name: string; n: number; type: string; cost: number }[]; battlefieldNames: string[]; text: string; spec: DeckSpec; proper?: string; group?: string; order?: number; note?: string }[] {
+  const stock: { ref: string; spec: DeckSpec; proper?: string }[] = stockDecks().map((spec, i) => ({ ref: String(i), spec }));
+  // The proper decks (sim/playtest/PLAYTEST.md) are marked with their alias, so the play
+  // menu can offer just those; one that isn't a stock list (Irelia) is added under its alias.
+  for (const alias of PROPER_DECKS) {
+    const spec = resolveDeck(alias);
+    const same = stock.find((d) => d.spec.name === spec.name && d.spec.legend === spec.legend);
+    if (same !== undefined) same.proper = alias;
+    else stock.push({ ref: alias, spec, proper: alias });
+  }
   const folder = (dir: string) =>
     existsSync(dir)
       ? readdirSync(dir)
@@ -140,8 +220,10 @@ function deckOptions(): { ref: string; name: string; legendName: string; champio
             }
           })
       : [];
-  return [...stock, ...folder("decks/evolved"), ...folder("decks/coached"), ...folder("decks/custom"), ...folder("decks/built")].map(({ ref, spec }) => ({
+  return [...stock, ...folder("decks/evolved"), ...folder("decks/coached"), ...folder("decks/custom"), ...folder("decks/built"), ...foundDecks(), ...postbanDecks()].map(({ ref, spec, proper, group, order, note }: { ref: string; spec: DeckSpec; proper?: string; group?: string; order?: number; note?: string }) => ({
     ref,
+    ...(proper !== undefined ? { proper } : {}),
+    ...(group !== undefined ? { group, order, note } : {}),
     name: spec.name,
     legendName: card(spec.legend).name,
     championName: card(spec.champion).name,
@@ -198,7 +280,7 @@ export const server = createServer(async (req, res) => {
       return;
     }
     if (p === "/builder") return send(res, 200, readFileSync(join(ROOT, "sim", "viewer", "builder.html"), "utf8"), "text/html; charset=utf-8");
-    const staticFile = p.match(/^\/(menu|table|theme|builder|md)\.(js|css)$/);
+    const staticFile = p.match(/^\/(menu|table|theme|builder|md|play)\.(js|css)$/);
     if (staticFile) {
       const type = staticFile[2] === "js" ? "text/javascript; charset=utf-8" : "text/css; charset=utf-8";
       return send(res, 200, readFileSync(join(ROOT, "sim", "viewer", `${staticFile[1]}.${staticFile[2]}`), "utf8"), type);
@@ -254,6 +336,9 @@ export const server = createServer(async (req, res) => {
       for await (const chunk of req) body += chunk;
       const data = body ? (JSON.parse(body) as Record<string, unknown>) : {};
       const hints = url.searchParams.get("hints") === "1";
+      // The last step the browser has drawn: the steps after it come back to be replayed.
+      const sinceParam = url.searchParams.get("since");
+      const since = sinceParam !== null && /^\d+$/.test(sinceParam) ? Number(sinceParam) : undefined;
       if (p === "/api/human/new") {
         const id = await startSession({
           deck: resolveDeck(String(data.deck)),
@@ -265,7 +350,7 @@ export const server = createServer(async (req, res) => {
           autoEnd: data.autoEnd !== false,
           ...(typeof data.battlefield === "string" && data.battlefield !== "random" ? { battlefield: data.battlefield } : {}),
         });
-        return send(res, 200, view(id, hints));
+        return send(res, 200, await viewWithCoach(id, hints));
       }
       const m = p.match(/^\/api\/human\/([^/]+)(\/move|\/end|\/group)?$/);
       if (m) {
@@ -278,7 +363,7 @@ export const server = createServer(async (req, res) => {
           endSession(id);
           return send(res, 200, { ok: true });
         }
-        return send(res, 200, view(id, hints, as));
+        return send(res, 200, await viewWithCoach(id, hints, as, since));
       }
     }
     const runMatch = p.match(/^\/api\/run\/([^/]+)$/);

@@ -17,7 +17,7 @@ import { resolveDeck } from "../logs.js";
 import { legalMoves, runeMoves, whoActs } from "../moves.js";
 import { rng } from "../rng.js";
 import { duelSetup } from "../setup.js";
-import { act, decisionOf, netStatus, startSession } from "./human.js";
+import { act, decisionOf, netStatus, startSession, viewWithCoach } from "./human.js";
 import { NetBot, stopNetworks } from "./netbot.js";
 
 const DLL = process.env.RB_PY_DLL;
@@ -78,6 +78,32 @@ describe.skipIf(!DLL)("the network as the viewer's bot", () => {
     expect(status.checked).toBe(status.sent);
     expect(status.listsDiffered).toBe(0);
     expect(status.steps).toBeGreaterThan(30);
+  }, 300_000);
+
+  it("coaches from the network: each move's chance it plays it, from the person's seat", async () => {
+    const yi = resolveDeck("yi");
+    const id = await startSession({ deck: yi, botDeck: resolveDeck("vex"), bot: spec, seat: 0, seed: 12, autoPass: true, autoEnd: false, battlefield: yi.battlefields[0], keep: false });
+    let coached = 0;
+    for (let guard = 0; guard < 40 && coached < 5; guard += 1) {
+      const d = decisionOf(id);
+      if (d === null) break;
+      const v = await viewWithCoach(id, true);
+      expect(v.coach).toBe("network");
+      const hints = v.moves.map((m) => m.hint);
+      const known = hints.filter((h): h is number => h !== null);
+      // Rust's list holds every move but the person's own rune taps, which get no hint.
+      expect(known.length).toBe(v.moves.length - runeMoves(d.state, d.actor).length);
+      expect(known.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 3);
+      expect(v.moves.filter((m) => m.best)).toHaveLength(1);
+      expect(v.winChance).toBeGreaterThan(0);
+      expect(v.winChance).toBeLessThan(1);
+      // Asked once a decision: a second look is the same advice.
+      expect((await viewWithCoach(id, true)).moves.map((m) => m.hint)).toEqual(hints);
+      coached += 1;
+      await act(id, v.moves.findIndex((m) => m.best));
+    }
+    expect(coached).toBe(5);
+    expect(netStatus(id)!.failure).toBeNull();
   }, 300_000);
 
   it("follows a person's own rune taps", async () => {

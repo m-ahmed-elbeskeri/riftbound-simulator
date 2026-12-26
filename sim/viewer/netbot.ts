@@ -19,6 +19,9 @@
  * thinks, and the moves sent before it are applied there first (one pipe, in order). Sending a
  * move does not wait: its hash comes back later, and a mismatch fails the next `choose`.
  *
+ * **The coach** asks the same process what it would play from the person's seat (`advise`): the
+ * policy over that seat's moves and the network's win estimate.
+ *
  * Environment: `RB_PYTHON` (default `python`), `RB_PY_DLL` (default: the newest
  * `rb_py.dll` under `riftbound-rs/`), `RB_NET_DEVICE` (`cpu`, or `cuda`).
  */
@@ -172,6 +175,8 @@ class NetProcess {
   /** Send one request; replies come back in order. Waits for the process to be ready. */
   request(op: string, body: Record<string, unknown>): Promise<Reply> {
     if (this.gone !== null) return Promise.resolve({ id: null, ok: false, error: this.gone });
+    // Stopped (`stop`) but not yet exited: a game closed as the process stops still says goodbye, and a write now would throw.
+    if (this.child.stdin.writableEnded) return Promise.resolve({ id: null, ok: false, error: "the network process has stopped" });
     const id = this.next++;
     const text = `${JSON.stringify({ id, op, ...body })}\n`;
     const reply = new Promise<Reply>((ok) => this.waiting.set(id, ok));
@@ -343,6 +348,24 @@ export class NetBot {
     this.listsDiffered += 1;
     console.error(`net: game ${this.game}: Rust's legal moves differ from the viewer's (${String(r.count)} there, ${moves.length} here); the move was found by its actions`);
     return at;
+  }
+
+  /**
+   * What the network would play for `actor`, for the coach: each of the viewer's `moves` with the
+   * policy's probability (the move its greedy play would take is the likeliest), matched by its
+   * engine actions, and the network's estimate that `actor` wins. A move Rust's list does not have
+   * (a person's own rune taps) gets null. The person's seat sees only what that seat may: the same
+   * observation the network plays from.
+   */
+  async advise(actor: PlayerId, moves: Move[]): Promise<{ p: (number | null)[]; win: number }> {
+    this.check();
+    this.touched = Date.now();
+    const r = await this.proc.request("advise", { game: this.game, seat: actor });
+    await this.settled();
+    if (!r.ok) throw new Error(`the network's advice: ${r.error}`);
+    const byActions = new Map<string, number>();
+    for (const m of r.moves as { actions: string; p: number }[]) byActions.set(m.actions, (byActions.get(m.actions) ?? 0) + m.p);
+    return { p: moves.map((m) => byActions.get(canon(m.actions)) ?? null), win: Number(r.win) };
   }
 
   /** Done with this game: Rust forgets it, and the process stops once no game has used it for a while. */
