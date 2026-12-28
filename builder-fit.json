@@ -1,0 +1,2246 @@
+{
+ "runs": [
+  "../runs/finder-results",
+  "../runs/finder-results-2"
+ ],
+ "init": "../runs/builder/warm/builder.pt",
+ "decks": 177,
+ "legends": [
+  "agonys-embrace",
+  "bashful-bloom",
+  "blade-dancer",
+  "bloodharbor-ripper",
+  "boy-who-shattered-time",
+  "daughter-of-the-void",
+  "deceiver",
+  "defender-of-tomorrow",
+  "emperor-of-the-sands",
+  "fire-below-the-mountain",
+  "gloomist",
+  "grand-duelist",
+  "heart-of-the-tempest",
+  "herald-of-the-arcane",
+  "iron-revenant",
+  "lady-of-clockwork",
+  "mechanized-menace",
+  "pridestalker",
+  "relentless-storm",
+  "rogue-assassin",
+  "scorn-of-the-moon",
+  "the-exile",
+  "void-burrower",
+  "voidreaver",
+  "wuju-bladesman"
+ ],
+ "before": {
+  "held": 138.8920135498047,
+  "lists": 133.668212890625
+ },
+ "after": {
+  "held": 115.47932434082031,
+  "lists": 117.208984375
+ },
+ "settings": {
+  "runs": "../runs/finder-results,../runs/finder-results-2",
+  "init": "../runs/builder/warm/builder.pt",
+  "out": "../runs/builder/finder/builder.pt",
+  "min_units": 32,
+  "tau": 0.05,
+  "top": 0.25,
+  "lists": 0.3,
+  "held": 0.1,
+  "steps": 200,
+  "decks": 64,
+  "batch": 512,
+  "lr": 0.0002,
+  "seed": 1,
+  "device": "cuda",
+  "dll": null
+ },
+ "history": [
+  {
+   "step": 1,
+   "loss": 2.932525736945016,
+   "seconds": 2.0
+  },
+  {
+   "step": 2,
+   "loss": 3.222905601773943,
+   "seconds": 3.2
+  },
+  {
+   "step": 3,
+   "loss": 2.875293288912092,
+   "seconds": 4.5
+  },
+  {
+   "step": 4,
+   "loss": 2.8792509692055837,
+   "seconds": 5.7
+  },
+  {
+   "step": 5,
+   "loss": 2.8097426891326904,
+   "seconds": 6.8
+  },
+  {
+   "step": 6,
+   "loss": 2.9215312344687328,
+   "seconds": 8.0
+  },
+  {
+   "step": 7,
+   "loss": 2.7708901337214877,
+   "seconds": 9.3
+  },
+  {
+   "step": 8,
+   "loss": 2.7260800770350864,
+   "seconds": 10.5
+  },
+  {
+   "step": 9,
+   "loss": 2.784621000289917,
+   "seconds": 11.6
+  },
+  {
+   "step": 10,
+   "loss": 2.8835131100245883,
+   "seconds": 12.8
+  },
+  {
+   "step": 11,
+   "loss": 2.685369150979178,
+   "seconds": 13.9
+  },
+  {
+   "step": 12,
+   "loss": 2.6801373617989674,
+   "seconds": 15.1
+  },
+  {
+   "step": 13,
+   "loss": 2.7405832835606168,
+   "seconds": 16.2
+  },
+  {
+   "step": 14,
+   "loss": 2.742589133126395,
+   "seconds": 17.4
+  },
+  {
+   "step": 15,
+   "loss": 2.6691625118255615,
+   "seconds": 18.6
+  },
+  {
+   "step": 16,
+   "loss": 2.704886266163417,
+   "seconds": 19.8
+  },
+  {
+   "step": 17,
+   "loss": 2.6901440961020335,
+   "seconds": 21.0
+  },
+  {
+   "step": 18,
+   "loss": 2.6058241299220493,
+   "seconds": 22.2
+  },
+  {
+   "step": 19,
+   "loss": 2.658790043422154,
+   "seconds": 23.3
+  },
+  {
+   "step": 20,
+   "loss": 2.609395367758615,
+   "seconds": 24.5
+  },
+  {
+   "step": 21,
+   "loss": 2.6622061048235213,
+   "seconds": 25.6
+  },
+  {
+   "step": 22,
+   "loss": 2.651205539703369,
+   "seconds": 26.6
+  },
+  {
+   "step": 23,
+   "loss": 2.668450083051409,
+   "seconds": 27.8
+  },
+  {
+   "step": 24,
+   "loss": 2.6834030151367188,
+   "seconds": 29.1
+  },
+  {
+   "step": 25,
+   "loss": 2.6306966713496616,
+   "seconds": 30.3
+  },
+  {
+   "step": 26,
+   "loss": 2.555819068636213,
+   "seconds": 31.5
+  },
+  {
+   "step": 27,
+   "loss": 2.6002068860190257,
+   "seconds": 32.8
+  },
+  {
+   "step": 28,
+   "loss": 2.605866023472377,
+   "seconds": 33.9
+  },
+  {
+   "step": 29,
+   "loss": 2.757774863924299,
+   "seconds": 35.2
+  },
+  {
+   "step": 30,
+   "loss": 2.62681405884879,
+   "seconds": 36.2
+  },
+  {
+   "step": 31,
+   "loss": 2.604200976235526,
+   "seconds": 37.3
+  },
+  {
+   "step": 32,
+   "loss": 2.588191032409668,
+   "seconds": 38.5
+  },
+  {
+   "step": 33,
+   "loss": 2.649317196437291,
+   "seconds": 39.7
+  },
+  {
+   "step": 34,
+   "loss": 2.5488430091312955,
+   "seconds": 40.8
+  },
+  {
+   "step": 35,
+   "loss": 2.7035701274871826,
+   "seconds": 42.0
+  },
+  {
+   "step": 36,
+   "loss": 2.5987371035984586,
+   "seconds": 43.3
+  },
+  {
+   "step": 37,
+   "loss": 2.5476795605250766,
+   "seconds": 44.6
+  },
+  {
+   "step": 38,
+   "loss": 2.6101202283586775,
+   "seconds": 45.8
+  },
+  {
+   "step": 39,
+   "loss": 2.56870242527553,
+   "seconds": 47.0
+  },
+  {
+   "step": 40,
+   "loss": 2.644660064152309,
+   "seconds": 48.2
+  },
+  {
+   "step": 41,
+   "loss": 2.616554089954921,
+   "seconds": 49.5
+  },
+  {
+   "step": 42,
+   "loss": 2.571018763950893,
+   "seconds": 50.7
+  },
+  {
+   "step": 43,
+   "loss": 2.594496658870152,
+   "seconds": 51.9
+  },
+  {
+   "step": 44,
+   "loss": 2.56263906615121,
+   "seconds": 53.2
+  },
+  {
+   "step": 45,
+   "loss": 2.5221296719142368,
+   "seconds": 54.4
+  },
+  {
+   "step": 46,
+   "loss": 2.586494207382202,
+   "seconds": 55.7
+  },
+  {
+   "step": 47,
+   "loss": 2.615999323981149,
+   "seconds": 57.0
+  },
+  {
+   "step": 48,
+   "loss": 2.5781005110059465,
+   "seconds": 58.2
+  },
+  {
+   "step": 49,
+   "loss": 2.5918637684413364,
+   "seconds": 59.8
+  },
+  {
+   "step": 50,
+   "loss": 2.575847182955061,
+   "seconds": 61.1
+  },
+  {
+   "step": 51,
+   "loss": 2.6545376096452986,
+   "seconds": 62.5
+  },
+  {
+   "step": 52,
+   "loss": 2.528724125453404,
+   "seconds": 63.7
+  },
+  {
+   "step": 53,
+   "loss": 2.560689994267055,
+   "seconds": 64.8
+  },
+  {
+   "step": 54,
+   "loss": 2.6259632451193675,
+   "seconds": 66.0
+  },
+  {
+   "step": 55,
+   "loss": 2.5295279707227434,
+   "seconds": 67.2
+  },
+  {
+   "step": 56,
+   "loss": 2.5151518072400774,
+   "seconds": 68.4
+  },
+  {
+   "step": 57,
+   "loss": 2.563615526471819,
+   "seconds": 69.6
+  },
+  {
+   "step": 58,
+   "loss": 2.5601067543029785,
+   "seconds": 70.8
+  },
+  {
+   "step": 59,
+   "loss": 2.4975336960383823,
+   "seconds": 72.0
+  },
+  {
+   "step": 60,
+   "loss": 2.5355282851627896,
+   "seconds": 73.2
+  },
+  {
+   "step": 61,
+   "loss": 2.527602025440761,
+   "seconds": 74.4
+  },
+  {
+   "step": 62,
+   "loss": 2.515918459211077,
+   "seconds": 75.7
+  },
+  {
+   "step": 63,
+   "loss": 2.5182032585144043,
+   "seconds": 76.8
+  },
+  {
+   "step": 64,
+   "loss": 2.5452019487108504,
+   "seconds": 78.1
+  },
+  {
+   "step": 65,
+   "loss": 2.4752844061170305,
+   "seconds": 79.3
+  },
+  {
+   "step": 66,
+   "loss": 2.534829923084804,
+   "seconds": 80.5
+  },
+  {
+   "step": 67,
+   "loss": 2.4770992483411516,
+   "seconds": 81.7
+  },
+  {
+   "step": 68,
+   "loss": 2.463054997580392,
+   "seconds": 82.9
+  },
+  {
+   "step": 69,
+   "loss": 2.5409482206617082,
+   "seconds": 84.1
+  },
+  {
+   "step": 70,
+   "loss": 2.5051799161093578,
+   "seconds": 85.4
+  },
+  {
+   "step": 71,
+   "loss": 2.495317356927054,
+   "seconds": 86.6
+  },
+  {
+   "step": 72,
+   "loss": 2.5731851032802036,
+   "seconds": 87.8
+  },
+  {
+   "step": 73,
+   "loss": 2.5336685180664062,
+   "seconds": 89.1
+  },
+  {
+   "step": 74,
+   "loss": 2.5490542479923795,
+   "seconds": 90.3
+  },
+  {
+   "step": 75,
+   "loss": 2.536628927503313,
+   "seconds": 91.6
+  },
+  {
+   "step": 76,
+   "loss": 2.5153515679495677,
+   "seconds": 92.8
+  },
+  {
+   "step": 77,
+   "loss": 2.5203697000231062,
+   "seconds": 94.1
+  },
+  {
+   "step": 78,
+   "loss": 2.5178914410727367,
+   "seconds": 95.4
+  },
+  {
+   "step": 79,
+   "loss": 2.4866181101117815,
+   "seconds": 96.6
+  },
+  {
+   "step": 80,
+   "loss": 2.463686329977853,
+   "seconds": 97.9
+  },
+  {
+   "step": 81,
+   "loss": 2.5083816392081126,
+   "seconds": 99.1
+  },
+  {
+   "step": 82,
+   "loss": 2.4877171516418457,
+   "seconds": 100.4
+  },
+  {
+   "step": 83,
+   "loss": 2.5322534697396413,
+   "seconds": 101.7
+  },
+  {
+   "step": 84,
+   "loss": 2.573840686253139,
+   "seconds": 102.9
+  },
+  {
+   "step": 85,
+   "loss": 2.5253986290522983,
+   "seconds": 104.1
+  },
+  {
+   "step": 86,
+   "loss": 2.5219098159245084,
+   "seconds": 105.3
+  },
+  {
+   "step": 87,
+   "loss": 2.51398195539202,
+   "seconds": 106.6
+  },
+  {
+   "step": 88,
+   "loss": 2.4735237870897566,
+   "seconds": 107.8
+  },
+  {
+   "step": 89,
+   "loss": 2.4788352080753873,
+   "seconds": 108.9
+  },
+  {
+   "step": 90,
+   "loss": 2.4459050042288646,
+   "seconds": 110.1
+  },
+  {
+   "step": 91,
+   "loss": 2.4796007020132884,
+   "seconds": 111.4
+  },
+  {
+   "step": 92,
+   "loss": 2.487126656941005,
+   "seconds": 112.5
+  },
+  {
+   "step": 93,
+   "loss": 2.5115270614624023,
+   "seconds": 113.8
+  },
+  {
+   "step": 94,
+   "loss": 2.484797545841762,
+   "seconds": 115.0
+  },
+  {
+   "step": 95,
+   "loss": 2.4416588033948625,
+   "seconds": 116.2
+  },
+  {
+   "step": 96,
+   "loss": 2.496006897517613,
+   "seconds": 117.5
+  },
+  {
+   "step": 97,
+   "loss": 2.477560452052525,
+   "seconds": 118.7
+  },
+  {
+   "step": 98,
+   "loss": 2.4631009101867676,
+   "seconds": 119.9
+  },
+  {
+   "step": 99,
+   "loss": 2.50823906489781,
+   "seconds": 121.0
+  },
+  {
+   "step": 100,
+   "loss": 2.4561987263815745,
+   "seconds": 122.2
+  },
+  {
+   "step": 101,
+   "loss": 2.4629388536725725,
+   "seconds": 123.4
+  },
+  {
+   "step": 102,
+   "loss": 2.415785653250558,
+   "seconds": 124.6
+  },
+  {
+   "step": 103,
+   "loss": 2.4251441955566406,
+   "seconds": 125.8
+  },
+  {
+   "step": 104,
+   "loss": 2.522738218307495,
+   "seconds": 127.1
+  },
+  {
+   "step": 105,
+   "loss": 2.512728384562901,
+   "seconds": 128.3
+  },
+  {
+   "step": 106,
+   "loss": 2.481198481151036,
+   "seconds": 129.5
+  },
+  {
+   "step": 107,
+   "loss": 2.506699255534581,
+   "seconds": 130.8
+  },
+  {
+   "step": 108,
+   "loss": 2.4964189188820973,
+   "seconds": 132.1
+  },
+  {
+   "step": 109,
+   "loss": 2.4631431443350658,
+   "seconds": 133.4
+  },
+  {
+   "step": 110,
+   "loss": 2.463587318147932,
+   "seconds": 134.6
+  },
+  {
+   "step": 111,
+   "loss": 2.46633471761431,
+   "seconds": 135.9
+  },
+  {
+   "step": 112,
+   "loss": 2.482342175074986,
+   "seconds": 137.0
+  },
+  {
+   "step": 113,
+   "loss": 2.4278343405042375,
+   "seconds": 138.3
+  },
+  {
+   "step": 114,
+   "loss": 2.4243876252855574,
+   "seconds": 139.4
+  },
+  {
+   "step": 115,
+   "loss": 2.420630727495466,
+   "seconds": 140.5
+  },
+  {
+   "step": 116,
+   "loss": 2.473686592919486,
+   "seconds": 141.6
+  },
+  {
+   "step": 117,
+   "loss": 2.48505391393389,
+   "seconds": 142.4
+  },
+  {
+   "step": 118,
+   "loss": 2.378950391496931,
+   "seconds": 143.7
+  },
+  {
+   "step": 119,
+   "loss": 2.4663046428135464,
+   "seconds": 144.8
+  },
+  {
+   "step": 120,
+   "loss": 2.4364660126822337,
+   "seconds": 146.0
+  },
+  {
+   "step": 121,
+   "loss": 2.3938914367130826,
+   "seconds": 147.2
+  },
+  {
+   "step": 122,
+   "loss": 2.438469239643642,
+   "seconds": 148.4
+  },
+  {
+   "step": 123,
+   "loss": 2.486640419278826,
+   "seconds": 149.6
+  },
+  {
+   "step": 124,
+   "loss": 2.4272189140319824,
+   "seconds": 150.8
+  },
+  {
+   "step": 125,
+   "loss": 2.44302122933524,
+   "seconds": 152.1
+  },
+  {
+   "step": 126,
+   "loss": 2.4104603018079485,
+   "seconds": 153.4
+  },
+  {
+   "step": 127,
+   "loss": 2.436553886958531,
+   "seconds": 154.6
+  },
+  {
+   "step": 128,
+   "loss": 2.489807162966047,
+   "seconds": 155.8
+  },
+  {
+   "step": 129,
+   "loss": 2.4458838530949185,
+   "seconds": 157.1
+  },
+  {
+   "step": 130,
+   "loss": 2.508814743586949,
+   "seconds": 158.3
+  },
+  {
+   "step": 131,
+   "loss": 2.4283671719687328,
+   "seconds": 159.6
+  },
+  {
+   "step": 132,
+   "loss": 2.519798449107579,
+   "seconds": 160.8
+  },
+  {
+   "step": 133,
+   "loss": 2.4311794212886264,
+   "seconds": 162.1
+  },
+  {
+   "step": 134,
+   "loss": 2.486832482474191,
+   "seconds": 163.2
+  },
+  {
+   "step": 135,
+   "loss": 2.4650656155177524,
+   "seconds": 164.4
+  },
+  {
+   "step": 136,
+   "loss": 2.3753189699990407,
+   "seconds": 165.7
+  },
+  {
+   "step": 137,
+   "loss": 2.47774110521589,
+   "seconds": 167.0
+  },
+  {
+   "step": 138,
+   "loss": 2.4215903963361467,
+   "seconds": 168.3
+  },
+  {
+   "step": 139,
+   "loss": 2.4318870476314,
+   "seconds": 169.6
+  },
+  {
+   "step": 140,
+   "loss": 2.448383467538016,
+   "seconds": 170.8
+  },
+  {
+   "step": 141,
+   "loss": 2.4489336013793945,
+   "seconds": 172.1
+  },
+  {
+   "step": 142,
+   "loss": 2.386321340288435,
+   "seconds": 173.2
+  },
+  {
+   "step": 143,
+   "loss": 2.4467102800096785,
+   "seconds": 174.5
+  },
+  {
+   "step": 144,
+   "loss": 2.399134090968541,
+   "seconds": 175.7
+  },
+  {
+   "step": 145,
+   "loss": 2.4900857380458286,
+   "seconds": 177.0
+  },
+  {
+   "step": 146,
+   "loss": 2.419003588812692,
+   "seconds": 178.3
+  },
+  {
+   "step": 147,
+   "loss": 2.3451574189322337,
+   "seconds": 179.5
+  },
+  {
+   "step": 148,
+   "loss": 2.436323778969901,
+   "seconds": 180.8
+  },
+  {
+   "step": 149,
+   "loss": 2.419139725821359,
+   "seconds": 182.0
+  },
+  {
+   "step": 150,
+   "loss": 2.4334848608289446,
+   "seconds": 183.2
+  },
+  {
+   "step": 151,
+   "loss": 2.4519241877964566,
+   "seconds": 184.5
+  },
+  {
+   "step": 152,
+   "loss": 2.4259916373661587,
+   "seconds": 185.7
+  },
+  {
+   "step": 153,
+   "loss": 2.40581818989345,
+   "seconds": 186.9
+  },
+  {
+   "step": 154,
+   "loss": 2.406742436545236,
+   "seconds": 188.2
+  },
+  {
+   "step": 155,
+   "loss": 2.4450231279645647,
+   "seconds": 189.4
+  },
+  {
+   "step": 156,
+   "loss": 2.402153730392456,
+   "seconds": 190.7
+  },
+  {
+   "step": 157,
+   "loss": 2.5221868583134244,
+   "seconds": 192.0
+  },
+  {
+   "step": 158,
+   "loss": 2.462911231177194,
+   "seconds": 193.3
+  },
+  {
+   "step": 159,
+   "loss": 2.4159670897892545,
+   "seconds": 194.5
+  },
+  {
+   "step": 160,
+   "loss": 2.4312309878213063,
+   "seconds": 195.8
+  },
+  {
+   "step": 161,
+   "loss": 2.4813998426709856,
+   "seconds": 197.0
+  },
+  {
+   "step": 162,
+   "loss": 2.485850981303624,
+   "seconds": 198.2
+  },
+  {
+   "step": 163,
+   "loss": 2.465970890862601,
+   "seconds": 199.4
+  },
+  {
+   "step": 164,
+   "loss": 2.3770578588758196,
+   "seconds": 200.7
+  },
+  {
+   "step": 165,
+   "loss": 2.472447190965925,
+   "seconds": 201.8
+  },
+  {
+   "step": 166,
+   "loss": 2.4429047788892473,
+   "seconds": 203.1
+  },
+  {
+   "step": 167,
+   "loss": 2.3803772926330566,
+   "seconds": 204.3
+  },
+  {
+   "step": 168,
+   "loss": 2.393256187438965,
+   "seconds": 205.6
+  },
+  {
+   "step": 169,
+   "loss": 2.432910306113107,
+   "seconds": 206.9
+  },
+  {
+   "step": 170,
+   "loss": 2.39451231275286,
+   "seconds": 208.0
+  },
+  {
+   "step": 171,
+   "loss": 2.4526515007019043,
+   "seconds": 209.3
+  },
+  {
+   "step": 172,
+   "loss": 2.370013781956264,
+   "seconds": 210.5
+  },
+  {
+   "step": 173,
+   "loss": 2.376555919647217,
+   "seconds": 211.6
+  },
+  {
+   "step": 174,
+   "loss": 2.4406958648136685,
+   "seconds": 213.0
+  },
+  {
+   "step": 175,
+   "loss": 2.435800552368164,
+   "seconds": 214.4
+  },
+  {
+   "step": 176,
+   "loss": 2.4133520807538713,
+   "seconds": 215.7
+  },
+  {
+   "step": 177,
+   "loss": 2.371136120387486,
+   "seconds": 216.9
+  },
+  {
+   "step": 178,
+   "loss": 2.43563859803336,
+   "seconds": 218.2
+  },
+  {
+   "step": 179,
+   "loss": 2.407322032111032,
+   "seconds": 219.5
+  },
+  {
+   "step": 180,
+   "loss": 2.4213198253086636,
+   "seconds": 220.8
+  },
+  {
+   "step": 181,
+   "loss": 2.4212328025272916,
+   "seconds": 222.0
+  },
+  {
+   "step": 182,
+   "loss": 2.4167750562940324,
+   "seconds": 223.2
+  },
+  {
+   "step": 183,
+   "loss": 2.3706750529153005,
+   "seconds": 224.7
+  },
+  {
+   "step": 184,
+   "loss": 2.417233330862863,
+   "seconds": 226.0
+  },
+  {
+   "step": 185,
+   "loss": 2.4924608979906355,
+   "seconds": 227.2
+  },
+  {
+   "step": 186,
+   "loss": 2.4001671246119907,
+   "seconds": 228.5
+  },
+  {
+   "step": 187,
+   "loss": 2.3690036024366106,
+   "seconds": 229.8
+  },
+  {
+   "step": 188,
+   "loss": 2.3923838138580322,
+   "seconds": 231.0
+  },
+  {
+   "step": 189,
+   "loss": 2.3791482789175853,
+   "seconds": 232.3
+  },
+  {
+   "step": 190,
+   "loss": 2.3975578376225064,
+   "seconds": 233.5
+  },
+  {
+   "step": 191,
+   "loss": 2.345181567328317,
+   "seconds": 234.8
+  },
+  {
+   "step": 192,
+   "loss": 2.409635032926287,
+   "seconds": 236.0
+  },
+  {
+   "step": 193,
+   "loss": 2.458212341581072,
+   "seconds": 237.3
+  },
+  {
+   "step": 194,
+   "loss": 2.4203799111502513,
+   "seconds": 238.6
+  },
+  {
+   "step": 195,
+   "loss": 2.31975565637861,
+   "seconds": 239.8
+  },
+  {
+   "step": 196,
+   "loss": 2.3134403569357738,
+   "seconds": 241.0
+  },
+  {
+   "step": 197,
+   "loss": 2.3062799998692105,
+   "seconds": 242.3
+  },
+  {
+   "step": 198,
+   "loss": 2.3471642221723283,
+   "seconds": 243.7
+  },
+  {
+   "step": 199,
+   "loss": 2.422757148742676,
+   "seconds": 244.9
+  },
+  {
+   "step": 200,
+   "loss": 2.3530616760253906,
+   "seconds": 246.1
+  }
+ ],
+ "samples": {
+  "agonys-embrace": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Agony's Embrace #1",
+    "legend": "agonys-embrace",
+    "champion": "evelynn",
+    "main": {
+     "evelynn": 1,
+     "tail-cloaked-matriarch": 3,
+     "gutter-guardian": 3,
+     "kinkou-initiate": 3,
+     "rengar-trophy-hunter": 2,
+     "edge-of-night": 3,
+     "hold-em": 2,
+     "star-crossed": 3,
+     "tornado-warrior": 3,
+     "fizz-trickster": 2,
+     "pyke-returned": 3,
+     "vex-apathetic": 2,
+     "boots": 2,
+     "rampage": 2,
+     "punch-first": 1,
+     "switcheroo": 1,
+     "ezreal-prodigy": 1,
+     "kharox": 1,
+     "bedeviling-stranger": 1,
+     "baron-nashor": 1
+    },
+    "battlefields": [
+     "bandle-scouts-academy",
+     "rakelstake",
+     "startipped-peak"
+    ],
+    "runes": {
+     "body": 5,
+     "chaos": 7
+    },
+    "sideboard": {
+     "gust": 2,
+     "switcheroo": 1,
+     "ravenbloom-prefect": 2,
+     "elnuk-herd": 1,
+     "graves-blasting-through": 2,
+     "bedeviling-stranger": 2
+    }
+   }
+  },
+  "bashful-bloom": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Bashful Bloom #1",
+    "legend": "bashful-bloom",
+    "champion": "lillia-fae-fawn",
+    "main": {
+     "lillia-fae-fawn": 1,
+     "defy": 3,
+     "stupefy": 3,
+     "ravenbloom-student": 3,
+     "back-off": 1,
+     "charm": 2,
+     "smoke-and-mirrors": 3,
+     "sprite-fountain": 3,
+     "mask-of-foresight": 3,
+     "blastcone-fae": 1,
+     "battle-preparations": 3,
+     "sprite-burst": 3,
+     "unchecked-power": 1,
+     "brutalizer": 2,
+     "smoke-screen": 1,
+     "riptide-rex": 1,
+     "en-garde": 2,
+     "discipline": 3,
+     "janna-savior": 1
+    },
+    "battlefields": [
+     "dusk-rose-lab",
+     "seat-of-power",
+     "abandoned-hall"
+    ],
+    "runes": {
+     "calm": 7,
+     "mind": 5
+    },
+    "sideboard": {
+     "back-off": 1,
+     "akali-silent": 1,
+     "disarming-rake": 2,
+     "riptide-rex": 2,
+     "pickpocket": 2,
+     "decree-of-insight": 1,
+     "hush": 1
+    }
+   }
+  },
+  "blade-dancer": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Blade Dancer #1",
+    "legend": "blade-dancer",
+    "champion": "irelia-fervent",
+    "main": {
+     "irelia-fervent": 1,
+     "boots": 3,
+     "defy": 3,
+     "battle-preparations": 1,
+     "discipline": 3,
+     "the-good-stuff": 2,
+     "tideturner": 3,
+     "guardian-angel": 3,
+     "defiant-dance": 3,
+     "scuttle-crab": 3,
+     "twilight-shroud": 1,
+     "hunker-down": 2,
+     "star-crossed": 2,
+     "lonely-poro": 3,
+     "charm": 2,
+     "draven-audacious": 2,
+     "decree-of-focus": 1,
+     "ride-the-wind": 1,
+     "sirens-song": 1
+    },
+    "battlefields": [
+     "abandoned-hall",
+     "targons-peak",
+     "sunken-temple"
+    ],
+    "runes": {
+     "calm": 7,
+     "chaos": 5
+    },
+    "sideboard": {
+     "gust": 1,
+     "rebuke": 1,
+     "decree-of-focus": 1,
+     "not-so-fast": 1,
+     "twilight-shroud": 1,
+     "hush": 1,
+     "sirens-song": 2
+    }
+   }
+  },
+  "bloodharbor-ripper": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Bloodharbor Ripper #1",
+    "legend": "bloodharbor-ripper",
+    "champion": "pyke",
+    "main": {
+     "pyke": 1,
+     "treasure-hunter": 3,
+     "treasure-trove": 3,
+     "hard-bargain": 2,
+     "an-offer-you-cant-refuse": 2,
+     "falling-star": 2,
+     "shimmering-swimmer": 3,
+     "bilgewater-tracker": 3,
+     "bewitching-spirit": 3,
+     "tail-cloaked-matriarch": 2,
+     "the-list": 3,
+     "pack-of-wonders": 2,
+     "void-seeker": 3,
+     "runeblade-anvil": 2,
+     "star-crossed": 2,
+     "fizz-trickster": 2,
+     "ezreal-prodigy": 2
+    },
+    "battlefields": [
+     "dragon-roost",
+     "void-gate",
+     "forbidding-waste"
+    ],
+    "runes": {
+     "fury": 7,
+     "chaos": 5
+    },
+    "sideboard": {
+     "khazix": 1,
+     "star-crossed": 1,
+     "vex-apathetic": 2,
+     "baron-nashor": 1,
+     "mindsplitter": 3,
+     "angler-beast": 1,
+     "an-offer-you-cant-refuse": 1
+    }
+   }
+  },
+  "boy-who-shattered-time": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Boy Who Shattered Time #1",
+    "legend": "boy-who-shattered-time",
+    "champion": "ekko-ingenious",
+    "main": {
+     "ekko-ingenious": 2,
+     "eclipse": 1,
+     "thousand-tailed-watcher": 3,
+     "stupefy": 3,
+     "temporal-breach": 3,
+     "blastcone-fae": 3,
+     "sprite-fountain": 2,
+     "the-empyrean": 3,
+     "kaisa": 2,
+     "brittle-steel": 1,
+     "falling-star": 2,
+     "bilgewater-tracker": 3,
+     "ferrous-forerunner": 1,
+     "riptide-mage": 1,
+     "bellows-breath": 1,
+     "noxus-hopeful": 2,
+     "plundering-poro": 3,
+     "lecturing-yordle": 2,
+     "unchecked-power": 1,
+     "singularity": 1
+    },
+    "battlefields": [
+     "void-gate",
+     "seat-of-power",
+     "rockfall-path"
+    ],
+    "runes": {
+     "fury": 7,
+     "mind": 5
+    },
+    "sideboard": {
+     "brittle-steel": 1,
+     "annie-fiery": 1,
+     "singularity": 2,
+     "time-warp": 1,
+     "unchecked-power": 1,
+     "pickpocket": 1,
+     "ekko-revolutionary": 2
+    }
+   }
+  },
+  "daughter-of-the-void": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Daughter of the Void #1",
+    "legend": "daughter-of-the-void",
+    "champion": "kaisa",
+    "main": {
+     "kaisa": 2,
+     "noxus-hopeful": 3,
+     "plundering-poro": 3,
+     "lecturing-yordle": 3,
+     "falling-star": 3,
+     "smoke-screen": 2,
+     "bilgewater-tracker": 3,
+     "thousand-tailed-watcher": 3,
+     "stupefy": 3,
+     "bellows-breath": 2,
+     "time-warp": 1,
+     "temporal-breach": 3,
+     "the-empyrean": 2,
+     "lost-to-the-sands": 1,
+     "hextech-ray": 3,
+     "singularity": 3
+    },
+    "battlefields": [
+     "void-gate",
+     "frozen-fortress",
+     "kinkou-temple"
+    ],
+    "runes": {
+     "fury": 6,
+     "mind": 6
+    },
+    "sideboard": {
+     "ferrous-forerunner": 1,
+     "brittle-steel": 1,
+     "retreat": 1,
+     "pickpocket": 1,
+     "icathian-rain": 1,
+     "the-empyrean": 1
+    }
+   }
+  },
+  "deceiver": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Deceiver #1",
+    "legend": "deceiver",
+    "champion": "leblanc-fragmented",
+    "main": {
+     "leblanc-fragmented": 1,
+     "dredge-up": 1,
+     "karthus-eternal": 2,
+     "salvage": 1,
+     "vi-peacekeeper": 3,
+     "harnessed-dragon": 3,
+     "glasc-mixologist": 2,
+     "honest-broker": 3,
+     "soaring-scout": 3,
+     "deathgrip": 1,
+     "sacrifice": 3,
+     "dramatic-visionary": 1,
+     "chakram-dancer": 1,
+     "lecturing-yordle": 3,
+     "rift-herald": 2,
+     "decree-of-unity": 1,
+     "mirror-image": 2,
+     "blood-money": 1,
+     "thousand-tailed-watcher": 1,
+     "black-rose-dignitary": 3,
+     "ruined-rex": 2
+    },
+    "battlefields": [
+     "dusk-rose-lab",
+     "windswept-hillock",
+     "abandoned-hall"
+    ],
+    "runes": {
+     "mind": 5,
+     "order": 7
+    },
+    "sideboard": {
+     "leblanc-everywhere": 1,
+     "mirror-image": 1,
+     "thousand-tailed-watcher": 1,
+     "decree-of-unity": 2,
+     "salvage": 1,
+     "atakhan": 1
+    }
+   }
+  },
+  "defender-of-tomorrow": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Defender of Tomorrow #1",
+    "legend": "defender-of-tomorrow",
+    "champion": "jayce-man-of-progress",
+    "main": {
+     "jayce-man-of-progress": 2,
+     "sprite-burst": 2,
+     "kinkou-initiate": 1,
+     "soul-shepherd": 3,
+     "direwing": 3,
+     "dropboarder": 2,
+     "seraphic-wyvern": 2,
+     "wages-of-pain": 2,
+     "first-mate": 1,
+     "elder-dragon": 1,
+     "lecturing-yordle": 1,
+     "raving-witness": 1,
+     "unchecked-power": 1,
+     "rengar-trophy-hunter": 2,
+     "dorans-blade": 2,
+     "elnuk-herd": 1,
+     "cloud-drake": 3,
+     "malzahar-fanatic": 1,
+     "gentle-gemdragon": 1,
+     "gutter-palace": 2,
+     "imposing-challenger": 1,
+     "clash-of-giants": 1,
+     "resource-extractor": 1,
+     "frostcoat-cub": 1,
+     "patched-porobot": 1,
+     "grumpy-rockbear": 1
+    },
+    "battlefields": [
+     "black-market",
+     "minefield",
+     "seat-of-power"
+    ],
+    "runes": {
+     "mind": 8,
+     "body": 4
+    },
+    "sideboard": {
+     "decree-of-strength": 1,
+     "plundering-poro": 1,
+     "sprite-burst": 1
+    }
+   }
+  },
+  "emperor-of-the-sands": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Emperor of the Sands #1",
+    "legend": "emperor-of-the-sands",
+    "champion": "azir-sovereign",
+    "main": {
+     "azir-sovereign": 1,
+     "arise": 3,
+     "guards": 3,
+     "battle-preparations": 3,
+     "brutalizer": 3,
+     "kennen-keeper-of-balance": 1,
+     "dorans-shield": 3,
+     "blitzcrank-impassive": 2,
+     "discipline": 3,
+     "soul-sword": 3,
+     "vi-peacekeeper": 2,
+     "hidden-blade": 2,
+     "b-f-sword": 3,
+     "eye-of-the-herald": 3,
+     "orianna-exquisite": 2,
+     "defy": 3
+    },
+    "battlefields": [
+     "hall-of-legends",
+     "seat-of-power",
+     "ravenbloom-conservatory"
+    ],
+    "runes": {
+     "calm": 8,
+     "order": 4
+    },
+    "sideboard": {
+     "charm": 2,
+     "decree-of-focus": 2,
+     "decree-of-unity": 3,
+     "salvage": 2,
+     "vi-peacekeeper": 1
+    }
+   }
+  },
+  "fire-below-the-mountain": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Fire Below the Mountain #1",
+    "legend": "fire-below-the-mountain",
+    "champion": "ornn-blacksmith",
+    "main": {
+     "ornn-blacksmith": 1,
+     "brutalizer": 3,
+     "patched-porobot": 3,
+     "pit-crew": 3,
+     "clockwork-keeper": 3,
+     "scuttle-crab": 3,
+     "steraks-gage": 2,
+     "cloth-armor": 1,
+     "lecturing-yordle": 1,
+     "guardian-angel": 1,
+     "poro-snax": 2,
+     "lonely-poro": 2,
+     "defy": 2,
+     "not-so-fast": 1,
+     "sprite-fountain": 3,
+     "seal-of-focus": 2,
+     "charm": 2,
+     "battle-preparations": 2,
+     "astral-heron": 3
+    },
+    "battlefields": [
+     "seat-of-power",
+     "veiled-temple",
+     "dusk-rose-lab"
+    ],
+    "runes": {
+     "calm": 12
+    },
+    "sideboard": {
+     "charm": 1,
+     "decree-of-focus": 2,
+     "disarming-rake": 2,
+     "twilight-shroud": 1,
+     "decree-of-insight": 3,
+     "hush": 1
+    }
+   }
+  },
+  "gloomist": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Gloomist #1",
+    "legend": "gloomist",
+    "champion": "vex-apathetic",
+    "main": {
+     "vex-apathetic": 3,
+     "defy": 3,
+     "switcheroo": 2,
+     "boots": 3,
+     "astral-heron": 3,
+     "rebuke": 1,
+     "bedeviling-stranger": 3,
+     "the-good-stuff": 2,
+     "star-crossed": 2,
+     "ravenbloom-prefect": 1,
+     "evelynn": 1,
+     "steel-paws": 2,
+     "sneaky-deckhand": 1,
+     "tornado-warrior": 2,
+     "traveling-merchant": 3,
+     "ki-burst": 1,
+     "back-off": 1,
+     "tideturner": 1,
+     "mutated-mouser": 1,
+     "scuttle-crab": 1,
+     "discipline": 1,
+     "reckless-innovator": 1,
+     "hush": 1
+    },
+    "battlefields": [
+     "bandle-scouts-academy",
+     "hunters-circle",
+     "startipped-peak"
+    ],
+    "runes": {
+     "calm": 5,
+     "chaos": 7
+    },
+    "sideboard": {
+     "rebuke": 1,
+     "star-crossed": 1,
+     "not-so-fast": 1,
+     "ravenbloom-prefect": 1,
+     "tomb-raider-barbara": 1,
+     "hush": 1,
+     "an-offer-you-cant-refuse": 1
+    }
+   }
+  },
+  "grand-duelist": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Grand Duelist #1",
+    "legend": "grand-duelist",
+    "champion": "fiora-victorious",
+    "main": {
+     "fiora-victorious": 1,
+     "sacrifice": 3,
+     "kinkou-initiate": 3,
+     "rengar-trophy-hunter": 3,
+     "riposte": 3,
+     "shepherds-heirloom": 3,
+     "rift-herald": 3,
+     "first-mate": 1,
+     "akshan-mischievous": 3,
+     "rampage": 3,
+     "kayle-justified": 3,
+     "elder-dragon": 3,
+     "dorans-blade": 1,
+     "punch-first": 2,
+     "pit-rookie": 3,
+     "mordekaiser-dominating": 2
+    },
+    "battlefields": [
+     "black-market",
+     "sunken-temple",
+     "risen-altar"
+    ],
+    "runes": {
+     "body": 7,
+     "order": 5
+    },
+    "sideboard": {
+     "sabotage": 2,
+     "salvage": 2,
+     "challenge": 1,
+     "flurry-of-blades": 2,
+     "repulse": 1,
+     "decree-of-strength": 2
+    }
+   }
+  },
+  "heart-of-the-tempest": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Heart of the Tempest #1",
+    "legend": "heart-of-the-tempest",
+    "champion": "kennen-storm-of-shuriken",
+    "main": {
+     "kennen-storm-of-shuriken": 1,
+     "ezreal-prodigy": 1,
+     "lightning-rush": 3,
+     "switcheroo": 2,
+     "ride-the-wind": 2,
+     "tornado-warrior": 2,
+     "fizz-trickster": 2,
+     "an-offer-you-cant-refuse": 2,
+     "tail-cloaked-matriarch": 3,
+     "trifarian-captain": 2,
+     "traveling-merchant": 3,
+     "vex-apathetic": 1,
+     "last-rites": 2,
+     "seal-of-discord": 3,
+     "star-crossed": 2,
+     "gust": 3,
+     "reckless-innovator": 2,
+     "boots": 2,
+     "bedeviling-stranger": 2
+    },
+    "battlefields": [
+     "minefield",
+     "veiled-temple",
+     "the-candlelit-sanctum"
+    ],
+    "runes": {
+     "order": 2,
+     "chaos": 10
+    },
+    "sideboard": {
+     "abandon": 1,
+     "decree-of-unity": 1,
+     "lacerate": 1,
+     "ravenbloom-prefect": 1,
+     "burn-away": 1
+    }
+   }
+  },
+  "herald-of-the-arcane": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Herald of the Arcane #1",
+    "legend": "herald-of-the-arcane",
+    "champion": "viktor-leader",
+    "main": {
+     "viktor-leader": 1,
+     "sprite-burst": 3,
+     "cull-the-weak": 3,
+     "hidden-blade": 3,
+     "sprite-fountain": 3,
+     "thousand-tailed-watcher": 2,
+     "wages-of-pain": 3,
+     "hunting-dog": 1,
+     "shadows-call": 2,
+     "stupefy": 2,
+     "carrion-dredger": 3,
+     "imperial-decree": 3,
+     "the-empyrean": 2,
+     "bellows-breath": 3,
+     "plundering-poro": 1,
+     "b-f-sword": 1,
+     "facebreaker": 1,
+     "concert-poster": 1,
+     "salvage": 2
+    },
+    "battlefields": [
+     "ravenbloom-conservatory",
+     "marai-spire",
+     "rockfall-path"
+    ],
+    "runes": {
+     "mind": 5,
+     "order": 7
+    },
+    "sideboard": {
+     "decree-of-unity": 2,
+     "salvage": 1,
+     "pickpocket": 3,
+     "decree-of-insight": 3,
+     "safety-inspector": 1
+    }
+   }
+  },
+  "iron-revenant": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Iron Revenant #1",
+    "legend": "iron-revenant",
+    "champion": "mordekaiser-dominating",
+    "main": {
+     "mordekaiser-dominating": 1,
+     "noxus-hopeful": 2,
+     "kaisa": 3,
+     "hidden-blade": 2,
+     "escaped-grayback": 2,
+     "honest-broker": 2,
+     "xin-zhao-vigilant": 2,
+     "vi-peacekeeper": 3,
+     "hunting-dog": 1,
+     "realm-of-death": 3,
+     "carrion-dredger": 3,
+     "trifarian-captain": 1,
+     "leblanc-fragmented": 2,
+     "seal-of-unity": 2,
+     "vanguard-captain": 2,
+     "darius-trifarian": 1,
+     "ferrous-forerunner": 2,
+     "blast-corps-cadet": 2,
+     "salvage": 1,
+     "falling-star": 1,
+     "bilgewater-tracker": 2
+    },
+    "battlefields": [
+     "ruined-monastery",
+     "minefield",
+     "zaun-warrens"
+    ],
+    "runes": {
+     "fury": 6,
+     "order": 6
+    },
+    "sideboard": {
+     "ferrous-forerunner": 1,
+     "falling-star": 2,
+     "salvage": 2,
+     "cull-the-weak": 1,
+     "ashe-focused": 2
+    }
+   }
+  },
+  "lady-of-clockwork": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Lady of Clockwork #1",
+    "legend": "lady-of-clockwork",
+    "champion": "orianna-exquisite",
+    "main": {
+     "orianna-exquisite": 1,
+     "stupefy": 3,
+     "thousand-tailed-watcher": 2,
+     "battle-preparations": 3,
+     "hwei-brooding-painter": 2,
+     "patched-porobot": 3,
+     "discipline": 3,
+     "defy": 3,
+     "the-ball": 2,
+     "charm": 1,
+     "scuttle-crab": 2,
+     "brutalizer": 1,
+     "emperors-divide": 2,
+     "bellows-breath": 1,
+     "steraks-gage": 1,
+     "back-off": 1,
+     "decree-of-insight": 1,
+     "en-garde": 1,
+     "resonating-strike": 1,
+     "tomb-raider-barbara": 1,
+     "forgotten-signpost": 1,
+     "not-so-fast": 1,
+     "decree-of-focus": 1,
+     "janna-savior": 1,
+     "frigid-jewel": 1
+    },
+    "battlefields": [
+     "targons-peak",
+     "ornns-forge",
+     "veiled-temple"
+    ],
+    "runes": {
+     "calm": 7,
+     "mind": 5
+    },
+    "sideboard": {
+     "decree-of-focus": 1,
+     "unchecked-power": 1,
+     "decree-of-insight": 1
+    }
+   }
+  },
+  "mechanized-menace": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Mechanized Menace #1",
+    "legend": "mechanized-menace",
+    "champion": "rumble-hotheaded",
+    "main": {
+     "rumble-hotheaded": 3,
+     "ferrous-forerunner": 3,
+     "bubble-bot": 3,
+     "thousand-tailed-watcher": 3,
+     "stupefy": 3,
+     "incorrigible-construct": 3,
+     "clanging-sentry": 2,
+     "get-excited": 1,
+     "singularity": 3,
+     "gem-jammer": 3,
+     "falling-star": 2,
+     "void-seeker": 2,
+     "eclipse": 1,
+     "the-empyrean": 1,
+     "noxus-hopeful": 2,
+     "temporal-breach": 3,
+     "rocket-barrage": 1,
+     "forecaster": 1
+    },
+    "battlefields": [
+     "rockfall-path",
+     "ruined-monastery",
+     "minefield"
+    ],
+    "runes": {
+     "fury": 5,
+     "mind": 7
+    },
+    "sideboard": {
+     "thermo-beam": 2,
+     "against-the-odds": 2,
+     "decree-of-rage": 2,
+     "turn-to-dust": 2,
+     "supernova": 2
+    }
+   }
+  },
+  "pridestalker": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Pridestalker #1",
+    "legend": "pridestalker",
+    "champion": "rengar-trophy-hunter",
+    "main": {
+     "rengar-trophy-hunter": 2,
+     "thrill-of-the-hunt": 3,
+     "first-mate": 3,
+     "noxus-hopeful": 3,
+     "grim-apothecary": 2,
+     "punch-first": 3,
+     "kaisa": 3,
+     "pit-rookie": 3,
+     "kinkou-initiate": 3,
+     "inferna": 3,
+     "elnuk-herd": 2,
+     "rampage": 2,
+     "irresistible-faefolk": 3,
+     "gem-jammer": 1,
+     "nidalee": 1,
+     "bilgewater-tracker": 2,
+     "pyke": 1
+    },
+    "battlefields": [
+     "sandswept-tomb",
+     "abandoned-hall",
+     "seat-of-power"
+    ],
+    "runes": {
+     "fury": 4,
+     "body": 8
+    },
+    "sideboard": {
+     "sabotage": 1,
+     "brittle-steel": 1,
+     "decree-of-strength": 1,
+     "noxian-demolitionist": 1,
+     "bilgewater-tracker": 1,
+     "graves-blasting-through": 1
+    }
+   }
+  },
+  "relentless-storm": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Relentless Storm #1",
+    "legend": "relentless-storm",
+    "champion": "volibear-furious",
+    "main": {
+     "volibear-furious": 1,
+     "gentle-gemdragon": 3,
+     "kadregrin-the-infernal": 2,
+     "bilgewater-tracker": 3,
+     "kinkou-initiate": 3,
+     "dune-drake": 3,
+     "portable-portal": 1,
+     "sky-splitter": 3,
+     "rengar-trophy-hunter": 2,
+     "herald-of-scales": 2,
+     "blazing-scorcher": 3,
+     "challenge": 2,
+     "direwing": 1,
+     "elder-dragon": 3,
+     "seraphic-wyvern": 3,
+     "amateur-demolitionist": 2,
+     "falling-star": 1,
+     "hold-em": 1,
+     "minotaur-reckoner": 1
+    },
+    "battlefields": [
+     "dragon-roost",
+     "sigil-of-the-storm",
+     "forgotten-monument"
+    ],
+    "runes": {
+     "fury": 6,
+     "body": 6
+    },
+    "sideboard": {
+     "punch-first": 1,
+     "sabotage": 1,
+     "falling-star": 2,
+     "challenge": 1,
+     "repulse": 2,
+     "thermo-beam": 1,
+     "minotaur-reckoner": 1,
+     "avalanche": 1
+    }
+   }
+  },
+  "rogue-assassin": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Rogue Assassin #1",
+    "legend": "rogue-assassin",
+    "champion": "akali-deadly-weapon",
+    "main": {
+     "akali-deadly-weapon": 1,
+     "discipline": 3,
+     "tomb-raider-barbara": 2,
+     "against-the-odds": 1,
+     "falling-star": 3,
+     "mischievous-marai": 3,
+     "not-so-fast": 1,
+     "astral-heron": 3,
+     "blitzcrank-impassive": 2,
+     "kaisa": 2,
+     "back-off": 2,
+     "irelia-fervent": 2,
+     "shuriken-flip": 3,
+     "defy": 2,
+     "long-sword": 3,
+     "scuttle-crab": 3,
+     "block": 1,
+     "ferrous-forerunner": 1,
+     "noxus-hopeful": 2
+    },
+    "battlefields": [
+     "void-gate",
+     "sigil-of-the-storm",
+     "mystic-vortex"
+    ],
+    "runes": {
+     "calm": 5,
+     "fury": 7
+    },
+    "sideboard": {
+     "akali-silent": 1,
+     "janna-savior": 1,
+     "against-the-odds": 1
+    }
+   }
+  },
+  "scorn-of-the-moon": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Scorn of the Moon #1",
+    "legend": "scorn-of-the-moon",
+    "champion": "diana-lunari",
+    "main": {
+     "diana-lunari": 1,
+     "up-from-the-deep": 2,
+     "traveling-merchant": 2,
+     "stupefy": 3,
+     "the-empyrean": 3,
+     "smoke-screen": 2,
+     "moonfall": 3,
+     "switcheroo": 3,
+     "an-offer-you-cant-refuse": 1,
+     "ravenbloom-student": 2,
+     "rebuke": 1,
+     "vex-apathetic": 3,
+     "hard-bargain": 1,
+     "sprite-fountain": 3,
+     "gust": 2,
+     "hwei-brooding-painter": 2,
+     "star-crossed": 1,
+     "shadow-order-disciple": 1,
+     "fizz-trickster": 1,
+     "bedeviling-stranger": 1,
+     "baron-nashor": 1,
+     "tideturner": 1
+    },
+    "battlefields": [
+     "ravenbloom-conservatory",
+     "abandoned-hall",
+     "targons-peak"
+    ],
+    "runes": {
+     "chaos": 6,
+     "mind": 6
+    },
+    "sideboard": {
+     "star-crossed": 1,
+     "fizz-trickster": 1,
+     "tail-cloaked-matriarch": 1,
+     "up-from-the-deep": 1,
+     "singularity": 1,
+     "bellows-breath": 1,
+     "decree-of-insight": 3,
+     "an-offer-you-cant-refuse": 1
+    }
+   }
+  },
+  "the-exile": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built The Exile #1",
+    "legend": "the-exile",
+    "champion": "riven-deserter",
+    "main": {
+     "riven-deserter": 1,
+     "scuttle-crab": 3,
+     "defy": 3,
+     "astral-heron": 3,
+     "switcheroo": 2,
+     "rebuke": 2,
+     "tideturner": 3,
+     "blade-of-the-exile": 3,
+     "bedeviling-stranger": 3,
+     "discipline": 3,
+     "baron-nashor": 1,
+     "gust": 2,
+     "blitzcrank-impassive": 2,
+     "reckless-innovator": 3,
+     "not-so-fast": 1,
+     "vex-apathetic": 1,
+     "star-crossed": 2,
+     "ravenbloom-prefect": 1,
+     "ride-the-wind": 1
+    },
+    "battlefields": [
+     "hunters-circle",
+     "valley-of-idols",
+     "rakelstake"
+    ],
+    "runes": {
+     "calm": 5,
+     "chaos": 7
+    },
+    "sideboard": {
+     "ravenbloom-prefect": 1,
+     "hush": 1
+    }
+   }
+  },
+  "void-burrower": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Void Burrower #1",
+    "legend": "void-burrower",
+    "champion": "rek-sai-breacher",
+    "main": {
+     "rek-sai-breacher": 1,
+     "carrion-dredger": 2,
+     "blood-rush": 3,
+     "imperial-decree": 3,
+     "vi-peacekeeper": 1,
+     "cull-the-weak": 3,
+     "falling-star": 3,
+     "noxian-emissary": 3,
+     "faithful-manufactor": 2,
+     "hunting-dog": 3,
+     "lingering-animus": 2,
+     "cleave": 2,
+     "inferna": 3,
+     "bilgewater-tracker": 3,
+     "undertitan": 2,
+     "noxus-hopeful": 3,
+     "trifarian-captain": 1
+    },
+    "battlefields": [
+     "rockfall-path",
+     "the-candlelit-sanctum",
+     "firelights-hideout"
+    ],
+    "runes": {
+     "fury": 6,
+     "order": 6
+    },
+    "sideboard": {
+     "ferrous-forerunner": 3,
+     "brittle-steel": 2,
+     "decree-of-unity": 3,
+     "vi-peacekeeper": 1,
+     "void-rush": 1
+    }
+   }
+  },
+  "voidreaver": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Voidreaver #1",
+    "legend": "voidreaver",
+    "champion": "khazix",
+    "main": {
+     "khazix": 1,
+     "rengar-trophy-hunter": 3,
+     "reckless-innovator": 3,
+     "gust": 1,
+     "traveling-merchant": 2,
+     "rampage": 1,
+     "shadow-order-disciple": 2,
+     "the-good-stuff": 3,
+     "zed-without-a-sound": 2,
+     "fizz-trickster": 2,
+     "hard-bargain": 1,
+     "irresistible-faefolk": 3,
+     "switcheroo": 1,
+     "void-assault": 3,
+     "onslaught": 1,
+     "sabotage": 1,
+     "bloodscent-swarm": 1,
+     "vex-apathetic": 2,
+     "star-crossed": 1,
+     "punch-first": 3,
+     "up-from-the-deep": 1,
+     "ride-the-wind": 1,
+     "tideturner": 1
+    },
+    "battlefields": [
+     "sandswept-tomb",
+     "abandoned-hall",
+     "forbidding-waste"
+    ],
+    "runes": {
+     "body": 6,
+     "chaos": 6
+    },
+    "sideboard": {
+     "gust": 1,
+     "star-crossed": 1,
+     "rampage": 1,
+     "sabotage": 1,
+     "hard-bargain": 1,
+     "unyielding-spirit": 1,
+     "decree-of-strength": 1,
+     "graves-blasting-through": 1,
+     "an-offer-you-cant-refuse": 2
+    }
+   }
+  },
+  "wuju-bladesman": {
+   "legal": 4,
+   "of": 4,
+   "first": {
+    "name": "Built Wuju Bladesman #1",
+    "legend": "wuju-bladesman",
+    "champion": "master-yi-tempered",
+    "main": {
+     "master-yi-tempered": 1,
+     "rampage": 2,
+     "pit-rookie": 3,
+     "discipline": 3,
+     "en-garde": 2,
+     "rengar-trophy-hunter": 3,
+     "lonely-poro": 3,
+     "ruin-runner": 2,
+     "sabotage": 1,
+     "not-so-fast": 1,
+     "charm": 3,
+     "scuttle-crab": 3,
+     "brutalizer": 2,
+     "punch-first": 3,
+     "repulse": 2,
+     "defy": 2,
+     "alpha-strike": 1,
+     "back-off": 2,
+     "first-mate": 1
+    },
+    "battlefields": [
+     "abandoned-hall",
+     "grove-of-the-god-willow",
+     "seat-of-power"
+    ],
+    "runes": {
+     "calm": 6,
+     "body": 6
+    },
+    "sideboard": {
+     "alpha-strike": 1,
+     "decree-of-focus": 2,
+     "nami-headstrong": 1,
+     "trinity-force": 2,
+     "decree-of-strength": 1,
+     "hush": 1,
+     "graves-blasting-through": 2
+    }
+   }
+  }
+ }
+}
