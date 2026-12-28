@@ -394,9 +394,15 @@ with the machine.
 | Against the network it started from (`runs/home/best.pt`, update 550) | 0.542 (0.501, 0.584) | 0.510 (0.484, 0.536) | 0.507 (0.464, 0.551) |
 
 A little ahead of run 4 on the proper decks and level on the rest. Over the run the benchmark rates moved within
-their intervals (exam 0.74 to 0.78, held-out 0.94 to 0.98): the focus list did not cost the general play anything,
-and whether it lifted the three focus decks is not measured yet (rerun `rift.pilot_check` on them under this
-network). Turn order is nearly deterministic (its entropy 0.001); battlefield and sideboard still choose (0.33 and
+their intervals (exam 0.74 to 0.78, held-out 0.94 to 0.98): the focus list did not cost the general play anything.
+
+**It lifted the three focus decks (measured 2026-12-28).** The pilot check's measurement with run 5's network as the
+"tuned" one (run 4's on both seats, then run 5's piloting the deck against run 4's piloting the field, the same 200
+units and field as on 2026-11-17; `decks/focus-2026-11-17/README.md`, "Did run 5 lift them?"): Ezreal 37.0% to 58.5%
+(+21.5, standard error 3.4), Rengar 63.2% to 78.2% (+15.0, 3.3), Kha'Zix 65.2% to 76.5% (+11.2, 3.3), the Vex
+control 83.0% to 85.8% (+2.8, 3.0). Above the control that is +18.7, +12.2 and +8.4, against +9.8, +2.2 and +4.7
+from 30 updates of tuning on each deck. Dealing the worst-played decks more works, and costs the rest nothing. Whether
+run 5 still underplays them, and which other decks it underplays, needs the pilot check with run 5 as the base. Turn order is nearly deterministic (its entropy 0.001); battlefield and sideboard still choose (0.33 and
 1.72 nats).
 
 ### The fourth rented run: turn order, the builder's signal, the score penalty, a faster learner (started 2026-11-12, done)

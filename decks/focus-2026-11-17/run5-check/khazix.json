@@ -1,0 +1,304 @@
+{
+ "units": 200,
+ "base": 0.6525,
+ "tuned": 0.765,
+ "diff": 0.1125,
+ "se": 0.033143039318631926,
+ "versus": {
+  "vegas-singles-nexus-night-1st-agonys-embrace": {
+   "base": 0.375,
+   "tuned": 1.0,
+   "units": 4
+  },
+  "radiance-set-release-case-1st-bashful-bloom": {
+   "base": 0.125,
+   "tuned": 0.25,
+   "units": 4
+  },
+  "fast-cup-radiance-2-top16-battle-mistress-repaired": {
+   "base": 1.0,
+   "tuned": 1.0,
+   "units": 4
+  },
+  "401-games-vaughan-5k-7th-blade-dancer-repaired": {
+   "base": 0.875,
+   "tuned": 0.75,
+   "units": 4
+  },
+  "community-blind-monk-repaired": {
+   "base": 1.0,
+   "tuned": 1.0,
+   "units": 4
+  },
+  "online-series-s5w1-top8-bloodharbor-ripper": {
+   "base": 0.625,
+   "tuned": 0.375,
+   "units": 4
+  },
+  "community-bounty-hunter": {
+   "base": 0.75,
+   "tuned": 1.0,
+   "units": 4
+  },
+  "ldxp-sacramento-nexus-night-5th-boy-who-shattered-time-repaired": {
+   "base": 0.875,
+   "tuned": 0.75,
+   "units": 4
+  },
+  "melbourne-showdown-49th-butcher-of-the-sands-repaired": {
+   "base": 1.0,
+   "tuned": 0.75,
+   "units": 4
+  },
+  "robo-hunters-nexus-night-2nd-chem-baroness": {
+   "base": 0.75,
+   "tuned": 0.75,
+   "units": 4
+  },
+  "401-games-vaughan-5k-19th-curator-of-the-sands-repaired": {
+   "base": 0.25,
+   "tuned": 0.75,
+   "units": 4
+  },
+  "community-dark-child-repaired": {
+   "base": 0.875,
+   "tuned": 1.0,
+   "units": 4
+  },
+  "radiance-set-release-case-2nd-daughter-of-the-void-repaired": {
+   "base": 0.25,
+   "tuned": 1.0,
+   "units": 4
+  },
+  "radiance-set-release-case-6th-deceiver-repaired": {
+   "base": 0.375,
+   "tuned": 0.75,
+   "units": 4
+  },
+  "shenyang-radiance-practice-top4-defender-of-tomorrow-repaired": {
+   "base": 1.0,
+   "tuned": 1.0,
+   "units": 4
+  },
+  "401-games-vaughan-5k-8th-emperor-of-the-sands": {
+   "base": 0.625,
+   "tuned": 0.5,
+   "units": 4
+  },
+  "ldxp-sacramento-challenge-top16-exemplar-of-demacia": {
+   "base": 1.0,
+   "tuned": 1.0,
+   "units": 4
+  },
+  "ldxp-sacramento-nexus-night-46th-eye-of-twilight": {
+   "base": 0.875,
+   "tuned": 0.375,
+   "units": 4
+  },
+  "radiance-set-release-case-3rd-fire-below-the-mountain": {
+   "base": 0.625,
+   "tuned": 1.0,
+   "units": 4
+  },
+  "401-games-vaughan-5k-6th-gloomist-repaired": {
+   "base": 1.0,
+   "tuned": 0.875,
+   "units": 4
+  },
+  "chen-dian-bo3-1020-top8-glorious-executioner-repaired": {
+   "base": 0.25,
+   "tuned": 0.75,
+   "units": 4
+  },
+  "online-series-s5w1-2nd-grand-duelist": {
+   "base": 0.5,
+   "tuned": 0.75,
+   "units": 4
+  },
+  "ldxp-sacramento-nexus-night-49th-grandmaster-at-arms-repaired": {
+   "base": 0.625,
+   "tuned": 0.875,
+   "units": 4
+  },
+  "mint-meow-ranked-5th-green-father": {
+   "base": 0.25,
+   "tuned": 0.625,
+   "units": 4
+  },
+  "scg-con-hartford-10k-61st-hand-of-noxus-repaired": {
+   "base": 0.625,
+   "tuned": 0.25,
+   "units": 4
+  },
+  "regional-europe-stuttgart-1st-heart-of-the-tempest-repaired": {
+   "base": 0.625,
+   "tuned": 1.0,
+   "units": 4
+  },
+  "ldxp-sacramento-showdown-2nd-herald-of-the-arcane": {
+   "base": 0.8333333333333334,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "online-series-s5w1-19th-hexplosives-expert": {
+   "base": 0.8333333333333334,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "ldxp-sacramento-win-a-case-top8-iron-revenant-repaired": {
+   "base": 0.5,
+   "tuned": 0.6666666666666666,
+   "units": 3
+  },
+  "ldxp-sacramento-showdown-284th-keeper-of-the-hammer-repaired": {
+   "base": 1.0,
+   "tuned": 0.8333333333333334,
+   "units": 3
+  },
+  "ka-zhi-yu-bo3-3rd-lady-of-clockwork-repaired": {
+   "base": 0.5,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "ldxp-sacramento-challenge-top16-lady-of-luminosity": {
+   "base": 0.16666666666666666,
+   "tuned": 0.3333333333333333,
+   "units": 3
+  },
+  "community-loose-cannon": {
+   "base": 1.0,
+   "tuned": 0.6666666666666666,
+   "units": 3
+  },
+  "ldxp-sacramento-nexus-night-27th-master-of-shadows-repaired": {
+   "base": 0.6666666666666666,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "huage-tcg-release-3rd-matriarch-of-war": {
+   "base": 0.6666666666666666,
+   "tuned": 0.6666666666666666,
+   "units": 3
+  },
+  "ldxp-sacramento-nexus-night-7th-mechanized-menace": {
+   "base": 1.0,
+   "tuned": 0.6666666666666666,
+   "units": 3
+  },
+  "community-might-of-demacia": {
+   "base": 1.0,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "scg-con-hartford-5k-sunday-32nd-nine-tailed-fox": {
+   "base": 0.6666666666666666,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "ldxp-sacramento-nexus-night-13th-piltover-enforcer-repaired": {
+   "base": 0.5,
+   "tuned": 0.6666666666666666,
+   "units": 3
+  },
+  "mint-meow-ranked-6th-pride-of-nazumah-repaired": {
+   "base": 0.3333333333333333,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "401-games-vaughan-5k-1st-pridestalker-repaired": {
+   "base": 0.3333333333333333,
+   "tuned": 0.6666666666666666,
+   "units": 3
+  },
+  "chen-dian-bo3-2nd-prodigal-explorer": {
+   "base": 0.8333333333333334,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "scg-con-hartford-10k-72nd-purifier-repaired": {
+   "base": 0.5,
+   "tuned": 0.6666666666666666,
+   "units": 3
+  },
+  "popbees-release-top4-radiant-dawn-repaired": {
+   "base": 0.8333333333333334,
+   "tuned": 0.6666666666666666,
+   "units": 3
+  },
+  "zulus-nexus-night-3rd-relentless-storm": {
+   "base": 0.16666666666666666,
+   "tuned": 0.5,
+   "units": 3
+  },
+  "ldxp-sacramento-showdown-3rd-rogue-assassin-repaired": {
+   "base": 0.5,
+   "tuned": 0.3333333333333333,
+   "units": 3
+  },
+  "melbourne-showdown-1st-scorn-of-the-moon": {
+   "base": 0.5,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "ldxp-sacramento-showdown-121st-souls-reflection": {
+   "base": 0.6666666666666666,
+   "tuned": 0.6666666666666666,
+   "units": 3
+  },
+  "chen-dian-bo3-1020-top4-starry-eyed-songstress": {
+   "base": 1.0,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "fast-cup-radiance-2-top8-swift-scout-repaired": {
+   "base": 0.16666666666666666,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "online-series-s5w1-top16-the-boss": {
+   "base": 0.8333333333333334,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "ldxp-sacramento-showdown-1st-the-exile-repaired": {
+   "base": 0.8333333333333334,
+   "tuned": 0.3333333333333333,
+   "units": 3
+  },
+  "community-unforgiven-repaired": {
+   "base": 1.0,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "ldxp-sacramento-showdown-27th-virtuoso-repaired": {
+   "base": 0.5,
+   "tuned": 1.0,
+   "units": 3
+  },
+  "ldxp-sacramento-nexus-night-1st-void-burrower": {
+   "base": 0.3333333333333333,
+   "tuned": 0.16666666666666666,
+   "units": 3
+  },
+  "orlando-showdown-3rd-voidreaver-repaired": {
+   "base": 0.6666666666666666,
+   "tuned": 0.5,
+   "units": 3
+  },
+  "ldxp-sacramento-win-a-case-3rd-wuju-bladesman-repaired": {
+   "base": 0.5,
+   "tuned": 0.16666666666666666,
+   "units": 3
+  },
+  "huage-tcg-release-2nd-wuju-master-repaired": {
+   "base": 0.8333333333333334,
+   "tuned": 1.0,
+   "units": 3
+  }
+ },
+ "deck": "runes-rift-open-26-3rd-voidreaver",
+ "name": "Kha'Zix, Voidreaver",
+ "base_pilot": "../runs/cloud-results-4/network.pt",
+ "tuned_pilot": "../runs/cloud-results-5/network.pt",
+ "format": "match"
+}

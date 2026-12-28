@@ -33,3 +33,32 @@ the next list:
                 rengar=../decks/tournament/runes-rift-open-26-1st-pridestalker.json \
                 khazix=../decks/tournament/runes-rift-open-26-3rd-voidreaver.json \
         --out ../decks/focus-2026-11-17/decks.txt
+
+## Did run 5 lift them? (2026-12-28)
+
+`run5-check/` is the same measurement with run 5's final network in place of the tuned one: the deck against the
+same field (`decks/postban-2026-11-23/`), on the same 200 units, run 4's network on both seats, then run 5's
+piloting the deck against run 4's piloting the field. Played on the old PC's laptop GPU:
+
+    cd python
+    python -m rift.pilot_check --deck ../decks/tournament/runes-rift-open-26-2nd-prodigal-explorer.json \
+        --base ../runs/cloud-results-4/network.pt --tuned ../runs/cloud-results-5/network.pt \
+        --field "$(cat ../decks/postban-2026-11-23/decks.txt)" --units 200 --device cuda --slots 256 --threads 12 \
+        --out ../decks/focus-2026-11-17/run5-check/ezreal.json
+
+| Deck | Run 4 piloting | Run 5 piloting | Gain (standard error) | Lift above the control | The 30-update tune's lift |
+|---|---|---|---|---|---|
+| Ezreal | 37.0% | 58.5% | +21.5 (3.4) | +18.7 | +9.8 |
+| Rengar | 63.2% | 78.2% | +15.0 (3.3) | +12.2 | +2.2 |
+| Kha'Zix | 65.2% | 76.5% | +11.2 (3.3) | +8.4 | +4.7 |
+| Vex (the control) | 83.0% | 85.8% | +2.8 (3.0) | | |
+
+The run 4 arm repeats the first check within its noise (36.0, 63.5, 64.0 and 81.2% then). Run 5 plays the three
+focus decks far better than run 4 did, and better than 30 updates of tuning on each did. A difference of two gains
+has a standard error of about 4.5 points: Ezreal's and Rengar's lifts are clear of the noise, Kha'Zix's nearly two
+standard errors. Ezreal's is the largest, as its weight on the list was. The control
+gained no more than it did under the tune, and run 5's general rates held (plan/STATUS.md, the fifth run), so
+dealing a deck more taught the network that deck without costing the rest.
+
+What it does not say: whether run 5 still underplays them, or which other decks it underplays. That needs the pilot
+check with run 5 as the base (a GPU job, `python/rift/cloud/pilot-job.sh` with `PILOT` run 5's network).
