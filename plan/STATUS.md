@@ -1869,8 +1869,20 @@ Bladesman (`NAME_ALIASES`). Runes & Rift had nothing from the North America Regi
 - **The play page's post-ban list** reads the new field (`sim/viewer/server.ts`, `POSTBAN`): the 18 Legends with a
   top list since the bans, by their share until a matrix ranks them. The pilot and finder jobs' default field is the
   new one; `decks/postban-2026-11-23/` stays as the field the checks of November played.
-- **Not done yet:** the matrix and ranking on the new field (`ranking.json`, the play page's order) with run 5's
-  network piloting.
+- **The matrix on it (2026-12-28):** the 18 weighted decks, run 5's network piloting both sides, best of three, 16
+  seeds a pairing from both seats, 4,896 matches on the old PC's laptop GPU, no engine error, every match finished
+  (`decks/postban-2026-12-26/`, `matrix.md`, `nash.md`, `ranking.json`, now the play page's order). Each against the
+  others equally: Kai'Sa (Budapest 8th) 74.8%, Fiora (Anniversary 2nd) 73.0%, Vex (Manila 5th) 69.3%, Master Yi
+  60.5%, Kha'Zix 58.5%, Evelynn 56.6%, Riven 55.3%, Nasus 53.7%, Azir 51.7%, Kennen 50.2%, Rengar 49.1%, Irelia
+  47.8%, Ornn 46.0%, Akali 40.8%, Ezreal 38.1%, Diana 33.1%, Sett 22.1%, Lillia (Budapest 5th) 19.7% (about 4 either
+  way). The equilibrium is Vex alone (the resamples give Vex 50%, Fiora 30%). The first player won 58.9% of 12,510
+  games.
+- **What it says, and the next focus list.** The network disagrees with the events most on Lillia (4 top 8s since
+  the bans, last here; before the bans another Lillia list was its best deck at 72%), Diana (2, 33.1%) and Irelia
+  (the most played, 47.8%). The new Lillia lists play cards the old pool barely held (Frigid Jewel, Hunker Down, Life
+  from Stone, Irelia, Fervent, Consult the Past), none read approximately by the engine, so the likelier gap is the
+  network's play. They are run 6's focus list, `decks/focus-2026-12-28/` (once for every 5 points under 50%: Lillia
+  6, Diana 3, Irelia 1): the matrix's guess, which the pilot check with run 5 as the base would measure.
 
 ### The November bans and the field after them (2026-11-13)
 
@@ -2076,8 +2088,14 @@ against the real field, so the builder now learns from the finder, and the finde
   played like the rest; `next --builder` takes a refitted one; the check plays the builder's own greedy deck of each
   Legend against the Legend's tournament list (the C7c test). `finder-job.sh` with `BUILDER` fits after every epoch
   (`builder-<k>.pt`) and with `TRAIN_UPDATES=0` skips the PPO turns, which gained nothing in the second run.
-- **First fit, on the two runs' island bests (632 decks, 25 Legends):** not run yet (2026-12-26). The command is in
-  `rift/builder_fit.py`'s docstring; its numbers belong here.
+- **First fit, on the two runs' island bests (2026-12-28):** `python -m rift.builder_fit --runs
+  ../runs/finder-results,../runs/finder-results-2 --init ../runs/builder/warm/builder.pt --out
+  ../runs/builder/finder/builder.pt` on the old PC's laptop GPU, 200 steps in 4 minutes. 632 decks (323 and 309 island
+  bests, no `scores.jsonl`), 177 weighted after each group's best quarter, 25 Legends, 10 groups held out, and the
+  pool's 132 train lists (28 of them the post-ban lists the warm start never saw). Held-out finder bests 138.9 to
+  115.5 nats a deck (-23.4), train lists 133.7 to 117.2 (-16.5): it learned to build what the finder found without
+  moving away from real lists. 100 of 100 samples legal. The builder and its `builder-fit.json` are on the
+  `builder-fit-1` branch (`runs/builder/finder/`). Whether its decks win more is the finder run's question.
 - Checked by `rift.test_builder_fit` (the weights, the reading, a fit that makes the deck that scored well likelier
   than the one that did not) and `rift.test_deck_finder`'s `WithADeckBuilder` (proposals, scores, a fit between two
   epochs, the builder's decks in the check), on the engine with the greedy agent piloting.

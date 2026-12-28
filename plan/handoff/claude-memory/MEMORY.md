@@ -17,4 +17,4 @@
 - [vast.ai instances not mine](vast-instances-not-mine.md) : the user runs their own GPUs; never destroy an instance I didn't rent
 - [Cloud teardown not on watchers](cloud-teardown-not-on-watchers.md) : restarts kill watchers; after a restart check rented machines first
 - [Keep training the deckbuilder](deckbuilder-keep-training.md) : user wants a strong learning builder; fix its training signal, never propose dropping it
-- [Handoff to a new PC](handoff-to-new-pc.md) : 2026-12-26 plan/handoff/HANDOFF.md, data release handoff-2026-12-26, viewer-play-ux merged, viewer-net-search not
+- [Handoff to a new PC](handoff-to-new-pc.md) : plan/handoff/HANDOFF.md, data release handoff-2026-12-26; post-ban pool and field, run 6 focus list (2026-12-28)

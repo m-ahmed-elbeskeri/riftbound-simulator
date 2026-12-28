@@ -7,3 +7,17 @@ Each deck is its Legend's best list from the events on or after 2026-11-14, wher
 ## Repairs
 
 Nothing to repair.
+
+## The ranking (2026-12-28)
+
+`ranking.json`, the play page's order, is from a matrix of the 18 decks with a weight, run 5's network piloting both
+sides, best of three, 16 seeds a pairing from both seats (4,896 matches, no engine error; `matrix.md`, `nash.md`):
+
+    cd python
+    python -m rift.meta matrix --run ../runs/metagame/run5-postban --decks <the 18 files> --format match \
+        --pilot ../runs/cloud-results-5/network.pt --seeds 16 --workers 1 --threads 12 --slots 256 --device cuda
+    python -m rift.meta nash --matrix ../runs/metagame/run5-postban/matrix.json --out ../runs/metagame/run5-postban/nash
+    python -m rift.bans rank --matrix ../runs/metagame/run5-postban/matrix.json --nash ../runs/metagame/run5-postban/nash.json --out ../decks/postban-2026-12-26/ranking.json
+
+The ranking says how the network plays these decks, not only how strong they are: Lillia (four top 8s since the
+bans) is last at 19.7% and Irelia, the most played, 12th at 47.8% (plan/STATUS.md, "The events under the bans").

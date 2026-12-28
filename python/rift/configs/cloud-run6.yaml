@@ -4,13 +4,15 @@
 # or the handoff-2026-12-26 release) at runs/cloud-results-5/network.pt and copied to runs/home/best.pt, what the
 # final evaluation compares with. Results to PUSH_BRANCH=cloud-results-6.
 #
-# Only init_from differs from run 5. Two things would make it a better run than a repeat, and are worth doing first
-# (plan/handoff/HANDOFF.md, "Continuing training"):
-#   - `rift.pilot_check` on the focus decks with run 5's network as --base, then `rift.focus` for a new list in
-#     place of decks/focus-2026-11-17 (builder.found below): run 5 dealt that list, and whether it closed the gap
-#     is not measured.
-#   - The events played under the 2026-11-23 bans added to decks/tournament/ and the pool rebuilt, so `decks: pool`
-#     deals real post-ban lists rather than the repaired stand-ins.
+# What differs from run 5 (2026-12-28):
+#   - init_from: run 5's network.
+#   - The pool (`decks: pool`) holds the 32 lists of the four events played under the bans since Open 26
+#     (decks/tournament/README.md, "The events since"): train 132 lists, heldout 19. The held-out draw moved, so its
+#     rates are not comparable with run 5's.
+#   - The focus list (builder.found below) is decks/focus-2026-12-28: Lillia, Diana and Irelia, post-ban lists the
+#     events place well and run 5 wins under half with (the post-ban matrix). Run 5's list, decks/focus-2026-11-17,
+#     lifted its decks 8 to 19 points above the control, so dealing a deck more works. The new list is the matrix's
+#     guess; the pilot check with run 5 as the base measures it (its README says how, about 80 minutes a deck).
 device: cuda
 torch_threads: 4
 # The fifth rented run's final network.
@@ -27,8 +29,7 @@ env:
   # A quarter of the seats get a random legal deck, so the network sees more of Riftbound than the
   # pool's matchups: the first run's exam rate stopped rising at update 140 while proper kept on.
   # 15% of the episodes give one side a deck of the focus list (builder.found below); the other side is dealt as
-  # always. Ezreal is then in a seat in about 9% of the episodes, a sixth of what the pilot check trained it on, for
-  # 18 times as many updates.
+  # always. Lillia (6 of the list's 10 lines) is then in a seat in about 9% of the episodes, as Ezreal was in run 5.
   deck_sampling: {mode: mix, mix: 0.5, random: 0.25, builder: 0.15}
 net:
   preset: default
@@ -88,7 +89,7 @@ league:
   fixed: [random, greedy, benchmark]
 # The focus list, dealt in the builder's place (deck_finder.FoundDecks): nothing is scored or learned from it.
 builder:
-  found: decks/focus-2026-11-17/decks.txt
+  found: decks/focus-2026-12-28/decks.txt
 eval:
   # About two hours apart.
   every: 40

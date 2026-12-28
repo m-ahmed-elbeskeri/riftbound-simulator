@@ -1,0 +1,128 @@
+{
+ "budapest-showdown-8th-daughter-of-the-void": {
+  "rank": 1,
+  "rate": 0.7481617647058824,
+  "half": 0.0326685173812798,
+  "nash": 0.0,
+  "note": "75% against the field after the bans (best of three, +-3)"
+ },
+ "anniversary-9k-2nd-grand-duelist": {
+  "rank": 2,
+  "rate": 0.7297794117647058,
+  "half": 0.03471645615369445,
+  "nash": 0.0,
+  "note": "73% against the field after the bans (best of three, +-3)"
+ },
+ "manila-showdown-5th-gloomist": {
+  "rank": 3,
+  "rate": 0.6930147058823529,
+  "half": 0.035869858248795766,
+  "nash": 1.0,
+  "note": "69% against the field after the bans (best of three, +-4) \u00b7 100% of the equilibrium"
+ },
+ "budapest-showdown-3rd-wuju-bladesman": {
+  "rank": 4,
+  "rate": 0.6047794117647058,
+  "half": 0.03708085785227573,
+  "nash": 0.0,
+  "note": "60% against the field after the bans (best of three, +-4)"
+ },
+ "runes-rift-open-26-3rd-voidreaver": {
+  "rank": 5,
+  "rate": 0.5845588235294118,
+  "half": 0.03713920532816156,
+  "nash": 0.0,
+  "note": "58% against the field after the bans (best of three, +-4)"
+ },
+ "manila-showdown-1st-agonys-embrace": {
+  "rank": 6,
+  "rate": 0.5661764705882353,
+  "half": 0.03688178598823565,
+  "nash": 0.0,
+  "note": "57% against the field after the bans (best of three, +-4)"
+ },
+ "manila-showdown-4th-the-exile": {
+  "rank": 7,
+  "rate": 0.5533088235294118,
+  "half": 0.037491233589250994,
+  "nash": 0.0,
+  "note": "55% against the field after the bans (best of three, +-4)"
+ },
+ "runes-rift-open-26-4th-curator-of-the-sands": {
+  "rank": 8,
+  "rate": 0.5367647058823529,
+  "half": 0.03717805277272854,
+  "nash": 0.0,
+  "note": "54% against the field after the bans (best of three, +-4)"
+ },
+ "anniversary-9k-1st-emperor-of-the-sands": {
+  "rank": 9,
+  "rate": 0.5165441176470589,
+  "half": 0.037174169855093524,
+  "nash": 0.0,
+  "note": "52% against the field after the bans (best of three, +-4)"
+ },
+ "qingdao-regional-1st-heart-of-the-tempest": {
+  "rank": 10,
+  "rate": 0.5018382352941176,
+  "half": 0.0371664028028333,
+  "nash": 0.0,
+  "note": "50% against the field after the bans (best of three, +-4)"
+ },
+ "runes-rift-open-26-1st-pridestalker": {
+  "rank": 11,
+  "rate": 0.49080882352941174,
+  "half": 0.03676810757361778,
+  "nash": 0.0,
+  "note": "49% against the field after the bans (best of three, +-4)"
+ },
+ "budapest-showdown-2nd-blade-dancer": {
+  "rank": 12,
+  "rate": 0.47794117647058826,
+  "half": 0.03747968096681786,
+  "nash": 0.0,
+  "note": "48% against the field after the bans (best of three, +-4)"
+ },
+ "budapest-showdown-1st-fire-below-the-mountain": {
+  "rank": 13,
+  "rate": 0.45955882352941174,
+  "half": 0.0370613882805064,
+  "nash": 0.0,
+  "note": "46% against the field after the bans (best of three, +-4)"
+ },
+ "manila-showdown-6th-rogue-assassin": {
+  "rank": 14,
+  "rate": 0.40808823529411764,
+  "half": 0.03625811599854308,
+  "nash": 0.0,
+  "note": "41% against the field after the bans (best of three, +-4)"
+ },
+ "runes-rift-open-26-2nd-prodigal-explorer": {
+  "rank": 15,
+  "rate": 0.3805147058823529,
+  "half": 0.034061629043045896,
+  "nash": 0.0,
+  "note": "38% against the field after the bans (best of three, +-3)"
+ },
+ "qingdao-regional-2nd-scorn-of-the-moon": {
+  "rank": 16,
+  "rate": 0.33088235294117646,
+  "half": 0.03601043397772726,
+  "nash": 0.0,
+  "note": "33% against the field after the bans (best of three, +-4)"
+ },
+ "anniversary-9k-8th-the-boss": {
+  "rank": 17,
+  "rate": 0.22058823529411764,
+  "half": 0.0329106475702837,
+  "nash": 0.0,
+  "note": "22% against the field after the bans (best of three, +-3)"
+ },
+ "budapest-showdown-5th-bashful-bloom": {
+  "rank": 18,
+  "rate": 0.19669117647058823,
+  "half": 0.03198080174414875,
+  "nash": 0.0,
+  "note": "20% against the field after the bans (best of three, +-3)"
+ }
+}

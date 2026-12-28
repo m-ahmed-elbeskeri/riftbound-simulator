@@ -56,6 +56,7 @@ keep keys, tokens and personal details out of both. The tag `oracle-v1` is the T
 | `cloud-results`, `-2` to `-5` | Each rented PPO run's network (network alone, about 44 MB), training log, summary and final evaluations |
 | `finder-results`, `finder-results-2` | The deck finder's two runs (`state.json`, reports, run 2's trained pilot `pilot-1.pt`) |
 | `deck-search-4`, `pilot-check` | Run 4's deck searches; the pilot check's job files |
+| `builder-fit-1` | The first builder fit (2026-12-28): `builder.pt` and `builder-fit.json`, for `runs/builder/finder/` |
 | `a1-referee` | Old, merged into main |
 
 **The data release** `handoff-2026-12-26` (public, like the repository) holds what git ignores but the work
@@ -85,7 +86,7 @@ builds), `port/golden/*.jsonl` and `port/traces` (one command each), and Claude'
 its machine went. Instances 60279294, 60550611 and 60989576 on the vast.ai account are the user's own and are
 never to be touched.
 
-## 3. Where the work stands (2026-12-26)
+## 3. Where the work stands (2026-12-28)
 
 **Phase A, the Rust engine: done.** A port of the TypeScript engine (`engine/`, the oracle, which porting never
 edits) to `riftbound-rs/`, matched move by move: the golden export (4,103 scenarios), 30 traced games and
@@ -102,7 +103,7 @@ B8) and a deck builder dealing some of the decks. Each run took about a day on a
 | 2 | 2026-11-09 to 10 | random decks, overlap | `cloud-results-2` |
 | 3 | 2026-11-10 to 11 | match head, builder in training | a little stronger than run 2 (0.54) |
 | 4 | 2026-11-12 to 14 | turn order, the builder's signal, the score penalty, a faster learner | the network behind the bans' matrices and the finder's runs |
-| 5 | 2026-11-18 to 19 | the pilot check's focus decks in 15% of episodes | against `benchmark`: proper 0.943, exam 0.782, held-out 0.950; against run 4's network 0.542 on proper, level elsewhere. **The best network** |
+| 5 | 2026-11-18 to 19 | the pilot check's focus decks in 15% of episodes | against `benchmark`: proper 0.943, exam 0.782, held-out 0.950; against run 4's network 0.542 on proper, level elsewhere. It plays the focus decks 8 to 19 points better than run 4 above the control (measured 2026-12-28). **The best network** |
 
 Not done in phase B: play-time search at scale (B6 is built in Rust, `viewer-net-search` has it in the viewer),
 and B7 (best-of-three series against strong humans).
@@ -113,7 +114,13 @@ and B7 (best-of-three series against strong humans).
   both engines since 2026-11-15 (22 names in `BANNED_CARDS`). Every built-in, proper, exam and evolved deck was
   repaired by `rift.bans`' rule (the deck's sideboard first, then what the Legend's tournament players use most).
   The 81 banned tournament lists stay as played and are in the pool as clearly labelled repaired stand-ins.
-  Runes & Rift Open 26 (2026-11-14) is in `decks/tournament/`, the first event played under the bans.
+- **The events under the bans** are in the pool (2026-12-26): Runes & Rift Open 26, the Budapest and Manila
+  Showdowns, the $9K Anniversary Tournament and the Qingdao Regional, 39 field lists. Irelia, Azir, Fiora and
+  Lillia lead; Riven, a third of the field before, has one. `decks/postban-2026-12-26/` is the field from them
+  (`rift.bans --since 2026-11-14`, one deck per Legend, weighted by the real lists), the play page's post-ban list
+  and the jobs' default field. Its matrix with run 5 piloting (`ranking.json`): Kai'Sa 75%, Fiora 73%, Vex 69% on
+  top; Lillia last at 20% though she has four top 8s, Diana 33%, Irelia 48%. The network underplays them, most
+  likely: they are run 6's focus list.
 - **The deck finder (C11, `python -m rift.deck_finder`, `python/rift/README.md`)** ran twice on the 25 Legends of
   the post-ban field. Run 2's check, by the worse of two networks, best of three: Vex found 68.0%, Lillia found
   66.2%, Vex's list 65.0%, Kai'Sa found 64.2%. Only Akali's found deck beats her tournament list under both
@@ -127,8 +134,9 @@ and B7 (best-of-three series against strong humans).
   deck the one clear improvement over a real list.
 - **The learning deck builder (C7).** It was warm-started on the tournament lists (C7a). Trained inside PPO (C7b)
   it never trended up: about 360 decks a run, each on 64 noisy games. So as of 2026-11-17 it learns from the
-  finder's measured decks (`rift.builder_fit`, committed 2026-12-26) and proposes half of each meta island's
-  decks (`deck_finder --builder`). **Not yet run.**
+  finder's measured decks (`rift.builder_fit`) and proposes half of each meta island's decks (`deck_finder
+  --builder`). **First fit done 2026-12-28** on the two finder runs: held-out finder bests 23.4 nats a deck likelier,
+  all samples legal; the builder is on the `builder-fit-1` branch. Not yet used in a finder run.
 - **The pilot check (C3, `rift.pilot_check`).** Fine-tuning on a deck for 30 updates showed which decks the
   network plays below their strength: Ezreal 36.0% to 48.2%, Kha'Zix 64.0% to 71.2%, Rengar 63.5% to 68.2% (the
   control, found Vex, 81.2% to 83.8%). Those became run 5's focus list (`decks/focus-2026-11-17/`).
@@ -142,24 +150,23 @@ mulligan too. The post-ban list puts the finder's decks first. Battlefields are 
 
 ## 4. Next steps, in order
 
-1. **Add the events played under the bans** to `decks/tournament/` (its README says how): the North America
-   Regional (2026-12-11 to 13) and anything after, read only from sites whose robots.txt allows it. Real
-   post-ban lists then replace the repaired stand-ins in the pool. Rebuild the pool, rerun the matrix and the
-   ranking, and refresh the play page's post-ban list.
-2. **Rerun the pilot check under run 5's network** on the focus decks (`rift.pilot_check` with run 5's network
-   as `--base`), to see whether run 5's focus list lifted them, and write the next list with `rift.focus`.
-3. **Training run 6** from run 5's network: `python/rift/configs/cloud-run6.yaml` is ready (section 5). Steps 1
-   and 2 first make it a better run than a repeat of run 5; without them it trains as run 5 did.
-4. **The first builder fit:** from `python/`,
-   `python -m rift.builder_fit --runs ../runs/finder-results-2 --init ../runs/builder/warm/builder.pt --out ../runs/builder/finder/builder.pt`
-   (add the first run too), and put its numbers in STATUS (C11, "First fit").
-5. **Deck finder run 3** on a rented GPU (the user's money: ask first). Use the builder in the loop
-   (`BUILDER`, `FIT_RUNS`), no PPO turns (`TRAIN_UPDATES=0`), run 5's or run 6's network as the pilot, the new
-   events' field, and the held-out check. The settings pattern is in `python/rift/cloud/finder-job.sh`'s header.
-6. **The playbook** (`sim/playtest/playbook/*.md`) still gives advice about banned cards (Rhasa, Zhonya's, Star
+1. **Training run 6** from run 5's network on a rented GPU (the user's money: ask first).
+   `python/rift/configs/cloud-run6.yaml` is ready (section 5): the pool with the post-ban events, and the focus list
+   `decks/focus-2026-12-28/` (Lillia, Diana, Irelia). Optionally first the pilot check with run 5 as the base on the
+   same machine, to measure that list instead of guessing it (its README has the settings; about 80 minutes a
+   deck, five decks).
+2. **More events under the bans** as they are published: the North America Regional (2026-12-11 to 13) and anything
+   after, read only from sites whose robots.txt allows it (`decks/tournament/README.md` says how; Runes & Rift had
+   nothing from Las Vegas on 2026-12-26). Then `rb-deck-pool`, `rift.bans --since 2026-11-14` into a new folder,
+   its matrix and `rift.bans rank`, and point the play page's `POSTBAN` at it.
+3. **Deck finder run 3** on a rented GPU (the user's money: ask first). Use the fitted builder in the loop
+   (`BUILDER=runs/builder/finder/builder.pt` from the `builder-fit-1` branch, `FIT_RUNS`), no PPO turns
+   (`TRAIN_UPDATES=0`), run 5's or run 6's network as the pilot, `decks/postban-2026-12-26` as the field, and the
+   held-out check. The settings pattern is in `python/rift/cloud/finder-job.sh`'s header.
+4. **The playbook** (`sim/playtest/playbook/*.md`) still gives advice about banned cards (Rhasa, Zhonya's, Star
    Spring, Emperor's Dais and others); rewrite those lines.
-7. Scratch islands that start from better than random decks.
-8. **Play-time search (B6), and only then `viewer-net-search`.** Do not merge that branch yet. Against a trained
+5. Scratch islands that start from better than random decks.
+6. **Play-time search (B6), and only then `viewer-net-search`.** Do not merge that branch yet. Against a trained
    network search has not paid: `sims=256,worlds=16` scored 0.469 (0.408, 0.530) against run 3's network alone
    over 32 pairs (it gained up to 0.625 against the weak warm start), and it costs about 1.5 s a decision on a
    GPU. The branch is also seven weeks behind main (three conflicts, an `rb-py` change). First measure search
@@ -174,8 +181,11 @@ mulligan too. The post-ban list puts the finder's decks first. Battlefields are 
 Run 6 picks up where run 5 stopped: `python/rift/configs/cloud-run6.yaml` is run 5's settings with
 `init_from: runs/cloud-results-5/network.pt`, run 5's network from the data release (or the `cloud-results-5`
 branch). Run 5's full checkpoint (optimizer state, league) went with its machine, so this is a new run from the
-network, as every run since the second has been (`port/CLOUD.md`, "Starting from a trained network"). The config's
-header says what is worth doing before it (section 4, steps 1 and 2).
+network, as every run since the second has been (`port/CLOUD.md`, "Starting from a trained network"). What differs
+from run 5 (its header): the pool now holds the post-ban events, and the focus list is `decks/focus-2026-12-28/`
+(Lillia, Diana, Irelia), the decks the post-ban matrix says run 5 plays worst for how they place. To measure that
+list rather than guess it, run `python/rift/cloud/pilot-job.sh` first on the same machine (the list's README has
+the settings, `PUSH_BRANCH=pilot-check-2`), write the list with `rift.focus`, then start the pipeline.
 
 **On a rented GPU, as runs 1 to 5 ran** (the user rents and pays; `port/CLOUD.md` has every step):
 1. Rent an RTX 5090 on vast.ai (PyTorch image, CUDA 12.8 or later, about 64 threads and 64 GB RAM). Test its
